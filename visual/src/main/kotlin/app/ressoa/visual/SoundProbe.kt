@@ -21,15 +21,7 @@ class SoundProbe(private val engine: AudioEngine) {
     val frame = SoundFrame()
 
     private val snapshot = FloatArray(AudioEngine.SNAPSHOT_MAX * AudioEngine.SNAPSHOT_STRIDE)
-    private val fft = RealFft(SoundFrame.WAVE_SIZE)
-    private val window = FloatArray(SoundFrame.WAVE_SIZE) { (0.5 - 0.5 * cos(2 * PI * it / SoundFrame.WAVE_SIZE)).toFloat() }
-    private val scratch = FloatArray(SoundFrame.WAVE_SIZE)
-    private val magnitude = FloatArray(SoundFrame.WAVE_SIZE / 2)
-    private val edges = IntArray(SoundFrame.BANDS + 1) {
-        (bandHz(it) / HZ_PER_BIN).toInt().coerceIn(1, SoundFrame.WAVE_SIZE / 2 - 1)
-    }
-    private var lastFrame = -1L
-    private var bassSlow = 0f
+    private val meter = WaveMeter(frame)
 
     /** Atualiza [frame] para a amostra [audible] do motor. */
     fun update(audible: Long, delta: Float): SoundFrame {
@@ -38,10 +30,8 @@ class SoundProbe(private val engine: AudioEngine) {
         f.seconds = audible.toDouble() / AudioEngine.SAMPLE_RATE
         engine.history(audible, f.waveLeft, f.waveRight, SoundFrame.WAVE_SIZE)
         readVoices(audible)
-        measureLevel()
-        measureSpectrum(delta)
+        meter.measure(delta)
         f.playing = f.voiceCount > 0 || f.level > 0.002f
-        lastFrame = audible
         return f
     }
 
@@ -53,6 +43,7 @@ class SoundProbe(private val engine: AudioEngine) {
             val at = i * AudioEngine.SNAPSHOT_STRIDE
             val v = f.voices[i]
             v.id = snapshot[at].toInt()
+            v.tone = snapshot[at + 1] < 0f
             v.hz = snapshot[at + 3].toDouble().coerceAtLeast(0.5)
             v.level = snapshot[at + 4].coerceIn(0f, 1f)
             v.velocity = v.level
@@ -83,6 +74,29 @@ class SoundProbe(private val engine: AudioEngine) {
             WaveKind.DRAWN -> { v.sine = 0.4f; v.triangle = 0.2f; v.square = 0.2f; v.saw = 0.2f }
             WaveKind.SINE -> v.sine = 1f
         }
+    }
+
+    companion object {
+        /** Começo da faixa [band]: nove faixas por oitava, com as primeiras presas à resolução da transformada. */
+        fun bandHz(band: Int): Double = SoundFrame.BAND_LOW_HZ * 2.0.pow(band / 7.8)
+    }
+}
+
+/** Mede volume, faixas de frequência e batida a partir da janela de áudio que já está em [frame]. */
+class WaveMeter(private val frame: SoundFrame) {
+    private val fft = RealFft(SoundFrame.WAVE_SIZE)
+    private val window = FloatArray(SoundFrame.WAVE_SIZE) { (0.5 - 0.5 * cos(2 * PI * it / SoundFrame.WAVE_SIZE)).toFloat() }
+    private val scratch = FloatArray(SoundFrame.WAVE_SIZE)
+    private val magnitude = FloatArray(SoundFrame.WAVE_SIZE / 2)
+    private val edges = IntArray(SoundFrame.BANDS + 1) {
+        (SoundProbe.bandHz(it) / HZ_PER_BIN).toInt().coerceIn(1, SoundFrame.WAVE_SIZE / 2 - 1)
+    }
+    private var bassSlow = 0f
+
+    /** As vozes de [frame] precisam estar atualizadas: a mais grave define o trecho em que o volume é medido. */
+    fun measure(delta: Float) {
+        measureLevel()
+        measureSpectrum(delta)
     }
 
     private fun measureLevel() {
@@ -131,11 +145,8 @@ class SoundProbe(private val engine: AudioEngine) {
         return s / (to - from)
     }
 
-    companion object {
-        private const val HZ_PER_BIN = AudioEngine.SAMPLE_RATE.toDouble() / SoundFrame.WAVE_SIZE
-
-        /** Começo da faixa [band]: nove faixas por oitava, com as primeiras presas à resolução da transformada. */
-        fun bandHz(band: Int): Double = SoundFrame.BAND_LOW_HZ * 2.0.pow(band / 7.8)
+    private companion object {
+        const val HZ_PER_BIN = AudioEngine.SAMPLE_RATE.toDouble() / SoundFrame.WAVE_SIZE
     }
 }
 

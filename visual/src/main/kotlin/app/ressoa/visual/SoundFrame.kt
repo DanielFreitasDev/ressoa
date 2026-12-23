@@ -70,6 +70,9 @@ class SoundFrame {
 /** Uma onda ou nota que está soando. */
 class SoundVoice {
     var id: Int = 0
+
+    /** Onda da área Frequência, que soa sem parar e muda de altura no caminho. Falso para notas, que nascem e morrem. */
+    var tone: Boolean = false
     var hz: Double = 440.0
 
     /** Intensidade agora, de 0 a 1, seguindo o envelope. */

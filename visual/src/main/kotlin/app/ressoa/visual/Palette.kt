@@ -19,6 +19,11 @@ enum class StageTheme(
 
     val isDark: Boolean get() = this == DARK
 
+    /** As mesmas cores em luz linear, prontas para os shaders. */
+    val plateColor = LinearColor.fromArgb(plate)
+    val grainColor = LinearColor.fromArgb(grain)
+    val grainRestingColor = LinearColor.fromArgb(grainResting)
+
     /**
      * Cor da altura: Dó em 25°, mais 30° a cada semitom. A oitava aguda clareia e a grave escurece, pouco o bastante para a
      * mesma nota continuar reconhecível. Aceita altura quebrada: 60 Hz fica entre Lá♯ e Si, e a cor também.

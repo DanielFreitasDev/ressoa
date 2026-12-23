@@ -1,10 +1,12 @@
 package app.ressoa.visual
 
 import app.ressoa.theory.Pitch
+import app.ressoa.visual.gl.BrushedMetal
 import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlProgram
 import app.ressoa.visual.gl.Glsl
+import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
 import kotlin.math.PI
 import kotlin.math.exp
@@ -28,8 +30,7 @@ class PlateEffect : GlEffect {
     private lateinit var fieldPass: GlProgram
     private lateinit var screen: FullScreen
     private var field: RenderTexture? = null
-    private var brushed: RenderTexture? = null
-    private var brushedDensity = 0f
+    private lateinit var brushed: BrushedMetal
     private var buffer = 0
     private var vao = 0
     private var width = 0
@@ -39,6 +40,7 @@ class PlateEffect : GlEffect {
     private var needsSettling = true
     private var phase = 0f
     private val modes = PlateModes()
+    private val space = StageSpace()
 
     private var drive = 0f
     private var energy = 0f
@@ -52,11 +54,12 @@ class PlateEffect : GlEffect {
 
     override fun create(gl: Gl) {
         this.gl = gl
-        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + SIMULATE)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GRAIN_VERTEX, Glsl.OUTPUT + GRAIN_FRAGMENT)
-        plate = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.OUTPUT + PLATE_FRAGMENT)
+        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + GrainArt.BURIED + SIMULATE)
+        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        plate = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + Shading.PLATE + PLATE_FRAGMENT)
         fieldPass = GlProgram.draw(gl, FullScreen.VERTEX, FIELD + FIELD_FRAGMENT)
         screen = FullScreen(gl)
+        brushed = BrushedMetal(gl, screen)
     }
 
     override fun resize(width: Int, height: Int) {
@@ -67,8 +70,6 @@ class PlateEffect : GlEffect {
         // O brilho da chapa muda devagar no espaço: um mapa pequeno, lido com suavização, basta.
         val shrink = max(1f, min(width, height) / 220f)
         field = RenderTexture(gl, (width / shrink).toInt(), (height / shrink).toInt(), Gl.RGBA16F)
-        brushed?.delete()
-        brushed = null
         allocateGrains()
     }
 
@@ -95,15 +96,10 @@ class PlateEffect : GlEffect {
         val dt = frame.delta.coerceIn(0.001f, 0.05f)
         follow(frame, settings, dt)
 
-        val fx = settings.focus
-        val hasFocus = fx[2] > fx[0] && fx[3] > fx[1]
-        val left = if (hasFocus) fx[0] else 0f
-        val top = if (hasFocus) fx[1] else 0f
-        val right = if (hasFocus) fx[2] else width.toFloat()
-        val bottom = if (hasFocus) fx[3] else height.toFloat()
-        val unit = min(right - left, bottom - top) / 2f
-        val cx = (left + right) / 2f
-        val cy = (top + bottom) / 2f
+        space.fit(settings, width, height, bleeds = true)
+        val unit = space.unit
+        val cx = space.centerX
+        val cy = space.centerY
 
         val used = (count * max(settings.quality, MIN_GRAINS.toFloat() / count)).toInt().coerceAtMost(count) / GROUP * GROUP
         if (needsSettling) {
@@ -116,7 +112,7 @@ class PlateEffect : GlEffect {
         repeat(steps) { step(settings, unit, cx, cy, dt / steps, used, reset = false, drive = drive) }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
-        bakeBrushedMetal(settings.density)
+        brushed.bake(width, height, settings.density)
         drawField(unit, cx, cy)
         drawPlate(settings, unit, cx, cy, framebuffer)
         drawGrains(settings, unit, cx, cy, used)
@@ -169,16 +165,8 @@ class PlateEffect : GlEffect {
         simulate.set("uGrain", grainSize(s))
         simulate.set("uMin", -cx / unit, -cy / unit)
         simulate.set("uMax", (width - cx) / unit, (height - cy) / unit)
-        simulate.set("uCoveredCount", s.coveredCount)
-        for (i in 0 until s.coveredCount) {
-            val c = s.covered[i]
-            // Área encostada na borda da tela continua para fora dela: a areia só pode sair pelo lado do palco.
-            val x0 = if (c[0] <= 2f) -FAR else (c[0] - cx) / unit
-            val y0 = if (c[1] <= 2f) -FAR else (c[1] - cy) / unit
-            val x1 = if (c[2] >= width - 2f) FAR else (c[2] - cx) / unit
-            val y1 = if (c[3] >= height - 2f) FAR else (c[3] - cy) / unit
-            simulate.set(COVERED[i], x0, y0, x1, y1)
-        }
+        simulate.set("uCoveredCount", space.coveredCount)
+        simulate.set4("uCovered", 4, space.covered)
         simulate.set("uTouch", (s.touchX - cx) / unit, (s.touchY - cy) / unit, s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, buffer)
         gl.dispatchCompute(used / GROUP, 1, 1)
@@ -197,36 +185,6 @@ class PlateEffect : GlEffect {
         screen.draw()
     }
 
-    private fun largestCovered(s: StageSettings): FloatArray? {
-        var best: FloatArray? = null
-        var area = 0f
-        for (i in 0 until s.coveredCount) {
-            val c = s.covered[i]
-            val a = (c[2] - c[0]) * (c[3] - c[1])
-            if (a > area) {
-                area = a
-                best = c
-            }
-        }
-        return best
-    }
-
-    private fun bakeBrushedMetal(density: Float) {
-        if (brushed != null && brushedDensity == density) return
-        brushedDensity = density
-        brushed?.delete()
-        val target = RenderTexture(gl, width, height, Gl.R8)
-        brushed = target
-        val p = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + BRUSHED_FRAGMENT)
-        gl.disable(Gl.BLEND)
-        target.bind()
-        p.use()
-        p.set("uSize", width.toFloat(), height.toFloat())
-        p.set("uDensity", density)
-        screen.draw()
-        p.delete()
-    }
-
     private fun drawPlate(s: StageSettings, unit: Float, cx: Float, cy: Float, framebuffer: Int) {
         gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)
@@ -235,13 +193,12 @@ class PlateEffect : GlEffect {
         gl.bindTexture(Gl.TEXTURE_2D, field!!.texture)
         plate.set("uField", 0)
         gl.activeTexture(Gl.TEXTURE0 + 1)
-        gl.bindTexture(Gl.TEXTURE_2D, brushed!!.texture)
+        gl.bindTexture(Gl.TEXTURE_2D, brushed.texture)
         plate.set("uBrushed", 1)
         plate.set("uSize", width.toFloat(), height.toFloat())
         plate.set("uCenter", cx, cy)
         plate.set("uUnit", unit)
-        val calm = largestCovered(s)
-        if (calm == null) plate.set("uCalm", -1e6f, -1e6f, -1e6f, -1e6f) else plate.set("uCalm", calm[0], calm[1], calm[2], calm[3])
+        plate.set("uCalm", space.calm[0], space.calm[1], space.calm[2], space.calm[3])
         plate.set("uPlate", LinearColor.fromArgb(s.theme.plate))
         plate.set("uTint", color)
         plate.set("uDark", if (s.theme.isDark) 1f else 0f)
@@ -282,18 +239,16 @@ class PlateEffect : GlEffect {
         fieldPass.delete()
         screen.delete()
         field?.delete()
-        brushed?.delete()
+        brushed.delete()
         gl.deleteBuffer(buffer)
         gl.deleteVertexArray(vao)
     }
 
     private companion object {
         const val GROUP = 256
-        const val FAR = 20f
         const val GRAIN_BYTES = 32
         const val MIN_GRAINS = 32_768
         const val MAX_GRAINS = 196_608
-        val COVERED = arrayOf("uCovered[0]", "uCovered[1]", "uCovered[2]", "uCovered[3]")
 
         const val FIELD = """
 #define PI 3.14159265
@@ -324,13 +279,6 @@ uniform float uDt, uDrive, uNoise, uHalfWave, uUnit, uGrain;
 uniform vec2 uMin, uMax;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
-
-// Quanto o ponto está para dentro de uma área coberta, e para que lado fica a saída. Negativo é área livre.
-float buried(vec2 at, vec4 area, out vec2 outward) {
-  vec2 d = at - (area.xy + area.zw) * 0.5, q = abs(d) - (area.zw - area.xy) * 0.5;
-  outward = q.x > q.y ? vec2(sign(d.x), 0.0) : vec2(0.0, sign(d.y));
-  return -max(q.x, q.y);
-}
 
 // Um lugar qualquer da placa que não esteja coberto por texto.
 vec2 anywhere(inout uint s) {
@@ -452,20 +400,6 @@ void main() {
 }
 """
 
-        const val BRUSHED_FRAGMENT = """
-in vec2 vUv;
-out vec4 oColor;
-uniform vec2 uSize;
-uniform float uDensity;
-// Riscos finos do metal escovado, quase horizontais.
-void main() {
-  vec2 px = vUv * uSize;
-  vec2 q = vec2(px.x / (uDensity * 90.0), px.y / (uDensity * 0.55));
-  float n = noise2(q) * 0.55 + noise2(q * vec2(2.7, 2.1) + 11.0) * 0.30 + noise2(q * vec2(0.31, 0.47) + 7.0) * 0.45;
-  oColor = vec4(n / 1.30);
-}
-"""
-
         const val PLATE_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
@@ -484,29 +418,8 @@ void main() {
   vec2 at = (px - uCenter) / uUnit;
   float grain = texture(uBrushed, vUv).r - 0.5;
 
-  // Uma luz larga vem de cima e um pouco da esquerda, e escorre pela escovação.
-  vec2 lamp = at - vec2(-0.25, -1.25);
-  float sheen = exp(-dot(lamp * vec2(0.55, 0.85), lamp * vec2(0.55, 0.85)));
-  // Embaixo dos controles a chapa ondula menos, para o texto continuar fácil de ler.
-  vec2 deep = min(px - uCalm.xy, uCalm.zw - px) / uUnit;
-  float ripple = dot(tilt, vec2(0.45, 0.9)) * (1.0 - 0.62 * smoothstep(-0.05, 0.30, min(deep.x, deep.y)));
-  float edge = smoothstep(2.6, 0.4, length(at * vec2(0.9, 0.75)));
-
-  vec3 c = uPlate;
-  if (uDark > 0.5) {
-    c *= 0.78 + 0.34 * edge;
-    c += vec3(0.0105, 0.0110, 0.0118) * sheen * (1.0 + grain * 0.9);
-    c *= 1.0 + grain * 0.22;
-    c += (vec3(0.011) + uTint * 0.009) * max(ripple, 0.0) * (0.5 + 0.9 * sheen) * (1.0 + grain * 0.8);
-    c *= 1.0 - 0.30 * clamp(-ripple, 0.0, 1.0);
-    c += uTint * uDrive * 0.0040 * edge;
-  } else {
-    c *= 0.86 + 0.13 * edge;
-    c += vec3(0.050) * sheen * (1.0 + grain * 0.6);
-    c *= 1.0 + grain * 0.105;
-    c *= 1.0 + ripple * 0.075;
-    c = mix(c, c * (0.86 + 0.34 * uTint), uDrive * 0.16 * edge);
-  }
+  float ripple = dot(tilt, vec2(0.45, 0.9)) * calmness(px, uCalm, uUnit);
+  vec3 c = plateSurface(uPlate, uTint, uDark, uDrive, at, grain, ripple);
   oColor = vec4(toScreen(c, gl_FragCoord.xy), 1.0);
 }
 """
@@ -516,9 +429,8 @@ layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize, uCenter;
 uniform vec3 uResting, uAwake, uTint;
-uniform float uUnit, uGrain, uDark, uEnergy, uShadow;
+uniform float uUnit, uGrain, uDark, uEnergy;
 out vec3 vColor;
-flat out vec4 vShape;  // ângulo, alongamento, borda em pontos, fase do contorno
 out float vAlpha;
 
 void main() {
@@ -548,44 +460,7 @@ void main() {
     vColor = c * tone;
     vAlpha = 1.0;
   }
-  float extent = size * stretch + 1.0;
-  gl_Position = vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
-  gl_PointSize = extent * 2.0;
-  vShape = vec4(angle, stretch, extent / size, r2 * 6.2831853);
-}
-"""
-
-        const val GRAIN_FRAGMENT = """
-in vec3 vColor;
-in float vAlpha;
-flat in vec4 vShape;
-out vec4 oColor;
-uniform float uShadow, uDark;
-void main() {
-  vec2 q = (gl_PointCoord * 2.0 - 1.0) * vShape.z;
-  float c = cos(vShape.x), s = sin(vShape.x);
-  q = vec2(c * q.x + s * q.y, -s * q.x + c * q.y);
-  q.x /= vShape.y;
-  float turn = atan(q.y, q.x);
-  // Contorno irregular: nenhum grão de areia é uma bola.
-  float edge = 1.0 + 0.07 * sin(turn * 3.0 + vShape.w) + 0.06 * sin(turn * 5.0 - vShape.w * 2.0);
-  float r = length(q) / edge;
-  float soft = fwidth(r) + 0.02;
-  float a = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * (uShadow > 0.5 ? 3.0 : 0.6), r);
-  if (a <= 0.003) discard;
-  if (uShadow > 0.5) {
-    oColor = vec4(0.0, 0.0, 0.0, a * vAlpha);
-    return;
-  }
-  vec3 n = normalize(vec3(q / edge, sqrt(max(0.0, 1.0 - min(r * r, 1.0))) + 0.25));
-  vec2 lamp = vec2(-0.42, -0.72);
-  lamp = vec2(c * lamp.x + s * lamp.y, -s * lamp.x + c * lamp.y);
-  float light = clamp(dot(n, normalize(vec3(lamp, 0.62))), 0.0, 1.0);
-  vec3 lit = vColor * (uDark > 0.5 ? 0.42 + 0.78 * light : 0.62 + 0.55 * light);
-  float glint = pow(light, 14.0) * (uDark > 0.5 ? 0.22 : 0.40);
-  lit += glint * mix(vec3(1.0), vColor, 0.4);
-  a *= vAlpha;
-  oColor = vec4(toScreen(lit, gl_FragCoord.xy) * a, a);
+  putGrain(px, uSize, size, stretch, angle, r2 * 6.2831853);
 }
 """
     }
