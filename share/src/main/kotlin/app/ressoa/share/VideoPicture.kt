@@ -18,7 +18,7 @@ class Caption(val x: Int, val y: Int, val width: Int, val height: Int, val alpha
 internal fun videoEffect(id: EffectId): GlEffect =
     if (Effects.isShader(id)) ShaderPicture(Effects.createShader(id)) else Effects.createGl(id)
 
-/** Um quadro do vídeo: o efeito na tela inteira e o letreiro no canto, de que a matéria desvia. */
+/** Um quadro do vídeo: a cena na tela inteira e o letreiro no canto, de que a matéria desvia. */
 class VideoPicture(
     private val gl: Gl,
     engine: AudioEngine,
@@ -28,7 +28,8 @@ class VideoPicture(
     private val caption: Caption,
 ) {
     private val probe = SoundProbe(engine)
-    private val effect = videoEffect(look.effect)
+    private val scene = VideoScene(gl, look.effect, width, height)
+    private var drawn = 0L
     private val settings = StageSettings().apply {
         theme = look.theme
         reduced = look.reduced
@@ -46,8 +47,6 @@ class VideoPicture(
     private val ink = look.theme.grain
 
     init {
-        effect.create(gl)
-        effect.resize(width, height)
         gl.bindTexture(Gl.TEXTURE_2D, letters)
         gl.texStorage2D(Gl.TEXTURE_2D, 1, Gl.RGBA8, caption.width, caption.height)
         gl.texSubImage2D(Gl.TEXTURE_2D, 0, 0, 0, caption.width, caption.height, Gl.RGBA, Gl.UNSIGNED_BYTE, caption.alpha)
@@ -59,7 +58,7 @@ class VideoPicture(
 
     /** Desenha em [framebuffer] o som que o motor tinha na amostra [heard]. */
     fun draw(heard: Long, framebuffer: Int) {
-        effect.draw(probe.update(heard, 1f / Mp4Writer.FPS), settings, framebuffer)
+        scene.draw(probe.update(heard, 1f / Mp4Writer.FPS), settings, drawn++ * 1_000_000_000 / Mp4Writer.FPS, framebuffer)
         gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
         // A linha zero do OpenGL é a de baixo.
         gl.viewport(caption.x, height - caption.y - caption.height, caption.width, caption.height)
@@ -76,7 +75,7 @@ class VideoPicture(
     }
 
     fun delete() {
-        effect.destroy()
+        scene.destroy()
         screen.delete()
         stamp.delete()
         gl.deleteTexture(letters)

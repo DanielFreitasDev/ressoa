@@ -5,8 +5,8 @@ import app.ressoa.theory.Song
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.StageTheme
 
-/** Como o vídeo é desenhado: o efeito e o tema que estão no palco. */
-data class VideoLook(val effect: EffectId = EffectId.PLATE, val theme: StageTheme = StageTheme.DARK, val reduced: Boolean = false)
+/** Como o vídeo é desenhado: o tema do palco e o efeito travado nele. Sem um travado, a música escolhe e troca. */
+data class VideoLook(val effect: EffectId? = null, val theme: StageTheme = StageTheme.DARK, val reduced: Boolean = false)
 
 /** O que só o Android sabe fazer. Nos testes, codificadores de mentira tomam o lugar. */
 interface Codecs {

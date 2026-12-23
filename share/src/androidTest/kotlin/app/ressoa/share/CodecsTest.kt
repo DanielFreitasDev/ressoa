@@ -21,6 +21,7 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
 import app.ressoa.theory.midi.MidiReader
+import app.ressoa.visual.EffectId
 import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -63,7 +64,7 @@ class CodecsTest {
     private fun write(song: Song, format: ShareFormat, name: String): File {
         val file = File(folder, "$name.${format.extension}")
         val start = System.nanoTime()
-        runBlocking { exporter.write(song, format, VideoLook(theme = StageTheme.DARK), file) {} }
+        runBlocking { exporter.write(song, format, VideoLook(EffectId.PLATE, StageTheme.DARK), file) {} }
         val millis = (System.nanoTime() - start) / 1_000_000
         Log.i("Ressoa", "$name.${format.extension}: ${file.length()} bytes, ${"%.1f".format(song.seconds)} s de música em $millis ms")
         return file
