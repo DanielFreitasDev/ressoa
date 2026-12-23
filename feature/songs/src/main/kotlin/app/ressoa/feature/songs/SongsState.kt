@@ -42,7 +42,7 @@ enum class Shelf(internal val categories: Set<SongCategory> = emptySet()) {
     CLASSICAL(setOf(SongCategory.CLASSICAL)),
     CHRISTMAS(setOf(SongCategory.CHRISTMAS)),
     BRAZIL(setOf(SongCategory.CHILDREN, SongCategory.BRAZIL)),
-    WORLD(setOf(SongCategory.WORLD)),
+    WORLD(setOf(SongCategory.WORLD_CHILDREN, SongCategory.WORLD)),
     ELECTRONIC(setOf(SongCategory.ELECTRONIC)),
     PHONE,
 }

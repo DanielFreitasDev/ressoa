@@ -78,10 +78,9 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
             LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), state.scroll.getValue(shelf)) {
                 var category: SongCategory? = null
                 list.forEachIndexed { i, song ->
-                    if (shelf == Shelf.BRAZIL && song.category != category) {
+                    if (shelf.categories.size > 1 && song.category != category) {
                         category = song.category
-                        val children = song.category == SongCategory.CHILDREN
-                        item(song.category, { GridItemSpan(maxLineSpan) }) { Heading(stringResource(if (children) R.string.songs_nursery else R.string.songs_salon)) }
+                        item(song.category, { GridItemSpan(maxLineSpan) }) { Heading(categoryName(song.category)) }
                     }
                     item(song.id, contentType = "música") {
                         val current = deck.cue?.id == song.id
@@ -97,6 +96,17 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
 }
 
 private val NOWHERE = { 0f }
+
+/** O título de cada parte, nas abas que juntam mais de uma. */
+@Composable
+private fun categoryName(category: SongCategory): String = stringResource(
+    when (category) {
+        SongCategory.CHILDREN -> R.string.songs_nursery
+        SongCategory.BRAZIL -> R.string.songs_salon
+        SongCategory.WORLD_CHILDREN -> R.string.songs_world_children
+        else -> R.string.songs_world
+    },
+)
 
 @Composable
 private fun shelfName(shelf: Shelf): String = stringResource(

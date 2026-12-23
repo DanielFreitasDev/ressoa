@@ -23,6 +23,7 @@ enum class SongCategory {
     @SerialName("natal") CHRISTMAS,
     @SerialName("brasil-infantil") CHILDREN,
     @SerialName("brasil") BRAZIL,
+    @SerialName("mundo-infantil") WORLD_CHILDREN,
     @SerialName("mundo") WORLD,
     @SerialName("eletronica") ELECTRONIC,
 }

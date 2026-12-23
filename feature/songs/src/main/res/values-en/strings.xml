@@ -8,6 +8,8 @@
     <string name="shelf_electronic">Electronic</string>
     <string name="songs_nursery">Nursery songs</string>
     <string name="songs_salon">Choro, maxixe and waltz</string>
+    <string name="songs_world_children">For children</string>
+    <string name="songs_world">Songs and dances</string>
     <string name="songs_detail">%1$s, %2$s</string>
     <string name="songs_detail_electronic">%1$s, %2$s, %3$d BPM</string>
     <string name="songs_favorite">Favorite</string>
