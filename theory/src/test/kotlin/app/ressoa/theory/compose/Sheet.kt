@@ -72,7 +72,8 @@ fun main(args: Array<String>) {
     val failures = sortedMapOf<String, Int>()
     val start = System.nanoTime()
     var count = 0
-    for (style in styles) for (mood in Mood.entries) for (seconds in args.getOrNull(1)?.split(',')?.map { it.toInt() } ?: listOf(30, 60, 120)) {
+    val lengths = args.getOrNull(1)?.split(',')?.map { it.toInt() } ?: listOf(30, 60, 120)
+    for (style in styles) for (mood in Mood.entries) for (seconds in lengths) {
         count++
         val song = try {
             Composer.compose(ComposeRequest(style, mood, seconds, count * 7L))

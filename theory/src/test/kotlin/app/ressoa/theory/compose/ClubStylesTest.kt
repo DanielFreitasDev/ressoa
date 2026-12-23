@@ -29,7 +29,8 @@ class ClubStylesTest {
     @Test
     fun `o andamento é inteiro e quase não sai do costume do gênero`() {
         val wanted = listOf(
-            122, 120, 125, 130, 138, 124, 126, 138, 145, 126, 128, 128, 124, 140, 150, 175, 174, 165, 132, 132, 140, 145, 150, 128, 120, 100,
+            122, 120, 125, 130, 138, 124, 126, 138, 145, 126, 128, 128, 124, 140, 150, 175, 174, 165, 132, 132, 140, 145, 150, 128, 120,
+            100,
             130, 122, 112, 85,
         )
         ClubStyles.all.zip(wanted).forEach { (style, bpm) ->
@@ -43,7 +44,9 @@ class ClubStylesTest {
     fun `há um silêncio antes de cada drop`() {
         ClubStyles.all.forEach { style ->
             val song = Composer.compose(ComposeRequest(style, Mood.HEROIC, 120, 9))
-            val drops = song.sections.zipWithNext().filter { (a, b) -> a.kind == SectionKind.BUILD && b.kind == SectionKind.DROP }.map { it.second.tick }
+            val drops = song.sections.zipWithNext()
+                .filter { (a, b) -> a.kind == SectionKind.BUILD && b.kind == SectionKind.DROP }
+                .map { it.second.tick }
             assertTrue(drops.size >= 2, "${style.id}: ${drops.size} drops")
             drops.forEach { drop ->
                 val loud = song.tracks.filter { it.role != Role.MELODY && it.role != Role.EFFECTS }

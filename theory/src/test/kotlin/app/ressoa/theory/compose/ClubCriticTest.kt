@@ -13,7 +13,8 @@ import kotlin.test.assertFalse
 class ClubCriticTest {
     private val good = Composer.compose(ComposeRequest(ClubStyles.TRANCE, Mood.HEROIC, 180, 12))
 
-    private fun Song.track(role: Role, change: (Track) -> Track): Song = copy(tracks = tracks.map { if (it.role == role) change(it) else it })
+    private fun Song.track(role: Role, change: (Track) -> Track): Song =
+        copy(tracks = tracks.map { if (it.role == role) change(it) else it })
 
     private fun assertCaught(rule: Rule, broken: Song) =
         assertFalse(Critic.review(broken).first { it.rule == rule }.passed, "$rule não percebeu o estrago")

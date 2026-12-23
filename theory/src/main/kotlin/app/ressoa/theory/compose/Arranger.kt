@@ -89,7 +89,9 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         return bass.filter { it.start / cell in open }.mapNotNull { n ->
             fun low(pitch: Int) = roots.firstOrNull { it.mod(12) == pitch.mod(12) }
             // Nota de passagem que não existe no grave vira a fundamental, ou se cala quando as duas embolariam.
-            val pitch = low(n.pitch) ?: low(plan.line.at(n.start).bass)?.takeIf { n.pitch - it >= Voicing.MUD_GAP } ?: return@mapNotNull null
+            val pitch = low(n.pitch)
+                ?: low(plan.line.at(n.start).bass)?.takeIf { n.pitch - it >= Voicing.MUD_GAP }
+                ?: return@mapNotNull null
             n.copy(pitch = pitch, velocity = (n.velocity + layer.velocity) / 2)
         }.distinctBy { it.start }
     }
