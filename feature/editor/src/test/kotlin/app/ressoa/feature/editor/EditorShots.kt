@@ -1,6 +1,5 @@
 package app.ressoa.feature.editor
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
@@ -10,12 +9,12 @@ import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.pass
 import app.ressoa.theory.Role
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 class EditorShots {
@@ -29,8 +28,6 @@ class EditorShots {
             // Cada foto abre a tela de novo, e a música que não é da pessoa volta a ser a original.
             bench.waitFor("a música abrir") { bench.state.song?.id == id }
             act()
-            // Na primeira foto de um teste, ninguém avisa a tela do que mudou.
-            Snapshot.sendApplyNotifications()
         },
     ) { bench.Screen(id) }
 
@@ -104,11 +101,7 @@ class EditorShots {
         shoot("timbres", ELISE, listOf(Look.DARK, Look.LIGHT)) {
             onNodeWithText("Melodia").performClick()
             // A página nova só existe depois de alguns quadros.
-            repeat(6) {
-                Snapshot.sendApplyNotifications()
-                ShadowLooper.idleMainLooper()
-                mainClock.advanceTimeBy(100)
-            }
+            mainClock.pass(600)
             onNodeWithText("Timbre").performClick()
         }
     }

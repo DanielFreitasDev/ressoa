@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
@@ -21,7 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 class CreateShots {
@@ -67,10 +67,7 @@ class CreateShots {
     fun `todos os estilos`() = shoot("estilos", Look.main + Look.TABLET + Look.LANDSCAPE_BIG_TEXT) {
         // Na troca de aparência a gaveta continua aberta, e abrir de novo não muda nada.
         onNodeWithContentDescription("Ver todos os estilos").performSemanticsAction(SemanticsActions.OnClick)
-        repeat(8) {
-            ShadowLooper.idleMainLooper()
-            mainClock.advanceTimeBy(120)
-        }
+        mainClock.pass(960)
         onNodeWithText("Para cantar e dançar").assertIsDisplayed()
     }
 

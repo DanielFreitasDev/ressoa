@@ -30,17 +30,6 @@ import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.Ornament
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.shadows.ShadowLooper
-import org.robolectric.shadows.ShadowMediaCodec
-import org.robolectric.shadows.ShadowMediaExtractor
-import org.robolectric.shadows.util.DataSource
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -50,6 +39,18 @@ import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowMediaCodec
+import org.robolectric.shadows.ShadowMediaExtractor
+import org.robolectric.shadows.util.DataSource
 
 @RunWith(RobolectricTestRunner::class)
 class SongsShots {
@@ -263,6 +264,9 @@ class SongsShots {
         ShadowMediaCodec.addDecoder(PCM, ShadowMediaCodec.CodecConfig(8192, 8192) { input, output -> output.put(input) })
         runBlocking { data.phoneFiles.add(uri.toString(), title, artist, seconds * 1000L) }
         waitFor("o arquivo na lista") { state.phone.value.any { it.uri == uri.toString() } }
+        // O desenho do volume chega de outra thread: medido antes, ele está em todas as fotos.
+        val measured = scope.async { state.sketch(uri.toString()) }
+        waitFor("o desenho do volume") { measured.isCompleted }
         return state.phone.value.first { it.uri == uri.toString() }
     }
 

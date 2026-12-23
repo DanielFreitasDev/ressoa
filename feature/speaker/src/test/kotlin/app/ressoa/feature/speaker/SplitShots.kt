@@ -1,26 +1,12 @@
 package app.ressoa.feature.speaker
 
 import android.app.Application
-import android.content.res.Configuration
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.CurvePoint
 import app.ressoa.data.Speaker
-import app.ressoa.design.Ressoa
-import app.ressoa.design.RessoaTheme
-import app.ressoa.design.ThemeChoice
-import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -121,27 +107,4 @@ class SplitShots {
             repeat(4) { rig.pass(1.0); rig.state.tapBlind(rig.nanos) }
         }
     }
-}
-
-/** Os quatro tamanhos de janela, cada um também no outro tema e com a letra a 200%. */
-private fun Shots.split(name: String, change: ComposeTestRule.() -> Unit = {}, content: @Composable () -> Unit) {
-    val act = changing(change)
-    take("dividida-$name", Look.split, act = act, content = content)
-    for (look in Look.split) take("dividida-$name-outro-tema", listOf(look), act = act) {
-        RessoaTheme(if (look.dark) ThemeChoice.LIGHT else ThemeChoice.DARK) {
-            Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
-        }
-    }
-    take("dividida-$name-letra-200", Look.split, act = act) {
-        // A letra de 200% do Android não cresce por igual: por isso a escala vem de uma configuração, e não de um número.
-        val big = Configuration(LocalConfiguration.current).apply { fontScale = 2f }
-        val context = LocalContext.current.createConfigurationContext(big)
-        CompositionLocalProvider(LocalConfiguration provides big, LocalDensity provides Density(context), content = content)
-    }
-}
-
-/** Na primeira foto de um teste, ninguém avisa a tela do que [change] mudou, e ela sairia como estava antes. */
-private fun changing(change: ComposeTestRule.() -> Unit): ComposeTestRule.() -> Unit = {
-    change()
-    Snapshot.sendApplyNotifications()
 }

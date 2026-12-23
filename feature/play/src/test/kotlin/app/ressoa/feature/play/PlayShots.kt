@@ -1,6 +1,7 @@
 package app.ressoa.feature.play
 
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.TouchInjectionScope
@@ -8,9 +9,11 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.design.LocalReducedEffects
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
@@ -28,14 +31,14 @@ class PlayShots {
 
     private lateinit var state: PlayState
 
-    private fun shoot(name: String, place: Place, looks: List<Look> = this.looks, act: ComposeTestRule.() -> Unit) =
+    private fun shoot(name: String, place: Place, looks: List<Look> = this.looks, reduced: Boolean = false, act: ComposeTestRule.() -> Unit) =
         shots.take(name, looks, settle = 48, act = {
             state.go(place)
             wait(400)
             act()
         }) {
             state = remember { fresh() }
-            PlayScreen(state, onExit = {})
+            CompositionLocalProvider(LocalReducedEffects provides reduced) { PlayScreen(state, onExit = {}) }
         }
 
     private fun fresh(): PlayState {
@@ -44,7 +47,7 @@ class PlayShots {
         return PlayState(muteHub(context, scope), sharedData(context), scope)
     }
 
-    private fun ComposeTestRule.wait(millis: Long) = mainClock.advanceTimeBy(millis)
+    private fun ComposeTestRule.wait(millis: Long) = mainClock.pass(millis)
 
     /** [x] e [y] são frações da área livre, abaixo do arco. */
     private fun ComposeTestRule.press(finger: Int, x: Float, y: Float) = onRoot().performTouchInput { down(finger, spot(x, y)) }
@@ -87,6 +90,23 @@ class PlayShots {
         wait(330)
         tap(0.55f, 0.36f)
         wait(200)
+    }
+
+    /** Menos grãos e menos balanço, mas nenhuma forma some. */
+    @Test
+    fun `fogos e bichos com efeitos reduzidos`() {
+        val looks = listOf(Look.DARK, Look.LIGHT)
+        shoot("fogos-reduzido", Place.FIREWORKS, looks, reduced = true) {
+            tap(0.62f, 0.62f)
+            wait(330)
+            tap(0.30f, 0.30f)
+            wait(330)
+        }
+        shoot("bichos-reduzido", Place.ANIMALS, looks, reduced = true) {
+            press(0, 0.25f, 0.12f)
+            press(1, 0.75f, 0.62f)
+            wait(380)
+        }
     }
 
     @Test

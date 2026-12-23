@@ -6,7 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.MainTestClock
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -70,42 +72,59 @@ class Shots : TestRule {
 
     override fun apply(base: Statement, description: Description): Statement = compose.apply(base, description)
 
-    /**
-     * [act] mexe na tela antes da foto (toques, texto). O relógio das animações é parado e avança [settle] milissegundos, porque
-     * uma tela com som tocando nunca fica ociosa.
-     */
-    @OptIn(ExperimentalRoborazziApi::class)
+    /** [act] mexe na tela antes da foto (toques, texto), e depois dele a tela tem [settle] milissegundos para se acomodar. */
     fun take(
         name: String, looks: List<Look> = Look.main, settle: Long = 900, act: ComposeTestRule.() -> Unit = {}, content: @Composable () -> Unit,
     ) {
-        for (look in looks) {
-            RuntimeEnvironment.setQualifiers("+" + look.qualifiers)
-            RuntimeEnvironment.setFontScale(look.font)
-            compose.mainClock.autoAdvance = false
-            ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
-                scenario.onActivity { activity ->
-                    activity.setContent {
-                        RessoaTheme(if (look.dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
-                            Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
-                        }
-                    }
-                }
-                settle(settle)
-                compose.act()
-                settle(settle)
-                captureScreenRoboImage("src/test/capturas/$name-${look.label}.png", RoborazziOptions(compareOptions = tolerant))
-            }
-        }
+        for (look in looks) shoot("$name-${look.label}", look, look.dark, look.font, settle, act, content)
     }
 
-    /** Medidas novas só viram animação depois que a fila da tela roda: por isso o relógio anda aos poucos. */
-    private fun settle(millis: Long) = repeat(6) {
-        ShadowLooper.idleMainLooper()
-        compose.mainClock.advanceTimeBy(millis / 6)
+    /** Os quatro tamanhos de janela, cada um também no outro tema e com a letra a 200%. */
+    fun split(name: String, act: ComposeTestRule.() -> Unit = {}, content: @Composable () -> Unit) {
+        take("dividida-$name", Look.split, act = act, content = content)
+        for (look in Look.split) shoot("dividida-$name-outro-tema-${look.label}", look, !look.dark, look.font, act = act, content = content)
+        for (look in Look.split) shoot("dividida-$name-letra-200-${look.label}", look, look.dark, font = 2f, act = act, content = content)
+    }
+
+    /** O relógio das animações é parado e só anda com [pass], porque uma tela com som tocando nunca fica ociosa. */
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun shoot(
+        file: String, look: Look, dark: Boolean, font: Float, settle: Long = 900, act: ComposeTestRule.() -> Unit, content: @Composable () -> Unit,
+    ) {
+        RuntimeEnvironment.setQualifiers("+" + look.qualifiers)
+        RuntimeEnvironment.setFontScale(font)
+        val clock = compose.mainClock
+        clock.autoAdvance = false
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    RessoaTheme(if (dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
+                        Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
+                    }
+                }
+            }
+            clock.pass(settle)
+            compose.act()
+            clock.pass(settle)
+            captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
+        }
     }
 
     private companion object {
         /** Tolera o serrilhado de uma letra; não tolera um botão fora do lugar. */
         val tolerant = RoborazziOptions.CompareOptions(changeThreshold = 0.004f)
     }
+}
+
+/**
+ * O tempo passa quadro a quadro, com a fila da tela em dia em cada um. Avançar de uma vez deixa a mudança que o teste acabou de fazer
+ * chegar em um quadro qualquer, e a foto de algo que se mexe sai diferente a cada vez.
+ */
+fun MainTestClock.pass(millis: Long) {
+    val end = currentTime + millis
+    do {
+        Snapshot.sendApplyNotifications()
+        ShadowLooper.idleMainLooper()
+        advanceTimeByFrame()
+    } while (currentTime < end)
 }
