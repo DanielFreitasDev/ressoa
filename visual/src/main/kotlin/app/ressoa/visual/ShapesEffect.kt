@@ -33,6 +33,9 @@ import kotlin.math.sqrt
  * novo refaz o mesmo sólido, no mesmo lugar.
  *
  * O bumbo é um monte de areia sem cor que incha e empurra tudo. A subida junta a areia solta em uma bola só, que o drop estoura.
+ *
+ * Sem som, a areia desenha na placa um gabarito com as quatro silhuetas, uma por coluna, do grave grande embaixo ao agudo pequeno em cima.
+ * É dali que a próxima nota se ergue.
  */
 class ShapesEffect : GlEffect {
     private class Solid {
@@ -74,6 +77,17 @@ class ShapesEffect : GlEffect {
         var tint = LinearColor(1f, 1f, 1f)
         val form = floatArrayOf(1f, 0f, 0f, 0f)
         val turn = FloatArray(12)
+
+        /** Qual dos desenhos do gabarito é o desta areia, e há quanto tempo nenhuma nota a usa. */
+        var nest = 0
+        var idle = 0f
+    }
+
+    /** Uma silhueta do gabarito: a coluna é o timbre, e a linha, a altura da nota. */
+    private class Nest(val kind: Int, val row: Int) {
+        var x = 0f
+        var y = 0f
+        var size = 0f
     }
 
     override val id = EffectId.SHAPES
@@ -99,6 +113,7 @@ class ShapesEffect : GlEffect {
 
     private val space = StageSpace()
     private val solids = Array(SOLIDS) { Solid() }
+    private val nests = Array(SOLIDS) { Nest(it % COLUMNS, it / COLUMNS) }
     private var across = 1f
     private var tall = 1f
     private var energy = 0f
@@ -128,7 +143,7 @@ class ShapesEffect : GlEffect {
     private var tint = LinearColor(1f, 1f, 1f)
     private var tinted = false
 
-    override val resting: Boolean get() = !fresh && quiet > 2.5f
+    override val resting: Boolean get() = !fresh && quiet > STILL_AFTER + HOMECOMING
 
     override fun create(gl: Gl) {
         this.gl = gl
@@ -193,6 +208,7 @@ class ShapesEffect : GlEffect {
         space.fit(settings, width, height, bleeds = false)
         across = (space.right - space.left) / 2f / space.unit
         tall = (space.bottom - space.top) / 2f / space.unit
+        layNests()
         if (fresh) heap()
         follow(frame, settings, dt)
         arrange(settings, dt)
@@ -216,13 +232,42 @@ class ShapesEffect : GlEffect {
         gl.disable(Gl.BLEND)
     }
 
-    /** Antes da primeira nota, a areia de cada sólido espera em um montinho, espalhados por igual na placa. */
+    /** O gabarito ocupa a área livre: quatro colunas iguais, e linhas que encolhem para cima, com o vão entre elas. */
+    private fun layNests() {
+        val size = min(across * 0.92f / (COLUMNS + (COLUMNS - 1) * GAP), tall * 0.94f / (ROWS.sum() + (ROWS.size - 1) * GAP))
+        var y = (ROWS.sum() + (ROWS.size - 1) * GAP) * size
+        for (row in ROWS.indices) {
+            y -= ROWS[row] * size
+            for (n in nests) if (n.row == row) {
+                n.x = (n.kind - (COLUMNS - 1) / 2f) * 2f * size * (1f + GAP)
+                n.y = y
+                n.size = size * ROWS[row]
+            }
+            y -= (ROWS[row] + 2f * GAP) * size
+        }
+    }
+
+    /** Antes da primeira nota, a areia já espera nos desenhos. */
     private fun heap() {
+        quiet = STILL_AFTER
         for ((i, s) in solids.withIndex()) {
-            val r = sqrt((i + 0.5f) / SOLIDS) * 0.95f
             s.used = false
-            s.x = r * cos(i * 2.39996f) * across
-            s.y = r * sin(i * 2.39996f) * tall
+            s.nest = i
+            s.x = nests[i].x
+            s.y = nests[i].y
+        }
+    }
+
+    /** No silêncio, cada desenho chama a areia que ficou mais perto dele. */
+    private fun settle() {
+        for (s in solids) s.nest = -1
+        for ((i, n) in nests.withIndex()) {
+            val s = solids.filter { it.nest < 0 }.minBy { hypot(it.x - n.x, it.y - n.y) }
+            s.nest = i
+        }
+        for (s in solids) {
+            s.x = nests[s.nest].x
+            s.y = nests[s.nest].y
         }
     }
 
@@ -232,7 +277,9 @@ class ShapesEffect : GlEffect {
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         drive += (frame.level.pow(0.5f) - drive) * (1f - exp(-dt / 0.10f))
+        val before = quiet
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
+        if (before < STILL_AFTER && quiet >= STILL_AFTER) settle()
         jolt = max(if (loud) frame.beat else 0f, jolt * exp(-dt / 0.10f)) * if (settings.reduced) 0.4f else 1f
         if (loud) {
             val wanted = settings.theme.note(frame.leadMidi)
@@ -247,15 +294,20 @@ class ShapesEffect : GlEffect {
 
         // Ligar um tom também conta como batida, mas ali não há bumbo que espalhe a areia.
         var music = false
+        var kicks = frame.fromFile || frame.score?.hasKicks == true
         for (s in solids) s.fed = false
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
             if (v.level < 0.006f || v.role == Role.EFFECTS) continue
             music = music || !v.tone
+            kicks = kicks || v.role == Role.DRUMS && v.noise <= 0.5f && v.age < 0.2f
             feed(v, frame, settings)
         }
         shock[2] += dt
-        if (beats >= 0 && frame.beatCount != beats && loud && music) thump(frame.beat, settings)
+        if (beats >= 0 && frame.beatCount != beats && loud && music) {
+            // Um piano não tem bumbo: a batida ouvida é uma nota mais forte, e os sólidos só incham. Não há monte de onde sair uma onda.
+            if (kicks) thump(frame.beat, settings) else for (s in solids) if (s.used) s.hit = max(s.hit, 0.35f * frame.beat)
+        }
         beats = frame.beatCount
     }
 
@@ -467,6 +519,7 @@ class ShapesEffect : GlEffect {
         val fit = min(1.25f + 0.45f * dropping, sqrt(across * tall * 4f * (0.46f + 0.10f * dropping) / max(area, 0.01f)))
         val calm = if (settings.reduced) 0.45f else 1f
         for (s in solids) {
+            s.idle = if (s.used) 0f else s.idle + dt
             if (!s.used) continue
             if (!s.fed) s.level *= exp(-dt / 0.10f)
             s.age += dt
@@ -594,6 +647,14 @@ class ShapesEffect : GlEffect {
             simulate.set("uFirst", i * GRAINS)
             simulate.set("uAlive", if (k.used) 1 else 0)
             simulate.set("uHit", k.hit)
+            // Todo sólido tem a mesma areia, e a silhueta pequena precisa de menos: a sobra dela engrossa a grande da mesma coluna.
+            val nest = nests[k.nest]
+            val other = nests[nest.kind + COLUMNS * if (nest.row == 3) 0 else 1]
+            // Sem bumbo que a espalhe, a areia que nenhuma nota usa volta ao lugar mesmo com a música tocando.
+            val home = quiet >= STILL_AFTER || k.idle > IDLE_AFTER && shock[2] > IDLE_AFTER
+            simulate.set("uNest", nest.x, nest.y, nest.size, if (home) 1f else 0f)
+            simulate.set("uOther", other.x, other.y, other.size, SPARE[nest.row])
+            simulate.set("uNestKind", nest.kind)
             gl.dispatchCompute(if (reset) GRAINS / GROUP else (shown(s) + GROUP - 1) / GROUP, 1, 1)
         }
         gl.memoryBarrier(Gl.SHADER_STORAGE_BARRIER_BIT)
@@ -672,6 +733,19 @@ class ShapesEffect : GlEffect {
         const val KICK = -1
         const val LONER = -2
 
+        /** O gabarito: seno, triângulo, quadrada e serra, o tamanho de cada linha, a areia que sobra nela e o vão entre as silhuetas. */
+        const val COLUMNS = 4
+        const val GAP = 0.30f
+        val ROWS = floatArrayOf(1f, 0.76f, 0.58f, 0.44f)
+        val SPARE = floatArrayOf(0f, 0f, 0.17f, 0.37f)
+
+        /** Quanto silêncio até toda a areia voltar ao gabarito, em segundos, e quanto espera a de um sólido que nenhuma nota usa. */
+        const val STILL_AFTER = 0.7f
+        const val IDLE_AFTER = 1.2f
+
+        /** Quanto o último grão leva para cair e atravessar a tela até o desenho dele, em segundos. */
+        const val HOMECOMING = 4.3f
+
         /** Quanto a nota mais curta fica inteira, em segundos. */
         const val SEEN = 0.38f
         const val RINGS = 44
@@ -748,7 +822,36 @@ uniform vec4 uShock;        // de onde o bumbo saiu, há quanto tempo, força
 uniform vec4 uBall;         // raio, quanto já se juntou, estouro, quanto treme
 uniform vec4 uBallTurn[3];
 uniform vec3 uTouch;
+uniform vec4 uNest;         // a silhueta em que esta areia descansa: x, y, tamanho, e 1 quando é hora de voltar a ela
+uniform vec4 uOther;        // a que recebe a sobra: x, y, tamanho, quanto sobra
+uniform int uNestKind;
 const vec3 LAMP = vec3(-0.40, -0.62, 0.675);
+
+vec2 outline(float a) {
+  vec2 way = vec2(cos(a), sin(a));
+  if (uNestKind == 1) return way * three(a) * 1.12;
+  if (uNestKind == 2) return way * four(a);
+  // A onda dente de serra enrolada em um círculo.
+  if (uNestKind == 3) return way * mix(0.74, 1.10, fract(a / TAU * 9.0));
+  return way;
+}
+
+// O lugar de um grão no gabarito, sempre o mesmo. Entre seis ângulos, vale mais o que anda mais no contorno: a linha sai por igual.
+vec2 nest(uint own) {
+  vec4 at = rand(own) < uOther.w ? uOther : uNest;
+  float sum = 0.0;
+  vec2 from = vec2(0.0), to = from;
+  for (int k = 0; k < 6; ++k) {
+    float a = rand(own) * TAU;
+    vec2 p = outline(a - 0.015), q = outline(a + 0.015);
+    float walk = distance(p, q);
+    sum += walk;
+    if (rand(own) * sum <= walk) { from = p; to = q; }
+  }
+  // O traço tem a mesma espessura em todas, de alguns grãos, e uns poucos caíram ao lado.
+  float r = 0.0065 * sqrt(-2.0 * log(rand(own) + 1e-4)) + 0.12 * pow(rand(own), 16.0), way = rand(own) * TAU;
+  return at.xy + at.z * mix(from, to, rand(own)) + r * vec2(cos(way), sin(way));
+}
 
 void main() {
   uint i = gl_GlobalInvocationID.x + uint(uFirst);
@@ -757,8 +860,7 @@ void main() {
   float nature = rand(own), nature2 = rand(own), nature3 = rand(own), order = rand(own), turnIn = rand(own);
   vec4 g = grains[i].place, v = grains[i].speed;
   if (uReset == 1) {
-    float r = sqrt(-2.0 * log(rand(s) + 1e-4)) * mix(0.04, 0.17, nature), a = rand(s) * TAU;
-    g = vec4(uSpot.xy + r * vec2(cos(a), sin(a)), 0.0, 1.0);
+    g = vec4(nest(own), 0.0, 1.0);
     v = vec4(0.0, 0.0, 0.0, -1.0);
   }
   float lat = asin(clamp(nature * 2.0 - 1.0, -1.0, 1.0)), lon = nature2 * TAU;
@@ -816,6 +918,7 @@ void main() {
     } else {
       v.xy *= exp(-uDt * 11.0);
       v.w = -1.0;
+      if (uNest.w > 0.0) g.xy += (nest(own) - g.xy) * (1.0 - exp(-uDt * mix(2.2, 5.0, nature3)));
       if (uJolt > 0.5 && rand(s) < uDt * 12.0) v.z = uJolt * (0.10 + 0.50 * rand(s) * nature3);
       // A onda do bumbo passa e joga a areia para o alto e para fora.
       vec2 away = g.xy - uShock.xy;
@@ -830,7 +933,8 @@ void main() {
     vec2 d = g.xy - uTouch.xy;
     float near = exp(-dot(d, d) / 0.022) * uTouch.z;
     if (near > mix(0.02, 0.75, nature * nature2)) v.xy += normalize(d + 1e-4) * near * uDt * 16.0;
-    for (int n = 0; n < uCoveredCount; ++n) {
+    // O gabarito já fica na área livre: ali ninguém precisa sair do lugar.
+    for (int n = 0; n < uCoveredCount && uNest.w == 0.0; ++n) {
       vec2 outward;
       float inside = buried(g.xy, uCovered[n], outward);
       if (inside > -0.02 - 0.34 * nature3 * nature3) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
