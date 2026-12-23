@@ -1,0 +1,42 @@
+{
+ "fonte": "059-shchedryk",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "144",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "144",
+   "ate": "180",
+   "em": 69120,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "180",
+   "ate": "204",
+   "em": 86400,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
