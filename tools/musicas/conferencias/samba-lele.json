@@ -1,0 +1,90 @@
+{
+ "fonte": "074-samba-lele",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 3840,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 19200,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 26880,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 34560,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 49920,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 57600,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 65280,
+   "transpoe": 10
+  }
+ ],
+ "excecoes": []
+}
