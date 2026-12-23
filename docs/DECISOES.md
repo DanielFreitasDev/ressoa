@@ -216,3 +216,28 @@ novo começa a chegar 1,2 s antes. A última cena é sempre a Constelação, que
 ## D53. Travar o efeito vale por área
 Quem gosta do Osciloscópio nas ondas pode querer o Rio de notas nas músicas. Por isso a trava é guardada em cada área. Na Frequência, o
 automático segue a família da brincadeira: grave treme no Alto-falante, natureza vai para a Água, bicho desenha a onda.
+
+## D54. O pedido de som não é devolvido durante uma ligação
+Quando o telefone toca, o Android avisa que a perda é passageira e devolve a vez no fim. Se o app desistisse do pedido, a música nunca
+voltaria sozinha.
+
+## D55. As versões eletrônicas citam a melodia sem retoque
+Seis regras do conferente de músicas julgam a composição (motivo, frases, contraste, tempos fortes, saltos e ponto alto) e não valem para
+uma melodia que já existe. No lugar delas entraram dois testes: o tema tem as notas da música de origem, e o acorde novo combina com ele
+quase tanto quanto o original.
+
+## D56. La Cumparsita fica
+Está no pedido e é livre pela autoria registrada: Matos Rodríguez morreu em 1948. Roberto Firpo, morto em 1969, dizia ter composto parte
+dela. A ressalva aparece em `docs/MUSICAS.md`.
+
+## D57. O APK só tem 64 bits e dois idiomas
+O motor é compilado para arm64 e x86_64. Sem esse corte, as bibliotecas de terceiros fariam o APK se oferecer a celulares de 32 bits, onde
+ele fecharia ao abrir. O mesmo corte vale para os textos: ficam português e inglês.
+
+## D58. A língua do app é a dos textos na tela
+Nomes de timbre, estilo e efeito vêm em par, português e inglês. Quem decide qual mostrar é um texto do próprio app, e não a lista de
+línguas do celular: num aparelho em francês e inglês, o Android escolhe os textos em inglês, e os nomes seguem juntos.
+
+## D59. A chave que assina mora fora do projeto
+O Gradle lê o endereço e a senha de um arquivo na pasta de configuração do usuário ou da variável `RESSOA_ASSINATURA`. Sem ela o projeto
+compila do mesmo jeito, só que a versão final sai sem assinatura.

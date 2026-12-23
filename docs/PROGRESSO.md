@@ -6,15 +6,15 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 
 | # | Item | Estado | Prova |
 |---|---|---|---|
-| 1 | Release compila e testes passam | a fazer | |
-| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | feito para a tela Frequência | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
+| 1 | Release compila e testes passam | a versão final compila, assina e abre no emulador (23/12/2026); testes de tudo no fim | `tools/testes.sh` |
+| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | Frequência, Músicas, Criar, Editor, Caixinha e Brincar abertos na versão final, no escuro; falta o claro e Notas | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
 | 3 | 60 Hz da tela sai a 60 Hz no PipeWire | feito em debug, repetir na versão final | 60,0000 Hz em 5,97 s sem corte (`tools/medir_saida.py 6 60`), 23/12/2026 |
-| 4 | 100 músicas aprovadas | a fazer | |
+| 4 | 100 músicas aprovadas | 109 de 109; falta medir o volume de todas depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py` |
 | 5 | Comando de contagens | a fazer | |
 | 6 | Seção 12 medida em `docs/RESULTADOS.md` | a fazer | |
 | 7 | Três rodadas de revisão visual | a fazer | |
 | 8 | Conferência independente do pedido | a fazer | |
-| 9 | Créditos completos | a fazer | |
+| 9 | Créditos completos | feito; os testes acusam som, partitura ou biblioteca sem crédito | `docs/CREDITOS.md`, `tools/teste_creditos.py`, `:app:confereBibliotecas` |
 | 10 | Repositório público e README conferido | a fazer | |
 | 11 | Release publicada e APK testado | a fazer | |
 | 12 | Relatório final | a fazer | |
@@ -58,15 +58,17 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | Mistura automática, volume por música e estúdio de medida (`:studio`) | na main; volumes ainda estimados, medir no fim |
 | 109 músicas do Anexo A | na main, cada uma aprovada por um conferente que não a escreveu |
 | Polimento das 109 e auditoria das curiosidades | na main: 71 melhoras, 82 curiosidades reescritas com fonte |
-| 20 versões eletrônicas de clássicos (`versoes`) | em andamento desde 23/12/2026, 6 h |
+| 20 versões eletrônicas de clássicos | na main; falta a conferência de outro agente, junto com a segunda versão das 30 |
 | Editor, Caixinha, Criar e Brincar | na main e conferidos; Brincar e Caixinha já corrigidos; o resto em `acertos-telas` e `acertos-criar` |
 | 40 toques, aba Toques, compartilhar em M4A, WAV, MIDI, vídeo e `.ressoa` | na main; conferidos; 15 acertos em `exportar` |
 | Dois tocadores sobre o mesmo motor e peças de tela comuns (`:playback`, `:sound-ui`) | na main |
 | Osciloscópio, Água, Alto-falante | na main |
 | Música e arquivo do celular movendo os efeitos, modo automático, escolha do efeito, vibração com o grave | na main |
-| Lissajous, Cordas, Formas, Fogos (`efeitos-notas`); Rio de notas, Aurora, Dunas, Constelação (`efeitos-musica`) | a seguir |
+| Lissajous, Cordas, Formas, Fogos (`efeitos-notas`); Rio de notas, Aurora, Dunas, Constelação (`efeitos-musica`) | em andamento desde 23/12/2026, 8 h |
+| Placa, Osciloscópio, Água e Alto-falante com músicas inteiras (`efeitos-base`) | em andamento desde 23/12/2026, 8 h |
+| Assinatura, versão final otimizada, testes no GitHub Actions | na main; o Actions só roda depois do primeiro envio |
 | Notas (`tela-notas`) | em andamento desde 23/12/2026, 4 h |
-| Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` (`creditos`) | em andamento desde 23/12/2026, 7 h |
+| Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | na main |
 
 ## O que falta lembrar
 
@@ -84,5 +86,7 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 - Brincar: falta testar com dez dedos de verdade, a 120 fps, com leitor de tela e com "Reduzir efeitos", e contar os clarões.
 - `tools/musicas/contorno.py` precisa rodar depois de qualquer mudança em `eletronica.json`.
 - No editor: aceitar timbres criados pela pessoa e trocar o papel de uma faixa (`SongEditor` ainda não faz nenhum dos dois).
-- O wrapper do Gradle ainda é o do modelo do Android CLI: rodar `gradlew wrapper` e conferir a soma do jar 9.9.4 antes de publicar.
+- Chave que assina o APK: `~/.config/ressoa/assinatura/`, com um LEIA-ME. Ela nunca entra no repositório.
+- Depois que as músicas pararem de mudar, rodar também `tools/creditos.py` e `tools/musicas/lista.py`.
+- Abrir pela primeira vez no emulador, com a máquina ocupada, levou 3,0 s: medir de novo com ela livre e com o Baseline Profile.
 - Reservas aprovadas e ainda sem uso: 103, 108, 109, 110, 117, 122.
