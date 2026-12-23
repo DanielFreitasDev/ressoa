@@ -3,13 +3,18 @@ package app.ressoa.feature.speaker
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -36,9 +42,12 @@ import app.ressoa.design.PlateTabs
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.isLow
+import app.ressoa.design.isWide
 import app.ressoa.design.plateScroll
 import app.ressoa.playback.OutputRoute
 import app.ressoa.visual.android.LocalStage
+import app.ressoa.design.R as DesignR
 import java.util.Locale
 
 /** Achar o ponto, treme-caixa, proteção e sincronia da caixinha em uso, e o que se guardou das outras. */
@@ -55,25 +64,43 @@ fun SpeakerScreen(state: SpeakerState, onBack: () -> Unit, modifier: Modifier = 
     KeepAwake(state.measuring)
     // Esta tela cobre o palco: o que ela arruma não pode mexer na areia de trás.
     CompositionLocalProvider(LocalStage provides null) {
-        Column(modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier.fillMaxSize()) {
+            // Em uma tira de tela dividida, o nome da caixinha dá o lugar dele ao que a pessoa lê e aperta.
+            val low = !isWide(maxWidth, maxHeight) && isLow(maxHeight, LocalDensity.current.fontScale)
             if (!route.isSpeaker) {
-                PlateHeader(stringResource(R.string.speaker_title), onBack)
-                NoSpeaker(state, route)
-                return@Column
+                Column {
+                    PlateHeader(stringResource(R.string.speaker_title), onBack)
+                    NoSpeaker(state, route, low)
+                }
+                return@BoxWithConstraints
             }
-            PlateHeader(here?.name ?: route.name, onBack)
             val names = listOf(
                 stringResource(R.string.tab_spot), stringResource(R.string.tab_shake), stringResource(R.string.tab_guard),
                 stringResource(R.string.tab_sync), stringResource(R.string.tab_saved),
             )
             val accent = { if (sounding) m.frequency(state.shownHz(here)) else m.grain }
-            PlateTabs(names, state.tab.ordinal, { state.open(SpeakerTab.entries[it]) }, accent)
-            when (state.tab) {
-                SpeakerTab.SPOT, SpeakerTab.SHAKE, SpeakerTab.GUARD -> Bench(state, route, here, sounding)
-                SpeakerTab.SYNC -> SyncBench(state, here)
-                SpeakerTab.SAVED -> Column(
-                    Modifier.fillMaxWidth().plateScroll(), horizontalAlignment = Alignment.CenterHorizontally,
-                ) { SavedSpeakers(state, route.key) }
+            val tabs: @Composable (Modifier) -> Unit = { place ->
+                PlateTabs(names, state.tab.ordinal, { state.open(SpeakerTab.entries[it]) }, accent, place)
+            }
+            Column(Modifier.fillMaxSize()) {
+                if (low) {
+                    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onBack) {
+                            Icon(RessoaIcons.Back, stringResource(DesignR.string.go_back), Modifier.size(24.dp), tint = m.grain)
+                        }
+                        tabs(Modifier.weight(1f))
+                    }
+                } else {
+                    PlateHeader(here?.name ?: route.name, onBack)
+                    tabs(Modifier)
+                }
+                when (state.tab) {
+                    SpeakerTab.SPOT, SpeakerTab.SHAKE, SpeakerTab.GUARD -> Bench(state, route, here, sounding)
+                    SpeakerTab.SYNC -> SyncBench(state, here)
+                    SpeakerTab.SAVED -> Column(
+                        Modifier.fillMaxWidth().plateScroll(), horizontalAlignment = Alignment.CenterHorizontally,
+                    ) { SavedSpeakers(state, route.key) }
+                }
             }
         }
     }
@@ -91,12 +118,12 @@ private fun KeepAwake(on: Boolean) {
 
 /** Sem caixinha: uma frase diz o que fazer, e as guardadas continuam à mão. */
 @Composable
-private fun NoSpeaker(state: SpeakerState, route: OutputRoute) {
+private fun NoSpeaker(state: SpeakerState, route: OutputRoute, low: Boolean) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().plateScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Deitado, um desenho menor deixa ver que há mais coisa embaixo.
         val tall = LocalConfiguration.current.screenHeightDp >= 500
-        PhoneOnSpeaker(Modifier.fillMaxWidth().height(if (tall) 190.dp else 104.dp), phone = false)
+        if (!low) PhoneOnSpeaker(Modifier.fillMaxWidth().height(if (tall) 190.dp else 104.dp), phone = false)
         Statement(stringResource(R.string.none_title), stringResource(R.string.none_text))
         PlateKey(
             stringResource(R.string.none_bluetooth),
@@ -113,17 +140,18 @@ private fun NoSpeaker(state: SpeakerState, route: OutputRoute) {
     }
 }
 
-/** Assunto em letra grande e uma frase de apoio. */
+/** Assunto em letra grande e uma frase de apoio. Com [low], o assunto é menor, para a frase também aparecer. */
 @Composable
-internal fun Statement(title: String, text: String, modifier: Modifier = Modifier) {
+internal fun Statement(title: String, text: String, modifier: Modifier = Modifier, low: Boolean = false) {
     val m = Ressoa.material
     Column(modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 24.dp)) {
         Text(
-            title, Modifier.fillMaxWidth().semantics { heading() }, style = RessoaType.material.headlineMedium.balanced(), color = m.grain,
-            textAlign = TextAlign.Center,
+            title, Modifier.fillMaxWidth().semantics { heading() }, color = m.grain, textAlign = TextAlign.Center,
+            style = (if (low) RessoaType.material.titleLarge else RessoaType.material.headlineMedium).balanced(),
         )
         Text(
-            text, Modifier.fillMaxWidth().padding(top = 8.dp), style = RessoaType.material.bodyLarge.balanced(), color = m.resting,
+            text, Modifier.fillMaxWidth().padding(top = if (low) 2.dp else 8.dp), color = m.resting,
+            style = RessoaType.material.bodyLarge.balanced(),
             textAlign = TextAlign.Center,
         )
     }

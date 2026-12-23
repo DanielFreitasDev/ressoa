@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,22 +53,41 @@ internal fun ColumnScope.HzPad(
     val shown = typed.ifEmpty { current?.let { plainHz(it, locale) } ?: "0" }
     val ink = remember(typed.isEmpty(), m) { mutableStateOf(if (typed.isEmpty()) m.resting else m.grain) }
     BackHandler(onBack = onCancel)
-    HzNumber(
-        { shown }, { value?.coerceIn(LIMITS) ?: current ?: 60.0 }, ink, m.resting,
-        Modifier.padding(horizontal = 20.dp).semantics {
-            contentDescription = "$shown Hz"
-            liveRegion = LiveRegionMode.Polite
-        },
-        sizes.number,
-    )
-    Text(
-        hint, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), style = RessoaType.material.bodyMedium,
-        color = if (typed.length < 2 || valid) m.resting else m.warning,
-    )
+    val done: () -> Unit = { if (valid) onDone(value!!) else if (typed.isEmpty()) onCancel() }
+    val number: @Composable (Modifier) -> Unit = { place ->
+        HzNumber(
+            { shown }, { value?.coerceIn(LIMITS) ?: current ?: 60.0 }, ink, m.resting,
+            place.semantics {
+                contentDescription = "$shown Hz"
+                liveRegion = LiveRegionMode.Polite
+            },
+            if (sizes.low) 48.dp else sizes.number,
+        )
+    }
+    val hinted: @Composable (Modifier) -> Unit = { place ->
+        Text(
+            hint, place.fillMaxWidth(), style = RessoaType.material.bodyMedium,
+            color = if (typed.length < 2 || valid) m.resting else m.warning,
+        )
+    }
+    val erase: @Composable (Modifier) -> Unit = { place ->
+        RepeatKey("", stringResource(R.string.pad_clear), { typed = typed.dropLast(1) }, place, icon = RessoaIcons.Backspace)
+    }
+    // Em uma tira, Apagar e Pronto sobem para o lado do número, e a explicação desce para depois das teclas.
+    if (sizes.low) {
+        Row(Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+            number(Modifier.weight(1f))
+            erase(Modifier.width(52.dp).height(48.dp))
+            PlateKey(stringResource(R.string.pad_done), done, Modifier.height(48.dp))
+        }
+    } else {
+        number(Modifier.padding(horizontal = 20.dp))
+        hinted(Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+    }
+    val gap = if (sizes.low) 6.dp else 8.dp
     Column(
-        Modifier.weight(1f, fill = false).plateScroll().widthIn(max = 460.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.weight(1f, fill = false).plateScroll().widthIn(max = 460.dp).padding(horizontal = 16.dp, vertical = gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         fun press(c: Char) {
             if (typed.length < 3 && !(typed.isEmpty() && c == '0')) typed += c
@@ -74,10 +95,9 @@ internal fun ColumnScope.HzPad(
         // Deitado, os algarismos cabem em duas fileiras.
         val rows = if (sizes.short) listOf("12345", "67890") else listOf("123", "456", "789")
         rows.forEach { row -> KeyRow { row.forEach { c -> Digit(c, Modifier.weight(1f).heightIn(min = 48.dp), ::press) } } }
-        val done: () -> Unit = { if (valid) onDone(value!!) else if (typed.isEmpty()) onCancel() }
-        KeyRow {
+        if (sizes.low) hinted(Modifier.padding(horizontal = 4.dp)) else KeyRow {
             val each = Modifier.weight(1f).heightIn(min = 48.dp)
-            RepeatKey("", stringResource(R.string.pad_clear), { typed = typed.dropLast(1) }, each, icon = RessoaIcons.Backspace)
+            erase(each)
             if (!sizes.short) Digit('0', each, ::press)
             PlateKey(stringResource(R.string.pad_done), done, each)
         }

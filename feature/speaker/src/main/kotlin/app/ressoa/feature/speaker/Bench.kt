@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -75,20 +77,27 @@ import app.ressoa.engine.WaveKind
 import app.ressoa.playback.OutputRoute
 import app.ressoa.theory.Pitch
 
-/** Ponto, Treme-caixa e Proteção falam do mesmo relevo: ele fica no lugar, e o que muda é o que está marcado nele e os controles. */
+/**
+ * Ponto, Treme-caixa e Proteção falam do mesmo relevo: ele fica no lugar, e o que muda é o que está marcado nele e os controles. Só em
+ * uma tira de tela dividida ele sai, e os controles ficam com tudo.
+ */
 @Composable
 internal fun Bench(state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean) {
-    // Com a letra grande, o que não couber nos controles rola: o relevo nunca some.
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = if (isWide(maxWidth, maxHeight)) Dp.Unspecified else maxHeight * 0.64f
-        StageFrame(stage = { place -> Relief(state, route, here, sounding, place) }) { sizes, _ ->
-            Controls(state, route, here, sounding, sizes, Modifier.heightIn(max = room))
+        val wide = isWide(maxWidth, maxHeight)
+        val bare = !wide && maxHeight < 160.dp + 100.dp * LocalDensity.current.fontScale
+        // Com a letra grande, o que não couber nos controles rola: o relevo continua à vista.
+        val room = if (wide) Modifier else if (bare) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight * 0.64f)
+        StageFrame(stage = { place -> if (!bare) Relief(state, route, here, sounding, place) }, fitsLow = true) { sizes, _ ->
+            Controls(state, route, here, sounding, sizes, bare, room)
         }
     }
 }
 
 @Composable
-private fun Controls(state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, sizes: PlateSizes, modifier: Modifier) {
+private fun Controls(
+    state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, sizes: PlateSizes, bare: Boolean, modifier: Modifier,
+) {
     AnimatedContent(
         if (state.typingReach) null else state.tab, modifier,
         transitionSpec = {
@@ -99,12 +108,19 @@ private fun Controls(state: SpeakerState, route: OutputRoute, here: Speaker?, so
         contentAlignment = Alignment.BottomCenter,
         label = "passo",
     ) { tab ->
-        Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = sizes.gap), horizontalAlignment = Alignment.CenterHorizontally) {
+        val room = when {
+            bare -> Modifier.fillMaxHeight()
+            sizes.low -> Modifier
+            else -> Modifier.padding(top = 8.dp, bottom = sizes.gap)
+        }
+        Column(Modifier.fillMaxWidth().then(room), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Sem o relevo, a linha que ficava em cima dele vai para junto do que se lê.
+            val reach: @Composable () -> Unit = { if (bare) ReachLine(state, route, here) }
             when (tab) {
-                SpeakerTab.SHAKE -> ShakeControls(state, here, sounding, sizes)
-                SpeakerTab.GUARD -> GuardControls(state, route, sizes)
+                SpeakerTab.SHAKE -> ShakeControls(state, here, sounding, sizes, bare, reach)
+                SpeakerTab.GUARD -> GuardControls(state, route, sizes, bare, reach)
                 null -> ReachPad(state, route, sizes)
-                else -> SpotControls(state, here, sizes)
+                else -> SpotControls(state, here, sizes, bare, reach)
             }
         }
     }
@@ -120,8 +136,7 @@ private fun Relief(state: SpeakerState, route: OutputRoute, here: Speaker?, soun
     val spot = here?.shakeHz?.toDouble()
     val tab = state.tab
     Column(modifier) {
-        val guarded = tab == SpeakerTab.SHAKE && settings.speakerProtection && state.shakeHz(here) < route.guardHz
-        ReachLine(state, route, here, guarded)
+        ReachLine(state, route, here)
         val lost = tab == SpeakerTab.SPOT && !state.measuring && spot == null && state.curve == null
         Crossfade(lost, Modifier.weight(1f), tween(260), label = "instrução") { lost ->
             if (lost) {
@@ -148,10 +163,12 @@ private fun Relief(state: SpeakerState, route: OutputRoute, here: Speaker?, soun
     }
 }
 
-/** Até onde vai o grave dela e de onde veio esse número. Com [guarded], avisa que a frequência escolhida sai mais baixa. */
+/** Até onde vai o grave dela e de onde veio esse número. No treme-caixa, avisa se a frequência escolhida sai mais baixa. */
 @Composable
-private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?, guarded: Boolean) {
+private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?) {
     val m = Ressoa.material
+    val settings by state.settings.collectAsStateWithLifecycle()
+    val guarded = state.tab == SpeakerTab.SHAKE && settings.speakerProtection && state.shakeHz(here) < route.guardHz
     val locale = LocalConfiguration.current.locales[0]
     val low = route.lowHz
     val source = state.reachSource(here, state.announcedHz(route) != null)
@@ -162,10 +179,9 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?, g
         source == ReachSource.MEASURED -> stringResource(R.string.reach_measured, plainHz(low, locale))
         else -> stringResource(R.string.reach_typed, plainHz(low, locale))
     }
-    Row(
-        Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 44.dp).padding(start = 20.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Roomy(
+        120.dp, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 44.dp).padding(start = 20.dp, end = 12.dp),
+    ) { roomy ->
         Text(
             text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = RessoaType.material.bodyMedium,
             color = if (guarded) m.warning else m.resting,
@@ -173,7 +189,7 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?, g
         // Na proteção, sem saber o grave, a mesma ação já está em uma tecla grande.
         if (!state.typingReach && !state.measuring && !(low == null && state.tab == SpeakerTab.GUARD)) {
             val action = stringResource(if (low == null) R.string.reach_tell else R.string.reach_change)
-            QuietAction(action, RessoaIcons.Draw, { state.typingReach = true })
+            QuietAction(action, RessoaIcons.Draw, { state.typingReach = true }, bare = !roomy)
         }
     }
 }
@@ -181,7 +197,9 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?, g
 // ---- achar o ponto ----
 
 @Composable
-private fun ColumnScope.SpotControls(state: SpeakerState, here: Speaker?, sizes: PlateSizes) {
+private fun ColumnScope.SpotControls(
+    state: SpeakerState, here: Speaker?, sizes: PlateSizes, bare: Boolean, reach: @Composable () -> Unit,
+) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
@@ -193,8 +211,10 @@ private fun ColumnScope.SpotControls(state: SpeakerState, here: Speaker?, sizes:
             override val value get() = if (state.measuring) m.frequency(state.sweep.hz(state.elapsed)) else m.grain
         }
     }
+    // A tecla fica fora do que rola: ela tem de estar inteira, por mais baixa que a janela seja.
+    val key = measuring && !sizes.low
     Column(
-        Modifier.weight(1f, fill = false).heightIn(min = sizes.number + sizes.note + 84.dp).plateScroll(),
+        Modifier.weight(1f, fill = bare).heightIn(min = sizes.number + sizes.note + if (key) 6.dp else 84.dp).plateScroll(),
         verticalArrangement = Arrangement.Center,
     ) {
         if (measuring) {
@@ -207,7 +227,6 @@ private fun ColumnScope.SpotControls(state: SpeakerState, here: Speaker?, sizes:
                 stringResource(if (state.bumped) R.string.spot_bumped_now else if (second) R.string.spot_second else R.string.spot_first),
                 sizes, if (state.bumped) m.warning else m.resting,
             )
-            HereKey(ink, state::markHere, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 66.dp))
         } else if (spot != null) {
             HzNumber(
                 { oneDecimal(spot, locale) }, { spot }, ink, m.resting,
@@ -215,20 +234,28 @@ private fun ColumnScope.SpotControls(state: SpeakerState, here: Speaker?, sizes:
             )
             Line(Pitch.nearest(spot).label(english), sizes)
             Verdict(state, state.outcome)
+            reach()
         } else {
             Statement(
                 stringResource(R.string.spot_title), verdict(state, state.outcome) ?: stringResource(R.string.spot_how),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, sizes.low,
             )
+            reach()
         }
     }
+    if (key) HereKey(ink, state::markHere, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).height(66.dp))
     val muted by state.muted.collectAsStateWithLifecycle()
     if (muted) FitText(stringResource(R.string.muted), RessoaType.material.labelLarge, m.warning, Modifier.padding(horizontal = 20.dp))
     DiscRow(sizes) {
-        val action = if (measuring) R.string.spot_stop else if (spot != null) R.string.spot_again else R.string.spot_start
-        Box(Modifier.weight(1f))
-        Disc(measuring, ink, stringResource(action), state::toggleMeasuring, sizes)
-        Box(Modifier.weight(1f))
+        val action = stringResource(if (measuring) R.string.spot_stop else if (spot != null) R.string.spot_again else R.string.spot_start)
+        // Em uma tira, "É aqui!" fica ao lado do disco, sempre à mão, e o disco já começa no canto para não sair de baixo do dedo.
+        if (!sizes.low) Box(Modifier.weight(1f))
+        Disc(measuring, ink, action, state::toggleMeasuring, sizes)
+        when {
+            !sizes.low -> Box(Modifier.weight(1f))
+            measuring -> HereKey(ink, state::markHere, Modifier.weight(1f).height(54.dp))
+            else -> FitText(action, RessoaType.readout.upTo(24.dp), m.resting, Modifier.weight(1f).clearAndSetSemantics { })
+        }
     }
 }
 
@@ -275,7 +302,9 @@ private fun HereKey(color: State<Color>, onClick: () -> Unit, modifier: Modifier
 // ---- treme-caixa ----
 
 @Composable
-private fun ColumnScope.ShakeControls(state: SpeakerState, here: Speaker?, sounding: Boolean, sizes: PlateSizes) {
+private fun ColumnScope.ShakeControls(
+    state: SpeakerState, here: Speaker?, sounding: Boolean, sizes: PlateSizes, bare: Boolean, reach: @Composable () -> Unit,
+) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
@@ -283,24 +312,28 @@ private fun ColumnScope.ShakeControls(state: SpeakerState, here: Speaker?, sound
     val hz = state.shakeHz(here)
     val ink = animateColorAsState(if (sounding) m.frequency(hz) else m.grain, tween(140), label = "cor da nota")
     val spoken = oneDecimal(hz, locale) + " Hz, " + Pitch.nearest(hz).label(english)
-    HzNumber(
-        { oneDecimal(hz, locale) }, { hz }, ink, m.resting, Modifier.padding(horizontal = 20.dp).semantics { contentDescription = spoken },
-        sizes.number,
-    )
     val moved = here?.shakeHz != null && state.isOffTheSpot(here)
-    Line(
-        when {
-            here?.shakeHz == null -> stringResource(R.string.shake_no_spot)
-            moved -> Pitch.nearest(hz).label(english)
-            else -> stringResource(R.string.shake_on_spot)
-        },
-        sizes,
-    ) {
-        val action = Modifier.height(sizes.note)
-        if (moved) QuietAction(stringResource(R.string.shake_back), RessoaIcons.Undo, state::backToSpot, action)
-        if (moved || here?.shakeHz == null) QuietAction(stringResource(R.string.shake_keep), RessoaIcons.Save, state::keepSpot, action)
-    }
-    Column(Modifier.weight(1f, fill = false).plateScroll()) {
+    Reading(sizes, bare, {
+        HzNumber(
+            { oneDecimal(hz, locale) }, { hz }, ink, m.resting,
+            Modifier.padding(horizontal = 20.dp).semantics { contentDescription = spoken }, sizes.number,
+        )
+        Line(
+            when {
+                here?.shakeHz == null -> stringResource(R.string.shake_no_spot)
+                moved -> Pitch.nearest(hz).label(english)
+                else -> stringResource(R.string.shake_on_spot)
+            },
+            sizes,
+        ) { roomy ->
+            val action = Modifier.height(sizes.note)
+            if (moved) QuietAction(stringResource(R.string.shake_back), RessoaIcons.Undo, state::backToSpot, action, !roomy)
+            if (moved || here?.shakeHz == null) {
+                QuietAction(stringResource(R.string.shake_keep), RessoaIcons.Save, state::keepSpot, action, !roomy)
+            }
+        }
+        reach()
+    }) {
         PlateToggle(
             stringResource(R.string.shake_songs), settings.songsUseSpot, state::setSongsUseSpot,
             detail = stringResource(R.string.shake_songs_detail),
@@ -311,16 +344,17 @@ private fun ColumnScope.ShakeControls(state: SpeakerState, here: Speaker?, sound
         )
     }
     DiscRow(sizes) {
-        StepKeys(listOf(-1.0, -0.1), state)
+        StepKeys(listOf(-1.0, -0.1), state, sizes.low)
         Disc(sounding, ink, stringResource(if (sounding) R.string.shake_stop else R.string.shake_play), state::toggleShake, sizes)
-        StepKeys(listOf(0.1, 1.0), state)
+        StepKeys(listOf(0.1, 1.0), state, sizes.low)
     }
 }
 
 @Composable
-private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState) {
+private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState, low: Boolean) {
     val locale = LocalConfiguration.current.locales[0]
-    Row(Modifier.weight(1f).fillMaxHeight().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val height = Modifier.fillMaxHeight().padding(vertical = if (low) 4.dp else 14.dp)
+    Row(Modifier.weight(1f).then(height), horizontalArrangement = Arrangement.spacedBy(if (low) 4.dp else 8.dp)) {
         steps.forEach { step ->
             val size = plainHz(kotlin.math.abs(step), locale)
             RepeatKey(
@@ -334,27 +368,40 @@ private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState) {
 // ---- proteção ----
 
 @Composable
-private fun ColumnScope.GuardControls(state: SpeakerState, route: OutputRoute, sizes: PlateSizes) {
+private fun ColumnScope.GuardControls(
+    state: SpeakerState, route: OutputRoute, sizes: PlateSizes, bare: Boolean, reach: @Composable () -> Unit,
+) {
     val m = Ressoa.material
     val locale = LocalConfiguration.current.locales[0]
     val settings by state.settings.collectAsStateWithLifecycle()
     val on = settings.speakerProtection
     val from = route.guardHz
     val ink = animateColorAsState(if (on) m.grain else m.resting, tween(140), label = "número")
-    if (from > 0) {
-        HzNumber(
-            { plainHz(from, locale) }, { from }, ink, m.resting,
-            Modifier.padding(horizontal = 20.dp).semantics { contentDescription = plainHz(from, locale) + " Hz" }, sizes.number,
-        )
-        Line(stringResource(if (on) R.string.guard_from else R.string.guard_off), sizes, if (on) m.resting else m.warning)
-    } else {
-        Statement(stringResource(R.string.guard_unknown), stringResource(R.string.guard_unknown_text), Modifier.padding(vertical = 10.dp))
-        PlateKey(
-            stringResource(R.string.guard_tell), { state.typingReach = true },
-            Modifier.padding(bottom = 10.dp).widthIn(min = 220.dp).heightIn(min = 52.dp),
-        )
+    val reading: @Composable ColumnScope.() -> Unit = {
+        when {
+            // Em uma tira só cabe a pergunta, que espera a resposta.
+            sizes.low && state.askingToUnprotect -> Unit
+            from > 0 -> {
+                HzNumber(
+                    { plainHz(from, locale) }, { from }, ink, m.resting,
+                    Modifier.padding(horizontal = 20.dp).semantics { contentDescription = plainHz(from, locale) + " Hz" }, sizes.number,
+                )
+                Line(stringResource(if (on) R.string.guard_from else R.string.guard_off), sizes, if (on) m.resting else m.warning)
+            }
+            else -> {
+                Statement(
+                    stringResource(R.string.guard_unknown), stringResource(R.string.guard_unknown_text),
+                    Modifier.padding(vertical = if (sizes.low) 2.dp else 10.dp), sizes.low,
+                )
+                PlateKey(
+                    stringResource(R.string.guard_tell), { state.typingReach = true },
+                    Modifier.padding(bottom = 10.dp).widthIn(min = 220.dp).heightIn(min = 52.dp).align(Alignment.CenterHorizontally),
+                )
+            }
+        }
+        if (!state.askingToUnprotect) reach()
     }
-    Column(Modifier.weight(1f, fill = false).heightIn(min = 132.dp).plateScroll()) {
+    Reading(sizes, bare, reading, least = 132.dp) {
         if (state.askingToUnprotect) {
             Text(
                 stringResource(R.string.guard_ask),
@@ -386,24 +433,46 @@ private fun ColumnScope.ReachPad(state: SpeakerState, route: OutputRoute, sizes:
 
 // ---- peças ----
 
+/** O número e o que vem embaixo dele. Só [more] rola; em uma tira rola tudo, porque o número sozinho já ocuparia o lugar inteiro. */
+@Composable
+private fun ColumnScope.Reading(
+    sizes: PlateSizes, bare: Boolean, reading: @Composable ColumnScope.() -> Unit, least: Dp = 0.dp,
+    more: @Composable ColumnScope.() -> Unit,
+) {
+    val roll = rememberScrollState()
+    if (!sizes.low) reading()
+    Column(Modifier.weight(1f, fill = bare).heightIn(min = if (sizes.low) 0.dp else least).plateScroll(roll)) {
+        if (sizes.low) reading()
+        more()
+    }
+}
+
+/** Uma linha com texto e ações. Com menos de [least] de largura, medida na letra normal, as ações ficam só com o desenho. */
+@Composable
+private fun Roomy(least: Dp, modifier: Modifier, content: @Composable RowScope.(roomy: Boolean) -> Unit) =
+    BoxWithConstraints(modifier, Alignment.CenterStart) {
+        val roomy = maxWidth >= least * LocalDensity.current.fontScale
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { content(roomy) }
+    }
+
 /** Linha de apoio, logo abaixo do número. */
 @Composable
-internal fun Line(text: String, sizes: PlateSizes, color: Color = Ressoa.material.resting, end: @Composable RowScope.() -> Unit = {}) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = sizes.note + 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SnugText(text, RessoaType.readoutCuts, color, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
-        end()
-    }
+internal fun Line(
+    text: String, sizes: PlateSizes, color: Color = Ressoa.material.resting, end: @Composable RowScope.(roomy: Boolean) -> Unit = {},
+) = Roomy(174.dp, Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = sizes.note + 6.dp)) { roomy ->
+    SnugText(text, RessoaType.readoutCuts, color, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+    end(roomy)
 }
 
 @Composable
 internal fun DiscRow(sizes: PlateSizes, content: @Composable RowScope.() -> Unit) = Row(
-    Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
+    if (sizes.low) Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 12.dp, vertical = 2.dp)
+    else Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
     verticalAlignment = Alignment.CenterVertically, content = content,
 )
 
 @Composable
-internal fun Disc(on: Boolean, color: State<Color>, description: String, onToggle: () -> Unit, sizes: PlateSizes) =
-    PlayDisc(on, remember { TimbreShape.of(WaveKind.SINE) }, color, description, onToggle, Modifier.padding(horizontal = 12.dp), sizes.pads)
+internal fun Disc(on: Boolean, color: State<Color>, description: String, onToggle: () -> Unit, sizes: PlateSizes) = PlayDisc(
+    on, remember { TimbreShape.of(WaveKind.SINE) }, color, description, onToggle,
+    Modifier.padding(horizontal = if (sizes.low) 8.dp else 12.dp), if (sizes.low) 56.dp else sizes.pads,
+)

@@ -209,11 +209,16 @@ private class Sand {
 
 private fun DrawScope.axis(m: Material, room: Room, labels: List<TextLayoutResult>) {
     engravedLine(m, room.ground + 2.dp.toPx())
+    var taken = Float.NEGATIVE_INFINITY
     AXIS.forEachIndexed { i, hz ->
         val x = room.x(hz.toDouble())
         val text = labels[i]
         drawLine(m.resting, Offset(x, room.ground + 3.dp.toPx()), Offset(x, room.ground + 7.dp.toPx()), 1.dp.toPx())
-        drawText(text, m.resting, Offset((x - text.size.width / 2f).coerceIn(0f, size.width - text.size.width), room.ground + 9.dp.toPx()))
+        // Em um relevo estreito com a letra grande, o número que encostaria no de antes não é escrito: o risco dele fica.
+        val left = (x - text.size.width / 2f).coerceIn(0f, size.width - text.size.width)
+        if (left < taken + 2.dp.toPx()) return@forEachIndexed
+        drawText(text, m.resting, Offset(left, room.ground + 9.dp.toPx()))
+        taken = left + text.size.width
     }
 }
 

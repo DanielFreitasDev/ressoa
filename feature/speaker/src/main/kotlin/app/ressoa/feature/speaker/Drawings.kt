@@ -38,10 +38,13 @@ internal fun PhoneOnSpeaker(modifier: Modifier = Modifier, phone: Boolean = true
     val m = Ressoa.material
     Spacer(
         modifier.drawWithCache {
-            val wide = min(min(size.width * 0.74f, 340.dp.toPx()), size.height * 1.9f)
+            // Baixo, tudo encolhe junto e desce, para a seta caber em cima do celular em vez de sair do desenho.
+            val room = if (phone) (size.height - 34.dp.toPx()) / 0.434f else size.height * 1.9f
+            val wide = min(min(size.width * 0.74f, 340.dp.toPx()), min(size.height * 1.9f, room)).coerceAtLeast(0f)
             val tall = wide * 0.40f
             val left = (size.width - wide) / 2
-            val top = (size.height - tall) / 2 + (if (phone) wide * 0.05f else 0f)
+            val middle = (size.height - tall) / 2 + (if (phone) wide * 0.05f else 0f)
+            val top = if (phone) max(middle, min(size.height - tall - 6.dp.toPx(), wide * 0.034f + 49.dp.toPx())) else middle
             val round = tall * 0.44f
             val cloth = cloth(left, top, wide, tall, round, 5.2.dp.toPx())
             onDrawBehind {
@@ -89,7 +92,9 @@ private fun DrawScope.phone(m: Material, left: Float, floor: Float, wide: Float)
     val x = left + wide / 2
     val tip = at.y - 12.dp.toPx()
     val head = 7.dp.toPx()
-    drawLine(m.resting, Offset(x, tip - 34.dp.toPx()), Offset(x, tip), 2.dp.toPx(), StrokeCap.Round)
+    val shaft = min(34.dp.toPx(), tip - 1.dp.toPx())
+    if (shaft < head * 1.5f) return
+    drawLine(m.resting, Offset(x, tip - shaft), Offset(x, tip), 2.dp.toPx(), StrokeCap.Round)
     drawLine(m.resting, Offset(x - head, tip - head), Offset(x, tip), 2.dp.toPx(), StrokeCap.Round)
     drawLine(m.resting, Offset(x + head, tip - head), Offset(x, tip), 2.dp.toPx(), StrokeCap.Round)
 }
