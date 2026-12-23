@@ -87,7 +87,8 @@ internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> 
     Row(Modifier.fillMaxSize().padding(start = 8.dp)) {
         // Fora da rolagem: a faixa anda sozinha até a que está tocando, e o caminho para as outras sumiria com ela.
         StripCell(stringResource(R.string.toys_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button) {
-            Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
+            // Ocupa a altura do retrato das vizinhas, para os nomes ficarem na mesma linha.
+            Icon(RessoaIcons.List, null, Modifier.height(28.dp).width(26.dp), tint = m.resting)
         }
         Divider()
         LazyRow(
