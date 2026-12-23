@@ -120,8 +120,11 @@ class SongDeck(
     private var loading: Job? = null
     private var art: ByteArray? = null
 
+    /** A última que este tocador entregou ao motor. */
+    private var given: Song? = null
+
     /** O motor está com a música deste tocador, e não com a de outro. */
-    private val holds: Boolean get() = _state.value.song.let { it != null && it === player.state.value.song }
+    private val holds: Boolean get() = given.let { it != null && it === player.state.value.song }
 
     init {
         scope.launch {
@@ -150,13 +153,25 @@ class SongDeck(
      * cópia, e ela toma o lugar da primeira também na fila.
      */
     fun replace(song: Song) {
-        if (_state.value.cue?.id != song.id) {
-            val cue = Cue(song.id, song.title, song.composer) { song }
-            queue.open(listOf(cue), 0)
-            _state.update { it.copy(cue = cue) }
-        }
-        _state.update { it.copy(original = song) }
+        renew(song)
         dressAgain()
+    }
+
+    /** As mesmas notas com outros volumes: soa na hora, sem trocar a música no motor. Só para músicas sem roupagem nem variação. */
+    fun remix(song: Song) {
+        val now = _state.value
+        if (now.song == null || now.skin != Skin.INSTRUMENTS || now.variation != null) return replace(song)
+        renew(song)
+        _state.update { it.copy(song = song) }
+        if (holds) applyGains(song)
+    }
+
+    /** O nome e a fila acompanham a versão nova. */
+    private fun renew(song: Song) {
+        val cue = Cue(song.id, song.title, song.composer) { song }
+        queue.swap(cue)
+        _state.update { it.copy(cue = cue, original = song) }
+        _now.update { now -> now?.let { NowPlaying(song.title, song.composer, it.seconds, it.canSkip, it.cover) } }
     }
 
     override fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
@@ -269,6 +284,7 @@ class SongDeck(
         loading?.cancel()
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
         if (holds) player.stop()
+        given = null
         _state.update { DeckState(cue, loading = true, skin = it.skin) }
         if (play) hub.play(this)
         loading = scope.launch {
@@ -325,6 +341,8 @@ class SongDeck(
         val was = _transport.value
         val tick = _place.value.tick
         player.load(song, state.compiled)
+        given = song
+        applyGains(song)
         player.setSpeed(was.speed)
         player.setTranspose(was.transpose)
         applyLayers()
@@ -345,6 +363,9 @@ class SongDeck(
         val inside = tick.coerceIn(0.0, song.lengthTicks.toDouble())
         return SongPosition(inside, map.seconds(inside), map.bpm(inside.toInt()) * _transport.value.speed)
     }
+
+    /** O que foi compilado guarda os volumes de antes de [remix]. */
+    private fun applyGains(song: Song) = song.tracks.forEachIndexed { i, track -> player.setTrack(i, ChannelControl.GAIN_DB, track.sound.gainDb) }
 
     private fun applyLayers() {
         val state = _state.value

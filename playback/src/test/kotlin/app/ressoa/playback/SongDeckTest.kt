@@ -24,9 +24,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
 import java.time.Duration
+import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -264,5 +266,44 @@ class SongDeckTest {
         waitFor("falha") { deck.state.value.failed }
         assertFalse(deck.playing.value)
         assertEquals(SongPhase.STOPPED, hub.engine.song.state.value.phase)
+    }
+
+    /** Quanto a música soa, em meio segundo. */
+    private fun loudness(): Double = hub.engine.render(24_000).let { out -> sqrt(out.sumOf { it.toDouble() * it } / out.size) }
+
+    @Test
+    fun `mudar o volume soa na hora, sem parar nem recarregar, e vale depois de outro tocador usar o motor`() {
+        deck.open(song("a", bars = 16))
+        ready("a")
+        pass(1.0)
+        val full = loudness()
+        val compiled = deck.state.value.compiled
+        fun Song.at(db: Float) = copy(tracks = tracks.map { it.copy(sound = it.sound.copy(gainDb = db)) })
+        val before = deck.state.value.original!!
+        deck.remix(before.at(-40f))
+        assertFalse(deck.state.value.loading)
+        assertSame(compiled, deck.state.value.compiled)
+        loudness()
+        val low = loudness()
+        assertTrue(low < full / 8, "baixou de $full para $low")
+        assertTrue(deck.playing.value)
+
+        val other = SongDeck(hub, scope, {}, { 60.0 })
+        other.open(song("b"))
+        waitFor("a outra") { !other.state.value.loading }
+        pass(0.3)
+        deck.toggle()
+        pass(1.0)
+        assertTrue(loudness() < full / 8, "o motor voltou com o volume antigo")
+    }
+
+    @Test
+    fun `a versao nova leva o nome dela para a fila e para a tela bloqueada`() {
+        deck.open(song("a"))
+        ready("a")
+        deck.replace(song("nova"))
+        waitFor("trocar") { deck.state.value.let { !it.loading && it.song?.id == "nova" } }
+        assertEquals("nova", deck.state.value.cue?.id)
+        assertEquals("Música nova", deck.now.value?.title)
     }
 }

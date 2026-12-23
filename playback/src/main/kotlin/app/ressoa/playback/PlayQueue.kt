@@ -35,6 +35,12 @@ class PlayQueue<T>(private val random: Random = Random.Default) {
         return current
     }
 
+    /** Troca a atual por outra versão dela, no mesmo lugar da fila. */
+    fun swap(item: T) {
+        val place = order.getOrNull(at) ?: return
+        items = items.toMutableList().also { it[place] = item }
+    }
+
     private fun arrange(first: Int) {
         order = if (shuffle) listOf(first) + (items.indices - first).shuffled(random) else items.indices.toList()
         at = order.indexOf(first)
