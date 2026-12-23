@@ -148,3 +148,15 @@ roupagens, ao compositor, às variações de ritmo e à troca de instrumento no 
 ## D37. Estúdio no computador
 O módulo `:studio` toca as músicas pelo mesmo motor do celular e mede volume, andamento, grave e distância da melodia. Fica
 fora do app: serve para fazer e conferir, não para usar.
+
+## D38. A Caixinha acha o ponto mesmo acima do limite do sensor
+Sem permissão especial, o acelerômetro entrega até 200 leituras por segundo, e um tremor acima de 100 Hz aparece dobrado para
+baixo. Como a varredura é do próprio app, a conta sabe em que frequência procurar e desfaz a dobra. O relevo mostra a velocidade
+do tremor (aceleração dividida por 2πf), porque a aceleração sozinha favoreceria sempre o agudo.
+
+## D39. No editor, a cópia nasce na primeira mudança
+Uma música do catálogo abre inteira, com todas as faixas. Só quando a pessoa muda algo nasce a cópia, com as faixas parecidas
+unidas em 8, e um aviso explica. Abrir para olhar não enche "Minhas músicas" de cópias.
+
+## D40. Calar uma faixa no editor não muda a música
+Ouvir só uma faixa ou calar outra serve para trabalhar. O volume da faixa é que faz parte da música.

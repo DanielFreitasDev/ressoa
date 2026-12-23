@@ -57,12 +57,14 @@ controles à direita. Letra a 200%: só crescem as faixas com texto, e o que nã
 | `PlayDisc` | o disco de tocar, na forma do timbre (`TimbreShape`) |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
-| `PlateSheet` | gaveta de baixo para escolhas longas, sem véu, com o palco à vista |
+| `PlateSheet` | gaveta para escolhas longas, sem véu, com o palco à vista; em tela larga toma o lugar dos controles, à direita |
+| `Modifier.plateScroll()`, `Modifier.softEdges(lista)` | rolagem que some aos poucos onde a lista continua, sem texto cortado ao meio |
 | `Ribbon` | a fita da música: seções, compassos e a agulha do agora |
 | `Contour` | o contorno da melodia, na cor das notas |
 | `Piano` | teclado de vários dedos, com teclas acesas e sugeridas |
 | `StageFrame`, `PlateSizes`, `StageArea` | o esqueleto da tela com palco, em pé e deitado, e as medidas de cada faixa |
 | `PlateHeader`, `PlateRow`, `PlateToggle`, `PlateField` | alto de uma tela sem palco; linha gravada; chave; campo de texto |
+| `TimbreGlyph` (em `:sound-ui`) | a forma do timbre em miniatura, a mesma do disco |
 | `SnugText`, `FitText`, `TextStyle.upTo` | texto que se estreita e depois quebra; que encolhe até caber; que cresce só até um tamanho |
 
 Os valores que mudam a cada quadro entram como função (`() -> Float`, `State<Color>`) e são lidos no desenho, não na
@@ -139,7 +141,8 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 - **Minhas músicas:** lista gravada na placa, com contorno, nome, estilo e data. Tocar, renomear, duplicar, editar, compartilhar e
   apagar, com desfazer.
 - **Editor:** tela própria, deitada ou em pé. Piano roll com blocos na cor da nota, altura do bloco igual à da tecla da esquerda;
-  bateria em passos. Pinça para aproximar, até 8 faixas, andamento, tom, suingue, volumes, desfazer e refazer.
+  bateria em passos, uma linha com desenho por peça. Pinça para aproximar, até 8 faixas, andamento, tom, suingue, volumes, desfazer e
+  refazer. Os avisos ficam em uma faixa no pé da placa, sem cobrir as ferramentas.
 
 ### Músicas
 
@@ -166,8 +169,9 @@ canto enquanto segura.
 
 ### Caixinha
 
-Tela própria, em passos: achar o ponto (varredura com a curva de tremor desenhada como relevo na areia), treme-caixa, sincronia
-(clarão e palma, com um `Fader`), e as caixinhas salvas. O aviso de proteção aparece na cor `warning`, com texto.
+Tela própria, com o nome da caixinha no alto e cinco abas: Ponto (varredura com a curva de tremor desenhada como relevo de areia),
+Treme-caixa, Proteção (a curva do volume por cima do relevo), Sincronia (clarão e palma, com um `Fader`, e o teste só de ouvido) e
+Guardadas. O aviso de proteção aparece na cor `warning`, com texto.
 
 ### Ajustes
 
