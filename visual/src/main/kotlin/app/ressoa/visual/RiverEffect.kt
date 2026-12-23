@@ -14,11 +14,14 @@ import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.SandSkin
 import app.ressoa.visual.gl.floatBuffer
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -350,7 +353,10 @@ class RiverEffect : GlEffect {
             if (!n.sounding || n.role == Role.DRUMS) continue
             val strike = exp(-(now - n.start).toFloat() / 0.09f)
             val color = if (n.noise) settings.theme.grainColor else settings.theme.frequency(n.hz)
-            touchCord(lane(n.midi), n.level, m, color, strike * n.level)
+            val parts = strandsOf(n, m)
+            // A trança encosta no fio em três lugares: a areia que cai se espalha com eles.
+            val share = n.level / sqrt(parts.toFloat())
+            for (turn in 0 until parts) touchCord(lane(n.midi) + swingOf(n, turn), share, m, color, strike * n.level)
         }
         readDrums(frame, settings)
     }
@@ -482,8 +488,9 @@ class RiverEffect : GlEffect {
         val level = if (from <= 0f && to > 0f) heardLevel(frame, midi.toFloat(), role) else 0f
         val color = if (role == Role.EFFECTS) settings.theme.grainRestingColor else settings.theme.note(midi.toDouble())
         // Notas seguidas na mesma altura precisam de um respiro para se contarem.
-        val until = max(from + 0.05f, to - min(0.05f, (to - from) * 0.25f))
-        put(from, until, lane(score.pitch[i], role), thickness(role, velocity, midi), material, level, velocity, i, color)
+        val joined = if (material == WATER) t.joined[i] else 0
+        val until = if (joined and 2 != 0) (t.next[i] - now).toFloat() else max(from + 0.05f, to - min(0.05f, (to - from) * 0.25f))
+        put(from, until, lane(score.pitch[i], role), thickness(role, velocity, midi), material, level, velocity, i, color, joined.toFloat())
     }
 
     private fun putHeard(i: Int, material: Int, settings: StageSettings) {
@@ -494,10 +501,31 @@ class RiverEffect : GlEffect {
             return
         }
         val color = if (n.noise) settings.theme.grainColor else settings.theme.frequency(n.hz)
-        val to = if (n.sounding) 0.02f else (n.end - now).toFloat()
         val half = thickness(n.role, n.force, n.midi.toInt())
-        put(from, max(from + 0.05f, to), lane(n.midi), half, material, if (n.sounding) n.level else 0f, n.force, i, color)
+        val to = if (n.sounding) 0.02f else (n.end - now).toFloat()
+        val level = if (n.sounding) n.level else 0f
+        val pace = pace(n.midi)
+        val parts = strandsOf(n, material)
+        val thick = if (parts > 1) half * 0.62f else half
+        for (turn in 0 until parts) {
+            put(from, max(from + 0.05f, to), lane(n.midi), thick, material, level, n.force, i, color, 100f * (turn + 1) + pace)
+        }
     }
+
+    /** Uma nota que se sustenta vira uma trança de três fios; a água é um fio só. */
+    private fun strandsOf(n: Heard.Note, material: Int) = if (material == SAND && n.end - n.start > BRAID_AFTER) 3 else 1
+
+    /** Quantos radianos por segundo a ponta do fio balança: devagar no grave, depressa no agudo. Inteiro, para a volta fechar. */
+    private fun pace(midi: Float) = (3f + (midi - 36f) / 8f).roundToInt().coerceIn(3, 9)
+
+    /** Para que lado está a ponta que escreve o fio [turn] agora, em unidades do palco. O shader desenha com a mesma conta. */
+    private fun swingOf(n: Heard.Note, turn: Int): Float {
+        val pace = pace(n.midi)
+        val grown = ((now - n.start - BRAID_AFTER).toFloat() / 0.8f).coerceIn(0f, 1f)
+        return SWAY / pace * grown * grown * (3f - 2f * grown) * sin(pace * wrapped() + turn * 2.0943951f)
+    }
+
+    private fun wrapped() = (now % (2 * PI)).toFloat()
 
     /** Grave é grosso, agudo é fino; quem canta é mais grosso que quem acompanha. */
     private fun thickness(role: Role, velocity: Float, midi: Int): Float {
@@ -527,17 +555,18 @@ class RiverEffect : GlEffect {
             else -> { x = edge - BANK * (0.75f + (piece % 4) * 0.10f); size = 0.020f }
         }
         val level = if (at <= 0f) velocity * exp(at / 0.12f) else 0f
-        put(at, at, x, size * (0.75f + 0.4f * velocity), METAL, level, velocity, piece, settings.theme.grainColor)
+        put(at, at, x, size * (0.75f + 0.4f * velocity), METAL, level, velocity, piece, settings.theme.grainColor, 0f)
     }
 
     private fun put(
         from: Float, to: Float, x: Float, half: Float, material: Int, level: Float, velocity: Float, seed: Int, c: LinearColor,
+        shape: Float,
     ) {
         if (drawn == STRANDS) return
         drawn++
         strandData.put(from).put(to).put(x).put(half)
         strandData.put(material.toFloat()).put(level).put(velocity).put((seed * 37 % 1009).toFloat())
-        strandData.put(c.r).put(c.g).put(c.b).put(0f)
+        strandData.put(c.r).put(c.g).put(c.b).put(shape)
     }
 
     private fun setFlow(p: GlProgram) {
@@ -562,6 +591,7 @@ class RiverEffect : GlEffect {
         strands.set("uResting", s.theme.grainRestingColor)
         strands.set("uEnergy", energy)
         strands.set("uClock", clock)
+        strands.set("uNow", wrapped())
         strands.set("uLayers", if (s.quality > 0.6f) 3 else 1)
         strands.set("uLife", if (upstream) LIFE else HEARD_LIFE)
         strands.set("uCoveredCount", space.coveredCount)
@@ -647,7 +677,7 @@ class RiverEffect : GlEffect {
     }
 
     /** A partitura em segundos: na tela a distância é tempo, e um andamento que muda não pode esticar as notas. */
-    private class Timeline(val score: SongScore) {
+    internal class Timeline(val score: SongScore) {
         private val ticks: IntArray
         private val at: DoubleArray
         private val pace: DoubleArray
@@ -655,6 +685,10 @@ class RiverEffect : GlEffect {
         val end: DoubleArray
         val low: Float
         val high: Float
+
+        /** Começo da nota seguinte da mesma altura e, em bits, se esta nasce emendada na anterior (1) e se emenda na seguinte (2). */
+        val next = DoubleArray(score.size)
+        val joined = IntArray(score.size)
 
         init {
             val marks = score.song.tempos.sortedBy { it.tick }
@@ -665,6 +699,7 @@ class RiverEffect : GlEffect {
             for (i in 1 until count) at[i] = at[i - 1] + (ticks[i] - ticks[i - 1]) * pace[i - 1]
             start = DoubleArray(score.size) { seconds(score.start[it].toDouble()) }
             end = DoubleArray(score.size) { seconds(score.end[it].toDouble()) }
+            joinRepeats()
             val pitches = (0 until score.size).filter { score.role(it) != Role.DRUMS }.map { score.pitch[it] }.sorted()
             // Uma ou outra nota perdida lá em cima não pode espremer a música inteira.
             val from = if (pitches.isEmpty()) 48f else pitches[pitches.size / 200].toFloat()
@@ -673,6 +708,18 @@ class RiverEffect : GlEffect {
             val half = max(12f, (to - from) / 2f + 1f)
             low = middle - half
             high = middle + half
+        }
+
+        /** Um baixo que repete a mesma nota é um fio de água só, com uma cintura em cada ataque, e não uma corrente de gotas. */
+        private fun joinRepeats() {
+            val last = HashMap<Int, Int>()
+            for (i in 0 until score.size) {
+                val before = last.put(score.track[i] * 128 + score.pitch[i], i) ?: continue
+                if (start[i] - end[before] > REPEAT || start[i] <= start[before]) continue
+                next[before] = start[i]
+                joined[before] = joined[before] or 2
+                joined[i] = joined[i] or 1
+            }
         }
 
         /** Lugar de cada altura, de -1 a 1. */
@@ -720,7 +767,7 @@ class RiverEffect : GlEffect {
         val ORDER = intArrayOf(WATER, WIRE, METAL, SAND)
         const val STRANDS = 640
         const val STRAND_FLOATS = 12
-        const val SEGMENTS = 32
+        const val SEGMENTS = 64
         const val ROPE = 128
         const val CORD_POINTS = 256
         const val CONTACTS = 16
@@ -736,6 +783,13 @@ class RiverEffect : GlEffect {
         const val LIFE = 1.5f
         const val HEARD_LIFE = 5.5f
         const val BANK = 0.15f
+
+        /** Silêncio, em segundos, que ainda deixa dois baixos iguais no mesmo fio de água. */
+        const val REPEAT = 0.32
+
+        /** Sem partitura: a partir de quando a nota que se sustenta balança, em segundos, e quanto. */
+        const val BRAID_AFTER = 0.25
+        const val SWAY = 0.72f
 
         /** Quantos segundos à frente as raias olham para se abrir, e a menor metade que elas esticam. */
         const val AHEAD = 7f
@@ -776,15 +830,22 @@ vec4 onScreen(vec2 at) {
 layout(location = 0) in vec4 aPlace;  // começo e fim, em segundos a partir de agora | raia | meia largura
 layout(location = 1) in vec4 aKind;   // material, som agora, força, sorteio
 layout(location = 2) in vec4 aTint;
-uniform float uDensity, uLife, uClock;
+uniform float uDensity, uLife, uClock, uNow;
 out vec2 vAt;              // ao longo e através da nota, em unidades do palco
 out vec2 vPlace;
 out float vTime;
 flat out vec4 vKind;
 flat out vec4 vSize;       // comprimento, meia largura, começo, fim
 flat out vec3 vTint;
+flat out float vJoined;    // no baixo que se repete: 1 nasce emendado, 2 emenda no seguinte
+// A ponta que escreve a nota sustentada balança com ela, e o rio leva a onda embora, como a pena de um sismógrafo.
+float swayAt(float t) {
+  if (aTint.w < 100.0) return 0.0;
+  float pace = mod(aTint.w, 100.0), turn = floor(aTint.w / 100.0) - 1.0;
+  return 0.72 / pace * smoothstep(0.0, 0.8, t - aPlace.x - 0.25) * sin(pace * (uNow + t) + turn * 2.0943951);
+}
 void main() {
-  float part = float(gl_VertexID >> 1) / 32.0;
+  float part = float(gl_VertexID >> 1) / 64.0;
   float side = (gl_VertexID & 1) == 0 ? -1.0 : 1.0;
   float half_ = aPlace.w;
   float margin = 6.0 * uDensity / uStage.z;
@@ -801,8 +862,8 @@ void main() {
   // Depois de soar, o rebite fica cravado onde bateu.
   float where_ = pin ? max(from, 0.0) + (t - from) : t;
   if (pin) t = where_;
-  vec2 at = flowAt(uWay * t, aPlace.z);
-  vec2 ahead = flowAt(uWay * (t + 0.01), aPlace.z);
+  vec2 at = flowAt(uWay * t, aPlace.z) + vec2(swayAt(t), 0.0);
+  vec2 ahead = flowAt(uWay * (t + 0.01), aPlace.z) + vec2(swayAt(t + 0.01), 0.0);
   vec2 along = normalize(ahead - at);
   if (pin) along = vec2(0.0, -1.0);
   vec2 across = vec2(-along.y, along.x);
@@ -818,6 +879,7 @@ void main() {
   vKind = aKind;
   vSize = vec4((to - from) * uSpeed, half_, from, to);
   vTint = aTint.rgb;
+  vJoined = aTint.w < 100.0 ? aTint.w : 0.0;
   gl_Position = onScreen(vPlace);
 }
 """
@@ -829,6 +891,7 @@ in float vTime;
 flat in vec4 vKind;
 flat in vec4 vSize;
 flat in vec3 vTint;
+flat in float vJoined;
 out vec4 oColor;
 uniform sampler2D uBrushed;
 uniform vec2 uSize;
@@ -849,8 +912,11 @@ void main() {
   float dot_ = uDensity / uStage.z;
   float pixel = 1.0 / uStage.z;
   float along = vAt.x, across = vAt.y;
-  // Distância até o contorno da nota: uma cápsula.
-  float beyond = along - clamp(along, 0.0, len);
+  // Distância até o contorno da nota: uma cápsula. A ponta da gota, larga, fica dentro da duração, para só encostar no fio com o som.
+  float tip = vKind.x == 2.0 ? min(half_, len) : 0.0, tail = len;
+  if (vJoined == 1.0 || vJoined == 3.0) tip = -1e3;
+  if (vJoined > 1.5) tail = 1e3;
+  float beyond = along - clamp(along, tip, tail);
   vec2 q = vec2(beyond, across);
   float edge = length(q) - half_;
   float past = max(-vTime, 0.0);
@@ -863,9 +929,11 @@ void main() {
   float sounding = step(vSize.z, 0.0) * step(-0.03, vSize.w);
   float climbed = 1.0 - smoothstep(0.0, 0.10, vTime - since * 1.6);
   float glow = vTime > 0.0 ? sounding * climbed : 1.0 - 0.45 * worn;
-  glow *= uEnergy;
+  // Nenhuma cor antes do som.
+  glow *= uEnergy * smoothstep(0.0, 0.02, -vSize.z);
   float awake = sounding * vKind.y * exp(-abs(vTime) * 3.0);
   float material = vKind.x;
+  float below_ = half_;  // meia largura da sombra
   vec3 up = normalize(LAMP);
   vec3 c = vec3(0.0);
   float a = 0.0;
@@ -912,9 +980,14 @@ void main() {
   } else if (material < 2.5) {
     // Água: um fio largo que a tensão da superfície arredonda. Ela entorta os riscos do metal embaixo e junta a luz na beira.
     float swim = along * 9.0 + vKind.w;
-    float ripple = 0.55 * (noise2(vec2(swim, uClock * 1.7)) - 0.5) * sign(across);
+    float ripple = 0.55 * (noise2(vec2(swim, uClock * 1.7)) - 0.5) * clamp(across / half_ * 2.0, -1.0, 1.0);
     ripple += 0.45 * (noise2(vec2(swim * 2.3, 9.0 - uClock * 2.6)) - 0.5);
-    float w = half_ * (1.0 + ripple * (0.30 + awake * 1.1)) * (1.0 - 0.55 * worn);
+    // Emendada, ela se estreita até a cintura, igual dos dois lados da emenda, e não passa dela.
+    float waist = min(tip < 0.0 ? along : 1e3, tail > 1e2 ? len - along : 1e3);
+    if (waist < 0.0) discard;
+    float whole = smoothstep(0.0, 1.2 * half_, waist);
+    float w = mix(0.036, half_ * (1.0 + ripple * (0.30 + awake * 1.1)), whole) * (1.0 - 0.55 * worn);
+    below_ = mix(0.036, half_, whole);
     float inside = length(vec2(beyond, across)) - w;
     // Ao ir embora a água se parte em gotas miúdas, cada vez mais ralas.
     float drops = 0.65 * noise2(vAt / (dot_ * 1.7) + vKind.w) + 0.35 * noise2(vAt / (dot_ * 4.3));
@@ -989,7 +1062,7 @@ void main() {
   vec2 lifted = vec2(beyond, across) + vec2(fall.y, -fall.x) * (material > 1.5 && material < 2.5 ? 0.6 : 1.0);
   float shadow = 0.0;
   if (material > 2.5) lifted = vec2(along, across) + vec2(fall.y, -fall.x) * 1.4;
-  float dark_ = smoothstep(3.5 * dot_, -1.5 * dot_, length(lifted) - half_ * (1.0 - 0.6 * worn));
+  float dark_ = smoothstep(3.5 * dot_, -1.5 * dot_, length(lifted) - below_ * (1.0 - 0.6 * worn));
   shadow = dark_ * (uDark > 0.5 ? 0.62 : 0.30) * (1.0 - smoothstep(0.0, 0.5, worn)) * (1.0 - a);
   if (material > 2.5) shadow *= 1.0 - smoothstep(0.0, 0.5, max(-vSize.z, 0.0));
   a *= room;
