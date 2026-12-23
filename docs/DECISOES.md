@@ -118,3 +118,19 @@ algumas edições têm licença restrita. Fonte e licença de cada uma estão em
 ## D30. Matriz de capturas
 A abertura de cada tela é fotografada em claro, escuro, em pé, deitado, tablet, inglês e letra de 200 %. Os outros estados, em
 claro, escuro, deitado e letra de 200 %. Mais que isso dobraria o tempo sem mostrar defeito novo.
+
+## D31. Um tocador por área, um motor só
+Músicas e Criar têm cada uma a sua música aberta, mas o motor toca uma de cada vez. A que sai guarda ponto, velocidade, tom e
+trecho, e volta como estava. Dois motores gastariam o dobro de processador e misturariam dois sons que ninguém pediu juntos.
+
+## D32. Lugar das telas aberto antes de fazê-las
+Módulos, rotas e estados das próximas telas entraram vazios na `main`. Assim cada tela é feita em paralelo, em seu módulo, sem
+duas pessoas mexerem nas mesmas linhas.
+
+## D33. Custo do som medido em notas de seno
+O teste de custo das baterias compara o tempo delas com o de 16 senos do próprio motor, calculados no mesmo instante. Medir em
+porcentagem do processador reprovava ou aprovava conforme a carga da máquina. O limite equivale ao antigo.
+
+## D34. As 109 músicas aprovadas entram, não só 100
+O pedido permite incluir as reservas quando as 100 estiverem prontas. Três das 100 (010, 076 e 085) ficaram sem fonte confiável.
+Doze reservas aprovadas ocupam o lugar delas e somam mais nove.

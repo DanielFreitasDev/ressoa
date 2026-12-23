@@ -33,7 +33,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`. Faltam nela: aba Brincadeiras, seletor de
   efeito e "Virar nota", que dependem de entregas da etapa 3 e 5.
 - [ ] 3. Motor completo, timbres, fontes de músicas e sons (ver a tabela abaixo)
-- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Músicas pronta; as outras em andamento.
+- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Músicas pronta; as outras em andamento, cada uma em um módulo com lugar já ligado
+  no app (`Shell.kt`).
 - [ ] 5. Os 12 efeitos. Placa pronta; Osciloscópio, Água e Alto-falante em andamento.
 - [ ] 6. Revisão visual
 - [ ] 7. Testes da seção 12
@@ -46,25 +47,29 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 
 | Parte | Estado |
 |---|---|
-| Teoria, compositor (18 estilos), editor de músicas, gravação, sugestões, MIDI (`:theory`) | na main |
+| Teoria, compositor (48 estilos), editor de músicas, gravação, sugestões, MIDI (`:theory`) | na main |
 | Motor de som, sequenciador, efeitos de som, 103 brincadeiras (`:engine`) | na main |
 | 33 timbres gravados e 3 baterias (`:samples`) | na main |
 | Dados, `.ressoa`, preferências (`:data`) | na main |
 | Frequência, Ajustes, Músicas, tela bloqueada, widget e botão rápido | na main |
-| 46 timbres de síntese (`timbres`) | conferindo |
-| 11 baterias de síntese e 5 efeitos de transição (`baterias`) | conferindo |
-| Fábrica de timbres, inventor e "Virar nota" (`fabrica`) | em andamento |
-| 30 estilos e 30 faixas eletrônicas originais (`eletronica`) | conferindo |
-| 103 músicas em 13 grupos (`musicas-a` a `musicas-m`) | em andamento, cada uma com autor e conferente diferentes |
-| 20 versões eletrônicas de clássicos (`versoes`) | espera as músicas |
+| 51 timbres e 11 baterias de síntese, 5 efeitos de transição | na main; conferente independente em `rev-sons` |
+| Motor da Fábrica de timbres, inventor e "Virar nota" | na main; tela em `tela-fabrica` |
+| 30 estilos e 30 faixas eletrônicas originais | na main; conferente independente em `rev-eletronicas` |
+| 109 músicas do Anexo A (`musicas`) | arranjadas, cada uma aprovada por um conferente que não a escreveu; entrando na main |
+| Polimento das 109 e auditoria das curiosidades (`polimento`) | a fazer, 84 melhorias anotadas |
+| 20 versões eletrônicas de clássicos (`versoes`) | a fazer, depois das músicas |
+| Dois tocadores sobre o mesmo motor e peças de tela comuns (`:playback`, `:sound-ui`) | na main |
 | Osciloscópio, Água, Alto-falante (`efeitos`) | em andamento |
 | Lissajous, Cordas, Formas, Rio de notas, Aurora, Dunas, Constelação, Fogos | espera a base de `efeitos` |
-| Notas, Criar, Editor, Caixinha, Brincar, compartilhar, 40 toques, tela da Fábrica, Créditos | a fazer |
+| Notas (`tela-notas`), Criar (`tela-criar`), Editor (`tela-editor`), Brincar (`tela-brincar`), Caixinha (`tela-caixinha`), tela da Fábrica (`tela-fabrica`), compartilhar (`exportar`), 40 toques (`toques`) | em andamento desde 23/12/2026, 4 h |
+| Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` (`creditos`) | a fazer |
 
 ## O que falta lembrar
 
-- Integrar as músicas: juntar as branches, rodar `tools/musicas/gera.py --valida` (escreve também os contornos), depois `:theory:test` e
-  `:songs:testDebugUnitTest`. Os grupos não gravam `catalogo.json`.
+- `tools/musicas/gera.py --valida` regrava as 109 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
+  de ele terminar.
+- Ao juntar as telas: "Virar nota" (Frequência → Notas), gravação de Notas abre em Criar, timbres da pessoa entram no banco de sons,
+  aba Toques em Músicas, aba Brincadeiras em Frequência, seletor de efeitos em todas as áreas.
 - `tools/musicas/contorno.py` precisa rodar depois de qualquer mudança em `eletronica.json`.
 - Depois que os timbres e as músicas estiverem juntos: passada de mistura (volume por faixa, melodia acima do acompanhamento) e auditoria das
   curiosidades por outro agente.
