@@ -1,0 +1,55 @@
+{
+ "fonte": "030-fada-acucarada",
+ "trechos": [
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "79/2",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "79/2",
+   "ate": "127/2",
+   "em": 18960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "127/2",
+   "ate": "147/2",
+   "em": 30480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "74",
+   "ate": "106",
+   "em": 35520,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
