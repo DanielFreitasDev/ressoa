@@ -176,6 +176,39 @@ CASO("amostras: solta no tempo pedido, força muda o volume e o brilho") {
   CONFERE(agudo < grave - 4.0, "%.2f dB", agudo);
 }
 
+CASO("amostras: onde uma gravação só serve a todas as forças, o toque leve escurece mais") {
+  auto agudo = [](int velHigh, float forca) {
+    Palco p;
+    ZoneSpec zona;
+    zona.velHigh = velHigh;
+    simples(p, 0, gravacao(96000, 1, [](double t, int) { return 0.2 * std::sin(kTwoPi * 200.0 * t) + 0.2 * std::sin(kTwoPi * 6000.0 * t); }),
+            zona);
+    p.toca(0, 1, 60.0f, forca);
+    const auto s = p.grava(0.5);
+    return db(medidas::amplitudeEm(s.l, 6000.0, 4800, 24000) / medidas::amplitudeEm(s.l, 200.0, 4800, 24000));
+  };
+  // 102 de 127 é a força 0,8, em que as duas estão abertas: só muda haver outra gravação para bater mais forte.
+  const double sozinha = agudo(127, 0.2f), acompanhada = agudo(102, 0.2f), forte = agudo(127, 0.8f);
+  std::printf("  agudo no toque leve: %.1f dB com uma gravação só, %.1f dB com outras; no forte, %.1f dB\n", sozinha, acompanhada, forte);
+  CONFERE(sozinha < acompanhada - 4.0 && acompanhada < forte - 2.0, "%.1f e %.1f dB", sozinha, acompanhada);
+}
+
+CASO("amostras: o toque leve também escurece uma nota grave de som escuro") {
+  // Como a flauta no dó central: o décimo harmônico já fica abaixo de 3 kHz, e não há nada acima de 4 kHz para tirar.
+  auto decimo = [](float forca) {
+    Palco p;
+    const double hz = midiToHz(60.0);
+    simples(p, 0, gravacao(96000, 1, [=](double t, int) { return 0.2 * std::sin(kTwoPi * hz * t) + 0.05 * std::sin(kTwoPi * 10.0 * hz * t); }),
+            {});
+    p.toca(0, 1, 60.0f, forca);
+    const auto s = p.grava(0.5);
+    return db(medidas::amplitudeEm(s.l, 10.0 * hz, 4800, 24000) / medidas::amplitudeEm(s.l, hz, 4800, 24000));
+  };
+  const double forte = decimo(0.8f), leve = decimo(0.25f);
+  std::printf("  décimo harmônico do dó central: %.1f dB no forte, %.1f dB no leve\n", forte, leve);
+  CONFERE(leve < forte - 3.0, "só %.1f dB a menos", forte - leve);
+}
+
 CASO("amostras: gravação de um ou de dois microfones soa no volume em que o arquivo foi medido") {
   for (const int canais : {1, 2}) {
     // Amplitude que põe o arquivo em -18 LUFS, contando a energia dos canais que ele tem.

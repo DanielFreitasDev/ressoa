@@ -6,6 +6,12 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Drum
 import app.ressoa.theory.TimbreInfo
 import app.ressoa.theory.Timbres
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.io.File
 import kotlin.math.PI
@@ -99,6 +105,38 @@ class RecordingsTest {
         assertEquals(emptyList(), wrong)
     }
 
+    /**
+     * Onde há gravações de forças diferentes, são elas que dizem como o instrumento soa de leve. Onde uma só serve a todas, o motor escurece
+     * o som: sem isso, tocar de leve seria só baixar o volume.
+     */
+    @Test
+    fun `o toque leve soa mais escuro, e nao so mais baixo`() {
+        val table = StringBuilder("id\tnota\tgravações\tdB a menos acima de 4 kHz\n")
+        val wrong = mutableListOf<String>()
+        for (timbre in Timbres.sampled) {
+            val instrument = open(timbre.id)
+            // A ponta aguda fica de fora: lá quase tudo é a fundamental, e a força muda só o volume.
+            for (pitch in listOf(timbre.low, (timbre.low + timbre.high) / 2)) {
+                fun sharpness(force: Float) = sharpness(instrument.play(pitch.toFloat(), force, held = 0.6f, total = 0.8f))
+                val darker = sharpness(1f) - sharpness(0.25f)
+                val recordings = forces(timbre.id, pitch)
+                table.append("%s\t%d\t%d\t%.1f\n".format(timbre.id, pitch, recordings, darker))
+                if (darker < if (recordings == 1) 3.0 else -3.0) wrong += "${timbre.id} $pitch, $recordings gravações: %.1f dB".format(darker)
+            }
+        }
+        File("build/toque-leve.tsv").writeText(table.toString())
+        println(table)
+        assertEquals(emptyList(), wrong)
+    }
+
+    /** Quantas gravações, uma para cada faixa de força, a nota [pitch] tem. */
+    private fun forces(id: String, pitch: Int): Int {
+        val zones = Json.parseToJsonElement(File(folder, "$id/map.json").readText()).jsonObject.getValue("zones").jsonArray
+        return zones.map { it.jsonObject }.count { pitch in it.number("low")..it.number("high") }
+    }
+
+    private fun JsonObject.number(name: String) = getValue(name).jsonPrimitive.int
+
     @Test
     fun `todo instrumento gravado tem credito com autor, licenca e endereco`() {
         val credits = File(folder, Recordings.CREDITS).inputStream().use(Recordings::credits)
@@ -132,6 +170,33 @@ class RecordingsTest {
         var sum = 1e-20
         for (i in first until first + n) sum += sound[i].toDouble() * sound[i]
         return 10 * log10(sum / n)
+    }
+
+    /** Quanto do som está acima de 4 kHz, em dB em relação ao som inteiro. */
+    private fun sharpness(sound: FloatArray): Double {
+        val mono = DoubleArray(sound.size / 2) { (sound[it * 2] + sound[it * 2 + 1]).toDouble() }
+        val whole = mono.sumOf { it * it } + 1e-20
+        // Três filtros em fila: com um só, a fundamental vaza para a conta e esconde a diferença.
+        repeat(3) { highPass(mono, 4_000.0) }
+        return 10 * log10((mono.sumOf { it * it } + 1e-20) / whole)
+    }
+
+    private fun highPass(sound: DoubleArray, hz: Double) {
+        val turn = 2 * PI * hz / RATE
+        val alpha = sin(turn) / 2.0.pow(0.5)
+        val pass = (1 + cos(turn)) / 2 / (1 + alpha)
+        val back1 = -2 * cos(turn) / (1 + alpha)
+        val back2 = (1 - alpha) / (1 + alpha)
+        var x1 = 0.0
+        var x2 = 0.0
+        var y1 = 0.0
+        var y2 = 0.0
+        for (i in sound.indices) {
+            val x = sound[i]
+            val y = pass * (x - 2 * x1 + x2) - back1 * y1 - back2 * y2
+            x2 = x1; x1 = x; y2 = y1; y1 = y
+            sound[i] = y
+        }
     }
 
     /**

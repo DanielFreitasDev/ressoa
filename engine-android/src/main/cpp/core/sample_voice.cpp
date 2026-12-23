@@ -8,6 +8,10 @@ namespace {
 constexpr float kTickInverse = 1.0f / kVoiceTick;
 constexpr float kOpenHz = 18000.0f;  // acima disto o filtro da força não faz diferença e fica desligado
 constexpr float kTail = 256.0f;      // quadros finais em que uma gravação sem loop desce a zero, sem quina nas pontas
+constexpr float kBright = 2.0f;         // oitavas que o filtro fecha do toque cheio ao mais leve, se o instrumento não pede outra coisa
+constexpr float kAloneBright = 1.75f;
+constexpr float kSoftHarmonics = 3.0f;  // o que sobra de uma gravação única no toque mais leve possível
+constexpr float kSoftFloorHz = 500.0f;
 }  // namespace
 
 const std::array<ParamSpec, param::kSampleParamCount>& sampleSpecs() {
@@ -16,7 +20,7 @@ const std::array<ParamSpec, param::kSampleParamCount>& sampleSpecs() {
       {0.0f, 20.0f, 0.0f},
       {0.005f, 60.0f, 0.2f},
       {0.0f, 1.0f, 1.0f},
-      {0.0f, 8.0f, 2.0f},
+      {0.0f, 8.0f, kBright},
       {0.0f, 20.0f, 5.2f},
       {0.0f, 2.0f, 0.0f},
       {0.0f, 10.0f, 0.35f},
@@ -73,15 +77,23 @@ void SampleVoice::start(const SampleZone& zone, const SampleData& data, const Sa
   time_ = 0.0f;
   ampL_ = ampR_ = ampStepL_ = ampStepR_ = 0.0f;
   amp_.start();
-  // Tocar mais fraco escurece dentro da camada: a troca de uma camada para a outra deixa de ser um degrau.
-  const float full = std::min(static_cast<float>(zone.spec().velHigh) / 127.0f, 0.8f);
-  const float cut = kOpenHz * std::exp2(-settings.bright * std::max(0.0f, 1.0f - velocity / full));
+  // Tocar mais fraco escurece dentro da camada: a troca de uma camada para a outra deixa de ser um degrau. Onde uma gravação só serve
+  // a todas as forças, é o brilho que diz se o toque foi leve, e ele pesa mais. Uma nota grave de flauta quase não tem som acima de
+  // 4 kHz: nela o corte precisa descer até perto dos primeiros harmônicos para o ouvido notar.
+  const ZoneSpec& spec = zone.spec();
+  float octaves = settings.bright;
+  if (spec.velLow <= 1 && spec.velHigh >= 127) {
+    const float softest = std::max(kSoftHarmonics * static_cast<float>(midiToHz(pitch)), kSoftFloorHz);
+    octaves *= std::max(kAloneBright, std::log2(kOpenHz / softest) / kBright);
+  }
+  const float full = std::min(static_cast<float>(spec.velHigh) / 127.0f, 0.8f);
+  const float cut = kOpenHz * std::exp2(-octaves * std::max(0.0f, 1.0f - velocity / full));
   filtered_ = cut < kOpenHz * 0.99f;
   if (filtered_) {
-    FilterSpec spec;
-    spec.kind = VoiceFilter::LowPass;
+    FilterSpec filter;
+    filter.kind = VoiceFilter::LowPass;
     filter_.reset();
-    filter_.set(spec, std::log2(cut), 0.0f, true);
+    filter_.set(filter, std::log2(cut), 0.0f, true);
   }
   fresh_ = true;
   left_ = 0;
