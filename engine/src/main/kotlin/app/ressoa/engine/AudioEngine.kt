@@ -1,5 +1,6 @@
 package app.ressoa.engine
 
+import app.ressoa.theory.Role
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,12 +11,27 @@ data class SpeakerGuard(val enabled: Boolean = true, val lowHz: Double = 0.0, va
 }
 
 /**
+ * Coloca o timbre pedido em um canal, com [AudioEngine.setInstrument]. É por aqui que o módulo das vozes se liga: quem
+ * cria o motor entrega o seu, e [SongPlayer.load] chama uma vez por faixa.
+ */
+fun interface Timbres {
+    fun assign(engine: AudioEngine, channel: Int, role: Role, timbre: String)
+
+    companion object {
+        val NONE = Timbres { _, _, _, _ -> }
+    }
+}
+
+/**
  * O motor visto pelo app. As chamadas só enfileiram comandos e voltam na hora: podem vir da thread da interface.
  * Quem puxa o som é a saída de áudio do celular ou, nos testes e na exportação, [render].
  */
-class AudioEngine : AutoCloseable {
+class AudioEngine(internal val timbres: Timbres = Timbres.NONE) : AutoCloseable {
     /** Endereço do motor nativo, para a saída de áudio se ligar a ele. */
     val handle: Long = NativeEngine.create()
+
+    val song = SongPlayer(this)
+    val live = LiveNotes(this)
 
     private val _tone = MutableStateFlow(ToneSettings())
     val tone: StateFlow<ToneSettings> = _tone.asStateFlow()
@@ -37,7 +53,7 @@ class AudioEngine : AutoCloseable {
     /** Mais de um segundo sem nenhum som: a saída pode ser desligada para poupar bateria. */
     val idle: Boolean get() = NativeEngine.idle(handle)
 
-    private fun send(type: Int, a: Int = 0, b: Int = 0, c: Int = 0, x: Double = 0.0, y: Double = 0.0) =
+    internal fun send(type: Int, a: Int = 0, b: Int = 0, c: Int = 0, x: Double = 0.0, y: Double = 0.0) =
         NativeEngine.command(handle, type, a, b, c, x, y)
 
     /** Aplica só o que mudou, sempre com passagem suave. */
@@ -143,6 +159,30 @@ class AudioEngine : AutoCloseable {
 
     /** Modo infantil: corta acima de 8 kHz e limita o volume a [cap]. */
     fun setKidsMode(on: Boolean, cap: Float = 0.5f) = send(Cmd.KIDS, if (on) 1 else 0, x = cap.toDouble())
+
+    /** Controle de saída: vale para a música, as notas ao vivo e o arquivo do celular. */
+    fun setOutput(param: OutputParam, value: Float): Boolean = send(Cmd.OUTPUT_CONTROL, 0, param.ordinal, x = value.toDouble())
+
+    /** Passa a tocar o áudio de [feed], ou solta o atual com nulo. */
+    fun attach(feed: PcmFeed?): Boolean = feed?.attachTo(handle) ?: NativeEngine.fileAttach(handle, 0)
+
+    /** Coloca um instrumento nativo em um canal (0 a 15 da música, 16 a 23 ao vivo). O mesmo pode estar em vários. */
+    fun setInstrument(channel: Int, instrument: Long): Boolean = NativeEngine.setInstrument(handle, channel, instrument)
+
+    /** O motor apaga [instrument] quando nenhum canal nem nota o usar mais. Não o use depois disto. */
+    fun retireInstrument(instrument: Long): Boolean = NativeEngine.retireInstrument(handle, instrument)
+
+    internal fun loadSong(song: CompiledSong?): Boolean = if (song == null) {
+        NativeEngine.songLoad(handle, 0, null, null, null, null, null, null, null, null, null, null, null)
+    } else {
+        NativeEngine.songLoad(
+            handle, song.lengthTicks, song.notes, song.tempoTicks, song.tempoBpm, song.meters, song.sections,
+            song.lanes, song.laneTicks, song.laneValues, song.sounds, song.flags, song.master,
+        )
+    }
+
+    /** A música e o arquivo na amostra [frame]; ver [SongField]. Não aloca: serve para cada quadro do visual. */
+    fun songState(frame: Long, out: DoubleArray): Boolean = NativeEngine.songState(handle, frame, out)
 
     /** Tela apagada: para de guardar o histórico que só o visual usa. */
     fun setEco(on: Boolean) = send(Cmd.ECO, if (on) 1 else 0)

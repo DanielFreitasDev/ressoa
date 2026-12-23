@@ -1,5 +1,7 @@
 package app.ressoa.engine
 
+import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.SectionKind
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.max
@@ -43,6 +45,23 @@ class AudioEngineTest {
         assertEquals(cppEnum("tone.h", "LfoShape").size, LfoShape.entries.size)
         val commands = cppEnum("engine.h", "Cmd").mapKeys { snake(it.key) }
         constants(Cmd::class.java).forEach { (name, id) -> assertEquals(commands[name], id, "comando $name") }
+    }
+
+    @Test
+    fun `controles, fases e avisos da musica tem os mesmos numeros do C++`() {
+        fun names(file: String, name: String) = cppEnum(file, name).keys.filter { it != "Count" }.map(::snake)
+        assertEquals(names("score.h", "Control"), ChannelControl.entries.map { it.name })
+        assertEquals(names("score.h", "MasterParam"), MasterParam.entries.map { it.name })
+        assertEquals(names("mixer.h", "OutputParam"), OutputParam.entries.map { it.name })
+        assertEquals(names("sequencer.h", "Phase"), SongPhase.entries.map { it.name })
+        assertEquals(cppEnum("events.h", "EventType").mapKeys { snake(it.key) }, constants(EventKind::class.java))
+        // A automação do modelo entra no motor pelo número: PITCH_SEMITONES é o BEND de lá.
+        AutomationTarget.entries.forEach {
+            val name = if (it == AutomationTarget.PITCH_SEMITONES) "BEND" else it.name
+            assertEquals(name, ChannelControl.entries[it.ordinal].name)
+        }
+        val drop = Regex("kDrop = (\\d+)").find(File(core, "score.h").readText())!!.groupValues[1].toInt()
+        assertEquals(SectionKind.DROP.ordinal, drop)
     }
 
     @Test
