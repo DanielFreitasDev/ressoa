@@ -1,0 +1,266 @@
+package app.ressoa.visual.android
+
+import android.opengl.EGL14
+import android.opengl.EGLConfig
+import android.opengl.EGLContext
+import android.opengl.EGLDisplay
+import android.opengl.EGLExt
+import android.opengl.EGLSurface
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.PerformanceHintManager
+import android.os.Process
+import android.util.Log
+import android.view.Choreographer
+import android.view.Surface
+import androidx.compose.ui.geometry.Rect
+import app.ressoa.visual.EffectId
+import app.ressoa.visual.GlEffect
+import app.ressoa.visual.PlateEffect
+import app.ressoa.visual.SoundProbe
+import app.ressoa.visual.StageSettings
+import app.ressoa.visual.gl.Gl
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Desenha o palco em uma thread própria, para a interface nunca esperar por ele.
+ *
+ * Cada quadro pergunta ao relógio da tela em que instante vai aparecer e desenha o som que o ouvido estará escutando
+ * naquele instante. Em silêncio, com a areia assentada, para de desenhar e só acorda quando algo muda.
+ */
+internal class StageRenderer(private val controller: StageController, hints: PerformanceHintManager?) {
+    private val thread = HandlerThread("palco", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
+    private val handler = Handler(thread.looper)
+    private lateinit var choreographer: Choreographer
+    private val probe = SoundProbe(controller.engine)
+    private val settings = StageSettings()
+    private val governor = QualityGovernor()
+
+    private var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
+    private var context: EGLContext = EGL14.EGL_NO_CONTEXT
+    private var config: EGLConfig? = null
+    private var window: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var surface: Surface? = null
+    private val gl: Gl = AndroidGl()
+    private var width = 0
+    private var height = 0
+
+    private val effects = HashMap<EffectId, GlEffect>()
+    private var applied: StageRequest? = null
+    private var scheduled = false
+    private var lastPresent = 0L
+    private var hintSession: PerformanceHintManager.Session? = null
+
+    init {
+        handler.post {
+            choreographer = Choreographer.getInstance()
+            hintSession = runCatching { hints?.createHintSession(intArrayOf(Process.myTid()), 1_000_000_000L / 120) }.getOrNull()
+        }
+        controller.onChange = { handler.post { schedule() } }
+    }
+
+    fun attach(surface: Surface) = handler.post {
+        this.surface = surface
+        if (display == EGL14.EGL_NO_DISPLAY) createContext()
+        window = EGL14.eglCreateWindowSurface(display, config, surface, intArrayOf(EGL14.EGL_NONE), 0)
+        if (window == EGL14.EGL_NO_SURFACE) {
+            Log.w(TAG, "a superfície não abriu: 0x${EGL14.eglGetError().toString(16)}")
+            return@post
+        }
+        EGL14.eglMakeCurrent(display, window, window, context)
+        EGL14.eglSwapInterval(display, 1)
+        lastPresent = 0L
+    }
+
+    fun resize(width: Int, height: Int) = handler.post {
+        this.width = width
+        this.height = height
+        effects.values.forEach { it.resize(width, height) }
+        applied = null
+        // O primeiro quadro sai já, sem esperar a tela: assim o app nunca abre em preto.
+        if (window != EGL14.EGL_NO_SURFACE) render(System.nanoTime() + 16_000_000L)
+        schedule()
+    }
+
+    /** Volta só depois que ninguém mais usa a superfície: o Android a destrói logo em seguida. */
+    fun detach() {
+        val done = CountDownLatch(1)
+        handler.post {
+            if (window != EGL14.EGL_NO_SURFACE) {
+                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+                EGL14.eglDestroySurface(display, window)
+                window = EGL14.EGL_NO_SURFACE
+            }
+            surface = null
+            done.countDown()
+        }
+        done.await(1, TimeUnit.SECONDS)
+    }
+
+    /** Desenha um quadro e avisa quando ele estiver na tela. */
+    fun drawNow(finished: () -> Unit) = handler.post {
+        if (window != EGL14.EGL_NO_SURFACE && width > 0) render(System.nanoTime() + 16_000_000L)
+        finished()
+    }
+
+    fun release() {
+        controller.onChange = null
+        handler.post {
+            if (window != EGL14.EGL_NO_SURFACE || context != EGL14.EGL_NO_CONTEXT) {
+                effects.values.forEach { it.destroy() }
+                effects.clear()
+                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+                if (window != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, window)
+                EGL14.eglDestroyContext(display, context)
+                EGL14.eglReleaseThread()
+            }
+            hintSession?.close()
+            thread.quitSafely()
+        }
+    }
+
+    private fun createContext() {
+        display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+        val version = IntArray(2)
+        check(EGL14.eglInitialize(display, version, 0, version, 1)) { "o EGL não iniciou" }
+        val wanted = intArrayOf(
+            EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR, EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 0, EGL14.EGL_NONE,
+        )
+        val found = arrayOfNulls<EGLConfig>(1)
+        val count = IntArray(1)
+        check(EGL14.eglChooseConfig(display, wanted, 0, found, 0, 1, count, 0) && count[0] > 0) { "nenhuma configuração do EGL serve" }
+        config = found[0]
+        val asked = intArrayOf(EGLExt.EGL_CONTEXT_MAJOR_VERSION_KHR, 3, EGLExt.EGL_CONTEXT_MINOR_VERSION_KHR, 1, EGL14.EGL_NONE)
+        context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, asked, 0)
+        check(context != EGL14.EGL_NO_CONTEXT) { "o aparelho não tem OpenGL ES 3.1: 0x${EGL14.eglGetError().toString(16)}" }
+    }
+
+    private fun schedule() {
+        if (scheduled || window == EGL14.EGL_NO_SURFACE || width == 0) return
+        scheduled = true
+        handler.removeCallbacks(watch)
+        choreographer.postVsyncCallback(::onVsync)
+    }
+
+    private fun onVsync(data: Choreographer.FrameData) {
+        scheduled = false
+        if (window == EGL14.EGL_NO_SURFACE) return
+        val timeline = data.preferredFrameTimeline
+        val present = timeline.expectedPresentationTimeNanos
+        val interval = if (lastPresent == 0L) 0L else present - lastPresent
+        val start = System.nanoTime()
+        val effect = render(present)
+        val spent = System.nanoTime() - start
+        hintSession?.reportActualWorkDuration(spent.coerceAtLeast(1L))
+        if (interval > 0) {
+            settings.quality = governor.frame(interval, spent)
+            governor.report()?.let { controller.stats = it }
+        }
+        if (effect.resting && controller.engine.idle && applied == controller.request) {
+            // Nada se move: dá uma olhada de vez em quando em vez de acordar 120 vezes por segundo.
+            lastPresent = 0L
+            handler.postDelayed(watch, 60)
+        } else {
+            schedule()
+        }
+    }
+
+    private val watch = object : Runnable {
+        override fun run() {
+            if (controller.engine.idle && applied == controller.request) handler.postDelayed(this, 60) else schedule()
+        }
+    }
+
+    private fun render(present: Long): GlEffect {
+        val request = controller.request
+        if (request != applied) apply(request)
+        val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
+        lastPresent = present
+        val sound = probe.update(controller.audibleFrame(present), delta)
+        sound.idleHz = request.idleHz
+        val effect = effect(request.effect)
+        effect.draw(sound, settings, 0)
+        EGLExt.eglPresentationTimeANDROID(display, window, present)
+        if (!EGL14.eglSwapBuffers(display, window)) Log.w(TAG, "quadro perdido: 0x${EGL14.eglGetError().toString(16)}")
+        return effect
+    }
+
+    private fun effect(id: EffectId): GlEffect = effects.getOrPut(id) {
+        val created = when (id) {
+            EffectId.PLATE -> PlateEffect()
+            else -> PlateEffect()
+        }
+        created.create(gl)
+        created.resize(width, height)
+        created
+    }
+
+    private fun apply(r: StageRequest) {
+        applied = r
+        settings.theme = r.theme
+        settings.reduced = r.reduced
+        settings.density = r.density
+        copy(r.focus, settings.focus)
+        settings.coveredCount = r.covered.size
+        r.covered.forEachIndexed { i, rect -> copy(rect, settings.covered[i]) }
+        settings.touchX = r.touchX
+        settings.touchY = r.touchY
+        settings.touchForce = r.touchForce
+    }
+
+    private fun copy(from: Rect?, to: FloatArray) {
+        to[0] = from?.left ?: 0f
+        to[1] = from?.top ?: 0f
+        to[2] = from?.right ?: 0f
+        to[3] = from?.bottom ?: 0f
+    }
+
+    private companion object {
+        const val TAG = "Ressoa"
+    }
+}
+
+/**
+ * Baixa a qualidade quando os quadros atrasam e a devolve aos poucos quando sobra tempo. Descer é rápido e subir é lento, para
+ * a imagem não ficar oscilando entre dois níveis.
+ */
+internal class QualityGovernor {
+    private var quality = 1f
+    private var frames = 0
+    private var slow = 0
+    private var elapsed = 0L
+    private var worked = 0L
+    private var shortest = Long.MAX_VALUE
+    private var calmSeconds = 0
+    private var latest: StageStats? = null
+
+    fun frame(interval: Long, spent: Long): Float {
+        frames++
+        elapsed += interval
+        worked += spent
+        shortest = minOf(shortest, interval)
+        if (interval > shortest * 3 / 2) slow++
+        if (elapsed >= 1_000_000_000L) {
+            val share = slow.toFloat() / frames
+            latest = StageStats(frames * 1e9f / elapsed, share, quality, worked / 1e6f / frames)
+            when {
+                share > 0.10f -> { quality = (quality - 0.15f).coerceAtLeast(MINIMUM); calmSeconds = 0 }
+                share < 0.02f -> if (++calmSeconds >= 8 && quality < 1f) { quality = (quality + 0.05f).coerceAtMost(1f); calmSeconds = 4 }
+                else -> calmSeconds = 0
+            }
+            frames = 0
+            slow = 0
+            elapsed = 0
+            worked = 0
+        }
+        return quality
+    }
+
+    fun report(): StageStats? = latest.also { latest = null }
+
+    private companion object {
+        const val MINIMUM = 0.3f
+    }
+}

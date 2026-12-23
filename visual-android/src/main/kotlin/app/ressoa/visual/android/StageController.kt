@@ -1,0 +1,126 @@
+package app.ressoa.visual.android
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import app.ressoa.engine.AudioEngine
+import app.ressoa.visual.EffectId
+import app.ressoa.visual.StageTheme
+
+/** O que a interface pede ao palco. Cada mudança publica um pedido novo inteiro, que a thread do desenho lê sem trava. */
+data class StageRequest(
+    val theme: StageTheme = StageTheme.DARK,
+    val effect: EffectId = EffectId.PLATE,
+    val reduced: Boolean = false,
+    val density: Float = 3f,
+    /** Parte livre da tela, onde o desenho se centraliza. */
+    val focus: Rect? = null,
+    /** Áreas com texto, de que a matéria desvia. */
+    val covered: List<Rect> = emptyList(),
+    val idleHz: Double = 60.0,
+    val touchX: Float = 0f,
+    val touchY: Float = 0f,
+    val touchForce: Float = 0f,
+)
+
+/**
+ * Liga a interface ao palco, que é uma superfície só atrás do app inteiro.
+ *
+ * [audibleFrame] diz qual amostra do motor o ouvido escuta em um instante: é com ela que a imagem anda junto do som, mesmo
+ * com o atraso do Bluetooth.
+ */
+@Stable
+class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -> Long) {
+    @Volatile
+    var request = StageRequest()
+        private set
+
+    internal var onChange: (() -> Unit)? = null
+
+    /** Efeito escolhido, para a interface mostrar. */
+    var effect by mutableStateOf(EffectId.PLATE)
+        private set
+
+    /** Medida do último segundo, para o painel de testes. */
+    @Volatile
+    var stats = StageStats()
+        internal set
+
+    private val covers = LinkedHashMap<Any, Rect>()
+    private val focuses = LinkedHashMap<Any, Rect>()
+
+    fun update(change: (StageRequest) -> StageRequest) {
+        val next = change(request)
+        if (next == request) return
+        request = next
+        onChange?.invoke()
+    }
+
+    fun show(effect: EffectId) {
+        this.effect = effect
+        update { it.copy(effect = effect) }
+    }
+
+    fun touch(x: Float, y: Float, force: Float) = update { it.copy(touchX = x, touchY = y, touchForce = force) }
+
+    internal fun cover(key: Any, bounds: Rect?) {
+        if (bounds == null || bounds.isEmpty) covers.remove(key) else covers[key] = bounds
+        // O shader aceita quatro; as maiores pesam mais na leitura.
+        update { r -> r.copy(covered = covers.values.sortedByDescending { it.width * it.height }.take(MAX_COVERED)) }
+    }
+
+    internal fun focus(key: Any, bounds: Rect?) {
+        focuses.remove(key)
+        if (bounds != null && !bounds.isEmpty) focuses[key] = bounds
+        update { it.copy(focus = focuses.values.lastOrNull()) }
+    }
+
+    private companion object {
+        const val MAX_COVERED = 4
+    }
+}
+
+data class StageStats(val framesPerSecond: Float = 0f, val slowShare: Float = 0f, val quality: Float = 1f, val frameMillis: Float = 0f)
+
+val LocalStage = staticCompositionLocalOf<StageController?> { null }
+
+/** O desenho do palco se centraliza na área deste elemento. */
+fun Modifier.stageFocus(stage: StageController?): Modifier = if (stage == null) this else composed {
+    val key = remember { Any() }
+    DisposableEffect(stage) { onDispose { stage.focus(key, null) } }
+    onGloballyPositioned { stage.focus(key, it.boundsInWindow()) }
+}
+
+enum class StageEdge { TOP, BOTTOM, START, END }
+
+/**
+ * A areia desvia deste elemento, para o texto dele continuar fácil de ler. Com [upTo], a área limpa segue até aquelas bordas da
+ * janela, sem deixar uma faixa de areia presa entre o elemento e a borda.
+ */
+fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge): Modifier = if (stage == null) this else composed {
+    val key = remember { Any() }
+    DisposableEffect(stage) { onDispose { stage.cover(key, null) } }
+    onGloballyPositioned {
+        val b = it.boundsInWindow()
+        val window = it.findRootCoordinates().size
+        stage.cover(
+            key,
+            Rect(
+                if (StageEdge.START in upTo) 0f else b.left,
+                if (StageEdge.TOP in upTo) 0f else b.top,
+                if (StageEdge.END in upTo) window.width.toFloat() else b.right,
+                if (StageEdge.BOTTOM in upTo) window.height.toFloat() else b.bottom,
+            ),
+        )
+    }
+}
