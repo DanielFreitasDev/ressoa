@@ -54,11 +54,18 @@ fun MiniBar(
         drawing()
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
             Text(title, style = RessoaType.material.titleSmall, color = m.grain, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (artist.isNotEmpty()) Text(artist, style = RessoaType.material.bodySmall, color = m.resting, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (artist.isNotEmpty()) {
+                Text(artist, style = RessoaType.material.bodySmall, color = m.resting, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         IconButton(deck::toggle) {
-            Icon(if (playing) RessoaIcons.Pause else RessoaIcons.Play, stringResource(if (playing) R.string.mini_pause else R.string.mini_play), Modifier.size(24.dp), tint = m.grain)
+            Icon(
+                if (playing) RessoaIcons.Pause else RessoaIcons.Play,
+                stringResource(if (playing) R.string.mini_pause else R.string.mini_play), Modifier.size(24.dp), tint = m.grain,
+            )
         }
-        if (now?.canSkip == true) IconButton(deck::next) { Icon(RessoaIcons.Next, stringResource(R.string.mini_next), Modifier.size(24.dp), tint = m.grain) }
+        if (now?.canSkip == true) {
+            IconButton(deck::next) { Icon(RessoaIcons.Next, stringResource(R.string.mini_next), Modifier.size(24.dp), tint = m.grain) }
+        }
     }
 }

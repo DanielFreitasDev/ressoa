@@ -51,7 +51,8 @@ class MelodyLine(private val from: IntArray, private val to: IntArray, private v
 
     companion object {
         fun of(song: Song, compiled: CompiledSong): MelodyLine {
-            val track = song.tracks.indexOfFirst { it.role == Role.MELODY }.takeIf { it >= 0 } ?: song.tracks.indexOfFirst { it.role != Role.DRUMS }
+            val track = song.tracks.indexOfFirst { it.role == Role.MELODY }.takeIf { it >= 0 }
+                ?: song.tracks.indexOfFirst { it.role != Role.DRUMS }
             val notes = compiled.notes
             val mine = (0 until notes.size / NUMBERS).filter { notes[it * NUMBERS + 2] == track }
                 .sortedWith(compareBy({ notes[it * NUMBERS] }, { notes[it * NUMBERS + 3] }))
