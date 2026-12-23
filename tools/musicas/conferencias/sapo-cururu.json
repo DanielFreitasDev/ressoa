@@ -1,0 +1,90 @@
+{
+ "fonte": "073-sapo-cururu",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "16",
+   "em": 1920,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 9600,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "20",
+   "em": 15360,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "16",
+   "em": 17280,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 24960,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "20",
+   "em": 30720,
+   "transpoe": 5
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "20",
+   "em": 32640,
+   "transpoe": 5
+  }
+ ],
+ "excecoes": []
+}
