@@ -17,7 +17,7 @@ TRECHOS = [(F(0), CORTE, F(0)), (VOLTA, F(445, 2), CORTE)]
 HARMONIA = """
 Eb Ddim/Eb Eb Eb/D | C7 C7 Edim/F Fm | Bb7 G7/B Cm Adim | Bb7sus4 Bb7 Eb Eb |
 Eb Ddim/Eb Eb Eb/D | C7 C7 Edim/F Fm | Bb7 G7/B Cm Adim | Bb7sus4 Bb7 Eb Eb |
-Bb Bb F/A F/A | Ab Abm Eb Eb | Edim C7/E F7 Gm | Cm F7 Bb Bb7 |
+Bb Bb F/A F/A | Ab Abm Eb Eb | Edim C7/E F7 Gm | Cm Cm Cm F7 F7 F7 Bb B7/A E/G# C7/G F7 Bb7 |
 Eb Ddim/Eb Eb Eb/D | C7 C7 Edim/F Fm | Bb7 G7/B Cm Adim | Bb7sus4 Bb7 Eb Eb |
 Abm/Eb Abm/Eb Eb Eb | Abm/Eb Abm/Eb Eb Eb | Bb7/Eb Bb7/Eb Eb F7/A | Bb7sus4 Bb7 Eb Eb |
 Abm Abm Eb Eb | Abm Abm Eb F7/A | Bb7sus4 G7/B Cm F7/A | Bb7 | % | % | % | Eb | %
@@ -77,9 +77,11 @@ def monta() -> Arranjo:
 
     # o halo: as cordas na segunda volta, e o clarinete na parte do meio e na coda
     harmonia = a.acordes(progressao(HARMONIA, F(6), F(1, 2)))
-    for x, y in [(c(5), c(9)), (c(9), c(24) + 6), (c(25), c(32) + 3), (c(36), a.fim)]:
+    # na descida cromática do fim do c. 12 o acorde muda a cada colcheia: o piano fica só, e o halo volta com o tema
+    descida = c(12) + 3
+    for x, y in [(c(5), c(9)), (c(9), descida), (c(13), c(24) + 6), (c(25), c(32) + 3), (c(36), a.fim)]:
         cordas.poe(sem_choques(camada(harmonia, x, y, (53, 68)), tema))
-    for x, y in [(c(9), c(13)), (c(25), c(29))]:
+    for x, y in [(c(9), descida), (c(25), c(29))]:
         clarinete.poe(contracanto(harmonia, x, y, (58, 70), tema, PULSO))
     for x, y in [(c(9), c(13)), (c(29), c(32) + 3), (c(36), a.fim)]:
         fundo.poe([s for s in corta(baixo.sons, x, y) if 28 <= s.altura <= 48 and s.inicio in trocas])
