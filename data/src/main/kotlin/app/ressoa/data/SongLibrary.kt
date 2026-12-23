@@ -131,6 +131,9 @@ class SongLibrary internal constructor(
 
     suspend fun setLiked(id: String, liked: Boolean) = change { songs().setLiked(id, liked) }
 
+    /** Quantas das Minhas músicas tocam com o timbre [id]. */
+    suspend fun using(id: String): Int = change { songs().countContaining("\"$id\"") }
+
     internal suspend fun exists(id: String): Boolean = change { songs().find(id) != null }
 
     /** Toda operação grava antes o que estava na fila: assim uma versão antiga nunca passa por cima de uma nova. */

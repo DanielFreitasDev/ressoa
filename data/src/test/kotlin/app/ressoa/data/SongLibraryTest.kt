@@ -294,4 +294,17 @@ class SongLibraryTest {
         assertNull(songs.load("rascunho"))
         assertNotNull(songs.load("salva"))
     }
+
+    @Test
+    fun usingCountsMySongsThatPlayATimbre() = run {
+        fun song(id: String, timbre: String) = fullSong(id).let { it.copy(tracks = it.tracks + it.tracks[0].copy(timbre = timbre)) }
+        songs.save(song("a", "user:sino"), SongOrigin.COMPOSED)
+        songs.save(song("b", "user:sino"), SongOrigin.EDITED)
+        songs.save(song("c", "user:sino-2"), SongOrigin.COMPOSED)
+        songs.autosave(song("rascunho", "user:sino"))
+        assertEquals(2, songs.using("user:sino"))
+        songs.delete("a")
+        assertEquals(1, songs.using("user:sino"))
+        assertEquals(0, songs.using("user:sin"))
+    }
 }

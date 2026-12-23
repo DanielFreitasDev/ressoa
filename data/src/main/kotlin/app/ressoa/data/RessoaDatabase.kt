@@ -102,6 +102,9 @@ internal interface SongDao {
     @Query("SELECT * FROM songs WHERE id = :id")
     suspend fun find(id: String): SongRow?
 
+    @Query("SELECT COUNT(*) FROM songs WHERE deletedAt IS NULL AND NOT draft AND instr(json, :text) > 0")
+    suspend fun countContaining(text: String): Int
+
     @Upsert
     suspend fun put(row: SongRow)
 
