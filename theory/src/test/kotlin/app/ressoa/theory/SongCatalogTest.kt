@@ -1,5 +1,8 @@
 package app.ressoa.theory
 
+import app.ressoa.theory.mix.AutoMix
+import app.ressoa.theory.mix.LoudnessModel
+import app.ressoa.theory.mix.Voice
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +19,9 @@ class SongCatalogTest {
     private val songs = folder.listFiles { file -> file.extension == "json" && file.name !in CATALOGS + "volumes.json" }.orEmpty()
         .sortedBy { it.name }
         .associate { it.nameWithoutExtension to Song.decode(it.readText()) }
-    private val catalog = CATALOGS.flatMap { Song.json.parseToJsonElement(File(folder, it).readText()).jsonArray }.map { it.jsonObject }
+    private val catalog = CATALOGS.flatMap(::entries)
+
+    private fun entries(file: String) = Song.json.parseToJsonElement(File(folder, file).readText()).jsonArray.map { it.jsonObject }
 
     @Test
     fun `o catálogo e os arquivos falam das mesmas músicas`() {
@@ -55,6 +60,15 @@ class SongCatalogTest {
             assertEquals(entry.getValue("seconds").jsonPrimitive.int.toDouble(), TempoMap(song).seconds(song.lengthTicks), 1.0, song.id)
             assertEquals(song, Song.decode(song.encode()))
         }
+    }
+
+    /** Nas eletrônicas a melodia entra e sai de propósito, e o estúdio as mede por outra régua. */
+    @Test
+    fun `em toda música do catálogo a melodia fica na frente do resto`() {
+        val covered = entries(CATALOGS.first()).map { songs.getValue(it.getValue("id").jsonPrimitive.content) }.associate { song ->
+            song.id to AutoMix.lead(song.tracks.map { Voice(it.role, it.timbre, LoudnessModel.moments(song, it)) }).covered
+        }
+        assertEquals(emptyMap(), covered.filterValues { it > 0.3 }, "rode tools/estudio.sh misturar e gere as músicas de novo")
     }
 
     private companion object {

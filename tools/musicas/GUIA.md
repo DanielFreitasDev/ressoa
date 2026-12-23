@@ -31,6 +31,9 @@ tools/g.sh :theory:test --rerun --console=plain -q   # o app consegue ler? (o Gr
    nas duas línguas, até umas 160 letras. O que muda de uma língua para a outra vai em par. A fonte de cada curiosidade entra em
    `curiosidades.json`; fato sem fonte não entra.
 4. Escreva `monta()`, gere, valide e **olhe as imagens**. O validador não sabe se ficou bonito.
+5. Acerte os volumes por medida, e não no chute: `tools/estudio.sh misturar <id>` põe cada faixa no lugar dela atrás da melodia, e
+   `gera.py` aplica a mudança. Depois rode `tools/estudio.sh volumes <id>` (o app lê o volume final dali) e confira com
+   `tools/estudio.sh faixas <id>`: a melodia encoberta em até 10% do tempo é o comum, e o teste do catálogo reprova acima de 30%.
 
 ## As peças
 
