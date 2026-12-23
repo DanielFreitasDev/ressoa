@@ -1,0 +1,54 @@
+{
+ "fonte": "065-marcha-soldado",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 3840,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "32",
+   "em": 19200,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 28800,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "32",
+   "em": 44160,
+   "transpoe": 17
+  }
+ ],
+ "excecoes": []
+}
