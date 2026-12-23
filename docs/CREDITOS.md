@@ -281,7 +281,7 @@ The Android Open Source Project. [developer.android.com/jetpack/androidx](<https
 - `androidx.navigation3:navigation3-ui-android:1.2.2`
 - `androidx.navigationevent:navigationevent-android:1.1.1`
 - `androidx.navigationevent:navigationevent-compose-android:1.1.1`
-- `androidx.profileinstaller:profileinstaller:1.4.0`
+- `androidx.profileinstaller:profileinstaller:1.4.1`
 - `androidx.room3:room3-common-jvm:3.0.3`
 - `androidx.room3:room3-runtime-android:3.0.3`
 - `androidx.savedstate:savedstate-android:1.5.0`
