@@ -77,8 +77,9 @@ class AppContainer(app: RessoaApp) {
 
     /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
     private var shakeHz = DEFAULT_SHAKE_HZ
+    private val songShakeHz = { if (settings.value?.songsUseSpot == false) DEFAULT_SHAKE_HZ else shakeHz }
     private val phone = PhoneAudio(app, scope)
-    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, { shakeHz })
+    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, songShakeHz)
 
     /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
     private val workbench = songDeck()
@@ -96,6 +97,7 @@ class AppContainer(app: RessoaApp) {
         val ready = settings.filterNotNull()
         scope.launch { frequency.restore(ready.first().lastTone) }
         scope.launch { ready.map { it.speakerProtection }.distinctUntilChanged().collect { hub.protection = it } }
+        scope.launch { ready.map { it.bassHarmonics }.distinctUntilChanged().collect { hub.bassHarmonics = it } }
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)
             hub.route.map { it.key }.distinctUntilChanged().flatMapLatest(data.speakers::observe).collect { saved ->
@@ -136,7 +138,7 @@ class AppContainer(app: RessoaApp) {
     }
 
     private fun songDeck() =
-        SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, { shakeHz }, SandPicture::cover)
+        SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, songShakeHz, SandPicture::cover)
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
     private fun keepSounding(app: RessoaApp) {
