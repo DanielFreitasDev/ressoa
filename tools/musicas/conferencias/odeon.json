@@ -1,0 +1,295 @@
+{
+ "fonte": "087-odeon",
+ "trechos": [
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "0",
+   "ate": "55/4",
+   "em": 120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "14",
+   "ate": "63/4",
+   "em": 6840,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "16",
+   "ate": "99/4",
+   "em": 7800,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "99/4",
+   "ate": "127/4",
+   "em": 12000,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "0",
+   "ate": "55/4",
+   "em": 30840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "14",
+   "ate": "63/4",
+   "em": 37560,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "16",
+   "ate": "99/4",
+   "em": 38520,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "99/4",
+   "ate": "127/4",
+   "em": 42720,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "0",
+   "ate": "55/4",
+   "em": 76920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "14",
+   "ate": "63/4",
+   "em": 83640,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "16",
+   "ate": "99/4",
+   "em": 84600,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "99/4",
+   "ate": "123/4",
+   "em": 88800,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "34",
+   "ate": "203/4",
+   "em": 15480,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "139/4",
+   "ate": "187/4",
+   "em": 23520,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "203/4",
+   "ate": "215/4",
+   "em": 29280,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "56",
+   "ate": "355/4",
+   "em": 46200,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "227/4",
+   "ate": "331/4",
+   "em": 61920,
+   "transpoe": 11
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "355/4",
+   "ate": "373/4",
+   "em": 74400,
+   "transpoe": 23
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "123/4",
+   "ate": "127/4",
+   "em": 91680,
+   "transpoe": -1
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "383/4",
+   "ate": "387/4",
+   "em": 92160,
+   "transpoe": 11
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "o arranjo para violão tira o sustenido deste Si, que está na edição para piano (Musica Brasilis, compasso 53)",
+   "de": 75240,
+   "ate": 75241
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 15400,
+   "de": 15480
+  },
+  {
+   "em": 15440,
+   "de": 15480
+  },
+  {
+   "em": 23080,
+   "de": 23160
+  },
+  {
+   "em": 23120,
+   "de": 23160
+  },
+  {
+   "em": 17320,
+   "de": 17400
+  },
+  {
+   "em": 17360,
+   "de": 17400
+  },
+  {
+   "em": 25000,
+   "de": 25080
+  },
+  {
+   "em": 25040,
+   "de": 25080
+  },
+  {
+   "em": 22600,
+   "de": 22680
+  },
+  {
+   "em": 22640,
+   "de": 22680
+  }
+ ]
+}
