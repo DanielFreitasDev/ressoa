@@ -23,6 +23,13 @@ class OutputRouteTest {
     }
 
     @Test
+    fun `a protecao comeca um pouco acima do grave anunciado, e so onde ha o que proteger`() {
+        assertEquals(69.0, routeOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "JBL Flip 7").guardHz, 0.01)
+        assertEquals(0.0, routeOf(AudioDeviceInfo.TYPE_BLE_SPEAKER, "Caixa da Ana").guardHz)
+        assertEquals(0.0, routeOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "S24").guardHz)
+    }
+
+    @Test
     fun `o mesmo nome por Bluetooth classico ou LE e a mesma caixinha`() {
         assertEquals(routeOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "JBL Flip 7").key, routeOf(AudioDeviceInfo.TYPE_BLE_SPEAKER, "JBL Flip 7").key)
     }

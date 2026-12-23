@@ -25,6 +25,12 @@ data class OutputRoute(
     val lowHz: Double? = PHONE_LOW_HZ,
     val wireless: Boolean = false,
 ) {
+    /**
+     * Abaixo daqui a proteção baixa o volume; 0 quando não há o que proteger. O alto-falante do celular já se protege sozinho: baixar
+     * o volume dele só esconderia o som.
+     */
+    val guardHz: Double get() = if (kind == OutputKind.PHONE) 0.0 else (lowHz ?: 0.0) * GUARD_MARGIN
+
     /** O que atrapalha ouvir uma frequência por aqui. */
     fun hint(hz: Double): RouteHint? = when {
         hz > HIGH_HZ -> RouteHint.TOO_HIGH
@@ -39,6 +45,9 @@ data class OutputRoute(
 
         /** Criança escuta agudos que adulto já não percebe: daqui para cima o volume cai. */
         const val HIGH_HZ = 12_000.0
+
+        /** O grave anunciado é otimista, então a redução começa um pouco acima dele. */
+        private const val GUARD_MARGIN = 1.15
     }
 }
 

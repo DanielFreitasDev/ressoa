@@ -106,6 +106,13 @@ class SoundHub(
             protect(route.value)
         }
 
+    /** Em caixa pequena, o grave das músicas que ela não alcança ganha harmônicos que ela alcança. */
+    var bassHarmonics = true
+        set(value) {
+            field = value
+            protect(route.value)
+        }
+
     private val _sleepAt = MutableStateFlow<Long?>(null)
 
     /** Quando o som vai sumir sozinho, no relógio de `SystemClock.elapsedRealtime`. */
@@ -193,12 +200,9 @@ class SoundHub(
     }
 
     private fun protect(route: OutputRoute) {
-        // O alto-falante do celular já se protege sozinho: baixar o volume dele só esconderia o som.
-        val low = if (route.kind == OutputKind.PHONE) 0.0 else (route.lowHz ?: 0.0) * GUARD_MARGIN
-        engine.setGuard(SpeakerGuard(protection, low, OutputRoute.HIGH_HZ))
-        // Em caixa pequena, o grave das músicas que ela não alcança ganha harmônicos que ela alcança.
+        engine.setGuard(SpeakerGuard(protection, route.guardHz, OutputRoute.HIGH_HZ))
         engine.setOutput(OutputParam.SPEAKER_LOW_HZ, (route.lowHz ?: 0.0).toFloat())
-        engine.setOutput(OutputParam.BASS_HARMONICS, if (route.lowHz == null) 0f else HARMONICS)
+        engine.setOutput(OutputParam.BASS_HARMONICS, if (route.lowHz == null || !bassHarmonics) 0f else HARMONICS)
     }
 
     private fun acquire(): Boolean {
@@ -255,8 +259,6 @@ class SoundHub(
     }
 
     internal companion object {
-        /** O grave anunciado é otimista, então a redução começa um pouco acima dele. */
-        const val GUARD_MARGIN = 1.15
         const val HARMONICS = 0.6f
         const val FADE_STEPS = 100
         const val FADE_MILLIS = 12_000L
