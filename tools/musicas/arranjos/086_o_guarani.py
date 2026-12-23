@@ -29,7 +29,7 @@ z2 B,,,3 z z2 | z4 B,,,B,,,B,,,B,,, |"""
 TROMBETAS = """(3G2c2B2 B4- | B4 E4 | A3G A4 | z8 | (3A2d2c2 c4- | c4 F4 | G3^^F G4 | z8 |
 (3E2A2=G2 G4- | =G z z6 | (3D2^G2F2 F4- | F z z6 |"""
 # acordes do final (página 16), já no ritmo escrito
-FINAL = """[E,G,B,][E,G,B,]z[B,,F,A,] [E,G,B,][E,G,B,]z[B,,F,A,] | [E,G,B,][E,G,B,]z[B,,F,A,] [E,G,B,][E,G,B,]z[B,,F,A,] |
+FINAL = """[E,G,B,][E,G,B,]z[B,,D,F,B,] [E,G,B,][E,G,B,]z[B,,D,F,B,] | [E,G,B,][E,G,B,]z[B,,D,F,B,] [E,G,B,][E,G,B,]z[B,,D,F,B,] |
 [E,G,B,]>[E,G,B,] [E,G,B,]>[E,G,B,] [E,G,B,]>[E,G,B,] [E,G,B,]>[E,G,B,] | [E,G,B,]>[E,G,B,] [E,G,B,]>[E,G,B,] [G,B,E]>[G,B,E] [B,EG]>[B,EG] |
 [E,G,B,E]2 z2 [G,^B,DG]2 z2 | [E,G,B,E]2 z2 [G,^B,DG]2 z2 | [E,G,B,E]2 z2 E,2 E,2 |"""
 FINAL_BAIXO = """E,E,zB,, E,E,zB,, | E,E,zB,, E,E,zB,, | E,>E, E,>E, E,>E, E,>E, | E,>E, B,,>B,, G,,>G,, E,,>E,, |
@@ -99,8 +99,8 @@ def monta() -> Arranjo:
 
     canto = "B7 E E F#m7 B7 B7 B7 E C/G,G7 C F#m7b5/A,F#7 B B,B#dim7"
     harmonia = a.acordes(
-        progressao("A,F#m A,F#m A,F#m E7 A,F#m A,D A,E7 A,A,A,B7", F(0)) + progressao(canto + " C#m,F#m/A E/B,B7 E,E,E,B7", CANTO_1)
-        + progressao(canto + " C#m,B#dim7 C#m,D#m7b5/A G#7,D#m7b5/A G#7,D#m7b5/A A#7,D#m/B G#7/B#,A/C#,A#7/D,D#m B7 B7", CANTO_2)
+        progressao("A,F#m A,F#m A,F#m E7 A,F#m A,D A,C#7/G# F#m,F#m,D#m7b5,B7", F(0)) + progressao(canto + " C#m,F#m/A E/B,B7 E,E,E,B7", CANTO_1)
+        + progressao(canto + " C#m,B#dim7 C#m,D#m7b5/A G#7,D#m7b5/A G#7,D#m7b5/A A#7,G#tr/B G#7/B#,A/C#,A#7/D,D#m B7 B7", CANTO_2)
         + progressao("E,C#m E,C#m E,C#m,C#m,C#m B7 E E E E E,E,G#,G# E,E,G#,G# E E E E", VOLTA))
 
     # o tema dos metais, primeiro em Lá, depois em Mi
@@ -123,13 +123,15 @@ def monta() -> Arranjo:
     contrabaixo.poe([Som(em(3), F(4), 40)])
     fuso = F(1, 8)
     for k, notas_do_tremolo, baixo, de, ate in ((8, (45, 52), 33, 0, 0), (9, (42, 49), 30, 0, 0), (10, (45, 52), 33, 0, -4), (11, (50, 54), 38, -10, -10),
-                                                (12, (45, 52), 33, -8, -8), (13, (40, 47), 28, -8, -10)):
+                                                (12, (45, 52), 33, -8, -8), (13, (44, 49), 32, -8, -10)):
         violoncelo.poe(tremula(notas_do_tremolo, F(2 * k), F(2 * k + 2), fuso, de, ate))
         contrabaixo.poe([Som(F(2 * k), F(2), baixo)])
-    violoncelo.poe([Som(em(7), F(3), n) for n in (45, 52)])
-    contrabaixo.poe([Som(em(7), F(3), 33)])
+    # a barra 8 desce Fá#, Fá, Mi, Ré# em colcheias (Ricordi, página 5); o Ré# espera a anacruse do canto, em Si com sétima
+    for grave in (violoncelo, contrabaixo):
+        grave.poe([Som(em(7) + F(k, 2), F(1, 2) if k < 3 else F(3, 2), 42 - k, -4) for k in range(4)])
     trompas.poe([Som(em(4) + q, F(2), n) for q, ns in ((0, (57, 61, 64)), (2, (57, 61, 66)), (4, (57, 61, 64))) for n in ns])
-    trompas.poe([Som(em(6), F(2), 61), Som(em(6), F(2), 64), Som(em(6) + 2, F(2), 62), Som(em(6) + 2, F(2), 56), Som(em(7), F(3), 61), Som(em(7), F(3), 57)])
+    trompas.poe([Som(em(6), F(2), 61), Som(em(6), F(2), 64), *[Som(em(6) + 2, F(2), n) for n in (56, 61, 65)],
+                 *[Som(em(7), F(3), n) for n in (57, 61, 66)]])
 
     # o canto: arpejos destacados no violoncelo, baixo preso, trompas que entram na segunda frase
     for inicio, fecho, fecho_baixo in ((em(9), FECHO_1, FECHO_1_BAIXO), (em(25), FECHO_2, FECHO_2_BAIXO)):
@@ -170,7 +172,7 @@ def monta() -> Arranjo:
     # tímpanos e pratos
     toques = [(0, 45), (2, 42), (4, 45), (6, 42), (8, 45), (10, 42), (12, 40), (14, 40), (15, 40)]
     timpanos.poe([Som(F(t), F(1), n, 2) for t, n in toques])
-    timpanos.poe(tremula((45,), em(4), em(5) + 2, fuso, 4, 0) + tremula((45,), em(6), em(7) + 2, fuso, -8, -22))
+    timpanos.poe(tremula((45,), em(4), em(5) + 2, fuso, 4, 0) + tremula((45,), em(6), em(6) + 2, fuso, -8, -18))
     timpanos.poe([Som(em(b) + q, F(1), n, v) for b, q, n, v in ((31, 0, 40, -10), (39, 2, 45, -4), (40, 2, 45, 0), (41, 0, 46, 0), (41, 2, 47, 2), (43, 1, 47, 4))])
     timpanos.poe([Som(em(42) + q, F(1), n, 2) for q, n in enumerate((48, 49, 50, 51))])
     timpanos.poe(tremula((47,), em(44), VOLTA, F(1, 4), -8, 6))
@@ -187,6 +189,7 @@ def monta() -> Arranjo:
                             (VOLTA, "DROP", "Volta o tema"), (CODA, "OUTRO", "Final")):
         a.secao(t, tipo, rotulo)
     a.tom(CANTO_1, 4, False)
+    a.excecao("tom", "a armadura é de Lá maior nas duas edições; Lá alterna com Fá# menor, e a página 5 da Ricordi fecha em Fá# menor", em=0)
     a.dinamica((0, 98), (em(3), 102), (em(4), 108), (em(5) + 1, 106), (em(5) + 2, 72), (em(7), 66), (CANTO_1, 66), (em(12), 76), (em(16), 78), (em(17), 68),
                (em(20), 82), (em(22), 74), (CANTO_2 - 1, 80), (CANTO_2, 90), (em(29), 96), (em(33), 84), (em(36), 96), (em(39), 84), (em(41), 92), (em(43), 104),
                (em(44), 98), (VOLTA, 108), (em(48), 106), (CODA, 102), (em(53), 110), (em(56), 100), (a.fim, 112))

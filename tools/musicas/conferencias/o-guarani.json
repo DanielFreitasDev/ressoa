@@ -254,5 +254,11 @@
    "transpoe": 4
   }
  ],
- "excecoes": []
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a armadura é de Lá maior nas duas edições; Lá alterna com Fá# menor, e a página 5 da Ricordi fecha em Fá# menor",
+   "em": 0
+  }
+ ]
 }
