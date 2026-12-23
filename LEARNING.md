@@ -14,6 +14,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Apagar por tempo não protege quem estava calado](docs/learning/bug-tabela-apagada-cedo.md): pergunte quem ainda usa.
 - [Gesto, tecla e campo seguem com o valor de quando nasceram](docs/learning/bug-valor-velho-no-compose.md): captura de tela não mostra.
 - [Com a saída fechada, a fila de comandos enchia e o "tocar" era recusado](docs/learning/bug-fila-com-saida-fechada.md): ninguém a esvazia em silêncio.
+- [A qualidade automática nunca baixava em quem era lento desde o começo](docs/learning/bug-qualidade-automatica-cega.md): a régua vem de fora do que se mede.
 
 ## Som e música
 

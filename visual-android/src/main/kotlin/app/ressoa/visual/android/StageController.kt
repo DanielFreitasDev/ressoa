@@ -97,11 +97,6 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     private val director = EffectDirector()
 
-    /** Medida do último segundo, para o painel de testes. */
-    @Volatile
-    var stats = StageStats()
-        internal set
-
     private val covers = LinkedHashMap<Any, Rect>()
     private val focuses = LinkedHashMap<Any, Rect>()
 
@@ -161,8 +156,6 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         const val MAX_COVERED = 4
     }
 }
-
-data class StageStats(val framesPerSecond: Float = 0f, val slowShare: Float = 0f, val quality: Float = 1f, val frameMillis: Float = 0f)
 
 val LocalStage = staticCompositionLocalOf<StageController?> { null }
 

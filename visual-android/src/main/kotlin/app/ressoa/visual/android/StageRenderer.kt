@@ -16,6 +16,7 @@ import android.view.Surface
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
+import app.ressoa.visual.QualityGovernor
 import app.ressoa.visual.SoundProbe
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.gl.Gl
@@ -190,11 +191,10 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         val start = System.nanoTime()
         val effect = render(present)
         if (lost) return recover()
-        val spent = System.nanoTime() - start
-        hintSession?.reportActualWorkDuration(spent.coerceAtLeast(1L))
-        if (interval > 0) {
-            settings.quality = governor.frame(interval, spent)
-            governor.report()?.let { controller.stats = it }
+        hintSession?.reportActualWorkDuration((System.nanoTime() - start).coerceAtLeast(1L))
+        // Durante a troca dois efeitos são desenhados, e o atraso não diz quanto custa um só.
+        if (interval > 0 && effect != null && !controller.transition.at(present).changing) {
+            settings.quality = governor.frame(effect.id, interval, data.period())
         }
         when {
             // Uma camada em AGSL cobre tudo: desenhar embaixo dela só gastaria bateria. Quem a tirar de cena acorda esta thread.
@@ -291,45 +291,8 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     }
 }
 
-/**
- * Baixa a qualidade quando os quadros atrasam e a devolve aos poucos quando sobra tempo. Descer é rápido e subir é lento, para
- * a imagem não ficar oscilando entre dois níveis.
- */
-internal class QualityGovernor {
-    private var quality = 1f
-    private var frames = 0
-    private var slow = 0
-    private var elapsed = 0L
-    private var worked = 0L
-    private var shortest = Long.MAX_VALUE
-    private var calmSeconds = 0
-    private var latest: StageStats? = null
-
-    fun frame(interval: Long, spent: Long): Float {
-        frames++
-        elapsed += interval
-        worked += spent
-        shortest = minOf(shortest, interval)
-        if (interval > shortest * 3 / 2) slow++
-        if (elapsed >= 1_000_000_000L) {
-            val share = slow.toFloat() / frames
-            latest = StageStats(frames * 1e9f / elapsed, share, quality, worked / 1e6f / frames)
-            when {
-                share > 0.10f -> { quality = (quality - 0.15f).coerceAtLeast(MINIMUM); calmSeconds = 0 }
-                share < 0.02f -> if (++calmSeconds >= 8 && quality < 1f) { quality = (quality + 0.05f).coerceAtMost(1f); calmSeconds = 4 }
-                else -> calmSeconds = 0
-            }
-            frames = 0
-            slow = 0
-            elapsed = 0
-            worked = 0
-        }
-        return quality
-    }
-
-    fun report(): StageStats? = latest.also { latest = null }
-
-    private companion object {
-        const val MINIMUM = 0.3f
-    }
+/** De quanto em quanto tempo a tela troca de imagem, em nanossegundos. Muda sozinho: o celular baixa a taxa para poupar bateria. */
+internal fun Choreographer.FrameData.period(): Long {
+    val next = frameTimelines
+    return if (next.size > 1) next[1].expectedPresentationTimeNanos - next[0].expectedPresentationTimeNanos else 1_000_000_000L / 60
 }
