@@ -21,6 +21,8 @@ class Chorus {
   void process(const float* inL, const float* inR, float* outL, float* outR, int n) noexcept RESSOA_RT;
   void clear() noexcept RESSOA_RT;
   bool tail() const { return quiet_ < kHold; }
+  // Vai chegar som: começa a contar agora, e não na primeira amostra diferente de zero, que depende do corte do bloco.
+  void wake() { quiet_ = 0; }
 
  private:
   static constexpr int kTaps = 24;

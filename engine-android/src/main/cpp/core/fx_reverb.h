@@ -29,6 +29,8 @@ class Reverb {
   // Apaga a cauda e assume os parâmetros na hora. São 1 MB zerado: use entre músicas, e não a cada nota.
   void clear() noexcept RESSOA_RT;
   bool tail() const { return quiet_ < kHold; }  // ainda soa
+  // Vai chegar som: começa a contar agora, e não na primeira amostra diferente de zero, que depende do corte do bloco.
+  void wake() { quiet_ = 0; }
 
   static float rt60(float size) { return 0.4f * std::pow(15.0f, within(size, 0.0f, 1.0f)); }
 
