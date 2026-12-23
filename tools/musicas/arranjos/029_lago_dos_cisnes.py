@@ -16,9 +16,10 @@ def c(k: int, tempo=0) -> F:
     return F(4 * (k - 1)) + F(tempo)
 
 
-# Onde o acorde do trêmulo não dura meio compasso: tempos em que ele troca.
+# Onde o acorde do trêmulo não dura meio compasso: tempos em que ele troca. Com um só, ele vale o compasso inteiro.
 TROCAS = {4: (0, 2, 3, F(7, 2)), 5: (0, 1, 2, 3), 6: (0, 2, 3), 7: (0, 1, 2, 3), 8: (0, 1, 2, 3, F(7, 2)), 13: (0, 1, 2, 3),
-          16: (0, 2, 3), 21: (0, 2, 3), 25: (0, 2, 3), 30: (0, 2, 3)}
+          16: (0, 2, 3), 21: (0, 2, 3), 25: (0, 2, 3), 30: (0, 2, 3),
+          43: (0,), 45: (0,), 46: (0,), 47: (0,), 52: (0,), 53: (0, 1, 2, 3)}
 
 
 def janelas(de: int, ate: int) -> list[tuple[F, F]]:
@@ -86,7 +87,9 @@ def monta() -> Arranjo:
     violinos.poe(corta(superior(p[2]), c(26), c(38)), transpoe=12)
     violinos.poe(corta(superior(p[0]), c(38), c(48)))
     violinos.poe(corta(p[0], c(48), c(50)))
-    violinos.poe([s for s in corta(p[0], c(53), c(60)) if s.altura >= 83 and s not in inferior(p[0])], transpoe=-12)
+    violinos.poe(corta(p[0], c(52), c(53)))
+    # tutti: a redução quebra o canto em oitavas (Si5, Si6); a de cima passa da extensão, então desce e o arco repete a nota
+    violinos.poe([Som(s.inicio, s.duracao, s.altura - 12 * (i % 2)) for i, s in enumerate(corta(p[0], c(53), c(60)))])
     violinos.poe(corta(inferior(p[0]), c(60), c(64)))
 
     # trompas: o tema no registro em que está escrito, o canto das tercinas e o corpo do tutti
