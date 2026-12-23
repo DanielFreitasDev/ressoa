@@ -99,7 +99,8 @@ class MelodyWriter(
         })
     }
 
-    private fun seedMotifs(seeds: List<Int>): List<Pair<Motif, Draft>> {
+    /** [start] é onde o trecho começa: a música de pista pode abrir numa subida, com outra harmonia. */
+    private fun seedMotifs(seeds: List<Int>, start: Int): List<Pair<Motif, Draft>> {
         val r = rng.fork("semente")
         // As quatro notas precisam caber antes do próximo tempo forte quando não pertencem ao acorde.
         val texts = (style.rhythms.motifs + SEED_RHYTHMS.getValue(if (style.beats % 3 == 0) 3 else 4))
@@ -109,8 +110,8 @@ class MelodyWriter(
             val fits = seeds.withIndex().all { (i, pitch) ->
                 val beats = strong.filter { it in hits[i].start until hits[i].start + hits[i].length }
                 val next = seeds.getOrNull(i + 1)
-                beats.all { pitch in chords.at(it) } ||
-                    next != null && abs(next - pitch) in 1..2 && next in chords.at(hits[i + 1].start)
+                beats.all { pitch in chords.at(start + it) } ||
+                    next != null && abs(next - pitch) in 1..2 && next in chords.at(start + hits[i + 1].start)
             }
             if (!fits) return@mapNotNull null
             // Notas de fora da escala podem cair no mesmo grau; o motivo guarda a direção de cada movimento.
@@ -138,7 +139,7 @@ class MelodyWriter(
     private fun invent(section: SectionPlan, material: Char): List<Note> {
         val r = rng.fork("material-$material")
         val seeds = seedNotes.takeIf { material == 'A' }
-        val seedPlans = seeds?.let { seedMotifs(it) }.orEmpty()
+        val seedPlans = seeds?.let { seedMotifs(it, section.start) }.orEmpty()
         val bases: List<Pair<Motif, Draft?>> = when {
             material != 'A' && ::motif.isInitialized -> transforms(motif, material, r).map { it to null }
             seedPlans.isNotEmpty() -> seedPlans

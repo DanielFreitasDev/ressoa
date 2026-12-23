@@ -62,7 +62,9 @@ class ComposerTest {
             val opening = melody(song).take(4).map { it.pitch }
             assertEquals(seeds.zipWithNext { a, b -> b - a }, opening.zipWithNext { a, b -> b - a }, "${style.id}: $seeds virou $opening")
             assertEquals(0, (opening.first() - seeds.first()) % 12)
-            assertTrue(seeds.first() in song.chords.first().chord, "${style.id}: o primeiro acorde não acolhe a primeira nota")
+            // Na pista a música pode abrir numa subida, sem melodia: vale o acorde que soa junto com a nota.
+            val chord = if (style.club == null) song.chords.first() else song.chords.last { it.tick <= melody(song).first().start }
+            assertTrue(seeds.first() in chord.chord, "${style.id}: o acorde não acolhe a primeira nota")
             assertApproved(song, 60)
         }
     }
