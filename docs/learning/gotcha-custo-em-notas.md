@@ -1,0 +1,18 @@
+---
+name: gotcha-custo-em-notas
+description: Porcentagem de CPU muda um terço conforme os outros programas; compare com uma nota simples medida na mesma hora.
+type: gotcha
+category: testes
+date: 2026-12-23
+---
+
+**Sintoma:** o teste que limita o custo das baterias passava numa hora e falhava na outra, sem mudança no código.
+
+**Causa:** a porcentagem de um núcleo depende da frequência do processador e do que mais está rodando.
+
+**O que funciona:** medir, na mesma execução, o custo de uma nota de seno do próprio motor e dar o limite nessa unidade ("a bateria custa no
+máximo tantas notas").
+
+**Onde vale:** qualquer teste de desempenho que rode no computador de todo dia ou no GitHub Actions. Tempo absoluto só em aparelho parado.
+
+**Evidência:** `SynthKitsTest`.

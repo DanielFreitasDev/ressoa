@@ -7,11 +7,14 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [A transformada inversa muda o volume de cada nível da tabela de onda](docs/learning/bug-escala-das-tabelas.md): a divisão por N precisa ser desfeita por nível.
 - [Uma voz reaproveitada herdava o filtro da nota anterior](docs/learning/bug-vaga-herda-filtro.md): timbre medido sozinho não mostra o defeito.
 - [Nota que ninguém solta contava como presa e o som ia abaixando](docs/learning/bug-nota-sem-soltura.md): compare volumes por LUFS, e não pelo pico.
+- [O acerto para caixa pequena escondia o grave do visual e da vibração](docs/learning/bug-grave-escondido-do-visual.md): quem lê a música lê antes dos acertos da saída.
+- [Desistir do foco durante uma ligação faz a música nunca voltar](docs/learning/bug-foco-na-ligacao.md): o pedido espera a ligação acabar.
 
 ## Som e música
 
 - [Volume de faixa escrito sem ouvir encobre a melodia](docs/learning/gotcha-volume-das-faixas.md): a mistura é medida, não chutada.
 - [FM desafinada em poucos cents apaga a nota ou cria corrente contínua](docs/learning/gotcha-fm-desafinada.md): deixe o movimento para o chorus.
+- [Batida não se acha pelo espectro](docs/learning/gotcha-batida-pelo-espectro.md): a janela de 85 ms borra o ataque; siga o volume do grave.
 
 ## Telas
 
@@ -21,6 +24,12 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 ## Ambiente e bibliotecas
 
 - [Sem `addSession()` o Media3 não cria a notificação](docs/learning/gotcha-media3-sessao.md): o serviço não vai para o primeiro plano.
+- [A taxa do acelerômetro sai da mediana, e não da média](docs/learning/gotcha-taxa-do-acelerometro.md): leituras perdidas enganam a média.
 - [O build-logic não herda o gradle.properties da raiz](docs/learning/gotcha-build-incluido-propriedades.md): ele abria um segundo compilador de 1 GB.
 - [music21 trava em `stripTies()` com muitas ligaduras de expressão](docs/learning/gotcha-music21-ligaduras.md): some as notas ligadas com código próprio.
 - [O emulador do Android 17 não liga sem dois recursos e fica mudo com `-no-window`](docs/learning/gotcha-emulador-android-17.md): use `tools/emulador.sh`.
+
+## Testes
+
+- [Porcentagem de CPU não serve de limite](docs/learning/gotcha-custo-em-notas.md): meça em notas simples, na mesma execução.
+- [Teste de tela no módulo do app não acha a atividade do Compose](docs/learning/gotcha-atividade-de-teste-no-app.md): use `debugImplementation`.
