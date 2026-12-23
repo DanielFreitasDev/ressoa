@@ -1,0 +1,66 @@
+{
+ "fonte": "066-o-cravo-e-a-rosa",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 5280,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "48",
+   "em": 16800,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "72",
+   "em": 28320,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "72",
+   "em": 39840,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "66",
+   "ate": "72",
+   "em": 51360,
+   "transpoe": 9
+  }
+ ],
+ "excecoes": []
+}
