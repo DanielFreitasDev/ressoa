@@ -1,3 +1,4 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -113,3 +114,45 @@ dependencies {
     debugImplementation(platform(libs.compose.bom))
     debugImplementation(libs.compose.test.manifest)
 }
+
+/** Anota as bibliotecas que entram no APK para `tools/creditos.py`, ou acusa quando a lista guardada ficou velha. */
+abstract class LibraryList : DefaultTask() {
+    @get:Input
+    abstract val libraries: SetProperty<String>
+
+    @get:Input
+    abstract val check: Property<Boolean>
+
+    @get:Internal
+    abstract val file: RegularFileProperty
+
+    @TaskAction
+    fun run() {
+        val list = file.get().asFile
+        val now = libraries.get().sorted()
+        if (!check.get()) return list.writeText(now.joinToString("\n", postfix = "\n"))
+        val saved = list.readLines()
+        if (now != saved) {
+            throw GradleException(
+                "Os créditos não batem com as bibliotecas do APK. Entraram: ${now - saved.toSet()}. Saíram: ${saved - now.toSet()}.\n" +
+                    "Rode tools/g.sh :app:listaBibliotecas e depois tools/creditos.py.",
+            )
+        }
+    }
+}
+
+fun registerLibraryList(name: String, checking: Boolean) = tasks.register<LibraryList>(name) {
+    group = "creditos"
+    libraries = configurations.named("releaseRuntimeClasspath").flatMap { classpath ->
+        classpath.incoming.artifactView { componentFilter { it is ModuleComponentIdentifier } }.artifacts.resolvedArtifacts
+    }.map { all -> all.map { it.id.componentIdentifier.displayName } }
+    check = checking
+    file = rootProject.file("tools/creditos/bibliotecas.txt")
+    outputs.upToDateWhen { false }
+}
+
+registerLibraryList("listaBibliotecas", checking = false)
+val checkLibraries = registerLibraryList("confereBibliotecas", checking = true)
+tasks.named("check") { dependsOn(checkLibraries) }
+// Um APK para distribuir não sai com créditos faltando.
+tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(checkLibraries) }
