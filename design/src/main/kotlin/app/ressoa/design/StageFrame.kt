@@ -169,13 +169,17 @@ fun Modifier.stageTouch(): Modifier {
             awaitEachGesture {
                 val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 stage.touch(first.position.x + origin[0], first.position.y + origin[1], first.pressure.coerceIn(0.3f, 1f))
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val point = event.changes.firstOrNull { it.id == first.id } ?: break
-                    if (!point.pressed) break
-                    stage.touch(point.position.x + origin[0], point.position.y + origin[1], point.pressure.coerceIn(0.3f, 1f))
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val point = event.changes.firstOrNull { it.id == first.id } ?: break
+                        if (!point.pressed) break
+                        stage.touch(point.position.x + origin[0], point.position.y + origin[1], point.pressure.coerceIn(0.3f, 1f))
+                    }
+                } finally {
+                    // A peça pode sair da tela com o dedo ainda em cima.
+                    stage.touch(0f, 0f, 0f)
                 }
-                stage.touch(0f, 0f, 0f)
             }
         }
 }
