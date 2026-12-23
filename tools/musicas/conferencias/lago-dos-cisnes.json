@@ -1,0 +1,126 @@
+{
+ "fonte": "029-lago-dos-cisnes",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "72",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "148",
+   "em": 34560,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "148",
+   "ate": "188",
+   "em": 71040,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "188",
+   "ate": "197",
+   "em": 90240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "197",
+   "ate": "200",
+   "em": 94560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "200",
+   "ate": "204",
+   "em": 96000,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "204",
+   "ate": "208",
+   "em": 97920,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "208",
+   "ate": "252",
+   "em": 99840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "252",
+   "ate": "268",
+   "em": 120960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "276",
+   "ate": "280",
+   "em": 132480,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
