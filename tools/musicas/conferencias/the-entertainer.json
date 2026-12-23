@@ -1,0 +1,67 @@
+{
+ "fonte": "052-the-entertainer",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "4",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "4",
+   "ate": "7",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "7",
+   "ate": "104",
+   "em": 3360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "104",
+   "ate": "541/4",
+   "em": 49920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "541/4",
+   "ate": "168",
+   "em": 64920,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
