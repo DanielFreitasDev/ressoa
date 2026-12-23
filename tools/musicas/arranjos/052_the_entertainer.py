@@ -16,7 +16,9 @@ def monta() -> Arranjo:
     f = Fonte("052-the-entertainer")
     c = f.compasso
     a = Arranjo(52, "the-entertainer", "The Entertainer", "The Entertainer", "classicos", tom=(0, False), formula=(2, 4), bpm=75, fonte=f,
-                curiosidade_en="It returned to the charts in 1973 as the theme of the film The Sting.")
+                curiosidade_en="In 1974 it reached No. 3 on the US charts as the theme of the 1973 film The Sting.")
+    # a ficha da fonte diz 1973, que é o ano do filme; a gravação de Marvin Hamlisch chegou às paradas em 1974
+    a.curiosidade = "Em 1974 chegou ao 3º lugar das paradas dos Estados Unidos, como tema do filme Golpe de Mestre, de 1973."
     tema, repete, segunda, oitava, volta, fim = c(5), c(21), c(37), c(53), c(69), c(85)
     a.fim = fim + BARRA
     piano = dict(reverb=0.16)
@@ -54,6 +56,8 @@ def monta() -> Arranjo:
 
     a.acordes(progressao("G7 | G7 | G7 | G7", BARRA))
     a.acordes(acordes_das_notas(f.le(tema, fim, [0, 1]), F(0), fim - tema, F(1)), tema)
+    for n in (18, 34, 82):  # Lá e Lá bemol no baixo, com Fá e Dó na mão esquerda; o Mi e o Ré são da melodia
+        a.acordes(progressao("F/A Fm/Ab", BARRA), c(n))
 
     a.secao(0, "INTRO", "Descida em oitavas")
     a.secao(tema, "A", "O tema")
