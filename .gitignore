@@ -34,3 +34,6 @@ CLAUDE.local.md
 
 # Capturas e áudio gerados pelos testes
 saida/
+
+# cópias isoladas dos agentes
+.wt/
