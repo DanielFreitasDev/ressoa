@@ -3,6 +3,7 @@
 A melodia e a cifra vêm da fonte. Na segunda volta chegam as cordas e a caixinha, e a trompa é o boi, mugindo de longe.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
@@ -11,6 +12,13 @@ from levadas import baixo, camada, contracanto, dedilhado, sem_choques
 BARRA = F(2)
 VOLTA = 16 * BARRA
 TOM = 5  # de Fá para Si bemol, o meio do vibrafone
+
+
+def pousa(sons: list[Som], troca: F, altura: int) -> list[Som]:
+    """Parte em duas a nota que atravessa `troca`: a segunda metade vai para `altura`."""
+    k = next(i for i, s in enumerate(sons) if s.inicio < troca < s.fim)
+    s = sons[k]
+    return [*sons[:k], replace(s, duracao=troca - s.inicio), replace(s, inicio=troca, duracao=s.fim - troca, altura=altura), *sons[k + 1:]]
 
 
 def monta() -> Arranjo:
@@ -46,9 +54,11 @@ def monta() -> Arranjo:
     # o balanço da rede: o polegar no tempo, os dedos indo e voltando
     balanco = [(F(0), F(2), 0, 2), (F(1, 2), F(3, 2), 2, -4), (F(1), F(1), 1, -1), (F(3, 2), F(1, 2), 2, -6)]
     violao.poe(sem_choques(dedilhado("toada", harmonia, F(0), ultimo, (48, 65), canto, balanco, BARRA), canto))
-    grave.poe(baixo("hino", harmonia, um, ultimo, (34, 50)))
-    cello.poe(contracanto(harmonia, um + 8 * BARRA, dois, (50, 62), primeira))
-    cello.poe(contracanto(harmonia, dois, ultimo, (50, 62), canto))
+    # o fim da estrofe troca de acorde no meio do compasso (na fonte, c. 16: baixo Dó e depois Fá), e as levadas só olham a barra
+    fim_1, fim_2 = dois - 1, eco - 1
+    grave.poe(pousa(pousa(baixo("hino", harmonia, um, ultimo, (34, 50)), fim_1, 34), fim_2, 46))
+    cello.poe(pousa(contracanto(harmonia, um + 8 * BARRA, dois, (50, 62), primeira), fim_1, 53))
+    cello.poe(pousa(contracanto(harmonia, dois, ultimo, (50, 62), canto), fim_2, 53))
     cordas.poe(sem_choques(camada(harmonia, dois, ultimo, (53, 68)), canto))
     # a caixinha só acompanha as notas que caem no tempo, uma oitava acima
     caixinha.poe([s for s in segunda if s.inicio % 1 == 0], transpoe=12)
