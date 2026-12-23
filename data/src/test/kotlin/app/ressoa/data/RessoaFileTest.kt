@@ -1,7 +1,16 @@
 package app.ressoa.data
 
+import app.ressoa.theory.Chord
+import app.ressoa.theory.ChordMark
+import app.ressoa.theory.ChordQuality
+import app.ressoa.theory.Key
+import app.ressoa.theory.KeyMark
+import app.ressoa.theory.MeterMark
 import app.ressoa.theory.Note
+import app.ressoa.theory.SectionKind
+import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
+import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -83,8 +92,8 @@ class RessoaFileTest {
         assertOutOfLimits(withNotes(Note(RessoaFile.MAX_TICKS, Int.MAX_VALUE, 60, 100)))
         assertOutOfLimits(fullSong().copy(tracks = List(RessoaFile.MAX_TRACKS + 1) { fullSong().tracks[1] }))
         assertOutOfLimits(withNotes(*Array(RessoaFile.MAX_NOTES + 1) { Note(it, 1, 60, 100) }))
-        assertOutOfLimits(fullSong().copy(meters = listOf(app.ressoa.theory.MeterMark(0, 4, 0))))
-        assertOutOfLimits(fullSong().copy(tempos = listOf(app.ressoa.theory.TempoMark(0, 0.0))))
+        assertOutOfLimits(fullSong().copy(meters = listOf(MeterMark(0, 4, 0))))
+        assertOutOfLimits(fullSong().copy(tempos = listOf(TempoMark(0, 0.0))))
         assertOutOfLimits(fullSong().copy(keys = emptyList()))
         assertRefused(RessoaFileError.OUT_OF_LIMITS, text.replace("\"id\":\"user:1\"", "\"id\":\"piano\""))
         assertRefused(RessoaFileError.OUT_OF_LIMITS, text.replace("[-1.0,0.0,1.0]", "[-1.0,0.0,5.0]"))
@@ -92,8 +101,67 @@ class RessoaFileTest {
 
     @Test
     fun largestAllowedSongFits() {
-        val song = withNotes(*Array(RessoaFile.MAX_NOTES) { Note(it * 60, 960, 60, 100) })
+        // Dezesseis vozes de uma vez, durante quase trinta minutos.
+        val song = withNotes(*Array(RessoaFile.MAX_NOTES) { Note(it / 16 * 200, 200, 48 + it % 16, 100) })
         assertEquals(song, RessoaFile.read(RessoaFile(song).toBytes()).song)
+    }
+
+    @Test
+    fun songWithNothingToPlayIsRefused() {
+        assertOutOfLimits(fullSong().copy(tracks = emptyList()))
+        assertOutOfLimits(fullSong().copy(lengthTicks = 0))
+        assertOutOfLimits(fullSong().copy(meters = emptyList()))
+        assertOutOfLimits(fullSong().copy(meters = listOf(MeterMark(fullSong().lengthTicks + 1, 4, 4))))
+        assertOutOfLimits(fullSong().copy(tempos = emptyList()))
+    }
+
+    @Test
+    fun songThatWouldFreezeTheScreenIsRefused() {
+        val hour = Song.PPQ * 96 * 60
+        assertOutOfLimits(fullSong().copy(lengthTicks = hour))
+        // O fim declarado é curto, mas o editor esticaria a música até a última nota.
+        assertOutOfLimits(withNotes(Note(hour, 480, 60, 100)))
+        assertOutOfLimits(fullSong().copy(tempos = listOf(TempoMark(0, 1000.0)), lengthTicks = RessoaFile.MAX_TICKS))
+        assertOutOfLimits(fullSong().copy(meters = listOf(MeterMark(0, 1, 32)), lengthTicks = Song.PPQ * 1_000))
+        assertOutOfLimits(fullSong().copy(tempos = List(5_000) { TempoMark(it, 100.0) }))
+        assertOutOfLimits(fullSong().copy(meters = List(5_000) { MeterMark(it, 4, 4) }))
+        assertOutOfLimits(fullSong().copy(keys = List(5_000) { KeyMark(it, Key(0, false)) }))
+        assertOutOfLimits(fullSong().copy(chords = List(5_000) { ChordMark(it, Chord(2, ChordQuality.entries.first())) }))
+        assertOutOfLimits(fullSong().copy(sections = List(600) { SectionMark(it, SectionKind.A) }))
+    }
+
+    @Test
+    fun timbreThatDoesNotSoundIsRefused() {
+        fun refused(kind: String, data: String) = assertRefused(
+            RessoaFileError.OUT_OF_LIMITS,
+            RessoaFile(fullSong(), listOf(FileTimbre("user:1", "x", kind, Json.parseToJsonElement(data)))).toBytes().decodeToString(),
+        )
+        refused("tone", """{"voices":[]}""")
+        refused("tone", """{"voices":[{},{},{},{},{}]}""")
+        refused("tone", """{"voices":[{"hz":0}]}""")
+        refused("tone", """{"voices":[{"hz":"NaN"}]}""")
+        refused("tone", """{"voices":[{"gain":9}]}""")
+        refused("tone", """{"voices":[{"wave":"DRAWN"}]}""")
+        refused("tone", """{"voices":[{"wave":"DRAWN","drawing":[0,7]}]}""")
+        refused("tone", """{"motion":{"vibrato":{"rate":"Infinity","semitones":1}}}""")
+        refused("tone", "[]")
+        refused("design", "7")
+        refused("tipo que não existe", "{}")
+        val good = listOf(
+            FileTimbre("user:1", "Serra", "tone", Json.parseToJsonElement("""{"voices":[{"wave":"SAW_UP","hz":220}]}""")),
+            FileTimbre("user:2", "Barras", "design", Json.parseToJsonElement("""{"bars":[1,0.5]}""")),
+        )
+        assertEquals(good, RessoaFile.read(RessoaFile(fullSong(), good).toBytes()).timbres)
+    }
+
+    /** Se a árvore fosse montada antes da conta, o erro seria o do texto cortado, e a memória já teria ido embora. */
+    @Test
+    fun tooManyValuesAreRefusedBeforeBeingRead() {
+        val start = """{"format":"ressoa","version":1,"x":"""
+        assertRefused(RessoaFileError.OUT_OF_LIMITS, start + "[" + "0,".repeat(RessoaFile.MAX_VALUES))
+        assertRefused(RessoaFileError.OUT_OF_LIMITS, start + "[" + "{},".repeat(RessoaFile.MAX_VALUES / 2 + 1))
+        // Vírgulas dentro de um texto não são valores.
+        assertRefused(RessoaFileError.DAMAGED, start + "\"" + ",".repeat(RessoaFile.MAX_VALUES + 1) + "\"")
     }
 
     @Test
