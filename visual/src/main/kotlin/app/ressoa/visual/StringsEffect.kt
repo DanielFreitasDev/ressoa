@@ -69,8 +69,6 @@ class StringsEffect : GlEffect {
     private var lying = true
     private var half = 1f
     private var gap = 0.1f
-    private var middleAlong = 0f
-    private var middleAcross = 0f
 
     private var pull = 0f
     private var sections = -1
@@ -87,7 +85,7 @@ class StringsEffect : GlEffect {
         this.gl = gl
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
-        simulate = GlProgram.compute(gl, Glsl.RANDOM + WIRE + SIMULATE)
+        simulate = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + WIRE + SIMULATE)
         blur = GlProgram.draw(gl, WIRE + BLUR_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + BLUR_FRAGMENT)
         steel = GlProgram.draw(gl, WIRE + STEEL_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + STEEL_FRAGMENT)
         bridge = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + BRIDGE_FRAGMENT)
@@ -147,9 +145,7 @@ class StringsEffect : GlEffect {
         lying = wide >= tall * 0.92f
         half = (if (lying) wide else tall) / 2f - 0.115f
         val room = if (lying) tall else wide
-        gap = room / (WIRES + 0.9f)
-        middleAlong = 0f
-        middleAcross = 0f
+        gap = room / (WIRES + 1.2f)
     }
 
     private fun across(wire: Int): Float = (wire - (WIRES - 1) / 2f) * gap * if (lying) -1f else 1f
@@ -164,7 +160,7 @@ class StringsEffect : GlEffect {
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val loud = frame.level > 0.01f
-        energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
+        energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.45f))
         drive += (frame.level.pow(0.5f) - drive) * (1f - exp(-dt / 0.10f))
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         jolt += ((if (loud) frame.beat else 0f) - jolt) * (1f - exp(-dt / 0.012f))
@@ -198,8 +194,9 @@ class StringsEffect : GlEffect {
         val w = wires[Pitch.pitchClass(nearest)]
         val loops = 1 shl ((nearest - 36).floorDiv(12)).coerceIn(0, 4)
         // Grave é grande, agudo é pequeno: como na corda de verdade, mais ventres, cada um menor.
-        val size = gap * 2.1f * v.level.pow(0.55f) / loops.toFloat().pow(0.40f) * if (settings.reduced) 0.55f else 1f
-        val soft = v.sine + v.triangle
+        val size = gap * 2.0f * v.level.pow(0.40f) / loops.toFloat().pow(0.40f) * if (settings.reduced) 0.55f else 1f
+        // Uma onda da área Frequência não foi dedilhada: a pura é um ventre liso, só com a fundamental.
+        val soft = if (v.tone) 0f else v.sine + v.triangle
         for (h in 1..OVERTONES) {
             val mode = loops * h
             if (mode > MODES) break
@@ -229,7 +226,7 @@ class StringsEffect : GlEffect {
                 w.now[n] += pull * PULLED * gap * (2 / (n * n * PI * PI * 0.25) * sin(n * PI * 0.5)).toFloat()
             }
             w.turn = 0f
-            w.level = max(w.level, 0.8f)
+            w.level = max(w.level, 0.45f)
         }
         pull = 0f
     }
@@ -237,7 +234,7 @@ class StringsEffect : GlEffect {
     private fun move(i: Int, settings: StageSettings, dt: Float) {
         val w = wires[i]
         val rise = 1f - exp(-dt / 0.012f)
-        w.level += (w.loudest.pow(0.5f) - w.level) * (1f - exp(-dt / if (w.loudest > w.level) 0.03f else 0.35f))
+        w.level += (w.loudest.pow(0.35f) - w.level) * (1f - exp(-dt / if (w.loudest > w.level) 0.03f else 0.35f))
         w.swing = 0f
         w.loops = MODES
         for (n in 1..MODES) {
@@ -303,6 +300,8 @@ class StringsEffect : GlEffect {
         simulate.set("uEnergy", energy)
         simulate.set("uGap", gap)
         simulate.set("uJolt", jolt)
+        simulate.set("uCoveredCount", space.coveredCount)
+        simulate.set4("uCovered", 4, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         for (i in 0 until WIRES) {
@@ -326,7 +325,9 @@ class StringsEffect : GlEffect {
             if (w.swing * space.unit < 1.5f) continue
             setWire(blur, i, s)
             blur.set("uLoops", w.loops.toFloat())
-            blur.set("uSeen", ((w.swing * space.unit - 1.5f) / 5f).coerceIn(0f, 1f))
+            // Enquanto a corda mal sai do lugar, o borrão seria só uma barra atrás dela.
+            val gauge = gauge(i, s)
+            blur.set("uSeen", ((w.swing * space.unit - gauge) / (2.5f * gauge)).coerceIn(0f, 1f))
             blur.set("uTint", w.tint.r, w.tint.g, w.tint.b, if (shadow) -1f else min(1f, w.level * 1.6f))
             gl.drawArraysInstanced(Gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, times)
         }
@@ -336,6 +337,10 @@ class StringsEffect : GlEffect {
         steel.use()
         setStage(steel, s)
         steel.set("uSpan", SEGMENTS.toFloat())
+        // Depois do cavalete a corda segue até sair da tela; do lado dos controles, ela acaba nele.
+        val open = if (lying) space.left <= 2f else space.top <= 2f
+        val openEnd = if (lying) space.right >= width - 2f else space.bottom >= height - 2f
+        steel.set("uEnds", if (open) -0.12f else 0f, if (openEnd) 1.12f else 1f)
         steel.set("uShift", if (shadow) 0.010f else 0f, if (shadow) 0.022f else 0f)
         for (i in 0 until WIRES) {
             val w = wires[i]
@@ -417,7 +422,7 @@ class StringsEffect : GlEffect {
         const val PLUCK = 0.14
 
         /** Quanto a subida puxa as cordas, em distâncias entre elas. */
-        const val PULLED = 1.7f
+        const val PULLED = 1.05f
 
         /** A corda: soma dos parciais, mais a dobra de quem a puxa. */
         const val WIRE = """
@@ -481,10 +486,11 @@ uniform vec4 uTint;
 uniform float uDark, uSeen;
 void main() {
   if (uTint.a < 0.0) {
-    oColor = vec4(0.0, 0.0, 0.0, (1.0 - exp(-vDense * (uDark > 0.5 ? 3.0 : 1.3))) * uSeen);
+    oColor = vec4(0.0, 0.0, 0.0, min(1.0 - exp(-vDense * (uDark > 0.5 ? 3.0 : 1.3)), uDark > 0.5 ? 0.50 : 0.12) * uSeen);
     return;
   }
-  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 7.0 : 6.5))) * uSeen;
+  // Sem nota, quem mexe a corda é o bumbo ou o drop: um véu leve, para não virar uma barra clara.
+  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 7.0 : 6.5) * mix(0.10, 1.0, clamp(uTint.a, 0.0, 1.0)))) * uSeen;
   vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, uTint.a);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a);
 }
@@ -495,11 +501,11 @@ uniform vec2 uSize, uShift;
 uniform vec3 uStage;
 uniform vec4 uTint;
 uniform float uSpan, uTurn;
+uniform vec2 uEnds;  // de onde até onde a corda é desenhada: 0 e 1 são os cavaletes
 out vec2 vAt;  // ao longo, em pixels, e de um lado (-1) ao outro (1)
 out float vWide;
 void main() {
-  // Depois do cavalete a corda segue, reta, até sair da tela.
-  float u = mix(-0.12, 1.12, float(gl_VertexID >> 1) / uSpan);
+  float u = mix(uEnds.x, uEnds.y, float(gl_VertexID >> 1) / uSpan);
   float e = 0.5 / uSpan;
   float y = wave(u, uTurn) + held(u);
   float slope = (wave(u + e, uTurn) + held(u + e) - wave(u - e, uTurn) - held(u - e)) / (4.0 * e * uLay.x);
@@ -598,7 +604,8 @@ layout(local_size_x = 256) in;
 // Montado na corda: lugar nela (0 a 1), desvio, 0, 0. Solto: x, y, altura, 1. | velocidade e idade
 struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
-uniform int uFrame, uReset, uFirst;
+uniform int uFrame, uReset, uFirst, uCoveredCount;
+uniform vec4 uCovered[4];
 uniform float uDt, uEnergy, uGap, uJolt;
 uniform vec3 uTouch;
 
@@ -639,10 +646,7 @@ void main() {
         }
       }
     }
-    if (g.w < 0.5) {
-      if (g.x < 0.004 || g.x > 0.996) g.x = clamp(g.x, 0.004 + 0.02 * nature2, 0.996 - 0.02 * nature2);
-      // A corda puxada pela música também perde areia.
-    }
+    if (g.w < 0.5 && (g.x < 0.004 || g.x > 0.996)) g.x = clamp(g.x, 0.004 + 0.02 * nature2, 0.996 - 0.02 * nature2);
   } else {
     if (g.z > 0.0) {
       v.z -= 3.4 * uDt;
@@ -656,6 +660,11 @@ void main() {
     vec2 d = g.xy - uTouch.xy;
     float near = exp(-dot(d, d) / 0.020) * uTouch.z;
     if (near > mix(0.02, 0.75, nature * nature2)) v.xy += normalize(d + 1e-4) * near * uDt * 16.0;
+    for (int n = 0; n < uCoveredCount; ++n) {
+      vec2 outward;
+      float inside = buried(g.xy, uCovered[n], outward);
+      if (inside > -0.02 - 0.10 * nature3 * nature3) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
+    }
     g.xyz += v.xyz * uDt;
     if (g.z < 0.0) {
       g.z = 0.0;
