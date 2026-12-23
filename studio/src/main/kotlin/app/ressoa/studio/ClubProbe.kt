@@ -22,7 +22,12 @@ class ClubReport(
     /** O volume de cada pausa e de cada drop, em LUFS, na ordem da música. Trechos vizinhos de mesma função contam como um. */
     val pauses: List<Double>,
     val drops: List<Double>,
+    /** O volume dos primeiros segundos, em LUFS. */
+    private val start: Double,
 ) {
+    /** Quantos LU a abertura fica abaixo do drop mais forte. Longe demais, parece que a música não começou. */
+    val opening: Double get() = start - drops.max()
+
     /** Quantos LU cada drop fica acima da pausa mais forte. */
     val lifts: List<Double> get() = pauses.maxOrNull()?.let { loudest -> drops.map { it - loudest } }.orEmpty()
 }
@@ -44,6 +49,7 @@ class ClubProbe(private val song: Song) : AutoCloseable {
         }
     }
 
+    private val opening = LoudnessMeter()
     private val mid = LowPass()
     private val side = LowPass()
     private var midPower = 0.0
@@ -63,6 +69,7 @@ class ClubProbe(private val song: Song) : AutoCloseable {
             val left = if (section < starts.lastIndex) starts[section + 1] - frame else Long.MAX_VALUE
             val count = minOf(left, (offset + frames - from).toLong()).toInt()
             meters.getOrNull(section)?.add(sound, from, count)
+            if (frame < OPENING) opening.add(sound, from, minOf(count.toLong(), OPENING - frame).toInt())
             for (i in from until from + count) listen(sound[i * 2].toDouble(), sound[i * 2 + 1].toDouble())
             from += count
         }
@@ -87,7 +94,10 @@ class ClubProbe(private val song: Song) : AutoCloseable {
         fun levels(kind: SectionKind) =
             sections.zip(meters).filter { it.first.kind == kind }.mapNotNull { it.second }.distinct()
                 .map { it.read().integrated.toDouble() }
-        return ClubReport(bpm(), 10 * log10(sidePower / midPower + 1e-12), levels(SectionKind.BREAK), levels(SectionKind.DROP))
+        return ClubReport(
+            bpm(), 10 * log10(sidePower / midPower + 1e-12), levels(SectionKind.BREAK), levels(SectionKind.DROP),
+            opening.read().integrated.toDouble(),
+        )
     }
 
     /**
@@ -123,7 +133,7 @@ class ClubProbe(private val song: Song) : AutoCloseable {
     }
 
     override fun close() {
-        meters.filterNotNull().distinct().forEach { it.close() }
+        (meters.filterNotNull().distinct() + opening).forEach { it.close() }
     }
 
     /** Butterworth de 8ª ordem em 120 Hz. */
@@ -155,6 +165,9 @@ class ClubProbe(private val song: Song) : AutoCloseable {
     private companion object {
         /** 5 ms. */
         const val STEP = 240
+
+        /** Os 3 primeiros segundos: é o que alguém espera antes de achar que a música não tocou. */
+        const val OPENING = 3L * AudioEngine.SAMPLE_RATE
 
         /** Até 6% para cada lado, em milésimos. */
         const val RANGE = 60

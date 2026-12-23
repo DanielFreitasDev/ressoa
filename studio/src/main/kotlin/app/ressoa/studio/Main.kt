@@ -144,11 +144,14 @@ private fun club(studio: Studio, wanted: List<String>) {
             }
         },
     )
-    println("musica,bpm declarado,bpm medido,lado abaixo de 120 Hz (dB),pausas (LUFS),drops (LUFS),drops acima da pausa mais forte (LU)")
+    println(
+        "musica,bpm declarado,bpm medido,lado abaixo de 120 Hz (dB),pausas (LUFS),drops (LUFS),drops acima da pausa mais forte (LU)," +
+            "3 primeiros segundos sobre o drop mais forte (LU)",
+    )
     all.forEach { (id, r) ->
         fun row(values: List<Double>) = values.joinToString(" ") { "%.1f".format(it) }
         val levels = listOf(r.pauses, r.drops, r.lifts).joinToString(",") { row(it) }
-        println("%s,%.2f,%.2f,%.1f,%s".format(id, TempoMap(studio.song(id)).bpm(0), r.bpm, r.sideDb, levels))
+        println("%s,%.2f,%.2f,%.1f,%s,%.1f".format(id, TempoMap(studio.song(id)).bpm(0), r.bpm, r.sideDb, levels, r.opening))
     }
 }
 
