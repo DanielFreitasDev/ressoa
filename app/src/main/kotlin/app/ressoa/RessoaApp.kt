@@ -98,7 +98,7 @@ class AppContainer(app: RessoaApp) {
 
     /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
     private val workbench = songDeck()
-    val create = CreateState(hub, workbench, songDeck(), data, scope)
+    val create = CreateState(hub, workbench, songDeck(), data, scope, english = { app.inEnglish })
     val editor = EditorState(hub, workbench, data, scope, catalog::load)
     val notes = NotesState(hub, songDeck(), data, scope)
     val factory = FactoryState(hub, data, scope)
