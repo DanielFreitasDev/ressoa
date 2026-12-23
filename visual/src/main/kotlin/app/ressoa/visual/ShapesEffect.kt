@@ -55,7 +55,6 @@ class ShapesEffect : GlEffect {
         var ripple = 0f
         var waves = 4f
         var hit = 0f
-        var idle = 99f
         var tinted = 1f
         var tint = LinearColor(1f, 1f, 1f)
         val form = floatArrayOf(1f, 0f, 0f, 0f)
@@ -92,6 +91,8 @@ class ShapesEffect : GlEffect {
     private var quiet = 0f
     private var jolt = 0f
     private var squeeze = 0f
+    private var aroundX = 0f
+    private var aroundY = 0f
     private var sections = -1
     private var luck = 5
     private var tint = LinearColor(1f, 1f, 1f)
@@ -162,6 +163,7 @@ class ShapesEffect : GlEffect {
         space.fit(settings, width, height, bleeds = false)
         across = (space.right - space.left) / 2f / space.unit
         tall = (space.bottom - space.top) / 2f / space.unit
+        if (fresh) heap()
         follow(frame, settings, dt)
         arrange(settings, dt)
         step(settings, dt, reset = fresh)
@@ -177,6 +179,16 @@ class ShapesEffect : GlEffect {
         drawGrains(settings, flying = true)
         gl.bindVertexArray(0)
         gl.disable(Gl.BLEND)
+    }
+
+    /** Antes da primeira nota, a areia de cada sólido espera em um montinho, espalhados por igual na placa. */
+    private fun heap() {
+        for ((i, s) in solids.withIndex()) {
+            val r = sqrt((i + 0.5f) / SOLIDS) * 0.95f
+            s.used = false
+            s.x = r * cos(i * 2.39996f) * across
+            s.y = r * sin(i * 2.39996f) * tall
+        }
     }
 
     // ---- som ----
@@ -217,7 +229,9 @@ class ShapesEffect : GlEffect {
         s.level = v.level
         s.midi = Pitch.hzToMidi(v.hz).toFloat()
         val noisy = v.noise > 0.5f
-        s.wanted = if (noisy) 0.075f + 0.07f * v.velocity else (0.40f * 2f.pow(-(s.midi - 36f) / 34f)).coerceIn(0.09f, 0.46f) * (0.84f + 0.26f * s.top.pow(0.5f))
+        // Grave é grande, agudo é pequeno; nota ruidosa é só uma pedrinha.
+        val large = (0.45f * 2f.pow(-(s.midi - 36f) / 36f)).coerceIn(0.10f, 0.48f)
+        s.wanted = if (noisy) 0.075f + 0.07f * v.velocity else large * (0.84f + 0.26f * s.top.pow(0.5f))
         s.waves = (2f + (s.midi - 30f) * 0.17f).coerceIn(2f, 14f)
         s.pace = 0.35f + (s.midi - 36f) * 0.011f
         s.tinted = if (noisy) 0f else 1f
@@ -226,6 +240,11 @@ class ShapesEffect : GlEffect {
         s.form[1] = v.triangle
         s.form[2] = v.square
         s.form[3] = v.saw
+        // Meio seno e meio serra daria uma abóbora: a parte com pontas manda na silhueta, e o seno só a arredonda.
+        s.form[0] *= 0.35f
+        var sum = 0f
+        for (k in 0..3) sum += s.form[k]
+        for (k in 0..3) s.form[k] = if (sum > 0f) s.form[k] / sum else if (k == 0) 1f else 0f
     }
 
     private fun start(v: SoundVoice): Solid? {
@@ -235,8 +254,19 @@ class ShapesEffect : GlEffect {
             for (k in solids) if (k.used && k.tinted == 0f) pebbles++
             if (pebbles >= PEBBLES) return null
         }
+        val midi = Pitch.hzToMidi(v.hz).toFloat()
+        // Do grave à esquerda ao agudo à direita, como no teclado; o baixo embaixo e a melodia em cima.
+        var homeX = ((midi - 64f) / 30f).coerceIn(-1f, 1f) * 0.74f + 0.12f * signed()
+        val homeY = when (v.role) {
+            Role.MELODY -> -0.52f
+            Role.BASS, Role.SUB -> 0.40f
+            Role.DRUMS -> 0.75f * signed()
+            else -> 0f
+        } + 0.16f * signed()
+        if (noisy) homeX = if (random() < 0.5f) -0.9f else 0.9f
         var best: Solid? = null
-        for (k in solids) if (!k.used && (best == null || k.idle > best.idle)) best = k
+        // A areia mais perto é que se junta: a de longe atravessaria a tela.
+        for (k in solids) if (!k.used && (best == null || far(k, homeX, homeY) < far(best, homeX, homeY))) best = k
         if (best == null) for (k in solids) if (!k.fed && (best == null || k.gone > best.gone)) best = k
         val s = best ?: return null
         s.id = v.id
@@ -244,18 +274,10 @@ class ShapesEffect : GlEffect {
         s.top = 0f
         s.gone = 1f
         s.hit = 1f
-        val midi = Pitch.hzToMidi(v.hz).toFloat()
-        // Do grave à esquerda ao agudo à direita, como no teclado; o baixo embaixo e a melodia em cima.
-        s.homeX = ((midi - 64f) / 30f).coerceIn(-1f, 1f) * 0.74f + 0.12f * signed()
-        s.homeY = when (v.role) {
-            Role.MELODY -> -0.34f
-            Role.BASS, Role.SUB -> 0.40f
-            Role.DRUMS -> 0.75f * signed()
-            else -> 0.05f
-        } + 0.16f * signed()
-        if (noisy) s.homeX = if (random() < 0.5f) -0.9f else 0.9f
-        s.x = s.homeX * across
-        s.y = s.homeY * tall
+        s.homeX = homeX
+        s.homeY = homeY
+        s.x = (s.homeX - aroundX) * across
+        s.y = (s.homeY - aroundY) * tall
         s.vx = 0f
         s.vy = 0f
         s.radius = 0f
@@ -263,6 +285,8 @@ class ShapesEffect : GlEffect {
         s.lean = random() * 2f * PI.toFloat()
         return s
     }
+
+    private fun far(s: Solid, homeX: Float, homeY: Float) = hypot(s.x - (homeX - aroundX) * across, s.y - (homeY - aroundY) * tall)
 
     /** No drop, o que a subida apertou no meio se espalha de uma vez. */
     private fun scatter(settings: StageSettings) {
@@ -281,14 +305,23 @@ class ShapesEffect : GlEffect {
     /** Os sólidos procuram o lugar da nota e se empurram para não se cobrirem. */
     private fun arrange(settings: StageSettings, dt: Float) {
         var area = 0f
-        for (s in solids) if (s.used) area += s.wanted * s.wanted * 4f
-        val fit = min(1.15f, sqrt(across * tall * 4f * 0.42f / max(area, 0.01f)))
+        var middleX = 0f
+        var middleY = 0f
+        for (s in solids) {
+            if (!s.used) continue
+            val a = s.wanted * s.wanted * 4f
+            area += a
+            middleX += s.homeX * a
+            middleY += s.homeY * a
+        }
+        // O conjunto fica no meio do palco; dentro dele, cada nota guarda o seu lado.
+        val shift = 1f - exp(-dt / 0.35f)
+        aroundX += (middleX / max(area, 0.01f) * 0.85f - aroundX) * shift
+        aroundY += (middleY / max(area, 0.01f) * 0.85f - aroundY) * shift
+        val fit = min(1.25f, sqrt(across * tall * 4f * 0.46f / max(area, 0.01f)))
         val calm = if (settings.reduced) 0.45f else 1f
         for (s in solids) {
-            if (!s.used) {
-                s.idle += dt
-                continue
-            }
+            if (!s.used) continue
             if (!s.fed) s.level *= exp(-dt / 0.10f)
             // Meio volume ainda é um sólido quase inteiro; ele só se abre de verdade no fim da nota.
             val left = (s.level / max(s.top, 1e-4f)).coerceIn(0f, 1f)
@@ -301,17 +334,14 @@ class ShapesEffect : GlEffect {
             s.spin += dt * (0.25f + 0.5f * left) * calm * if (s.id % 2 == 0) 1f else -1f
             s.lean += dt * 0.7f * calm
             val pull = 1f - 0.55f * squeeze
-            s.vx += (s.homeX * across * pull - s.x) * 14f * dt
-            s.vy += (s.homeY * tall * pull - s.y) * 14f * dt
+            s.vx += ((s.homeX - aroundX) * across * pull - s.x) * 14f * dt
+            s.vy += ((s.homeY - aroundY) * tall * pull - s.y) * 14f * dt
             val keep = exp(-dt * 5.5f)
             s.vx *= keep
             s.vy *= keep
             s.x += s.vx * dt
             s.y += s.vy * dt
-            if (s.gone > 0.985f && !s.fed) {
-                s.used = false
-                s.idle = 0f
-            }
+            if (s.gone > 0.985f && !s.fed) s.used = false
             pose(s)
         }
         repeat(3) { spread() }
@@ -397,7 +427,6 @@ class ShapesEffect : GlEffect {
         simulate.set("uReset", if (reset) 1 else 0)
         simulate.set("uDt", dt)
         simulate.set("uJolt", jolt)
-        simulate.set("uRoom", across, tall)
         simulate.set("uCoveredCount", space.coveredCount)
         simulate.set4("uCovered", 4, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
@@ -520,7 +549,6 @@ struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz | velocidade e s
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uAlive, uCoveredCount;
 uniform float uDt, uJolt;
-uniform vec2 uRoom;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
 
@@ -531,11 +559,8 @@ void main() {
   float nature = rand(own), nature2 = rand(own), nature3 = rand(own), order = rand(own);
   vec4 g = grains[i].place, v = grains[i].speed;
   if (uReset == 1) {
-    // Punhados largados na placa, à espera da primeira nota.
-    uint heap = pcg(i / 320u + 91u);
-    vec2 heart = (vec2(rand(heap), rand(heap)) * 2.0 - 1.0) * uRoom * 0.72;
-    float r = sqrt(-2.0 * log(rand(s) + 1e-4)) * mix(0.05, 0.22, nature), a = rand(s) * TAU;
-    g = vec4(heart + r * vec2(cos(a), sin(a)), 0.0, 1.0);
+    float r = sqrt(-2.0 * log(rand(s) + 1e-4)) * mix(0.04, 0.17, nature), a = rand(s) * TAU;
+    g = vec4(uSpot.xy + r * vec2(cos(a), sin(a)), 0.0, 1.0);
     v = vec4(0.0, 0.0, 0.0, -1.0);
   }
   float lat = asin(clamp(nature * 2.0 - 1.0, -1.0, 1.0)), lon = nature2 * TAU;
@@ -557,6 +582,9 @@ void main() {
       v.xyz = clamp(v.xyz * 0.25, -0.4, 0.4) + out_ * (0.05 + 0.25 * rand(s)) + (vec3(rand(s), rand(s), rand(s)) - 0.5) * 0.10;
       v.w = 0.0;
     }
+    // Quem ainda corria para o sólido quando ele se desfez não pode sair da tela como um tiro.
+    float fast = length(v.xyz);
+    if (fast > 0.9) v.xyz *= 0.9 / fast;
     g.w = mix(g.w, 0.75, 1.0 - exp(-uDt * 4.0));
     if (g.z > 0.0) {
       v.z -= 2.6 * uDt;
@@ -573,7 +601,7 @@ void main() {
     for (int n = 0; n < uCoveredCount; ++n) {
       vec2 outward;
       float inside = buried(g.xy, uCovered[n], outward);
-      if (inside > -0.02) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
+      if (inside > -0.02 - 0.16 * nature3 * nature3) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
     }
     g.xyz += v.xyz * uDt;
     if (g.z < 0.0) {
@@ -609,7 +637,7 @@ void main() {
   // A silhueta girada, achatada pela inclinação do sólido.
   vec2 q = vec2(dot(vAt, t[0].xy), dot(vAt, t[1].xy));
   float a = atan(q.y, q.x);
-  float edge = uForm.x + uForm.y * three(a) * 1.12 + uForm.z * four(a) + uForm.w * blade(a);
+  float edge = uForm.x + uForm.y * three(a) * 1.12 + uForm.z * four(a) + uForm.w * 0.90;
   float d = length(vAt) / edge;
   float soft = 0.34 + 0.25 * uSpot.z;
   float dark = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, d);
@@ -622,6 +650,7 @@ layout(location = 0) in vec2 aSpot;  // latitude e longitude
 uniform vec2 uSize;
 uniform vec3 uStage;
 out vec3 vAt;      // no sólido
+out vec3 vFace;    // para onde a superfície olha, no sólido
 out vec3 vNormal;  // na tela
 void main() {
   vec3 p = solid(aSpot.x, aSpot.y);
@@ -631,7 +660,8 @@ void main() {
   vec3 round_ = solid(lat, aSpot.y + e) - solid(lat, aSpot.y - e);
   vec3 n = cross(round_, along);
   mat3 t = turned();
-  vNormal = t * normalize(n + p * 1e-5);
+  vFace = normalize(n + p * 1e-5);
+  vNormal = t * vFace;
   vAt = p;
   vec2 px = uStage.xy + (uSpot.xy + (t * p).xy * uSpot.w) * uStage.z;
   px.y -= uSpot.z * uStage.z * 0.10;
@@ -642,6 +672,7 @@ void main() {
         /** Areia prensada: a luz do sólido inteiro e, por cima, cada grão com a sua. */
         const val BODY_FRAGMENT = """
 in vec3 vAt;
+in vec3 vFace;
 in vec3 vNormal;
 out vec4 oColor;
 uniform vec3 uStage, uResting, uAwake;
@@ -653,10 +684,10 @@ const vec3 LAMP = vec3(-0.40, -0.62, 0.675);
 vec3 grainAt(vec2 p, float side, float salt) {
   vec2 q = p / side, cell = floor(q);
   float a = hash21(cell + salt), b = hash21(cell + salt + 31.0), c = hash21(cell + salt + 77.0);
-  vec2 d = q - cell - mix(vec2(0.36), vec2(0.64), vec2(a, b));
+  vec2 d = q - cell - mix(vec2(0.28), vec2(0.72), vec2(a, b));
   float turn = 6.2831853 * fract(a * 17.0 + c);
-  d = vec2(cos(turn) * d.x + sin(turn) * d.y, cos(turn) * d.y - sin(turn) * d.x) * (uDark > 0.5 ? vec2(0.94, 1.06) : vec2(0.68, 1.45));
-  float r = length(d) / mix(0.42, 0.62, c);
+  d = vec2(cos(turn) * d.x + sin(turn) * d.y, cos(turn) * d.y - sin(turn) * d.x) * (uDark > 0.5 ? vec2(0.92, 1.10) : vec2(0.78, 1.45));
+  float r = length(d) / mix(0.36, 0.56, c);
   float soft = 1.6 / (side * uSpot.w * uStage.z);
   float light = 0.86 + 0.9 * clamp(-d.y - d.x * 0.6, -0.45, 0.5);
   return vec3(light * mix(0.72, 1.12, b), 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r), fract(b * 7.0 + c * 3.0));
@@ -668,9 +699,10 @@ void main() {
   vec3 n = normalize(vNormal);
   if (n.z < 0.0) n = -n;
   // Cada grão mora em uma face do cubo mais perto dele, para não esticar.
-  vec3 w = abs(vAt);
+  vec3 w = abs(vFace);
   vec2 p = w.z > max(w.x, w.y) ? vAt.xy : w.x > w.y ? vAt.yz + 9.0 : vAt.xz + 21.0;
   float side = uGrain * 2.7 / (uSpot.w * uStage.z);
+  vec3 floor_ = grainAt(mat2(0.41, -0.91, 0.91, 0.41) * p, side * 0.9, 800.0);
   vec3 low = grainAt(p, side, 0.0), high = grainAt(mat2(0.82, 0.57, -0.57, 0.82) * p, side * 1.3, 400.0);
   float patch_ = noise2(p * 3.1 + 5.0) * 0.6 + noise2(p * 9.0) * 0.4;
   // Ele se desfaz em manchas que crescem, e a borda de cada mancha é de grãos.
@@ -686,16 +718,18 @@ void main() {
   float sheen = pow(max(dot(n, half_), 0.0), 18.0);
   float rim = pow(1.0 - n.z, 3.0);
   float sky = 0.5 + 0.5 * dot(n, vec3(-0.1, -0.55, 0.8));
-  vec3 sand = mix(uAwake, uTint.rgb, uTint.a * 0.90);
-  float grain = mix(0.42, low.x, low.y * keepLow);
+  vec3 sand = mix(uAwake, uTint.rgb, uTint.a * 0.86);
+  float grain = mix(mix(0.46, floor_.x * 0.80, floor_.y), low.x, low.y * keepLow);
   grain = mix(grain, high.x, high.y * keepHigh);
   vec3 c;
   if (uDark > 0.5) {
-    c = sand * grain * (0.055 + 0.13 * sky + 0.98 * sun * sun + 0.10 * sun) + sand * 0.10 * rim * sky;
+    c = sand * grain * (0.030 + 0.10 * sky + 0.94 * sun * sun + 0.06 * sun) + sand * 0.10 * rim * sky;
     c += mix(sand, vec3(1.0), 0.5) * sheen * 0.10 * grain;
   } else {
     // Limalha prensada: escura, com o brilho do metal nas pontas viradas para a luz.
-    c = sand * grain * (0.34 + 0.34 * sky + 0.85 * sun) + vec3(0.95, 0.97, 1.0) * sheen * 0.22 * high.x * high.y;
+    c = sand * grain * (0.20 + 0.32 * sky + 0.95 * sun) + sand * sheen * 0.25;
+    // Só alguns grãos têm a face virada para a luz: é o que faz o metal cintilar.
+    c += vec3(0.95, 0.97, 1.0) * (0.15 + sheen) * 0.55 * sun * smoothstep(0.24, 0.10, high.z) * high.y;
     c += rim * 0.05;
   }
   if (!front) c *= 0.22;
@@ -742,7 +776,10 @@ void main() {
   } else {
     px.y -= up * uStage.z * 0.10;
     vec3 awake = mix(uAwake, uTint.rgb, uTint.a * (rides ? 0.92 : flies ? 0.80 : 0.25));
-    float light = rides ? (uDark > 0.5 ? 0.22 + 0.95 * aPlace.w : 0.55 + 0.6 * aPlace.w) : 0.95;
+    // Parada na placa, a areia fica em segundo plano: quem aparece é o sólido.
+    float light = 0.95;
+    if (!flies) light = mix(0.95, uDark > 0.5 ? 0.62 : 0.95, uEnergy);
+    else if (rides) light = uDark > 0.5 ? 0.22 + 0.95 * aPlace.w : 0.55 + 0.6 * aPlace.w;
     vColor = mix(uResting, awake, uEnergy * (flies ? 1.0 : 0.72)) * mix(0.64, 1.14, r4) * light;
     vAlpha = 1.0;
   }
