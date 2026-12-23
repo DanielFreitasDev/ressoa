@@ -144,6 +144,16 @@ class SongLibraryTest {
     }
 
     @Test
+    fun aSongWithNothingToPlayCountsAsUnreadable() = run {
+        songs.save(fullSong("sem faixa").copy(tracks = emptyList()))
+        songs.save(fullSong("sem compasso").copy(meters = emptyList()))
+        songs.save(fullSong("vazia").copy(tracks = fullSong().tracks.map { it.copy(notes = emptyList()) }))
+        assertNull(songs.load("sem faixa"))
+        assertNull(songs.load("sem compasso"))
+        assertTrue(songs.load("vazia") != null, "apagar todas as notas é um jeito normal de recomeçar")
+    }
+
+    @Test
     fun autosaveDoesNotPutADraftInTheListUntilItIsSaved() = run {
         songs.autosave(fullSong())
         songs.flush()

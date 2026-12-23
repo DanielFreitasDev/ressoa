@@ -1,5 +1,6 @@
 package app.ressoa.data
 
+import android.util.Log
 import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverter
 import androidx.room3.ColumnTypeConverters
@@ -48,25 +49,27 @@ internal class Converters {
     fun floatsToText(value: List<Float>): String = Json.encodeToString(floats, value)
 
     @ColumnTypeConverter
-    fun textToFloats(value: String): List<Float> = Json.decodeFromString(floats, value)
+    fun textToFloats(value: String): List<Float> = orElse(emptyList()) { Json.decodeFromString(floats, value) }
 
     @ColumnTypeConverter
     fun curveToText(value: List<CurvePoint>): String = Json.encodeToString(curve, value)
 
     @ColumnTypeConverter
-    fun textToCurve(value: String): List<CurvePoint> = Json.decodeFromString(curve, value)
+    fun textToCurve(value: String): List<CurvePoint> = orElse(emptyList()) { Json.decodeFromString(curve, value) }
 
     @ColumnTypeConverter
     fun recipeToText(value: Recipe?): String? = value?.let { Json.encodeToString(Recipe.serializer(), it) }
 
     /** Uma receita que não dá mais para ler, como a de um clima que saiu do app, não pode levar a música junto. */
     @ColumnTypeConverter
-    fun textToRecipe(value: String?): Recipe? = value?.let {
-        try {
-            Json.decodeFromString(Recipe.serializer(), it)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
+    fun textToRecipe(value: String?): Recipe? = value?.let { orElse(null) { Json.decodeFromString(Recipe.serializer(), it) } }
+
+    /** Uma linha ilegível não pode derrubar a consulta, que leva junto todas as outras. */
+    private fun <T> orElse(other: T, read: () -> T): T = try {
+        read()
+    } catch (e: IllegalArgumentException) {
+        Log.w("RessoaDatabase", "valor ilegível no banco", e)
+        other
     }
 }
 

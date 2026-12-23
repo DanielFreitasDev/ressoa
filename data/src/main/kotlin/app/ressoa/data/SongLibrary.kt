@@ -173,7 +173,8 @@ class SongLibrary internal constructor(
     }
 
     private fun decode(row: SongRow): Song? = try {
-        Song.decode(row.json)
+        // Uma música sem faixa ou sem compasso derrubaria a tela que a abrisse.
+        Song.decode(row.json).takeIf { it.playable() }.also { if (it == null) Log.w(TAG, "música ${row.id} sem o que tocar") }
     } catch (e: IllegalArgumentException) {
         // SerializationException é uma IllegalArgumentException.
         Log.w(TAG, "música ${row.id} ilegível", e)

@@ -1,5 +1,6 @@
 package app.ressoa.data
 
+import android.database.sqlite.SQLiteDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -42,6 +43,26 @@ class StoresTest {
         assertFailsWith<IllegalArgumentException> { session.data.drawings.save("x", listOf(0f, Float.NaN)) }
         assertFailsWith<IllegalArgumentException> { session.data.timbres.save("x", "tone", "{quebrado") }
         assertFailsWith<IllegalArgumentException> { session.data.timbres.save("x", "tone", "{}", id = "piano") }
+        session.close()
+    }
+
+    @Test
+    fun anUnreadableRowDoesNotTakeTheOthersAway() = runBlocking {
+        var session = Session()
+        session.data.drawings.save("Boa", listOf(0f, 1f))
+        val bad = session.data.drawings.save("Estragada", listOf(0f, 1f))
+        session.data.speakers.save(Speaker("caixa", "Caixinha", bassLimitHz = 80f, curve = listOf(CurvePoint(50f, 0.2f))))
+        session.close()
+        SQLiteDatabase.openDatabase(context.getDatabasePath(RessoaDatabase.NAME).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("UPDATE drawings SET points = '[0,' WHERE id = ?", arrayOf(bad))
+            it.execSQL("UPDATE speakers SET curve = 'x'")
+        }
+
+        session = Session()
+        assertEquals(listOf("Boa"), session.data.drawings.observe().first().map { it.name })
+        val speaker = session.data.speakers.observe().first().single()
+        assertEquals(80f, speaker.bassLimitHz)
+        assertTrue(speaker.curve.isEmpty())
         session.close()
     }
 

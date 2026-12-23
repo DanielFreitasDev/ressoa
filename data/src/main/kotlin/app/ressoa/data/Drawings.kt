@@ -3,6 +3,7 @@ package app.ressoa.data
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 /** Um ciclo de onda desenhado à mão, com valores de -1 a 1. */
@@ -23,7 +24,8 @@ data class Drawing(
 }
 
 class Drawings internal constructor(private val db: Db, private val clock: () -> Long) {
-    fun observe(): Flow<List<Drawing>> = db.observe { drawings().observe() }
+    /** Sem os desenhos que o banco não consegue mais ler. */
+    fun observe(): Flow<List<Drawing>> = db.observe { drawings().observe() }.map { all -> all.filter { Drawing.validPoints(it.points) } }
 
     suspend fun get(id: String): Drawing? = db.io { drawings().find(id) }
 
