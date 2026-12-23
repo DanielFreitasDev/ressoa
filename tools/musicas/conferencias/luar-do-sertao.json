@@ -1,0 +1,78 @@
+{
+ "fonte": "093-luar-do-sertao",
+ "trechos": [
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "128",
+   "em": 36480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "128",
+   "ate": "192",
+   "em": 67200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "128",
+   "em": 97920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "128",
+   "ate": "188",
+   "em": 128640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "192",
+   "ate": "204",
+   "em": 157440,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
