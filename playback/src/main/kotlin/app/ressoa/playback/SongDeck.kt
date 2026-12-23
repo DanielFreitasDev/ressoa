@@ -1,8 +1,13 @@
 package app.ressoa.playback
 
+import app.ressoa.engine.CompiledSong
 import app.ressoa.engine.SongCompiler
+import app.ressoa.engine.SongPlayer
+import app.ressoa.engine.SongPosition
+import app.ressoa.engine.SongState
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import app.ressoa.theory.TempoMap
 import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.skins.SkinContext
 import app.ressoa.theory.vary.Variation
@@ -14,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,6 +52,8 @@ data class DeckState(
     val original: Song? = null,
     /** Como está tocando, já com a variação e a roupagem. */
     val song: Song? = null,
+    /** As notas de [song] como o motor as toca, já com suingue. */
+    val compiled: CompiledSong? = null,
     val skin: Skin = Skin.INSTRUMENTS,
     val variation: Variation? = null,
     val silent: Set<Layer> = emptySet(),
@@ -53,8 +61,10 @@ data class DeckState(
 )
 
 /**
- * O tocador de músicas em notas: fila, roupagem, variação e camadas. Quem mexe no transporte da música (velocidade, tom, trecho)
- * fala direto com `engine.song`.
+ * O tocador de músicas em notas: fila, roupagem, variação, camadas e transporte.
+ *
+ * Cada área que toca músicas tem o seu, e o motor toca uma de cada vez: a música só entra nele quando mandam tocar. A que saiu guarda
+ * o ponto, a velocidade, o tom e o trecho, e volta de onde estava.
  *
  * Trocar a roupagem ou a música editada continua do mesmo ponto. As funções são chamadas da thread principal.
  */
@@ -79,6 +89,16 @@ class SongDeck(
     private val _playing = MutableStateFlow(false)
     override val playing: StateFlow<Boolean> = _playing.asStateFlow()
 
+    private val _transport = MutableStateFlow(SongState())
+
+    /** Velocidade, tom, trecho que se repete, seção e fase desta música, esteja ela no motor ou não. */
+    val transport: StateFlow<SongState> = _transport.asStateFlow()
+
+    private val _place = MutableStateFlow(SongPosition())
+
+    /** Onde esta música está. */
+    val place: StateFlow<SongPosition> = _place.asStateFlow()
+
     private val _now = MutableStateFlow<NowPlaying?>(null)
     override val now: StateFlow<NowPlaying?> = _now.asStateFlow()
 
@@ -88,13 +108,18 @@ class SongDeck(
     private var loading: Job? = null
     private var art: ByteArray? = null
 
+    /** O motor está com a música deste tocador, e não com a de outro. */
+    private val holds: Boolean get() = _state.value.song.let { it != null && it === player.state.value.song }
+
     init {
         scope.launch {
-            while (true) {
-                val busy = _playing.value || player.state.value.phase.sounds
-                if (busy) refresh()
-                // Com a tela apagada basta saber quando a música acaba.
-                delay(if (!busy || hub.eco) 250 else 33)
+            _playing.collectLatest { on ->
+                // Depois da pausa ainda há o fim das notas para acompanhar.
+                while (on || holds && player.state.value.phase.sounds) {
+                    // Com a tela apagada basta saber quando a música acaba.
+                    delay(if (hub.eco) 250 else 33)
+                    if (holds) refresh()
+                }
             }
         }
     }
@@ -130,7 +155,38 @@ class SongDeck(
 
     fun setLayer(layer: Layer, on: Boolean) {
         _state.update { it.copy(silent = if (on) it.silent - layer else it.silent + layer) }
-        applyLayers()
+        if (holds) applyLayers()
+    }
+
+    /** De 0,5 a 2, sem mudar o tom. */
+    fun setSpeed(speed: Double) = change({ setSpeed(speed) }) { it.copy(speed = speed.coerceIn(0.5, 2.0)) }
+
+    /** De -12 a 12 semitons. */
+    fun setTranspose(semitones: Int) = change({ setTranspose(semitones) }) { it.copy(transpose = semitones.coerceIn(-12, 12)) }
+
+    /** Repete de [fromTick] até antes de [toTick]. */
+    fun setLoop(fromTick: Int, toTick: Int) = change({ setLoop(fromTick, toTick) }) { it.copy(loop = fromTick until toTick) }
+
+    fun clearLoop() = change({ clearLoop() }) { it.copy(loop = null) }
+
+    /** Repete o compasso atual e os seguintes, [bars] no total; com 0, a música segue. Só com a música no motor. */
+    fun repeat(bars: Int) {
+        if (!holds) return
+        player.repeat(bars)
+        look()
+    }
+
+    fun jumpToDrop() {
+        if (holds) player.jumpToDrop()
+    }
+
+    private fun change(command: SongPlayer.() -> Unit, next: (SongState) -> SongState) {
+        if (holds) {
+            player.command()
+            look()
+        } else {
+            _transport.update(next)
+        }
     }
 
     override fun setOrder(order: PlayOrder) {
@@ -144,29 +200,44 @@ class SongDeck(
 
     /** Depois de alguns segundos, volta ao começo da mesma, como em qualquer tocador. */
     override fun previous() {
-        if (position() > RESTART_AFTER_SECONDS || queue.size < 2) player.seek(0.0) else if (queue.step(-1, around = true) != null) load(_playing.value)
+        if (position() > RESTART_AFTER_SECONDS || queue.size < 2) seekTick(0.0) else if (queue.step(-1, around = true) != null) load(_playing.value)
     }
 
-    override fun seek(seconds: Double) = player.seekSeconds(seconds)
+    override fun seek(seconds: Double) {
+        _state.value.song?.let { seekTick(TempoMap(it).tick(seconds.coerceAtLeast(0.0))) }
+    }
 
-    override fun position(): Double = player.position.value.seconds
+    /** Vai para [tick], contado como em [DeckState.compiled]. */
+    fun seekTick(tick: Double) {
+        if (holds) {
+            player.seek(tick)
+            look()
+        } else {
+            _state.value.song?.let { _place.value = at(it, tick) }
+        }
+    }
+
+    override fun position(): Double = _place.value.seconds
 
     override fun onPlay() {
         _playing.value = true
         // Ainda abrindo: começa sozinha quando ficar pronta.
-        if (loading?.isActive != true) player.play()
+        if (loading?.isActive == true) return
+        if (holds) player.play() else give()
     }
 
     override fun onPause() {
         _playing.value = false
+        if (!holds) return
         player.pause()
+        look()
     }
 
     private fun load(play: Boolean) {
         val cue = queue.current ?: return
         loading?.cancel()
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
-        player.stop()
+        if (holds) player.stop()
         _state.update { DeckState(cue, loading = true, skin = it.skin) }
         if (play) hub.play(this)
         loading = scope.launch {
@@ -191,7 +262,7 @@ class SongDeck(
         loading = scope.launch { put(keepPlace = true) }
     }
 
-    /** Veste, compila e entrega ao motor. Só a entrega roda aqui na thread principal. */
+    /** Veste, compila e, se é a vez desta música, entrega ao motor. Só a entrega roda aqui na thread principal. */
     private suspend fun put(keepPlace: Boolean) {
         val now = _state.value
         val original = now.original ?: return
@@ -202,15 +273,43 @@ class SongDeck(
             dressed to SongCompiler.compile(dressed)
         }
         prepare(song)
-        val tick = if (keepPlace) player.position.value.tick else 0.0
-        val loop = player.state.value.loop.takeIf { keepPlace && song.lengthTicks == now.song?.lengthTicks }
-        player.load(song, compiled)
-        _state.update { it.copy(song = song, loading = false, failed = false) }
+        val held = holds
+        if (held) look()
+        val tick = if (keepPlace) _place.value.tick else 0.0
+        val sameBars = keepPlace && song.lengthTicks == now.song?.lengthTicks
+        _state.update { it.copy(song = song, compiled = compiled, loading = false, failed = false) }
+        _transport.update { SongState(speed = it.speed, transpose = it.transpose, loop = it.loop.takeIf { sameBars }) }
+        _place.value = at(song, tick)
         _now.value = NowPlaying(now.cue?.title ?: song.title, now.cue?.artist ?: song.composer, song.seconds, canSkip = queue.size > 1, art)
+        if (held || _playing.value) give()
+    }
+
+    /** Põe a música no motor do jeito que ela estava. */
+    private fun give() {
+        val state = _state.value
+        val song = state.song ?: return
+        val was = _transport.value
+        val tick = _place.value.tick
+        player.load(song, state.compiled)
+        player.setSpeed(was.speed)
+        player.setTranspose(was.transpose)
         applyLayers()
         if (tick > 0) player.seek(tick)
-        if (loop != null) player.setLoop(loop.first, loop.last + 1)
+        was.loop?.let { player.setLoop(it.first, it.last + 1) }
         if (_playing.value) player.play()
+        look()
+    }
+
+    /** Copia para cá o que o motor diz desta música. */
+    private fun look() {
+        _transport.value = player.state.value
+        _place.value = player.position.value
+    }
+
+    private fun at(song: Song, tick: Double): SongPosition {
+        val map = TempoMap(song)
+        val inside = tick.coerceIn(0.0, song.lengthTicks.toDouble())
+        return SongPosition(inside, map.seconds(inside), map.bpm(inside.toInt()) * _transport.value.speed)
     }
 
     private fun applyLayers() {
@@ -220,6 +319,7 @@ class SongDeck(
 
     private fun refresh() {
         player.refresh(hub.audibleFrame(System.nanoTime()))
+        look()
         if (!player.state.value.ended || !_playing.value || loading?.isActive == true) return
         when {
             _order.value == PlayOrder.SAME -> player.play()

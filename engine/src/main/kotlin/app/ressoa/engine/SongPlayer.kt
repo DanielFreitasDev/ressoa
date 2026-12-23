@@ -28,7 +28,8 @@ data class SongState(
     val repeatBars: Int = 0,
     val mutedTracks: Set<Int> = emptySet(),
 ) {
-    val ended: Boolean get() = phase == SongPhase.ENDED
+    /** Falso assim que mandam tocar de novo, mesmo que o motor ainda não tenha começado. */
+    val ended: Boolean get() = phase == SongPhase.ENDED && !playing
 }
 
 /** Tiques já com suingue, como em [CompiledSong.notes]. Segundos em velocidade normal, como em [TempoMap]. */

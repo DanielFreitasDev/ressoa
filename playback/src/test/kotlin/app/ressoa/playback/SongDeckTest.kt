@@ -64,6 +64,12 @@ class SongDeckTest {
         }
     }
 
+    /** Deixa a música andar até algo acontecer, no máximo [seconds]. */
+    private fun passUntil(what: String, seconds: Double, condition: () -> Boolean) {
+        repeat((seconds / 0.1).toInt()) { if (!condition()) pass(0.1) }
+        assertTrue(condition(), "não aconteceu em $seconds s: $what")
+    }
+
     private fun idle(millis: Long) = shadowOf(app.mainLooper).idleFor(Duration.ofMillis(millis))
 
     private fun waitFor(what: String, condition: () -> Boolean) {
@@ -90,11 +96,11 @@ class SongDeckTest {
         assertTrue(deck.now.value!!.canSkip)
         pass(1.0)
         assertEquals(1.0, deck.position(), 0.1)
-        pass(4.5)
+        // Três segundos que faltam e, no máximo, mais três até o eco da última nota sumir.
+        passUntil("a próxima da fila", 6.0) { deck.state.value.cue?.id == "b" }
         ready("b")
         assertTrue(deck.playing.value)
-        pass(6.0)
-        assertFalse(deck.playing.value, "a fila acabou")
+        passUntil("o fim da fila", 7.0) { !deck.playing.value }
         assertEquals("b", deck.state.value.cue?.id)
         assertEquals(listOf("a", "b"), started)
         // Tocar de novo depois do fim volta ao começo.
@@ -108,7 +114,7 @@ class SongDeckTest {
         deck.open(listOf(song("a", bars = 8)).map { s -> Cue(s.id, s.title, s.composer) { s } }, 0)
         ready("a")
         pass(5.0)
-        hub.engine.song.setLoop(bar * 2, bar * 4)
+        deck.setLoop(bar * 2, bar * 4)
         deck.setLayer(Layer.BASS, false)
         val before = deck.position()
         deck.setSkin(Skin.CHIPTUNE)
@@ -154,6 +160,53 @@ class SongDeckTest {
         focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
         deck.toggle()
         assertTrue(deck.playing.value, "tocar de novo pede o foco outra vez")
+    }
+
+    @Test
+    fun `dois tocadores dividem o motor, e cada musica volta de onde estava e do jeito que estava`() {
+        val other = SongDeck(hub, scope, {}, { 60.0 })
+        deck.open(song("a", bars = 8))
+        ready("a")
+        deck.setSpeed(0.5)
+        deck.setTranspose(3)
+        deck.setLoop(0, bar * 4)
+        deck.setLayer(Layer.BASS, false)
+        pass(4.0)
+        val place = deck.position()
+        assertEquals(2.0, place, 0.2)
+
+        // Abrir sem tocar deixa a outra música em paz.
+        other.open(song("b", bars = 8), play = false)
+        waitFor("b pronta") { other.state.value.let { !it.loading && it.song != null } }
+        other.seek(6.0)
+        pass(0.5)
+        assertTrue(deck.playing.value)
+        assertEquals("a", hub.engine.song.state.value.song?.id)
+        assertEquals(6.0, other.position(), 0.01)
+
+        other.toggle()
+        assertFalse(deck.playing.value)
+        assertEquals("b", hub.engine.song.state.value.song?.id)
+        assertEquals(1.0, other.transport.value.speed)
+        assertEquals(0, hub.engine.song.state.value.transpose)
+        pass(1.0)
+        assertEquals(7.0, other.position(), 0.15)
+        val left = deck.position()
+        assertEquals(0.5, deck.transport.value.speed)
+        deck.setSpeed(2.0)
+        assertEquals(1.0, hub.engine.song.state.value.speed, "mexer em uma não muda a outra")
+
+        deck.toggle()
+        assertFalse(other.playing.value)
+        val engine = hub.engine.song.state.value
+        assertEquals("a", engine.song?.id)
+        assertEquals(2.0, engine.speed)
+        assertEquals(3, engine.transpose)
+        assertEquals(0 until bar * 4, engine.loop)
+        assertEquals(1, engine.mutedTracks.size)
+        pass(0.5)
+        assertEquals(left + 1.0, deck.position(), 0.2)
+        assertEquals(7.0, other.position(), 0.15)
     }
 
     @Test
