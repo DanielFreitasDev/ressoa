@@ -20,7 +20,7 @@
    ],
    "voz": null,
    "linha": "superior",
-   "de": "1489/4",
+   "de": "372",
    "ate": "373",
    "em": 78240,
    "transpoe": 0
@@ -86,7 +86,14 @@
    "transpoe": 0
   }
  ],
- "excecoes": [],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "c. 93: o Dó é uma semínima inteira, como no c. 81 da segunda fonte; o MIDI perde 1/4 aqui",
+   "de": 78240,
+   "ate": 78241
+  }
+ ],
  "enfeites": [
   {
    "em": 13500,

@@ -56,7 +56,8 @@ def monta() -> Arranjo:
 
     # a anacruse do trio (c. 93) e a das tercinas (c. 129) entram no quarto tempo do compasso anterior
     canta(MARCHA, F(12))
-    a.melodia(c(94) - F(3, 4), c(94), BARRA * TRIO[2] - 1)
+    a.melodia(c(94) - 1, c(94), BARRA * TRIO[2] - 1)
+    a.corrige(BARRA * TRIO[2] - 1, 72, "c. 93: o Dó é uma semínima inteira, como no c. 81 da segunda fonte; o MIDI perde 1/4 aqui", duracao=F(1))
     canta(TRIO, F(0), BARRA * 16 - 1)
     canta(VOLTA, F(-1))
     canta(MARCHA_FINAL)
@@ -72,9 +73,8 @@ def monta() -> Arranjo:
     fora = lambda sons, x, y: [s for s in sons if not x <= s.inicio < y]
     # começo do trio e da volta: os tempos que a costura cortaria
     direita = fora(direita, volta - 1, volta) + move(f.le(c(130) - F(3, 4), c(130) + F(1, 4), DIREITA), volta - 1)
-    direita += move(f.le(c(94) - F(3, 4), c(94), DIREITA), trio - 1)
-    primeiro = move(f.le(F(745, 2), F(373), ESQUERDA), trio)
-    esquerda = [s for s in fora(esquerda, volta - 1, volta) if not (s.inicio == trio and s.altura != 48)] + [s for s in primeiro if s.inicio == trio]
+    direita += [replace(s, duracao=F(1)) for s in move(f.le(c(94) - 1, c(94), DIREITA), trio - 1)]
+    esquerda = fora(esquerda, volta - 1, volta) + move(f.le(c(94) + ATRASO[ESQUERDA] - 1, c(94) + ATRASO[ESQUERDA], ESQUERDA), trio - 1)
     esquerda.append(Som(final, F(29, 2), 67))  # o Sol que já vinha soando desde o c. 177
 
     def cabe(sons: list[Som], baixo: int, alto: int) -> list[Som]:
@@ -87,8 +87,8 @@ def monta() -> Arranjo:
     manual.poe([s for s in direita if s.inicio >= 12 and (s.inicio, s.altura) not in {(o.inicio, o.altura) for o in linha}])
     pedal.poe(cabe(pe, 36, 62))
 
-    # trompetes: as fanfarras e, a partir da terceira vez, a marcha
-    metais = [(marcha(0), marcha(5)), (marcha(13), marcha(17)), (marcha(33), marcha(41)), (volta - 1, final + 40)]
+    # trompetes: as fanfarras e, a partir da terceira vez, a marcha; a anacruse do trio já é só do órgão
+    metais = [(marcha(0), marcha(5)), (marcha(13), marcha(17)), (marcha(33), trio - 1), (volta - 1, final + 40)]
     for x, y in metais:
         trompetes.poe(cabe([s for s in entre(direita, x, y) if s.altura >= 60], 60, 84), forca=6 if x == 0 or x == volta - 1 else 0)
         trompas.poe(cabe(entre(esquerda, x, y), 48, 74))
@@ -101,17 +101,18 @@ def monta() -> Arranjo:
     cordas.poe(entre(direita, marcha(17), marcha(25)), forca=-3)
     cordas.poe(entre(direita, marcha(25), marcha(33)), forca=3)
     cordas.poe(entre(linha, marcha(29), marcha(32)), transpoe=12)
-    cordas.poe(entre(direita, marcha(33), marcha(41)))
+    cordas.poe(entre(direita, marcha(33), trio - 1))
     cordas.poe(entre(linha, trio + 32, volta - 1), transpoe=12, forca=2)
     cordas.poe([replace(s, altura=s.altura + 12) if s.altura < 84 else s for s in entre(direita, marcha2, fim2)])
     cordas.poe(entre(esquerda, final, a.fim))
     cordas.poe(entre(direita, final, a.fim))
 
-    a.acordes(acordes_das_notas(direita + esquerda + pe, F(0), a.fim, F(2)))
+    # a harmonia muda de dois em dois tempos; na entrada do trio, a cada tempo
+    tudo = direita + esquerda + pe
+    for x, y, passo_ in ((F(0), trio - 2, F(2)), (trio - 2, trio + 4, F(1)), (trio + 4, a.fim, F(2))):
+        a.acordes(acordes_das_notas(tudo, x, y, passo_))
 
     # sinos: a nota de cima e a do baixo, na chegada de cada frase
-    tudo = direita + esquerda + pe
-
     def bate(t: F, dura: F = F(4), forca: int = 0) -> None:
         soam = sorted(s.altura for s in tudo if s.inicio <= t < s.fim)
         sinos.poe([Som(t, dura, 60 + altura % 12, forca + mais) for altura, mais in ((soam[-1], 0), (soam[0], -6))])
@@ -161,8 +162,10 @@ def monta() -> Arranjo:
     a.dinamica((0, 76), (marcha(4), 84), (marcha(5), 94), (marcha(12), 90), (marcha(13), 80), (marcha(16), 90), (marcha(17), 88), (marcha(24), 86), (marcha(25), 72),
                (marcha(29), 76), (marcha(32), 90), (marcha(33), 96), (marcha(40), 92), (trio - 1, 62), (trio + 32, 62), (trio + 40, 70), (volta - 1, 60), (volta, 62),
                (marcha2, 98), (marcha2 + 4, 104), (fim2 + 4, 92), (fim2 + 16, 98), (final, 106), (final + 16, 96), (final + 28, 100), (final + 32, 110), (a.fim, 108))
-    for k in [5, 9, 17, 21, 25, 29, 33, 37, 41, 45, 49, 53, 61, 65]:
+    for k in [5, 9, 17, 21, 25, 29, 33, 45, 49, 53, 61, 65]:
         a.frase(marcha(k), marcha(k + 4), 6)
+    a.frase(marcha(37), trio - 1, 6)
+    a.frase(trio - 1, marcha(45), 6)
     a.desliza(trio - 4, trio - 1, 118)
     a.andamento(trio - 1, 122)
     a.desliza(volta, marcha2, 132)
