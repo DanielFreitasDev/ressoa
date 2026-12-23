@@ -13,6 +13,25 @@
     <string name="about_size">%1$s About %2$s.</string>
     <string name="clip_short">30 seconds</string>
     <string name="clip_whole">Whole song</string>
+    <string name="unlike_with">With %1$s.</string>
+    <string name="unlike_without">Without %1$s.</string>
+    <string name="unlike_both">With %1$s, without %2$s.</string>
+    <string name="with_speed">%1$d%% speed</string>
+    <plurals name="with_semitones_up">
+        <item quantity="one">%1$d semitone up</item>
+        <item quantity="other">%1$d semitones up</item>
+    </plurals>
+    <plurals name="with_semitones_down">
+        <item quantity="one">%1$d semitone down</item>
+        <item quantity="other">%1$d semitones down</item>
+    </plurals>
+    <string name="with_skin">%1$s sound</string>
+    <string name="with_variation">a variation</string>
+    <string name="without_melody">melody</string>
+    <string name="without_chords">chords</string>
+    <string name="without_bass">bass</string>
+    <string name="without_drums">drums</string>
+    <string name="without_extras">extras</string>
     <string name="send">Send</string>
     <string name="keep">Save</string>
     <string name="cancel">Cancel</string>

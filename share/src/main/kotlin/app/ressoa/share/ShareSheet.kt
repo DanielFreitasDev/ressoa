@@ -209,7 +209,7 @@ private fun Lengths(state: ShareState) = Row(
     PlateKey(stringResource(R.string.clip_whole), { state.clip = false }, key, selected = !state.clip)
 }
 
-/** O que o formato é ou, depois de um pedido, o que aconteceu com ele. */
+/** O que o formato é ou, depois de um pedido, o que aconteceu com ele. Embaixo, o que vai diferente da música original. */
 @Composable
 private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean) {
     val m = Ressoa.material
@@ -226,6 +226,7 @@ private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean
             text, Modifier.semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
             style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
         )
+        state.changes.line(words)?.let { Text(it, style = RessoaType.material.bodyMedium, color = m.grain) }
     }
 }
 

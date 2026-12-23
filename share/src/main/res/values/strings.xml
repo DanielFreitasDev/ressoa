@@ -13,6 +13,25 @@
     <string name="about_size">%1$s Cerca de %2$s.</string>
     <string name="clip_short">30 segundos</string>
     <string name="clip_whole">Inteira</string>
+    <string name="unlike_with">Com %1$s.</string>
+    <string name="unlike_without">Sem %1$s.</string>
+    <string name="unlike_both">Com %1$s, sem %2$s.</string>
+    <string name="with_speed">%1$d%% da velocidade</string>
+    <plurals name="with_semitones_up">
+        <item quantity="one">%1$d semitom acima</item>
+        <item quantity="other">%1$d semitons acima</item>
+    </plurals>
+    <plurals name="with_semitones_down">
+        <item quantity="one">%1$d semitom abaixo</item>
+        <item quantity="other">%1$d semitons abaixo</item>
+    </plurals>
+    <string name="with_skin">roupagem %1$s</string>
+    <string name="with_variation">variação</string>
+    <string name="without_melody">melodia</string>
+    <string name="without_chords">acordes</string>
+    <string name="without_bass">baixo</string>
+    <string name="without_drums">bateria</string>
+    <string name="without_extras">enfeites</string>
     <string name="send">Enviar</string>
     <string name="keep">Guardar</string>
     <string name="cancel">Cancelar</string>

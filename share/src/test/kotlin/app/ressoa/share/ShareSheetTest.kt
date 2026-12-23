@@ -19,9 +19,13 @@ import androidx.lifecycle.Lifecycle
 import app.ressoa.data.RessoaData
 import app.ressoa.data.RessoaFile
 import app.ressoa.design.RessoaTheme
+import app.ressoa.playback.Changes
+import app.ressoa.playback.Heard
+import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.songs.SongCatalog
+import app.ressoa.theory.skins.Skin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +83,13 @@ class ShareSheetShots {
     fun `video escolhido`() {
         state.format = ShareFormat.VIDEO
         shoot("folha-video")
+    }
+
+    @Test
+    fun `com o que mudou no tocador`() {
+        state.format = ShareFormat.VIDEO
+        state.show(Heard(elise, Changes(speed = 0.8, semitones = 2, skin = Skin.CHIPTUNE, varied = true, silent = setOf(Layer.BASS))))
+        shoot("folha-mudancas", Look.main + Look.ENGLISH)
     }
 
     @Test
@@ -221,6 +232,16 @@ class ShareSheetTest {
         tap("Chamada")
         tap("Só pôr na lista")
         assertEquals(Goal.Ringtone(RingtoneKind.CALL, use = false), state.of(song)?.goal)
+    }
+
+    @Test
+    fun `a linha diz o que vai diferente da original`() {
+        fun line(changes: Changes) = changes.line(context.resources)
+        assertNull(line(Changes()))
+        assertEquals("Com 80% da velocidade e 2 semitons acima.", line(Changes(speed = 0.8, semitones = 2)))
+        assertEquals("Com 1 semitom abaixo.", line(Changes(semitones = -1)))
+        assertEquals("Sem baixo e bateria.", line(Changes(silent = setOf(Layer.DRUMS, Layer.BASS))))
+        assertEquals("Com roupagem 8-bit e variação, sem melodia.", line(Changes(skin = Skin.CHIPTUNE, varied = true, silent = setOf(Layer.MELODY))))
     }
 
     @Test

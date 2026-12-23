@@ -17,6 +17,8 @@ import app.ressoa.data.RessoaFileError
 import app.ressoa.data.RessoaFileException
 import app.ressoa.data.SongExchange
 import app.ressoa.engine.SoundBank
+import app.ressoa.playback.Changes
+import app.ressoa.playback.Heard
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -64,6 +66,7 @@ class ShareJob internal constructor(
     val goal: Goal,
     /** Só no vídeo: o trecho mais conhecido, e não a música inteira. */
     val clip: Boolean,
+    internal val changes: Changes,
 ) {
     var phase by mutableStateOf<Phase>(Phase.Waiting)
         internal set
@@ -123,6 +126,11 @@ class ShareState(
 
     /** A música da folha aberta. Fica aqui para a folha sobreviver ao girar da tela. */
     var open by mutableStateOf<Song?>(null)
+        private set
+
+    /** O que a música da folha tem de diferente da original. */
+    internal var changes by mutableStateOf(Changes())
+        private set
 
     /** O formato escolhido por último, para a folha abrir nele. */
     var format by mutableStateOf(ShareFormat.AUDIO)
@@ -142,6 +150,16 @@ class ShareState(
         scope.launch(Dispatchers.IO) { sweep() }
     }
 
+    /** Abre a folha com uma música como ela se ouve. */
+    fun show(heard: Heard) {
+        changes = heard.changes
+        open = heard.song
+    }
+
+    fun hide() {
+        open = null
+    }
+
     /** O arquivo de [arrival] já foi anunciado. */
     fun announced() {
         arrivals.removeFirstOrNull()
@@ -153,7 +171,7 @@ class ShareState(
     fun start(song: Song, format: ShareFormat, goal: Goal): ShareJob {
         asking = null
         of(song)?.let { if (it.active) return it else list.remove(it) }
-        val job = ShareJob(song, format, goal, clips(song, format))
+        val job = ShareJob(song, format, goal, clips(song, format), if (song == open) changes else Changes())
         list += job
         job.work = scope.launch {
             try {
@@ -178,7 +196,7 @@ class ShareState(
 
     /** Faz de [song] o toque do celular, com a folha aberta para mostrar o andamento. Sem a permissão do Android, a folha a pede. */
     fun ringtone(song: Song, kind: RingtoneKind) {
-        open = song
+        show(Heard(song, Changes()))
         if (delivery.canSetRingtone) start(song, ShareFormat.WAV, Goal.Ringtone(kind, use = true)) else asking = kind
     }
 

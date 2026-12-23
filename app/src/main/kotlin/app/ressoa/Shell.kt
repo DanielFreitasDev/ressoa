@@ -92,13 +92,15 @@ import app.ressoa.feature.songs.MiniPlayer
 import app.ressoa.feature.songs.SongsScreen
 import app.ressoa.feature.songs.rememberSongGlow
 import app.ressoa.feature.speaker.SpeakerScreen
+import app.ressoa.playback.Changes
+import app.ressoa.playback.Heard
+import app.ressoa.playback.heard
 import app.ressoa.share.ArrivalSheet
 import app.ressoa.share.RingtoneKind
 import app.ressoa.share.ShareSheet
 import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Song
-import app.ressoa.theory.mix.AutoMix
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
@@ -157,12 +159,12 @@ private fun Shell(container: AppContainer, settings: Settings) {
     var full by rememberSaveable { mutableStateOf(false) }
     val share = container.share
     val scope = rememberCoroutineScope()
-    // Trocar camadas ou notas muda o volume da criação: ela sai tão forte quanto as outras.
-    val shareOwn: (Song) -> Unit = { song ->
-        scope.launch {
-            val level = withContext(Dispatchers.Default) { AutoMix.level(song) }
-            share.open = song.copy(master = song.master.copy(gainDb = level))
-        }
+    fun shareLeveled(heard: Heard) {
+        scope.launch { share.show(withContext(Dispatchers.Default) { heard.leveled() }) }
+    }
+    val shareSong: (Song) -> Unit = { song ->
+        val heard = container.songs.deck.heard(song)
+        if (heard.changes.silent.isEmpty()) share.show(heard) else shareLeveled(heard)
     }
     val songs = container.songs
     val create = container.create
@@ -260,19 +262,24 @@ private fun Shell(container: AppContainer, settings: Settings) {
                         entry<CreateKey> {
                             CreateScreen(
                                 create, createGlow, onFullScreen = { full = true }, onEdit = { backStack.add(EditorKey(it)) },
-                                onShare = shareOwn,
+                                onShare = { shareLeveled(create.deck.heard(it)) },
                             )
                         }
                         entry<SongsKey> {
                             SongsScreen(
-                                songs, songGlow, onFullScreen = { full = true }, onShare = { share.open = it },
+                                songs, songGlow, onFullScreen = { full = true }, onShare = shareSong,
                                 onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
                             )
                         }
                         entry<SettingsKey> { SettingsEntry(container, settings, onOpen = { backStack.add(it) }, onBack = ::leave) }
                         entry<CreditsKey> { CreditsScreen(::leave, Modifier.background(plate)) }
                         entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
-                        entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, shareOwn, Modifier.background(plate)) }
+                        entry<EditorKey> {
+                            EditorScreen(
+                                container.editor, it.songId, ::leave, onShare = { song -> shareLeveled(Heard(song, Changes())) },
+                                Modifier.background(plate),
+                            )
+                        }
                         entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, Modifier.background(plate)) }
                         entry<PlayKey> { PlayScreen(container.play, ::leave) }
                     },
@@ -298,7 +305,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
         },
         onDismiss = { picking = false },
     )
-    ShareSheet(share, share.open, onDismiss = { share.open = null })
+    ShareSheet(share, share.open, onDismiss = share::hide)
     ArrivalSheet(share, onSong = { backStack.add(EditorKey(it)) })
 }
 
