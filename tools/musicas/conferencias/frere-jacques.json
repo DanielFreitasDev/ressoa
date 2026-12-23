@@ -1,0 +1,54 @@
+{
+ "fonte": "080-frere-jacques",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 3840,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 19200,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 34560,
+   "transpoe": 17
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "32",
+   "em": 49920,
+   "transpoe": 17
+  }
+ ],
+ "excecoes": []
+}
