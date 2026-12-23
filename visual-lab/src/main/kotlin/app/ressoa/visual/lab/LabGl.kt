@@ -9,7 +9,7 @@ import java.nio.IntBuffer
 /** O OpenGL ES do computador (LWJGL) por trás da mesma interface usada no celular. */
 class LabGl : Gl {
     override fun createShader(type: Int) = glCreateShader(type)
-    override fun shaderSource(shader: Int, source: String) = glShaderSource(shader, source)
+    override fun shaderSource(shader: Int, source: String) = glShaderSource(shader, LiveShaders.refresh(source))
     override fun compileShader(shader: Int) = glCompileShader(shader)
     override fun shaderCompiled(shader: Int) = glGetShaderi(shader, GL_COMPILE_STATUS) == GL_TRUE
     override fun shaderLog(shader: Int): String = glGetShaderInfoLog(shader)

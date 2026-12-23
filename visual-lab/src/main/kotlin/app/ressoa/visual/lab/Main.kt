@@ -1,38 +1,42 @@
 package app.ressoa.visual.lab
 
 import app.ressoa.engine.AudioEngine
-import app.ressoa.engine.SpeakerGuard
-import app.ressoa.engine.ToneSettings
-import app.ressoa.engine.ToneVoice
-import app.ressoa.engine.WaveKind
-import app.ressoa.visual.GlEffect
-import app.ressoa.visual.PlateEffect
-import app.ressoa.visual.SoundProbe
+import app.ressoa.theory.Song
+import app.ressoa.visual.EffectId
+import app.ressoa.visual.Effects
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.RenderTexture
+import org.jetbrains.skia.Surface
 import java.awt.image.BufferedImage
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import java.util.Locale
 import javax.imageio.ImageIO
 
 /**
- * Desenha um efeito com o som do motor de verdade e salva quadros.
+ * Desenha um efeito com som de verdade e salva quadros, folha de contato e vídeo.
  *
- * Exemplo: `--effect plate --theme dark --tone "60 sine; 0.8 play; 2.5 stop" --size 1440x1750 --at 0.2,1,2,3 --out /tmp/quadros`
+ * Som: por padrão, as ondas do motor, comandadas pelo roteiro. Com `--song calma`, `--song eletronica` ou `--song arquivo.ressoa`, uma
+ * música, sem o motor.
  *
- * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Ações: play, stop, hz, wave, gain, hz2.
+ * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Ações: play, stop, hz, wave, gain, pan
+ * (com 2, 3 ou 4 no fim para as outras ondas, como hz2), effect (troca de efeito), touch (x,y,força; 0,0,0 solta) e reduced (0 ou 1).
+ *
+ * Saídas em `--out`: um PNG por instante de `--at` (desligue com `--png 0`; `1..3/9` são 9 instantes de 1 a 3 s); `--sheet 5` junta
+ * todos em uma folha de 5 colunas; `--video 1` grava um MP4 do começo até o último instante; `--skia 1` põe na folha, ao lado de cada
+ * quadro de um efeito em AGSL, o mesmo quadro desenhado pela Skia, como no celular.
+ *
+ * `--live visual/src/main/kotlin` relê os shaders do código sem recompilar ([LiveShaders]).
  */
 fun main(args: Array<String>) {
-    val options = args.toList().windowed(2, 2).associate { it[0].removePrefix("--") to it[1] }
-    val (width, height) = (options["size"] ?: "1440x1750").split("x").map { it.toInt() }
-    val themes = (options["theme"] ?: "dark").split(",").map { StageTheme.valueOf(it.uppercase()) }
-    val times = (options["at"] ?: "0,0.3,1,2").split(",").map { it.toDouble() }
-    val out = File(options["out"] ?: error("informe --out")).also { it.mkdirs() }
-    val fps = (options["fps"] ?: "120").toInt()
-    val script = (options["script"] ?: "0 hz 60; 0.2 play").split(";").map { it.trim() }.filter { it.isNotEmpty() }.map {
+    require(args.size % 2 == 0) { "cada opção precisa de um valor: ${args.toList()}" }
+    val options = args.toList().chunked(2).associate { it[0].removePrefix("--") to it[1] }
+    val unknown = options.keys - OPTIONS
+    require(unknown.isEmpty()) { "opções desconhecidas: $unknown (existem $OPTIONS)" }
+    options["live"]?.let { LiveShaders.load(File(it)) }
+    val lines = options["script"] ?: if ("song" in options) "" else "0 hz 60; 0.2 play"
+    val script = lines.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map {
         val parts = it.split(Regex("\\s+"))
         Action(parts[0].toDouble(), parts[1], parts.getOrNull(2))
     }.sortedBy { it.at }
@@ -40,95 +44,113 @@ fun main(args: Array<String>) {
     LabContext().use {
         val gl = LabGl()
         println("placa: ${gl.getString(Gl.RENDERER)} | ${gl.getString(Gl.VERSION)}")
-        for (theme in themes) {
-            val effect = effectFor(options["effect"] ?: "plate")
-            render(gl, effect, theme, width, height, times, script, fps, out, options)
-        }
+        for (theme in (options["theme"] ?: "dark").split(",")) Session(gl, options, script, StageTheme.valueOf(theme.uppercase())).run()
     }
 }
+
+private val OPTIONS = setOf(
+    "effect", "theme", "size", "focus", "covered", "script", "song", "at", "fps", "quality", "density", "reduced", "out", "name", "png",
+    "sheet", "cell",
+    "video", "longest", "live", "skia",
+)
 
 private class Action(val at: Double, val what: String, val value: String?)
 
-private fun effectFor(name: String): GlEffect = when (name) {
-    "plate" -> PlateEffect()
-    else -> error("efeito desconhecido: $name")
-}
+private fun effectId(name: String): EffectId =
+    EffectId.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        ?: error("efeito desconhecido: $name (existem ${EffectId.entries})")
 
-private fun render(
-    gl: Gl, effect: GlEffect, theme: StageTheme, width: Int, height: Int, times: List<Double>, script: List<Action>, fps: Int, out: File,
-    options: Map<String, String>,
-) {
-    val target = RenderTexture(gl, width, height, Gl.RGBA8)
-    val settings = StageSettings().apply {
-        this.theme = theme
-        density = width / 411f
+private fun times(text: String): List<Double> = text.split(",").flatMap { part ->
+    val range = Regex("""([\d.]+)\.\.([\d.]+)/(\d+)""").matchEntire(part.trim())
+    if (range == null) return@flatMap listOf(part.trim().toDouble())
+    val (from, to, count) = range.destructured
+    (0 until count.toInt()).map { from.toDouble() + (to.toDouble() - from.toDouble()) * it / (count.toInt() - 1).coerceAtLeast(1) }
+}.sorted()
+
+private class Session(private val gl: Gl, private val options: Map<String, String>, script: List<Action>, private val theme: StageTheme) {
+    private val size = (options["size"] ?: "1440x3120").split("x").map { it.toInt() }
+    private val width = size[0]
+    private val height = size[1]
+    private val out = File(options["out"] ?: error("informe --out")).also { it.mkdirs() }
+    private val fps = (options["fps"] ?: "120").toInt()
+    private val pending = script.toMutableList()
+    private val first = effectId(options["effect"] ?: "plate")
+    private val name = "${options["name"] ?: first.name.lowercase()}-${theme.name.lowercase()}"
+    private val settings = StageSettings().apply {
+        theme = this@Session.theme
+        density = options["density"]?.toFloat() ?: (minOf(width, height) / 411f)
         quality = options["quality"]?.toFloat() ?: 1f
+        reduced = options["reduced"] == "1"
         options["focus"]?.split(",")?.forEachIndexed { i, v -> focus[i] = v.toFloat() }
-        options["covered"]?.split("/")?.forEachIndexed { i, r -> r.split(",").forEachIndexed { k, v -> covered[i][k] = v.toFloat() }; coveredCount = i + 1 }
-    }
-    AudioEngine().use { engine ->
-        engine.setGuard(SpeakerGuard(enabled = false))
-        val probe = SoundProbe(engine)
-        effect.create(gl)
-        effect.resize(width, height)
-        val perFrame = AudioEngine.SAMPLE_RATE / fps
-        val pending = script.toMutableList()
-        val shots = times.sorted().toMutableList()
-        var time = 0.0
-        var spent = 0L
-        var frames = 0
-        while (shots.isNotEmpty()) {
-            while (pending.isNotEmpty() && pending.first().at <= time) apply(engine, pending.removeAt(0))
-            engine.render(perFrame)
-            val sound = probe.update(engine.frames, 1f / fps)
-            val start = System.nanoTime()
-            effect.draw(sound, settings, target.framebuffer)
-            org.lwjgl.opengles.GLES20.glFinish()
-            spent += System.nanoTime() - start
-            frames++
-            val error = gl.getError()
-            check(error == Gl.NO_ERROR) { "erro do OpenGL: 0x${error.toString(16)} em $time s" }
-            if (time >= shots.first() - 1e-9) {
-                val name = "${effect.id.name.lowercase()}-${theme.name.lowercase()}-${"%06.2f".format(java.util.Locale.ROOT, shots.removeAt(0))}.png"
-                save(gl, target, File(out, name))
-            }
-            time += 1.0 / fps
+        options["covered"]?.split("/")?.forEachIndexed { i, r ->
+            r.split(",").forEachIndexed { k, v -> covered[i][k] = v.toFloat() }
+            coveredCount = i + 1
         }
-        println("${effect.id} ${theme.name}: $frames quadros, ${"%.2f".format(spent / 1e6 / frames)} ms por quadro na placa do computador")
-        effect.destroy()
     }
-    target.delete()
-}
 
-private fun apply(engine: AudioEngine, action: Action) {
-    fun voice(i: Int, change: (ToneVoice) -> ToneVoice) = engine.updateTone { t ->
-        val voices = t.voices.toMutableList()
-        while (voices.size <= i) voices += ToneVoice(gain = voices[0].gain)
-        voices[i] = change(voices[i])
-        t.copy(voices = voices)
+    fun run() {
+        val shots = times(options["at"] ?: "0,0.3,1,2").toMutableList()
+        val last = shots.last()
+        val target = RenderTexture(gl, width, height, Gl.RGBA8)
+        val stage = LabStage(gl, first, width, height)
+        val grabber = FrameGrabber(gl, target)
+        val sheet = options["sheet"]?.let { ContactSheet(it.toInt(), (options["cell"] ?: "480").toInt()) }
+        val longest = (options["longest"] ?: "1560").toInt()
+        val video = if (options["video"] == "1") VideoWriter(gl, target, File(out, "$name.mp4"), fps, longest) else null
+        val skia = if (options["skia"] == "1" && Effects.isShader(first)) SkiaRunner(Effects.createShader(first)) else null
+        val clock = GpuClock()
+        source().use { sound ->
+            var frame = 0
+            while (shots.isNotEmpty()) {
+                val time = frame.toDouble() / fps
+                while (pending.isNotEmpty() && pending.first().at <= time) act(stage, sound, pending.removeAt(0))
+                val heard = sound.next(AudioEngine.SAMPLE_RATE / fps)
+                clock.measure { stage.draw(heard, settings, frame * 1_000_000_000L / fps + 1, target.framebuffer) }
+                val error = gl.getError()
+                check(error == Gl.NO_ERROR) { "erro do OpenGL: 0x${error.toString(16)} em $time s" }
+                video?.add(sound.audio)
+                skia?.update(heard, settings, width, height, 1f)
+                while (shots.isNotEmpty() && time >= shots.first() - 1e-9) {
+                    val at = "%06.2f".format(Locale.ROOT, shots.removeAt(0))
+                    val image = grabber.image()
+                    if (options["png"] != "0") ImageIO.write(image, "png", File(out, "$name-$at.png"))
+                    sheet?.add("$at s", image)
+                    skia?.let { sheet?.add("$at s, Skia", bySkia(it)) }
+                }
+                frame++
+            }
+        }
+        sheet?.save(File(out, "$name-folha.png"))
+        video?.close()
+        skia?.close()
+        println("$name: ${"%.1f".format(last)} s; ${clock.summary()}" + if (stage.resting) "; em repouso no fim" else "")
+        clock.close()
+        stage.destroy()
+        target.delete()
     }
-    when (action.what) {
-        "play" -> engine.playTone(true)
-        "stop" -> engine.playTone(false)
-        "hz" -> voice(0) { it.copy(hz = action.value!!.toDouble()) }
-        "hz2" -> voice(1) { it.copy(hz = action.value!!.toDouble()) }
-        "gain" -> voice(0) { it.copy(gain = action.value!!.toFloat()) }
-        "wave" -> voice(0) { it.copy(wave = WaveKind.valueOf(action.value!!.uppercase())) }
-        else -> error("ação desconhecida: ${action.what}")
-    }
-    require(engine.tone.value.voices.size <= ToneSettings.MAX_VOICES)
-}
 
-private fun save(gl: Gl, target: RenderTexture, file: File) {
-    val w = target.width
-    val h = target.height
-    val pixels = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder())
-    gl.bindFramebuffer(Gl.FRAMEBUFFER, target.framebuffer)
-    gl.readPixels(0, 0, w, h, Gl.RGBA, Gl.UNSIGNED_BYTE, pixels)
-    val image = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
-    for (y in 0 until h) for (x in 0 until w) {
-        val at = ((h - 1 - y) * w + x) * 4
-        image.setRGB(x, y, ((pixels.get(at).toInt() and 0xFF) shl 16) or ((pixels.get(at + 1).toInt() and 0xFF) shl 8) or (pixels.get(at + 2).toInt() and 0xFF))
+    private fun bySkia(runner: SkiaRunner): BufferedImage = Surface.makeRasterN32Premul(width, height).use { surface ->
+        runner.draw(surface.canvas, width, height)
+        surface.makeImageSnapshot().use { image -> ImageIO.read(image.encodeToData()!!.bytes.inputStream()) }
     }
-    ImageIO.write(image, "png", file)
+
+    private fun source(): SoundSource = when (val song = options["song"]) {
+        null -> ToneSource()
+        "calma", "eletronica" -> SongSource(TestSongs.named(song))
+        else -> SongSource(Song.decode(File(song).readText()))
+    }
+
+    private fun act(stage: LabStage, sound: SoundSource, action: Action) {
+        when (action.what) {
+            "effect" -> stage.show(effectId(action.value!!))
+            "reduced" -> settings.reduced = action.value == "1"
+            "touch" -> {
+                val (x, y, force) = action.value!!.split(",").map { it.toFloat() }
+                settings.touchX = x
+                settings.touchY = y
+                settings.touchForce = force
+            }
+            else -> require(sound.act(action.what, action.value)) { "ação desconhecida: ${action.what}" }
+        }
+    }
 }

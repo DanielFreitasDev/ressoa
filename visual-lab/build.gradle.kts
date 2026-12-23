@@ -13,6 +13,8 @@ dependencies {
     runtimeOnly(libs.lwjgl.core) { artifact { classifier = "natives-linux" } }
     runtimeOnly(libs.lwjgl.opengles) { artifact { classifier = "natives-linux" } }
     implementation(libs.skiko.linux)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.junit4)
 }
 
 application {
