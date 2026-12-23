@@ -4,6 +4,7 @@ import app.ressoa.data.Recipe
 import app.ressoa.data.SongOrigin
 import app.ressoa.playback.Layer
 import app.ressoa.theory.Pitch
+import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Composer
@@ -362,4 +363,25 @@ class CreateStateTest {
         assertEquals(path[0], seen.last())
     }
 
+    @Test
+    fun `refazer mantem as quatro notas da pessoa`() {
+        app.enter()
+        val before = state.song?.id
+        val notes = listOf(60, 64, 67, 69)
+        state.compose(notes)
+        waitFor("compor das notas") { state.song?.id != before }
+        app.ready()
+        for (layer in listOf(Layer.BASS, Layer.DRUMS, Layer.CHORDS)) {
+            val last = app.song.id
+            Layer.entries.forEach { state.lock(it, it == layer) }
+            state.recompose()
+            waitFor("refazer com $layer travada") { state.song?.id != last }
+            app.ready()
+            assertEquals(notes, state.recipe?.notes)
+            assertNotNull(SeedMarks.find(app.song, notes), "$layer travada")
+            assertEquals(notes.map { it % 12 }, app.song.track(Role.MELODY)!!.notes.take(4).map { it.pitch % 12 })
+        }
+    }
+
+    @Test
 }

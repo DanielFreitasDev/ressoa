@@ -92,7 +92,7 @@ object Composer {
         val melody = lockedMelody?.notes ?: run {
             val layer = style.layers.first { it.role == Role.MELODY }
             val range = Timbres[arranger.timbre(layer)]!!
-            val seeds = request.seedNotes?.takeIf { base == null && it.isNotEmpty() }?.let { fold(it, range.low, range.high) }
+            val seeds = request.seedNotes?.takeIf { it.isNotEmpty() }?.let { fold(it, range.low, range.high) }
             MelodyWriter(
                 style, request.mood, plan.tonic, plan.kind, plan.line, range.low, range.high - TOP_MARGIN, rng.fork("melodia"), seeds,
                 likeness,

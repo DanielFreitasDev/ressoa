@@ -122,6 +122,28 @@ class ComposerTest {
     }
 
     @Test
+    fun `refazer mantém as quatro notas em qualquer combinação de travas que solte a melodia`() {
+        val seeds = listOf(60, 64, 67, 69)
+        Styles.all.forEachIndexed { i, style ->
+            val request = request(style, i).copy(seedNotes = seeds)
+            val song = Composer.compose(request)
+            val others = song.tracks.map { it.role } - Role.MELODY
+            listOf(setOf(others[i % others.size]), setOf(Role.BASS, Role.DRUMS), others.toSet(), emptySet()).forEachIndexed { k, keep ->
+                val again = Composer.recompose(song, request, keep, 700L + k)
+                val opening = melody(again).take(4).map { it.pitch }
+                assertEquals(
+                    seeds.zipWithNext { a, b -> b - a }, opening.zipWithNext { a, b -> b - a }, "${style.id} com $keep travado: $opening",
+                )
+                assertEquals(0, (opening.first() - seeds.first()) % 12)
+                assertApproved(again, 60)
+            }
+        }
+    }
+
+    private fun Song.withMelody(change: (List<Note>) -> List<Note>) =
+        copy(tracks = tracks.map { if (it.role == Role.MELODY) it.copy(notes = change(it.notes)) else it })
+
+    @Test
     fun `parecidas têm o mesmo estilo, notas diferentes e ficam mais perto que as outras`() {
         var near = 0.0
         var far = 0.0
