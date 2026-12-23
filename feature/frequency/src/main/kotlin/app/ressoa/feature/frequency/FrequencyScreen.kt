@@ -59,6 +59,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -300,7 +301,9 @@ private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow
             val text = remember { mutableStateOf("") }.apply { if (warning != null) value = warning }
             FitText(
                 text.value, RessoaType.material.labelLarge, m.warning,
-                Modifier.wrapContentWidth(Alignment.Start).onSizeChanged { fit(1, it.width.toFloat()) }.semantics { liveRegion = LiveRegionMode.Polite },
+                // A beira da areia ondula para dentro da área limpa: a folga em cima deixa essa beira longe das letras.
+                Modifier.padding(top = height / 5).wrapContentWidth(Alignment.Start).onSizeChanged { fit(1, it.width.toFloat()) }
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         HzNumber(
@@ -342,15 +345,17 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSiz
         val action = Modifier.wrapContentHeight(unbounded = true)
         val alone = when {
             state.toy != null -> {
-                QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action)
+        // Com letra grande, duas ações por extenso deixavam o nome da nota menor que tudo em volta.
+        val signs = LocalDensity.current.fontScale > 1.4f
+                QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action, bare = signs)
                 false
             }
             state.panel == Panel.MIX && state.tone.voices.size > 1 -> {
-                QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action)
+                QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action, bare = signs)
                 false
             }
             state.waiting != null -> {
-                QuietAction(stringResource(R.string.freq_give_back), RessoaIcons.Undo, state::giveBack, action)
+                QuietAction(stringResource(R.string.freq_give_back), RessoaIcons.Undo, state::giveBack, action, bare = signs)
                 false
             }
             else -> true
