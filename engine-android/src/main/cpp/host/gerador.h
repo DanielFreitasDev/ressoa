@@ -82,7 +82,8 @@ class Gerador : public NoteRenderer {
     tempo = t;
   }
 
-  void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& ativo, int n) override {
+  OwnSends sends(int) const override { return {}; }
+  void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& ativo, int n, PieceSends*) override {
     for (auto& v : vozes_) {
       if (v.canal < 0) continue;
       ativo[at(v.canal)] = true;

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../core/engine.h"
+#include "../core/instrument.h"
 #include "../core/loudness.h"
 
 using namespace ressoa;

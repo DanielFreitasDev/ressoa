@@ -163,7 +163,7 @@ INSTRUMENTS(void, play)
     if (at < release) n = static_cast<int>(std::min<int64_t>(n, release - at));
     if (at == release) voices.release(0, 1);
     blocks[0].clear();
-    voices.render(blocks, active, n);
+    voices.render(blocks, active, n, nullptr);
     for (int i = 0; i < n; ++i) {
       piece[static_cast<size_t>(i * 2)] = blocks[0].l[static_cast<size_t>(i)];
       piece[static_cast<size_t>(i * 2 + 1)] = blocks[0].r[static_cast<size_t>(i)];

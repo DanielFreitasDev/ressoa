@@ -40,6 +40,9 @@ class Mixer {
 
   // Limpa os envios. Quem soa fora das faixas (área Frequência) pode somar neles antes de process().
   MixBus begin(Bus dry);
+  // As entradas para as peças de bateria. Depois que elas somarem, hear() acorda os efeitos que receberam som.
+  PieceSends pieces(int at, int n);
+  void hear(const PieceSends& pieces);
   // Soma tudo em `out`: faixas, notas ao vivo e `out` como veio (arquivo do celular, contagem), pela cadeia de saída.
   void process(Voices& voices, const Heard& heard, Bus out, int at, int n);
 
@@ -59,6 +62,8 @@ class Mixer {
     MixBus bus(Bus dry) { return {dry, toReverb.bus(), toDelay.bus(), toChorus.bus()}; }
     void clear();
     void hear(const Channel& channel);
+    void hear(const PieceSends::Group& pieces);
+    PieceSends::Group pieces() { return {toReverb.bus(), toDelay.bus(), toChorus.bus()}; }
     void process(Bus out, int n);
     bool tail() const { return reverb.tail() || delay.tail() || chorus.tail(); }
   };

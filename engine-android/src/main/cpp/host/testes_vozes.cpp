@@ -663,29 +663,52 @@ CASO("vozes: acento soa mais forte, mais aberto e mais curto") {
   CONFERE(cedo > 5.0 && tarde < cedo - 6.0 && db(agudos(forte) / agudos(comum)) > 6.0, "acento fraco");
 }
 
-CASO("vozes: envio próprio do timbre segue o volume do canal") {
+CASO("vozes: cada peça da bateria manda o seu envio, no volume do canal") {
   Palco p;
-  p.sintese(0, parado({{param::kSendReverb, 0.5f}}));
-  p.sintese(1, parado({}));
-  p.toca(0, 1, 60.0f);
-  p.toca(1, 1, 60.0f);
+  auto conjunto = Instrument::kit(ajustesDe({}), 0);
+  auto peca = [&](int numero, float sala) {
+    KitPiece k;
+    k.patch = patchDe({{param::kSendReverb, sala}, {param::kAmpDecay, 0.2f}, {param::kAmpSustain, 0.0f}});
+    conjunto->setPiece(numero, std::move(k));
+  };
+  peca(36, 0.0f);
+  peca(39, 0.5f);
+  p.da(3, std::move(conjunto));
   std::array<BusBlock, kChannels> canais;
   std::array<bool, kChannels> ativos{};
-  std::array<BusBlock, 3> efeitos;
-  std::array<float, kChannels> volumes;
-  volumes.fill(0.25f);
-  const EffectSends envios = {efeitos[0].bus(), efeitos[1].bus(), efeitos[2].bus(), &volumes};
-  double maior = 0.0, eco = 0.0;
-  for (int b = 0; b < 50; ++b) {
-    for (auto& c : canais) c.clear();
-    for (auto& e : efeitos) e.clear();
-    p.vozes.render(canais, ativos, kMaxBlock, &envios);
-    for (size_t i = 0; i < kMaxBlock; ++i) {
-      maior = std::max(maior, std::abs(static_cast<double>(efeitos[0].l[i] - 0.125f * canais[0].l[i])));
-      eco = std::max({eco, std::abs(static_cast<double>(efeitos[1].l[i])), std::abs(static_cast<double>(efeitos[2].l[i]))});
+  std::array<BusBlock, 6> efeitos;
+  auto toca = [&](int numero) {
+    PieceSends envios;
+    envios.music = {efeitos[0].bus(), efeitos[1].bus(), efeitos[2].bus()};
+    envios.live = {efeitos[3].bus(), efeitos[4].bus(), efeitos[5].bus()};
+    // O volume do canal sobe de 0,25 a 0,5 dentro do bloco.
+    envios.from.fill(0.25f);
+    envios.to.fill(0.5f);
+    double maior = 0.0, som = 0.0, outros = 0.0;
+    p.toca(3, numero, static_cast<float>(numero));
+    for (int b = 0; b < 50; ++b) {
+      for (auto& c : canais) c.clear();
+      for (auto& e : efeitos) e.clear();
+      p.vozes.render(canais, ativos, kMaxBlock, &envios);
+      for (size_t i = 0; i < kMaxBlock; ++i) {
+        const float volume = 0.25f + 0.25f * static_cast<float>(i) / static_cast<float>(kMaxBlock - 1);
+        const float esperado = numero == 39 ? 0.5f * volume * canais[3].l[i] : 0.0f;
+        maior = std::max(maior, std::abs(static_cast<double>(efeitos[0].l[i] - esperado)));
+        som = std::max(som, std::abs(static_cast<double>(canais[3].l[i])));
+        for (size_t e = 1; e < efeitos.size(); ++e) outros = std::max(outros, std::abs(static_cast<double>(efeitos[e].l[i])));
+      }
     }
-  }
-  CONFERE(maior < 1.0e-6 && eco == 0.0, "diferença de %.2g, %.2g nos outros", maior, eco);
+    CONFERE(som > 0.05, "a peça %d ficou muda", numero);
+    CONFERE(maior < 1.0e-6 && outros == 0.0, "peça %d: diferença de %.2g, %.2g nos outros", numero, maior, outros);
+    CONFERE(envios.music.reverbFed == (numero == 39) && !envios.live.reverbFed && !envios.music.delayFed, "aviso errado");
+    p.vozes.silence(-1);
+    p.grava(0.1);
+  };
+  toca(36);
+  toca(39);
+  CONFERE(p.vozes.sends(3).reverb == 0.0f && p.vozes.sends(4).reverb == 0.0f, "um conjunto não manda pela faixa");
+  p.sintese(4, {{param::kSendDelay, 0.3f}});
+  CONFERE(p.vozes.sends(4).delay == 0.3f, "o timbre manda pela faixa");
 }
 
 CASO("vozes: 200 conjuntos de parâmetros sorteados, com absurdos no meio, dão som finito") {

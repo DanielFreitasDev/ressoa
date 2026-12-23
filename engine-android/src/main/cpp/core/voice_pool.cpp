@@ -133,6 +133,7 @@ void VoicePool::adopt(Slot& slot, const NoteStart& note, const Instrument& instr
   slot.peakL = slot.peakR = 0.0f;
   slot.fade = 1.0f;
   slot.quiet = 0;
+  slot.sends = {};
 }
 
 void VoicePool::start(const NoteStart& note) {
@@ -195,17 +196,11 @@ bool VoicePool::begin(const NoteStart& note, const Instrument& instrument, float
   if (slot->sampled) {
     const SampleSettings& s = instrument.settings();
     slot->sample.start(*held.zone, *held.data, s, note.pitch, velocity);
-    slot->reverb = s.sendReverb;
-    slot->delay = s.sendDelay;
-    slot->chorus = s.sendChorus;
   } else {
     const Patch& p = *instrument.patch();
     slot->synth.start(p, note.pitch, velocity, note.seconds, (static_cast<uint64_t>(rng_.next()) << 32) | rng_.next());
     slot->oneShot = p.oneShot;
     slot->decays = p.decays;
-    slot->reverb = p.sendReverb;
-    slot->delay = p.sendDelay;
-    slot->chorus = p.sendChorus;
   }
   return true;
 }
@@ -241,9 +236,6 @@ bool VoicePool::beginPiece(const NoteStart& note, const Instrument& instrument, 
     const SampleSettings& s = instrument.settings();
     slot->sample.start(*held.zone, *held.data, s, held.zone->spec().root + detune, velocity);
     slot->oneShot = slot->decays = true;
-    slot->reverb = s.sendReverb;
-    slot->delay = s.sendDelay;
-    slot->chorus = s.sendChorus;
   } else {
     const Patch& p = *piece->patch;
     slot->gain *= instrument.settings().gain;
@@ -251,9 +243,7 @@ bool VoicePool::beginPiece(const NoteStart& note, const Instrument& instrument, 
     // Quem toca bateria solta a tecla na hora: só a peça que sustenta de propósito obedece.
     slot->oneShot = p.oneShot || p.amp.sustain <= 0.0f;
     slot->decays = p.decays;
-    slot->reverb = p.sendReverb;
-    slot->delay = p.sendDelay;
-    slot->chorus = p.sendChorus;
+    slot->sends = {p.sendReverb, p.sendDelay, p.sendChorus};
   }
   return true;
 }
@@ -330,7 +320,12 @@ void VoicePool::setBeat(double beatsPerSecond, double beat) {
   beat_ = beat;
 }
 
-bool VoicePool::mix(Slot& slot, BusBlock& out, int frames, const EffectSends* sends) {
+OwnSends VoicePool::sends(int channel) const {
+  const Instrument* instrument = valid(channel) ? channels_[static_cast<size_t>(channel)].instrument : nullptr;
+  return instrument != nullptr ? instrument->sends() : OwnSends{};
+}
+
+bool VoicePool::mix(Slot& slot, BusBlock& out, int frames, PieceSends* pieces) {
   float* l = voice_.l.data();
   float* r = voice_.r.data();
   const ChannelMotion& motion = motion_[static_cast<size_t>(slot.channel)];
@@ -358,19 +353,22 @@ bool VoicePool::mix(Slot& slot, BusBlock& out, int frames, const EffectSends* se
     out.l[static_cast<size_t>(i)] += l[i];
     out.r[static_cast<size_t>(i)] += r[i];
   }
-  if (sends != nullptr) {
-    const float fader = sends->gain != nullptr ? (*sends->gain)[static_cast<size_t>(slot.channel)] : 1.0f;
-    auto send = [&](const Bus& bus, float amount) {
+  if (pieces != nullptr) {
+    PieceSends::Group& to = pieces->of(slot.channel);
+    const float from = pieces->from[static_cast<size_t>(slot.channel)];
+    const float slope = (pieces->to[static_cast<size_t>(slot.channel)] - from) / static_cast<float>(std::max(1, frames - 1));
+    const auto send = [&](const Bus& bus, float amount, bool& fed) {
       if (amount <= 0.0f) return;
-      const float g = amount * fader;
+      fed = true;
       for (int i = 0; i < frames; ++i) {
+        const float g = amount * (from + slope * static_cast<float>(i));
         bus.l[i] += l[i] * g;
         bus.r[i] += r[i] * g;
       }
     };
-    send(sends->reverb, slot.reverb);
-    send(sends->delay, slot.delay);
-    send(sends->chorus, slot.chorus);
+    send(to.reverb, slot.sends.reverb, to.reverbFed);
+    send(to.delay, slot.sends.delay, to.delayFed);
+    send(to.chorus, slot.sends.chorus, to.chorusFed);
   }
   const float keep = 1.0f - static_cast<float>(frames) / (kPeakHold * kSampleRateF);
   slot.peakL = std::max(peakL, slot.peakL * keep);
@@ -381,7 +379,7 @@ bool VoicePool::mix(Slot& slot, BusBlock& out, int frames, const EffectSends* se
   return alive;
 }
 
-void VoicePool::render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames, const EffectSends* sends) {
+void VoicePool::render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames, PieceSends* pieces) {
   if (frames <= 0 || frames > kMaxBlock) return;
   for (size_t c = 0; c < channels_.size(); ++c) {
     auto& channel = channels_[c];
@@ -400,7 +398,7 @@ void VoicePool::render(std::array<BusBlock, kChannels>& out, std::array<bool, kC
   for (auto& slot : *slots_) {
     if (slot.state == Slot::State::Free) continue;
     active[static_cast<size_t>(slot.channel)] = true;
-    if (!mix(slot, out[static_cast<size_t>(slot.channel)], frames, sends)) drop(slot);
+    if (!mix(slot, out[static_cast<size_t>(slot.channel)], frames, pieces)) drop(slot);
   }
   beat_ += beatsPerSecond_ * frames / kSampleRate;
   clock_ += frames;

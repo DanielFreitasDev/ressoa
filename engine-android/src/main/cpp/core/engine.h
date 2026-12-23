@@ -11,7 +11,6 @@
 #include "events.h"
 #include "limiter.h"
 #include "mixer.h"
-#include "note_factory.h"
 #include "notes.h"
 #include "pcm_source.h"
 #include "rings.h"
@@ -71,7 +70,8 @@ class Engine {
  public:
   using Snapshots = Broadcast<Snapshot, 1024>;  // 8 s
 
-  explicit Engine(std::unique_ptr<NoteRenderer> notes = makeNoteRenderer());
+  Engine();  // com as vozes de verdade
+  explicit Engine(std::unique_ptr<NoteRenderer> notes);
   ~Engine();
   Engine(const Engine&) = delete;
   Engine& operator=(const Engine&) = delete;

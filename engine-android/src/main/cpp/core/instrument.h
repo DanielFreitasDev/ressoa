@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 
+#include "notes.h"
 #include "patch.h"
 #include "sample_voice.h"
 #include "samples.h"
@@ -44,6 +45,10 @@ class Instrument {
   int shape() const { return shape_; }  // número que o Kotlin deu, devolvido na fotografia
   const Patch* patch() const { return patch_.get(); }
   const SampleSettings& settings() const { return settings_; }
+  OwnSends sends() const {
+    if (patch_ != nullptr) return {patch_->sendReverb, patch_->sendDelay, patch_->sendChorus};
+    return {settings_.sendReverb, settings_.sendDelay, settings_.sendChorus};
+  }
   const KitPiece* piece(int drum) const { return drum >= 0 && drum < 128 ? pieces_[static_cast<size_t>(drum)].get() : nullptr; }
   int zoneCount() const { return static_cast<int>(zones_.size()); }
   SampleZone* zone(int i) const { return i >= 0 && i < zoneCount() ? zones_[static_cast<size_t>(i)].get() : nullptr; }

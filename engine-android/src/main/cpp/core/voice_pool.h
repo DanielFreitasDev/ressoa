@@ -14,12 +14,6 @@
 
 namespace ressoa {
 
-// Entradas dos efeitos, para os timbres e as peças de bateria que pedem envio próprio.
-struct EffectSends {
-  Bus reverb, delay, chorus;
-  const std::array<float, kChannels>* gain = nullptr;  // volume de cada canal na mesa; nulo vale 1
-};
-
 class VoicePool final : public NoteRenderer {
  public:
   static constexpr int kVoices = 64;
@@ -42,11 +36,8 @@ class VoicePool final : public NoteRenderer {
   void setLegato(int channel, bool on) override;
   void setBeat(double beatsPerSecond, double beat) override;
 
-  void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames) override {
-    render(out, active, frames, nullptr);
-  }
-  // Como o de cima, e soma os envios próprios dos timbres em `sends`.
-  void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames, const EffectSends* sends);
+  OwnSends sends(int channel) const override;
+  void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames, PieceSends* pieces) override;
 
   int sounding() const override;
   bool uses(const Instrument* instrument) const override;
@@ -65,7 +56,7 @@ class VoicePool final : public NoteRenderer {
     const Instrument* instrument = nullptr;
     int64_t born = 0;
     float gain = 1.0f, left = 1.0f, right = 1.0f;  // da peça no conjunto
-    float reverb = 0.0f, delay = 0.0f, chorus = 0.0f;
+    OwnSends sends;  // só as peças de bateria: os outros sons mandam pela faixa
     float peakL = 0.0f, peakR = 0.0f, fade = 1.0f;
     float peak() const { return std::max(peakL, peakR); }
     int quiet = 0;
@@ -95,7 +86,7 @@ class VoicePool final : public NoteRenderer {
   void drop(Slot& slot);
   void letGo(Slot& slot);
   void glide(Slot& slot, float pitch, float seconds);
-  bool mix(Slot& slot, BusBlock& out, int frames, const EffectSends* sends);
+  bool mix(Slot& slot, BusBlock& out, int frames, PieceSends* pieces);
   void press(Channel& channel, const Pressed& note);
   template <class Each>
   void each(int channel, Each&& what);

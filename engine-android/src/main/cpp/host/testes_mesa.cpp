@@ -7,7 +7,7 @@
 
 #include "../core/fft.h"
 #include "medidas.h"
-#include "palco.h"
+#include "palco_musica.h"
 #include "teste.h"
 
 using namespace ressoa;
@@ -181,7 +181,7 @@ CASO("mesa neutra: a nota sai bit a bit como a voz a fez") {
   size_t erros = 0;
   for (size_t at = 0; at + 64 + Limiter::kLatency < g.l.size(); at += 64) {
     for (auto& b : *blocos) b.clear();
-    sozinho.render(*blocos, ouvido, 64);
+    sozinho.render(*blocos, ouvido, 64, nullptr);
     for (size_t i = 0; i < 64; ++i) erros += (*blocos)[0].l[i] != g.l[at + i + Limiter::kLatency];
   }
   CONFERE(erros == 0, "%zu amostras diferentes", erros);
@@ -452,7 +452,7 @@ CASO("custo: 16 faixas com todos os efeitos") {
       Rng r(2);
       for (auto& v : ruido_) v = 0.05f * r.bipolar();
     }
-    void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& ativo, int n) override {
+    void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& ativo, int n, PieceSends*) override {
       for (size_t c = 0; c < static_cast<size_t>(kTracks); ++c) {
         ativo[c] = true;
         for (size_t i = 0; i < static_cast<size_t>(n); ++i) {

@@ -27,6 +27,22 @@ class Instrument;
 
 struct Snapshot;
 
+// Quanto um som manda por conta própria a cada efeito, de 0 a 1. Soma-se ao envio da faixa.
+struct OwnSends {
+  float reverb = 0.0f, delay = 0.0f, chorus = 0.0f;
+};
+
+// As entradas dos efeitos, para as peças de bateria: dentro do mesmo canal, a palma pode ter sala e o bumbo não.
+struct PieceSends {
+  struct Group {  // a música e as notas ao vivo têm efeitos separados
+    Bus reverb, delay, chorus;
+    bool reverbFed = false, delayFed = false, chorusFed = false;  // quem soma avisa, e o efeito acorda
+  };
+  Group music, live;
+  std::array<float, kChannels> from{}, to{};  // volume de cada canal no começo e no fim do bloco
+  Group& of(int channel) { return channel < kTracks ? music : live; }
+};
+
 class NoteRenderer {
  public:
   virtual ~NoteRenderer() = default;
@@ -44,8 +60,11 @@ class NoteRenderer {
   virtual void setLegato(int channel, bool on) = 0;           // nota nova sobre nota presa desliza sem novo ataque
   virtual void setBeat(double beatsPerSecond, double beat) = 0;  // para movimentos presos ao andamento
 
-  // Soma cada canal no bloco dele e marca em `active` os que produziram som.
-  virtual void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames) = 0;
+  // O envio próprio do som que está no canal. Quem o aplica é a mesa, depois dos filtros e do volume da faixa.
+  virtual OwnSends sends(int channel) const = 0;
+
+  // Soma cada canal no bloco dele e marca em `active` os que produziram som. `pieces` pode ser nulo.
+  virtual void render(std::array<BusBlock, kChannels>& out, std::array<bool, kChannels>& active, int frames, PieceSends* pieces) = 0;
 
   virtual int sounding() const = 0;
   virtual bool uses(const Instrument* instrument) const = 0;  // o motor só apaga um instrumento que ninguém usa mais

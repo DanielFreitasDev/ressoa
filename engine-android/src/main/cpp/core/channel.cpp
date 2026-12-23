@@ -105,6 +105,7 @@ void Channel::compute(bool jump) {
 
   if (jump || !gainDb_.settled() || !on_.settled()) volume_ = dbToGain(step(gainDb_)) * step(on_);
   const float gain = volume_ * gate_;
+  put(fader_, gain);
   // Equilíbrio de potência constante, com 0 dB no centro.
   const float side = step(pan_), angle = (side + 1.0f) * static_cast<float>(kPi) * 0.25f;
   put(left_, side == 0.0f ? gain : gain * kSqrt2 * std::cos(angle));
@@ -127,9 +128,9 @@ void Channel::compute(bool jump) {
   put(makeup_, push * kReference / softClip(kReference * push));
   put(driven_, std::min(1.0f, drive * 50.0f));
 
-  put(toReverb_, step(reverb_));
-  put(toDelay_, step(delay_));
-  put(toChorus_, step(chorus_));
+  put(toReverb_, step(reverb_) + own_.reverb);
+  put(toDelay_, step(delay_) + own_.delay);
+  put(toChorus_, step(chorus_) + own_.chorus);
   put(depth_, step(duck_));
   put(together_, 0.5f * (1.0f - step(wide_)));
 }

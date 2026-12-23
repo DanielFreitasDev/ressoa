@@ -9,7 +9,7 @@
 #include "../core/fft.h"
 #include "../core/loudness.h"
 #include "medidas.h"
-#include "palco.h"
+#include "palco_musica.h"
 #include "teste.h"
 
 using namespace ressoa;

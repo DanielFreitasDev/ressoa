@@ -28,6 +28,12 @@ void Mixer::Rack::hear(const Channel& channel) {
   if (channel.feedsChorus()) chorus.wake();
 }
 
+void Mixer::Rack::hear(const PieceSends::Group& pieces) {
+  if (pieces.reverbFed) reverb.wake();
+  if (pieces.delayFed) delay.wake();
+  if (pieces.chorusFed) chorus.wake();
+}
+
 void Mixer::Rack::process(Bus out, int n) {
   reverb.process(toReverb.l.data(), toReverb.r.data(), out.l, out.r, n);
   delay.process(toDelay.l.data(), toDelay.r.data(), out.l, out.r, n);
@@ -104,6 +110,22 @@ MixBus Mixer::begin(Bus dry) {
   music_.clear();
   live_.clear();
   return live_.bus(dry);
+}
+
+PieceSends Mixer::pieces(int at, int n) {
+  PieceSends out;
+  out.music = music_.pieces();
+  out.live = live_.pieces();
+  for (size_t i = 0; i < channels_.size(); ++i) {
+    out.from[i] = channels_[i].fader(at);
+    out.to[i] = channels_[i].fader(at + n - 1);
+  }
+  return out;
+}
+
+void Mixer::hear(const PieceSends& pieces) {
+  music_.hear(pieces.music);
+  live_.hear(pieces.live);
 }
 
 void Mixer::process(Voices& voices, const Heard& heard, Bus out, int at, int n) {

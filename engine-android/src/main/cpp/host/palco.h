@@ -107,7 +107,7 @@ class Palco {
   std::array<bool, kChannels> ativos{};
 
  private:
-  void bloco_(int n) noexcept RESSOA_RT { vozes.render(saida_, ativos, n); }
+  void bloco_(int n) noexcept RESSOA_RT { vozes.render(saida_, ativos, n, nullptr); }
 
   std::array<BusBlock, kChannels> saida_;
 };

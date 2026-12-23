@@ -1,5 +1,7 @@
 #include "engine.h"
 
+#include "voice_pool.h"
+
 namespace ressoa {
 
 namespace {
@@ -9,6 +11,8 @@ void dropScore(void* p) { delete static_cast<const Score*>(p); }
 void dropFile(void* p) { delete static_cast<std::shared_ptr<PcmSource>*>(p); }
 bool isLive(int channel) { return channel >= kTracks && channel < kChannels; }
 }  // namespace
+
+Engine::Engine() : Engine(std::make_unique<VoicePool>()) {}
 
 Engine::Engine(std::unique_ptr<NoteRenderer> notes) : notes_(std::move(notes)), song_(*notes_, mixer_, events_) {
   WaveBank::shared();  // monta as tabelas agora, e não na primeira nota
@@ -168,7 +172,9 @@ void Engine::apply(const Command& c) {
       break;
 
     case Cmd::InstrumentSet:
-      if (c.a >= 0 && c.a < kChannels) notes_->setInstrument(c.a, static_cast<const Instrument*>(c.ptr));
+      if (c.a < 0 || c.a >= kChannels) break;
+      notes_->setInstrument(c.a, static_cast<const Instrument*>(c.ptr));
+      mixer_.channel(c.a).setOwnSends(notes_->sends(c.a));
       break;
     case Cmd::InstrumentRetire:
       // Sem lugar na lista, ele fica na memória: vazar é ruim, mas apagar o que ainda soa derrubaria o app.
@@ -280,8 +286,11 @@ void Engine::block(int n) {
     voices_[i].clear();
     heard_[i] = false;
   }
-  notes_->render(voices_, heard_, n);
-  mixer_.process(voices_, heard_, out_.bus(), static_cast<int>(now_ % kControlFrames), n);
+  const int at = static_cast<int>(now_ % kControlFrames);
+  PieceSends pieces = mixer_.pieces(at, n);
+  notes_->render(voices_, heard_, n, &pieces);
+  mixer_.hear(pieces);
+  mixer_.process(voices_, heard_, out_.bus(), at, n);
 
   auto& left = out_.l;
   auto& right = out_.r;
