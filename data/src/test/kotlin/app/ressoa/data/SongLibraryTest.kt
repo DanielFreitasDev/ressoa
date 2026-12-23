@@ -270,6 +270,22 @@ class SongLibraryTest {
     }
 
     @Test
+    fun aDraftThePersonChangedBecomesTheirsAndKeepsItsOrigin() = run {
+        val recipe = Recipe("samba", Mood.HAPPY, 90, seed = 5, notes = emptyList())
+        songs.autosave(fullSong(), SongOrigin.COMPOSED, recipe)
+        songs.flush()
+        assertTrue(list().isEmpty())
+        songs.autosave(fullSong(title = "Mexida"), mine = true)
+        // Uma gravação do app logo depois não a devolve aos rascunhos.
+        songs.autosave(fullSong(title = "Mexida de novo"))
+        songs.discardDraft("song-1")
+        restart()
+        val info = list().single()
+        assertEquals("Mexida de novo" to SongOrigin.COMPOSED, info.title to info.origin)
+        assertEquals(recipe, songs.recipe("song-1"))
+    }
+
+    @Test
     fun discardingADraftNeverTouchesASavedSong() = run {
         songs.autosave(fullSong("rascunho"))
         songs.save(fullSong("salva"))

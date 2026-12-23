@@ -317,7 +317,7 @@ class CreateState(
 
     fun gainDone(layer: Layer) {
         val song = deck.state.value.original ?: return
-        data.songs.autosave(song)
+        data.songs.autosave(song, mine = true)
         // Volume escrito como curva mora dentro da música: só trocando ela no motor é que muda.
         if (song.tracks.any { it.role in layer.roles && it.movesGain }) deck.replace(song)
     }

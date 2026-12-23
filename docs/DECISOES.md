@@ -175,6 +175,8 @@ sem pedido (importada, gravada ou muito editada) toca e se edita, mas não ofere
 
 ## D44. "Gostei" também salva
 Marcar que gostou de uma composição e perdê-la ao pedir outra seria uma surpresa ruim.
+O mesmo vale para mexer: uma nota ou um volume mudado põe a música em "Minhas músicas". Só o que o app escreveu e ninguém tocou é
+rascunho, e só rascunho se descarta.
 
 ## D45. "Virar nota" guarda o som como ele é
 O som da Frequência vira um timbre guardado, com nome, e a Fábrica abre com ele. Só vira barras quando a pessoa pede, com o aviso de

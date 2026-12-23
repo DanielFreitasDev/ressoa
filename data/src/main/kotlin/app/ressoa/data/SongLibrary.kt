@@ -64,9 +64,11 @@ class SongLibrary internal constructor(
     /**
      * Pode ser chamado a cada edição, de qualquer thread. A gravação espera um pouco para juntar a rajada, sem
      * recomeçar a espera a cada chamada, e sempre leva a última versão. Chame [flush] quando o app sair da tela.
+     *
+     * [mine] diz que a pessoa mexeu na música: ela entra em Minhas músicas e deixa de ser um rascunho que se descarta.
      */
-    fun autosave(song: Song, origin: SongOrigin? = null, recipe: Recipe? = null) =
-        enqueue(Pending(song, origin, sourceId = null, recipe, keep = false))
+    fun autosave(song: Song, origin: SongOrigin? = null, recipe: Recipe? = null, mine: Boolean = false) =
+        enqueue(Pending(song, origin, sourceId = null, recipe, keep = mine))
 
     suspend fun flush() = change { }
 
@@ -147,7 +149,7 @@ class SongLibrary internal constructor(
         }
     }
 
-    /** [Pending.keep] diz que a pessoa pediu para guardar; o autossalvamento não tira nem põe a música na lista. */
+    /** [Pending.keep] diz que a pessoa guardou a música ou mexeu nela; sem isso, gravar não tira nem põe a música na lista. */
     private suspend fun RessoaDatabase.write(next: Pending) {
         val song = next.song
         val old = songs().find(song.id)

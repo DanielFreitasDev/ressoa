@@ -304,4 +304,18 @@ class CreateStateTest {
         waitFor("a primeira sair") { runBlocking { app.data.songs.load(opening) } == null }
         assertNotNull(runBlocking { app.data.songs.load(saved.id) })
     }
+
+    @Test
+    fun `musica em que a pessoa mexeu fica, mesmo sem salvar`() {
+        app.enter()
+        val touched = compose()
+        state.setGain(Layer.BASS, -13f)
+        state.gainDone(Layer.BASS)
+        waitFor("entrar em Minhas músicas") { app.library.any { it.id == touched.id } }
+        repeat(CreateState.TRAIL + 1) { compose() }
+        app.settle()
+        val kept = assertNotNull(runBlocking { app.data.songs.load(touched.id) })
+        assertEquals(-13f, kept.gain(Layer.BASS), 0.01f)
+    }
+
 }
