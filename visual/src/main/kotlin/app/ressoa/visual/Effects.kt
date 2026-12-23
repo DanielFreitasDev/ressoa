@@ -30,7 +30,7 @@ object Effects {
         EffectEntry(EffectId.LISSAJOUS, withNotes, gl = ::LissajousEffect),
         EffectEntry(EffectId.STRINGS, withNotes, gl = ::StringsEffect),
         EffectEntry(EffectId.SHAPES, withNotes, gl = ::ShapesEffect),
-        EffectEntry(EffectId.RIVER, withSongs),
+        EffectEntry(EffectId.RIVER, withSongs, gl = ::RiverEffect),
         EffectEntry(EffectId.AURORA, withSongs),
         EffectEntry(EffectId.DUNES, withSongs, gl = ::DunesEffect),
         EffectEntry(EffectId.CONSTELLATION, withSongs),
