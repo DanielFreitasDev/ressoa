@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.softEdges
 import app.ressoa.design.wavePath
 
 /** Os timbres que a pessoa guardou. Tocar em um o põe na bancada e o deixa ouvir; o que está aberto mostra o que dá para fazer com ele. */
@@ -68,7 +70,8 @@ internal fun MyTimbres(
             )
             return@PlateSheet
         }
-        LazyColumn {
+        val list = rememberLazyListState()
+        LazyColumn(Modifier.softEdges(list), list) {
             items(state.shelf, { it.timbre.id }) { item ->
                 Column(Modifier.animateItem()) { ShelfRow(state, item, item.timbre.id == state.bench.id, accent, onRename) }
             }

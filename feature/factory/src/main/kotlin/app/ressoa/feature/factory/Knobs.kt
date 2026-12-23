@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +40,7 @@ import app.ressoa.design.FitText
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
 import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.KnobScale
@@ -163,7 +162,7 @@ internal fun MovementPanel(state: FactoryState, accent: () -> Color, cells: Dp, 
     val design = state.design ?: return
     val m = Ressoa.material
     val sways = design[Knob.SWAY_VOLUME] > 0 || design[Knob.SWAY_BRIGHT] > 0
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+    Column(modifier.plateScroll().padding(horizontal = 20.dp), verticalArrangement = Arrangement.SpaceEvenly) {
         PairOf(state, Knob.VIBRATO, Knob.VIBRATO_SPEED, accent)
         PairOf(state, Knob.SWAY_VOLUME, Knob.SWAY_BRIGHT, accent)
         KnobFader(state, Knob.SWAY_SPEED, accent, Modifier.fillMaxWidth().padding(vertical = 3.dp))
@@ -180,7 +179,7 @@ internal fun MovementPanel(state: FactoryState, accent: () -> Color, cells: Dp, 
 
 @Composable
 internal fun EffectsPanel(state: FactoryState, accent: () -> Color, modifier: Modifier) {
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+    Column(modifier.plateScroll().padding(horizontal = 20.dp), verticalArrangement = Arrangement.SpaceEvenly) {
         PairOf(state, Knob.UNISON, Knob.SPREAD, accent)
         PairOf(state, Knob.DIRT, Knob.METAL, accent)
         PairOf(state, Knob.BREATH, Knob.CHORUS, accent)

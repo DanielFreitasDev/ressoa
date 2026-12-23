@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** Alto de uma tela que se abre por cima das áreas: voltar e o nome dela. */
@@ -49,10 +48,7 @@ fun PlateHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier
     val m = Ressoa.material
     Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) { Icon(RessoaIcons.Back, stringResource(R.string.go_back), Modifier.size(24.dp), tint = m.grain) }
-        Text(
-            title, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
-            style = RessoaType.wordmark, color = m.grain, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
+        FitText(title, RessoaType.wordmark, m.grain, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() }, smallest = 16.dp)
         actions()
     }
 }

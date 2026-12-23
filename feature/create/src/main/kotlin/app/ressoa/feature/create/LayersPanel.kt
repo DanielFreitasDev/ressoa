@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -35,6 +33,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.LayerGlyph
 import app.ressoa.sound.ui.layerMarks
@@ -59,7 +58,7 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: ((
             layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles })
         }
     }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
+    Column(Modifier.plateScroll()) {
         layers.forEachIndexed { i, (layer, marks) ->
             val name = layerName(layer)
             val on = layer !in deck.silent

@@ -23,7 +23,6 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -113,7 +112,6 @@ class FactoryStateTest {
         assertTrue(of(FilterStyle.BAND) in low..high)
     }
 
-    @Ignore("Ligar ao juntar com a main: b0a972a corrige a voz que herdava o filtro da nota anterior")
     @Test
     fun `tudo deixa passar tudo mesmo depois de uma nota filtrada`() {
         plain()

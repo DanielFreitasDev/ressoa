@@ -16,9 +16,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +50,9 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
+import app.ressoa.design.softEdges
 import app.ressoa.design.stripPlace
 import app.ressoa.design.upTo
 import app.ressoa.sound.ui.clock
@@ -71,7 +72,7 @@ private val MARKS_HEIGHT = 56.dp
 @Composable
 internal fun ComposePanel(state: CreateState, accent: State<Color>, sizes: PlateSizes, onAllStyles: () -> Unit) {
     val color = { accent.value }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
+    Column(Modifier.plateScroll()) {
         val song = state.song
         val notes = state.recipe?.notes.orEmpty()
         if (song != null && notes.isNotEmpty()) {
@@ -172,7 +173,8 @@ internal fun StylesSheet(
 ) {
     val cell = 48.dp + 14.dp * LocalDensity.current.fontScale
     PlateSheet(visible, stringResource(R.string.styles), onDismiss, modifier, share = share) {
-        LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        val grid = rememberLazyGridState()
+        LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid) {
             fun group(title: Int, styles: List<Style>) {
                 heading(title)
                 items(styles, { it.id }, contentType = { "estilo" }) { style ->

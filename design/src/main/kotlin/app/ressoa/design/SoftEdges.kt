@@ -2,6 +2,10 @@ package app.ressoa.design
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -16,16 +20,55 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun Modifier.plateScroll(state: ScrollState = rememberScrollState()): Modifier = softEdges(state).verticalScroll(state)
 
-/** Cobre com a cor da placa as beiradas em que ainda há o que rolar. */
+/**
+ * Cobre com a cor da placa as beiradas em que ainda há o que rolar. Perto do fim a faixa se estreita junto com o que falta, senão uma
+ * sobra de um pixel de arredondamento apagaria a última tecla.
+ */
 @Composable
 fun Modifier.softEdges(state: ScrollableState): Modifier {
     val plate = Ressoa.material.plate
     val clear = plate.copy(alpha = 0f)
     return drawWithContent {
         drawContent()
-        val depth = minOf(28.dp.toPx(), size.height / 4)
-        val band = Size(size.width, depth)
-        if (state.canScrollBackward) drawRect(Brush.verticalGradient(listOf(plate, clear), endY = depth), size = band)
-        if (state.canScrollForward) translate(top = size.height - depth) { drawRect(Brush.verticalGradient(listOf(clear, plate), endY = depth), size = band) }
+        val deepest = minOf(28.dp.toPx(), size.height / 4)
+        val above = minOf(deepest, state.hiddenAbove())
+        val below = minOf(deepest, state.hiddenBelow())
+        if (above > 0) drawRect(Brush.verticalGradient(listOf(plate, clear), endY = above), size = Size(size.width, above))
+        if (below > 0) {
+            translate(top = size.height - below) {
+                drawRect(Brush.verticalGradient(listOf(clear, plate), endY = below), size = Size(size.width, below))
+            }
+        }
     }
+}
+
+/** Pixels da lista que já subiram; sem conta exata, o bastante para a faixa inteira. */
+private fun ScrollableState.hiddenAbove(): Float = when {
+    !canScrollBackward -> 0f
+    this is ScrollState -> value.toFloat()
+    this is LazyListState && firstVisibleItemIndex == 0 -> firstVisibleItemScrollOffset.toFloat()
+    this is LazyGridState && firstVisibleItemIndex == 0 -> firstVisibleItemScrollOffset.toFloat()
+    else -> Float.MAX_VALUE
+}
+
+private fun ScrollableState.hiddenBelow(): Float {
+    if (!canScrollForward) return 0f
+    val left = when (this) {
+        is ScrollState -> maxValue - value
+        is LazyListState -> layoutInfo.below()
+        is LazyGridState -> layoutInfo.below()
+        else -> null
+    }
+    return left?.toFloat() ?: Float.MAX_VALUE
+}
+
+/** Quanto falta da última linha, ou nulo enquanto ela nem apareceu. */
+private fun LazyListLayoutInfo.below(): Int? {
+    val last = visibleItemsInfo.lastOrNull()?.takeIf { it.index == totalItemsCount - 1 } ?: return null
+    return last.offset + last.size + afterContentPadding - viewportEndOffset
+}
+
+private fun LazyGridLayoutInfo.below(): Int? {
+    val last = visibleItemsInfo.lastOrNull()?.takeIf { it.index == totalItemsCount - 1 } ?: return null
+    return last.offset.y + last.size.height + afterContentPadding - viewportEndOffset
 }

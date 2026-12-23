@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +34,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.sound.ui.rememberDeckProgress
 
@@ -49,7 +48,7 @@ internal fun SimilarSheet(state: CreateState, modifier: Modifier, share: Float) 
     val shown = last[0]
     PlateSheet(now != null, stringResource(R.string.similar), state::closeSimilar, modifier, share = share) {
         if (shown == null) return@PlateSheet
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
+        Column(Modifier.fillMaxWidth().plateScroll().padding(bottom = 8.dp)) {
             if (shown.missing.all { it }) {
                 Text(
                     stringResource(R.string.similar_none), Modifier.padding(20.dp), style = RessoaType.material.bodyLarge,

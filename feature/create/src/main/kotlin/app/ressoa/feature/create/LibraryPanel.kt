@@ -79,6 +79,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
+import app.ressoa.design.softEdges
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.theory.Song
 import app.ressoa.theory.compose.Styles
@@ -112,7 +113,7 @@ internal fun LibraryPanel(state: CreateState, accent: State<Color>, actions: Son
     val slide = if (Ressoa.reduced) null else SLIDE
     val list = rememberLazyListState()
     LaunchedEffect(opened) { opened?.let { list.follow(it) } }
-    LazyColumn(Modifier.fillMaxSize(), list) {
+    LazyColumn(Modifier.fillMaxSize().softEdges(list), list) {
         items(rows, { it?.id ?: "apagada" }, contentType = { if (it == null) "apagada" else "música" }) { info ->
             if (info == null) {
                 removed?.let { RemovedRow(it.info.title, state::undoDelete, Modifier.animateItem(APPEAR, slide, VANISH)) }
