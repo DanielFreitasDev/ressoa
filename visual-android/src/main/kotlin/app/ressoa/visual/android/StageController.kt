@@ -90,7 +90,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var effect by mutableStateOf(EffectId.PLATE)
         private set
 
-    /** A nota que se ouve em um arquivo do celular, para a interface ter a cor do palco. Nula sem arquivo, em silêncio ou com o palco parado. */
+    /** A nota que se ouve em um arquivo do celular, para a interface ter a cor do palco. Nula sem arquivo, em silêncio ou palco parado. */
     var fileNote by mutableStateOf<Int?>(null)
         private set
 
@@ -178,7 +178,8 @@ enum class StageEdge { TOP, BOTTOM, START, END }
  * A areia desvia deste elemento e de uma margem em volta, para o texto dele continuar fácil de ler. Com [upTo], a área limpa
  * segue até aquelas bordas da janela, sem deixar uma faixa de areia presa entre o elemento e a borda.
  */
-fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge, margin: Dp = 8.dp): Modifier = if (stage == null) this else composed {
+fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge, margin: Dp = 8.dp): Modifier =
+    if (stage == null) this else composed {
     val key = remember { Any() }
     val extra = with(LocalDensity.current) { margin.toPx() }
     DisposableEffect(stage) { onDispose { stage.cover(key, null) } }
