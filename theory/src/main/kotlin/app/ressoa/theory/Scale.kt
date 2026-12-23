@@ -30,6 +30,16 @@ data class Scale(val tonic: Int, val kind: ScaleKind) {
     val pitchClasses: List<Int> get() = kind.steps.map { (tonic + it).mod(12) }
     val size: Int get() = kind.steps.size
 
+    /** Escreve-se com bemóis: vale a grafia que menos repete letras e, no empate, a do tom de mesmo nome. */
+    val prefersFlats: Boolean get() {
+        fun letters(flats: Boolean) = pitchClasses.distinctBy { Pitch.className(it, english = true, flats)[0] }.size
+        return when (letters(true).compareTo(letters(false))) {
+            1 -> true
+            -1 -> false
+            else -> Key(tonic, kind.minorish).prefersFlats
+        }
+    }
+
     operator fun contains(midi: Int): Boolean = (midi - tonic).mod(12) in kind.steps
 
     /** Altura do grau [degree], contado de zero a partir da tônica mais próxima de [aroundMidi]; aceita graus negativos. */
@@ -56,6 +66,16 @@ data class Scale(val tonic: Int, val kind: ScaleKind) {
 data class Key(val tonic: Int, val minor: Boolean) {
     val scale: Scale get() = Scale(tonic.mod(12), if (minor) ScaleKind.NATURAL_MINOR else ScaleKind.MAJOR)
     val prefersFlats: Boolean get() = (if (minor) tonic + 3 else tonic).mod(12) in setOf(1, 3, 5, 8, 10)
+
+    /** O acorde se escreve com bemóis: pelo tom ou porque baixou um grau dele. Grau que subiu, como a sensível do menor, leva sustenido. */
+    fun flatsFor(chord: Chord): Boolean {
+        val step = (chord.root - tonic).mod(12)
+        return when {
+            step in scale.kind.steps -> prefersFlats
+            step in setOf(1, 3, 8, 10) -> true
+            else -> prefersFlats && !minor
+        }
+    }
 
     fun label(english: Boolean = false): String {
         val name = Pitch.className(tonic, english, prefersFlats)

@@ -71,6 +71,28 @@ class BasicsTest {
         assertEquals("Sol/Si", Chord(7, ChordQuality.MAJOR, bass = 11).label())
         assertTrue(ChordQuality.DIMINISHED7.tension > ChordQuality.DOMINANT7.tension)
     }
+
+    @Test
+    fun `o acorde se escreve na língua e no tom de quem lê`() {
+        val major7 = Chord(10, ChordQuality.MAJOR7)
+        assertEquals("Si♭7M", major7.label(Key(5, false)))
+        assertEquals("B♭maj7", major7.label(Key(5, false), english = true))
+        assertEquals("Lá♭7M", Chord(8, ChordQuality.MAJOR7).label(Key(0, false)), "emprestado de Dó menor")
+        assertEquals("Fá♯7", Chord(6, ChordQuality.DOMINANT7).label(Key(11, true)))
+        assertEquals("Fá♯°", Chord(6, ChordQuality.DIMINISHED).label(Key(7, true)), "a sensível de Sol menor")
+        assertTrue(ChordQuality.entries.none { 'M' in it.english })
+    }
+
+    @Test
+    fun `a escala se escreve com uma letra para cada nota`() {
+        fun names(tonic: Int, kind: ScaleKind) = Scale(tonic, kind).let { s ->
+            s.pitchClasses.map { Pitch.className(it, flats = s.prefersFlats) }
+        }
+        assertEquals(listOf("Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si♭"), names(0, ScaleKind.MIXOLYDIAN))
+        assertEquals(listOf("Ré", "Mi", "Fá♯", "Sol", "Lá", "Si", "Dó♯"), names(2, ScaleKind.MAJOR))
+        assertEquals(listOf("Dó", "Mi♭", "Fá", "Sol", "Si♭"), names(0, ScaleKind.MINOR_PENTATONIC))
+        assertTrue(!Scale(0, ScaleKind.CHROMATIC).prefersFlats)
+    }
 }
 
 class TimbresTest {
