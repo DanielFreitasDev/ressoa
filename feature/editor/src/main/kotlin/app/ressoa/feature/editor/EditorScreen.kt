@@ -85,17 +85,10 @@ import app.ressoa.design.R as DesignR
 /** A gaveta aberta por cima dos controles. */
 internal enum class Sheet { TRACKS, TRACK, NEW_TRACK, SONG }
 
-/**
- * Notas em rolo, bateria em passos e faixas da música [songId].
- *
- * [onPickTimbre] abre a escolha de timbre de outra área: recebe o id do atual e quem chamar com o novo. Sem ela, uma lista simples
- * por família serve.
- */
+/** Notas em rolo, bateria em passos e faixas da música [songId]. */
 @Composable
 fun EditorScreen(
-    state: EditorState, songId: String, onBack: () -> Unit, onShare: (Song) -> Unit, modifier: Modifier = Modifier, onPickTimbre: (
-        (current: String, picked: (String) -> Unit) -> Unit
-    )? = null,
+    state: EditorState, songId: String, onBack: () -> Unit, onShare: (Song) -> Unit, modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
     val activity = LocalActivity.current
@@ -125,7 +118,7 @@ fun EditorScreen(
         } else {
             Workbench(state, glow, onBack) { sheet = it }
         }
-        TracksSheet(state, sheet.takeIf { it != Sheet.SONG }, glow, onPickTimbre) { sheet = null }
+        TracksSheet(state, sheet.takeIf { it != Sheet.SONG }, glow) { sheet = null }
         SongSheet(state, sheet == Sheet.SONG, glow, onShare) { sheet = null }
     }
 }

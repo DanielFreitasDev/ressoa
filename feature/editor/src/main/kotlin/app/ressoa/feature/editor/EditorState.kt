@@ -7,10 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.ressoa.data.RessoaData
 import app.ressoa.data.SongOrigin
+import app.ressoa.data.UserTimbre
 import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.LiveNotes
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
+import app.ressoa.sound.ui.TimbreTaste
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Key
 import app.ressoa.theory.Kit
@@ -26,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
 import kotlin.math.abs
@@ -48,6 +50,7 @@ internal class Hit(val note: Note, val edge: Boolean, val inside: Boolean)
 @Stable
 class EditorState(
     private val hub: SoundHub, internal val deck: SongDeck, private val data: RessoaData, private val scope: CoroutineScope,
+    private val sounds: UserSounds,
     /** Uma música do catálogo, que se abre para ouvir e vira cópia na primeira mudança. */
     private val catalog: suspend (String) -> Song? = { null },
 ) {
@@ -81,6 +84,15 @@ class EditorState(
     /** Mostra as fileiras de todas as peças, e não só das que a música usa. */
     internal var allDrums by mutableStateOf(false)
     internal val view = BoardView()
+
+    /** Os timbres que a pessoa criou. Nulo até a primeira leitura do disco. */
+    internal var mine by mutableStateOf<List<UserTimbre>?>(null)
+        private set
+    private val taste = TimbreTaste(hub, sounds, scope)
+
+    init {
+        scope.launch { data.timbres.observe().collect { mine = it } }
+    }
 
     internal val song: Song? get() = editor?.song
     internal val current: Track? get() = song?.tracks?.getOrNull(track)
@@ -412,7 +424,10 @@ class EditorState(
         touched = null
         view.steps = isDrums
         val timbre = current?.timbre ?: return
-        scope.launch(Dispatchers.IO) { hub.bank.prepare(timbre) }
+        scope.launch(Dispatchers.IO) {
+            sounds.bring(timbre)
+            hub.bank.prepare(timbre)
+        }
         if (isDrums) return
         val marks = marks(track)
         if (marks.size == 0) return
@@ -438,14 +453,22 @@ class EditorState(
     internal fun renameTrack(index: Int, name: String) = changeTrack(index) { editor, at -> editor.rename(at, name.trim()) }
 
     internal fun setTimbre(index: Int, timbre: String) {
-        changeTrack(index) { editor, at -> editor.setTimbre(at, timbre) }
-        scope.launch {
-            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) }
-            val sound = song?.tracks?.getOrNull(track)?.takeIf { it.timbre == timbre } ?: return@launch
-            if (!deck.playing.value) preview(
-                sound.notes.firstOrNull()?.pitch ?: if (sound.role == Role.DRUMS) Drum.SNARE.midi else 60, VELOCITY
-            )
+        val before = song?.tracks?.getOrNull(index)?.timbre ?: return
+        // Com som medido, que é o caso de todos os do app, a troca acontece já; a medida de um da pessoa espera fora desta thread.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            sounds.measure(before)
+            sounds.measure(timbre)
+            if (song?.tracks?.getOrNull(index)?.timbre == before) changeTrack(index) { editor, at -> editor.setTimbre(at, timbre) }
         }
+        // O tocador abre só as gravações das notas que a faixa já tem; as que a pessoa ainda vai escrever pedem todas.
+        scope.launch(Dispatchers.IO) { hub.bank.prepare(timbre) }
+    }
+
+    /** Deixa ouvir [timbre] com as notas da faixa [index] perto da agulha, sem mudar a música. */
+    internal fun tryTimbre(index: Int, timbre: String) {
+        val track = song?.tracks?.getOrNull(index) ?: return
+        hush()
+        taste.play(track, timbre, cursor(), deck.transport.value.transpose)
     }
 
     /** O volume e o lado soam durante o arrasto sem recomeçar as notas; a música só muda quando o dedo sai. */
@@ -510,6 +533,7 @@ class EditorState(
 
     private fun hush() {
         hushing?.cancel()
+        taste.stop()
         sounding?.let(hub.engine.live::release)
         sounding = null
     }

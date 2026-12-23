@@ -18,10 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,13 +35,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
@@ -58,33 +52,28 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SheetColumn
 import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
-import app.ressoa.design.softEdges
 import app.ressoa.sound.ui.TimbreGlyph
-import app.ressoa.theory.Kit
-import app.ressoa.theory.TimbreFamily
-import app.ressoa.theory.Timbres
+import app.ressoa.sound.ui.TimbreSheet
+import app.ressoa.sound.ui.timbreName
 import app.ressoa.theory.Track
 import kotlin.math.roundToInt
 import app.ressoa.theory.Role as TrackRole
 
-/** O que a gaveta das faixas mostra: a mesa com todas, os ajustes de uma, a lista de timbres ou o papel da faixa nova. */
+/** O que a gaveta das faixas mostra: a mesa com todas, os ajustes de uma ou o papel da faixa nova. */
 private sealed interface Page {
     val track: Int? get() = null
 
     data object Desk : Page
     data class One(override val track: Int) : Page
-    data class Timbre(override val track: Int) : Page
     data object New : Page
 }
 
 @Composable
-internal fun TracksSheet(
-    state: EditorState, sheet: Sheet?, glow: State<Color>, onPickTimbre: ((current: String, picked: (String) -> Unit) -> Unit)?,
-    onDismiss: () -> Unit,
-) {
+internal fun TracksSheet(state: EditorState, sheet: Sheet?, glow: State<Color>, onDismiss: () -> Unit) {
     val m = Ressoa.material
     var page by remember { mutableStateOf<Page>(Page.Desk) }
     var naming by remember(page) { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
     LaunchedEffect(sheet) {
         when (sheet) {
             Sheet.TRACKS -> page = Page.Desk
@@ -100,7 +89,6 @@ internal fun TracksSheet(
         Page.Desk -> stringResource(R.string.tracks)
         Page.New -> stringResource(R.string.track_new_title)
         is Page.One -> trackName(song.tracks[shown.track])
-        is Page.Timbre -> stringResource(R.string.timbre)
     }
     PlateSheet(sheet != null, title, onDismiss, share = 0.66f, actions = {
         if (shown is Page.One && !naming) {
@@ -109,7 +97,7 @@ internal fun TracksSheet(
             }
         }
         if (shown != Page.Desk) {
-            IconButton({ page = if (shown is Page.Timbre) Page.One(shown.track) else Page.Desk }) {
+            IconButton({ page = Page.Desk }) {
                 Icon(RessoaIcons.Back, stringResource(R.string.sheet_up), Modifier.size(24.dp), tint = m.grain)
             }
         }
@@ -117,7 +105,7 @@ internal fun TracksSheet(
         AnimatedContent(
             shown,
             transitionSpec = {
-                val side = if (targetState != Page.Desk && initialState !is Page.Timbre) 1 else -1
+                val side = if (targetState != Page.Desk) 1 else -1
                 (slideInHorizontally(tween(200)) { side * it / 6 } + fadeIn(tween(180))) togetherWith (
                     slideOutHorizontally(tween(160)) { -side * it / 6 } + fadeOut(tween(90))
                 )
@@ -134,21 +122,25 @@ internal fun TracksSheet(
                     page = Page.One(state.track)
                 })
                 is Page.One -> song.tracks.getOrNull(at.track)?.let { track ->
-                    TrackPage(state, at.track, track, glow, naming, onNamed = { naming = false }, onTimbre = {
-                        // As baterias só existem aqui: a outra área escolhe timbres de notas.
-                        if (onPickTimbre == null || track.role == TrackRole.DRUMS) page = Page.Timbre(at.track)
-                        else onPickTimbre(track.timbre) { state.setTimbre(at.track, it) }
-                    }, onRemove = {
-                        state.removeTrack(at.track)
-                        page = Page.Desk
-                    })
-                }
-                is Page.Timbre -> song.tracks.getOrNull(at.track)?.let { track ->
-                    TimbreList(track, glow) { state.setTimbre(at.track, it) }
+                    TrackPage(
+                        state, at.track, track, glow, naming, onNamed = { naming = false }, onTimbre = { picking = true },
+                        onRemove = {
+                            state.removeTrack(at.track)
+                            page = Page.Desk
+                        },
+                    )
                 }
             }
         }
     }
+    // Aberta por cima: ao escolher, a pessoa volta à página da faixa, já com o timbre novo.
+    val at = shown.track
+    val track = at?.let(song.tracks::get)
+    TimbreSheet(
+        picking && sheet != null && track != null, track?.timbre.orEmpty(), state.mine.orEmpty(), { glow.value },
+        onHear = { if (at != null) state.tryTimbre(at, it) }, onPick = { if (at != null) state.setTimbre(at, it) },
+        onDismiss = { picking = false }, kits = track?.role == TrackRole.DRUMS,
+    )
 }
 
 /** A mesa de som: uma linha por faixa, com volume, "só esta" e "calar". */
@@ -183,7 +175,7 @@ internal fun Desk(
                         )
                         Column(Modifier.weight(1f).padding(start = 12.dp, top = 6.dp, end = 8.dp, bottom = 6.dp)) {
                             SnugText(name, RessoaType.titleCuts, if (silent) m.resting else m.grain)
-                            SnugText(trackDetail(track, name), RessoaType.detailCuts, m.resting)
+                            SnugText(trackDetail(track, name, soundName(state, track.timbre)), RessoaType.detailCuts, m.resting)
                         }
                     }
                     if (roomy) Gain(state, i, track, glow, Modifier.width(116.dp))
@@ -236,8 +228,10 @@ private fun TrackPage(
 ) {
     val m = Ressoa.material
     SheetColumn(Modifier.fillMaxWidth()) {
-        if (naming) TrackName(trackName(track)) { name ->
-            state.renameTrack(index, name)
+        val now = trackName(track)
+        if (naming) TrackName(now) { name ->
+            // O nome pode estar traduzido: só vira nome escrito pela pessoa se ela o mudou.
+            if (name != now) state.renameTrack(index, name)
             onNamed()
         }
         Row(
@@ -248,7 +242,7 @@ private fun TrackPage(
         ) {
             TimbreGlyph(track.timbre, { glow.value }, Modifier.size(28.dp), filled = true)
             Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Text(soundName(track), style = RessoaType.material.titleMedium, color = m.grain)
+                Text(soundName(state, track.timbre), style = RessoaType.material.titleMedium, color = m.grain)
                 Text(stringResource(R.string.timbre), style = RessoaType.material.bodyMedium, color = m.resting)
             }
             Icon(RessoaIcons.Forward, null, Modifier.size(20.dp), tint = m.resting)
@@ -305,60 +299,15 @@ private fun NewTrack(onRole: (TrackRole) -> Unit) = SheetColumn(Modifier.fillMax
         ) {
             TimbreGlyph(role.firstTimbre, { m.resting }, Modifier.size(26.dp))
             Text(roleName(role), Modifier.weight(1f).padding(horizontal = 14.dp), style = RessoaType.material.titleMedium, color = m.grain)
-            Text(soundName(role.firstTimbre), style = RessoaType.material.bodyMedium, color = m.resting)
-        }
-    }
-}
-
-/** Todos os sons por família, ou as baterias. Cada toque já se ouve, e a gaveta continua aberta para comparar. */
-@Composable
-private fun TimbreList(track: Track, glow: State<Color>, onPick: (String) -> Unit) {
-    val m = Ressoa.material
-    val english = Ressoa.english
-    val drums = track.role == TrackRole.DRUMS
-    val rows = remember(drums, english) {
-        if (drums) Kit.entries.map { it.id to (if (english) it.en else it.pt) } else TimbreFamily.entries.flatMap { family ->
-            val sounds = Timbres.all.filter { it.family == family }.map { it.id to (if (english) it.en else it.pt) }
-            listOf(null to (if (english) family.en else family.pt)) + sounds
-        }
-    }
-    val list = rememberLazyListState((rows.indexOfFirst { it.first == track.timbre } - 2).coerceAtLeast(0))
-    LazyColumn(Modifier.fillMaxWidth().softEdges(list), list) {
-        items(rows, contentType = { it.first == null }) { (id, name) ->
-            if (id == null) {
-                Text(
-                    name, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
-                    style = RessoaType.material.labelLarge, color = m.resting,
-                )
-            } else {
-                val on = id == track.timbre
-                Row(
-                    Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }
-                        .selectable(on, remember { MutableInteractionSource() }, null, role = Role.RadioButton) { onPick(id) }
-                        .heightIn(min = 52.dp).padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TimbreGlyph(id, { if (on) glow.value else m.resting }, Modifier.size(26.dp), filled = on)
-                    Text(name, Modifier.weight(1f).padding(horizontal = 14.dp), style = RessoaType.material.titleMedium, color = m.grain)
-                    Icon(RessoaIcons.Check, null, Modifier.size(22.dp).graphicsLayer { alpha = if (on) 1f else 0f }, tint = m.grain)
-                }
-            }
+            Text(timbreName(role.firstTimbre, null, Ressoa.english), style = RessoaType.material.bodyMedium, color = m.resting)
         }
     }
 }
 
 /** Papel e timbre, sem repetir o que o nome já diz. */
 @Composable
-private fun trackDetail(track: Track, name: String): String =
-    listOf(roleName(track.role), soundName(track)).filter { it != name }.joinToString(" · ")
+private fun trackDetail(track: Track, name: String, sound: String): String =
+    listOf(roleName(track.role), sound).filter { it.isNotEmpty() && it != name }.joinToString(" · ")
 
 @Composable
-internal fun soundName(track: Track): String = soundName(track.timbre)
-
-@Composable
-internal fun soundName(timbre: String): String {
-    val english = Ressoa.english
-    return Timbres[timbre]?.let { if (english) it.en else it.pt }
-        ?: Kit.byId(timbre)?.let { if (english) it.en else it.pt }
-        ?: stringResource(R.string.timbre_mine)
-}
+private fun soundName(state: EditorState, timbre: String): String = timbreName(timbre, state.mine, Ressoa.english)

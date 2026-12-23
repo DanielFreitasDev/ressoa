@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -456,8 +457,9 @@ class EditorGesturesTest {
         assertEquals(Role.BASS, state.current?.role)
         press("Timbre")
         press("Baixo saltitante")
+        assertEquals("Baixo redondo", soundOf(state.track), "o primeiro toque só deixa ouvir")
+        press("Baixo saltitante")
         assertEquals("Baixo saltitante", soundOf(state.track))
-        pressIcon("Página anterior")
         pressIcon("Renomear")
         compose.onNode(hasSetTextAction()).performTextReplacement("Grave da casa")
         pressIcon("Guardar nome")
@@ -473,6 +475,40 @@ class EditorGesturesTest {
         press("Apagar faixa")
         assertEquals(before.tracks.size, bench.song.tracks.size)
         assertEquals(setOf(0), state.silent)
+    }
+
+    @Test
+    fun `um timbre da pessoa entra na faixa e, apagado, a tela diz`() {
+        val mine = bench.design("Sino da varanda")
+        start(ELISE)
+        press("Melodia")
+        press("Timbre")
+        // A aba; o título da prateleira, com o mesmo nome, vem depois.
+        compose.onAllNodesWithText("Meus").onFirst().performClick()
+        compose.waitForIdle()
+        press("Sino da varanda")
+        pressIcon("Usar Sino da varanda")
+        bench.waitFor("a medida do timbre novo") { bench.song.tracks[0].timbre == mine }
+        compose.waitForIdle()
+        compose.onNodeWithText("Sino da varanda").assertExists()
+        bench.await { bench.data.timbres.delete(mine) }
+        bench.waitFor("a lista mudar") { state.mine?.isEmpty() == true }
+        compose.waitForIdle()
+        compose.onNodeWithText("Timbre apagado").assertExists()
+        assertEquals(mine, bench.song.tracks[0].timbre)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w384dp-h832dp-port-night-xhdpi")
+    fun `em ingles, abrir e fechar o nome traduzido nao o escreve na musica`() {
+        start("o-cravo-e-a-rosa")
+        val before = bench.song
+        press("Tracks")
+        compose.onAllNodesWithText("Violin, the rose").onLast().performClick()
+        compose.waitForIdle()
+        pressIcon("Rename")
+        pressIcon("Keep name")
+        assertEquals(before, bench.song)
     }
 
     private fun soundOf(track: Int) = Timbres[bench.song.tracks[track].timbre]?.pt

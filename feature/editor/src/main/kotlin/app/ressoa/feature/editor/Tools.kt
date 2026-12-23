@@ -51,6 +51,7 @@ import app.ressoa.design.upTo
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import app.ressoa.theory.Track
+import app.ressoa.theory.TrackNames
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -197,9 +198,9 @@ internal fun gridName(grid: Grid): String = when (grid) {
     Grid.TRIPLET -> stringResource(R.string.grid_triplet)
 }
 
-/** O nome que a pessoa deu ou, sem ele, o papel da faixa. */
+/** O nome da faixa, na língua da tela se foi o app que o escreveu, ou, sem nome, o papel dela. */
 @Composable
-internal fun trackName(track: Track): String = track.name.ifEmpty { roleName(track.role) }
+internal fun trackName(track: Track): String = TrackNames.shown(track.name, Ressoa.english).ifEmpty { roleName(track.role) }
 
 @Composable
 internal fun roleName(role: Role): String = stringResource(

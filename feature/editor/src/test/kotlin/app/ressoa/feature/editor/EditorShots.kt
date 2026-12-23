@@ -1,10 +1,18 @@
 package app.ressoa.feature.editor
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import app.ressoa.engine.ToneSettings
+import app.ressoa.engine.ToneVoice
+import app.ressoa.engine.WaveKind
+import app.ressoa.engine.factory.FilterStyle
+import app.ressoa.engine.factory.Knob
+import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.shots.Look
@@ -95,15 +103,44 @@ class EditorShots {
         shoot("faixa", ELISE) { onNodeWithText("Melodia").performClick() }
     }
 
+    /** Uma gaveta ou página nova só existe depois de alguns quadros. */
+    private fun ComposeTestRule.settle() = mainClock.pass(600)
+
     @Test
-    fun `lista de timbres`() {
+    fun `gaveta de timbres com os da pessoa`() {
+        val bell = bench.design(
+            "Sino da varanda", TimbreDesign().with(Knob.SUSTAIN, 0f).with(Knob.DECAY, 3f).withBars(listOf(1f, 0f, 0.6f, 0f, 0f, 0.4f)),
+        )
+        bench.design("Névoa", TimbreDesign().with(Knob.ATTACK, 0.6f).with(FilterStyle.OFF).withBars(listOf(1f, 0.8f, 0.6f, 0.5f)))
+        bench.tone("Zumbido 60 Hz", ToneSettings(listOf(ToneVoice(hz = 60.0), ToneVoice(wave = WaveKind.SQUARE, hz = 90.0))))
         bench.open(ELISE)
-        shoot("timbres", ELISE, listOf(Look.DARK, Look.LIGHT)) {
-            onNodeWithText("Melodia").performClick()
-            // A página nova só existe depois de alguns quadros.
-            mainClock.pass(600)
-            onNodeWithText("Timbre").performClick()
+        shoot("timbres", ELISE, Look.main + Look.SPLIT_SQUARE) {
+            // A música pode ter acabado de abrir, sem quadro nenhum desenhado com ela.
+            settle()
+            runOnIdle { bench.state.setTimbre(0, bell) }
+            bench.waitFor("a troca de timbre") { bench.song.tracks[0].timbre == bell }
+            settle()
+            onNode(hasText("Melodia") and hasClickAction()).performClick()
+            settle()
+            // Na tira da tela dividida, a linha do timbre fica embaixo da borda da gaveta.
+            onNode(hasText("Timbre") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+            settle()
         }
+    }
+
+    @Test
+    fun `timbre apagado`() {
+        bench.open(ELISE)
+        shoot("timbre-apagado", ELISE, listOf(Look.DARK)) {
+            runOnIdle { bench.state.setTimbre(0, "user:apagado") }
+            onNodeWithText("Melodia").performClick()
+        }
+    }
+
+    @Test
+    fun `faixas em ingles`() {
+        bench.open(ROSE)
+        shoot("faixas", ROSE, listOf(Look.ENGLISH)) { onNodeWithText("Tracks").performClick() }
     }
 
     @Test
@@ -119,5 +156,10 @@ class EditorShots {
     fun `musica inteira`() {
         bench.open(ELISE)
         shoot("musica", ELISE, Look.main + Look.LANDSCAPE_LIGHT) { onNodeWithText("Música").performClick() }
+    }
+
+    private companion object {
+        /** Os nomes das faixas contam a história: só existem em português na música. */
+        const val ROSE = "o-cravo-e-a-rosa"
     }
 }

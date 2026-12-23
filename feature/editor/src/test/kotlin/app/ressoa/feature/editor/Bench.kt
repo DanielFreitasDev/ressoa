@@ -6,9 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
+import app.ressoa.engine.ToneSettings
+import app.ressoa.engine.factory.SavedTimbre
+import app.ressoa.engine.factory.TimbreDesign
+import app.ressoa.engine.factory.ToneTimbre
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
@@ -26,9 +31,10 @@ internal class Bench(extra: Song? = null) {
     private val scope = CoroutineScope(Dispatchers.Main)
     val data = RessoaData(context, scope)
     val hub = muteHub(context, scope)
-    val deck = SongDeck(hub, scope, {}, { 60.0 })
+    private val sounds = UserSounds(data.timbres, hub.bank)
+    val deck = SongDeck(hub, scope, { sounds.bring(it.song) }, { 60.0 })
     private val catalog = SongCatalog { File("../../songs/src/main/assets", it).inputStream() }
-    val state = EditorState(hub, deck, data, scope) { if (it == extra?.id) extra else catalog.load(it) }
+    val state = EditorState(hub, deck, data, scope, sounds) { if (it == extra?.id) extra else catalog.load(it) }
 
     val song: Song get() = checkNotNull(state.song)
 
@@ -56,6 +62,18 @@ internal class Bench(extra: Song? = null) {
         }
     }
 
+    /** Um timbre feito na Fábrica, como ela o guarda. */
+    fun design(name: String, design: TimbreDesign = TimbreDesign()): String = own(name, SavedTimbre.DESIGN, design.toJson())
+
+    /** Um som da Frequência que "Virar nota" guardou. */
+    fun tone(name: String, tone: ToneSettings): String = own(name, SavedTimbre.TONE, ToneTimbre.toJson(tone))
+
+    private fun own(name: String, kind: String, json: String): String {
+        val id = await { data.timbres.save(name, kind, json) }
+        waitFor("o timbre chegar à tela") { state.mine.orEmpty().any { it.id == id } }
+        return id
+    }
+
     /** O que está guardado no aparelho. */
     fun saved(id: String): Song? = await { data.songs.load(id) }
 
@@ -71,7 +89,7 @@ internal class Bench(extra: Song? = null) {
     fun song(id: String): Song = await { checkNotNull(catalog.load(id)) }
 
     /** Quem salva e quem lê dividem a linha principal, então ela não pode ficar presa esperando. */
-    private fun <T> await(block: suspend () -> T): T {
+    fun <T> await(block: suspend () -> T): T {
         val work = scope.async { block() }
         waitFor("o disco responder") { work.isCompleted }
         @OptIn(ExperimentalCoroutinesApi::class)

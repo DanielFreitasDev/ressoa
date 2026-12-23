@@ -35,6 +35,7 @@ import app.ressoa.share.ShareState
 import app.ressoa.share.VideoLook
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.StageController
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,7 @@ class AppContainer(app: RessoaApp) {
 
     /** As gravações dos instrumentos e o que se guarda delas na memória. */
     private val bank = SoundBank(Recordings.source(app.assets))
+    private val userSounds = UserSounds(data.timbres, bank)
     val hub = SoundHub(app, scope, bank)
     val stage = StageController(hub.engine, hub::audibleFrame)
     private val haptics = BassHaptics(hub, scope, Shaker.of(app))
@@ -99,7 +101,7 @@ class AppContainer(app: RessoaApp) {
     /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
     private val workbench = songDeck()
     val create = CreateState(hub, workbench, songDeck(), data, scope, english = { app.inEnglish })
-    val editor = EditorState(hub, workbench, data, scope, catalog::load)
+    val editor = EditorState(hub, workbench, data, scope, userSounds, catalog::load)
     val notes = NotesState(hub, songDeck(), data, scope)
     val factory = FactoryState(hub, data, scope)
     val play = PlayState(hub, data, scope)
@@ -163,8 +165,16 @@ class AppContainer(app: RessoaApp) {
         })
     }
 
-    private fun songDeck() =
-        SongDeck(hub, scope, { withContext(Dispatchers.IO) { bank.prepare(it.song, it.transpose) } }, songShakeHz, SandPicture::cover)
+    private fun songDeck() = SongDeck(
+        hub, scope,
+        {
+            withContext(Dispatchers.IO) {
+                userSounds.bring(it.song)
+                bank.prepare(it.song, it.transpose)
+            }
+        },
+        songShakeHz, SandPicture::cover,
+    )
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
     private fun keepSounding(app: RessoaApp) {
