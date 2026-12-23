@@ -2,14 +2,23 @@ package app.ressoa.design
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -37,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -112,7 +123,65 @@ fun RepeatKey(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Icon(icon, null, tint = m.grain) else Text(label, style = style, color = m.grain, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp))
+        if (icon != null) Icon(icon, null, tint = m.grain) else FitText(label, style.upTo(KEY_LETTER), m.grain, Modifier.padding(horizontal = 5.dp))
+    }
+}
+
+/** Tecla de uma ação só. Com [selected], ganha um risco na cor da nota, como as abas. */
+@Composable
+fun PlateKey(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    description: String = label,
+    icon: ImageVector? = null,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    accent: () -> Color = { Color.Unspecified },
+    style: TextStyle = RessoaType.material.labelLarge,
+) {
+    val m = Ressoa.material
+    val touch = remember { MutableInteractionSource() }
+    val down by touch.collectIsPressedAsState()
+    val press by animateFloatAsState(if (down) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 1400f), label = "tecla")
+    Row(
+        modifier
+            .defaultMinSize(48.dp, 44.dp)
+            .graphicsLayer { translationY = press * 1.5.dp.toPx(); alpha = if (enabled) 1f else 0.4f }
+            .machined(m, pressed = { press })
+            .drawBehind {
+                if (!selected) return@drawBehind
+                val color = accent().let { if (it == Color.Unspecified) m.grain else it }
+                val y = size.height - 4.dp.toPx()
+                drawLine(color, Offset(size.width * 0.3f, y), Offset(size.width * 0.7f, y), 3.dp.toPx(), StrokeCap.Round)
+            }
+            .clickable(touch, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description; this.selected = selected }
+            .padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = m.grain)
+        if (icon != null && label.isNotEmpty()) Spacer(Modifier.width(6.dp))
+        if (label.isNotEmpty()) FitText(label, style.upTo(KEY_LETTER), m.grain)
+    }
+}
+
+/** Ação de apoio, sem relevo: ícone e palavra direto na placa. */
+@Composable
+fun QuietAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, tint: () -> Color = { Color.Unspecified }) {
+    val m = Ressoa.material
+    val color = tint().let { if (it == Color.Unspecified) m.grain else it }
+    Row(
+        modifier
+            .defaultMinSize(48.dp, 40.dp)
+            .clickable(remember { MutableInteractionSource() }, ripple(bounded = false, radius = 48.dp), role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = color)
+        Spacer(Modifier.width(5.dp))
+        Text(label, style = RessoaType.material.labelLarge, color = color, maxLines = 1)
     }
 }
 
@@ -122,3 +191,6 @@ fun DrawScope.engravedLine(m: Material, y: Float = size.height / 2) {
     drawLine(m.groove, Offset(0f, y), Offset(size.width, y), line)
     drawLine(if (m.isDark) m.outline.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.8f), Offset(0f, y + line), Offset(size.width, y + line), line)
 }
+
+/** Maior letra das teclas: acima disto, "−0,1" não cabe na menor delas. */
+private val KEY_LETTER = 21.dp

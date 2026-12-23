@@ -67,6 +67,7 @@ object RessoaIcons {
     val Undo by icon("Desfazer", line("M8.4 5.4L4.4 9.4l4 4 M4.8 9.4h8.8a5 5 0 0 1 0 10h-3"), mirror = true)
     val Redo by icon("Refazer", line("M15.6 5.4l4 4-4 4 M19.2 9.4h-8.8a5 5 0 0 0 0 10h3"), mirror = true)
     val Settings by icon("Ajustes", line("M4 7.4h7.6 M16.4 7.4H20 M4 16.6h3.6 M12.4 16.6H20 M14 5a2.4 2.4 0 1 0 .01 0z M10 14.2a2.4 2.4 0 1 0 .01 0z"))
+    val Effect by icon("Efeito", line("M4.4 4.4c4.6 4 4.6 11.2 0 15.2 M19.6 4.4c-4.6 4-4.6 11.2 0 15.2 M12 9a3 3 0 1 0 .01 0z"))
     val FullScreen by icon("Tela cheia", line("M4.4 9V4.4H9 M15 4.4h4.6V9 M19.6 15v4.6H15 M9 19.6H4.4V15"))
     val Play by icon("Tocar", fill("M7.4 4.6v14.8L19.4 12z"))
     val Pause by icon("Pausar", fill("M6.6 5h3.8v14H6.6z M13.6 5h3.8v14h-3.8z"))

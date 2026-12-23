@@ -19,20 +19,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat
+import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.roundToInt
 
 /**
  * O número de Hz. No grave ele fica largo e pesado; no agudo, estreito e fino. Os algarismos têm todos a mesma largura, então
  * o número não treme enquanto muda.
+ *
+ * [onWidth] recebe a largura desenhada, em pixels, sempre que ela muda: quem está em volta se ajeita sem medir a tela de novo.
  */
 @Composable
-fun HzNumber(text: () -> String, hz: () -> Double, color: State<Color>, unit: Color, modifier: Modifier = Modifier, height: Dp = 84.dp) {
+fun HzNumber(
+    text: () -> String, hz: () -> Double, color: State<Color>, unit: Color, modifier: Modifier = Modifier, height: Dp = 84.dp,
+    onWidth: (Float) -> Unit = {},
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val faces = remember(context) { FlexFaces(requireNotNull(ResourcesCompat.getFont(context, R.font.roboto_flex))) }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG) }
     val unitPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG) }
+    val reported = remember { floatArrayOf(-1f) }
     Spacer(
         modifier.fillMaxWidth().height(height).drawBehind {
             val value = text()
@@ -52,6 +59,11 @@ fun HzNumber(text: () -> String, hz: () -> Double, color: State<Color>, unit: Co
             drawIntoCanvas {
                 it.nativeCanvas.drawText(value, -paint.textSize * 0.035f, baseline, paint)
                 it.nativeCanvas.drawText("Hz", paint.measureText(value) + gap, baseline, unitPaint)
+            }
+            val used = paint.measureText(value) + gap + unitPaint.measureText("Hz")
+            if (abs(used - reported[0]) > 2f) {
+                reported[0] = used
+                onWidth(used)
             }
         },
     )

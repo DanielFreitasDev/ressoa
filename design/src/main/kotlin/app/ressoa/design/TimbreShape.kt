@@ -110,11 +110,11 @@ object TimbreShape {
         return polar(points) { i -> (if (i % 2 == 0) 0.93f + 0.09f * random.nextFloat() else low + 0.12f * random.nextFloat()) to CornerRounding(corner, 0.4f) }
     }
 
-    /** A onda do usuário enrolada em um círculo. */
+    /** A onda do usuário enrolada em um círculo. Dá três voltas, para o peso da forma ficar sempre no centro do botão. */
     private fun drawn(wave: List<Float>?): RoundedPolygon {
         if (wave.isNullOrEmpty()) return RoundedPolygon.star(numVerticesPerRadius = 5, radius = 1f, innerRadius = 0.72f, rounding = CornerRounding(0.18f))
-        val count = 28
-        return polar(count, start = -90.0) { i -> (0.80f + 0.20f * wave[i * wave.size / count].coerceIn(-1f, 1f)) to CornerRounding(0.06f, 0.5f) }
+        val lap = 14
+        return polar(lap * 3, start = -90.0) { i -> (0.82f + 0.18f * wave[i % lap * wave.size / lap].coerceIn(-1f, 1f)) to CornerRounding(0.05f, 0.5f) }
     }
 
     private fun reversed(points: FloatArray): FloatArray {

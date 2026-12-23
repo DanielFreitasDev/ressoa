@@ -68,7 +68,7 @@ fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent:
         ) { content(Modifier.weight(1f).fillMaxWidth()) }
     } else {
         Row(
-            modifier.fillMaxWidth().height(62.dp).selectableGroup().drawBehind {
+            modifier.fillMaxWidth().height(58.dp).selectableGroup().drawBehind {
                 engravedLine(m, 0f)
                 val step = size.width / tabs.size
                 val x = step * (at + 0.5f)
