@@ -41,6 +41,9 @@ class Cue(
     val open: suspend () -> Song,
 )
 
+/** Uma música e quantos semitons acima ela vai soar: é o que decide quais gravações abrir. */
+class Tuned(val song: Song, val transpose: Int)
+
 /** As camadas que a pessoa liga, desliga e trava. Cada uma junta as faixas com o mesmo papel no ouvido. */
 enum class Layer(val roles: Set<Role>) {
     MELODY(setOf(Role.MELODY)),
@@ -89,7 +92,7 @@ class SongDeck(
     private val hub: SoundHub,
     private val scope: CoroutineScope,
     /** Abre os instrumentos da música. A primeira nota espera por eles. */
-    private val prepare: suspend (Song) -> Unit,
+    private val prepare: suspend (Tuned) -> Unit,
     private val sweetSpot: () -> Double,
     /** A capa que a tela bloqueada mostra. */
     private val cover: (Song) -> ByteArray? = { null },
@@ -125,6 +128,7 @@ class SongDeck(
     var onStarted: (Cue) -> Unit = {}
 
     private var loading: Job? = null
+    private var tuning: Job? = null
     private var art: ByteArray? = null
 
     /** Para que lado a fila andou até a música atual. Zero quando a pessoa a escolheu. */
@@ -220,8 +224,17 @@ class SongDeck(
     /** De 0,5 a 2, sem mudar o tom. */
     fun setSpeed(speed: Double) = change({ setSpeed(speed) }) { it.copy(speed = speed.coerceIn(0.5, 2.0)) }
 
-    /** De -12 a 12 semitons. */
-    fun setTranspose(semitones: Int) = change({ setTranspose(semitones) }) { it.copy(transpose = semitones.coerceIn(-12, 12)) }
+    /** De -12 a 12 semitons. As gravações do tom novo abrem com a música andando: até lá, a mais próxima toca no lugar. */
+    fun setTranspose(semitones: Int) {
+        change({ setTranspose(semitones) }) { it.copy(transpose = semitones.coerceIn(-12, 12)) }
+        tuning?.cancel()
+        tuning = scope.launch {
+            // Quem procura o tom passa por vários: só o que fica abre gravações.
+            delay(TUNING_MILLIS)
+            loading?.join()
+            _state.value.song?.let { prepare(Tuned(it, _transport.value.transpose)) }
+        }
+    }
 
     /** Repete de [fromTick] até antes de [toTick]. */
     fun setLoop(fromTick: Int, toTick: Int) = change({ setLoop(fromTick, toTick) }) { it.copy(loop = fromTick until toTick) }
@@ -304,18 +317,23 @@ class SongDeck(
         given = null
         _state.update { DeckState(cue, loading = true, skin = it.skin, skipped = skipped) }
         if (play) hub.play(this)
-        loading = scope.launch {
-            try {
-                val original = withContext(Dispatchers.IO) { cue.open() }
-                _state.update { it.copy(original = original) }
-                art = withContext(Dispatchers.Default) { cover(original) }
-                put(keepPlace = false)
-                if (_playing.value) onStarted(cue)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                fail(cue)
-            }
+        loading = attempt(cue) {
+            val original = withContext(Dispatchers.IO) { cue.open() }
+            _state.update { it.copy(original = original) }
+            art = withContext(Dispatchers.Default) { cover(original) }
+            put(keepPlace = false)
+            if (_playing.value) onStarted(cue)
+        }
+    }
+
+    /** Faz [work] com a música [cue]. Se não der, avisa na tela em vez de derrubar o app. */
+    private fun attempt(cue: Cue, work: suspend () -> Unit): Job = scope.launch {
+        try {
+            work()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            fail(cue)
         }
     }
 
@@ -331,8 +349,9 @@ class SongDeck(
 
     private fun dressAgain() {
         if (_state.value.original == null) return
+        val cue = queue.current ?: return
         loading?.cancel()
-        loading = scope.launch { put(keepPlace = true) }
+        loading = attempt(cue) { put(keepPlace = true) }
     }
 
     /** Veste, compila e, se é a vez desta música, entrega ao motor. Só a entrega roda aqui na thread principal. */
@@ -348,7 +367,7 @@ class SongDeck(
             val leveled = song.copy(master = song.master.copy(gainDb = level))
             leveled to SongCompiler.compile(leveled)
         }
-        prepare(dressed)
+        prepare(Tuned(dressed, _transport.value.transpose))
         // O volume mexido durante a carga trocou a original por outra com as mesmas notas.
         val song = _state.value.original?.takeIf { it !== original }?.copy(master = dressed.master) ?: dressed
         val held = holds
@@ -417,5 +436,6 @@ class SongDeck(
 
     private companion object {
         const val RESTART_AFTER_SECONDS = 4.0
+        const val TUNING_MILLIS = 250L
     }
 }

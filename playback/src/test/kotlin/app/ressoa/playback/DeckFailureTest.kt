@@ -10,10 +10,12 @@ import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
+import app.ressoa.theory.skins.Skin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,8 +44,10 @@ class DeckFailureTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
     private val hub = SoundHub(app, scope, SoundBank({ error("sem gravações") }), ::MuteOutput)
-    private val deck = SongDeck(hub, scope, {}, { 60.0 })
-    private val files = FileDeck(app, hub, scope, PhoneAudio(app, scope))
+    private var full = false
+    private val deck = SongDeck(hub, scope, { if (full) error("sem lugar") }, { 60.0 })
+    private val phone = PhoneAudio(app, scope)
+    private val files = FileDeck(app, hub, scope, phone)
 
     @After
     fun fecha() {
@@ -125,6 +129,20 @@ class DeckFailureTest {
         assertNull(deck.state.value.skipped)
     }
 
+    @Test
+    fun `uma roupagem que nao abre vira aviso em vez de derrubar o app`() {
+        deck.open(listOf(good("a")), 0)
+        waitFor("a música") { deck.state.value.song != null && !deck.state.value.loading }
+        full = true
+        deck.setSkin(Skin.CHIPTUNE)
+        waitFor("a falha") { deck.state.value.failed }
+        assertFalse(deck.playing.value)
+
+        full = false
+        deck.toggle()
+        waitFor("a música soando") { deck.state.value.song != null && deck.playing.value && loudness() > 0.001 }
+    }
+
     private fun file(name: String, seconds: Double, mime: String): PhoneCue {
         val uri = Uri.parse("content://teste/$name")
         val n = (48_000 * seconds).toInt()
@@ -172,6 +190,22 @@ class DeckFailureTest {
         file("volta", 20.0, "audio/bom")
         files.toggle()
         waitFor("o arquivo soando") { files.playing.value && !files.state.value.failed && loudness() > 0.01 }
+    }
+
+    @Test
+    fun `o desenho de um arquivo que falhou e tentado de novo`() {
+        val uri = "content://teste/cartao"
+        val drawn = mutableListOf<FileSketch?>()
+        scope.launch { drawn += phone.sketch(uri) }
+        waitFor("a falha") { drawn.size == 1 }
+        assertNull(drawn[0])
+
+        // O cartão voltou.
+        codec("audio/bom")
+        file("cartao", 2.0, "audio/bom")
+        scope.launch { drawn += phone.sketch(uri) }
+        waitFor("o desenho") { drawn.size == 2 }
+        assertTrue(drawn[1] != null, "a falha ficou guardada")
     }
 
     @Test

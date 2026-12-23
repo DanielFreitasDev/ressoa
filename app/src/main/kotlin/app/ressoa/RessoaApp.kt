@@ -163,7 +163,7 @@ class AppContainer(app: RessoaApp) {
     }
 
     private fun songDeck() =
-        SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, songShakeHz, SandPicture::cover)
+        SongDeck(hub, scope, { withContext(Dispatchers.IO) { bank.prepare(it.song, it.transpose) } }, songShakeHz, SandPicture::cover)
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
     private fun keepSounding(app: RessoaApp) {

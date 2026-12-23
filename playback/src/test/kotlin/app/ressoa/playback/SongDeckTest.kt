@@ -40,7 +40,8 @@ class SongDeckTest {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
     private val hub = SoundHub(app, scope, SoundBank({ error("sem gravações") }), ::MuteOutput)
     private val prepared = mutableListOf<String>()
-    private val deck = SongDeck(hub, scope, { prepared += it.id }, { 60.0 })
+    private val tuned = mutableListOf<Int>()
+    private val deck = SongDeck(hub, scope, { prepared += it.song.id; tuned += it.transpose }, { 60.0 })
     private val bar = Song.PPQ * 4
 
     /** Dois compassos a 120 BPM: quatro segundos. */
@@ -112,6 +113,23 @@ class SongDeckTest {
         deck.toggle()
         pass(0.5)
         assertEquals(0.5, deck.position(), 0.1)
+    }
+
+    @Test
+    fun `mudar o tom abre as gravacoes do tom em que a pessoa parou`() {
+        deck.open(listOf(cue("a")), 0)
+        ready("a")
+        // Quem procura o tom arrasta o botão: os do caminho não abrem nada.
+        for (semitones in 1..5) {
+            deck.setTranspose(semitones)
+            idle(40)
+        }
+        idle(400)
+        assertEquals(listOf(0, 5), tuned)
+        // A roupagem nova chega no tom em que a música está.
+        deck.setSkin(Skin.CHIPTUNE)
+        waitFor("a roupagem") { tuned.size == 3 }
+        assertEquals(5, tuned.last())
     }
 
     @Test

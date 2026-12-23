@@ -53,22 +53,26 @@ internal class FileSketches(context: Context, private val scope: CoroutineScope)
     private val turn = Mutex()
 
     /** Nulo se o arquivo não abre. Chamada da thread principal. */
-    suspend fun get(uri: String): FileSketch? = known.getOrPut(uri) {
-        scope.async(Dispatchers.IO) {
-            val file = File(folder, name(uri))
-            read(file) ?: try {
-                turn.withLock { measure(uri) }.also { write(file, it) }
-            } catch (_: IOException) {
-                null
-            } catch (_: SecurityException) {
-                null
-            } catch (_: IllegalStateException) {
-                null
-            } catch (_: IllegalArgumentException) {
-                null
-            }
+    suspend fun get(uri: String): FileSketch? {
+        val work = known.getOrPut(uri) { start(uri) }
+        // Uma falha não fica guardada: o arquivo pode estar em um cartão ou em uma nuvem que ainda volta.
+        return work.await().also { if (it == null) known.remove(uri, work) }
+    }
+
+    private fun start(uri: String): Deferred<FileSketch?> = scope.async(Dispatchers.IO) {
+        val file = File(folder, name(uri))
+        read(file) ?: try {
+            turn.withLock { measure(uri) }.also { write(file, it) }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        } catch (_: IllegalStateException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
         }
-    }.await()
+    }
 
     fun forget(uri: String) {
         known.remove(uri)
