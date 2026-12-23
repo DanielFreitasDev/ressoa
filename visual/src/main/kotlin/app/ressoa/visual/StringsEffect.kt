@@ -300,6 +300,8 @@ class StringsEffect : GlEffect {
         simulate.set("uEnergy", energy)
         simulate.set("uGap", gap)
         simulate.set("uJolt", jolt)
+        // Areia não gruda em aço; limalha, sim: no claro a corda é um ímã, e o que ela solta volta logo.
+        simulate.set("uCling", if (s.theme.isDark) 0f else 1f)
         simulate.set("uCoveredCount", space.coveredCount)
         simulate.set4("uCovered", 4, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
@@ -490,7 +492,10 @@ void main() {
     return;
   }
   // Sem nota, quem mexe a corda é o bumbo ou o drop: um véu leve, para não virar uma barra clara.
-  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 7.0 : 6.5) * mix(0.10, 1.0, clamp(uTint.a, 0.0, 1.0)))) * uSeen;
+  // No claro, a cor precisa de mais corpo, até na nota fraca: um véu fino sobre o alumínio só parece sujo.
+  float dose = clamp(uTint.a, 0.0, 1.0);
+  if (uDark < 0.5) dose = sqrt(dose);
+  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 7.0 : 12.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
   vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, uTint.a);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a);
 }
@@ -549,8 +554,10 @@ void main() {
   vec3 c = metal * (0.35 + 0.65 * body) * mix(0.45, 1.0, coil);
   c += (uDark > 0.5 ? 0.36 : 0.62) * shine * mix(0.35, 1.0, coil * coil) * vec3(1.0, 0.99, 0.97);
   c += (uDark > 0.5 ? 0.030 : 0.10) * back;
-  vec3 dyed = uTint.rgb * (uDark > 0.5 ? 0.55 + 0.85 * shine : 0.62 + 1.2 * shine) * mix(0.70, 1.0, coil) + 0.20 * shine;
-  c = mix(c, dyed, uTint.a * 0.85);
+  // No claro o fio soa na cor da nota por inteiro: o branco do brilho a lavaria.
+  vec3 dyed = uTint.rgb * (uDark > 0.5 ? 0.55 + 0.85 * shine : 0.80 + 0.90 * shine) * mix(0.70, 1.0, coil);
+  dyed += (uDark > 0.5 ? 0.20 : 0.06) * shine;
+  c = mix(c, dyed, uDark > 0.5 ? uTint.a * 0.85 : sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.97);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * cover, cover);
 }
 """
@@ -606,7 +613,7 @@ struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uCoveredCount;
 uniform vec4 uCovered[4];
-uniform float uDt, uEnergy, uGap, uJolt;
+uniform float uDt, uEnergy, uGap, uJolt, uCling;
 uniform vec3 uTouch;
 
 void main() {
@@ -616,10 +623,10 @@ void main() {
   float nature = rand(own), nature2 = rand(own), nature3 = rand(own);
   vec4 g = grains[i].place, v = grains[i].speed;
   if (uReset == 1) {
-    bool lies = nature3 < 0.14;
+    bool lies = nature3 < mix(0.14, 0.05, uCling);
     float u = rand(s);
     // Um pouco de areia já caiu entre as cordas.
-    float off = (rand(s) + rand(s) - 1.0) * uGap * 0.9;
+    float off = (rand(s) + rand(s) - 1.0) * uGap * mix(0.9, 0.35, uCling);
     g = lies ? vec4(lay(u, uLay.y + off), 0.0, 1.0) : vec4(u, rand(s) * 2.0 - 1.0, 0.0, 0.0);
     v = vec4(0.0);
   }
@@ -632,14 +639,14 @@ void main() {
       float down = swingAt(u - e) - swingAt(u + e);
       float loose = sqrt(swing - grip);
       if (rand(s) < uDt * 45.0) {
-        if (rand(s) < 0.10 + 0.5 * swing / uGap) {
+        if (rand(s) < (0.10 + 0.5 * swing / uGap) * mix(1.0, 0.45, uCling)) {
           // Arremessado pela corda para um dos lados.
           float turn = rand(s) * 2.0 - 1.0, side = rand(s) < 0.5 ? -1.0 : 1.0;
           vec2 at = lay(u, uLay.y + held(u) + side * swing);
           float push = loose * (0.35 + 1.3 * rand(s) * rand(s));
           vec2 way = uLay.z > 0.5 ? vec2(turn * 0.45, side) : vec2(side, turn * 0.45);
           g = vec4(at, 0.02, 1.0);
-          v = vec4(way * push, loose * (0.6 + 1.6 * rand(s)), 0.0);
+          v = vec4(way * push * mix(1.0, 0.55, uCling), loose * (0.6 + 1.6 * rand(s)), 0.0);
         } else {
           // Os que ficam andam para onde a corda se mexe menos, e lá param.
           g.x += sign(down) * loose * (0.015 + 0.055 * rand(s));
@@ -657,6 +664,9 @@ void main() {
       // O bumbo faz a mesa inteira saltar um pouco.
       if (uJolt > 0.55 && rand(s) < uDt * 26.0) v.z = uJolt * (0.10 + 0.45 * rand(s) * nature);
     }
+    float away = (uLay.z > 0.5 ? g.y : g.x) - uLay.y;
+    float home = -clamp(away * 14.0, -1.0, 1.0) * uCling * uDt * (g.z > 0.0 ? 1.0 : 3.0);
+    v.xy += uLay.z > 0.5 ? vec2(0.0, home) : vec2(home, 0.0);
     vec2 d = g.xy - uTouch.xy;
     float near = exp(-dot(d, d) / 0.020) * uTouch.z;
     if (near > mix(0.02, 0.75, nature * nature2)) v.xy += normalize(d + 1e-4) * near * uDt * 16.0;
@@ -672,7 +682,7 @@ void main() {
       v.xy *= 0.55;
     }
     // Só com som a areia da placa volta para a corda: no silêncio ela fica onde caiu.
-    if (v.w > mix(0.8, 7.0, nature2)) {
+    if (v.w > mix(0.8, 7.0, nature2) * mix(1.0, 0.22, uCling)) {
       g = vec4(rand(s), rand(s) * 2.0 - 1.0, 0.0, 0.0);
       v = vec4(0.0);
     }
@@ -703,6 +713,7 @@ void main() {
     return;
   }
   float size = uGrain * mix(0.72, 1.75, r1 * r1 * r1), up = rides ? 0.0 : aPlace.z;
+  if (uDark < 0.5 && low) size *= 0.80;
   vec2 at = rides ? lay(aPlace.x, uLay.y + held(aPlace.x) + wave(aPlace.x, uTurn) + aPlace.y * uLay.w * 1.25) : aPlace.xy;
   vec2 px = uStage.xy + at * uStage.z;
   float stir = clamp(length(aSpeed.xy) * 1.6 + up * 5.0, 0.0, 1.0);
@@ -722,6 +733,8 @@ void main() {
     float dyed = uTint.a * (rides ? 0.80 : mix(0.45, 0.95, stir));
     vec3 awake = mix(uAwake, uTint.rgb, dyed);
     vColor = mix(uResting, awake, uEnergy * (0.70 + 0.30 * max(stir, uTint.a))) * mix(0.62, 1.16, r4);
+    // Solta na placa clara, a limalha não pode ter mais contraste do que a nota.
+    if (uDark < 0.5 && low) vColor = mix(vColor, uResting * 1.7, 0.7 * (1.0 - stir));
     vAlpha = 1.0;
   }
   putGrain(px, uSize, size * (1.0 + up * 1.2), stretch, angle, r2 * 6.2831853);
