@@ -16,7 +16,10 @@ enum class Grid(val ticks: Int) {
 
 /** Os compassos da música e mais alguns depois do fim, onde ainda dá para escrever. A grade conta sempre do começo de cada um. */
 internal class Bars(private val meters: List<MeterMark>, val length: Int, starts: List<Int>, map: TempoMap) {
-    constructor(song: Song, map: TempoMap = TempoMap(song)) : this(song.meters, song.lengthTicks, map.barStarts(song.lengthTicks), map)
+    constructor(song: Song, map: TempoMap = TempoMap(song)) : this(
+        // Música sem compasso nenhum, ou com o primeiro só mais adiante, ganha um no começo: a placa sempre tem o que mostrar.
+        song.meters, song.lengthTicks, map.barStarts(song.lengthTicks).let { if (it.firstOrNull() == 0) it else listOf(0) + it }, map,
+    )
 
     /** Quantos compassos a música tem de verdade. */
     val count = starts.size
@@ -25,7 +28,8 @@ internal class Bars(private val meters: List<MeterMark>, val length: Int, starts
 
     init {
         val last = map.meter(length)
-        val all = starts + List(SPARE) { length + it * last.barTicks }
+        val end = if (length > 0) length else last.barTicks
+        val all = starts + List(SPARE) { end + it * last.barTicks }
         this.starts = all.toIntArray()
         beats = IntArray(all.size) { map.meter(all[it]).let { meter -> meter.barTicks / meter.beats } }
     }

@@ -19,15 +19,15 @@ import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import kotlin.test.assertTrue
 
-/** O editor montado com tudo de verdade, menos a caixa de som. */
-internal class Bench {
+/** O editor montado com tudo de verdade, menos a caixa de som. [extra] entra no catálogo como se fosse dele. */
+internal class Bench(extra: Song? = null) {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.Main)
     val data = RessoaData(context, scope)
     val hub = muteHub(context, scope)
     val deck = SongDeck(hub, scope, {}, { 60.0 })
     private val catalog = SongCatalog { File("../../songs/src/main/assets", it).inputStream() }
-    val state = EditorState(hub, deck, data, scope, catalog::load)
+    val state = EditorState(hub, deck, data, scope) { if (it == extra?.id) extra else catalog.load(it) }
 
     val song: Song get() = checkNotNull(state.song)
 

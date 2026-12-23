@@ -178,7 +178,7 @@ class EditorState(
         if (was.size != now.size) {
             // Faixa que entrou ou saiu no meio empurra as outras: cada calada continua sendo a mesma.
             silence(silent.mapNotNullTo(HashSet()) { old -> now.indexOfFirst { it === was.getOrNull(old) }.takeIf { it >= 0 } })
-            track = track.coerceIn(0, now.lastIndex)
+            track = track.coerceIn(0, now.lastIndex.coerceAtLeast(0))
             view.steps = isDrums
         }
         if (!next.isDragging) send()
@@ -200,7 +200,7 @@ class EditorState(
         val fitted = fitTracks(now.song)
         val copy = fitted.song.copy(id = UUID.randomUUID().toString(), title = copyTitle(now.song.title))
         val chosen = now.selection
-        track = fitted.place[track]
+        track = fitted.place.getOrElse(track) { 0 }
         editor = SongEditor(copy).let { if (chosen.isEmpty) it else it.select(fitted.place[chosen.track], chosen.notes) }
         silence(silent.mapTo(HashSet()) { fitted.place[it] })
         borrowed = false
@@ -347,7 +347,7 @@ class EditorState(
     /** Mostra a faixa [index]. Se as notas dela estão fora da vista, a placa sobe ou desce até elas. */
     internal fun show(index: Int) {
         val song = song ?: return
-        track = index.coerceIn(0, song.tracks.lastIndex)
+        track = index.coerceIn(0, song.tracks.lastIndex.coerceAtLeast(0))
         clearSelection()
         touched = null
         view.steps = isDrums

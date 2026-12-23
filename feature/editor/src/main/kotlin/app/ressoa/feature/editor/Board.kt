@@ -258,7 +258,7 @@ internal fun barForReader(state: EditorState): Int {
 private fun boardDescription(state: EditorState, bar: Int): String {
     val english = Ressoa.english
     val song = state.song ?: return ""
-    val track = song.tracks[state.track]
+    val track = song.tracks.getOrNull(state.track) ?: return stringResource(R.string.reader_empty)
     val bars = state.bars
     val here = track.notes.filter { it.start in bars.starts[bar] until bars.end(bar) }
     val title = stringResource(R.string.reader_board, trackName(track), bar + 1, bars.count)

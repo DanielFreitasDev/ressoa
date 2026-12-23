@@ -65,7 +65,8 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
             val map = TempoMap(song)
             val total = map.seconds(song.lengthTicks).coerceAtLeast(0.001)
             fun part(tick: Int) = (map.seconds(tick) / total).toFloat().coerceIn(0f, 1f)
-            val starts = map.barStarts(song.lengthTicks)
+            // Mesmo sem nada para tocar, a fita tem um compasso: o toque e as setas contam com ele.
+            val starts = map.barStarts(song.lengthTicks).ifEmpty { listOf(0) }
             // Cheio é ter muita nota forte ao mesmo tempo: soma a força de cada nota pelo tempo que ela ocupa o compasso.
             val weight = FloatArray(starts.size)
             for (track in song.tracks) for (note in track.notes) {

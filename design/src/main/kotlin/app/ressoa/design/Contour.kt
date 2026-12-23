@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import app.ressoa.theory.TempoMap
 
 /** Notas prontas para desenhar: começo e fim de 0 a 1, e a altura em número MIDI. */
 @Immutable
@@ -25,7 +26,7 @@ class Outline(val from: FloatArray, val to: FloatArray, val midi: IntArray) {
         fun of(song: Song, bars: Int = 8): Outline {
             val track = song.track(Role.MELODY) ?: song.tracks.firstOrNull { it.role != Role.DRUMS } ?: return Outline(FloatArray(0), FloatArray(0), IntArray(0))
             val first = track.notes.minOfOrNull { it.start } ?: 0
-            val span = (song.meters.first().barTicks * bars).coerceAtMost(maxOf(song.lengthTicks - first, 1))
+            val span = (TempoMap(song).meter(0).barTicks * bars).coerceAtMost(maxOf(song.lengthTicks - first, 1))
             return of(track.notes.filter { it.start < first + span }, first, span)
         }
 
