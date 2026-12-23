@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,12 +42,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +67,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.upTo
 import app.ressoa.theory.Drum
+import app.ressoa.theory.Note
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role as TrackRole
 import kotlin.math.roundToInt
@@ -201,20 +208,25 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
         val described = boardDescription(state, now)
         val next = stringResource(R.string.reader_next_bar)
         val previous = stringResource(R.string.reader_previous_bar)
+        val add = stringResource(R.string.reader_add)
         Spacer(
             Modifier
                 .fillMaxSize()
                 .semantics {
                     contentDescription = described
-                    customActions = listOf(
+                    customActions = listOfNotNull(
                         CustomAccessibilityAction(next) { state.seekBar(1); true },
                         CustomAccessibilityAction(previous) { state.seekBar(-1); true },
+                        CustomAccessibilityAction(add) { state.addAtNeedle(); true }.takeIf { !drums },
                     )
                 }
                 .boardInput(state, rulerPx.toFloat(), with(density) { keysWide.toPx() }, scope, haptic),
         )
         if (drums) MorePieces(state, cutName = small, Modifier.size(PIECES, max(ruler, 48.dp)))
-        if (readerIsOn()) BarForReader(state, now, keysWide, ruler)
+        if (readerIsOn()) {
+            if (drums) StepsForReader(state, now, keysWide, ruler)
+            else NotesForReader(state, now, Modifier.padding(start = keysWide, top = ruler).fillMaxSize())
+        }
     }
 }
 
@@ -288,72 +300,138 @@ private fun readerIsOn(): Boolean {
 }
 
 /**
- * O compasso da agulha para quem usa a tela de ouvido: uma caixa invisível em cima de cada nota ou passo, que diz o que é, toca ao
- * toque e se apaga pelo menu de ações. Só existe com o leitor de tela ligado.
+ * Os passos do compasso da agulha para quem usa a tela de ouvido: uma caixa invisível em cima de cada um, que diz se há batida e a
+ * põe ou tira. Só existe com o leitor de tela ligado.
  */
 @Composable
-private fun BarForReader(state: EditorState, bar: Int, keys: Dp, ruler: Dp) {
+private fun StepsForReader(state: EditorState, bar: Int, keys: Dp, ruler: Dp) {
     val english = Ressoa.english
     val density = LocalDensity.current
     val view = state.view
     val bars = state.bars
     val start = bars.starts[bar]
-    val beat = bars.beat(bar)
-    @Composable
-    fun Spot(
-        x: Float, y: Float, wide: Float, tall: Float, says: String, how: String?, tap: () -> Unit, actions: List<Pair<String, () -> Unit>>
-    ) {
-        if (x + wide < 0 || y + tall < 0 || x > view.width || y > view.height) return
-        with(density) {
-            Box(
-                Modifier
-                    .offset(keys + x.coerceAtLeast(0f).toDp(), ruler + y.coerceAtLeast(0f).toDp())
-                    .size(max(wide.toDp(), 24.dp), max(tall.toDp(), 24.dp))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = says
-                        if (how != null) stateDescription = how
-                        onClick { tap(); true }
-                        customActions = actions.map { (name, act) -> CustomAccessibilityAction(name) { act(); true } }
-                    },
-            )
-        }
-    }
     if (view.scale == 0f) return
-    if (state.isDrums) {
-        val on = stringResource(R.string.reader_step_on)
-        val off = stringResource(R.string.reader_step_off)
-        val grid = state.grid
-        state.rows().forEachIndexed { row, drum ->
-            for (column in 0 until (bars.ticks(bar) + grid.ticks - 1) / grid.ticks) {
-                val force = state.step(drum, bar, column)
-                val x = view.x(start + column * grid.ticks)
-                Spot(
-                    x, row * view.stepRow - view.down, grid.ticks * view.scale, view.stepRow,
-                    stringResource(R.string.reader_step, if (english) drum.en else drum.pt, column + 1), if (force > 0) on else off,
-                    { state.setStep(drum, bar, column, if (force > 0) 0 else EditorState.VELOCITY) }, emptyList(),
+    val on = stringResource(R.string.reader_step_on)
+    val off = stringResource(R.string.reader_step_off)
+    val grid = state.grid
+    state.rows().forEachIndexed { row, drum ->
+        for (column in 0 until (bars.ticks(bar) + grid.ticks - 1) / grid.ticks) {
+            val force = state.step(drum, bar, column)
+            val x = view.x(start + column * grid.ticks)
+            val y = row * view.stepRow - view.down
+            val wide = grid.ticks * view.scale
+            if (x + wide < 0 || y + view.stepRow < 0 || x > view.width || y > view.height) continue
+            val says = stringResource(R.string.reader_step, if (english) drum.en else drum.pt, column + 1)
+            with(density) {
+                Box(
+                    Modifier
+                        .offset(keys + x.coerceAtLeast(0f).toDp(), ruler + y.coerceAtLeast(0f).toDp())
+                        .size(max(wide.toDp(), 24.dp), max(view.stepRow.toDp(), 24.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = says
+                            stateDescription = if (force > 0) on else off
+                            onClick { state.setStep(drum, bar, column, if (force > 0) 0 else EditorState.VELOCITY); true }
+                        },
                 )
             }
         }
-    } else {
-        val erase = stringResource(R.string.erase)
-        val up = stringResource(R.string.reader_up)
-        val down = stringResource(R.string.reader_down)
-        for (note in state.song?.tracks?.getOrNull(state.track)?.notes.orEmpty().filter { it.start in start until bars.end(bar) }) {
-            val at = (note.start - start).toFloat() / beat + 1
-            Spot(
-                view.x(note.start), view.y(note.pitch), note.length * view.scale, view.row,
-                stringResource(R.string.reader_note, Pitch.name(note.pitch, english), short(at), short(note.length.toFloat() / beat)), null,
-                { state.select(listOf(note)); state.preview(note.pitch, note.velocity) },
-                listOf(
-                    erase to { state.erase(note) },
-                    up to { state.select(listOf(note)); state.move(0, 1) },
-                    down to { state.select(listOf(note)); state.move(0, -1) },
-                ),
-            )
+    }
+}
+
+/** O nome que cada nota mantém enquanto muda de altura ou de lugar, para o foco do leitor de tela seguir junto com ela. */
+private class NoteNames {
+    private val names = HashMap<Note, Int>()
+    private var last = 0
+
+    fun of(note: Note): Int = names.getOrPut(note) { last++ }
+
+    fun follow(before: Note, after: Note) {
+        names[after] = names.remove(before) ?: last++
+    }
+}
+
+/**
+ * As notas do compasso da agulha para quem usa a tela de ouvido: uma grade invisível sobre a placa, em ordem de tempo, com todas as
+ * notas do compasso, também as que estão fora da vista ou debaixo de outra. O menu de ações faz o que os dedos fazem.
+ */
+@Composable
+private fun NotesForReader(state: EditorState, bar: Int, modifier: Modifier) {
+    val english = Ressoa.english
+    val bars = state.bars
+    val start = bars.starts[bar]
+    val beat = bars.beat(bar)
+    val names = remember(state, state.track) { NoteNames() }
+    val notes = state.current?.notes.orEmpty().filter { it.start in start until bars.end(bar) }
+        .sortedWith(compareBy({ it.start }, { it.pitch }))
+    if (notes.isEmpty()) return
+
+    // A mudança escolhe a nota. Se ela sai do compasso, a agulha vai junto.
+    fun change(note: Note, how: () -> Unit) {
+        state.select(listOf(note))
+        how()
+        val now = state.chosen.singleOrNull() ?: return
+        names.follow(note, now)
+        if (bars.index(now.start) != bar) state.seek(now.start)
+        state.view.reveal(now.start)
+    }
+
+    val step = state.grid.ticks
+    val actions = listOf<Pair<String, (Note) -> Unit>>(
+        stringResource(R.string.reader_up) to { note -> change(note) { state.move(0, 1) } },
+        stringResource(R.string.reader_down) to { note -> change(note) { state.move(0, -1) } },
+        stringResource(R.string.reader_later) to { note -> change(note) { state.move(step, 0) } },
+        stringResource(R.string.reader_earlier) to { note -> change(note) { state.move(-step, 0) } },
+        stringResource(R.string.reader_longer) to { note -> change(note) { state.stretch(step) } },
+        stringResource(R.string.reader_shorter) to { note -> change(note) { state.stretch(-step) } },
+        stringResource(R.string.reader_add_after) to { note ->
+            state.addNote(state.bars.snap(note.end, state.grid), note.pitch)
+            state.chosen.singleOrNull()?.let { if (state.bars.index(it.start) != bar) state.seek(it.start) }
+        },
+        stringResource(R.string.erase) to state::erase,
+    )
+    val hear = stringResource(R.string.reader_hear)
+    BoxWithConstraints(modifier) {
+        // O menor número de colunas que faz tudo caber na altura. Só um compasso muito cheio precisa rolar.
+        val most = (maxWidth / SPOT).toInt().coerceAtLeast(1)
+        val lines = (maxHeight / SPOT).toInt().coerceAtLeast(1)
+        val columns = ((notes.size + lines - 1) / lines).coerceIn(1, most)
+        val rows = (notes.size + columns - 1) / columns
+        val wide = maxWidth / columns
+        val tall = max(maxHeight / rows, SPOT)
+        val fits = rows <= lines
+        Box((if (fits) Modifier else Modifier.verticalScroll(rememberScrollState())).size(maxWidth, tall * rows)) {
+            notes.forEachIndexed { i, note ->
+                key(names.of(note)) {
+                    val at = (note.start - start).toFloat() / beat + 1
+                    val says = stringResource(
+                        R.string.reader_note, Pitch.name(note.pitch, english), short(at), short(note.length.toFloat() / beat),
+                    )
+                    val chosen = note in state.chosen
+                    Box(
+                        Modifier.offset(wide * (i % columns), tall * (i / columns)).size(wide, tall).semantics {
+                            role = Role.Button
+                            contentDescription = says
+                            selected = chosen
+                            // Quem muda a nota pelo menu precisa ouvir no que ela deu.
+                            if (chosen) liveRegion = LiveRegionMode.Polite
+                            onClick(hear) {
+                                state.select(listOf(note))
+                                state.view.reveal(note.start)
+                                state.preview(note.pitch, note.velocity)
+                                true
+                            }
+                            customActions = actions.map { (name, act) -> CustomAccessibilityAction(name) { act(note); true } }
+                        },
+                    )
+                }
+            }
         }
     }
 }
+
+/** O menor alvo que se acha com o dedo sem ver a tela. */
+private val SPOT = 48.dp
 
 /** Número com até duas casas, sem zeros à toa. */
 @Composable

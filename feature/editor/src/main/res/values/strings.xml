@@ -91,4 +91,11 @@
     <string name="reader_up">Subir meio tom</string>
     <string name="reader_down">Descer meio tom</string>
     <string name="share">Compartilhar</string>
+    <string name="reader_later">Mais tarde</string>
+    <string name="reader_earlier">Mais cedo</string>
+    <string name="reader_longer">Mais longa</string>
+    <string name="reader_shorter">Mais curta</string>
+    <string name="reader_add_after">Pôr nota depois desta</string>
+    <string name="reader_add">Pôr nota na agulha</string>
+    <string name="reader_hear">ouvir</string>
 </resources>

@@ -5,8 +5,11 @@ import android.view.MotionEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -33,6 +37,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.toSize
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.feature.editor.Bench.Companion.ELISE
@@ -493,26 +498,137 @@ class EditorGesturesTest {
         assertEquals(before.swing, bench.song.swing)
     }
 
+    private val spots get() = compose.onAllNodes(hasContentDescription("no tempo", substring = true))
+
+    private fun barNotes(): List<Note> {
+        val bar = state.barAtCursor
+        return notes.filter { it.start in state.bars.starts[bar] until state.bars.end(bar) }
+    }
+
+    /** Escolhe [label] no menu de ações de [node], como faz o leitor de tela. */
+    private fun ask(node: SemanticsNode, label: String) {
+        val action = node.config[SemanticsActions.CustomActions].single { it.label == label }
+        compose.runOnIdle { action.action() }
+        compose.waitForIdle()
+    }
+
+    private fun withReader(id: String, role: Role? = null) {
+        shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        start(id, role)
+    }
+
     @Test
     fun `leitor de tela ouve as notas do compasso e apaga uma`() {
-        val manager = compose.activity.getSystemService(AccessibilityManager::class.java)
-        shadowOf(manager).setTouchExplorationEnabled(true)
-        start(ELISE)
+        withReader(ELISE)
         val spoken = board.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
         val bar = state.barAtCursor
-        val inBar = notes.filter { it.start in state.bars.starts[bar] until state.bars.end(bar) }
+        val inBar = barNotes()
         assertTrue(inBar.isNotEmpty() && "${inBar.size} notas: " in spoken, spoken)
 
-        val first = compose.onAllNodes(hasContentDescription("no tempo", substring = true))[0]
-        val erase = first.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Apagar" }
-        compose.runOnIdle { erase.action() }
-        compose.waitForIdle()
-        assertEquals(inBar.size - 1, notes.count { it.start in state.bars.starts[bar] until state.bars.end(bar) })
+        ask(spots[0].fetchSemanticsNode(), "Apagar")
+        assertEquals(inBar.size - 1, barNotes().size)
 
-        val next = board.fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Próximo compasso" }
-        compose.runOnIdle { next.action() }
-        compose.waitForIdle()
+        ask(board.fetchSemanticsNode(), "Próximo compasso")
         assertEquals(bar + 1, state.barAtCursor)
+    }
+
+    @Test
+    fun `leitor de tela alcanca todas as notas do compasso, mesmo fora da vista, em alvos do tamanho do dedo`() {
+        withReader(FIRST_LIGHT)
+        val density = compose.density.density
+        var hidden = 0
+        var most = 0
+        val starts = state.bars.starts
+        fun size(track: Int, bar: Int) = state.song!!.tracks[track].notes.count { it.start in starts[bar] until state.bars.end(bar) }
+        // De cada faixa, o primeiro compasso e o mais cheio.
+        val places = state.song!!.tracks.indices.filter { state.song!!.tracks[it].role != Role.DRUMS }
+            .flatMap { track -> listOf(0, starts.indices.maxBy { size(track, it) }).map { track to it } }
+        for ((track, bar) in places) {
+            compose.runOnIdle {
+                state.show(track)
+                state.seek(starts[bar])
+                // A placa olha para outro canto: nada do compasso está à vista.
+                view.center(100..110)
+            }
+            compose.waitForIdle()
+            val inBar = barNotes()
+            hidden += inBar.count { !view.sees(it.pitch..it.pitch) }
+            most = maxOf(most, inBar.size)
+            val nodes = spots.fetchSemanticsNodes()
+            assertEquals(inBar.size, nodes.size, "faixa $track, compasso $bar")
+            nodes.forEach {
+                assertTrue(it.size.width >= 48 * density - 1 && it.size.height >= 48 * density - 1, "alvo de ${it.size}")
+                assertEquals(1, it.config[SemanticsProperties.ContentDescription].size)
+            }
+            nodes.forEachIndexed { i, a ->
+                val over = nodes.drop(i + 1).count { b ->
+                    val both = Rect(a.positionInRoot, a.size.toSize()).deflate(1f).intersect(Rect(b.positionInRoot, b.size.toSize()))
+                    both.width > 0 && both.height > 0
+                }
+                assertEquals(0, over, "um alvo cobre o outro na faixa $track, compasso $bar")
+            }
+        }
+        assertTrue(hidden > 0 && most > 8, "o teste não achou nota escondida ($hidden) nem compasso cheio ($most)")
+    }
+
+    @Test
+    fun `leitor de tela poe, ouve, muda e apaga uma nota so pelo menu de acoes`() {
+        withReader(ELISE)
+        compose.runOnIdle { state.seekBar(3) }
+        compose.waitForIdle()
+        val before = barNotes().size
+        ask(board.fetchSemanticsNode(), "Pôr nota na agulha")
+        assertEquals(before + 1, barNotes().size)
+        fun mine() = compose.onNode(hasContentDescription("no tempo", substring = true) and isSelected()).fetchSemanticsNode()
+        val id = mine().id
+        assertEquals(LiveRegionMode.Polite, mine().config[SemanticsProperties.LiveRegion])
+
+        val step = state.grid.ticks
+        val changes = listOf<Pair<String, (Note) -> Note>>(
+            "Subir meio tom" to { it.copy(pitch = it.pitch + 1) },
+            "Descer meio tom" to { it.copy(pitch = it.pitch - 1) },
+            "Mais tarde" to { it.copy(start = it.start + step) },
+            "Mais cedo" to { it.copy(start = it.start - step) },
+            "Mais longa" to { it.copy(length = it.length + step) },
+            "Mais curta" to { it.copy(length = it.length - step) },
+        )
+        for ((label, change) in changes) {
+            val now = state.chosen.single()
+            val said = mine().config[SemanticsProperties.ContentDescription]
+            ask(mine(), label)
+            assertEquals(change(now), state.chosen.single(), label)
+            assertNotEquals(said, mine().config[SemanticsProperties.ContentDescription], label)
+            assertEquals(id, mine().id, "o foco do leitor não acompanhou a nota em \"$label\"")
+        }
+
+        val hear = mine().config[SemanticsActions.OnClick]
+        assertEquals("ouvir", hear.label)
+        compose.runOnIdle { hear.action!!() }
+
+        val at = state.chosen.single()
+        ask(mine(), "Pôr nota depois desta")
+        assertEquals(state.bars.snap(at.end, state.grid), state.chosen.single().start)
+        ask(mine(), "Apagar")
+        ask(board.fetchSemanticsNode(), "Compasso anterior")
+        ask(board.fetchSemanticsNode(), "Próximo compasso")
+        assertEquals(before + 1, barNotes().size)
+    }
+
+    @Test
+    fun `nota que sai do compasso leva o leitor de tela com ela`() {
+        withReader(ELISE)
+        compose.runOnIdle { state.seekBar(3) }
+        compose.waitForIdle()
+        val bar = state.barAtCursor
+        val last = spots.fetchSemanticsNodes().last()
+        repeat(16) {
+            if (state.barAtCursor == bar) {
+                val now = spots.fetchSemanticsNodes().single { it.id == last.id }
+                ask(now, "Mais tarde")
+            }
+        }
+        assertEquals(bar + 1, state.barAtCursor)
+        assertTrue(state.chosen.single() in barNotes())
     }
 
     private fun undoSteps(): Int {

@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
+import kotlin.math.abs
 
 /** O que a pessoa precisa saber sobre a música que abriu. */
 internal enum class Notice { COPIED, JOINED }
@@ -319,6 +320,17 @@ class EditorState(
         chosen.singleOrNull()?.let { length = it.length }
     }
 
+    /** Nota nova na agulha, para quem escreve sem ver a placa: no primeiro lugar vago, com a altura da nota mais próxima. */
+    internal fun addAtNeedle() {
+        val notes = current?.notes ?: return
+        val from = bars.floor(cursor(), grid)
+        val pitch = chosen.singleOrNull()?.pitch ?: notes.minByOrNull { abs(it.start - from) }?.pitch
+            ?: (MIDDLE_C + (song?.key?.tonic ?: 0))
+        val taken = notes.filter { it.pitch == pitch }
+        val start = generateSequence(from) { it + grid.ticks }.first { at -> taken.none { at >= it.start && at < it.end } }
+        addNote(start, pitch)
+    }
+
     internal fun erase(note: Note) = change { it.remove(track, listOf(note)) }
     internal fun eraseSelection() = change { it.deleteSelection() }
     internal fun setVelocity(velocity: Int) = slide { it.setVelocity(velocity) }
@@ -543,6 +555,7 @@ class EditorState(
 
     internal companion object {
         const val VELOCITY = 96
+        private const val MIDDLE_C = 60
         const val PREVIEW_MILLIS = 320L
         const val SETTLE_MILLIS = 700L
 
