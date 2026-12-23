@@ -109,8 +109,8 @@ object TechnoScores {
                 riff("fx-siren", ".... .... .1 .... .1 .1 .... .. .. ..", "r:16 | r:16 | r:16 | e5:16", gain = -15f, reverb = 0.6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
-        factPt = "Aqui o bumbo faz dois papéis: a cauda distorcida dele é a própria linha de baixo.",
-        factEn = "Here the kick plays two roles: its distorted tail is the bass line itself.",
+        factPt = "A bateria que moldou o techno, a TR-909, saiu em 1983, fracassou nas lojas e durou um ano nas fábricas.",
+        factEn = "The drum machine that shaped techno, the TR-909, came out in 1983, flopped, and was made for only a year.",
     )
 
     private const val BEACON = "g4:6 c5:6 d5:4 | eb5:10 d5:2 c5:4 | g4:6 bb4:6 c5:4 | d5:12 r:4 | g4:6 c5:6 d5:4 | eb5:6 ab5:6 g5:4 | " +
