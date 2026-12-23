@@ -1,5 +1,6 @@
 package app.ressoa
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,5 +14,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent { RessoaRoot(container) }
+        // Recriada, a tela traz o mesmo pedido, que já foi atendido.
+        if (savedInstanceState == null) container.share.receive(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        (application as RessoaApp).container.share.receive(intent)
     }
 }

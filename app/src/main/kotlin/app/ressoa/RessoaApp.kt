@@ -27,6 +27,9 @@ import app.ressoa.playback.SessionPlayer
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.samples.Recordings
+import app.ressoa.share.ShareOwner
+import app.ressoa.share.ShareState
+import app.ressoa.share.VideoLook
 import app.ressoa.songs.SongCatalog
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.StageController
@@ -50,7 +53,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class RessoaApp : Application() {
+class RessoaApp : Application(), ShareOwner {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val data by lazy { RessoaData(this, scope) }
 
@@ -58,6 +61,8 @@ class RessoaApp : Application() {
 
     /** Criado no primeiro uso: desenhar o widget, por exemplo, não precisa do motor. */
     val container by parts
+
+    override val share get() = container.share
 
     /** O app já está montado. */
     val running: Boolean get() = parts.isInitialized()
@@ -92,6 +97,8 @@ class AppContainer(app: RessoaApp) {
     val factory = FactoryState(hub, data, scope)
     val play = PlayState(hub, data, scope)
     val speaker = SpeakerState(app, hub, data, scope)
+
+    val share = ShareState(app, scope, data.exchange, bank, SandPicture::cover, { stage.request.run { VideoLook(effect, theme, reduced) } })
 
     /** O que a tela bloqueada e os botões da caixinha comandam. */
     val sessionPlayer by lazy { SessionPlayer(hub, scope) }

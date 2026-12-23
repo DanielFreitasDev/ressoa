@@ -86,6 +86,7 @@ import app.ressoa.feature.songs.MiniPlayer
 import app.ressoa.feature.songs.SongsScreen
 import app.ressoa.feature.songs.rememberSongGlow
 import app.ressoa.feature.speaker.SpeakerScreen
+import app.ressoa.share.ArrivalSheet
 import app.ressoa.share.ShareSheet
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Song
@@ -253,7 +254,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
         }
     }
     if (full) FullStage { full = false }
-    ShareSheet(sharing, onDismiss = { sharing = null })
+    ShareSheet(container.share, sharing, onDismiss = { sharing = null })
+    ArrivalSheet(container.share, onSong = { backStack.add(EditorKey(it)) })
 }
 
 @Composable
