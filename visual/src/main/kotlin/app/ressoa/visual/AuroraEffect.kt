@@ -361,8 +361,10 @@ class AuroraEffect : GlEffect {
         const val RAYS = 8
         const val ACROSS = 256
         const val DOWN = 14
-        const val GRAINS = 53_000
-        const val OUTSIDE = 0.55f
+        const val GRAINS = 75_000
+
+        /** Folga para a dobra mais larga, no véu do fundo: menos que isso, com muita tensão, o véu acaba dentro da tela. */
+        const val OUTSIDE = 1.2f
         val SMOOTH = floatArrayOf(0.24f, 0.19f, 0.12f, 0.07f)
 
         /** Aspereza de cada intervalo, em semitons. */
@@ -420,7 +422,8 @@ vec3 sheetAt(float along, float up, out vec2 facing) {
 }
 // A cor nova corre pela folha a partir do ponto em que o acorde mudou.
 vec3 tintAt(float along) {
-  float reached = smoothstep(0.0, 0.35, uFront.x - abs(along - uFront.y));
+  float seen = (along - uSpan.x) / uSpan.y * 0.645;
+  float reached = smoothstep(0.0, 0.35, uFront.x - abs(seen - uFront.y));
   return mix(uBefore, uTint, reached);
 }
 // Notas acesas perto daqui: cor e força.
@@ -519,7 +522,7 @@ void main() {
   float down = t * (0.45 + 0.55 * t);
   if (down < uCut.y || down > uCut.x) { hide(); return; }
   float up = 1.0 - down;
-  along = clamp(along + (rand(again) - 0.5) * 0.03, -1.0, 1.0);
+  along = clamp(along + (rand(again) - 0.5) * 0.021, -1.0, 1.0);
   vec3 at = sheetAt(along, up, facing);
   at.x += (r1 - 0.5) * 0.016 * (0.4 + down);
   vec4 ray = raysAt(along, up);
