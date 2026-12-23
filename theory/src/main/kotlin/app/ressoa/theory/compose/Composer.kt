@@ -125,7 +125,8 @@ object Composer {
             master = style.master,
         )
         // O ralentando muda a duração; o andamento se ajusta para a música caber no tempo pedido.
-        val bpm = (plan.form.bpm * TempoMap(song).seconds(song.lengthTicks) / request.seconds).coerceIn(style.bpm)
+        val bpm = (plan.form.bpm * TempoMap(song).seconds(song.lengthTicks) / request.seconds)
+            .coerceIn(style.bpm.start, maxOf(style.bpm.endInclusive, plan.form.bpm))
             // Na pista, andamento inteiro: é como quem mistura músicas conta.
             .let { if (style.club == null) it else Math.round(it).toDouble() }
         return AutoMix.mix(song.copy(tempos = tempos(plan, bpm)), places)

@@ -185,6 +185,17 @@ class ComposerTest {
     }
 
     @Test
+    fun `pedido de 30 segundos fica entre 28 e 32`() {
+        val off = mutableListOf<String>()
+        for (style in Styles.songs) for (mood in Mood.entries) repeat(3) { k ->
+            val song = Composer.compose(ComposeRequest(style, mood, 30, 60L + k))
+            val seconds = TempoMap(song).seconds(song.lengthTicks)
+            if (seconds !in 28.0..32.0) off += "${style.id} $mood: %.1f s".format(seconds)
+        }
+        assertTrue(off.isEmpty(), off.joinToString("\n"))
+    }
+
+    @Test
     fun `parecidas têm o mesmo estilo, notas diferentes e ficam mais perto que as outras`() {
         var near = 0.0
         var far = 0.0

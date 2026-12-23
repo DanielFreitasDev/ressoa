@@ -54,6 +54,9 @@ object Forms {
 
     private const val INTRO_CELLS = 4
 
+    /** Se nem a forma mais curta cabe no pedido, o andamento passa um pouco do costume do estilo, e não a duração. */
+    private const val HURRY = 1.05
+
     /** Escolhe forma, tamanho dos trechos e andamento para caber em [seconds]. */
     fun plan(style: Style, mood: Mood, seconds: Int, rng: Rng): FormPlan {
         if (style.club != null) return ClubForms.plan(style, mood, seconds, rng)
@@ -74,8 +77,9 @@ object Forms {
                 val extra = if (style.ending == Ending.RITARDANDO) 0.55 else 0.0
                 val bpm = (cells + extra) * beatsPerCell * 60.0 / seconds
                 if (bpm < style.bpm.start * 0.88 || bpm > style.bpm.endInclusive * 1.145) continue
-                val clipped = bpm.coerceIn(style.bpm)
-                var cost = 6 * abs(ln(bpm / target)) + 8 * abs(ln(bpm / clipped))
+                val clipped = bpm.coerceIn(style.bpm.start, style.bpm.endInclusive * HURRY)
+                val beyond = abs(ln(bpm / bpm.coerceIn(style.bpm)))
+                var cost = 6 * abs(ln(bpm / target)) + 8 * beyond
                 cost += when (phrases) { 1 -> 0.9; 2 -> 0.0; else -> 0.7 }
                 // Forma curta com pedido longo fica repetitiva; o contrário fica picotada.
                 cost += if (index == 0) 0.6 else 0.0
