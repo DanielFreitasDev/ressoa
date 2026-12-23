@@ -1,0 +1,46 @@
+<journey name="Ouvir uma música do catálogo">
+   <description>
+      A pessoa abre Für Elise, troca a roupagem, muda o andamento e o tom, e desliga uma camada.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Músicas
+     </action>
+     <action>
+       Toque em "Für Elise"
+     </action>
+     <action>
+       Verifique se a música toca, se o título aparece grande e se o palco se mexe
+     </action>
+     <action>
+       Toque na roupagem "8-bit"
+     </action>
+     <action>
+       Verifique se a música continuou do mesmo ponto
+     </action>
+     <action>
+       Toque na aba "Andamento" e mude a velocidade
+     </action>
+     <action>
+       Verifique se o valor da velocidade mudou
+     </action>
+     <action>
+       Toque na aba "Camadas" e desligue o "Baixo"
+     </action>
+     <action>
+       Verifique se o baixo ficou desligado
+     </action>
+     <action>
+       Toque na aba "Ficha"
+     </action>
+     <action>
+       Verifique se aparecem uma curiosidade, o tom e a fonte das notas
+     </action>
+     <action>
+       Marque a música como favorita e toque em "Lista"
+     </action>
+     <action>
+       Verifique se a lista mostra "Favoritas" e se a música continua tocando na barra de baixo
+     </action>
+   </actions>
+</journey>

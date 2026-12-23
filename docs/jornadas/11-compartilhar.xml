@@ -1,0 +1,28 @@
+<journey name="Compartilhar uma música">
+   <description>
+      A pessoa escolhe o formato e abre o compartilhamento do Android.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Criar, toque em "Compor" e espere a música começar
+     </action>
+     <action>
+       Toque em "Compartilhar"
+     </action>
+     <action>
+       Verifique se aparecem os formatos Áudio, Vídeo, WAV, MIDI e Ressoa, com Áudio já escolhido
+     </action>
+     <action>
+       Toque em "Enviar"
+     </action>
+     <action>
+       Verifique se o compartilhamento do Android abriu com um arquivo de áudio
+     </action>
+     <action>
+       Volte para o app, escolha "MIDI" e toque em "Guardar"
+     </action>
+     <action>
+       Verifique se o app diz onde guardou o arquivo
+     </action>
+   </actions>
+</journey>

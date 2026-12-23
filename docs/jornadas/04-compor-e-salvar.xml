@@ -1,0 +1,49 @@
+<journey name="Compor, salvar e achar a música depois de fechar o app">
+   <description>
+      A pessoa pede uma música, trava a melodia, refaz o resto, salva, encerra o app e volta a ouvir.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Criar
+     </action>
+     <action>
+       Escolha o estilo "Baião" e o clima "Alegre"
+     </action>
+     <action>
+       Toque em "Compor"
+     </action>
+     <action>
+       Verifique se o título da música mudou, se o tempo anda e se o palco se mexe
+     </action>
+     <action>
+       Toque na aba "Camadas"
+     </action>
+     <action>
+       Trave a camada "Melodia" e toque em "Refazer"
+     </action>
+     <action>
+       Verifique se a música continua com a melodia travada
+     </action>
+     <action>
+       Toque em "Salvar", troque o nome para "Baião de teste" e confirme
+     </action>
+     <action>
+       Verifique se a tecla agora diz "Salva"
+     </action>
+     <action>
+       Encerre o app por completo e abra de novo
+     </action>
+     <action>
+       Vá para Criar e toque na aba "Minhas músicas"
+     </action>
+     <action>
+       Verifique se "Baião de teste" está na lista
+     </action>
+     <action>
+       Toque na música "Baião de teste"
+     </action>
+     <action>
+       Verifique se ela começa a tocar
+     </action>
+   </actions>
+</journey>

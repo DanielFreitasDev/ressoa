@@ -1,0 +1,46 @@
+<journey name="Escolher e ouvir uma frequência">
+   <description>
+      A pessoa abre o app, toca 60 Hz, muda de altura pelos botões e digitando, e troca a onda.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa
+     </action>
+     <action>
+       Verifique se o número grande mostra "60,00" e se a linha de baixo diz "Si1, −49 cents"
+     </action>
+     <action>
+       Toque no disco de tocar, no meio da parte de baixo
+     </action>
+     <action>
+       Verifique se o disco virou um botão de parar e se o desenho no alto ganhou cor
+     </action>
+     <action>
+       Toque no botão "+8ª"
+     </action>
+     <action>
+       Verifique se o número grande mostra "120,00"
+     </action>
+     <action>
+       Toque no número grande para digitar outra frequência
+     </action>
+     <action>
+       Digite 440 nas teclas que aparecem e confirme
+     </action>
+     <action>
+       Verifique se o número grande mostra "440,00" e se a nota é "Lá4"
+     </action>
+     <action>
+       Toque na onda "Quadrada"
+     </action>
+     <action>
+       Verifique se "Quadrada" ficou marcada e se a figura do palco mudou
+     </action>
+     <action>
+       Toque no disco para parar o som
+     </action>
+     <action>
+       Verifique se o palco perde a cor e a areia assenta
+     </action>
+   </actions>
+</journey>

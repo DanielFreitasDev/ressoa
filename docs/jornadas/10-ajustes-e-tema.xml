@@ -1,0 +1,34 @@
+<journey name="Trocar o tema com o som ligado">
+   <description>
+      A pessoa muda para o tema claro enquanto o som toca e confere os créditos.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Frequência e toque no disco de tocar
+     </action>
+     <action>
+       Toque em "Ajustes", no alto
+     </action>
+     <action>
+       Toque em "Claro"
+     </action>
+     <action>
+       Verifique se a tela ficou clara na hora
+     </action>
+     <action>
+       Volte e verifique se o som continua ligado, com o desenho escuro sobre a placa clara
+     </action>
+     <action>
+       Abra "Ajustes" de novo, toque em "Escuro" e verifique se a tela ficou escura
+     </action>
+     <action>
+       Toque em "Créditos"
+     </action>
+     <action>
+       Verifique se aparecem os nomes de quem gravou os instrumentos
+     </action>
+     <action>
+       Volte até a área Frequência e pare o som
+     </action>
+   </actions>
+</journey>

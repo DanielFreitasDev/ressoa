@@ -1,0 +1,31 @@
+<journey name="Brincar e sair">
+   <description>
+      A criança toca na tela cheia; só um adulto consegue sair.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa e toque no botão "Brincar", no alto
+     </action>
+     <action>
+       Verifique se a tela ficou cheia, sem texto e sem a barra de áreas
+     </action>
+     <action>
+       Toque em três lugares diferentes da tela
+     </action>
+     <action>
+       Verifique se cada toque desenhou uma forma
+     </action>
+     <action>
+       Faça o gesto de voltar do Android
+     </action>
+     <action>
+       Verifique se a tela continua em Brincar e mostra os cantos que é preciso segurar
+     </action>
+     <action>
+       Segure os dois cantos de cima ao mesmo tempo por 2 segundos
+     </action>
+     <action>
+       Verifique se o app voltou para a tela de antes
+     </action>
+   </actions>
+</journey>

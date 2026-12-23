@@ -1,0 +1,31 @@
+<journey name="Mexer em uma faixa eletrônica ao vivo">
+   <description>
+      A pessoa abre uma faixa eletrônica, usa o filtro e solta o drop.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Músicas e toque na aba "Eletrônica"
+     </action>
+     <action>
+       Toque em "Subsolo"
+     </action>
+     <action>
+       Toque na aba "Ao vivo"
+     </action>
+     <action>
+       Arraste o ajuste "Filtro" para um lado
+     </action>
+     <action>
+       Verifique se o ajuste ficou onde foi solto
+     </action>
+     <action>
+       Toque em "Repetir" para repetir um pedaço da música e depois solte
+     </action>
+     <action>
+       Toque em soltar o drop
+     </action>
+     <action>
+       Verifique se a música pulou para o drop e se a cena do palco mudou
+     </action>
+   </actions>
+</journey>

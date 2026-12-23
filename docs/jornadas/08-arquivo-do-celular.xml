@@ -1,0 +1,31 @@
+<journey name="Tocar um arquivo do celular">
+   <description>
+      A pessoa escolhe uma música guardada no aparelho e vê o efeito reagir. Antes, copie um arquivo de áudio para a pasta Download.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Músicas e toque na aba "Do meu celular"
+     </action>
+     <action>
+       Toque em "Escolher arquivos"
+     </action>
+     <action>
+       Escolha o arquivo de áudio na pasta Download
+     </action>
+     <action>
+       Verifique se o arquivo aparece na lista do app
+     </action>
+     <action>
+       Toque no arquivo
+     </action>
+     <action>
+       Verifique se ele toca e se o palco se mexe com o som
+     </action>
+     <action>
+       Ligue "Treme-caixa"
+     </action>
+     <action>
+       Verifique se a música continua tocando
+     </action>
+   </actions>
+</journey>

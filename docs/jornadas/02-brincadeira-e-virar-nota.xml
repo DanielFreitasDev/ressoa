@@ -1,0 +1,43 @@
+<journey name="Tocar uma brincadeira e virar nota">
+   <description>
+      A pessoa toca um som pronto, volta para a onda e leva o som para as Notas.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Frequência
+     </action>
+     <action>
+       Toque na aba "Brincadeiras"
+     </action>
+     <action>
+       Toque em um dos sons da faixa
+     </action>
+     <action>
+       Verifique se o som escolhido ficou marcado e se o palco se mexe
+     </action>
+     <action>
+       Toque em "Todas" e escolha um bicho na lista
+     </action>
+     <action>
+       Verifique se o nome do bicho aparece na tela
+     </action>
+     <action>
+       Toque em "Voltar à onda"
+     </action>
+     <action>
+       Verifique se o número grande em hertz voltou
+     </action>
+     <action>
+       Toque em "Virar nota"
+     </action>
+     <action>
+       Verifique se abriu a Fábrica de timbres com o desenho da onda e um teclado
+     </action>
+     <action>
+       Toque em uma tecla do teclado
+     </action>
+     <action>
+       Volte para a área Frequência
+     </action>
+   </actions>
+</journey>

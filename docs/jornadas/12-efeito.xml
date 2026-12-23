@@ -1,0 +1,37 @@
+<journey name="Escolher e travar o efeito">
+   <description>
+      A pessoa troca o efeito do palco e volta ao automático.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Músicas e toque em "Für Elise"
+     </action>
+     <action>
+       Toque no botão do efeito, no alto
+     </action>
+     <action>
+       Verifique se aparecem os 12 efeitos, com o nome de cada um
+     </action>
+     <action>
+       Toque em "Água"
+     </action>
+     <action>
+       Verifique se o palco passou para anéis de água e se "Automático" ficou desligado
+     </action>
+     <action>
+       Ligue "Automático" e feche a gaveta
+     </action>
+     <action>
+       Verifique se a música continua tocando
+     </action>
+     <action>
+       Toque duas vezes no palco
+     </action>
+     <action>
+       Verifique se o efeito ocupou a tela toda
+     </action>
+     <action>
+       Volte e verifique se os controles voltaram
+     </action>
+   </actions>
+</journey>

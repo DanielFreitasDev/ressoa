@@ -1,0 +1,37 @@
+<journey name="Editar uma música">
+   <description>
+      A pessoa muda uma nota no editor, desfaz e refaz.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Criar, toque em "Compor" e espere a música começar
+     </action>
+     <action>
+       Toque na aba "Camadas" e depois em "Editar"
+     </action>
+     <action>
+       Verifique se o editor mostra as faixas, o teclado de lado e os blocos coloridos das notas
+     </action>
+     <action>
+       Toque em um lugar vazio da grade para criar uma nota
+     </action>
+     <action>
+       Verifique se apareceu um bloco novo
+     </action>
+     <action>
+       Toque em desfazer
+     </action>
+     <action>
+       Verifique se o bloco sumiu
+     </action>
+     <action>
+       Toque no disco de tocar
+     </action>
+     <action>
+       Verifique se a agulha anda sobre as notas
+     </action>
+     <action>
+       Volte para Criar
+     </action>
+   </actions>
+</journey>

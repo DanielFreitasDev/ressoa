@@ -1,0 +1,19 @@
+<journey name="Abrir a tela da caixinha">
+   <description>
+      Sem caixinha ligada, a tela explica o que fazer.
+   </description>
+   <actions>
+     <action>
+       Desligue o Bluetooth do aparelho e abra o app Ressoa
+     </action>
+     <action>
+       Toque em "Caixinha", no alto
+     </action>
+     <action>
+       Verifique se a tela diz "Nenhuma caixinha ligada" e oferece abrir o Bluetooth
+     </action>
+     <action>
+       Volte e verifique se o app está na área de antes
+     </action>
+   </actions>
+</journey>
