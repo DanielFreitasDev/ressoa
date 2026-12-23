@@ -1,0 +1,87 @@
+{
+ "fonte": "005-sonata-patetica",
+ "trechos": [
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "56",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "116",
+   "ate": "146",
+   "em": 26880,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a partitura está em Lá bemol; o Mi bemol repetido do acompanhamento pesa mais e engana o detector",
+   "em": 0
+  },
+  {
+   "tipo": "tom",
+   "motivo": "a partitura está em Lá bemol; o Mi bemol repetido do acompanhamento pesa mais e engana o detector",
+   "em": 26880
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 18720,
+   "de": 18480
+  },
+  {
+   "em": 18780,
+   "de": 18480
+  },
+  {
+   "em": 18840,
+   "de": 18480
+  },
+  {
+   "em": 18900,
+   "de": 18480
+  },
+  {
+   "em": 35580,
+   "de": 35520
+  },
+  {
+   "em": 35610,
+   "de": 35520
+  },
+  {
+   "em": 35640,
+   "de": 35520
+  },
+  {
+   "em": 35670,
+   "de": 35520
+  },
+  {
+   "em": 37860,
+   "de": 37920
+  },
+  {
+   "em": 38820,
+   "de": 38880
+  },
+  {
+   "em": 39780,
+   "de": 39840
+  }
+ ]
+}
