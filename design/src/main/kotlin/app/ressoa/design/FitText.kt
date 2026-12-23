@@ -15,16 +15,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 
@@ -33,7 +38,16 @@ import androidx.compose.ui.unit.sp
  * legíveis. [smallest] é um tamanho de verdade na tela: não cresce com a letra do sistema.
  */
 @Composable
-fun FitText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified, smallest: Dp = 9.dp) {
+fun FitText(
+    text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified,
+    smallest: Dp = 9.dp,
+) = FitText(AnnotatedString(text), style, color, modifier, align, smallest)
+
+@Composable
+fun FitText(
+    text: AnnotatedString, style: TextStyle, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified,
+    smallest: Dp = 9.dp,
+) {
     val low = with(LocalDensity.current) { min(smallest, style.fontSize.toDp()).toSp() }
     val size = remember(style, low) { TextAutoSize.StepBased(low, style.fontSize, 0.25.sp) }
     Text(text, modifier, color, autoSize = size, style = style, textAlign = align, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -63,6 +77,27 @@ private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextL
     val scale = (0.985f * room / full).coerceAtLeast(0.6f)
     return measure(text, cut.copy(fontSize = cut.fontSize * scale), TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))
 }
+
+/**
+ * O nome de uma nota ou de um acorde com o sustenido e o bemol na altura da letra. A Roboto Flex não tem os dois sinais, e os da fonte
+ * que o Android põe no lugar descem abaixo da linha.
+ */
+fun noteName(text: String): AnnotatedString = buildAnnotatedString {
+    text.forEachIndexed { i, letter ->
+        when {
+            letter == '♯' -> withStyle(SHARP) { append(letter) }
+            letter == '♭' -> withStyle(FLAT) { append(letter) }
+            text.getOrNull(i + 1) == '♭' -> withStyle(BEFORE_FLAT) { append(letter) }
+            else -> append(letter)
+        }
+    }
+}
+
+private val SHARP = SpanStyle(fontSize = 0.96.em, baselineShift = BaselineShift(0.16f))
+
+// Na mesma medida, o bemol daquela fonte sai com metade da altura e encosta na letra de trás.
+private val FLAT = SpanStyle(fontSize = 1.3.em, baselineShift = BaselineShift(0.13f))
+private val BEFORE_FLAT = SpanStyle(letterSpacing = 0.07.em)
 
 /** A letra cresce com a do sistema só até [largest]: em peças de tamanho fixo e iguais, mantém todas com o mesmo corpo. */
 @Composable

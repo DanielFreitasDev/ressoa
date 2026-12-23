@@ -5,4 +5,6 @@
     <string name="sheet_close">Fechar</string>
     <string name="go_back">Voltar</string>
     <string name="stage_area">Palco. Toque duas vezes para ver em tela cheia.</string>
+    <string name="key_suggested">combina agora</string>
+    <string name="key_sounding">soando</string>
 </resources>

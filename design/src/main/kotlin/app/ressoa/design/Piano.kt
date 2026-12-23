@@ -2,14 +2,19 @@ package app.ressoa.design
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -21,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -36,13 +42,18 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -50,11 +61,13 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import app.ressoa.theory.Pitch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /** A letra dos nomes das teclas cresce com a do sistema até o nome mais largo encher a tecla. */
 @Composable
@@ -117,7 +130,26 @@ class PianoState(first: Float) {
         if (at < left + 0.5f || at > left + visible - 0.5f) moveTo(floor(at - visible / 2))
     }
 
+    /** Põe no meio da janela o ponto [share] da régua, de 0 a 1. */
+    internal fun center(share: Float) = moveTo(share * Keyboard.COUNT - visible / 2)
+
+    /** Quantas oitavas a janela anda de uma ponta à outra do piano. */
+    internal val octaves: Int get() = (ceil((Keyboard.COUNT - visible - FIRST_C) / 7).toInt() + 1).coerceAtLeast(1)
+
+    /** A oitava na borda esquerda, contada a partir do Lá0: com 1, a janela começa no Dó1. */
+    internal val octave: Float get() = ((left - FIRST_C) / 7 + 1).coerceIn(0f, octaves.toFloat())
+
+    internal fun showOctave(octave: Int) = moveTo(if (octave <= 0) 0f else FIRST_C + (octave - 1) * 7f)
+
+    /** Da primeira à última tecla branca que aparece inteira. */
+    internal val view: IntRange
+        get() = Keyboard.white(ceil(left - 0.05f).toInt() + Keyboard.FIRST)..
+            Keyboard.white((floor(left + visible + 0.05f).toInt() - 1).coerceAtMost(Keyboard.COUNT - 1) + Keyboard.FIRST)
+
     companion object {
+        /** O Dó1 é a terceira tecla branca do piano. */
+        private const val FIRST_C = 2f
+
         val Saver: Saver<PianoState, Float> = Saver({ it.left }, { PianoState(it) })
     }
 }
@@ -152,6 +184,8 @@ fun Piano(
     val measurer = rememberTextMeasurer()
     val nameStyle = pianoNameStyle(measurer, keyWidth, english)
     val scope = rememberCoroutineScope()
+    val suggested = stringResource(R.string.key_suggested)
+    val sounding = stringResource(R.string.key_sounding)
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
     val slide by rememberUpdatedState(onSlide)
@@ -186,6 +220,8 @@ fun Piano(
 
                     awaitEachGesture {
                         val fingers = HashMap<Long, Int>()
+                        // Onde cada dedo estava quando entrou na tecla. A régua anda por baixo de um dedo parado, e ele fica na nota dele.
+                        val entered = HashMap<Long, Offset>()
                         try {
                             do {
                                 val event = awaitPointerEvent()
@@ -197,12 +233,15 @@ fun Piano(
                                         val key = keyAt(change.position)
                                         val force = forceAt(change.position, key, pen)
                                         fingers[id] = key
+                                        entered[id] = change.position
                                         held[key] = force
                                         haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
                                         down(id, key, force)
                                     } else if (change.pressed && before != null) {
-                                        val key = keyAt(change.position)
+                                        val walked = (change.position - (entered[id] ?: change.position)).getDistance()
+                                        val key = if (walked < STILL.toPx()) before else keyAt(change.position)
                                         if (key != before) {
+                                            entered[id] = change.position
                                             val force = forceAt(change.position, key, pen)
                                             fingers[id] = key
                                             if (before !in fingers.values) held[before] = 0f
@@ -240,6 +279,7 @@ fun Piano(
                     }
                 },
         )
+        SideGuards(Modifier.align(Alignment.BottomStart), Modifier.align(Alignment.BottomEnd))
         // Uma caixa invisível por tecla, para o leitor de tela dizer e tocar cada uma.
         val step = maxWidth / whites
         for (index in floor(state.left).toInt()..ceil(state.left + whites).toInt().coerceAtMost(Keyboard.COUNT - 1)) {
@@ -254,11 +294,16 @@ fun Piano(
                         .semantics {
                             contentDescription = Pitch.name(midi, english)
                             role = Role.Button
+                            if (lit(midi) > 0f) stateDescription = sounding else if (midi in hints) stateDescription = suggested
                             onClick {
                                 scope.launch {
-                                    down(-midi.toLong(), midi, 0.8f)
-                                    delay(500)
-                                    up(-midi.toLong(), midi)
+                                    try {
+                                        down(-midi.toLong(), midi, 0.8f)
+                                        delay(500)
+                                    } finally {
+                                        // Girar a tela no meio da nota desfaz o teclado, e a nota ficaria presa.
+                                        up(-midi.toLong(), midi)
+                                    }
                                 }
                                 true
                             }
@@ -269,8 +314,22 @@ fun Piano(
     }
 }
 
-/** O grão apagado da placa some na tecla branca, que é mais clara que ela. */
-private val Material.keyName: Color get() = lerp(resting, grain, if (isDark) 0.45f else 0.35f)
+/** Menos que isto é o tremor de um dedo parado. */
+private val STILL = 6.dp
+
+/**
+ * Escorregar a partir da beirada da tela toca, em vez de voltar. O Android só cede 200 dp de cada lado: [start] e [end] dizem em que
+ * altura eles ficam, a que a mão mais usa.
+ */
+@Composable
+fun BoxWithConstraintsScope.SideGuards(start: Modifier, end: Modifier) {
+    val place = Modifier.width(32.dp).height(minOf(maxHeight, 200.dp)).systemGestureExclusion()
+    Spacer(start.then(place))
+    Spacer(end.then(place))
+}
+
+/** O grão apagado da placa some na tecla branca, que é mais clara que ela, e a letra fina perde contraste no contorno. */
+private val Material.keyName: Color get() = lerp(resting, grain, if (isDark) 0.9f else 0.6f)
 
 private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (Int) -> Float, hints: Set<Int>, label: (Int) -> TextLayoutResult?) {
     val step = size.width / state.visible
@@ -322,20 +381,34 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
     }
 }
 
-/** Régua fina com o piano inteiro. A janela marca o pedaço à vista e se arrasta para outra região. */
+/**
+ * Régua fina com o piano inteiro. A janela marca o pedaço à vista: ela vai para onde se toca e se arrasta para outra região. O desenho é
+ * fino, mas o toque vale em [TOUCH] de altura, por cima dos vizinhos. O leitor de tela a muda de oitava em oitava.
+ */
 @Composable
 fun PianoMap(state: PianoState, accent: () -> Color, description: String, modifier: Modifier = Modifier, height: Dp = 26.dp, lit: (Int) -> Float = { 0f }) {
     val m = Ressoa.material
-    Spacer(
-        modifier
-            .fillMaxWidth()
-            .height(height)
-            .semantics { contentDescription = description }
-            .pointerInput(state) {
-                fun move(x: Float) = state.moveTo(x / size.width * Keyboard.COUNT - state.visible / 2)
-                detectHorizontalDragGestures(onDragStart = { move(it.x) }) { change, _ -> change.consume(); move(change.position.x) }
-            }
-            .drawWithCache {
+    val english = Ressoa.english
+    Box(Modifier.zIndex(1f).then(modifier).fillMaxWidth().height(height), Alignment.Center) {
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .requiredHeight(maxOf(TOUCH, height))
+                .semantics {
+                    contentDescription = description
+                    stateDescription = state.view.let { "${Pitch.name(it.first, english)} – ${Pitch.name(it.last, english)}" }
+                    progressBarRangeInfo = ProgressBarRangeInfo(state.octave, 0f..state.octaves.toFloat(), state.octaves - 1)
+                    setProgress { state.showOctave(it.roundToInt()); true }
+                }
+                .pointerInput(state) { detectTapGestures { state.center(it.x / size.width) } }
+                .pointerInput(state) {
+                    detectHorizontalDragGestures(onDragStart = { state.center(it.x / size.width) }) { change, _ ->
+                        change.consume()
+                        state.center(change.position.x / size.width)
+                    }
+                },
+        )
+        Spacer(Modifier.fillMaxSize().drawWithCache {
                 val step = size.width / Keyboard.COUNT
                 onDrawBehind {
                     drawRoundRect(m.groove, cornerRadius = CornerRadius(3.dp.toPx()))
@@ -351,11 +424,17 @@ fun PianoMap(state: PianoState, accent: () -> Color, description: String, modifi
                         val black = midi + 1
                         if (Keyboard.isBlack(black) && black <= 108) {
                             val w = step * Keyboard.BLACK_WIDTH
-                            drawRect(if (lit(black) > 0f) m.note(black) else ink, Offset((Keyboard.blackCenter(black) - Keyboard.FIRST) * step - w / 2, 0f), Size(w, size.height * 0.55f))
+                            // A preta fica entre duas brancas: a que passa da janela não é dela.
+                            val center = Keyboard.blackCenter(black) - Keyboard.FIRST
+                            val seen = center > state.left && center < state.left + state.visible
+                            val paint = if (lit(black) > 0f) m.note(black) else if (seen) m.resting else m.outline
+                            drawRect(paint, Offset(center * step - w / 2, 0f), Size(w, size.height * 0.55f))
                         }
                     }
                     drawRoundRect(accent(), Offset(x, 0f), window, CornerRadius(3.dp.toPx()), style = Stroke(1.5.dp.toPx()))
                 }
-            },
-    )
+            })
+    }
 }
+
+private val TOUCH = 48.dp

@@ -4,4 +4,6 @@
     <string name="sheet_close">Close</string>
     <string name="go_back">Back</string>
     <string name="stage_area">Stage. Double tap for full screen.</string>
+    <string name="key_suggested">fits now</string>
+    <string name="key_sounding">sounding</string>
 </resources>
