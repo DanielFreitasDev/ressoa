@@ -114,7 +114,8 @@ fun NotesScreen(
             StageFrame(
                 stage = { place ->
                     when {
-                        state.tab == NotesTab.GRID -> GridPad(state, place.padding(horizontal = 6.dp))
+                        // Ao lado dos controles, a última fileira não encosta na borda de baixo da tela.
+                        state.tab == NotesTab.GRID -> GridPad(state, place.padding(6.dp, 0.dp, 6.dp, if (wide) 10.dp else 0.dp))
                         state.tab == NotesTab.THEREMIN -> ThereminPad(state, place)
                         state.tab == NotesTab.DRUMS && wide ->
                             DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp))
