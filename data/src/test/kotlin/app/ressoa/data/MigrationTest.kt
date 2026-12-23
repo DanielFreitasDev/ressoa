@@ -19,7 +19,8 @@ import kotlin.test.assertNull
 class MigrationTest {
     /** Monta o banco como a versão [version] do app o deixava, a partir do esquema guardado no repositório. */
     private fun install(version: Int, insert: (SQLiteDatabase) -> Unit) {
-        val schema = Json.parseToJsonElement(File("schemas/app.ressoa.data.RessoaDatabase/$version.json").readText()).jsonObject.getValue("database").jsonObject
+        val schema = Json.parseToJsonElement(File("schemas/app.ressoa.data.RessoaDatabase/$version.json").readText())
+            .jsonObject.getValue("database").jsonObject
         val file = context.getDatabasePath(RessoaDatabase.NAME).also { it.parentFile!!.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             for (entity in schema.getValue("entities").jsonArray) {

@@ -53,7 +53,9 @@ fun fullSong(id: String = "song-1", title: String = "Baião da caixinha") = Song
             notes = listOf(Note(0, 480, 60, 100), Note(480, 240, 67, 1), Note(720, 1200, 127, 127)),
             name = "Melodia",
             sound = TrackSound(gainDb = -3.5f, pan = 0.25f, reverb = 0.4f, delay = 0.1f, sidechain = 0.3f, mono = true, legato = true),
-            automation = listOf(AutomationLane(AutomationTarget.LOW_PASS_HZ, listOf(AutomationPoint(0, 200f), AutomationPoint(960, 8000f)))),
+            automation = listOf(
+                AutomationLane(AutomationTarget.LOW_PASS_HZ, listOf(AutomationPoint(0, 200f), AutomationPoint(960, 8000f))),
+            ),
         ),
         Track(role = Role.BASS, timbre = "sub", notes = listOf(Note(0, 960, 36, 90))),
     ),
