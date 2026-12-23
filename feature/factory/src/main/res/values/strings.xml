@@ -27,6 +27,11 @@
     <string name="mine_duplicate">Duplicar</string>
     <string name="mine_erase">Apagar</string>
     <string name="mine_erased">%1$s foi apagado</string>
+    <plurals name="mine_erased_used">
+        <item quantity="one">%1$s foi apagado. Uma música sua usa este som e vai tocar com outro, neutro.</item>
+        <item quantity="many">%1$s foi apagado. %2$d músicas suas usam este som e vão tocar com outro, neutro.</item>
+        <item quantity="other">%1$s foi apagado. %2$d músicas suas usam este som e vão tocar com outro, neutro.</item>
+    </plurals>
     <string name="harmonic">Harmônico %1$d</string>
     <string name="harmonic_now">Harmônico %1$d: %2$d%%</string>
     <string name="envelope_let_go">solta a tecla</string>
@@ -36,6 +41,7 @@
     <string name="unison_many">%1$d sons</string>
     <string name="tone_text">Este som veio da Frequência e toca como lá. Para mexer nele, transforme em barras. Ele pode mudar um pouco.</string>
     <string name="tone_reshape">Transformar em barras</string>
+    <string name="toy_text">Esta brincadeira veio da Frequência e toca em todas as notas. Ela é uma gravação, então não tem barras para mexer.</string>
     <string name="tone_vary_text">Para variar, este som vira barras e pode mudar um pouco. Se não gostar, toque em Desfazer.</string>
     <string name="tone_vary">Variar assim mesmo</string>
     <string name="tone_still">%1$s em %2$s</string>

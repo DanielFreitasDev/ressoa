@@ -1,6 +1,6 @@
 <journey name="Tocar uma brincadeira e virar nota">
    <description>
-      A pessoa toca um som pronto, volta para a onda e leva o som para as Notas.
+      A pessoa toca um som pronto e o leva para o teclado. Depois faz o mesmo com uma onda e abre o timbre novo na Fábrica.
    </description>
    <actions>
      <action>
@@ -22,6 +22,18 @@
        Verifique se o nome do bicho aparece na tela
      </action>
      <action>
+       Toque em "Virar nota"
+     </action>
+     <action>
+       Verifique se a área Notas abriu com o nome do bicho no alto e um teclado
+     </action>
+     <action>
+       Toque em uma tecla do teclado
+     </action>
+     <action>
+       Volte para a área Frequência
+     </action>
+     <action>
        Toque em "Voltar à onda"
      </action>
      <action>
@@ -31,13 +43,16 @@
        Toque em "Virar nota"
      </action>
      <action>
-       Verifique se abriu a Fábrica de timbres com o desenho da onda e um teclado
+       Verifique se a área Notas abriu com o nome da onda no alto, como "Seno em Si1"
      </action>
      <action>
-       Toque em uma tecla do teclado
+       Toque no nome do timbre e depois em "Criar timbre"
      </action>
      <action>
-       Volte para a área Frequência
+       Verifique se a Fábrica de timbres abriu com o mesmo nome e o desenho da onda
+     </action>
+     <action>
+       Volte para Notas
      </action>
    </actions>
 </journey>

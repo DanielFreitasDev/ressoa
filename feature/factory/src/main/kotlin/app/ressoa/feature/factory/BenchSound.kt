@@ -1,7 +1,6 @@
 package app.ressoa.feature.factory
 
 import app.ressoa.engine.Instrument
-import app.ressoa.engine.SoundShape
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +29,7 @@ internal class BenchSound(
         scope.launch {
             wanted.filterNotNull().collect { craft ->
                 val (wave, made) = withContext(Dispatchers.Default) {
-                    craft.wave(WAVE_POINTS) to Instrument.synth(craft.patch(), SoundShape.CUSTOM)
+                    craft.wave(WAVE_POINTS) to craft.instrument()
                 }
                 put(made)
                 onReady(craft, wave)

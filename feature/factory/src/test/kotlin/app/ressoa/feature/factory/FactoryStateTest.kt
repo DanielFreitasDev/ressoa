@@ -1,5 +1,6 @@
 package app.ressoa.feature.factory
 
+import app.ressoa.data.SongOrigin
 import app.ressoa.engine.Motion
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
@@ -9,10 +10,17 @@ import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.SwayStyle
 import app.ressoa.engine.factory.TimbreDesign
+import app.ressoa.engine.factory.ToyNote
+import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.playback.SongDeck
+import app.ressoa.theory.Note
 import app.ressoa.theory.Pitch
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import kotlin.math.abs
 import kotlin.math.log10
+import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -375,10 +383,11 @@ class FactoryStateTest {
         bench.hub.playTone(true)
         bench.hub.engine.render(Ear.RATE / 2)
         val area = Ear(bench.hub.engine.render(Ear.RATE))
-        bench.hub.playTone(false)
-        var ready: String? = null
-        bench.change { receive(tone, "Serra em Lá3", "Fábrica") { ready = it } }
-        bench.waitFor("abrir") { ready != null }
+        val untouched = state.bench
+        val id = bench.receive(Craft.Tone(tone), "Serra em Lá3")
+        assertFalse(bench.hub.tonePlaying.value, "o som contínuo dá lugar às notas")
+        assertEquals(untouched, state.bench, "quem trabalhava em outro timbre não o perde")
+        bench.change { open(id) }
         assertIs<Craft.Tone>(state.bench.craft)
         assertEquals(57, state.bench.note)
         val note = bench.hear(state.bench.note)
@@ -387,28 +396,68 @@ class FactoryStateTest {
             val off = 20 * log10(note.tone(220.0 * n, 0.3, 0.9) / area.tone(220.0 * n, 0.1, 0.9)) - apart
             assertEquals(0.0, off, 1.0, "harmônico $n")
         }
-        // De novo o mesmo som: abre o que já existe.
-        var second: String? = null
-        state.receive(tone, "Serra em Lá3", "Fábrica") { second = it }
-        bench.waitFor("abrir de novo") { second != null }
-        assertEquals(ready, second)
+        // De novo o mesmo som: é o mesmo timbre.
+        assertEquals(id, bench.receive(Craft.Tone(tone), "Serra em Lá3"))
         shelfOf(1)
         assertEquals("Serra em Lá3", state.shelf.single().timbre.name)
         assertTrue(state.saved)
     }
 
     @Test
-    fun `com a frequencia tocando, a frase assume o lugar dela`() {
-        bench.hub.playTone(true)
-        var ready = false
-        state.receive(tone, "Serra", "Fábrica") { ready = true }
-        bench.waitFor("a frase") { ready && state.deck.playing.value }
-        assertFalse(bench.hub.tonePlaying.value)
+    fun `dois toques seguidos em Virar nota guardam um timbre so`() {
+        val ids = mutableListOf<String>()
+        repeat(2) { state.receive(Craft.Tone(tone), "Serra") { ids += it } }
+        bench.waitFor("os dois") { ids.size == 2 }
+        assertEquals(ids[0], ids[1])
+        shelfOf(1)
+    }
+
+    @Test
+    fun `uma brincadeira vira nota, toca no teclado e nao tem barras`() {
+        val laser = ToyNote("laser", 700.0)
+        val id = bench.receive(Craft.Toy(laser), "Laser")
+        // O banco já sabe tocá-la: Notas abre com o som certo, e não com o neutro.
+        assertNotEquals(bench.hub.bank.sound("user:nenhum").handle, bench.hub.bank.sound(id).handle)
+        // Em outra altura é outro som, com outro nome.
+        bench.receive(Craft.Toy(laser.copy(hz = 900.0)), "Laser")
+        shelfOf(2)
+        assertEquals(setOf("Laser", "Laser 2"), state.shelf.map { it.timbre.name }.toSet())
+
+        bench.change { open(id) }
+        assertEquals(Craft.Toy(laser), state.bench.craft)
+        assertEquals(ToyTimbre.key(laser).roundToInt(), state.bench.note)
+        assertTrue(state.wave.maxOf { abs(it) } > 0.9f, "a onda dela aparece")
+        assertTrue(bench.hear(state.bench.note).level(0.1, 0.9) > 0.01)
+        assertNull(state.design)
+        val before = state.bench
+        state.reshape()
+        state.vary()
+        assertFalse(state.canVary || state.varying || state.making)
+        assertEquals(before, state.bench)
+        assertTrue(state.saved)
+    }
+
+    @Test
+    fun `apagar conta quantas musicas usam o timbre`() {
+        val id = runBlocking { bench.data.timbres.save("Sino", SavedTimbre.DESIGN, TimbreDesign().toJson()) }
+        shelfOf(1)
+        runBlocking {
+            for (n in 1..2) {
+                val tracks = listOf(Track(Role.MELODY, id, listOf(Note(0, 480, 60, 90))))
+                bench.data.songs.save(Song("m$n", "Música $n", tracks, 1_920), SongOrigin.COMPOSED)
+            }
+        }
+        state.erase(state.shelf.single().timbre)
+        bench.waitFor("apagado") { state.shelf.isEmpty() }
+        assertEquals(2, state.erased?.songs)
+        state.restore()
+        shelfOf(1)
+        assertEquals(id, state.shelf.single().timbre.id)
     }
 
     @Test
     fun `transformar em barras guarda o timbre da Frequencia como estava`() {
-        bench.change { receive(tone, "Serra", "Fábrica") {} }
+        bench.openReceived(Craft.Tone(tone), "Serra")
         bench.waitFor("aberto") { state.saved }
         val drawn = state.wave
         bench.turn { reshape() }
@@ -424,7 +473,7 @@ class FactoryStateTest {
 
     @Test
     fun `variar um som da Frequencia avisa antes de muda-lo`() {
-        bench.change { receive(tone, "Serra", "Fábrica") {} }
+        bench.openReceived(Craft.Tone(tone), "Serra")
         bench.waitFor("aberto") { state.saved }
         val before = state.bench
         state.vary()

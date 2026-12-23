@@ -16,6 +16,7 @@ import app.ressoa.engine.ToneParam
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
+import app.ressoa.engine.factory.ToyNote
 import app.ressoa.engine.toys.Toy
 import app.ressoa.playback.OutputRoute
 import app.ressoa.playback.RouteHint
@@ -140,6 +141,9 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     /** A altura que dá cor ao que se ouve. */
     val mainHz: Double get() = if (toy != null) toyHz else voice.hz
+
+    /** A brincadeira na altura em que ela está, pronta para virar nota. */
+    val toyNote: ToyNote? get() = toy?.let { ToyNote(it.id, toyHz) }
 
     /** Frequência que o número e a roda mostram e mudam. */
     val shownHz: Double

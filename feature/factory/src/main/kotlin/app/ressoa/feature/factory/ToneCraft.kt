@@ -13,6 +13,8 @@ import app.ressoa.engine.WaveKind
 import app.ressoa.engine.factory.FilterStyle
 import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.TimbreDesign
+import app.ressoa.engine.factory.ToyNote
+import app.ressoa.engine.toys.Toys
 import app.ressoa.theory.Pitch
 import kotlin.math.PI
 import kotlin.math.abs
@@ -22,19 +24,21 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * "Virar nota": guarda o som da área Frequência como timbre, põe na bancada e chama [onReady] com o id dele, para abrir a Fábrica.
- * Se a frequência estava tocando, a frase da Fábrica assume o lugar dela.
+ * "Virar nota": guarda como timbre o que a área Frequência toca, e chama [onReady] com o id dele. O primeiro argumento são as ondas; o
+ * segundo, a brincadeira que está no lugar delas, ou nulo.
  */
 @Composable
-fun rememberToneToNote(state: FactoryState, onReady: (String) -> Unit): (ToneSettings) -> Unit {
+fun rememberToNote(state: FactoryState, onReady: (String) -> Unit): (ToneSettings, ToyNote?) -> Unit {
     val nouns = stringArrayResource(R.array.tone_nouns)
     val moves = stringArrayResource(R.array.tone_moves)
     val still = stringResource(R.string.tone_still)
-    val title = stringResource(R.string.factory_title)
     val english = Ressoa.english
     val ready by rememberUpdatedState(onReady)
-    return remember(state, nouns, moves, still, title, english) {
-        { tone -> state.receive(tone, toneName(tone, nouns, moves, still, english), title) { ready(it) } }
+    return remember(state, nouns, moves, still, english) {
+        { tone, toy ->
+            if (toy != null) state.receive(Craft.Toy(toy), Toys.all.first { it.id == toy.toy }.let { if (english) it.en else it.pt }) { ready(it) }
+            else state.receive(Craft.Tone(tone), toneName(tone, nouns, moves, still, english)) { ready(it) }
+        }
     }
 }
 
@@ -56,19 +60,6 @@ private val ToneSettings.heard get() = voices.filter { it.on && it.gain > 0f }
 private fun ToneVoice.cycle(points: Int): FloatArray =
     if (wave != WaveKind.DRAWN) wave.cycle(points, width)
     else drawing?.takeIf { it.isNotEmpty() }?.let { d -> FloatArray(points) { d[it * d.size / points] } } ?: FloatArray(points)
-
-/** As ondas somadas durante um ciclo da principal, com pico 1. */
-internal fun ToneSettings.wave(points: Int): FloatArray {
-    val main = leading
-    val sum = FloatArray(points)
-    for (voice in heard.ifEmpty { listOf(main) }) {
-        val cycle = voice.cycle(points)
-        val ratio = voice.hz / main.hz
-        for (i in sum.indices) sum[i] += voice.gain * cycle[(i * ratio).toInt().mod(points)]
-    }
-    val peak = sum.maxOf { abs(it) }.coerceAtLeast(1e-6f)
-    return FloatArray(points) { sum[it] / peak }
-}
 
 /**
  * O desenho mais parecido com este som, para quem quer mexer nele: os harmônicos da onda principal e das que soam em múltiplos dela,

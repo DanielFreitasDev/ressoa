@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.SongOrigin
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
@@ -17,8 +18,13 @@ import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.SwayStyle
 import app.ressoa.engine.factory.TimbreDesign
+import app.ressoa.engine.factory.ToyNote
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.theory.Note
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +150,9 @@ class FactoryShots {
         }
     }
 
+    private fun fromFrequency() =
+        bench.openReceived(Craft.Tone(ToneSettings(listOf(ToneVoice(wave = WaveKind.SAW_UP, hz = 220.0)))), "Serra em Lá3")
+
     private fun mine() = ApplicationProvider.getApplicationContext<Application>().getString(R.string.mine_title)
 
     @Test
@@ -160,13 +169,35 @@ class FactoryShots {
 
     @Test
     fun `som que veio da Frequencia`() {
-        bench.change { receive(ToneSettings(listOf(ToneVoice(wave = WaveKind.SAW_UP, hz = 220.0))), "Serra em Lá3", "Fábrica") {} }
+        fromFrequency()
         shoot("da-frequencia")
     }
 
     @Test
+    fun `brincadeira que virou nota`() {
+        bench.openReceived(Craft.Toy(ToyNote("sirene", 700.0)), "Sirene")
+        shoot("brincadeira")
+    }
+
+    @Test
+    fun `timbre apagado que duas musicas usam`() {
+        shelf()
+        val id = state.shelf.first { it.timbre.name == "Sino de papel" }.timbre.id
+        val tracks = listOf(Track(Role.MELODY, id, listOf(Note(0, 480, 60, 90))))
+        runBlocking { for (n in 1..2) bench.data.songs.save(Song("m$n", "Música $n", tracks, 1_920), SongOrigin.COMPOSED) }
+        shoot("meus-apagado", Look.main + Look.ENGLISH) {
+            // A captura de antes já o apagou.
+            runBlocking { bench.data.timbres.save("Sino de papel", SavedTimbre.DESIGN, design.toJson(), id) }
+            bench.waitFor("a lista") { state.shelf.size == 3 }
+            onNodeWithContentDescription(mine()).performClick()
+            state.erase(state.shelf.first { it.timbre.id == id }.timbre)
+            bench.waitFor("apagado") { state.erased != null && state.shelf.size == 2 }
+        }
+    }
+
+    @Test
     fun `aviso antes de variar um som da Frequencia`() {
-        bench.change { receive(ToneSettings(listOf(ToneVoice(wave = WaveKind.SAW_UP, hz = 220.0))), "Serra em Lá3", "Fábrica") {} }
+        fromFrequency()
         shoot("variar-aviso", Look.main + Look.ENGLISH) { runOnIdle { state.vary() } }
     }
 }

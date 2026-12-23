@@ -10,23 +10,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.ressoa.data.RessoaData
 import app.ressoa.data.UserTimbre
-import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.factory.FilterStyle
 import app.ressoa.engine.factory.Inventor
 import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.SwayStyle
 import app.ressoa.engine.factory.TimbreDesign
-import app.ressoa.engine.factory.ToneTimbre
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** O que o miolo da tela mostra. */
@@ -62,6 +61,10 @@ internal class Relative(val bench: Bench, val wave: FloatArray)
 @Immutable
 internal class ShelfItem(val timbre: UserTimbre, val craft: Craft?, val wave: FloatArray)
 
+/** Um timbre que acabou de sair da lista, e quantas músicas da pessoa tocam com ele. */
+@Immutable
+internal class Erased(val timbre: UserTimbre, val songs: Int)
+
 /** O timbre que está na bancada e os que a pessoa guardou. */
 @Stable
 class FactoryState(
@@ -72,6 +75,9 @@ class FactoryState(
 
     /** Nulo quando o que está na bancada veio da área Frequência. */
     internal val design: TimbreDesign? get() = (bench.craft as? Craft.Drawn)?.design
+
+    /** Uma brincadeira não tem barras, nem de onde tirar parentes. */
+    internal val canVary: Boolean get() = !making && bench.craft !is Craft.Toy
 
     var tab by mutableStateOf(FactoryTab.HARMONICS)
         private set
@@ -109,7 +115,7 @@ class FactoryState(
         private set
 
     /** O último que foi apagado, enquanto ainda dá para desfazer. */
-    var erased by mutableStateOf<UserTimbre?>(null)
+    internal var erased by mutableStateOf<Erased?>(null)
         private set
 
     /** A última nota do piano ou da prévia que ainda soa. */
@@ -140,6 +146,7 @@ class FactoryState(
     private val fingers = LinkedHashMap<Long, Pressed>()
     private var preview: Job? = null
     private var title = ""
+    private val receiving = Mutex()
 
     private class Pressed(val midi: Int, val id: Int)
 
@@ -165,7 +172,7 @@ class FactoryState(
     private fun shelve(timbre: UserTimbre): ShelfItem? = try {
         val craft = Craft.read(timbre.kind, timbre.json)
         val wave = craft?.wave(SHELF_POINTS) ?: FloatArray(SHELF_POINTS)
-        craft?.let { hub.bank.put(timbre.id, it.patch()) }
+        hub.bank.put(timbre.id, timbre.kind, timbre.json)
         ShelfItem(timbre, craft, wave)
     } catch (e: RuntimeException) {
         Log.w("FactoryState", "timbre ${timbre.id} não abriu", e)
@@ -301,7 +308,7 @@ class FactoryState(
      * mudá-lo: a tela avisa, e [varyAnyway] segue.
      */
     fun vary() {
-        if (making) return
+        if (!canVary) return
         settle()
         showRelatives(emptyList())
         val origin = design ?: return
@@ -406,16 +413,10 @@ class FactoryState(
             settle()
             closeRelatives()
             remember()
-            put(benchOf(timbre.id, timbre.name, craft))
+            put(Bench(craft, BenchName(timbre.name), craft.note, timbre.id))
             hear = listen
         }
     }
-
-    private fun benchOf(id: String, name: String, craft: Craft) =
-        Bench(craft, BenchName(name), if (craft is Craft.Tone) toneNote(craft.tone) else Bench.MIDDLE_C, id)
-
-    /** A frase usa notas inteiras, e nenhuma parte dela pode sair do que se ouve bem. */
-    private fun toneNote(tone: ToneSettings) = ToneTimbre.note(tone).roundToInt().coerceIn(24, 96)
 
     /**
      * Guarda com [name]. Um timbre já guardado que só mudou de nome é renomeado; com o mesmo nome, fica com o som novo; com som e nome
@@ -453,13 +454,15 @@ class FactoryState(
     }
 
     fun erase(timbre: UserTimbre) {
-        erased = timbre
-        scope.launch { data.timbres.delete(timbre.id) }
+        scope.launch {
+            erased = Erased(timbre, data.songs.using(timbre.id))
+            data.timbres.delete(timbre.id)
+        }
     }
 
     /** Traz de volta o último apagado, com o mesmo id: as músicas que o usam continuam com ele. */
     fun restore() {
-        val timbre = erased ?: return
+        val timbre = erased?.timbre ?: return
         erased = null
         scope.launch { data.timbres.save(timbre.name, timbre.kind, timbre.json, timbre.id) }
     }
@@ -476,19 +479,20 @@ class FactoryState(
         return generateSequence(2) { it + 1 }.map { "$stem $it" }.first { it.lowercase() !in taken }
     }
 
-    internal fun receive(tone: ToneSettings, name: String, title: String, onReady: (String) -> Unit) {
-        this.title = title
+    /** Virar nota: guarda um som da área Frequência e diz o id dele, já pronto para tocar. O que está na bancada fica como estava. */
+    internal fun receive(craft: Craft, name: String, onReady: (String) -> Unit) {
         scope.launch {
-            val craft = Craft.Tone(tone)
-            // O mesmo som duas vezes abre o que já existe, em vez de encher a lista.
-            val same = data.timbres.observe().first().firstOrNull { it.kind == craft.kind && it.json == craft.json }
-            val label = same?.name ?: free(name)
-            val id = same?.id ?: data.timbres.save(label, craft.kind, craft.json)
-            val sounding = hub.tonePlaying.value
-            closeRelatives()
-            if (bench.id != id) remember()
-            put(benchOf(id, label, craft))
-            if (sounding) toggle()
+            // Um de cada vez, e o mesmo som duas vezes é o mesmo timbre: dois toques seguidos não enchem a lista.
+            val id = receiving.withLock {
+                val same = data.timbres.observe().first().firstOrNull { it.kind == craft.kind && it.json == craft.json }
+                same?.id ?: data.timbres.save(free(name), craft.kind, craft.json)
+            }
+            withContext(Dispatchers.Default) {
+                hub.bank.put(id, craft.kind, craft.json)
+                hub.bank.prepare(id)
+            }
+            // O som contínuo dá lugar às notas dele.
+            hub.playTone(false)
             onReady(id)
         }
     }

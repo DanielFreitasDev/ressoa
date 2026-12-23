@@ -64,6 +64,20 @@ internal class TestBench {
 
     fun open() = turn { enter("Fábrica") }
 
+    /** O que Virar nota faz com um som da área Frequência. Devolve o id do timbre. */
+    fun receive(craft: Craft, name: String): String {
+        var id: String? = null
+        state.receive(craft, name) { id = it }
+        waitFor("o timbre guardado") { id != null }
+        return checkNotNull(id)
+    }
+
+    /** O mesmo, com o timbre já aberto na bancada. */
+    fun openReceived(craft: Craft, name: String) {
+        val id = receive(craft, name)
+        change { open(id) }
+    }
+
     /** Toca [note] no piano da tela por [held] segundos e ouve mais [after] depois de soltar. */
     fun hear(note: Int = 60, held: Double = 1.0, after: Double = 1.0): Ear {
         // O que ainda soava da nota anterior não pode entrar na medida.

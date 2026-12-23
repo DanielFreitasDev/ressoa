@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -237,8 +238,10 @@ private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -
     }
 }
 
+/** Um som que veio da Frequência não tem barras, envelope nem filtro para mexer: sem controles, sem abas. */
 @Composable
 private fun Tabs(state: FactoryState, accent: () -> Color, sizes: PlateSizes, modifier: Modifier) {
+    if (state.design == null) return Spacer(modifier.height(sizes.tabs))
     val labels = listOf(
         stringResource(R.string.tab_harmonics), stringResource(R.string.tab_envelope), stringResource(R.string.tab_filter),
         stringResource(R.string.tab_movement), stringResource(R.string.tab_effects),
@@ -274,18 +277,23 @@ private fun Panel(state: FactoryState, accent: () -> Color, sizes: PlateSizes, m
     }
 }
 
-/** Um som que veio da Frequência toca como lá. Para mexer nele ou variar, vira barras, e pode mudar um pouco: a pessoa decide. */
+/**
+ * Um som que veio da Frequência toca como lá. Para mexer nele ou variar, vira barras, e pode mudar um pouco: a pessoa decide. Uma
+ * brincadeira nem isso pode, e a tela só conta o que ela é.
+ */
 @Composable
 private fun ToneCard(state: FactoryState, modifier: Modifier) {
     Column(
         modifier.plateScroll().padding(horizontal = 32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         Alignment.CenterHorizontally,
     ) {
+        val toy = state.bench.craft is Craft.Toy
         Text(
-            stringResource(if (state.varying) R.string.tone_vary_text else R.string.tone_text),
+            stringResource(if (toy) R.string.toy_text else if (state.varying) R.string.tone_vary_text else R.string.tone_text),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Ressoa.material.resting,
             style = RessoaType.material.bodyLarge, textAlign = TextAlign.Center,
         )
+        if (toy) return@Column
         if (state.varying) PlateKey(stringResource(R.string.tone_vary), state::varyAnyway)
         else PlateKey(stringResource(R.string.tone_reshape), state::reshape)
     }
@@ -364,7 +372,7 @@ private fun UndoKey(state: FactoryState, named: Boolean, modifier: Modifier) {
 private fun VaryKey(state: FactoryState, glow: FactoryGlow, named: Boolean, modifier: Modifier) {
     val name = stringResource(R.string.vary)
     PlateKey(
-        if (named) name else "", state::vary, modifier, name, RessoaIcons.Effect, selected = state.varying, enabled = !state.making,
+        if (named) name else "", state::vary, modifier, name, RessoaIcons.Effect, selected = state.varying, enabled = state.canVary,
         accent = { glow.color.value },
     )
 }

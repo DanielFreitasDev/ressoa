@@ -78,7 +78,7 @@ import app.ressoa.feature.create.CreateMini
 import app.ressoa.feature.create.CreateScreen
 import app.ressoa.feature.editor.EditorScreen
 import app.ressoa.feature.factory.FactoryScreen
-import app.ressoa.feature.factory.rememberToneToNote
+import app.ressoa.feature.factory.rememberToNote
 import app.ressoa.feature.frequency.FrequencyScreen
 import app.ressoa.feature.frequency.rememberFrequencyGlow
 import app.ressoa.feature.notes.NotesScreen
@@ -245,13 +245,16 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     predictivePopTransitionSpec = { crossfade() },
                     entryProvider = entryProvider {
                         entry<FrequencyKey> {
-                            val toNote = rememberToneToNote(container.factory) {
-                                // Cada toque faz um som novo: aqui o segundo se reconhece pela tela, que já mudou.
-                                if (backStack.last() == FrequencyKey) push(FactoryKey(it))
+                            val toNote = rememberToNote(container.factory) { id ->
+                                // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
+                                if (backStack.last() == FrequencyKey) {
+                                    container.notes.choose(id)
+                                    open(areas.indexOf(NotesKey))
+                                }
                             }
                             FrequencyScreen(
                                 container.frequency, toneGlow, onFullScreen = { full = true },
-                                onToNote = { toNote(container.frequency.tone) },
+                                onToNote = { toNote(container.frequency.tone, container.frequency.toyNote) },
                             )
                         }
                         entry<NotesKey> {

@@ -27,6 +27,10 @@
     <string name="mine_duplicate">Duplicate</string>
     <string name="mine_erase">Delete</string>
     <string name="mine_erased">%1$s was deleted</string>
+    <plurals name="mine_erased_used">
+        <item quantity="one">%1$s was deleted. One of your songs uses this sound and will play with a neutral one.</item>
+        <item quantity="other">%1$s was deleted. %2$d of your songs use this sound and will play with a neutral one.</item>
+    </plurals>
     <string name="harmonic">Harmonic %1$d</string>
     <string name="harmonic_now">Harmonic %1$d: %2$d%%</string>
     <string name="envelope_let_go">key released</string>
@@ -36,6 +40,7 @@
     <string name="unison_many">%1$d voices</string>
     <string name="tone_text">This sound came from Frequency and plays just like there. To shape it, turn it into bars. It may change a little.</string>
     <string name="tone_reshape">Turn into bars</string>
+    <string name="toy_text">This toy came from Frequency and plays on every note. It is a recording, so it has no bars to change.</string>
     <string name="tone_vary_text">To vary it, this sound turns into bars and may change a little. If you don’t like it, tap Undo.</string>
     <string name="tone_vary">Vary anyway</string>
     <string name="tone_still">%1$s in %2$s</string>

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -56,9 +57,13 @@ internal fun MyTimbres(
         AnimatedVisibility(erased != null, enter = unfold, exit = fold) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    erased?.let { stringResource(R.string.mine_erased, it.name) }.orEmpty(),
+                    when {
+                        erased == null -> ""
+                        erased.songs == 0 -> stringResource(R.string.mine_erased, erased.timbre.name)
+                        else -> pluralStringResource(R.plurals.mine_erased_used, erased.songs, erased.timbre.name, erased.songs)
+                    },
                     Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    color = m.resting, style = RessoaType.material.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = m.resting, style = RessoaType.material.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis,
                 )
                 QuietAction(stringResource(R.string.undo), RessoaIcons.Undo, state::restore)
             }
