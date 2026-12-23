@@ -75,8 +75,8 @@ class StageSpace {
     }
 
     /**
-     * Duas áreas encostadas empurrariam a areia uma para a outra, e ela ficaria presa na emenda. A menor passa a continuar por baixo da
-     * maior, e só sobram saídas para o palco.
+     * Duas áreas encostadas, ou sobrepostas pela margem de cada uma, empurrariam a areia uma para a outra, e ela ficaria presa na
+     * emenda. A menor passa a continuar por baixo da maior, e só sobram saídas para o palco.
      */
     private fun joinNeighbors(settings: StageSettings) {
         for (i in 0 until coveredCount) {
@@ -86,12 +86,12 @@ class StageSpace {
                 val b = settings.covered[k]
                 if (k == i) continue
                 if (b[0] <= a[0] + SEAM && b[2] >= a[2] - SEAM) {
-                    if (abs(b[1] - a[3]) < SEAM) a[3] = b[3]
-                    if (abs(b[3] - a[1]) < SEAM) a[1] = b[1]
+                    if (b[1] <= a[3] + SEAM && b[1] > a[1]) a[3] = max(a[3], b[3])
+                    if (b[3] >= a[1] - SEAM && b[3] < a[3]) a[1] = min(a[1], b[1])
                 }
                 if (b[1] <= a[1] + SEAM && b[3] >= a[3] - SEAM) {
-                    if (abs(b[0] - a[2]) < SEAM) a[2] = b[2]
-                    if (abs(b[2] - a[0]) < SEAM) a[0] = b[0]
+                    if (b[0] <= a[2] + SEAM && b[0] > a[0]) a[2] = max(a[2], b[2])
+                    if (b[2] >= a[0] - SEAM && b[2] < a[2]) a[0] = min(a[0], b[0])
                 }
             }
         }

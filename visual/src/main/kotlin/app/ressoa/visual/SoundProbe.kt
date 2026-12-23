@@ -1,8 +1,8 @@
 package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
-import app.ressoa.engine.WaveKind
 import app.ressoa.theory.Pitch
+import app.ressoa.theory.Role
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -50,30 +50,13 @@ class SoundProbe(private val engine: AudioEngine) {
             v.pan = snapshot[at + 5]
             v.age = abs(snapshot[at + 6])
             v.releasing = snapshot[at + 6] < 0f
-            shape(v, WaveKind.entries.getOrElse(snapshot[at + 2].toInt()) { WaveKind.SINE })
-            if (!v.releasing && v.level > loudest && v.noise < 0.5f) {
+            VoiceForms.describe(v, snapshot[at + 2].toInt())
+            if (!v.releasing && v.level > loudest && v.noise < 0.5f && v.role != Role.DRUMS) {
                 loudest = v.level
                 f.leadMidi = Pitch.hzToMidi(v.hz)
             }
         }
         f.voiceCount = n
-    }
-
-    private fun shape(v: SoundVoice, wave: WaveKind) {
-        v.sine = 0f
-        v.triangle = 0f
-        v.square = 0f
-        v.saw = 0f
-        v.noise = 0f
-        when (wave) {
-            WaveKind.TRIANGLE -> v.triangle = 1f
-            WaveKind.SQUARE, WaveKind.PULSE, WaveKind.STAIRS -> v.square = 1f
-            WaveKind.SAW_UP, WaveKind.SAW_DOWN -> v.saw = 1f
-            WaveKind.HALF_SINE -> { v.sine = 0.5f; v.saw = 0.5f }
-            WaveKind.WHITE_NOISE, WaveKind.PINK_NOISE, WaveKind.BROWN_NOISE -> v.noise = 1f
-            WaveKind.DRAWN -> { v.sine = 0.4f; v.triangle = 0.2f; v.square = 0.2f; v.saw = 0.2f }
-            WaveKind.SINE -> v.sine = 1f
-        }
     }
 
     companion object {

@@ -145,7 +145,8 @@ class ScopeEffect : GlEffect {
         apart += ((if (split) 1f else 0f) - apart) * (1f - exp(-dt / 0.22f))
         if (!loud) return
 
-        val wanted = settings.theme.note(frame.leadMidi)
+        // Ruído não tem altura, e por isso não tem cor.
+        val wanted = if (isNoise(frame)) settings.theme.grainColor else settings.theme.note(frame.leadMidi)
         tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
         tinted = true
         for (t in 0 until THREADS) shareColors(frame, settings, t, dt)

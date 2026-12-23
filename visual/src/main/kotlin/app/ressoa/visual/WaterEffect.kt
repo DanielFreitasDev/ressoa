@@ -79,7 +79,7 @@ class WaterEffect : ShaderEffect {
             }
             if (v.tone) feedTone(v, tone++, tones, settings) else feedNote(v, settings)
         }
-        rain(noise, dt, frame, settings, space)
+        rain(noise, dt, space)
         touch(settings, space)
         move(dt, settings)
 
@@ -181,7 +181,7 @@ class WaterEffect : ShaderEffect {
     }
 
     /** Ruído não tem altura nem centro: cai como chuva. */
-    private fun rain(level: Float, dt: Float, frame: SoundFrame, settings: StageSettings, space: StageSpace) {
+    private fun rain(level: Float, dt: Float, space: StageSpace) {
         if (level < 0.02f) return
         dropsOwed = min(2f, dropsOwed + dt * (4f + 9f * level))
         while (dropsOwed >= 1f) {
@@ -196,8 +196,7 @@ class WaterEffect : ShaderEffect {
             s.wantedSteep = s.steep
             s.second = 0f
             s.third = 0f
-            s.tinted = 0.35f
-            s.color = settings.theme.note(frame.leadMidi)
+            s.tinted = 0f
         }
     }
 

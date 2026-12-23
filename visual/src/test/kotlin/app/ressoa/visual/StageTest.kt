@@ -1,6 +1,14 @@
 package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.SoundBank
+import app.ressoa.engine.SoundShape
+import app.ressoa.theory.Kit
+import app.ressoa.theory.Note
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Timbres
+import app.ressoa.theory.Track
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
@@ -102,6 +110,14 @@ class StageTest {
         }
         val space = StageSpace().apply { fit(settings, 1440, 3120, bleeds = true) }
         assertEquals(space.covered[7], space.covered[3], "o número continua por baixo do painel")
+        // Com a margem em volta de cada texto, elas se sobrepõem.
+        settings.covered[0][3] = 1820f
+        settings.covered[1][1] = 1700f
+        space.fit(settings, 1440, 3120, bleeds = true)
+        assertEquals(space.covered[7], space.covered[3])
+        settings.covered[0][3] = 1760f
+        settings.covered[1][1] = 1760f
+        space.fit(settings, 1440, 3120, bleeds = true)
         assertEquals(space.y(1530f), space.covered[1])
         assertEquals(space.y(1760f), space.covered[5], "o painel não muda")
     }
@@ -159,6 +175,38 @@ class StageTest {
                 assertEquals(0.0, turns - Math.rint(turns), 0.02, "quadro $k mostra outro trecho da onda")
             }
             before = start
+        }
+    }
+
+    @Test
+    fun `a sonda sabe a forma de cada timbre e separa a bateria das notas`() {
+        val v = SoundVoice()
+        for (id in Timbres.all.map { it.id } + Kit.entries.map { it.id }) {
+            v.hz = 440.0
+            VoiceForms.describe(v, SoundShape.of(id))
+            assertEquals(1f, v.sine + v.triangle + v.square + v.saw + v.noise, 1e-6f, id)
+            assertEquals(Kit.byId(id) != null, v.role == Role.DRUMS, id)
+        }
+        val bank = SoundBank({ error("não deveria abrir $it") })
+        val song = Song(
+            id = "sonda", title = "Sonda", lengthTicks = Song.PPQ * 4,
+            tracks = listOf(
+                Track(Role.MELODY, "supersaw", listOf(Note(0, 900, 69, 60))),
+                Track(Role.DRUMS, Kit.TR909.id, listOf(Note(0, 60, 36, 127), Note(0, 60, 42, 127))),
+            ),
+        )
+        bank.prepare(song)
+        AudioEngine(bank).use { engine ->
+            assertTrue(engine.song.load(song))
+            engine.song.play()
+            val probe = SoundProbe(engine)
+            engine.render(2400)
+            val f = probe.update(engine.frames, 0.05f)
+            val voices = f.voices.take(f.voiceCount)
+            assertEquals(1f, voices.single { it.role != Role.DRUMS }.saw)
+            val drums = voices.filter { it.role == Role.DRUMS }.sortedBy { it.hz }
+            assertEquals(listOf(0f, 1f), drums.map { it.noise }, "bumbo tem altura e chimbal não: ${drums.map { it.hz }}")
+            assertEquals(69.0, f.leadMidi, 0.6, "a bateria não pode dar a cor da tela")
         }
     }
 
