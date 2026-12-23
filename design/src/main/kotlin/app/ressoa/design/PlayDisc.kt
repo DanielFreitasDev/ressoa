@@ -55,7 +55,9 @@ fun PlayDisc(
     turn: () -> Float = { 0f },
 ) {
     val icon = remember { Path() }
-    ShapeDisc(playing, shape, noteColor, description, onToggle, modifier, size, turn) { lit, reach, ink -> drawPlayIcon(icon, lit, reach, ink) }
+    ShapeDisc(playing, shape, noteColor, description, onToggle, modifier, size, turn) { lit, reach, ink ->
+        drawPlayIcon(icon, lit, reach, ink)
+    }
 }
 
 /**
