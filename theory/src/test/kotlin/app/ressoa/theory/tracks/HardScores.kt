@@ -27,6 +27,11 @@ object HardScores {
         tunes = mapOf(
             "tema" to STADIUM,
             "tema2" to STADIUM.vary(6 to "bb5:4 g5:4 eb6:6 d6:2", 7 to "a5:4 f5:2 a5:2 c6:6 a5:2", 8 to "bb5:4 a5:4 g5:8"),
+            // O estádio canta de novo no fim, com outra segunda metade.
+            "tema3" to STADIUM.vary(5 to "g5:4 d5:2 g5:2 bb5:6 a5:2", 6 to "g5:4 eb5:4 g5:8", 7 to "f5:6 a5:2 c5:8",
+                8 to "d5:4 bb4:4 d5:8"),
+            "tema4" to STADIUM.vary(5 to "g5:4 d5:2 g5:2 bb5:6 c6:2", 6 to "bb5:4 g5:2 bb5:2 eb6:8", 7 to "c6:6 a5:2 f5:8",
+                8 to "d5:4 f5:4 g5:8"),
             "pisada" to STOMP,
             "pisada2" to STOMP.vary(
                 4 to "f4:3 a4:3 d5:2 a4:6 r:2", 6 to "g4:3 bb4:3 d5:2 bb5:6 r:2", 7 to "f5:3 c5:3 a4:2 a4:4 c5:4",
@@ -55,7 +60,7 @@ object HardScores {
             K 16 a: tema tema2
             U 12 a
             D/A 16 p: trovoada trovoada2
-            D/B 16 a: tema tema2
+            D/B 16 a: tema3 tema4
             O 8 p: _ fim
         """,
         // O rufo desta subida já bate com a força do bumbo: sem este recuo o drop não cresce.

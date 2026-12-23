@@ -525,6 +525,9 @@ object HouseScores {
             "brisa" to "g4:2 b4:2 d5:4 g5:8 | e5:2 c#5:2 a4:4 e5:8 | g4:2 b4:2 e5:4 g5:8 | e5:4 c#5:4 a4:8 | g4:2 b4:2 d5:4 g5:8 | " +
                 "a4:2 c#5:2 e5:4 a5:8 | " +
                 "c#6:4 a5:4 f#5:8 | d5:4 e5:4 f#5:8",
+            // A brisa já soou duas vezes: na despedida ela sobe onde antes descia.
+            "brisa2" to "g4:2 b4:2 d5:4 g5:8 | e5:2 c#5:2 a4:4 e5:8 | g4:2 b4:2 e5:4 g5:8 | e5:4 c#5:4 a4:8 | " +
+                "d5:2 g5:2 b5:4 g5:8 | c#5:2 e5:2 a5:4 c#6:8 | a5:2 c#6:2 e6:4 f#5:8 | b5:4 a5:4 f#5:8",
             "gancho" to BOARDWALK_DROP,
             "gancho2" to BOARDWALK_DROP.vary(4 to "c#5:2 e5:2 f#5:2 a5:6 r:4", 6 to "r:4 d5:2 g5:4 d6:4 r:2", 8 to "d5:3 c#5:3 b4:8 r:2"),
             "volta" to BOARDWALK_DROP.vary(
@@ -547,7 +550,7 @@ object HouseScores {
             B 8 b: brisa
             U 8 a
             D/C 16 d: volta volta2
-            D/B 8 b: brisa
+            D/B 8 b: brisa2
             O 8 a: _ fim
         """,
         // O tempo segurado no fim do compasso é onde o baixo se arrasta até a nota seguinte.

@@ -135,7 +135,8 @@ private object Lifts {
         25 to "COUNTER chip-lead 2.5, ARPEGGIO square 3.0, BASS bass-synthwave 1.0 2.6, REST -1.0",
         26 to "COUNTER fm-keys 4.0, COUNTER supersaw 1.5, BASS bass-synthwave 3.0, DRUMS kit-synthwave 1.0",
         27 to "COUNTER synth-choir 5.5, PAD pad-dark 2.0, ARPEGGIO mallet 2.0, DRUMS kit-brazil 1.5",
-        28 to "COUNTER mallet 1.5, COUNTER synth-flute 3.0, BASS bass-slap-house 3.0",
+        28 to "COUNTER mallet 1.5, COUNTER synth-flute 3.0, BASS bass-slap-house 3.0 2.1, " +
+            "DRUMS kit-brazil 6.0 0, REST -1.5",
         29 to "REST -0.8, BASS log-drum 0 2.0, COUNTER synth-flute 3.0, COUNTER log-drum 3.0",
         30 to "COUNTER synth-strings 2.5, COUNTER synth-flute 3.0, ARPEGGIO glass 3.0, DRUMS kit-brazil 6.0",
     )
