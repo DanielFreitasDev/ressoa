@@ -6,6 +6,7 @@ namespace ressoa {
 
 namespace {
 constexpr float kBassHz = 120.0f, kTrebleHz = 5000.0f, kShelfQ = 0.7071f;
+constexpr float kShakeQ = 1.4f;  // pouco menos de uma oitava em volta do ponto da caixinha
 constexpr float kInaudible = 1.0e-4f;  // -80 dBFS
 }  // namespace
 
@@ -49,6 +50,7 @@ Mixer::Mixer() : musicDb_(perControl(0.03f, 0.0)) {
   glue_.setKnee(10.0f);
   tone_.setEnabled(EqBand::LowShelf, true);
   tone_.setEnabled(EqBand::HighShelf, true);
+  tone_.setEnabled(EqBand::Bell1, true);
   retime();
 }
 
@@ -83,6 +85,14 @@ void Mixer::setOutput(OutputParam param, float value) {
     case OutputParam::SpeakerLowHz: harmonics_.setLimitHz(value); break;
     case OutputParam::BassHarmonics: harmonics_.setAmount(value); break;
     case OutputParam::MusicGainDb: musicDb_.set(static_cast<double>(within(value, -60.0f, 24.0f))); break;
+    case OutputParam::ShakeHz:
+      shakeHz_ = value;
+      tone_.setBand(EqBand::Bell1, shakeHz_, shakeDb_, kShakeQ);
+      break;
+    case OutputParam::ShakeDb:
+      shakeDb_ = value;
+      tone_.setBand(EqBand::Bell1, shakeHz_, shakeDb_, kShakeQ);
+      break;
     case OutputParam::Count: break;
   }
 }

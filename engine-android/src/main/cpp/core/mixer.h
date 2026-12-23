@@ -19,7 +19,7 @@
 namespace ressoa {
 
 // Controles ao vivo da saída. Os números fazem parte do contrato com o Kotlin.
-enum class OutputParam : int32_t { BassDb = 0, TrebleDb, DjFilter, SpeakerLowHz, BassHarmonics, MusicGainDb, Count };
+enum class OutputParam : int32_t { BassDb = 0, TrebleDb, DjFilter, SpeakerLowHz, BassHarmonics, MusicGainDb, ShakeHz, ShakeDb, Count };
 
 using Voices = std::array<BusBlock, kChannels>;
 using Heard = std::array<bool, kChannels>;
@@ -83,6 +83,7 @@ class Mixer {
   double delayBeats_ = 0.75, beat_ = 0.5;
   float delaySeconds_ = 0.375f;
   int faded_ = 1 << 24;
+  float shakeHz_ = 60.0f, shakeDb_ = 0.0f;
 };
 
 }  // namespace ressoa

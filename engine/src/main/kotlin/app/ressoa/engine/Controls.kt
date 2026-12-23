@@ -67,6 +67,10 @@ enum class OutputParam {
 
     /** Volume da música, sem mexer nas notas ao vivo nem na área Frequência. */
     MUSIC_GAIN_DB,
+
+    /** Onde a caixinha mais treme. [SHAKE_DB] reforça o grave em volta deste ponto; 0 dB não mexe no som. */
+    SHAKE_HZ,
+    SHAKE_DB,
 }
 
 /** O que a música está fazendo, na ordem de `Phase` em `sequencer.h`. */

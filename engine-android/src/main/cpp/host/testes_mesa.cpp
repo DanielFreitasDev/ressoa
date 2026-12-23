@@ -84,6 +84,7 @@ CASO("estalos: mexer em tudo com 60 Hz soando fica abaixo de -80 dBFS acima de 1
       {"harmônicos para caixinha", saida(OutputParam::BassHarmonics, 1, 0)},
       {"corte da caixinha", saida(OutputParam::SpeakerLowHz, 90, 0)},
       {"ganho da música", saida(OutputParam::MusicGainDb, -24, 0)},
+      {"ponto da caixinha", [](Palco& p, bool x) { p.saida(OutputParam::ShakeHz, x ? 60 : 120); p.saida(OutputParam::ShakeDb, x ? 8 : 0); }},
       {"pausar e retomar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongPause : Cmd::SongPlay); }},
       {"parar e tocar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongStop : Cmd::SongPlay, 0, x ? 0.05 : 0.0); }},
       {"pular", [](Palco& p, bool x) { p.manda(Cmd::SongSeek, 0, x ? 9600 : 4800); }},
@@ -391,6 +392,29 @@ CASO("arquivo do celular: outra thread enche a fila e nenhuma amostra se perde")
     erros += g.l[i + Limiter::kLatency] != x[i * 2] || g.r[i + Limiter::kLatency] != x[i * 2 + 1];
   std::printf("  %d quadros, %zu diferentes, fila seca %d vezes\n", kTotal, erros, f->underruns());
   CONFERE(erros == 0 && f->underruns() == 0 && f->ended(), "%zu erros", erros);
+}
+
+CASO("ponto da caixinha: reforça o grave em volta dele e deixa o resto como estava") {
+  const auto volume = [](double hz, double ponto, double reforco) {
+    auto f = std::make_shared<PcmSource>(48000, 3.0f);
+    std::vector<float> x(48000 * 2 * 2);
+    for (size_t i = 0; i < x.size() / 2; ++i)
+      x[i * 2] = x[i * 2 + 1] = static_cast<float>(0.1 * std::sin(kTwoPi * std::fmod(hz * static_cast<double>(i) / 48000.0, 1.0)));
+    f->write(x.data(), 48000 * 2);
+    f->setPlaying(true);
+    Palco p;
+    p.saida(OutputParam::ShakeHz, ponto);
+    p.saida(OutputParam::ShakeDb, reforco);
+    p.motor->attachFile(f);
+    const auto g = p.grava(1.8);
+    return db(medidas::amplitudeEm(g.l, hz, 24000, 84000) / 0.1);
+  };
+  for (const double ponto : {48.0, 62.0, 90.0}) {
+    const double nele = volume(ponto, ponto, 8.0), acima = volume(ponto * 2.0, ponto, 8.0), voz = volume(1000.0, ponto, 8.0);
+    std::printf("  %3.0f Hz: %+.2f dB nele, %+.2f uma oitava acima, %+.2f em 1 kHz\n", ponto, nele, acima, voz);
+    CONFERE(std::abs(nele - 8.0) < 0.3 && acima < 3.0 && std::abs(voz) < 0.1, "%.2f, %.2f e %.2f dB", nele, acima, voz);
+  }
+  CONFERE(std::abs(volume(62.0, 62.0, 0.0)) < 0.001, "com 0 dB o som mudou");
 }
 
 CASO("arquivo do celular: pausar, pular e secar não estala, e a posição acompanha") {
