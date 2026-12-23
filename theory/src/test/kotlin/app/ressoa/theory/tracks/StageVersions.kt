@@ -23,6 +23,8 @@ object StageVersions {
             'l' to "i | i | i° | vø | i | i | bIII | bIII",
             'u' to "V | V+ V | V | V",
             'f' to "i | i | i V | i",
+            'c' to "i | i° vø | i bVI | i bVI",
+            'd' to "i°7 | i°7 | bVI i | V i",
         ),
         themes = mapOf(
             "grave" to listOf(bars(2, 5)),
@@ -30,6 +32,10 @@ object StageVersions {
             "agudo" to listOf(bars(6, 9, octave = 1)),
             "quinta" to listOf(bars(10, 13)),
             "quinta2" to listOf(bars(14, 17)),
+            "quinta3" to listOf(bars(58, 61)),
+            "cheio" to listOf(bars(46, 49)),
+            // Os golpes secos do fim da peça, com a corrida entre eles.
+            "golpes" to listOf(bars(74, 77)),
             "lento" to listOf(bars(6, 9, 2.0)),
             "fim" to listOf(Cut(76, 0.0, 77, 9.0, 1.0, 24.0, hold = 64.0)),
         ),
@@ -40,33 +46,33 @@ object StageVersions {
             D/A 16 ttqt: tema agudo quinta2 agudo
             K 16 lt: lento grave grave
             U 8 qu: quinta quinta2
-            D/A 16 ttqt: tema agudo quinta2 agudo
-            D/B 8 q: quinta2 quinta2
+            D/A 16 tqcq: tema quinta2 cheio quinta3
+            D/B 8 td: agudo golpes
             O 8 tf: grave fim
         """,
         layers = with(ClubStyles.PSYTRANCE) {
             listOf(
                 use(Role.MELODY, "lead-sharp", sound = { it.copy(delay = 0.15f, drive = 0.1f) }),
                 use(
-                    Role.ARPEGGIO, "square", "...1 1111 22 1122 ..33 22 2211 33 1.", "0.12.01.2.10.213", "01.2.0.1302.1.0.",
+                    Role.ARPEGGIO, "square", "...1 1111 22 1122 ..33 22 22.. 33 1.", "0.12.01.2.10.213", "01.2.0.1302.1.0.",
                     "0.0.3.1.0.2.1.3.", motions = listOf(
                         Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.WAVE, 350f, 6000f, 8),
                         Motion(AutomationTarget.RESONANCE, Motion.Shape.WAVE, 0.2f, 0.75f, 4),
                     ),
                 ),
-                use(Role.BASS, "bass-gallop", ".111 1111 .. 1111 .... .. 1111 22 11"),
+                use(Role.BASS, "bass-gallop", ".111 1111 .. 1111 .... .. 1122 22 11"),
                 use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "pad-dark", "11.. .... 11 ..11 1111 11 1111 11 11"),
+                use(Role.PAD, "pad-dark", "11.. .... 11 ..11 1111 11 ..11 11 11"),
                 double("theremin", ".... .... .1 ..11 .... .1 1111 11 ..", semitones = 0, gain = -9f),
-                double("lead-hoover", ".... .... .. .... .... .. 1111 11 ..", semitones = 0, gain = -7f),
-                perc(Kit.TR909, ".... ..mm .. mmmm .... .. mmmm mm m.", Drum.CONGA_MUTE to "...x..x..x....x.",
+                double("lead-hoover", ".... .... .. .... .... .. 11.. 11 ..", semitones = 0, gain = -7f),
+                perc(Kit.TR909, ".... ..mm .. mmmm .... .. mm.. mm m.", Drum.CONGA_MUTE to "...x..x..x....x.",
                     Drum.SHAKER to "xoo,xoo,xoo,xoo,",
                     gain = -9f, pan = -0.25f),
             ) + fx("fx-siren", "fx-impact", "fx-downlifter", gain = -10f)
         },
         voices = listOf(
             // Os pés dos trolls: só as colcheias da cabeça do tema, uma oitava abaixo.
-            motif("string-pluck", "..11 .... 11 .... 1111 11 .... .. ..", Cell("grave", 0, 16), center = 52, gain = -7f, gate = 1.0),
+            motif("string-pluck", "..11 .... 11 .... 1111 11 ..11 11 ..", Cell("grave", 0, 16), center = 52, gain = -7f, gate = 1.0),
         ),
         factPt = "Grieg dizia não suportar ouvir esta peça, que para ele cheirava a esterco de vaca.",
         factEn = "Grieg said he could not bear to hear this piece, which to him reeked of cowpats.",
@@ -83,10 +89,13 @@ object StageVersions {
             'u' to "bVII bVII7 | v | iv | II7 i | v | iv bVI7 | bII bII7 | V7",
             'l' to "i | iv7 | i | i | i | iv7 | i | i",
             'f' to "i | i | i bVII7 | i",
+            'd' to "bII iv | V iv | bII iv | V iv | bII | iiø V7 | bII | iiø V7",
         ),
         themes = mapOf(
             "cisne" to listOf(bars(2, 9)),
             "voo" to listOf(bars(10, 13), bars(15, 18, at = 64.0)),
+            // O clímax em tercinas da orquestra inteira.
+            "drama" to listOf(bars(34, 41)),
             "lago" to listOf(bars(2, 4, 2.0), Cut(5, 0.0, 5, 1.0, 2.0, 96.0, hold = 111.0)),
             "fim" to listOf(Cut(7, 0.0, 9, 1.0, 1.0, 16.0, hold = 64.0)),
         ),
@@ -97,25 +106,25 @@ object StageVersions {
             D/A 16 av: cisne voo
             K 16 la: lago cisne
             U 8 u: voo
-            D/A 16 av: cisne voo
+            D/A 16 ad: cisne drama
             D/B 8 v: voo
             O 8 af: _ fim
         """,
         layers = with(ClubStyles.PROGRESSIVE_HOUSE) {
             listOf(
                 use(Role.MELODY, "lead-soft", sound = { it.copy(reverb = 0.4f) }),
-                use(Role.HARMONY, "supersaw", ".... .... .. ..11 .... .1 2222 22 1.", "x--x--x-x--x--x-", "x-..x-..x-x-..x-"),
-                use(Role.ARPEGGIO, "pluck", ".111 1111 11 2222 ..11 11 2222 22 11", "0-2-1-3-2-1-3-2-", "0.12.3.10.12.3.2"),
+                use(Role.HARMONY, "supersaw", ".... .... .. ..11 .... .1 ..22 22 1.", "x--x--x-x--x--x-", "x-..x-..x-x-..x-"),
+                use(Role.ARPEGGIO, "pluck", ".111 1111 11 2222 ..11 11 22.. 22 11", "0-2-1-3-2-1-3-2-", "0.12.3.10.12.3.2"),
                 use(Role.BASS, "bass-synthwave", "..11 1111 .. 1111 .... .. 2222 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "synth-strings", "1111 ..11 11 ..11 1111 11 1111 11 11"),
+                use(Role.PAD, "synth-strings", "1111 ..11 11 .... 1111 11 11.. 11 11"),
                 double("supersaw", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -5f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
             // O balanço si-dó-ré-mi da segunda metade do compasso vira o eco das cordas.
-            motif("string-pluck", ".... 1111 .. 1111 .... .. 1111 11 ..", Cell("cisne", 0, 16), center = 59, gain = -10f, pan = 0.35f),
+            motif("string-pluck", ".... 1111 .. 1111 .... .. ..11 11 ..", Cell("cisne", 0, 16), center = 59, gain = -10f, pan = 0.35f),
             quote("synth-flute", ". | . | . | . | lago cisne | . | . | . | .", octave = 0, gain = -5f, duck = 0f, reverb = 0.5f),
         ),
         factPt = "Quase toda companhia dança hoje a versão de 1895, de Petipa e Ivanov, e não a da estreia.",
@@ -132,10 +141,19 @@ object StageVersions {
             'b' to "i iv7 | i°7 I7 | i°7 bvi°7 | iv7 i7 | II7 | I7 | bVII7 | V7 i",
             'u' to "i | i | iv | iv | bVI | II7 | V | V",
             'f' to "i | i bVII7 | bVII7 V7 | i",
+            'k' to "i | iv7 iv6 | i°7 | I7 | i°7 | bvi°7 | iv7 | i7 | " +
+                "bVI7 | iv°7 | bVI i | #iv°7 | iiiø | II7 | V | V",
+            'm' to "IV7 | viø V | i viø | bVII v7 | IV7 | viø V | i viø | bVII v7",
+            's' to "IV7 viø | ii7 V7 | IV7 i | iv V | II7 | I7 | bVII7 | V7 i",
         ),
         themes = mapOf(
             "fada" to listOf(bars(5, 12, 2.0)),
             "fada2" to listOf(bars(13, 20, 2.0)),
+            // A pausa ouve o tema na metade desta velocidade. O último drop responde com o meio da dança e a subida dele até o Si.
+            "sonho" to listOf(bars(5, 12, 4.0)),
+            "ponta" to listOf(bars(21, 28, 2.0)),
+            "subida" to listOf(bars(29, 32, 2.0)),
+            "cauda" to listOf(bars(17, 20, 2.0)),
             "fim" to listOf(Cut(19, 2.0, 20, 5.0, 2.0, 24.0, hold = 64.0)),
         ),
         form = """
@@ -143,27 +161,27 @@ object StageVersions {
             A 16 ab: fada fada2
             U 8 u
             D/A 16 ab: fada fada2
-            K 16 ab: fada fada2
+            K 16 k: sonho
             U 8 u
-            D/A 16 ab: fada fada2
-            D/B 8 b: fada2
+            D/A 16 am: fada ponta
+            D/B 8 s: subida cauda
             O 8 uf: _ fim
         """,
         layers = with(ClubStyles.TRAP) {
             listOf(
                 use(Role.MELODY, "bell"),
-                use(Role.ARPEGGIO, "string-pluck", ".. ..11 11 .... ..11 11 2222 22 1.", "0-1-2-3-0-1-2-3-", "0.12.3.00.12.3.2"),
+                use(Role.ARPEGGIO, "string-pluck", ".. ..11 11 .... ..11 11 ..22 22 1.", "0-1-2-3-0-1-2-3-", "0.12.3.00.12.3.2"),
                 use(Role.BASS, "bass-808", ".. 1111 .. 1111 .... .. 2222 22 11", sound = { it.copy(legato = false) }),
                 use(Role.DRUMS, Kit.TRAP.id, ".l llmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "synth-choir", ".1 .... 11 ..11 1111 11 1111 11 11"),
-                use(Role.HARMONY, "synth-brass", ".. .... .1 1122 .... .1 2222 22 1.", "x-....x-........", "x-..x-....x-...."),
+                use(Role.PAD, "synth-choir", ".1 .... 11 ..11 1111 11 ..11 11 11"),
+                use(Role.HARMONY, "synth-brass", ".. .... .1 1122 .... .1 22.. 22 1.", "x-....x-........", "x-..x-....x-...."),
                 double("lead-hoover", ".. .... .. 1111 .... .. 1111 11 ..", semitones = -12, gain = -5f),
-                double("glass", "11 .... .. .... 1111 .. ..11 11 1.", semitones = 0, gain = -9f),
+                double("glass", "11 .... .. .... 1111 .. 11.. 11 1.", semitones = 0, gain = -9f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
             // O clarone que desce no original responde aqui, com um timbre rasgado, no buraco do primeiro tempo.
-            motif("bass-growl", ".. .... .. 1111 .... .. 1111 11 ..", Cell("fada", 8, 16), center = 48, gain = -9f, gate = 1.5,
+            motif("bass-growl", ".. .... .. 1111 .... .. 11.. 11 ..", Cell("fada", 8, 16), center = 48, gain = -9f, gate = 1.5,
                 pan = -0.2f),
         ),
         factPt = "Antes da Fada, Tchaikovsky já tinha usado a celesta em outra obra: a balada sinfônica O Voivoda.",
@@ -205,7 +223,7 @@ object StageVersions {
             "fim" to listOf(Cut(5, -2.0, 5, 13.0, 2.0 / 3, 40.0, hold = 64.0)),
         ),
         form = """
-            I 16 ddcc: _ _ _ cavalgada
+            I 16 cdcc: _ _ _ cavalgada
             A 16 crgg: cavalgada resposta chamado chamado
             U 8 gu: chamado chamado
             D/A 16 crcr: cavalgada resposta cavalgada resposta
@@ -218,18 +236,20 @@ object StageVersions {
         layers = with(ClubStyles.ELECTRO_HOUSE) {
             listOf(
                 use(Role.MELODY, "lead-sharp", sound = { it.copy(reverb = 0.3f) }, motions = opening(1800f, 13000f)),
-                use(Role.HARMONY, "square", ".... ..11 .. 1111 ... .. 2222 22 1.", "x..x..x.....", "x.xx.xx....."),
+                use(Role.HARMONY, "square", ".... ..11 .. 1111 ... .. 22.. 22 1.", "x..x..x.....", "x.xx.xx....."),
                 use(Role.BASS, "bass-growl", "..11 1111 .. 1212 ... .. 2222 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 ... .. 1111 11 11"),
-                use(Role.DRUMS, Kit.TR909.id, ".lmm mmmm ## mmxx ... ## xxxx xx ml"),
-                use(Role.PAD, "synth-strings", "111. ..11 11 ..11 111 11 1111 11 11"),
-                double("synth-brass", ".... ..11 .. 1111 ... .. 1111 11 ..", semitones = -12, gain = -3f),
-                double("supersaw", ".... .... .1 .... ... .1 1111 11 ..", semitones = 0, gain = -6f),
+                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx ... ## xxxx xx ml"),
+                use(Role.PAD, "synth-strings", "111. ..11 11 ..11 111 11 ..11 11 11"),
+                double("synth-brass", ".... ..11 .. 1111 ... .. 11.. 11 ..", semitones = -12, gain = -3f),
+                double("supersaw", ".... .... .1 .... ... .1 ..11 11 ..", semitones = 0, gain = -6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
+            // A fanfarra chega primeiro nos metais, já no primeiro compasso.
+            quote("synth-brass", "cavalgada | . | . | . | . | . | . | . | .", octave = -1, gain = -4f, motions = opening(1600f, 11000f)),
             // As cordas que galopam por baixo: a célula longa-curta-média do tema, sem parar.
-            motif("chord-stab", ".111 1111 11 1111 ... 11 1111 11 1.", Cell("cavalgada", 0, 4), center = 64, gain = -10f, gate = 1.0,
+            motif("chord-stab", "1111 1111 11 1111 ..1 11 1111 11 1.", Cell("cavalgada", 0, 4), center = 64, gain = -10f, gate = 1.0,
                 pan = -0.3f),
         ),
         factPt = "No filme Apocalypse Now, de 1979, helicópteros atacam ao som da Cavalgada em alto-falantes.",
@@ -251,6 +271,8 @@ object StageVersions {
             'y' to "iv | iv | iv bVII iv I7 | iv bVII iv I7",
             'b' to "I bII | I bII | I | bVI",
             'c' to "IV | IV bV | IV | bII",
+            'd' to "i bVI ii iv | I V7 | i bVI ii iv | I V7",
+            'e' to "iv | iv | iv bVII iv I7 | iv iv i V7",
             'l' to "i | i | i | i | i iv | i V7 | i iv | i V7",
             'u' to "V | V7 | V7 | V7",
             'f' to "i | i | V7 | i",
@@ -260,6 +282,11 @@ object StageVersions {
             "zumbido" to listOf(bars(4, 7)),
             "zumbido2" to listOf(bars(8, 11)),
             "abelha" to listOf(bars(12, 15)),
+            "abelha2" to listOf(bars(16, 19)),
+            // O voo volta uma oitava acima, como no fim do original, e depois despenca.
+            "alto" to listOf(bars(30, 33)),
+            "alto2" to listOf(bars(34, 37)),
+            "queda" to listOf(bars(40, 43)),
             "lento" to listOf(bars(4, 7, 2.0)),
             "fim" to listOf(Cut(48, 4.0, 50, 1.0, 1.0, 16.0, hold = 64.0)),
         ),
@@ -270,25 +297,33 @@ object StageVersions {
             D/A 16 zyby: zumbido zumbido2 abelha zumbido2
             K 16 lzz: lento _ zumbido
             U 8 zu: _ mergulho
-            D/A 16 zyby: zumbido zumbido2 abelha zumbido2
-            D/B 8 bm: abelha mergulho
+            D/A 16 zebc: alto alto2 abelha abelha2
+            D/B 8 dm: queda mergulho
             O 8 zf: _ fim
         """,
         layers = with(ClubStyles.JUNGLE) {
             listOf(
                 use(Role.MELODY, "lead-sharp", sound = { it.copy(reverb = 0.15f, delay = 0.08f) }),
-                use(Role.HARMONY, "house-organ", ".... 1111 .. 1111 ..11 .. 2222 22 1.", "....x.......x...", "....x..x....x..."),
+                use(Role.HARMONY, "house-organ", ".... 1111 .. 1111 ..11 .. 22.. 22 1.", "....x.......x...", "....x..x....x..."),
                 use(Role.BASS, "bass-round", "..11 1111 .. 1111 .... .. 2222 22 11"),
                 use(Role.DRUMS, Kit.BREAKS.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "pad-air", "1111 ..11 11 ..11 1111 11 1111 11 11"),
-                double("square", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -8f),
-                riff("synth-strings", ".... .... .. 1111 .... .. 1111 11 ..", "g5:16 | r:16 | ab5:8 f5:8 | g5:16", gain = -13f,
-                    reverb = 0.5f, pan = -0.3f),
+                use(Role.PAD, "pad-air", "1111 ..11 11 ..11 1111 11 ..11 11 11"),
+                double("square", ".... .... .. .... .... .. 1111 11 ..", semitones = 0, gain = -8f),
+                // Um fio de cordas por harmonia, sempre em nota do acorde: um desenho só, fixo, raspava nos acordes da abelha.
+                riff(
+                    "synth-strings", ".... .... .. 1232 .... .. ..34 56 ..",
+                    "g5:16 | eb5:16 | eb5:4 f5:4 eb5:4 d5:4 | g5:4 ab5:4 g5:8", "ab5:16 | c6:16 | ab5:4 bb5:4 ab5:4 g5:4 | c6:4 bb5:4 c6:8",
+                    "g5:8 ab5:8 | g5:8 ab5:8 | g5:16 | ab5:8 c6:8", "a5:16 | a5:8 bb5:8 | a5:16 | ab5:16",
+                    "g5:4 ab5:4 a5:4 ab5:4 | g5:8 f5:8 | g5:4 ab5:4 a5:4 ab5:4 | g5:8 f5:8", "b5:16 | d6:16 | b5:16 | g5:16",
+                    gain = -13f, reverb = 0.5f, pan = -0.3f,
+                ),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -10f)
         },
         voices = listOf(
-            quote("synth-flute", ". | . | . | . | lento _ zumbido | . | . | . | .", octave = 1, gain = -8f, duck = 0f, pan = 0.4f,
-                late = 2),
+            // A flauta dobra a segunda frase uma oitava acima e responde sozinha no buraco da melodia. Atrasada, uma linha cromática
+            // vira semitom contra ela mesma.
+            quote("synth-flute", ". | . | . | . | _ segunda zumbido | . | . | . | .", octave = 1, gain = -8f, duck = 0f, pan = 0.4f,
+                own = mapOf("segunda" to listOf(bars(6, 7, 2.0)))),
         ),
         factPt = "Em 1946 o besouro já tinha virado sucesso de pista: Bumble Boogie, no piano de Jack Fina.",
         factEn = "The bumblebee was already a dance hit in 1946: Bumble Boogie, with Jack Fina at the piano.",
@@ -307,12 +342,17 @@ object StageVersions {
             'l' to "I | V7 | I | vi7 | V7 | V7 | vi7 | V7 | I | V7 | I | vi7 | V7 | V7 | I | I",
             'u' to "V7 I | V7 | V7 | V7",
             'f' to "I | I V7 | V7 | I",
+            'd' to "IV I7 | IV ii7 | I7 | ii7 I7 | IV I7 | IV ii7 | I7 | IV",
+            'j' to "I iii7 | iii7 | I iii7 | iii7",
         ),
         themes = mapOf(
             "galope" to listOf(bars(5, 20)),
             "roda" to listOf(bars(21, 28)),
             "roda2" to listOf(bars(29, 36)),
             "pernas" to listOf(bars(37, 44)),
+            // O galope em Ré, uma quarta acima: a mudança de tom é do próprio Offenbach.
+            "galopeRe" to listOf(bars(46, 61, octave = 1)),
+            "giro" to listOf(bars(109, 116)),
             "tartaruga" to listOf(bars(5, 20, 2.0)),
             "fim" to listOf(Cut(39, 0.0, 42, 1.0, 1.0, 24.0, hold = 64.0)),
         ),
@@ -323,24 +363,24 @@ object StageVersions {
             D/A 16 grs: galope roda roda2
             K 16 l: tartaruga
             U 8 cu: pernas _
-            D/A 16 grs: galope roda roda2
-            D/B 8 rc: roda pernas
+            D/A 16 drs: galopeRe roda roda2
+            D/B 8 jc: giro pernas
             O 8 gf: _ fim
         """,
         layers = with(ClubStyles.EURODANCE) {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
-                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..11 .. 2222 22 1.", "x..x..x.x..x..x.", "x.x..x..x.x..x.."),
+                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..11 .. 22.. 22 1.", "x..x..x.x..x..x.", "x.x..x..x.x..x.."),
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1111 .... .. 2222 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "synth-strings", "11.. ..11 11 ..11 1111 11 1111 11 11"),
+                use(Role.PAD, "synth-strings", "11.. ..11 11 ..11 1111 11 ..11 11 11"),
                 double("supersaw", ".... .... .. 1111 .... .. 1111 11 ..", semitones = 0, gain = -6f),
-                double("chip-lead", ".... .... .. .... .... .. 1111 11 ..", semitones = 12, gain = -11f),
+                double("chip-lead", ".... .... .. .... .... .. ..11 11 ..", semitones = 12, gain = -11f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
-            motif("pluck", ".111 .... 11 1111 .... 11 1111 11 1.", Cell("roda", 0, 16), center = 69, gain = -10f, gate = 1.0, pan = 0.35f),
+            motif("pluck", ".111 .... 11 1111 .... 11 11.. 11 1.", Cell("roda", 0, 16), center = 69, gain = -10f, gate = 1.0, pan = 0.35f),
         ),
         factPt = "Saint-Saëns pôs este galope em câmera lenta para retratar tartarugas. A pausa desta versão faz o mesmo.",
         factEn = "Saint-Saëns slowed this galop right down to portray tortoises. The break in this version does the same.",
