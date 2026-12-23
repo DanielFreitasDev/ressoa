@@ -1,0 +1,169 @@
+# Design do Ressoa
+
+Para quem vai construir ou revisar uma tela. A direção visual completa é a seção 8 do `PROMPT.md`; aqui está como ela virou
+peças, medidas e regras. A tela Frequência é a régua: em dúvida, abra `feature/frequency` e faça parecido.
+
+## A ideia
+
+O app é uma placa de metal com areia em cima. O som é o que move a areia, e a interface é usinada na mesma placa: riscos,
+teclas em relevo, trilhos e discos. Nada flutua, nada é vidro, nada é cartão.
+
+A pergunta de toda revisão: esta tela só poderia ser do Ressoa, ou serviria para qualquer app?
+
+## Regras de toda tela
+
+1. **Silêncio é quase sem cor.** Texto e traço usam `material.grain` e `material.resting`. Cor só aparece com som, e é sempre a
+   cor da nota que soa: `material.note(midi)` ou `material.frequency(hz)`. Não existe cor de marca nem cor decorativa.
+2. **A mesma nota tem a mesma cor em todo lugar:** tecla, bloco do editor, contorno da melodia, efeito.
+3. **Desenho antes de texto.** Onda, forma da melodia, levada e timbre se mostram pelo desenho dos próprios dados. Se um ícone
+   puder ser o dado desenhado, é ele. Emoji nunca.
+4. **O palco nunca é tapado por painel flutuante.** Controles ocupam o lugar de outros controles, na metade de baixo. Sem
+   diálogo no meio da tela, sem véu escuro. Escolhas longas abrem na `PlateSheet`, que deixa o palco à vista.
+5. **Polegar primeiro.** O que se usa tocando fica na metade de baixo. Alvo de toque de 48 dp ou mais, contando a folga.
+6. **Um disco só.** Cada tela tem um `PlayDisc`, sempre no meio, embaixo. Ele é a ação principal.
+7. **Textos curtos**, em português simples, com inglês em `values-en`. Verbo no botão. Sem promessa de saúde.
+8. **Nada estático parecendo vivo e nada vivo sem som.** Com o som parado, nada se mexe sozinho.
+9. Nada de `Card`, sombra difusa, degradê colorido, canto muito redondo, `TopAppBar` ou `FloatingActionButton` do Material.
+
+## Esqueleto em pé (S24 Ultra: 384 x 832 dp)
+
+| Faixa | Altura | O que é |
+|---|---|---|
+| Alto | 52 dp | nome da tela e atalhos (a casca do app desenha) |
+| Palco | o que sobrar, metade da tela ou mais quando há som tocando | vivo, com `stageFocus` |
+| Título ou número | 64 dp | o assunto da tela, em letra grande, pousado na areia com `stageIsland` |
+| Linha de apoio | 24 dp | informação curta à esquerda e uma `QuietAction` à direita |
+| Abas | 36 dp | `PlateTabs` |
+| Faixa | 50 dp | conteúdo da aba, rolável, com `StripCell` |
+| Miolo | o que a tela pedir | roda, fita, teclado, lista |
+| Lados e disco | 88 dp | controles, `PlayDisc`, controles |
+| Áreas | 58 dp | a casca do app desenha |
+
+Deitado ou largo (`maxWidth > maxHeight && maxHeight < 560.dp || maxWidth >= 840.dp`): duas colunas, palco à esquerda e
+controles à direita. Letra a 200%: só crescem as faixas com texto, e o que não couber rola.
+
+## Peças prontas (`:design`)
+
+| Peça | Para quê |
+|---|---|
+| `Ressoa.material` | cores do tema: `plate`, `panel`, `outline`, `grain`, `resting`, `raised`, `groove`, `warning`, `onNote`, `note()`, `frequency()` |
+| `RessoaType` | letras: `material.*`, `readout`, `key`, `wordmark` |
+| `RessoaIcons` | ícones de um traço, 24 dp. Falta um? Desenhe lá, no mesmo traço de 1,8 |
+| `Modifier.machined(...)` | peça em relevo na placa |
+| `RepeatKey`, `PlateKey` | tecla que repete ao segurar; tecla comum, que pode ficar marcada |
+| `QuietAction` | ação de texto e ícone, sem moldura |
+| `PlateTabs`, `StripCell` | abas gravadas; casa de uma faixa rolável, com desenho e nome |
+| `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom |
+| `PlayDisc` | o disco de tocar, na forma do timbre (`TimbreShape`) |
+| `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
+| `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
+| `PlateSheet` | gaveta de baixo para escolhas longas, sem véu, com o palco à vista |
+| `Ribbon` | a fita da música: seções, compassos e a agulha do agora |
+| `Contour` | o contorno da melodia, na cor das notas |
+| `Piano` | teclado de vários dedos, com teclas acesas e sugeridas |
+
+Os valores que mudam a cada quadro entram como função (`() -> Float`, `State<Color>`) e são lidos no desenho, não na
+composição. É isso que mantém 120 quadros por segundo.
+
+## Palco (`:visual-android`)
+
+- `Modifier.stageFocus(stage)`: a área onde o efeito se centraliza.
+- `Modifier.stageClear(stage, bordas…)`: área com texto, de onde a areia sai, estendida até as bordas pedidas.
+- `rememberStageIsland()` + `Modifier.stageIsland(island)`: algo pousado na areia que muda de largura.
+- `Modifier.stageTouch()`: o dedo empurra a areia, sem tomar o gesto.
+- São quatro áreas limpas no máximo, e a casca já usa duas (nome e atalhos). Sobram duas para a tela.
+
+## Movimento
+
+Molas: `spring(dampingRatio = 0.72..0.85, stiffness = 400..700)`. Conteúdo que troca entra em 160 a 200 ms e sai em 90 a
+160 ms, sempre com um deslize curto na direção do gesto. Com "Reduzir efeitos" (`Ressoa.reduced`), só esmaecer.
+
+Toque confirma com vibração curta (`HapticFeedbackType`), inclusive no passo de cada `Fader`.
+
+## Acessibilidade
+
+- Tudo o que é desenhado em `Canvas` tem `contentDescription`, papel e ações em `semantics`.
+- Controle contínuo tem `progressBarRangeInfo` e `setProgress`.
+- Cor nunca é a única pista: nota tem nome, marcado tem traço embaixo, erro tem texto.
+- Setas, espaço e Enter do teclado físico funcionam na ação principal.
+
+## Como conferir uma tela sem emulador
+
+No módulo da área, em `src/test/kotlin`, use a regra `Shots` (módulo `:shots`). Ela abre a tela em pé, deitada, em tablet, clara,
+escura, em inglês e com letra a 200%, e guarda um PNG de cada em `src/test/capturas`:
+
+    tools/g.sh :feature:frequency:testDebugUnitTest -Pcapturas=gravar --console=plain -q   # grava
+    tools/g.sh :feature:frequency:testDebugUnitTest --console=plain -q                     # compara
+
+Abra cada PNG e julgue. O palco não aparece nessas capturas (ele precisa da placa de vídeo): ali fica só a placa lisa.
+
+## Telas
+
+### Notas
+
+Um instrumento. O palco fica em cima e a superfície de tocar embaixo; em Grade e Teremim a superfície **é** o palco.
+
+- Linha do timbre, pousada na areia: a forma do timbre, o nome dele em letra grande e, à direita, gravar. Tocar no nome abre a
+  gaveta de timbres.
+- Abas: Teclado, Grade, Teremim, Bateria.
+- Faixa: no Teclado, quatro acordes para continuar, cada um com sua cor, e "Completar"; na Grade, tom e escala; no Teremim, a
+  escala em que ele encaixa; na Bateria, os kits.
+- **Teclado:** `Piano` com umas dez teclas brancas em pé e uma régua fina de 88 teclas em cima, que se arrasta para trocar de
+  região. Escorregar entre teclas liga as notas. Mais embaixo na tecla, mais forte. As próximas notas que combinam acendem com
+  um ponto na base da tecla.
+- **Grade:** células riscadas na placa, por cima do efeito, em fileiras de quartas; a tônica tem o risco mais fundo. Só notas da
+  escala. Cada célula acende na cor da nota sob o dedo.
+- **Teremim:** o palco inteiro. Para os lados muda a nota, para cima e para baixo muda o brilho do timbre, e a pressão da
+  caneta muda o volume. As notas da escala são riscos verticais finos; o som encaixa nelas com folga ajustável.
+- **Bateria:** doze peças em 4 x 3, cada uma com o desenho da peça visto de cima; o toque sacode a areia.
+- **Gravar:** o disco vira gravação; ao parar, a fita mostra o que foi tocado, com "Acertar o tempo", "Metade", "Dobro" e
+  "Mandar para Criar".
+- **Fábrica de timbres:** tela própria. Em cima, a onda resultante desenhada como na prancheta; embaixo, abas Harmônicos,
+  Envelope, Filtro, Movimento e Efeitos. Os 32 harmônicos são trilhos verticais que se riscam com um dedo só. Lados do disco:
+  "Inventar" e "Variar"; Variar troca os trilhos por quatro formas, uma para cada parente, que soam ao toque.
+
+### Criar
+
+Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já compôs uma.
+
+- Título pousado na areia e, à direita, a estrela de "gostei" e compartilhar. Embaixo do título, a `Ribbon` com as seções.
+- Abas: Compor, Camadas, Minhas músicas.
+- **Compor:** a faixa mostra os estilos, e o desenho de cada um é a própria levada de bateria dele em pontos (bumbo embaixo,
+  caixa no meio, prato em cima). No miolo, clima em linha, duração em `Fader` e "4 notas", que abre o `Piano` para escolher as
+  notas ou digitar as frequências. À esquerda do disco, "Compor"; à direita, "Parecidas".
+- **Camadas:** uma linha por papel (melodia, acordes, baixo, bateria, enfeites), com cadeado, volume e o desenho das notas da
+  camada. "Refazer" muda só o que está destravado.
+- **Minhas músicas:** lista gravada na placa, com contorno, nome, estilo e data. Tocar, renomear, duplicar, editar, compartilhar e
+  apagar, com desfazer.
+- **Editor:** tela própria, deitada ou em pé. Piano roll com blocos na cor da nota, altura do bloco igual à da tecla da esquerda;
+  bateria em passos. Pinça para aproximar, até 8 faixas, andamento, tom, suingue, volumes, desfazer e refazer.
+
+### Músicas
+
+- Abas roláveis: Clássicos, Natal, Brasil, Mundo, Eletrônica, Do meu celular, Toques.
+- Linha da lista (60 dp): número em letra estreita, título, compositor e ano, o `Contour` do tema na cor das notas e a estrela.
+  Sem capa e sem cartão: o contorno é a capa.
+- Tocar uma linha abre o palco: a lista desce e a tela vira o tocador, com o título pousado na areia.
+- **Tocador:** título, compositor e ano, `Ribbon`, abas (Roupagem, Camadas, Andamento, Junto, Ficha), faixa da aba, disco com
+  anterior e próxima. Andamento tem velocidade, tom e trecho repetido (marcado na própria fita). Junto troca a faixa pelo
+  `Piano`, com as teclas acendendo um pouco antes.
+- **Eletrônica:** as abas ganham "Ao vivo", com grave, agudo e filtro em `Fader`, repetir 1, 2 ou 4 compassos e a tecla larga
+  "Soltar o drop", que se arma na subida.
+- **Do meu celular:** arquivos abertos pelo seletor do Android; no lugar do contorno, o desenho do volume da faixa.
+- Tocador pequeno acima das áreas quando a música segue tocando e o usuário está em outra tela.
+
+### Brincar
+
+Para uma criança que ainda não lê. Tela cheia, sem palavra nenhuma. Nove figuras pequenas em um arco no alto trocam de cenário
+ou jogo; o resto é palco. Cada dedo faz um som e uma forma. Sai segurando dois cantos por 2 segundos: um anel enche em cada
+canto enquanto segura.
+
+### Caixinha
+
+Tela própria, em passos: achar o ponto (varredura com a curva de tremor desenhada como relevo na areia), treme-caixa, sincronia
+(clarão e palma, com um `Fader`), e as caixinhas salvas. O aviso de proteção aparece na cor `warning`, com texto.
+
+### Ajustes
+
+Lista gravada na placa: tema (três placas pequenas, uma de cada material), reduzir efeitos, vibrar com o grave, teto de volume do
+Brincar, caixinhas, créditos e versão.
