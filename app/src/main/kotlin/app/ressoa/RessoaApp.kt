@@ -20,10 +20,12 @@ import app.ressoa.feature.notes.NotesState
 import app.ressoa.feature.play.PlayState
 import app.ressoa.feature.songs.SongsState
 import app.ressoa.feature.speaker.SpeakerState
+import app.ressoa.playback.BassHaptics
 import app.ressoa.playback.FileDeck
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SessionPlayer
+import app.ressoa.playback.Shaker
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.samples.Recordings
@@ -81,6 +83,7 @@ class AppContainer(app: RessoaApp) {
     private val bank = SoundBank(Recordings.source(app.assets))
     val hub = SoundHub(app, scope, bank)
     val stage = StageController(hub.engine, hub::audibleFrame)
+    private val haptics = BassHaptics(hub, scope, Shaker.of(app))
     val frequency = FrequencyState(hub, data, scope)
 
     /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
@@ -113,6 +116,7 @@ class AppContainer(app: RessoaApp) {
         scope.launch { frequency.restore(ready.first().lastTone) }
         scope.launch { ready.map { it.speakerProtection }.distinctUntilChanged().collect { hub.protection = it } }
         scope.launch { ready.map { it.bassHarmonics }.distinctUntilChanged().collect { hub.bassHarmonics = it } }
+        scope.launch { ready.collect { haptics.enabled.value = it.bassVibration } }
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)
             hub.route.map { it.key }.distinctUntilChanged().flatMapLatest(data.speakers::observe).collect { saved ->

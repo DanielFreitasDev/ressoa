@@ -182,10 +182,12 @@ class SpeakerState internal constructor(
         sensor.stop()
         tone.stop()
         measuring = false
+        hub.still.value = false
     }
 
     private fun measure() {
         measuring = true
+        hub.still.value = true
         outcome = null
         bumped = false
         elapsed = 0.0

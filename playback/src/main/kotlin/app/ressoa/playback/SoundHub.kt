@@ -74,7 +74,16 @@ class SoundHub(
         set(value) {
             field = value
             engine.setEco(value)
+            _awake.value = !value && output.running
         }
+
+    private val _awake = MutableStateFlow(false)
+
+    /** A saída está aberta e o app, na tela: vale a pena acompanhar o som. */
+    val awake: StateFlow<Boolean> = _awake.asStateFlow()
+
+    /** O acelerômetro está medindo a caixinha, e uma vibração do próprio celular estragaria a medida. */
+    val still = MutableStateFlow(false)
 
     private val attributes: AudioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -223,7 +232,9 @@ class SoundHub(
 
     /** O motor já está pronto para soar: o som começa quando a saída pedir as primeiras amostras. */
     private fun open() {
-        scope.launch { if (!withContext(door) { output.start(live = !eco) }) silence() }
+        scope.launch {
+            if (withContext(door) { output.start(live = !eco) }) _awake.value = !eco else silence()
+        }
     }
 
     private fun closeWhenQuiet() {
@@ -233,6 +244,7 @@ class SoundHub(
             while (!engine.idle || instruments > 0 && !eco) delay(250)
             delay(2_500)
             withContext(door) { output.stop() }
+            _awake.value = false
             if (hasFocus) audio.abandonAudioFocusRequest(focusRequest)
             hasFocus = false
         }
