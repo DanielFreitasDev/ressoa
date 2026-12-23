@@ -4,10 +4,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.lang.management.ManagementFactory
 
 /** Quanto custa um quadro com a cena cheia: mover a matéria e montar a malha, que é o que a thread da tela faz a cada quadro. */
 @RunWith(RobolectricTestRunner::class)
 class FrameTimeTest {
+    /** Conta só o trabalho desta thread: o relógio de parede somaria o que os outros programas do computador fazem no meio. */
+    private val clock = ManagementFactory.getThreadMXBean()
+
     @Test
     fun `com a cena cheia, o quadro cabe em 120 por segundo`() {
         val report = StringBuilder()
@@ -27,11 +31,11 @@ class FrameTimeTest {
                     state.up(f.toLong())
                     state.down(f.toLong(), rig.width * dice.next(), top + (rig.height - top) * dice.next())
                 }
-                val start = System.nanoTime()
+                val start = clock.currentThreadCpuTime
                 state.step(1f / 120)
                 state.mesh.clear()
                 state.world.fill(state.mesh)
-                times += System.nanoTime() - start
+                times += clock.currentThreadCpuTime - start
                 most = maxOf(most, state.mesh.count)
                 // O motor anda junto para a fila de comandos não encher.
                 rig.engine.render(400)
