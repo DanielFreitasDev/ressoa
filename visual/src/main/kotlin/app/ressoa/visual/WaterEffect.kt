@@ -2,6 +2,7 @@ package app.ressoa.visual
 
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -11,6 +12,7 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -41,8 +43,16 @@ class WaterEffect : ShaderEffect {
         var age = 0f
         var second = 0f
         var third = 0f
+        var wantedSecond = 0f
+        var wantedThird = 0f
         var color = LinearColor(1f, 1f, 1f)
         var tinted = 1f
+
+        var note = 0
+        var speed = 1f
+
+        /** Some logo, para dar a vaga: apagar de uma vez cortaria os anéis no meio da tela. */
+        var hurried = false
 
         /** Quanto a mais os anéis se apagam com a distância. */
         var loss = 0f
@@ -67,6 +77,20 @@ class WaterEffect : ShaderEffect {
     /** A nota mais forte dos últimos segundos: a música tem trechos baixinhos, e a água os mostra também. */
     private var loudest = 0.05f
     private val lead = MusicLead()
+    private val deep = DeepVoice()
+
+    /** A nota mais grave que soa agora, ou 0. */
+    private var lowest = 0.0
+    private var wave: Source? = null
+    private var sinceStone = 9f
+    private var sinceSong = 9f
+
+    /** Quanto a fonte mais forte de cada ponto abafa as outras ali: 0 é a soma da física. */
+    private var order = 0f
+
+    /** O resto do arranjo, de 0 a 1, e até onde o encrespado dele já andou. */
+    private var ruffle = 0f
+    private var rufflePhase = 0f
     private var touching = false
     private var touchX = 0f
     private var touchY = 0f
@@ -80,7 +104,12 @@ class WaterEffect : ShaderEffect {
         for (s in sources) s.fed = false
         crowd = 0
         lead.update(frame)
-        if (lead.active) followMusic(frame, dt, settings, space) else followVoices(frame, tones, dt, settings, space)
+        ruffle *= exp(-dt / 0.35f)
+        if (lead.active) followMusic(frame, dt, settings) else followVoices(frame, tones, dt, settings, space)
+        // Muitas ondas do mesmo tamanho por toda parte viram escamas: cada uma passa a mandar perto de onde nasceu.
+        val rule = if (lead.active) 2.2f else if (frame.voiceCount > 2) 0.8f else 0f
+        order += (rule - order) * (1f - exp(-dt / 0.25f))
+        rufflePhase = (rufflePhase + dt * (0.5f + 2.2f * ruffle) * ruffle) % 256f
         touch(settings, space)
         move(dt, settings)
 
@@ -91,93 +120,153 @@ class WaterEffect : ShaderEffect {
     }
 
     /**
-     * A música inteira não cabe na água: vinte notas dariam um mar picado. Fica o que o ouvido separa: o baixo é uma fonte só, no centro,
-     * que nunca para de soltar anéis largos; cada nota da melodia cai como uma pedra no lugar da altura dela; o bumbo é um anel que
-     * atravessa a tela.
+     * A música inteira não cabe na água: vinte notas dariam um mar picado. Fica o que o ouvido separa, cada um no seu lugar: o baixo
+     * solta anéis largos embaixo, sem parar; quem canta pinga em cima, no lugar da altura da nota; o bumbo é um anel que atravessa a
+     * tela. O resto do arranjo só encrespa a superfície.
      */
-    private fun followMusic(frame: SoundFrame, dt: Float, settings: StageSettings, space: StageSpace) {
+    private fun followMusic(frame: SoundFrame, dt: Float, settings: StageSettings) {
         var top = 0f
-        var bass: SoundVoice? = null
-        var melody = false
-        var hiss = 0f
+        var backing = 0f
+        lowest = 0.0
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS) {
-                if (v.noise > 0.5f) hiss = max(hiss, v.level)
-                continue
-            }
+            if (v.noise > 0.5f) backing = max(backing, 0.7f * v.level)
+            if (v.noise > 0.5f || v.role == Role.DRUMS) continue
             top = max(top, v.level)
-            if (v.role == Role.MELODY) melody = true
-            if (v.hz < DEEP_HZ && (bass == null || v.level > bass.level)) bass = v
+            if (!v.releasing && (lowest == 0.0 || v.hz < lowest)) lowest = v.hz
+            if (v.role == Role.HARMONY || v.role == Role.PAD || v.role == Role.ARPEGGIO) backing = max(backing, v.level)
         }
-        loudest = max(max(top, 0.02f), loudest * exp(-dt / 3f))
-        // De um arquivo, a nota que manda pode ser a própria nota grave: ela já tem a fonte dela.
-        bass?.let { if (!frame.fromFile || !it.hz.approx(lead.hz)) feedBass(it, frame, settings) }
+        loudest = max(max(top, 0.02f), loudest * exp(-dt / 8f))
+        ruffle = max((backing / max(loudest, 0.2f)).coerceAtMost(1f), ruffle)
+        deep.update(frame)
+        if (lead.dropped) {
+            for (s in sources) {
+                s.key = 0L
+                s.hurried = true
+            }
+            thump(1f, settings, true)
+        }
+        feedBass(frame, settings)
+        sinceStone += dt
+        val singer = if (frame.fromFile) null else singer(frame)
+        sinceSong = if (singer != null) 0f else sinceSong + dt
+        // Sem melodia, ou de um arquivo, em que as notas ouvidas piscam, pinga a nota que manda.
+        if (singer != null) feedSinger(singer, settings) else if (sinceSong > 1.5f) feedLead(settings, (top / loudest).pow(0.5f))
+        if (frame.beatCount != beats && lead.sinceDrop > 0.15f) thump(frame.beat, settings, false)
+        beats = frame.beatCount
+    }
+
+    /** De todas as notas da melodia que soam, a que acabou de entrar; num acorde, a de cima. */
+    private fun singer(frame: SoundFrame): SoundVoice? {
+        var best: SoundVoice? = null
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS || v === bass) continue
-            val sings = v.role == Role.MELODY || v.role == Role.COUNTER
-            // Sem melodia, o acompanhamento aparece, com a nota que manda na frente.
-            if (frame.fromFile || melody && !sings) continue
-            val share = if (sings || v.hz.approx(lead.hz)) 1f else 0.4f
-            feedNote(v, settings, v.level / loudest * share, 0.62f)
+            if (v.releasing || v.noise > 0.5f || v.role != Role.MELODY && v.role != Role.COUNTER) continue
+            val b = best
+            best = when {
+                b == null -> v
+                b.role != v.role -> if (v.role == Role.MELODY) v else b
+                abs(v.age - b.age) < 0.03f -> if (v.hz > b.hz) v else b
+                else -> if (v.age < b.age) v else b
+            }
         }
-        if (frame.fromFile && lead.hz > 0 && top > 0f) feedLead(settings, (top / loudest).pow(0.5f))
-        if (frame.beatCount != beats) thump(frame.beat)
-        beats = frame.beatCount
-        rain(hiss * 0.2f, 1.5f, dt, space)
+        return best
     }
 
-    private fun Double.approx(other: Double) = other > 0 && abs(this / other - 1) < 0.03
-
-    private fun feedBass(v: SoundVoice, frame: SoundFrame, settings: StageSettings) {
-        val number = waveNumber(v.hz)
-        val s = find(BASS) ?: start(BASS, number) ?: return
-        s.wantedX = 0f
-        s.wantedY = 0f
-        describe(s, v, number, settings, 1f)
-        s.wantedSteep = 0.46f * (v.level / loudest).pow(0.5f) * (0.75f + 0.45f * frame.beat)
-        s.loss = 0f
-    }
-
-    /** De um arquivo só se conhecem as notas ouvidas, que piscam: em vez de uma pedra por nota, a que manda pinga sem parar. */
-    private fun feedLead(settings: StageSettings, strength: Float) {
-        val number = waveNumber(lead.hz)
-        var s = find(LEAD)
-        if (s != null && abs(ln(number / s.wantedNumber)) > 0.015f) {
+    private fun feedBass(frame: SoundFrame, settings: StageSettings) {
+        if (deep.level <= 0f) return
+        var s = find(BASS)
+        // Nota nova nasce no centro, atrás dos anéis da anterior, que seguem viagem: nada muda de uma vez na tela inteira.
+        if (s != null && (s.note != deep.note || s.tail > 0f)) {
             s.key = 0L
             s = null
         }
         if (s == null) {
-            s = start(LEAD, number) ?: return
-            val height = ((lead.midi - 60.0) / 36.0).toFloat().coerceIn(-1f, 1f)
-            val deep = lead.hz < DEEP_HZ
-            s.wantedX = if (deep) 0f else 0.95f * height
-            s.wantedY = if (deep) 0f else -0.25f - 0.55f * abs(height) + 0.5f * (random() - 0.5f)
+            s = start(BASS, waveNumber(deep.hz)) ?: return
+            s.note = deep.note
+            s.x = 0f
+            s.y = BASS_Y
+            s.wantedX = s.x
+            s.wantedY = s.y
+            s.color = settings.theme.frequency(deep.hz)
+            s.tinted = 1f
+            // O baixo do drop entra uns milésimos depois da onda dele, e os dois têm a mesma cor.
+            if (lead.sinceDrop < 0.3f) wave?.color = s.color
         }
         s.fed = true
-        s.wantedNumber = number
-        s.wantedSteep = 0.60f * strength
-        s.second = lead.saw * 0.36f
-        s.third = lead.saw * 0.20f + lead.square * 0.33f - lead.triangle * 0.11f
-        s.color = settings.theme.frequency(lead.hz)
-        s.tinted = 1f
-        s.loss = 0.22f
+        val strength = (deep.level / loudest).coerceAtMost(1f).pow(0.5f) * (0.75f + 0.45f * frame.beat)
+        s.wantedSteep = (if (frame.section == SectionKind.DROP) 0.66f else 0.50f) * strength
+        shape(s, deep.triangle, deep.square, deep.saw)
     }
 
-    private fun thump(force: Float) {
-        val s = start(DROP, 13f) ?: return
+    private fun feedSinger(v: SoundVoice, settings: StageSettings) {
+        val key = 1000L + v.id
+        var s = find(key)
+        if (s == null) {
+            // Em uma passagem rápida o olho não segue cada nota: a pedra seguinte espera a anterior abrir o primeiro anel.
+            if (v.age > 0.25f || sinceStone < STONE_GAP) return
+            s = stone(key, v.hz, settings) ?: return
+        }
+        // Outra nota já tomou a vez dela, e os anéis foram embora: voltar a soltá-los deixaria um buraco no meio.
+        if (s.tail > 0f) return
+        s.fed = true
+        s.wantedNumber = waveNumber(v.hz)
+        s.wantedSteep = 0.80f * (v.level / loudest).coerceIn(0f, 1f).pow(0.6f)
+        shape(s, v.triangle, v.square, v.saw)
+    }
+
+    private fun feedLead(settings: StageSettings, strength: Float) {
+        if (lead.hz <= 0.0 || strength <= 0f || deep.level > 0f && lead.hz.approx(deep.hz)) return
+        val note = lead.midi.toInt()
+        var s = find(LEAD)
+        if (s != null && (s.note != note || s.tail > 0f)) {
+            s.key = 0L
+            s = null
+        }
+        if (s == null) s = stone(LEAD, lead.hz, settings) ?: return
+        s.note = note
+        s.fed = true
+        s.wantedSteep = 0.75f * strength
+        shape(s, lead.triangle, lead.square, lead.saw)
+    }
+
+    /** Uma pedra cai sempre no mesmo lugar para a mesma nota: grave à esquerda, agudo à direita. */
+    private fun stone(key: Long, hz: Double, settings: StageSettings): Source? {
+        val s = start(key, waveNumber(hz)) ?: return null
+        val height = ((Pitch.hzToMidi(hz) - 67.0) / 22.0).toFloat().coerceIn(-1f, 1f)
+        s.x = 0.74f * height
+        s.y = -0.50f + 0.20f * height * height
+        s.wantedX = s.x
+        s.wantedY = s.y
+        s.color = settings.theme.frequency(hz)
+        s.tinted = 1f
+        s.loss = 0.62f
+        sinceStone = 0f
+        return s
+    }
+
+    private fun Double.approx(other: Double) = other > 0 && abs(this / other - 1) < 0.03
+
+    private fun thump(force: Float, settings: StageSettings, drop: Boolean) {
+        // Sem baixo, a batida é a mão esquerda de um piano ou de um violão: o anel é da nota mais grave dela.
+        val hz = if (deep.level > 0f) deep.hz else lowest
+        val s = start(DROP, if (drop) 9f else 13f) ?: return
         s.key = 0L
         s.x = 0f
-        s.y = 0f
-        s.wantedX = 0f
-        s.wantedY = 0f
-        s.steep = (if (lead.dropped) 1.1f else 0.55f) * force
+        s.y = BASS_Y
+        s.wantedX = s.x
+        s.wantedY = s.y
+        s.steep = (if (drop) 1.1f else 0.52f) * force
+        // A onda do drop já nasce aberta e corre: ela é a cena nova chegando.
+        if (drop) {
+            wave = s
+            s.front = 0.45f
+            s.speed = 2f
+        }
         s.wantedSteep = s.steep
-        s.second = 0f
-        s.third = 0f
-        s.tinted = 0f
-        s.loss = 0f
+        s.color = if (hz > 0) settings.theme.frequency(hz) else settings.theme.grainColor
+        s.tinted = 0.85f
+        s.loss = if (drop) 0f else 0.25f
     }
 
     private fun followVoices(frame: SoundFrame, tones: Int, dt: Float, settings: StageSettings, space: StageSpace) {
@@ -189,7 +278,7 @@ class WaterEffect : ShaderEffect {
                 noise = max(noise, v.level)
                 continue
             }
-            if (v.tone) feedTone(v, tone++, tones, settings) else feedNote(v, settings, v.level, null)
+            if (v.tone) feedTone(v, tone++, tones, settings) else feedNote(v, settings)
         }
         rain(noise, 4f + 9f * noise, dt, space)
     }
@@ -223,8 +312,7 @@ class WaterEffect : ShaderEffect {
         crowd = count
     }
 
-    /** [level] é o volume da nota, medido por quem chama; [strength], a altura das ondas dela, ou nulo para seguir o papel. */
-    private fun feedNote(v: SoundVoice, settings: StageSettings, level: Float, strength: Float?) {
+    private fun feedNote(v: SoundVoice, settings: StageSettings) {
         val key = 1000L + v.id
         var s = find(key)
         if (s == null) {
@@ -241,13 +329,12 @@ class WaterEffect : ShaderEffect {
             s.wantedY = s.y
         }
         if (v.releasing) return
-        val weight = strength ?: when (v.role) {
+        val weight = when (v.role) {
             Role.DRUMS -> 0.75f
             Role.MELODY, Role.BASS -> 0.45f
             else -> 0.24f
         }
         describe(s, v, waveNumber(v.hz), settings, weight)
-        s.wantedSteep = weight * level.coerceIn(0f, 1f).pow(0.6f)
         s.loss = 0.22f
     }
 
@@ -255,26 +342,27 @@ class WaterEffect : ShaderEffect {
         s.fed = true
         s.wantedNumber = number
         s.wantedSteep = weight * v.level.coerceIn(0f, 1f).pow(0.6f)
-        // Forma é timbre: os harmônicos deixam a crista fina (triângulo), dobrada (quadrada) ou tombada (serra).
-        s.second = v.saw * 0.36f
-        s.third = v.saw * 0.20f + v.square * 0.33f - v.triangle * 0.11f
+        shape(s, v.triangle, v.square, v.saw)
         s.color = settings.theme.frequency(v.hz)
         s.tinted = 1f
     }
 
+    /** Forma é timbre: os harmônicos deixam a crista fina (triângulo), dobrada (quadrada) ou tombada (serra). */
+    private fun shape(s: Source, triangle: Float, square: Float, saw: Float) {
+        s.wantedSecond = saw * 0.36f
+        s.wantedThird = saw * 0.20f + square * 0.33f - triangle * 0.11f
+        // A primeira forma chega inteira; as outras passam, porque um timbre trocado de uma vez pisca na tela inteira.
+        if (s.age == 0f) {
+            s.second = s.wantedSecond
+            s.third = s.wantedThird
+        }
+    }
+
     private fun find(key: Long): Source? = sources.firstOrNull { it.used && it.key == key }
 
+    /** Uma vaga livre, ou nulo: quem precisa dela tenta de novo no quadro seguinte. [makeRoom] mantém algumas sempre livres. */
     private fun start(key: Long, number: Float): Source? {
-        // Sem vaga, sai quem está mais fraco e já soltou a nota.
-        var best: Source? = null
-        for (s in sources) {
-            if (!s.used) {
-                best = s
-                break
-            }
-            if (!s.fed && (best == null || s.steep < best.steep)) best = s
-        }
-        val s = best ?: return null
+        val s = sources.firstOrNull { !it.used } ?: return null
         s.used = true
         s.key = key
         s.waveNumber = number
@@ -286,10 +374,26 @@ class WaterEffect : ShaderEffect {
         s.age = 0f
         s.fed = true
         s.loss = 0f
+        s.hurried = false
+        s.speed = 1f
+        s.second = 0f
+        s.third = 0f
+        s.wantedSecond = 0f
+        s.wantedThird = 0f
         if (key < 1000L) {
             s.x = Float.NaN
         }
         return s
+    }
+
+    /** Com poucas vagas, a fonte mais fraca que já soltou a nota se apaga mais depressa. */
+    private fun makeRoom() {
+        var free = 0
+        var weakest: Source? = null
+        for (s in sources) {
+            if (!s.used || s.hurried) free++ else if (!s.fed && (weakest == null || s.steep < weakest.steep)) weakest = s
+        }
+        if (free < SPARE) weakest?.hurried = true
     }
 
     /** Ruído não tem altura nem centro: cai como chuva. */
@@ -306,8 +410,6 @@ class WaterEffect : ShaderEffect {
             s.wantedY = s.y
             s.steep = 0.55f * level.pow(0.5f)
             s.wantedSteep = s.steep
-            s.second = 0f
-            s.third = 0f
             s.tinted = 0f
         }
     }
@@ -331,13 +433,12 @@ class WaterEffect : ShaderEffect {
         s.wantedY = y
         s.steep = 0.85f * settings.touchForce
         s.wantedSteep = s.steep
-        s.second = 0f
-        s.third = 0f
         s.tinted = 0f
     }
 
     private fun move(dt: Float, settings: StageSettings) {
         val pace = if (settings.reduced) 0.5f else 1f
+        makeRoom()
         for (s in sources) {
             if (!s.used) continue
             if (s.x.isNaN()) {
@@ -349,16 +450,19 @@ class WaterEffect : ShaderEffect {
             s.x += (s.wantedX - s.x) * slide
             s.y += (s.wantedY - s.y) * slide
             s.waveNumber *= (s.wantedNumber / s.waveNumber).pow(1f - exp(-dt / 0.06f))
-            s.front += dt * FRONT_SPEED * pace
+            val change = 1f - exp(-dt / 0.12f)
+            s.second += (s.wantedSecond - s.second) * change
+            s.third += (s.wantedThird - s.third) * change
+            s.front += dt * FRONT_SPEED * s.speed * pace
             // Câmera lenta: os anéis andam devagar o bastante para o olho seguir cada um, mesmo a 22 kHz.
             s.phase = (s.phase + dt * pace * 2f * PI.toFloat() * turns(s.waveNumber)) % (2f * PI.toFloat())
             if (s.fed) {
                 s.steep += (s.wantedSteep - s.steep) * (1f - exp(-dt / 0.07f))
             } else {
                 val packet = 2f * PI.toFloat() / s.waveNumber * 1.6f
-                if (s.key != 0L || s.front > packet) s.tail += dt * FRONT_SPEED * pace
-                s.steep *= exp(-dt / 0.75f)
-                if (s.tail > REACH || s.steep < 0.004f) s.used = false
+                if (s.key != 0L || s.front > packet) s.tail += dt * FRONT_SPEED * s.speed * pace
+                s.steep *= exp(-dt / if (s.hurried) 0.05f else 0.75f)
+                if (s.tail > REACH || s.steep * exp(-s.tail * s.loss) < if (s.hurried) 0.02f else 0.004f) s.used = false
             }
         }
     }
@@ -380,6 +484,8 @@ class WaterEffect : ShaderEffect {
         uniforms.set("uShape", 4, shapes)
         uniforms.set("uColor", 4, colors)
         uniforms.set("uEnergy", energy)
+        uniforms.set("uOrder", order)
+        uniforms.set("uRuffle", ruffle * calm, rufflePhase)
         // Com muitas fontes o brilho seco viraria placas brancas soltas.
         uniforms.set("uShine", if (lead.active || crowd > 2) 0.5f else 1f)
     }
@@ -401,7 +507,13 @@ class WaterEffect : ShaderEffect {
         private const val DROP = 999L
         private const val BASS = 998L
         private const val LEAD = 997L
-        private const val DEEP_HZ = 170.0
+
+        /** Vagas que ficam livres para quem chega. */
+        private const val SPARE = 3
+        private const val STONE_GAP = 0.16f
+
+        /** O baixo mora embaixo do centro, e a melodia pinga em cima dele. */
+        private const val BASS_Y = 0.24f
         private const val FRONT_SPEED = 1.5f
         private const val REACH = 4.2f
 
@@ -420,7 +532,8 @@ uniform vec4 uPlace[12];   // x, y, número de onda, fase
 uniform vec4 uWave[12];    // inclinação, primeiro anel, último anel, perda por distância
 uniform vec4 uShape[12];   // segundo e terceiro harmônicos, quanto da cor da nota aparece
 uniform vec4 uColor[12];
-uniform float uEnergy, uShine;
+uniform float uEnergy, uShine, uOrder;
+uniform vec2 uRuffle;      // quanto encrespa e até onde já andou
 
 // Uma camada de areia ou limalha boiando: cor e quanto cobre. Duas camadas giradas escondem a malha dos sorteios.
 vec4 bedLayer(vec2 px, float side, float amount, vec3 tint, float light) {
@@ -453,11 +566,13 @@ vec3 paint(vec2 px) {
   float force = 0.0;
   vec3 tint = vec3(0.0);
   float stir = 1e-4;
-  float mixed = 1e-6;
+  float mixed = 1e-14;
   float height = 0.0;
   float swell = 0.0;
   float pile = 0.0;
   float broad = 0.0;
+  float top = 1e-6;
+  float rules = 1e-6;
   // Perto do texto a água acalma: sobra só um resto da onda.
   float still = mix(0.10, 1.0, smoothstep(-0.10, 0.34, freeSpace(at)));
   for (int i = 0; i < SOURCES; ++i) {
@@ -472,6 +587,12 @@ vec3 paint(vec2 px) {
     // Entre o primeiro e o último anel. A energia se espalha em círculos maiores e se perde no caminho.
     float reach = (1.0 - smoothstep(wave.y - span * 1.2, wave.y, r)) * smoothstep(wave.z - span * 0.8, wave.z + 0.02, r + 0.02);
     float fall = wave.x * reach * exp(-r * wave.w) / sqrt(1.0 + r / (0.20 + 0.50 * span));
+    // Quem é mais forte neste ponto manda nele: a soma inteira de tantas ondas viraria escamas.
+    float rule = pow(fall + 1e-3, uOrder);
+    top = max(top, rule);
+    rules += rule;
+    float own = fall * fall * rule;
+    fall *= rule;
     float turn = k * r - place.w;
     float s = sin(turn);
     float c = cos(turn);
@@ -494,22 +615,39 @@ vec3 paint(vec2 px) {
     // Entre anéis finos quase não cabe pó: ali ele só sujaria as linhas.
     broad += fall * fall * (0.12 + 0.88 * smoothstep(75.0, 28.0, k));
     // O grave é onda larga: além do fio de luz na crista, o dorso inteiro dela pega luz.
-    swell += fall * smoothstep(34.0, 12.0, k) * pow(0.5 + 0.5 * s, 2.0);
+    swell += fall * smoothstep(50.0, 14.0, k) * pow(0.5 + 0.5 * s, 2.0);
     stir += fall;
     // A frente do primeiro anel varre o pó e o leva amontoado na borda.
     float edge = (r - wave.y) / 0.035;
-    pile += 0.9 * exp(-edge * edge) * min(wave.x * exp(-r * wave.w) * 1.6, 0.8) * step(wave.y, 3.0);
+    pile += 0.6 * exp(-edge * edge) * min(wave.x * exp(-r * wave.w) * 1.6, 0.8) * step(wave.y, 3.0);
     // Cada crista tem a cor da fonte dela. Misturadas por igual, duas notas distantes dariam cinza.
-    float own = fall * fall * (0.06 + pow(0.5 + 0.5 * s, 2.0));
+    own *= 0.06 + pow(0.5 + 0.5 * s, 2.0);
     tint += mix(uGrain, uColor[i].rgb, shape.z) * own;
     mixed += own;
   }
-  slope *= still;
-  shift *= still;
-  force = sqrt(force);
+  slope *= still / top;
+  shift *= still / top;
+  bend /= top;
+  height /= top;
+  swell /= top;
+  stir /= top;
+  broad /= top * top;
+  force = sqrt(force) / top;
+  // O resto do arranjo encrespa a água, como um sopro: três correntes que se cruzam e não têm centro. Elas mexem com o brilho das ondas,
+  // e não fazem as próprias.
+  vec2 smooth_ = slope;
+  float wobble = 0.0;
+  if (uRuffle.x > 0.01) {
+    vec2 q = at * 8.0;
+    float a = noise2(q + vec2(uRuffle.y, 0.0));
+    float b = noise2(q + vec2(-0.5, 0.86) * uRuffle.y + 31.0);
+    float e = noise2(q + vec2(-0.5, -0.86) * uRuffle.y + 57.0);
+    slope += vec2(a - b, b - e) * (0.02 + 0.55 * force) * uRuffle.x * still;
+    wobble = 0.16 * (a - e) * uRuffle.x;
+  }
   // A cor é a das fontes que mais mexem neste ponto.
   vec3 hue = tint / mixed;
-  float painted = uEnergy * clamp(stir * 9.0, 0.0, 1.0);
+  float painted = uEnergy * clamp(stir * 22.0, 0.0, 1.0);
 
   // O dedo afunda a água em volta dele.
   vec2 finger = at - uTouch.xy;
@@ -523,7 +661,9 @@ vec3 paint(vec2 px) {
   bend *= 1.50 * still / (0.16 + force);
   float shrink = (1.0 - bend.x) * (1.0 - bend.z) - bend.y * bend.y;
   float gather = 1.09 / (0.09 + abs(shrink));
-  float thread = clamp((gather - 1.0) / 8.0, 0.0, 1.0);
+  // Onde duas ondas disputam o mesmo ponto o brilho se partiria em lascas: ele fica com quem manda sozinha.
+  float alone = mix(1.0, smoothstep(0.62, 0.95, top / rules), min(uOrder, 1.0));
+  float thread = clamp((gather - 1.0) / 8.0, 0.0, 1.0) * mix(0.45, 1.0, alone);
   float shade_ = clamp(1.0 - gather, 0.0, 1.0);
   float brushed = brushedMetal(below, uStage.w) - 0.5;
   vec3 c = plateSurface(uPlate, hue, uDark, 0.0, toStage(below), brushed, 0.0);
@@ -541,9 +681,9 @@ vec3 paint(vec2 px) {
   float tilt = up / (0.16 + abs(up)) * mix(0.35, 1.0, still);
   float face = max(tilt, 0.0);
   float back = max(-tilt, 0.0);
-  float full = up / (force * still + 0.015);
+  float full = dot(smooth_, vec2(-0.45, -0.89)) / (force * still + 0.015) + min(wobble, 0.0);
   float power = force / (0.06 + force) * still;
-  float glint = smoothstep(0.84, 0.92, full) * power * (0.35 + 0.65 * smoothstep(0.86, 1.10, full)) * uShine;
+  float glint = smoothstep(0.84, 0.92, full) * power * (0.35 + 0.65 * smoothstep(0.86, 1.10, full)) * uShine * alone;
 
   if (uDark > 0.5) {
     vec3 light = mix(uGrainResting, mix(uGrain, hue, 0.86), painted);
@@ -551,8 +691,8 @@ vec3 paint(vec2 px) {
     // O fio de luz bate no metal: os riscos da placa aparecem dentro dele, e longe do foco quase não há halo.
     float metal = clamp(0.75 + 2.6 * brushed, 0.25, 1.5);
     float core = thread * thread * thread;
-    c += light * 0.42 * min(swell, 0.5) * still * (0.7 + 0.6 * brushed);
-    c += light * (0.090 * face * face + 0.120 * thread * metal) + mix(light, uGrain, 0.60) * 0.30 * core * metal;
+    c += light * 0.52 * min(swell, 0.5) * still * (0.7 + 0.6 * brushed);
+    c += light * (0.090 * face * face + 0.120 * thread * metal) + mix(light, uGrain, 0.45) * 0.36 * core * metal;
     float glow = 0.52 + 0.75 * thread - 0.30 * shade_ * power;
     vec4 grains = bedLayer(below, uStage.w * 2.3, amount, hue, glow);
     c = mix(c, grains.rgb, grains.a);
@@ -563,7 +703,8 @@ vec3 paint(vec2 px) {
     vec3 ink = mix(vec3(1.0), 0.06 + 0.92 * hue, 0.95 * painted);
     c *= mix(vec3(1.0), ink, clamp(0.16 * power + 1.05 * shade_ + 0.60 * back, 0.0, 1.0));
     c *= 1.0 - 0.12 * back;
-    c = mix(c, vec3(1.0), clamp(1.5 * thread, 0.0, 0.95));
+    // O fio de luz guarda um pouco da cor da nota: branco puro em tanta água pareceria cromo.
+    c = mix(c, mix(vec3(1.0), ink, 0.13), clamp(1.5 * thread, 0.0, 0.95));
     float glow = clamp(0.85 + 0.35 * thread, 0.0, 1.4);
     vec4 grains = bedLayer(below, uStage.w * 2.3, amount * 0.7, hue, glow);
     c = mix(c, grains.rgb, grains.a);
@@ -574,5 +715,71 @@ vec3 paint(vec2 px) {
   return c;
 }
 """
+    }
+}
+
+/**
+ * O baixo que a água desenha. Baixo e subgrave costumam tocar juntos, e o mais forte dos dois muda a cada quadro: quem está fica até outra
+ * nota vencer com folga ou ele se calar. Uma oitava de distância é a mesma nota, com a mesma cor.
+ */
+internal class DeepVoice {
+    /** Altura escolhida, em número MIDI inteiro. */
+    var note = -1
+        private set
+    var hz = 0.0
+        private set
+
+    /** Volume dela, ou 0 sem nada grave soando. */
+    var level = 0f
+        private set
+    var triangle = 0f
+        private set
+    var square = 0f
+        private set
+    var saw = 0f
+        private set
+    private var age = 0f
+    private var silence = 0f
+    private var beaten = 0f
+
+    fun update(frame: SoundFrame) {
+        age += frame.delta
+        var mine: SoundVoice? = null
+        var rival: SoundVoice? = null
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.noise > 0.5f || v.role == Role.DRUMS || v.hz >= DEEP_HZ) continue
+            if (note >= 0 && (midi(v) - note).mod(12) == 0) {
+                if (mine == null || v.level > mine.level) mine = v
+            } else if (rival == null || v.level > rival.level) {
+                rival = v
+            }
+        }
+        val gone = mine == null || mine.releasing || mine.level < 0.02f
+        beaten = if (rival != null && (gone || rival.level > (mine?.level ?: 0f) * 1.5f)) beaten + frame.delta else 0f
+        if (rival != null && (note < 0 || silence > 0.1f || beaten > 0.03f && age > HOLD)) {
+            note = midi(rival)
+            hz = Pitch.midiToHz(note.toDouble())
+            age = 0f
+            beaten = 0f
+            mine = rival
+        }
+        val heard = mine ?: rival
+        silence = if (heard == null || heard.level < 0.02f) silence + frame.delta else 0f
+        level = if (heard == null || silence > 0.1f) 0f else heard.level
+        if (mine != null) {
+            triangle = mine.triangle
+            square = mine.square
+            saw = mine.saw
+        }
+    }
+
+    private fun midi(v: SoundVoice) = Pitch.hzToMidi(v.hz).roundToInt()
+
+    companion object {
+        private const val DEEP_HZ = 170.0
+
+        /** O menor tempo de uma nota, em segundos: menos que isso não abre nem um anel. */
+        const val HOLD = 0.4f
     }
 }
