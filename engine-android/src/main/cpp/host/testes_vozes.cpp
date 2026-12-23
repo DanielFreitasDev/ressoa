@@ -469,17 +469,17 @@ CASO("vozes: estalos abaixo de -80 dBFS acima de 10 kHz com 60 Hz") {
     mede("calar no meio", s);
   }
   {
-    // 64 vozes cheias num canal que só cala, e 40 notas novas que tiram as mais fracas. Mede só quem sai e quem entra.
+    // 64 notas no volume normal, quase em fase, e outras 40 que entram uma a cada 3 ms, cada uma tirando alguém.
     Palco p;
-    const Ajustes baixinho = {{param::kGain, cheio - 36.0f}, {param::kAmpAttack, 0.005f}};
-    p.sintese(0, baixinho);
-    p.sintese(1, base);
+    const Ajustes normal = {{param::kAmpAttack, 0.005f}};
+    p.sintese(0, normal);
+    p.sintese(1, normal);
     Som s;
     for (int i = 0; i < VoicePool::kVoices; ++i) p.toca(0, i, grave + static_cast<float>(i % 5) * 0.01f);
     p.grava(s, 0.3);
     CONFERE(p.vozes.sounding() == 64, "%d", p.vozes.sounding());
     for (int i = 0; i < 40; ++i) {
-      p.toca(0, 100 + i, grave);
+      p.toca(1, 100 + i, grave);
       p.grava(s, 0.0031);
       CONFERE(p.vozes.sounding() <= VoicePool::kSlots, "%d", p.vozes.sounding());
     }
