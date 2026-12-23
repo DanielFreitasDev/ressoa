@@ -346,7 +346,9 @@ internal fun Modifier.struckOut(on: Boolean, color: Color): Modifier = drawWithC
 }
 
 @Composable
-private fun Transport(state: EditorState, sizes: PlateSizes, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit) = FourKeys {
+private fun Transport(
+    state: EditorState, sizes: PlateSizes, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit,
+) = FourKeys {
     Row(
         Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
         verticalAlignment = Alignment.CenterVertically,
