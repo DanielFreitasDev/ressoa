@@ -25,7 +25,7 @@
     <string name="settings_credits">Credits</string>
     <string name="settings_credits_detail">Music, recordings, typeface and open source</string>
     <string name="settings_version">Ressoa %1$s</string>
-    <string name="settings_offline">Works without internet. Nothing leaves your phone.</string>
+    <string name="settings_offline">Works without internet and sends nothing. Your creations are part of Android’s backup, if it is on.</string>
     <string name="credits_recordings">Who recorded the instruments</string>
     <string name="credits_changes">The recordings were trimmed, converted to 48 kHz and 24 bits, filtered and matched in volume. Some were looped to hold the note. The other sounds are made by the app itself.</string>
     <string name="credits_scores">Sheet music</string>

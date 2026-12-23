@@ -26,7 +26,7 @@
     <string name="settings_credits">Créditos</string>
     <string name="settings_credits_detail">Músicas, gravações, letras e código aberto</string>
     <string name="settings_version">Ressoa %1$s</string>
-    <string name="settings_offline">Funciona sem internet. Nada sai do seu celular.</string>
+    <string name="settings_offline">Funciona sem internet e não envia nada. Suas criações entram no backup do Android, se ele estiver ligado.</string>
     <string name="credits_recordings">Quem gravou os instrumentos</string>
     <string name="credits_changes">As gravações foram recortadas, convertidas para 48 kHz e 24 bits, filtradas e igualadas em volume. Algumas ganharam emenda para sustentar a nota. Os outros sons são feitos pelo próprio app.</string>
     <string name="credits_scores">Partituras</string>
