@@ -1,0 +1,88 @@
+{
+ "fonte": "020-minueto-em-sol",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 23040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "96",
+   "em": 46080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "96",
+   "em": 69120,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 3420,
+   "de": 3360
+  },
+  {
+   "em": 3480,
+   "de": 3360
+  },
+  {
+   "em": 6300,
+   "de": 6240
+  },
+  {
+   "em": 6360,
+   "de": 6240
+  },
+  {
+   "em": 26460,
+   "de": 26400
+  },
+  {
+   "em": 26520,
+   "de": 26400
+  },
+  {
+   "em": 29340,
+   "de": 29280
+  },
+  {
+   "em": 29400,
+   "de": 29280
+  }
+ ]
+}
