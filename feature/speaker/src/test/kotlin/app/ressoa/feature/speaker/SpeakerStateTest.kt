@@ -177,7 +177,8 @@ class SpeakerStateTest {
         rig.pass(0.4)
         assertEquals(0f, rig.heard.last())
         assertEquals(mine, rig.hub.engine.tone.value)
-        // O botão de tocar da caixinha não acorda um som desta tela depois que ela fechou.
+        // O botão de tocar da caixinha não acorda um som desta tela depois que ela fechou, e os controles de fora já nem o mostram.
+        assertNull(rig.hub.current.value?.now?.value)
         rig.hub.current.value?.let(rig.hub::play)
         rig.pass(0.5)
         assertEquals(0f, rig.heard.last())
@@ -204,7 +205,11 @@ class SpeakerStateTest {
         rig.state.toggleMeasuring()
         rig.pass(5.0)
         rig.hub.pause(rig.hub.current.value!!)
-        rig.pass(0.3)
+        // A leitura parcial em andamento é feita em outra thread, e a medida só acaba depois dela.
+        rig.waitFor("a medida acabar") {
+            rig.pass(0.02)
+            rig.state.outcome != null
+        }
         assertEquals(Outcome.INTERRUPTED, rig.state.outcome)
         assertFalse(rig.sensor.listening)
         assertNull(rig.stored)

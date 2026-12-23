@@ -24,8 +24,13 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
     private val _now = MutableStateFlow<NowPlaying?>(null)
     override val now: StateFlow<NowPlaying?> = _now.asStateFlow()
 
-    /** Com a tela fechada, os botões da caixinha não podem religar um grave que ninguém está vendo. */
+    /** Com a tela fechada, o grave sai dos controles de fora do app, e os botões da caixinha não o religam sem ninguém ver. */
     var allowed = false
+        set(value) {
+            field = value
+            if (!value) _now.value = null
+        }
+    override val canPlay get() = allowed && (starting || resumes)
 
     private var wanted = ToneSettings()
     private var ramp = 1f
@@ -67,7 +72,6 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
     }
 
     override fun onPlay() {
-        if (!allowed || !starting && !resumes) return
         _playing.value = true
         changing?.cancel()
         changing = scope.launch {
