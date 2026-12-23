@@ -71,14 +71,18 @@ import app.ressoa.theory.compose.Styles
 import kotlin.math.roundToInt
 
 /** A altura do que a aba mostra; com as quatro notas marcadas, mais uma faixa. */
-internal fun composeHeight(sizes: PlateSizes, marked: Boolean): Dp = sizes.strip * 2 + 60.dp + if (marked) MARKS_HEIGHT else 0.dp
+internal fun composeHeight(sizes: PlateSizes, marked: Boolean): Dp =
+    BREATH + sizes.strip * 2 + 60.dp + if (marked) MARKS_HEIGHT else 0.dp
 
 private val MARKS_HEIGHT = 56.dp
+
+/** Separa a linha das abas da primeira fileira de pontos das levadas: coladas, as duas parecem um desenho só. */
+private val BREATH = 4.dp
 
 @Composable
 internal fun ComposePanel(state: CreateState, accent: State<Color>, sizes: PlateSizes, onAllStyles: () -> Unit) {
     val color = { accent.value }
-    Column(Modifier.plateScroll()) {
+    Column(Modifier.plateScroll().padding(top = BREATH)) {
         val song = state.song
         val notes = state.recipe?.notes.orEmpty()
         if (song != null && notes.isNotEmpty()) {
