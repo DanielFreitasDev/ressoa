@@ -294,7 +294,7 @@ internal fun PickerControls(picker: NotePicker, sizes: PlateSizes, panel: Modifi
                 disc = { modifier, size ->
                     val on = picker.sounding >= 0
                     PlayDisc(
-                        on, remember { TimbreShape.of(WaveKind.HALF_SINE) }, glow,
+                        on, remember { TimbreShape.of(WaveKind.SINE) }, glow,
                         stringResource(if (on) R.string.pause else R.string.notes_hear),
                         picker::hear, modifier, size,
                     )
