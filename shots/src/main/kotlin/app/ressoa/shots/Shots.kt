@@ -56,7 +56,10 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
 
     companion object {
         /** Todas as combinações de tema, posição e letra que a seção 12 do pedido cobra, mais tablet e inglês. Para a abertura da tela. */
-        val all = listOf(DARK, LIGHT, BIG_TEXT, BIG_TEXT_LIGHT, LANDSCAPE, LANDSCAPE_LIGHT, LANDSCAPE_BIG_TEXT, LANDSCAPE_BIG_TEXT_LIGHT, TABLET, ENGLISH)
+        val all = listOf(
+            DARK, LIGHT, BIG_TEXT, BIG_TEXT_LIGHT, LANDSCAPE, LANDSCAPE_LIGHT, LANDSCAPE_BIG_TEXT, LANDSCAPE_BIG_TEXT_LIGHT,
+            TABLET, ENGLISH,
+        )
 
         /** Os jeitos em que mais aparece defeito. Para os outros estados da tela. */
         val main = listOf(DARK, LIGHT, BIG_TEXT, LANDSCAPE)
@@ -78,7 +81,8 @@ class Shots : TestRule {
 
     /** [act] mexe na tela antes da foto (toques, texto), e depois dele a tela tem [settle] milissegundos para se acomodar. */
     fun take(
-        name: String, looks: List<Look> = Look.main, settle: Long = 900, act: ComposeTestRule.() -> Unit = {}, content: @Composable () -> Unit,
+        name: String, looks: List<Look> = Look.main, settle: Long = 900, act: ComposeTestRule.() -> Unit = {},
+        content: @Composable () -> Unit,
     ) {
         for (look in looks) shoot("$name-${look.label}", look, look.dark, look.font, settle, act, content)
     }
@@ -93,7 +97,8 @@ class Shots : TestRule {
     /** O relógio das animações é parado e só anda com [pass], porque uma tela com som tocando nunca fica ociosa. */
     @OptIn(ExperimentalRoborazziApi::class)
     private fun shoot(
-        file: String, look: Look, dark: Boolean, font: Float, settle: Long = 900, act: ComposeTestRule.() -> Unit, content: @Composable () -> Unit,
+        file: String, look: Look, dark: Boolean, font: Float, settle: Long = 900, act: ComposeTestRule.() -> Unit,
+        content: @Composable () -> Unit,
     ) {
         RuntimeEnvironment.setQualifiers("+" + look.qualifiers)
         RuntimeEnvironment.setFontScale(font)
