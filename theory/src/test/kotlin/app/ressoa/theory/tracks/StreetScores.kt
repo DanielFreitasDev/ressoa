@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Motion
 
@@ -55,22 +56,26 @@ object StreetScores {
             D/B 16 b: túnel túnel2
             O 12 a: _ _ fim
         """,
+        // A introdução já é rala: recuar mais deixaria os primeiros segundos longe demais do drop.
+        levels = mapOf(SectionKind.INTRO to Level(1f)),
         layers = with(ClubStyles.DRUM_AND_BASS) {
             listOf(
                 use(Role.MELODY, "lead-soft"),
-                use(Role.ARPEGGIO, "pluck", "..11 1111 11 ..11..22 2222 11 1122 2222 11.", "0-1-2-3-1-2-0-2-",
+                use(Role.ARPEGGIO, "pluck", "..11 1111 11 ..11..22 2222 11 11.. 2222 11.", "0-1-2-3-1-2-0-2-",
                     "0---2---3-2-1---|0---3---2-3-1---"),
                 use(Role.BASS, "bass-reese", ".... ..33 .. 11112222 .... .. 2222 1122 333"),
                 use(Role.SUB, "sub", "...1 1111 .. 11111111 .... .. 1111 1111 111", sound = { it.copy(gainDb = it.gainDb + 2) }),
-                use(Role.DRUMS, Kit.BREAKS.id, "..lm mmmm ## mmmmmmmm .... ## xxxx xxxx mll"),
+                use(Role.DRUMS, Kit.BREAKS.id, "lllm mmmm ## mmmmmmmm .... ## xxxx xxxx mll"),
                 perc(Kit.TR909, ".... .... .. ....mmmm .... .. mmmm mmmm ...", Drum.RIDE to "x...x...x...x...",
                     Drum.SHAKER to "o.xoo.xoo.xoo.xo", gain = -13f, pan = 0.3f),
-                use(Role.PAD, "pad-air", "1111 11.. 11 1111.... 1111 11 1111 1111 111"),
-                riff("fm-keys", ".... .... .. ........ .... .. 1111 1111 ...",
+                use(Role.PAD, "pad-air", "1111 11.. 11 1111.... 1111 11 ..11 1111 111"),
+                riff("fm-keys", ".... .... .. ........ .... .. ..11 ..22 ...",
                     "r:6 d#5+f#5+b5:4 r:6 | r:16 | r:6 d#5+f#5+b5:4 r:6 | r:16 | r:6 d#5+f#5+b5:4 r:6 | r:16 | " +
-                        "r:6 a#4+c#5+f#5:4 r:6 | r:16", gain = -9f, reverb = 0.4f,
+                        "r:6 a#4+c#5+f#5:4 r:6 | r:16",
+                    "r:6 g#4+b4+e5:4 r:6 | r:16 | r:6 b4+d#5+f#5:4 r:6 | r:16 | r:6 g#4+b4+e5:4 r:6 | r:16 | " +
+                        "r:6 a#4+d#5+f#5:4 r:6 | r:16", gain = -9f, reverb = 0.4f,
                     delay = 0.35f, pan = -0.25f),
-                double("supersaw", ".... .... .. ........ .... .. 1111 11.. ...", semitones = 0, gain = -6f),
+                double("supersaw", ".... .... .. ........ .... .. 1111 ..11 ...", semitones = 0, gain = -6f),
                 riff("synth-choir", ".... .... .. ........ ..11 .1 .... 1111 ...", "g#5:16 | f#5:16 | f#5:16 | f#5:12 r:4", gain = -12f,
                     reverb = 0.6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep", gain = -10f)
@@ -135,12 +140,12 @@ object StreetScores {
                 use(Role.DRUMS, Kit.BREAKS.id, "llmm mmmm # mmmmmm .... ## xxxx xxxx mll"),
                 perc(Kit.TR808, ".... ..mm . ....mm .... .. mmmm mmmm ...", Drum.CONGA_OPEN to "...x..x....x..x.",
                     Drum.CLAVES to "x.....x.....x...", gain = -11f, pan = -0.35f),
-                use(Role.PAD, "pad-warm", "1111 ..11 1 ...... 1111 11 1111 1111 111"),
+                use(Role.PAD, "pad-warm", "1111 ..11 1 ...... 1111 11 11.. 1111 111"),
                 riff("fx-siren", ".... .... . 1..... ...1 .. 1... 1... ...", "b5:4 r:4 b5:4 r:4 | r:16 | r:16 | r:16", gain = -15f,
                     delay = 0.6f, reverb = 0.4f),
-                double("steel-pan", ".... .... . ...... .... .. 1111 11.. ...", semitones = 0, gain = -5f),
-                use(Role.COUNTER, "synth-strings", ".... .... . ...... .... .. 1111 1111 ..."),
-                riff("bell", ".... ..11 . ..11.. ..11 .. 1111 .... ...", "r:12 d6:2 f#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -12f,
+                double("steel-pan", ".... .... . ...... .... .. 1111 ..11 ...", semitones = 0, gain = -5f),
+                use(Role.COUNTER, "synth-strings", ".... .... . ...... .... .. ..11 ..11 ..."),
+                riff("bell", ".... ..11 . ..11.. ..11 .. 11.. .... ...", "r:12 d6:2 f#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -12f,
                     delay = 0.5f, pan = 0.35f),
             ) + fx("fx-riser", "fx-sweep", gain = -10f)
         },
@@ -156,12 +161,12 @@ object StreetScores {
     private const val ARCADE = "c4:1 r:1 eb4:2 f4:2 r:1 g4:1 r:2 f4:2 eb4:2 c4:2 | bb3:2 c4:6 r:8 | " +
         "f4:1 r:1 a4:2 c5:2 r:1 a4:1 r:2 g4:2 f4:2 eb4:2 | " +
         "d4:6 f4:2 bb4:6 r:2 | c4:1 r:1 eb4:2 f4:2 r:1 g4:1 r:2 f4:2 eb4:2 c4:2 | eb4:1 r:1 g4:2 bb4:2 r:1 c5:1 r:2 eb5:4 c5:2 | " +
-        "d5:3 bb4:3 f4:2 bb4:4 g4:4 | eb4:3 d4:3 c4:8 r:2"
+        "d5:3 bb4:3 f4:2 bb4:4 g4:4 | eb4:3 d4:3 g4:8 r:2"
 
     private const val ARCADE_DROP = "c5:1 r:1 bb4:2 g4:2 r:1 eb4:1 r:2 f4:2 g4:2 bb4:2 | c5:2 a4:2 f4:4 c5:4 r:4 | " +
         "c5:1 r:1 bb4:2 g4:2 r:1 eb4:1 r:2 g4:2 c5:2 eb5:2 | d5:4 bb4:2 f5:6 r:4 | " +
         "c5:1 r:1 bb4:2 g4:2 r:1 eb4:1 r:2 f4:2 g4:2 bb4:2 | c5:2 f5:2 a5:6 g5:2 f5:4 | " +
-        "g5:3 d5:3 bb4:2 f5:4 d5:4 | eb5:3 d5:3 c5:8 r:2"
+        "g5:3 d5:3 bb4:2 f5:4 d5:4 | eb5:3 d5:3 g4:6 bb4:2 r:2"
 
     val BREAKBEAT = Score(
         19, "ea19-ficha-dourada", "Ficha Dourada", "Golden Token", ClubStyles.BREAKBEAT, 132, 0, ScaleKind.DORIAN,
@@ -172,11 +177,13 @@ object StreetScores {
         ),
         tunes = mapOf(
             "tema" to ARCADE,
-            "tema2" to ARCADE.vary(2 to "bb3:2 c4:4 r:4 g3:2 bb3:2 c4:2", 6 to "eb4:1 r:1 g4:2 bb4:2 r:1 c5:1 r:2 g5:4 eb5:2"),
+            "tema2" to ARCADE.vary(2 to "bb3:2 c4:4 r:4 g3:2 bb3:2 c4:2", 6 to "eb4:1 r:1 g4:2 bb4:2 r:1 c5:1 r:2 g5:4 eb5:2",
+                8 to "eb4:3 d4:3 c4:8 r:2"),
             "bônus" to "a4:8 f4:4 c5:4 | a4:12 g4:4 | bb4:8 g4:4 d5:4 | f4:12 r:4 | a4:8 c5:4 f5:4 | a5:8 f5:8 | " +
                 "f5:8 d5:4 bb4:4 | c5:12 r:4",
             "gancho" to ARCADE_DROP,
-            "gancho2" to ARCADE_DROP.vary(2 to "c5:2 a4:2 c5:4 f5:4 r:4", 4 to "d5:4 f5:2 d5:6 bb4:4", 6 to "c5:2 f5:2 c6:6 a5:2 f5:4"),
+            "gancho2" to ARCADE_DROP.vary(2 to "c5:2 a4:2 c5:4 f5:4 r:4", 4 to "d5:4 f5:2 d5:6 bb4:4", 6 to "c5:2 f5:2 c6:6 a5:2 f5:4",
+                8 to "eb5:3 d5:3 c5:8 r:2"),
             "volta" to ARCADE_DROP.vary(
                 1 to "c5:1 c5:1 bb4:2 g4:1 g4:1 r:1 eb4:1 eb4:1 g4:1 f4:2 g4:2 bb4:2",
                 2 to "c5:1 a4:1 f4:1 a4:1 c5:2 f5:4 c5:2 a4:2 c5:2",
@@ -188,6 +195,7 @@ object StreetScores {
                 2 to "f5:1 c5:1 a4:1 c5:1 f5:2 a5:4 f5:2 c5:2 a4:2",
                 3 to "eb5:1 eb5:1 c5:2 g4:1 g4:1 r:1 eb4:1 eb4:1 g4:1 g4:2 c5:2 eb5:2", 4 to "f5:2 d5:2 f5:2 bb5:6 f5:4",
                 6 to "c5:2 f5:1 a5:1 c6:6 a5:2 f5:4", 7 to "g5:1 g5:1 d5:2 bb4:2 d5:2 f5:4 d5:4",
+                8 to "eb5:1 eb5:1 d5:2 g4:2 c5:8 r:2",
             ),
             "fim" to "c4:1 r:1 eb4:2 f4:2 r:1 g4:1 r:2 f4:2 eb4:2 c4:2 | bb3:2 c4:6 r:8 | f4:4 d4:4 bb3:4 r:4 | c4:16",
         ),
@@ -205,18 +213,18 @@ object StreetScores {
         layers = with(ClubStyles.BREAKBEAT) {
             listOf(
                 use(Role.MELODY, "square"),
-                use(Role.HARMONY, "house-organ", ".. ..11 .1 1111 .. 11 33 222233 1.", "x..x..x.....x...",
-                    "..x..x....x..x..|..x..x....x.x.x.", "x-....x-....x-..|x-..x-....x-x-.."),
+                use(Role.HARMONY, "house-organ", ".. ..11 .1 1111 .. 11 33 ..2233 1.", "x..x..x.....x...",
+                    "..x..x....x..x..|..x..x....x.x.x.", "x-.x..x-..x.x-..|x-.x..x-..x-x-x."),
                 use(Role.BASS, "bass-acid", ".1 1111 .. 2222 .. .. 33 222233 11"),
                 use(Role.SUB, "sub", ".. 1111 .. 1111 .. .. 11 111111 11"),
                 use(Role.DRUMS, Kit.BREAKS.id, "lm mmmm ## mmmm .. ## xx xxxxxx ml"),
-                perc(Kit.TR808, ".. ..mm .. ..mm .. .. mm mmmmmm m.", Drum.COWBELL to "x..x..x...x..x..",
+                perc(Kit.TR808, ".. ..mm .. ..mm .. .. mm ..mmmm m.", Drum.COWBELL to "x..x..x...x..x..",
                     Drum.CONGA_LOW to "......x......x..", gain = -12f, pan = 0.4f),
                 use(Role.PAD, "synth-strings", "1. .... 11 .... 11 11 11 ....11 1."),
-                riff("synth-brass", ".. .... .. ..11 .. .. .. 111111 ..",
+                riff("synth-brass", ".. .... .. ..11 .. .. .. 11..11 ..",
                     "r:14 c5+eb5:2 | r:6 a4+f5:1 r:9 | r:14 c5+eb5:2 | r:6 bb4+f5:1 r:9 | r:14 c5+eb5:2 | " +
                         "r:6 a4+f5:1 r:9 | r:14 bb4+d5:2 | r:6 c5+eb5:1 r:9", gain = -8f, pan = -0.3f),
-                riff("chip-lead", ".. .... .. .... .. .1 .. 111111 ..",
+                riff("chip-lead", ".. .... .. .... .. .1 .. ..1111 ..",
                     "c6:1 g5:1 eb5:1 c5:1 r:12 | r:16 | r:12 c6:1 g5:1 eb5:1 c5:1 | r:12 bb5:1 f5:1 d5:1 bb4:1 | " +
                         "c6:1 g5:1 eb5:1 c5:1 r:12 | r:16 | r:12 d6:1 bb5:1 g5:1 d5:1 | r:16", gain = -8f, delay = 0.4f,
                     pan = 0.3f),
@@ -284,21 +292,22 @@ object StreetScores {
         layers = with(ClubStyles.UK_GARAGE) {
             listOf(
                 use(Role.MELODY, "lead-soft"),
-                use(Role.HARMONY, "house-organ", "..11 1111 . 1122 33 .1 . 2222 1133 11", "..x..x....x..x..|..x..x....x...x.",
-                    "x..x...x..x.....|x..x...x..x..x..", "x-----x-..x-----"),
+                use(Role.HARMONY, "house-organ", "..11 1111 . 1122 33 .1 . 44.. 4433 11", "..x..x....x..x..|..x..x....x...x.",
+                    "x..x...x..x.....|x..x...x..x..x..", "x-----x-..x-----",
+                    "x..x.x.x..x..x..|x..x.x.x..x.x..x"),
                 // O baixo responde à melodia: fala quando ela respira.
                 use(Role.BASS, "bass-round", "...1 1111 . 2222 11 .. . 2222 3322 11"),
                 use(Role.SUB, "sub", ".... 1111 . 1111 11 .. . 1111 1111 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm # mmmm mm .. # xxxx xxxx ml"),
-                perc(Kit.TR808, ".... ..mm . ..mm .. .. . mmmm mmmm m.", Drum.RIM to "...x..x..x....x.|.x....x..x..x...",
+                perc(Kit.TR808, ".... ..mm . ..mm .. .. . mmmm ..mm m.", Drum.RIM to "...x..x..x....x.|.x....x..x..x...",
                     Drum.WOODBLOCK to "......x.......x.", gain = -11f, pan = 0.35f),
                 use(Role.PAD, "pad-air", "11.. .... 1 .... 11 11 1 ..11 1111 11"),
-                riff("synth-choir", ".... .... . ..11 .. .. . 1111 2222 ..",
+                riff("synth-choir", ".... .... . ..11 .. .. . ..11 ..22 ..",
                     "r:16 | r:12 g5:1 r:1 b5:1 r:1 | r:16 | r:12 e5:1 r:1 c#5:2",
                     "r:16 | r:12 e5:1 r:1 c#5:2 | r:16 | r:12 e5:1 r:1 c#5:2 | r:16 | r:12 a5:1 r:1 e5:2 | r:16 | " +
                         "r:12 d5:1 r:1 f#5:2", gain = -8f, pan = -0.3f, delay = 0.35f),
-                double("fm-keys", ".... .... . .... .. .. . 1111 11.. ..", semitones = 0, gain = -4f),
-                riff("bell", "..11 .... . .... .1 2. . 3333 2222 ..", "f#6:2 r:14 | r:6 d6:2 r:8 | r:16 | c#6:2 r:14",
+                double("fm-keys", ".... .... . .... .. .. . 1111 ..11 ..", semitones = 0, gain = -4f),
+                riff("bell", "..11 .... . .... .1 2. . ..33 22.. ..", "f#6:2 r:14 | r:6 d6:2 r:8 | r:16 | c#6:2 r:14",
                     "f#6:2 r:14 | r:6 c#6:2 r:8 | r:16 | e6:2 r:14",
                     "r:14 d6:1 f#6:1 | r:16 | r:14 g6:1 b5:1 | r:16", gain = -10f,
                     delay = 0.5f, pan = 0.4f),
@@ -314,7 +323,7 @@ object StreetScores {
         "g5:6 bb5:2 e5:8 | f5:12 r:4"
     private const val STEPS = "f4:2 r:7 ab4:3 g4:2 e4:2 | f4:4 r:12 | gb4:2 r:7 bb4:3 ab4:2 gb4:2 | g4:2 r:5 e4:2 c5:7 | " +
         "f4:2 r:7 ab4:3 g4:2 e4:2 | " +
-        "f4:2 r:6 c5:4 f5:4 | e5:6 c5:2 g4:8 | ab4:4 g4:4 f4:8"
+        "f4:2 r:6 c5:4 f5:4 | e5:6 c5:2 g4:8 | ab4:4 g4:2 r:2 c5:6 r:2"
 
     val DUBSTEP = Score(
         21, "ea21-gigante-adormecido", "Gigante Adormecido", "Sleeping Giant", ClubStyles.DUBSTEP, 140, 5, ScaleKind.HARMONIC_MINOR,
@@ -326,7 +335,8 @@ object StreetScores {
             "tema" to GIANT,
             "tema2" to GIANT.vary(2 to "f5:6 ab5:2 c5:8", 6 to "f5:4 c6:4 f6:8"),
             "passos" to STEPS,
-            "passos2" to STEPS.vary(2 to "f4:2 r:6 c4:2 r:2 ab4:2 r:2", 6 to "f4:2 r:6 c5:4 ab5:4", 7 to "g5:6 e5:2 c5:8"),
+            "passos2" to STEPS.vary(2 to "f4:2 r:6 c4:2 r:2 ab4:2 r:2", 6 to "f4:2 r:6 c5:4 ab5:4", 7 to "g5:6 e5:2 c5:8",
+                8 to "ab4:4 g4:4 f4:8"),
             "volta" to STEPS.vary(
                 1 to "f4:2 r:2 f5:1 c5:1 r:3 ab4:3 g4:2 e4:2", 2 to "f4:2 r:4 c5:2 ab4:4 f4:4",
                 3 to "gb4:2 r:2 gb5:1 db5:1 r:3 bb4:3 ab4:2 gb4:2", 4 to "g4:2 g4:2 e4:4 c5:6 g4:2",
@@ -336,6 +346,7 @@ object StreetScores {
                 1 to "f4:2 r:2 f5:1 c5:1 r:1 c5:1 ab4:1 ab4:3 g4:2 e4:2", 2 to "f4:2 r:2 f4:2 c5:2 f5:4 c5:4",
                 3 to "gb4:2 r:2 gb5:1 db5:1 r:1 db5:1 bb4:1 bb4:3 ab4:2 gb4:2", 4 to "g4:2 g4:2 e4:4 c5:6 g4:2",
                 5 to "f4:2 r:2 f5:1 c5:1 r:3 ab4:3 g4:2 e4:2", 6 to "f4:2 r:2 c5:2 f5:2 ab5:4 c6:4", 7 to "g5:6 e5:2 c5:4 g4:4",
+                8 to "ab4:2 r:2 g4:2 e4:2 f4:8",
             ),
             "fim" to "c5:6 f5:2 ab5:4 g5:4 | f5:6 c5:6 r:4 | e5:6 c5:6 r:4 | f5:16",
         ),
@@ -364,7 +375,7 @@ object StreetScores {
                         ),
                     ),
                 ),
-                riff("bass-growl", ".. .... .. ..11 .... .. 2222 ..11 ..",
+                riff("bass-growl", ".. .... .. ..11 .... .. ..22 ..11 ..",
                     "r:16 | r:8 f3:1 r:1 f3:1 ab3:1 r:4 | r:16 | r:10 g3:1 e3:1 g3:2 c4:2",
                     "r:8 f3:2 r:1 f3:1 ab3:2 r:2 | r:16 | r:8 gb3:2 r:1 gb3:1 bb3:2 r:2 | r:16 | " +
                         "r:8 f3:2 r:1 f3:1 ab3:2 r:2 | r:16 | r:8 g3:2 r:1 g3:1 c4:2 r:2 | r:16", gain = -5f, drive = 0.5f, pan = 0f,
@@ -372,12 +383,12 @@ object StreetScores {
                 double("lead-hoover", ".. .... .. .... .... .. 1111 ..11 ..", semitones = 0, gain = -5f),
                 use(Role.SUB, "sub", ".. ..11 .. 1111 .... .. 1111 1111 11", sound = { it.copy(gainDb = it.gainDb + 2) }),
                 use(Role.DRUMS, Kit.TRAP.id, "ll mmmm ## mmmm .... ## xxxx xxxx ml"),
-                perc(Kit.TR909, ".. .... .. ..mm .... .. mmmm mmmm ..", Drum.HAT_CLOSED to "o.ooo.oxo.ooo.xo",
+                perc(Kit.TR909, ".. .... .. ..mm .... .. ..mm mmmm ..", Drum.HAT_CLOSED to "o.ooo.oxo.ooo.xo",
                     Drum.TOM_LOW to "...........x..x.|................", gain = -10f, pan = 0.25f),
                 use(Role.ARPEGGIO, "glass", "11 1111 22 .... 1111 22 .... 2222 1.", "0---2---1---3---",
                     "0-..2-..3-..1-..|0-..2-..3-..2-1-"),
-                use(Role.PAD, "synth-choir", "11 ..11 11 .... 1111 11 1111 .... 11"),
-                use(Role.HARMONY, "synth-brass", ".. .... .. .... .... .. 1122 2222 ..", "x-..........x-..|......x-........",
+                use(Role.PAD, "synth-choir", "11 ..11 11 .... 1111 11 ..11 .... 11"),
+                use(Role.HARMONY, "synth-brass", ".. .... .. .... .... .. ..22 22.. ..", "x-..........x-..|......x-........",
                     "......x-..x-....|x-..........x-.."),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep")
         },
@@ -387,11 +398,11 @@ object StreetScores {
     )
 
     private const val CROWN = "e4:3 g4:3 b4:4 c5:2 b4:4 | g4:3 f#4:3 e4:6 r:4 | e4:3 g4:3 c5:4 d5:2 c5:4 | f#4:6 a4:2 b4:8 | " +
-        "e4:3 g4:3 b4:4 c5:2 b4:4 | g4:3 b4:3 e5:6 d5:4 | b4:3 f#4:3 d#4:4 f#4:2 a4:4 | g4:3 f#4:3 e4:8 r:2"
+        "e4:3 g4:3 b4:4 c5:2 b4:4 | g4:3 b4:3 e5:6 d5:4 | b4:3 f#4:3 d#4:4 f#4:2 a4:4 | g4:3 f#4:3 b4:8 r:2"
 
     private const val CROWN_DROP = "b5:3 g5:3 e5:4 d#5:2 e5:4 | e5:2 r:1 e5:1 r:2 g5:2 c5:4 r:4 | b5:3 g5:3 e5:4 f#5:2 g5:4 | " +
         "f#5:3 d#5:3 b4:8 r:2 | b5:3 g5:3 e5:4 d#5:2 e5:4 | a5:2 r:1 a5:1 r:2 c6:6 a5:4 | " +
-        "b5:3 f#5:3 d#5:4 f#5:2 a5:4 | g5:3 f#5:3 e5:8 r:2"
+        "b5:3 f#5:3 d#5:4 f#5:2 a5:4 | g5:3 f#5:3 b4:6 d#5:2 f#5:2"
 
     val TRAP = Score(
         22, "ea22-coroa-de-papel", "Coroa de Papel", "Paper Crown", ClubStyles.TRAP, 145, 4, ScaleKind.HARMONIC_MINOR,
@@ -403,12 +414,13 @@ object StreetScores {
         tunes = mapOf(
             "tema" to CROWN,
             "tema2" to CROWN.vary(2 to "g4:3 f#4:3 e4:4 r:2 b3:2 e4:2", 6 to "g4:3 b4:3 g5:6 f#5:4",
-                7 to "d#5:3 b4:3 f#4:4 a4:2 f#4:4"),
+                7 to "d#5:3 b4:3 f#4:4 a4:2 f#4:4", 8 to "g4:3 f#4:3 e4:8 r:2"),
             "recorte" to "c5:2 a4:2 c5:2 e5:2 c5:4 a4:4 | c5:2 d5:2 e5:4 a4:8 | b4:2 g4:2 b4:2 e5:2 b4:4 g4:4 | f#4:4 a4:4 b4:8 | " +
-                "c5:2 g4:2 c5:2 e5:2 g5:4 e5:4 | a5:4 g5:2 e5:2 c5:8 | b4:2 d#5:2 f#5:4 d#5:4 b4:4 | g4:4 f#4:4 e4:8",
+                "c5:2 g4:2 c5:2 e5:2 g5:4 e5:4 | a5:4 g5:2 e5:2 c5:8 | b4:2 d#5:2 f#5:4 d#5:4 b4:4 | g4:4 b4:4 e5:8",
             "gancho" to CROWN_DROP,
             "gancho2" to CROWN_DROP.vary(
                 2 to "e5:2 r:1 g5:1 r:2 e5:2 c5:4 r:4", 4 to "f#5:3 d#5:3 f#5:8 r:2", 6 to "a5:2 r:1 c6:1 r:2 e6:6 c6:4",
+                8 to "g5:3 f#5:3 e5:8 r:2",
             ),
             "volta" to CROWN_DROP.vary(
                 1 to "b5:1 b5:1 b5:1 g5:3 e5:2 e5:2 d#5:2 e5:4", 2 to "e5:1 e5:1 r:1 e5:1 r:2 g5:2 c5:4 e5:2 g5:2",
@@ -419,6 +431,7 @@ object StreetScores {
                 1 to "b5:1 b5:1 b5:1 g5:3 e5:2 e5:2 d#5:2 e5:4", 2 to "g5:1 g5:1 r:1 g5:1 r:2 c6:2 g5:4 e5:2 g5:2",
                 3 to "b5:1 b5:1 b5:1 g5:3 e5:2 e5:2 f#5:2 g5:4", 4 to "f#5:3 d#5:3 b4:6 d#5:2 f#5:2",
                 6 to "a5:1 a5:1 r:1 c6:1 r:2 e6:6 c6:2 a5:2", 7 to "b5:1 b5:1 b5:1 f#5:3 d#5:4 f#5:2 a5:4",
+                8 to "g5:1 g5:1 g5:1 f#5:3 e5:8 r:2",
             ),
             "fim" to "e4:3 g4:3 b4:4 c5:2 b4:4 | g4:3 f#4:3 e4:6 r:4 | f#4:4 d#4:4 f#4:4 r:4 | e4:16",
         ),
@@ -440,19 +453,23 @@ object StreetScores {
                 use(Role.MELODY, "lead-hoover"),
                 use(Role.ARPEGGIO, "string-pluck", "11 11 22 .... 11 22 22 .... 2222 1.", "0-2-3-2-1-2-3-1-", "0.1.2.0.1.2.3.2."),
                 use(Role.BASS, "bass-808", ".. .. .. 1122 .. .. .. 1122 3322 11"),
-                riff("bass-pluck", ".. .. .. ..11 .. .. .. 1111 1111 ..",
+                riff("bass-pluck", ".. .. .. ..11 .. .. .. ..11 ..22 ..",
                     "r:14 e3:1 r:1 | r:10 g3:1 r:1 e3:1 r:3 | r:14 e3:1 r:1 | r:10 b2:1 r:1 d#3:1 r:3 | r:14 e3:1 r:1 | " +
-                        "r:10 c3:1 r:1 e3:1 r:3 | r:14 f#3:1 r:1 | r:10 b2:1 r:1 e3:1 r:3", gain = -8f,
+                        "r:10 c3:1 r:1 e3:1 r:3 | r:14 f#3:1 r:1 | r:10 b2:1 r:1 e3:1 r:3",
+                    "r:14 e3:1 r:1 | r:10 g3:1 r:1 e3:1 r:3 | r:14 g3:1 r:1 | r:10 b2:1 r:1 d#3:1 r:3 | r:14 e3:1 r:1 | " +
+                        "r:10 g3:1 r:1 e3:1 r:3 | r:14 f#3:1 r:1 | r:10 b2:1 r:1 e3:1 r:3", gain = -8f,
                     drive = 0.3f, pan = 0f, delay = 0f),
-                use(Role.DRUMS, Kit.TRAP.id, "ll .. ## mmmm .. tt ## xxxx xxxx ml"),
-                double("supersaw", ".. .. .. .... .. .. .. 1111 1111 ..", semitones = 0, gain = -6f),
-                use(Role.HARMONY, "synth-brass", ".. .. .. 1111 .. .. .. 2222 2222 11", "x-....x-........",
+                use(Role.DRUMS, Kit.TRAP.id, "ll .. ## mmmm .. tt ## xxxx mmxx ml"),
+                double("supersaw", ".. .. .. .... .. .. .. ..11 ..11 ..", semitones = 0, gain = -6f),
+                use(Role.HARMONY, "synth-brass", ".. .. .. 1111 .. .. .. 22.. 2222 11", "x-....x-........",
                     "x-..x-....x-....|x-....x-..x-x-.."),
                 use(Role.PAD, "synth-choir", "11 11 11 .... 11 .1 11 .... 1111 11"),
-                riff("lead-sharp", ".. .. .. .... .. .. .. 1111 ..11 ..",
+                riff("lead-sharp", ".. .. .. .... .. .. .. ..11 ..22 ..",
                     "r:12 g5:1 g5:1 b5:1 g5:1 | r:12 g5:1 e5:1 c5:1 e5:1 | r:16 | r:12 d#5:1 f#5:1 d#5:1 b4:1 | " +
-                        "r:12 g5:1 g5:1 b5:1 g5:1 | r:12 e5:1 c5:1 a4:1 c5:1 | r:16 | r:16", gain = -6f, pan = 0.3f),
-                perc(Kit.TR808, ".. .. .. ..mm .. .. .. mmmm mmmm ..", Drum.COWBELL to "x..x..x..x..x...", Drum.CLAP to "........x.....x.",
+                        "r:12 g5:1 g5:1 b5:1 g5:1 | r:12 e5:1 c5:1 a4:1 c5:1 | r:16 | r:16",
+                    "r:12 g5:1 g5:1 b5:1 g5:1 | r:16 | r:12 g5:1 e5:1 c5:1 e5:1 | r:12 d#5:1 f#5:1 d#5:1 b4:1 | " +
+                        "r:12 g5:1 g5:1 b5:1 g5:1 | r:16 | r:12 f#5:1 d#5:1 b4:1 d#5:1 | r:16", gain = -6f, pan = 0.3f),
+                perc(Kit.TR808, ".. .. .. ..mm .. .. .. mmmm ..mm ..", Drum.COWBELL to "x..x..x..x..x...", Drum.CLAP to "........x.....x.",
                     gain = -12f, pan = -0.3f),
             ) + fx("fx-riser", "fx-impact", "fx-siren", gain = -9f)
         },
@@ -512,18 +529,18 @@ object StreetScores {
             listOf(
                 use(Role.MELODY, "lead-soft"),
                 use(Role.HARMONY, "supersaw", ".... .... .. 1122 .... .. 3333 2222 1.", "X.x.x.X.x.x.X.x.",
-                    "X-..x.x.X-..x.x.|X-..x.x.X.x.X.x.", "X-....X-..X-....|X-....X-..X-X-x."),
-                use(Role.ARPEGGIO, "glass", "1111 1111 22 .... 1111 22 1111 2222 1.", "0-1-2-3-2-1-2-3-",
+                    "X-..x.x.X-..x.x.|X-..x.x.X.x.X.x.", "X-..x.X-..X-x...|X-..x.X-..X-X-x."),
+                use(Role.ARPEGGIO, "glass", "1111 1111 22 .... 1111 22 ..11 ..22 1.", "0-1-2-3-2-1-2-3-",
                     "0.12.3.20.12.3.1|0.12.3.20.13.2.3"),
                 use(Role.BASS, "bass-reese", ".... ..11 .. 1122 .... .. 1122 1122 11"),
                 use(Role.SUB, "sub", ".... 1111 .. 1111 .... .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.TRAP.id, "..ll mmmm ## mmmm .... ## mmxx xxxx ml"),
-                use(Role.PAD, "pad-warm", "1111 ..11 11 .... 1111 11 1111 1111 11"),
-                riff("synth-choir", ".... .... .. ..11 .... .1 1111 1111 ..",
+                use(Role.PAD, "pad-warm", "1111 ..11 11 .... 1111 11 1111 ..11 11"),
+                riff("synth-choir", ".... .... .. ..11 .... .1 ..11 ..11 ..",
                     "r:4 a4:1 r:1 c5:1 r:1 e5:2 r:6 | r:16 | r:4 e4:1 r:1 g4:1 r:1 c5:2 r:6 | r:12 d5:1 b4:1 g4:2 | " +
                         "r:4 a4:1 r:1 c5:1 r:1 e5:2 r:6 | r:16 | r:4 d4:1 r:1 g4:1 r:1 b4:2 r:6 | r:16", gain = -8f,
                     pan = 0.3f, delay = 0.35f),
-                riff("bell", "..11 .... .. .... ..11 .. .... 1111 ..", "c6:2 r:2 g5:2 r:10 | r:16 | e5:2 r:2 c6:2 r:10 | r:16 | " +
+                riff("bell", "..11 .... .. .... ..11 .. .... ..11 ..", "c6:2 r:2 g5:2 r:10 | r:16 | e5:2 r:2 c6:2 r:10 | r:16 | " +
                     "c6:2 r:2 g5:2 r:10 | r:16 | d5:2 r:2 b5:2 r:10 | r:16",
                     gain = -12f, pan = -0.35f, delay = 0.45f),
                 double("supersaw", ".... .... .. .... .... .. .... 1111 ..", semitones = 0, gain = -6f),
