@@ -190,10 +190,9 @@ class KeysTest {
     fun `todos os timbres estao na gaveta e a Fabrica abre dali`() {
         compose.onNodeWithContentDescription("Timbre: Órgão", substring = true).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Meus").performClick()
-        compose.waitForIdle()
         for (timbre in Timbres.all) compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(timbre.pt))
-        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+        // À vista em qualquer ponto da lista: a prateleira dos timbres da pessoa só existe quando ela tem algum.
+        compose.onNodeWithText("Meus").assertDoesNotExist()
         compose.onNodeWithText("Criar timbre").performClick()
         assertTrue(factory)
     }

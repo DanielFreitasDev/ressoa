@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +31,7 @@ import app.ressoa.data.UserTimbre
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSheet
 import app.ressoa.design.PlateTabs
+import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
@@ -58,7 +57,7 @@ private class Shelf(val name: String, val ids: List<String>)
  * dá para provar vários sem perder o de agora. As abas pulam para cada família.
  *
  * @param mine os timbres da pessoa, que vêm primeiro.
- * @param onFactory abre a Fábrica; sem ela, a casa "Criar timbre" não aparece.
+ * @param onFactory abre a Fábrica; sem ela, "Criar timbre" não aparece.
  * @param kits mostra as baterias no lugar dos timbres.
  */
 @Composable
@@ -81,7 +80,12 @@ fun TimbreSheet(
     PlateSheet(
         visible, stringResource(if (kits) R.string.timbres_kits else R.string.timbres_title), onDismiss, modifier, share = 0.68f,
         actions = {
-            tried?.takeIf { it != current }?.let { id ->
+            val trying = tried?.takeIf { it != current }
+            if (onFactory != null) {
+                val bare = trying != null || LocalDensity.current.fontScale > 1.4f
+                QuietAction(stringResource(R.string.timbres_make), RessoaIcons.Add, onFactory, bare = bare)
+            }
+            trying?.let { id ->
                 PlateKey(
                     stringResource(R.string.timbres_use), { pick(id) }, Modifier.height(40.dp),
                     description = stringResource(R.string.timbres_use_this, timbreName(id, mine, english)),
@@ -91,20 +95,20 @@ fun TimbreSheet(
         },
     ) {
         val yours = stringResource(R.string.timbres_mine)
-        val shelves = remember(kits, mine, english, yours, onFactory == null) {
+        val shelves = remember(kits, mine, english, yours) {
             if (kits) {
                 listOf(Shelf("", Kit.entries.map { it.id }))
             } else {
-                val own = if (mine.isEmpty() && onFactory == null) emptyList() else listOf(Shelf(yours, mine.map { it.id }))
-                own + TimbreFamily.entries.map { family ->
+                val families = TimbreFamily.entries.map { family ->
                     Shelf(if (english) family.en else family.pt, Timbres.all.filter { it.family == family }.map { it.id })
-                }.filter { it.ids.isNotEmpty() }
+                }
+                (listOf(Shelf(yours, mine.map { it.id })) + families).filter { it.ids.isNotEmpty() }
             }
         }
-        // Onde começa cada prateleira na grade: o nome dela, a casa da Fábrica e os timbres.
+        // Onde começa cada prateleira na grade: o nome dela e os timbres.
         val starts = remember(shelves) {
             var at = 0
-            shelves.mapIndexed { i, shelf -> at.also { at += 1 + shelf.ids.size + if (i == 0 && !kits && onFactory != null) 1 else 0 } }
+            shelves.map { shelf -> at.also { at += 1 + shelf.ids.size } }
         }
         val here = remember(shelves) { shelves.indexOfFirst { current in it.ids }.coerceAtLeast(0) }
         val grid = rememberLazyGridState(if (kits) 0 else starts[here])
@@ -130,17 +134,12 @@ fun TimbreSheet(
             GridCells.Adaptive(column), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid,
             contentPadding = PaddingValues(bottom = 12.dp),
         ) {
-            shelves.forEachIndexed { i, shelf ->
+            shelves.forEach { shelf ->
                 if (!kits) item("nome ${shelf.name}", { GridItemSpan(maxLineSpan) }, "nome") {
                     Text(
                         shelf.name, Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp).semantics { heading() },
                         style = RessoaType.material.titleSmall, color = Ressoa.material.resting,
                     )
-                }
-                if (i == 0 && !kits && onFactory != null) item("fabrica", contentType = "fabrica") {
-                    StripCell(stringResource(R.string.timbres_make), false, onFactory, Modifier.height(cell), 80.dp, Role.Button) {
-                        Icon(RessoaIcons.Add, null, Modifier.size(26.dp), tint = Ressoa.material.resting)
-                    }
                 }
                 items(shelf.ids, { it }, contentType = { "timbre" }) { id ->
                     TimbreCell(id, mine, id == (tried ?: current), accent, Modifier.height(cell)) {
