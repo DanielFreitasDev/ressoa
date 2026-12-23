@@ -171,11 +171,13 @@ private fun SongRow(
                 .drawBehind { if (current) currentMark(accent()) }
                 .clickable(touch, indication = null, role = Role.Button) { state.settleRemoved(); state.play(info.id) }
                 .semantics { selected = current }
-                .heightIn(min = 60.dp)
+                .heightIn(min = 66.dp)
                 .padding(start = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f).padding(top = 8.dp, bottom = 8.dp, end = 10.dp)) {
+            // A melodia é a capa: é por ela que a pessoa reconhece a música que fez.
+            Box(Modifier.size(if (big) 72.dp else 104.dp, 44.dp)) { outline?.let { Contour(it, Modifier.fillMaxSize(), 2.6.dp, progress) } }
+            Column(Modifier.weight(1f).padding(start = 16.dp, top = 8.dp, bottom = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (big) {
                         Text(
@@ -190,12 +192,15 @@ private fun SongRow(
                         RessoaIcons.StarFilled, stringResource(R.string.like), Modifier.padding(start = 6.dp).size(14.dp), tint = m.resting,
                     )
                 }
-                Text(
-                    detail(info), style = RessoaType.material.bodySmall, color = m.resting, maxLines = if (big) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (big) {
+                    Text(
+                        detail(info), style = RessoaType.material.bodySmall, color = m.resting, maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                } else {
+                    SnugText(detail(info), RessoaType.detailCuts, m.resting)
+                }
             }
-            Box(Modifier.size(if (big) 52.dp else 84.dp, 28.dp)) { outline?.let { Contour(it, Modifier.fillMaxSize(), 2.2.dp, progress) } }
             IconButton(onOpen) {
                 Icon(
                     if (open) RessoaIcons.Close else RessoaIcons.More,
