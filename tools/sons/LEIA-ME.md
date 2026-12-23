@@ -31,4 +31,5 @@ Cada script usa até 4 processos. `fontes/cache-sons/` guarda resultados interme
 - Loop: o arquivo traz o cruzamento pronto. O motor só salta de `loopEnd` para `loopStart`; os 256 quadros seguintes existem para a interpolação.
 - A afinação é medida por um método ao montar e por outro ao validar. `cents` no mapa é o desvio da gravação; o áudio não é reafinado.
 - Um `excecao` em `instrumentos.py` diz por que um timbre estica além de 3 semitons. Um `sem` diz qual gravação ficou de fora e por quê.
+- Camada forte que não mede mais brilhante que a fraca gera aviso, não erro: perto de zero, a medida não distingue as duas.
 - `music-box` não tem amostra: as gravações livres achadas pedem cadastro ou captcha.

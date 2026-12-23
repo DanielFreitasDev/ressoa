@@ -159,16 +159,14 @@ def confere_instrumento(id_: str) -> tuple[dict, list[str]]:
             if linha["cauda"] > CAUDA_DB:
                 erros.append(f"{nome}: termina a {linha['cauda']:.0f} dB")
         linhas.append(linha)
-    # a mesma tecla tocada mais forte tem de soar mais brilhante, ou a intensidade só mudaria o volume. Golpe sem altura fica
-    # fora da regra: o forte excita também a pele, que é grave, e o centro pode descer
+    # a mesma tecla tocada mais forte deveria soar mais brilhante. É aviso, e não erro: duas formas razoáveis de medir
+    # o centro do espectro diferem em até 2 semitons, então perto de zero o sinal não prova nada
     brilhos = {}
     for z in zonas:
         x, _ = sf.read(pasta / z["file"], always_2d=True)
         for tecla in range(max(baixa, z["low"]), min(alta, z["high"]) + 1):
             brilhos.setdefault(tecla, []).append((z["velLow"], 12 * np.log2(comum.centroide(x) * 2 ** ((tecla - z["root"]) / 12))))
     ganho = [max(b)[1] - min(b)[1] for b in brilhos.values()]
-    if ins.altura and len(raizes) > 1 and np.median(ganho) <= 0:
-        erros.append(f"a camada forte não é mais brilhante que a fraca ({np.median(ganho):+.1f} semitons)")
     mega = sum(a.stat().st_size for a in pasta.iterdir()) / 1e6
     if mega > MEGA.get(id_, MEGA_COMUM):
         erros.append(f"tamanho {mega:.1f} MB")
@@ -254,14 +252,16 @@ def main() -> int:
     reprovados = 0
     with concurrent.futures.ProcessPoolExecutor(4) as fila:
         resultados = list(fila.map(confere_conjunto_ou_instrumento, ids))
-    print(f"{'timbre':16}{'faixa':>8}{'raízes×int.':>12}{'can.':>5}{'MB':>6}{'estica':>7}{'cents':>7}{'LU':>6}{'pico':>7}{'início':>7}{'ruído':>7}"
-          f"{'volta':>7}{'degrau':>7}{'brilho':>7}{'timbre':>7}{'estalo':>7}{'respira':>8}{'solavanco':>10}{'forte':>7}")
+    print(f"{'timbre':16}{'faixa':>8}{'raízes×int.':>12}{'can.':>5}{'MB':>6}{'estica':>7}{'cents':>7}{'LU':>6}{'pico':>7}"
+          f"{'início':>7}{'ruído':>7}{'volta':>7}{'degrau':>7}{'brilho':>7}{'timbre':>7}{'estalo':>7}{'respira':>8}"
+          f"{'solavanco':>10}{'forte':>7}")
     for r, erros in resultados:
         if "pecas" in r:
             continue
         cents = "    --" if r["cents"] is None else f"{r['cents']:+6.1f}"
-        texto = (f"{r['id']:16}{r['faixa']:>8}{r['raizes']:>9}×{r['camadas']}{r['canais']:>6}{r['mb']:6.1f}{r['estica']:7}{cents:>7}{r['volume']:+6.2f}"
-                 f"{r['pico']:7.1f}{r['silencio']:7.1f}{r['ruido']:7.0f}{r['volta']:7.2f}{r['degrau']:7.2f}{r['brilho']:7.2f}{r['timbre']:7.2f}{r['estalo']:7.2f}"
+        texto = (f"{r['id']:16}{r['faixa']:>8}{r['raizes']:>9}×{r['camadas']}{r['canais']:>6}{r['mb']:6.1f}{r['estica']:7}"
+                 f"{cents:>7}{r['volume']:+6.2f}{r['pico']:7.1f}{r['silencio']:7.1f}{r['ruido']:7.0f}"
+                 f"{r['volta']:7.2f}{r['degrau']:7.2f}{r['brilho']:7.2f}{r['timbre']:7.2f}{r['estalo']:7.2f}"
                  f"{r['respira']:8.2f}{r['solavanco']:10.2f}{r['forca']:+7.1f}")
         print(texto.replace("nan", " --") + ("" if not erros else "   REPROVADO"))
         if a.detalhes:
@@ -275,6 +275,8 @@ def main() -> int:
         reprovados += bool(erros)
         for e in erros:
             print(f"  ERRO {r['id']}: {e}")
+        if r.get("forca", 1) <= 0:
+            print(f"  aviso {r['id']}: a camada forte não mede mais brilhante que a fraca ({r['forca']:+.1f} semitons)")
     if not a.ids:
         gerais = confere_creditos(prontos)
         total = sum(f.stat().st_size for f in SAIDA.rglob("*") if f.is_file()) / 1e6

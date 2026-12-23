@@ -163,7 +163,7 @@ def centroide(x: np.ndarray) -> float:
     t = x[:TAXA].mean(axis=1)
     m = np.abs(np.fft.rfft(t * np.hanning(len(t)), 1 << 16))
     f = np.fft.rfftfreq(1 << 16, 1 / TAXA)
-    fundo = ndimage.median_filter(m, 137)     # 100 Hz
+    fundo = ndimage.median_filter(m, 1093)    # 800 Hz: bem mais largo que um parcial curto ou com vibrato
     m[(m < 5 * fundo) | (m < m.max() / 1000)] = 0
     return float((f * m).sum() / m.sum())
 
@@ -361,5 +361,12 @@ def trecho_da_altura(x: np.ndarray, modo: str) -> np.ndarray:
         e = db(envelope(x, 0.01, 0.005))
         fim = int(np.argmax((e < e.max() - 30) & (np.arange(len(e)) > 14))) or len(e)
         return x[int(0.006 * TAXA):int(min(fim * 0.005, 0.6) * TAXA)].mean(axis=1)
-    # a pele golpeada forte começa mais aguda e assenta em um quarto de segundo
-    return x[int((0.25 if modo == "tambor" else 0.03) * TAXA):int(1.6 * TAXA)].mean(axis=1)
+    if modo == "tambor" and len(x) > 1.6 * TAXA:
+        # a pele golpeada forte começa mais aguda e assenta em um quarto de segundo
+        return x[int(0.25 * TAXA):int(1.6 * TAXA)].mean(axis=1)
+    if modo == "tambor":
+        # tambor abafado: acaba antes disso, e a janela de cima mediria quase só silêncio
+        e = db(envelope(x, 0.03, 0.005))
+        fim = int(np.argmax((e < e.max() - 30) & (np.arange(len(e)) > np.argmax(e)))) or len(e)
+        return x[int(0.03 * TAXA):int(fim * 0.005 * TAXA)].mean(axis=1)
+    return x[int(0.03 * TAXA):int(1.6 * TAXA)].mean(axis=1)
