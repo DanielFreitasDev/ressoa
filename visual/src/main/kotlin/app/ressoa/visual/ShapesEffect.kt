@@ -58,6 +58,9 @@ class ShapesEffect : GlEffect {
         var level = 0f
         var top = 0f
         var age = 0f
+
+        /** Idade do corpo de areia: a nota que bate de novo recomeça [age], mas o sólido dela já está lá. */
+        var formed = 0f
         var gone = 1f
         var hot = 0f
         var spin = 0f
@@ -203,7 +206,7 @@ class ShapesEffect : GlEffect {
         drawGrains(settings, flying = false)
         for (s in solids) if (s.used) {
             // A sombra espera a areia chegar. Na subida quase toda ela está na bola, e o pedrisco faria sombra sem ter corpo.
-            val body = min(1f, s.age / 0.15f) * if (s.tinted == 0f) 1f - 0.9f * gather else 1f
+            val body = min(1f, s.formed / 0.15f) * if (s.tinted == 0f) 1f - 0.9f * gather else 1f
             drawShade(settings, s, (1f - s.gone).pow(0.7f) * body)
         }
         drawBodies(settings)
@@ -349,6 +352,7 @@ class ShapesEffect : GlEffect {
         val s = best ?: return null
         s.key = key
         s.used = true
+        s.formed = 0f
         s.gone = 1f
         s.stray = stray
         s.homeX = homeX
@@ -465,6 +469,7 @@ class ShapesEffect : GlEffect {
             if (!s.used) continue
             if (!s.fed) s.level *= exp(-dt / 0.10f)
             s.age += dt
+            s.formed += dt
             // Meio volume ainda é um sólido quase inteiro; ele só se abre de verdade no fim da nota. E a nota mais curta dura o bastante
             // para ser vista: sem isso, no drop a areia mal se junta e já caiu.
             val left = (s.level / max(s.top, 1e-4f)).coerceIn(0f, 1f)
