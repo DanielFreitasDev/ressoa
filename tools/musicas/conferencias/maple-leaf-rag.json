@@ -1,0 +1,168 @@
+{
+ "fonte": "101-maple-leaf-rag",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "51/4",
+   "ate": "29/2",
+   "em": 6120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "29/2",
+   "ate": "44",
+   "em": 6960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "179/4",
+   "ate": "93/2",
+   "em": 21480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "93/2",
+   "ate": "64",
+   "em": 22320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "94",
+   "em": 30720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "126",
+   "ate": "128",
+   "em": 45120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "128",
+   "ate": "140",
+   "em": 46080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "563/4",
+   "ate": "285/2",
+   "em": 52200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "285/2",
+   "ate": "160",
+   "em": 53040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "160",
+   "ate": "190",
+   "em": 61440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "222",
+   "ate": "224",
+   "em": 75840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "224",
+   "ate": "288",
+   "em": 76800,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a armadura muda para Ré bemol maior no trio, que começa e insiste na dominante, Lá bemol com sétima",
+   "em": 61680
+  }
+ ]
+}
