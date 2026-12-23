@@ -86,6 +86,7 @@ internal class KidSound(private val hub: SoundHub) {
 
     /** O bicho [toy] fala uma vez, com a voz levada para a nota [midi]. */
     fun speak(toy: Toy, midi: Int, seconds: Float) {
+        if (!hub.ready()) return
         // Sem o sorteio de altura: aqui a voz repete sempre afinada com a escala.
         engine.loadScene(toy.layersAt(Pitch.midiToHz(midi)).map { gentle(it) + (ToneParam.PITCH_RANDOM to 0f) })
         engine.setToneRamp(Toys.RAMP_SECONDS)

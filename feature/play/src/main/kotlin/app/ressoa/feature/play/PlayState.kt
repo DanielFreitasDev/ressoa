@@ -56,12 +56,14 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
     /** Quanto os anéis dos cantos aparecem. */
     internal var cornersShown = 0f
         private set
-    private var remind = 0f
+    internal var remind = 0f
+        private set
 
     private val fingers = LongArray(FINGERS) { FREE }
     private val job = IntArray(FINGERS)
 
-    private var isOpen = false
+    internal var isOpen = false
+        private set
     private var entered = false
     private var warm = false
     private var limits: Job? = null
@@ -140,12 +142,15 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
     internal fun resize(
         width: Float, height: Float, dp: Float, left: Float, top: Float, right: Float, theme: StageTheme, reduced: Boolean,
     ) {
+        val ceiling = arc.bottom
+        arc.resize(width, height, dp, left, top, right)
+        // A cena se arruma de novo e esquece as peças que os dedos seguravam: sem soltar antes, a nota de cada um ficaria presa.
+        if (width != this.width || height != this.height || dp != this.dp || ceiling != arc.bottom) letGo()
         this.width = width
         this.height = height
         this.dp = dp
         this.theme = theme
         this.reduced = reduced
-        arc.resize(width, height, dp, left, top, right)
         fit()
         enter()
         wake()
@@ -163,6 +168,8 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
         entered = true
         fit()
         world.enter()
+        // Quem abriu foi um adulto: é a hora de ele ver por onde se sai.
+        remind = WELCOME_SECONDS
         wake()
     }
 
@@ -172,7 +179,7 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
             place = next
             return
         }
-        for (slot in fingers.indices) if (job[slot] == WORLD && fingers[slot] != FREE) lift(slot)
+        letGo()
         place = next
         fit()
         world.enter()
@@ -228,6 +235,11 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
         val slot = fingers.indexOf(id)
         if (slot >= 0) lift(slot)
         wake()
+    }
+
+    /** Tira da cena os dedos que tocavam nela. Cada um precisa sair da tela e tocar de novo. */
+    private fun letGo() {
+        for (slot in fingers.indices) if (job[slot] == WORLD && fingers[slot] != FREE) lift(slot)
     }
 
     private fun lift(slot: Int) {
@@ -290,6 +302,7 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
 
     internal companion object {
         const val HOLD_SECONDS = 2f
+        private const val WELCOME_SECONDS = 4f
         private const val DEFAULT_CAP = 0.5f
         private const val FADE_STEPS = 16
         private const val FADE_MILLIS = 420L

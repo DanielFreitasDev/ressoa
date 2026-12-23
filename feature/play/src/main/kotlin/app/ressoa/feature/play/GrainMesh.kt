@@ -27,6 +27,9 @@ internal class GrainMesh(private val capacity: Int = MAX) {
     /** No metal claro a areia é limalha: cada grão vira uma lasca, virada conforme o lugar em que está. */
     var filings = false
 
+    /** A areia abre espaço em volta das figuras do alto: por cima delas, um fogo ou uma bolha esconderia o caminho. */
+    var arc: Arc? = null
+
     var count = 0
         private set
 
@@ -76,6 +79,9 @@ internal class GrainMesh(private val capacity: Int = MAX) {
 
     private fun put(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float, argb: Int) {
         if (count == capacity || argb ushr 24 == 0) return
+        val clear = arc?.clear((x0 + x2) / 2, (y0 + y2) / 2) ?: 1f
+        if (clear <= 0f) return
+        val tint = if (clear < 1f) fade(argb, (argb ushr 24) / 255f * clear) else argb
         val at = count * 8
         places[at] = x0
         places[at + 1] = y0
@@ -85,7 +91,7 @@ internal class GrainMesh(private val capacity: Int = MAX) {
         places[at + 5] = y2
         places[at + 6] = x3
         places[at + 7] = y3
-        tints.fill(argb, count * 4, count * 4 + 4)
+        tints.fill(tint, count * 4, count * 4 + 4)
         count++
     }
 

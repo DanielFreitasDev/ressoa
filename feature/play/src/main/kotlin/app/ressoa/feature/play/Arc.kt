@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /** Para onde a criança pode ir: seis cenas e três jogos, cada um com a sua figura. */
 internal enum class Place(val label: Int, figure: String) {
@@ -125,6 +126,19 @@ internal class Arc {
         px < leftEdge + corner -> 0
         px > rightEdge - corner -> 1
         else -> -1
+    }
+
+    /** Quanto de um grão em ([px], [py]) aparece: nada em cima de uma figura, tudo longe dela. */
+    fun clear(px: Float, py: Float): Float {
+        if (py > bottom) return 1f
+        val unit = zoom * dp
+        var near = Float.MAX_VALUE
+        for (i in x.indices) {
+            val dx = px - x[i]
+            val dy = py - y[i]
+            near = min(near, dx * dx + dy * dy)
+        }
+        return smooth(19 * unit, 31 * unit, sqrt(near))
     }
 
     fun draw(scope: DrawScope, ink: Ink, chosen: Place, light: Int, glow: Float) = with(scope) {

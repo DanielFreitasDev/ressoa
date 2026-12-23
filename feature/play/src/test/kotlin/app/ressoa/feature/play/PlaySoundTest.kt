@@ -1,18 +1,23 @@
 package app.ressoa.feature.play
 
+import android.content.Context
+import android.media.AudioManager
+import androidx.test.core.app.ApplicationProvider
 import app.ressoa.engine.LoudnessMeter
 import app.ressoa.theory.Pitch
+import app.ressoa.visual.StageTheme
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.log10
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.log10
-import kotlin.math.sin
+import org.robolectric.Shadows.shadowOf
 
 /** O som de Brincar, medido no motor de verdade. */
 @RunWith(RobolectricTestRunner::class)
@@ -114,6 +119,49 @@ class PlaySoundTest {
             while (!rig.engine.idle && seconds++ < 30) rig.run(1f)
             println("$place sossegou em $seconds s")
             assertTrue("$place deixou som preso", rig.engine.idle)
+        }
+    }
+
+    @Test
+    fun `girar com dez dedos na tela nao deixa nota presa`() {
+        for (place in Place.entries) {
+            val rig = Rig()
+            rig.open(place)
+            for (f in 0 until FINGERS) rig.state.down(f.toLong(), 20f + 36 * f, rig.state.arc.bottom + 60 + 58 * f)
+            rig.run(0.6f)
+            rig.state.resize(832f, 384f, 1f, 0f, 0f, 0f, StageTheme.DARK, reduced = false)
+            for (f in 0 until FINGERS) rig.state.up(f.toLong())
+            var seconds = 0
+            while (!rig.engine.idle && seconds++ < 30) rig.run(1f)
+            assertTrue("$place deixou nota presa", rig.engine.idle)
+        }
+    }
+
+    @Test
+    fun `durante uma ligacao nada novo soa, e depois volta`() {
+        val audio = shadowOf(ApplicationProvider.getApplicationContext<Context>().getSystemService(AudioManager::class.java))
+        for (place in Place.entries) {
+            audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            val rig = Rig()
+            rig.open(place)
+            rig.run(1.2f)
+            rig.tap(190f, 500f)
+            val focus = checkNotNull(audio.lastAudioFocusRequest?.listener)
+            focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+            audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+            var seconds = 0
+            while (!rig.engine.idle && seconds++ < 20) rig.run(1f)
+            rig.tap(190f, 500f)
+            assertEquals("$place soou na ligação", 0f, rig.run(1f).maxOf(::abs), 1e-5f)
+            audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+            // Nos jogos, um toque durante a vez da mão é ignorado: basta que um deles soe.
+            var loudest = 0f
+            repeat(12) {
+                rig.tap(190f, 500f)
+                loudest = maxOf(loudest, rig.run(0.4f).maxOf(::abs))
+            }
+            assertTrue("$place não voltou a soar", loudest > 0.02f)
         }
     }
 

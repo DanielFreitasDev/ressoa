@@ -1,5 +1,6 @@
 package app.ressoa.feature.play
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -128,48 +129,66 @@ internal object Faces {
     }
 
     val sheep = face(104) {
+        // A lã dá a volta inteira: só em cima, ela vira peruca.
         val curls = 13
         for (i in 0 until curls) {
-            val a = Math.toRadians(152.0 + 236.0 * i / (curls - 1))
-            val cx = 0.66f * cos(a).toFloat()
-            val cy = -0.26f + 0.60f * sin(a).toFloat()
-            arc(cx, cy, 0.17f, 0.17f, -70f, 250f, Math.toDegrees(a).toFloat())
+            val a = (2 * PI * i / curls - PI / 2).toFloat()
+            arc(0.63f * cos(a), -0.10f + 0.66f * sin(a), 0.17f, 0.17f, -72f, 72f, Math.toDegrees(a.toDouble()).toFloat())
         }
-        weight = 0.6f
-        for (i in 0 until 7) arc(-0.42f + 0.14f * i, -0.62f + 0.045f * abs(i - 3), 0.10f, 0.10f, 10f, 200f, i * 50f)
+        weight = 0.55f
+        for (i in 0 until 9) {
+            val a = Math.toRadians(168.0 + 25.5 * i).toFloat()
+            arc(0.53f * cos(a), -0.10f + 0.53f * sin(a), 0.085f, 0.085f, 40f, 300f, i * 70f)
+        }
         weight = 1f
-        bend(-0.36f, -0.30f, -0.42f, 0.24f, -0.28f, 0.70f, 0f, 0.72f)
-        bend(0.36f, -0.30f, 0.42f, 0.24f, 0.28f, 0.70f, 0f, 0.72f)
-        bend(-0.36f, -0.30f, -0.18f, -0.44f, 0.18f, -0.44f, 0.36f, -0.30f)
+        // A franja, por cima da testa.
+        for (i in -1..1) arc(i * 0.25f, -0.30f - 0.06f * (1 - abs(i)), 0.15f, 0.14f, 4f, 176f)
+        both { side -> bend(side * 0.39f, -0.27f, side * 0.49f, 0.26f, side * 0.32f, 0.58f, 0f, 0.58f) }
         both(LEFT_EAR, RIGHT_EAR) { side ->
-            bend(side * 0.38f, -0.04f, side * 0.62f, -0.10f, side * 0.92f, 0.06f, side * 0.90f, 0.28f)
-            bend(side * 0.38f, 0.08f, side * 0.58f, 0.30f, side * 0.76f, 0.36f, side * 0.90f, 0.28f)
+            bend(side * 0.79f, -0.16f, side * 0.92f, -0.26f, side * 1.12f, -0.14f, side * 1.14f, 0.06f)
+            bend(side * 0.80f, 0.02f, side * 0.90f, 0.16f, side * 1.04f, 0.18f, side * 1.14f, 0.06f)
         }
-        eyes(0.18f, -0.04f, 0.055f)
-        both { side -> line(side * 0.09f, 0.29f, side * 0.015f, 0.36f) }
-        line(0f, 0.36f, 0f, 0.43f)
-        mouth(0.52f, 0.12f, 0.13f)
+        eyes(0.18f, 0.10f, 0.062f)
+        both { side -> line(side * 0.08f, 0.26f, 0f, 0.32f) }
+        line(0f, 0.32f, 0f, 0.38f)
+        both { side -> bend(0f, 0.38f, side * 0.05f, 0.45f, side * 0.14f, 0.45f, side * 0.19f, 0.37f) }
+        mouth(0.45f, 0.11f, 0.10f)
     }
 
-    val duck = face(105) {
-        arc(0f, -0.14f, 0.58f, 0.60f, -205f, 25f)
-        bend(-0.42f, 0.42f, -0.40f, 0.58f, -0.52f, 0.74f, -0.68f, 0.88f)
-        bend(0.42f, 0.42f, 0.40f, 0.58f, 0.52f, 0.74f, 0.68f, 0.88f)
-        // O topete.
-        bend(0f, -0.73f, -0.04f, -0.90f, -0.16f, -1.0f, -0.24f, -0.96f)
-        bend(0f, -0.73f, 0.02f, -0.92f, 0.04f, -1.04f, 0.14f, -1.06f)
-        // Bico de cima; o de baixo é a parte que abre.
-        bend(-0.48f, 0.24f, -0.50f, 0.04f, -0.16f, 0.06f, 0f, -0.08f)
-        bend(0.48f, 0.24f, 0.50f, 0.04f, 0.16f, 0.06f, 0f, -0.08f)
-        bend(-0.48f, 0.24f, -0.38f, 0.46f, 0.38f, 0.46f, 0.48f, 0.24f)
-        weight = 0.6f
-        fill(0f, 0.22f, 0.36f, 0.12f, 0.5f)
+    /** De perfil, como o patinho de banho: de frente, o bico parece uma máscara. */
+    val duck = figure(105, STEP, STEP * 0.42f) {
+        weight = 0.3f
+        fill(0.12f, 0.36f, 0.66f, 0.30f, 0.13f)
+        fill(-0.26f, -0.42f, 0.27f, 0.27f, 0.13f)
         weight = 1f
-        both { side -> fill(side * 0.09f, 0.10f, 0.026f, 0.020f, 5f) }
-        eyes(0.27f, -0.28f, 0.075f)
+        arc(-0.26f, -0.42f, 0.37f, 0.37f, 38f, -232f)
+        // Costas, rabo empinado, barriga e peito.
+        bend(0.03f, -0.19f, 0.10f, 0.02f, 0.40f, 0.06f, 0.64f, -0.06f)
+        bend(0.64f, -0.06f, 0.78f, -0.12f, 0.90f, -0.22f, 1.00f, -0.36f)
+        bend(1.00f, -0.36f, 1.08f, 0.14f, 0.92f, 0.70f, 0.34f, 0.76f)
+        bend(0.34f, 0.76f, -0.12f, 0.80f, -0.66f, 0.76f, -0.74f, 0.36f)
+        bend(-0.74f, 0.36f, -0.78f, 0.12f, -0.62f, -0.02f, -0.49f, -0.13f)
+        // A asa.
+        bend(-0.14f, 0.26f, 0.08f, 0.10f, 0.42f, 0.12f, 0.74f, 0.20f)
+        bend(0.74f, 0.20f, 0.62f, 0.52f, 0.16f, 0.64f, -0.06f, 0.48f)
+        bend(-0.06f, 0.48f, -0.15f, 0.42f, -0.18f, 0.34f, -0.14f, 0.26f)
+        weight = 0.6f
+        bend(0.58f, 0.34f, 0.44f, 0.36f, 0.32f, 0.34f, 0.20f, 0.28f)
+        bend(0.44f, 0.46f, 0.32f, 0.47f, 0.20f, 0.44f, 0.10f, 0.38f)
+        weight = 1f
+        // O topete.
+        bend(-0.24f, -0.79f, -0.18f, -0.93f, -0.06f, -0.98f, 0.04f, -0.92f)
+        bend(-0.28f, -0.79f, -0.27f, -0.95f, -0.17f, -1.06f, -0.05f, -1.07f)
+        // O bico de cima é cheio, para saltar do rosto; o de baixo é a parte que abre.
+        bend(-0.61f, -0.55f, -0.74f, -0.50f, -0.92f, -0.46f, -1.06f, -0.38f)
+        bend(-1.06f, -0.38f, -1.11f, -0.31f, -1.02f, -0.28f, -0.92f, -0.29f)
+        line(-0.92f, -0.29f, -0.60f, -0.31f)
+        fill(-0.79f, -0.39f, 0.20f, 0.075f, 1.5f, turn = -12f)
+        part = EYES
+        eye(-0.36f, -0.54f, 0.07f, 0.082f)
         part = MOUTH
-        bend(-0.38f, 0.34f, -0.26f, 0.66f, 0.26f, 0.66f, 0.38f, 0.34f)
-        bend(-0.36f, 0.34f, -0.24f, 0.63f, 0.24f, 0.63f, 0.36f, 0.34f)
+        bend(-0.97f, -0.28f, -0.94f, -0.10f, -0.74f, -0.08f, -0.57f, -0.24f)
+        bend(-0.95f, -0.28f, -0.92f, -0.13f, -0.74f, -0.11f, -0.59f, -0.25f)
         part = HEAD
     }
 

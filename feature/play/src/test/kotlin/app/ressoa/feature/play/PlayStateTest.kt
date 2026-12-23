@@ -134,6 +134,27 @@ class PlayStateTest {
     }
 
     @Test
+    fun `a areia abre espaco em volta das figuras do arco`() {
+        val mesh = GrainMesh(16)
+        mesh.arc = Arc().apply { resize(384f, 832f, 1f, 0f, 0f, 0f) }
+        val arc = checkNotNull(mesh.arc)
+        for (i in Place.entries.indices) mesh.dot(arc.x[i] + 8, arc.y[i] - 8, 2f, -1)
+        assertEquals("grão em cima de uma figura", 0, mesh.count)
+        mesh.dot(192f, 500f, 2f, -1)
+        assertEquals(1, mesh.count)
+    }
+
+    @Test
+    fun `quem entra ve os dois cantos por onde se sai`() {
+        val rig = Rig()
+        rig.open()
+        rig.run(1f)
+        assertTrue(rig.state.cornersShown > 0.9f)
+        rig.run(6f)
+        assertEquals(0f, rig.state.cornersShown, 0.05f)
+    }
+
+    @Test
     fun `girar o celular no meio da brincadeira nao perde a cena`() {
         for (place in Place.entries) {
             val rig = Rig()

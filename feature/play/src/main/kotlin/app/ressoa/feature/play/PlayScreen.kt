@@ -42,8 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.ressoa.design.Ressoa
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.android.LocalStage
@@ -63,11 +62,11 @@ fun PlayScreen(state: PlayState, onExit: () -> Unit, modifier: Modifier = Modifi
         stage?.update { it.copy(paused = true) }
         onDispose { stage?.update { it.copy(paused = false) } }
     }
-    DisposableEffect(state) {
+    // Fora da tela, o motor volta ao normal: o widget não pode herdar o volume e o corte de agudos da criança.
+    LifecycleStartEffect(state) {
         state.open()
-        onDispose { state.close() }
+        onStopOrDispose { state.close() }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { state.hush() }
     LaunchedEffect(state.leaving) { if (state.leaving) exit() }
     LaunchedEffect(state.awake) { while (state.awake) withFrameNanos(state::frame) }
 
@@ -122,6 +121,7 @@ private fun DrawScope.scene(state: PlayState) {
     val mesh = state.mesh
     mesh.clear()
     mesh.filings = !ink.dark
+    mesh.arc = state.arc
     world.fill(mesh)
     drawIntoCanvas { mesh.draw(it.nativeCanvas) }
     world.front(this)
