@@ -43,6 +43,8 @@ enum LayerParam : int {
 
 enum class SweepMode : int { Off = 0, Once, Loop, PingPong };
 enum class LfoShape : int { Sine = 0, Triangle, Square, RampUp, RampDown, Steps, Drift };
+// Oscilador lento, de -1 a 1. `hz` só serve para dar bordas de cerca de 3 ms à forma quadrada.
+float lfo(int shape, double pos, float hz);
 
 using LayerParams = std::array<float, kLayerParamCount>;
 LayerParams defaultLayerParams();

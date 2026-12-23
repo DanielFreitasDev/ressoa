@@ -19,7 +19,8 @@ float randomAt(int64_t cycle) {
   return static_cast<float>(static_cast<int32_t>(hash(static_cast<uint32_t>(cycle) * 2654435761u + 17u))) * (1.0f / 2147483648.0f);
 }
 
-// Oscilador lento, de -1 a 1. `hz` só serve para dar bordas de cerca de 3 ms à forma quadrada.
+}  // namespace
+
 float lfo(int shape, double pos, float hz) {
   const int64_t cycle = static_cast<int64_t>(std::floor(pos));
   const float p = static_cast<float>(pos - static_cast<double>(cycle));
@@ -39,6 +40,8 @@ float lfo(int shape, double pos, float hz) {
     default: return std::sin(static_cast<float>(kTwoPi) * p);
   }
 }
+
+namespace {
 
 // Iguala a sensação de volume entre as ondas: a quadrada do mesmo tamanho soa bem mais forte que o seno.
 float trim(Wave w) {
