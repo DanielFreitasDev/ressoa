@@ -106,7 +106,7 @@ private object Lifts {
     class Lift(val all: Float, val drop: Float)
 
     private val TABLE = mapOf(
-        1 to "COUNTER piano 2.0, BASS bass-pluck 3.0, SUB sub 2.0, DRUMS kit-808 2.5",
+        1 to "REST -1.2, HARMONY piano 0 2.9, COUNTER piano 2.0, BASS bass-pluck 3.0, SUB sub 2.0, DRUMS kit-808 2.5",
         2 to "COUNTER synth-flute 3.5",
         3 to "REST -1.2, BASS bass-acid 2.5 2.7",
         4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0, " +

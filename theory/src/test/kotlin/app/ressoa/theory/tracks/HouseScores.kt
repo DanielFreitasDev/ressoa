@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Motion
 
@@ -65,6 +66,8 @@ object HouseScores {
             O 8 a: _ fim
         """,
         bass = listOf("R..8R..8..R.8..5", "R..8R.8...R.8.a.", "R.8.R..8R.8.R.75|R.8.R..8R.8.R.a."),
+        // O piano sobe no drop e a base cede: a parte A recua um pouco mais, para o primeiro drop crescer o mesmo de antes.
+        levels = mapOf(SectionKind.A to Level(-4.4f)),
         layers = with(ClubStyles.CHICAGO_HOUSE) {
             listOf(
                 use(Role.MELODY, "house-organ"),
