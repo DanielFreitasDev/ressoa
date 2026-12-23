@@ -1,0 +1,48 @@
+{
+ "fonte": "017-aria-na-corda-sol",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "20",
+   "em": 11520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "76",
+   "em": 21120,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a partitura está em Ré maior e termina em Ré, mas as quatro vozes de Bach passam tanto tempo na dominante que, sozinhas, já dão Lá maior ao detector",
+   "em": 0
+  }
+ ]
+}
