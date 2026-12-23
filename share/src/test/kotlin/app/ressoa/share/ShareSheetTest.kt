@@ -338,7 +338,10 @@ class ShareSheetTest {
         assertEquals("Com 80% da velocidade e 2 semitons acima.", line(Changes(speed = 0.8, semitones = 2)))
         assertEquals("Com 1 semitom abaixo.", line(Changes(semitones = -1)))
         assertEquals("Sem baixo e bateria.", line(Changes(silent = setOf(Layer.DRUMS, Layer.BASS))))
-        assertEquals("Com roupagem 8-bit e variação, sem melodia.", line(Changes(skin = Skin.CHIPTUNE, varied = true, silent = setOf(Layer.MELODY))))
+        assertEquals(
+            "Com roupagem 8-bit e variação, sem melodia.",
+            line(Changes(skin = Skin.CHIPTUNE, varied = true, silent = setOf(Layer.MELODY))),
+        )
     }
 
     @Test

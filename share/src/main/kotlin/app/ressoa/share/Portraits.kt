@@ -56,11 +56,13 @@ internal val StarMap?.isBare: Boolean get() = this != null && size < 2
 internal fun Portraits(stars: StarMap?, chosen: StageTheme, height: Dp, onChoose: (StageTheme) -> Unit) = Row(
     Modifier.fillMaxWidth().padding(vertical = 6.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
-    val names = mapOf(StageTheme.DARK to stringResource(R.string.portrait_dark), StageTheme.LIGHT to stringResource(R.string.portrait_light))
+    val names =
+        mapOf(StageTheme.DARK to stringResource(R.string.portrait_dark), StageTheme.LIGHT to stringResource(R.string.portrait_light))
     for ((theme, name) in names) {
         val on = theme == chosen
         Column(
-            Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onChoose(theme) }, horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onChoose(theme) },
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Portrait(stars, theme, on, Modifier.fillMaxWidth().height(height))
             FitText(

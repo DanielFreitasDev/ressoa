@@ -202,7 +202,8 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolea
                 val key = Modifier.weight(1f).heightIn(min = 52.dp)
                 PlateKey(stringResource(R.string.send), {
                     val ready = job?.takeIf {
-                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips && it.song == song &&
+                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips &&
+                            it.song == song &&
                             it.theme == state.theme(state.format)
                     }
                     if (ready != null) send(context, state, ready) else state.start(song, state.format, Goal.Send)

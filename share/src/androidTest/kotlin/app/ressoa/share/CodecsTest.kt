@@ -186,7 +186,10 @@ class CodecsTest {
             AndroidCodecs(context).picture(elise(), theme, file)
             val first = file.readBytes()
             val image = BitmapFactory.decodeFile(file.path)
-            Log.i("Ressoa", "${file.name}: ${image.width} x ${image.height}, ${first.size} bytes em ${(System.nanoTime() - start) / 1_000_000} ms")
+            Log.i(
+                "Ressoa",
+                "${file.name}: ${image.width} x ${image.height}, ${first.size} bytes em ${(System.nanoTime() - start) / 1_000_000} ms",
+            )
             assertTrue(image.height > image.width, "o papel de parede é da tela em pé")
             // De cabeça para baixo, os pontos claros não cairiam em cima das estrelas.
             val upright = lit(image, theme, stars, 1f)

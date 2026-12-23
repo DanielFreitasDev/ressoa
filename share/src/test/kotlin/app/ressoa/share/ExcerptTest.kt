@@ -75,7 +75,9 @@ class ExcerptTest {
         val plain = tune(60, sections = listOf(section(0, SectionKind.INTRO), section(8, SectionKind.A), section(40, SectionKind.OUTRO)))
         val start = 8 * bar
         fun with(rest: IntRange) = plain.copy(
-            tracks = plain.tracks.map { t -> if (t.role == Role.MELODY) t.copy(notes = t.notes.filter { it.start - start !in rest }) else t },
+            tracks = plain.tracks.map { t ->
+                if (t.role == Role.MELODY) t.copy(notes = t.notes.filter { it.start - start !in rest }) else t
+            },
         )
         assertEquals(Excerpt(start - 480, start + 12 * bar - 480), Excerpt.best(with(-960..-481)))
         assertEquals(Excerpt(start, start + 12 * bar), Excerpt.best(plain), "sem respiro, a melodia só está passando")
@@ -131,7 +133,9 @@ class ExcerptTest {
             for (kind in RingtoneKind.entries) {
                 val sound = ringtoneOf(song, kind, bank)
                 if (kind.loops) assertEquals(SHORTEST, sound.size / 2, "${tone.id} como $kind") else assertTrue(sound.size / 2 >= SHORTEST)
-                assertTrue((sound.size - 960 until sound.size).all { abs(sound[it]) < 1e-3f }, "${tone.id} como $kind não acaba em silêncio")
+                assertTrue(
+                    (sound.size - 960 until sound.size).all { abs(sound[it]) < 1e-3f }, "${tone.id} como $kind não acaba em silêncio",
+                )
             }
         }
         val long = ringtoneOf(tune(2), RingtoneKind.CALL, synthBank())

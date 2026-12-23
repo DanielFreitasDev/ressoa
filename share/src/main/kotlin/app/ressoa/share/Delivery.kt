@@ -64,7 +64,8 @@ class Delivery(private val context: Context) {
      */
     internal fun keep(file: File, song: Song, format: ShareFormat, check: () -> Unit): Delivered = when (format) {
         ShareFormat.VIDEO -> store(file, MediaStore.Video.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MOVIES, check) {}
-        ShareFormat.PICTURE -> store(file, MediaStore.Images.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_PICTURES, check) {}
+        ShareFormat.PICTURE ->
+            store(file, MediaStore.Images.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_PICTURES, check) {}
         ShareFormat.RESSOA ->
             store(file, MediaStore.Downloads.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_DOWNLOADS, check) {}
         else -> store(file, MediaStore.Audio.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MUSIC, check) {
