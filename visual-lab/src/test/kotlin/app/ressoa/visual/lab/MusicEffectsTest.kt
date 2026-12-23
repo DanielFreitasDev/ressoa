@@ -3,6 +3,7 @@ package app.ressoa.visual.lab
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.SongCompiler
 import app.ressoa.engine.SoundBank
+import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.visual.ConstellationEffect
@@ -163,6 +164,116 @@ class MusicEffectsTest {
         assertTrue(different(lit, before) > 0.004f, "o céu não acende com a melodia")
         assertTrue(different(unlit, before) < 0.001f, "nota de faixa calada apareceu no céu")
     }
+
+    /** Quanto da tela muda, em média, a cada quarto de segundo. */
+    private fun Scene.motion(source: SoundSource, seconds: Double): Float {
+        var before = grabber.image()
+        var sum = 0f
+        val steps = (seconds * 4).toInt()
+        repeat(steps) {
+            run(source, 0.25)
+            val now = grabber.image()
+            sum += different(before, now)
+            before = now
+        }
+        return sum / steps
+    }
+
+    @Test
+    fun `o ceu responde a uma nota so e a musica com a melodia calada`() = onGpu { gl ->
+        for (theme in StageTheme.entries) {
+            val alone = Scene(gl, EffectId.CONSTELLATION, theme)
+            val one = ToneSource().use { source ->
+                source.act("hz", "220")
+                alone.run(source, 0.5)
+                val empty = alone.grabber.image()
+                source.act("play", null)
+                alone.run(source, 1.5)
+                assertTrue(different(empty, alone.grabber.image()) > 0.015f, "$theme: uma nota quase não acende o céu")
+                alone.motion(source, 2.0)
+            }
+            alone.close()
+            val song = TestSongs.calm()
+            val muted = play(song).use { source ->
+                source.act("mute", "${song.tracks.indexOfFirst { it.role == Role.MELODY }}")
+                val scene = Scene(gl, EffectId.CONSTELLATION, theme)
+                scene.run(source, 2.0)
+                scene.motion(source, 3.0).also { scene.close() }
+            }
+            println("céu $theme: muda %.1f%% com uma nota e %.1f%% sem a melodia".format(one * 100, muted * 100))
+            assertTrue(one > 0.004f, "$theme: com uma nota o céu fica parado: $one")
+            assertTrue(muted > 0.008f, "$theme: sem a melodia o céu fica parado: $muted")
+        }
+    }
+
+    @Test
+    fun `as dunas copiam o som no primeiro segundo`() = onGpu { gl ->
+        for (theme in StageTheme.entries) play(TestSongs.calm()).use { source ->
+            source.act("pause", null)
+            val scene = Scene(gl, EffectId.DUNES, theme)
+            scene.run(source, 0.2)
+            val asleep = scene.grabber.image()
+            source.act("play", null)
+            scene.run(source, 1.2)
+            val awake = different(asleep, scene.grabber.image())
+            println("dunas $theme: %.0f%% da tela mudou em 1,2 s".format(awake * 100))
+            assertTrue(awake > 0.77f, "$theme: só ${awake * 100}% da tela respondeu ao som")
+            scene.close()
+        }
+    }
+
+    @Test
+    fun `cada musica comeca com as dobras dela na aurora`() = onGpu { gl ->
+        val (one, other) = listOf("uma", "outra").map { id ->
+            play(TestSongs.calm().copy(id = id)).use { source ->
+                val scene = Scene(gl, EffectId.AURORA)
+                scene.run(source, 2.0)
+                scene.grabber.image().also { scene.close() }
+            }
+        }
+        assertTrue(different(one, other) > 0.05f, "duas músicas começam com o mesmo véu")
+    }
+
+    @Test
+    fun `nenhuma cor aparece no rio antes de a nota soar`() = onGpu { gl ->
+        val beat = Song.PPQ
+        val song = TestSongs.calm().let { calm ->
+            val bass = calm.tracks.first { it.role == Role.BASS }
+            val melody = calm.tracks.first { it.role == Role.MELODY }
+            // A nota aguda já soa: no silêncio o rio inteiro perde a cor, e a gota adiantada não apareceria.
+            calm.copy(
+                id = "teste-espera",
+                tracks = listOf(
+                    melody.copy(notes = listOf(Note(0, 8 * beat, 88, 100))),
+                    bass.copy(notes = listOf(Note(4 * beat, 4 * beat, 45, 110))),
+                ),
+            )
+        }
+        play(song).use { source ->
+            val scene = Scene(gl, EffectId.RIVER)
+            val starts = 4 * 60 / 76.0
+            var early = 0
+            // Do momento em que a gota encosta no fio até dois quadros antes do som.
+            scene.run(source, starts - 0.4)
+            repeat(21) {
+                scene.run(source, 1 / 60.0)
+                early = max(early, colored(scene.grabber.image(), scene.width * 2 / 5))
+            }
+            scene.run(source, 0.5)
+            val playing = colored(scene.grabber.image(), scene.width * 2 / 5)
+            println("rio: $early pontos coloridos antes da nota e $playing com ela")
+            assertTrue(playing > 200, "a nota quase não tem cor: $playing pontos")
+            assertTrue(early < playing * 0.02, "$early pontos já tinham cor antes da nota")
+            scene.close()
+        }
+    }
+
+    /** Quantos pontos têm cor nas primeiras [width] colunas, onde fica o grave. */
+    private fun colored(image: BufferedImage, width: Int): Int =
+        image.getRGB(0, 0, width, image.height, null, 0, width).count { p ->
+            val parts = intArrayOf(p shr 16 and 255, p shr 8 and 255, p and 255)
+            parts.max() - parts.min() > 40
+        }
 
     @Test
     fun `cada quadro cabe no tempo e a qualidade menor custa menos`() = onGpu { gl ->
