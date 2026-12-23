@@ -33,6 +33,7 @@ import app.ressoa.theory.compose.Roman
 import app.ressoa.theory.compose.SectionPlan
 import app.ressoa.theory.compose.Style
 import app.ressoa.theory.compose.Tune
+import app.ressoa.theory.mix.Places
 
 /**
  * Partitura de uma faixa do catálogo. Tema, harmonia, forma e mapa das camadas são escritos à mão; o mesmo [Arranger] do Compor
@@ -66,7 +67,15 @@ class Score(
     val themes: Map<String, Tune.Parsed> = emptyMap(),
     /** Faixas que o arranjador não sabe escrever. */
     val extras: List<Extra> = emptyList(),
+    /** Volumes que esta faixa quer diferentes de [Finish.LEVELS], por função de trecho. */
+    val levels: Map<SectionKind, Level> = emptyMap(),
+    val places: Places = Places.CLUB,
+    /** O baixo se arrasta de um compasso ao outro. */
+    val drag: Boolean = false,
 ) {
+    /** A faixa como vai para o catálogo. As versões têm acabamento próprio e partem de [song]. */
+    fun finished(): Song = Finish.apply(this, song())
+
     fun song(): Song {
         val own = Style(
             style.id, style.pt, style.en, bpm.toDouble()..bpm.toDouble(), 4, 4, cellBars = 1, swing = swing, tonics = listOf(tonic),

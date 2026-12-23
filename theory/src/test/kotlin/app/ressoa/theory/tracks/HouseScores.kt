@@ -46,6 +46,11 @@ object HouseScores {
                 1 to "e5:3 c5:3 a4:2 c5:2 b4:2 c5:2 e5:2", 3 to "d5:3 b4:3 g4:2 b4:2 a4:2 b4:2 d5:2",
                 5 to "e5:3 c5:3 a4:2 c5:2 b4:2 c5:2 e5:2", 6 to "c6:2 r:1 b5:1 a5:2 e5:6 g5:4", 7 to "b5:3 g5:3 e5:2 b4:2 d5:2 g5:4",
             ),
+            // O refrão da pausa volta no fim com outro passo: empurrado para a frente e com a resposta no fim da frase.
+            "coro" to "c5:6 c5:2 e5:4 f5:2 d5:2 | d5:6 e5:2 d5:4 b4:4 | c5:6 c5:2 e5:4 a5:2 g5:2 | g5:3 e5:3 b4:8 r:2 | " +
+                "c5:6 c5:2 e5:4 f5:2 d5:2 | d5:6 g5:2 b5:6 r:2 | b5:3 a5:3 g5:2 e5:4 g5:4 | e5:3 d5:3 c5:4 e5:6",
+            "coro2" to "c5:6 c5:2 e5:4 f5:2 d5:2 | d5:6 g5:2 d5:4 b4:4 | c5:6 c5:2 e5:4 a5:2 g5:2 | g5:3 e5:3 b4:8 r:2 | " +
+                "f5:3 a5:3 c6:6 b5:2 a5:2 | g5:3 b5:3 g5:6 d5:4 | b5:3 a5:3 g5:2 e5:4 d5:4 | c5:3 b4:3 a4:10",
             "fim" to "a4:3 c5:3 e5:2 r:2 d5:2 c5:4 | d5:3 c5:3 a4:6 r:4 | b4:6 d5:2 b4:4 r:4 | a4:16",
         ),
         form = """
@@ -56,7 +61,7 @@ object HouseScores {
             K 8 b: refrão
             U 8 a
             D/C 16 d: volta volta2
-            D/B 16 b: refrão refrão2
+            D/B 16 b: coro coro2
             O 8 a: _ fim
         """,
         bass = listOf("R..8R..8..R.8..5", "R..8R.8...R.8.a.", "R.8.R..8R.8.R.75|R.8.R..8R.8.R.a."),
@@ -64,23 +69,26 @@ object HouseScores {
             listOf(
                 use(Role.MELODY, "house-organ"),
                 use(
-                    Role.HARMONY, "piano", ".... .111 1. 1111 .. 1. 2222 3333 1.",
-                    "x..x..x...x.x...|x..x..x..x..x...", "x-----x---x-----|x-----x---x--x--", "x..x..x..x..x-..|..x..x...x..x.x.",
+                    Role.HARMONY, "piano", ".... .111 1. 1111 .. 1. 22.. 3333 1.",
+                    "x..x..x...x.x...|x..x..x..x..x...", "x--x--x---x-xx--|x--x--x---x--x-x", "x..x.xx..x..x.x.|..x.xx.x.x..x.x.",
                 ),
                 riff(
-                    "synth-brass", ".... .... .. ..11 .. .. 1111 1111 ..",
+                    "synth-brass", ".... .... .. ..11 .. .. ..11 ..22 ..",
                     "r:14 e5+a5:1 r:1 | r:6 c5+f5:1 r:3 e5+a5:1 r:5 | r:14 d5+g5:1 r:1 | r:6 b4+e5:1 r:3 d5+g5:1 r:5 | " +
                         "r:14 e5+a5:1 r:1 | r:6 c5+f5:1 r:3 e5+a5:1 r:5 | r:14 d5+g5:1 r:1 | r:6 c5+e5:1 r:9",
+                    "r:6 a4+c5:1 r:3 a4+c5:2 r:4 | r:6 b4+d5:1 r:3 b4+d5:2 r:4 | r:6 c5+e5:1 r:3 c5+e5:2 r:4 | " +
+                        "r:6 b4+e5:1 r:3 b4+e5:2 r:4 | r:6 a4+c5:1 r:3 a4+c5:2 r:4 | r:6 b4+d5:1 r:3 b4+d5:2 r:4 | " +
+                        "r:6 b4+e5:1 r:3 b4+e5:2 r:4 | r:16",
                     gain = -1f, pan = 0.3f, velocity = 80,
                 ),
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 2222 .. .. 2222 3333 11"),
                 use(Role.SUB, "sub", "...1 1111 .. 1111 .. .. 1111 1111 11"),
-                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx xxxx ml"),
-                perc(Kit.TR808, "..mm ..mm .. ..mm .. .. mmmm mmmm m.", Drum.COWBELL to "...x..x....x....|...x..x...x..x..", gain = -11f,
+                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx mmxx ml"),
+                perc(Kit.TR808, "..mm ..mm .. ..mm .. .. mm.. ..mm m.", Drum.COWBELL to "...x..x....x....|...x..x...x..x..", gain = -11f,
                     pan = -0.35f),
                 use(Role.PAD, "synth-strings", ".... ..11 11 .... 11 11 .... 1111 1."),
                 // Só no segundo drop: o piano larga a base e canta por cima do órgão.
-                double("piano", ".... .... .. .... .. .. 1111 1111 ..", gain = -5f),
+                double("piano", ".... .... .. .... .. .. ..11 ..11 ..", gain = -5f),
             ) + fx("fx-riser", "fx-impact", "fx-sweep")
         },
         factPt = "O house nasceu em Chicago, onde DJs reeditavam discos em fita para a pista durar mais.",
@@ -135,23 +143,23 @@ object HouseScores {
             listOf(
                 use(Role.MELODY, "fm-keys"),
                 use(
-                    Role.HARMONY, "house-organ", "..11 1111 22 . 1111 33. . 1111 22 11",
+                    Role.HARMONY, "house-organ", "..11 1111 22 . 1111 33. . 11.. 22 11",
                     "..x--...x--.....|..x--...x--..x-.", "x-....x-..x--...|x-....x-..x-..x-", "x-----......x-..|..x-....x---....",
                 ),
                 use(Role.BASS, "bass-round", ".111 1111 22 . 1111 ... . 2222 22 11", velocity = 96),
                 use(Role.DRUMS, Kit.TR909.id, "ll.m mmmm mm # mmmm ... # xxxx xx ml"),
-                perc(Kit.TR808, ".... ..mm mm . ..mm ... . mmmm mm m.", Drum.RIM to "...o..o....o..o.",
+                perc(Kit.TR808, ".... ..mm mm . ..mm ... . mmmm .. m.", Drum.RIM to "...o..o....o..o.",
                     Drum.CONGA_LOW to "..........x..x..",
                     gain = -9f),
                 use(Role.PAD, "pad-warm", "1111 .... 11 1 .... 111 1 1111 11 11"),
                 riff(
-                    "synth-flute", ".... .... .. . 1111 ... . 1111 22 ..",
+                    "synth-flute", ".... .... .. . 1111 ... . ..11 22 ..",
                     "r:16 | r:12 c6:2 a5:2 | r:16 | r:11 e5:1 g5:2 b5:2", "r:16 | r:10 e6:2 c6:4 | r:16 | r:10 d6:2 b5:4",
                     delay = 0.4f, reverb = 0.4f, gain = -8f, pan = -0.3f,
                 ),
-                // Cordas longas que só chegam no segundo drop, em contracanto descendente.
+                // No segundo drop o órgão se cala por 8 compassos, e as cordas tomam o lugar dele em contracanto.
                 riff(
-                    "synth-strings", ".... .... .. . .... ... . 1111 .. ..",
+                    "synth-strings", ".... .... .. . .... ... . ..11 .. ..",
                     "c6:16 | a5:8 g5:8 | e5:16 | g5:8 b5:8 | c6:16 | a5:8 c6:8 | b5:8 d6:8 | c6:8 b5:4 g5:4", gain = -6f, pan = 0.25f,
                 ),
             ) + fx("fx-sweep", "fx-downlifter", gain = -11f)
@@ -168,11 +176,10 @@ object HouseScores {
     private const val SIREN = "g4:6 bb4:6 eb5:4 | eb5:12 d5:4 | c5:6 a4:6 f5:4 | c5:12 r:4 | g4:6 c5:6 eb5:4 | g5:12 f5:4 | " +
         "f5:6 d5:6 c5:4 | bb4:4 a4:4 g4:8"
 
-    /** O sintetizador chama e se cala; no segundo drop o tema volta como resposta. */
-    private const val ACID_DROP = "g5:1 g5:1 r:1 d5:1 r:2 bb4:1 c5:1 r:2 d5:2 r:4 | r:16 | " +
-        "g5:1 g5:1 r:1 d5:1 r:2 bb4:1 d5:1 r:2 g4:2 r:4 | a4:1 a4:1 r:1 c5:1 r:2 f5:8 r:2 | " +
-        "g5:1 g5:1 r:1 d5:1 r:2 bb4:1 c5:1 r:2 d5:2 r:4 | r:8 d5:1 d5:1 r:1 g5:1 r:2 bb5:2 | " +
-        "a5:3 f5:3 c5:4 a4:4 r:2 | bb4:2 g4:8 r:6"
+    /** Um compasso só, em laço, com a virada no quarto e no oitavo; no segundo drop o grave responde um sim, um não. */
+    private const val ACID_LOOP = "g5:1 g5:1 r:1 d5:1 r:2 bb4:1 c5:1 r:2 d5:2 r:4"
+    private const val ACID_DROP = "$ACID_LOOP | $ACID_LOOP | $ACID_LOOP | a4:1 a4:1 r:1 c5:1 r:2 f5:8 r:2 | " +
+        "$ACID_LOOP | $ACID_LOOP | a5:1 a5:1 r:1 f5:1 r:2 c5:1 d5:1 r:2 f5:2 r:4 | g5:1 g5:1 r:1 d5:1 r:2 bb4:6 r:4"
 
     val ACID = Score(
         3, "ea03-limao-eletrico", "Limão Elétrico", "Electric Lime", ClubStyles.ACID_HOUSE, 125, 7, ScaleKind.NATURAL_MINOR,
@@ -189,16 +196,17 @@ object HouseScores {
             "sirene2" to SIREN.vary(2 to "eb5:6 g5:6 d5:4", 6 to "g5:4 c6:8 bb5:4"),
             "gancho" to ACID_DROP,
             "gancho2" to ACID_DROP.vary(
-                2 to "r:10 bb4:1 d5:1 r:1 f5:1 r:2", 6 to "r:8 d5:1 g5:1 r:1 bb5:1 r:2 d6:2", 7 to "c6:3 a5:3 f5:4 c5:4 r:2",
+                4 to "a4:1 a4:1 r:1 c5:1 r:2 a5:8 r:2", 6 to "g5:1 g5:1 r:1 d5:1 r:2 bb4:1 d5:1 r:2 g5:2 bb5:2 r:2",
+                7 to "a5:1 a5:1 r:1 c6:1 r:2 a5:1 f5:1 r:2 a5:2 r:4", 8 to "g5:1 g5:1 r:1 d5:1 r:2 g4:8 r:2",
             ),
             "volta" to ACID_DROP.vary(
-                2 to "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 c5:1 r:2 bb4:2 c5:2 d5:2", 3 to "f5:1 f5:1 r:1 d5:1 r:2 bb4:1 d5:1 r:2 d5:2 r:4",
+                2 to "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 c5:1 r:2 bb4:2 c5:2 d5:2", 3 to "f5:1 f5:1 r:1 d5:1 r:2 bb4:1 c5:1 r:2 d5:2 r:4",
                 4 to "a4:1 a4:1 r:1 c5:1 r:2 f5:4 a4:2 c5:4", 6 to "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 f5:1 r:2 g5:2 bb5:2 g5:2",
             ),
             "volta2" to ACID_DROP.vary(
                 2 to "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 c5:1 r:2 bb4:2 c5:2 d5:2", 3 to "f5:1 f5:1 r:1 d5:1 r:2 bb4:1 d5:1 r:2 f5:2 bb5:4",
-                4 to "a5:1 a5:1 r:1 f5:1 r:2 c5:6 a4:4", 6 to "g5:1 g5:1 r:1 bb5:1 r:2 d6:1 bb5:1 r:2 g5:2 d5:2 bb4:2",
-                7 to "c5:3 f5:3 a5:4 f5:2 c5:4",
+                4 to "a5:1 a5:1 r:1 f5:1 r:2 c5:6 a4:4", 6 to "g5:1 g5:1 r:1 bb5:1 r:2 d6:1 bb5:1 r:2 g5:2 d5:2 f5:2",
+                7 to "a5:1 a5:1 r:1 f5:1 r:2 c5:1 d5:1 r:2 f5:2 a5:2 r:2", 8 to "g5:1 g5:1 r:1 d5:1 r:2 g4:8 r:2",
             ),
             "fim" to "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 c5:1 r:2 bb4:2 g4:2 f4:2 | g4:6 r:10 | a4:4 f4:4 d4:4 r:4 | g4:16",
         ),
@@ -227,17 +235,19 @@ object HouseScores {
                     ),
                 ),
                 use(Role.SUB, "sub", "..1 11 .. 1111 .... .. 1111 1111 11"),
-                use(Role.HARMONY, "chord-stab", "... .. .. ..11 2222 22 1111 3333 ..", "......x.........|......x.....x...",
+                use(Role.HARMONY, "chord-stab", "... .. .. ..11 2222 22 11.. 3333 ..", "......x.........|......x.....x...",
                     "x---............", "x..x..x.........|..x..x....x....."),
-                use(Role.DRUMS, Kit.TR909.id, "lmm mm ## mmmm .... ## xxxx xxxx ml"),
-                perc(Kit.TR808, ".m. mm .. ..mm .... .. mmmm mmmm m.", Drum.CLAVES to "x..x..x...x.x...",
+                use(Role.DRUMS, Kit.TR909.id, "lmm mm ## mmmm .... ## xxxx mmxx ml"),
+                perc(Kit.TR808, ".m. mm .. ..mm .... .. mmmm ..mm m.", Drum.CLAVES to "x..x..x...x.x...",
                     Drum.COWBELL to "..............x.", gain = -12f, pan = 0.4f),
                 use(Role.PAD, "pad-dark", "... .. .. .... 1111 11 .... 1111 .."),
-                // Uma segunda linha ácida, uma oitava acima, conversa com a primeira só no fim.
-                riff("lead-sharp", "... .. .. .... .... .. 1111 2222 ..",
+                // A segunda linha ácida, uma oitava acima, entra quando o acorde sai, e volta para fechar com tudo.
+                riff("lead-sharp", "... .. .. .... .... .. ..11 ..22 ..",
                     "r:12 d5:1 r:1 g5:1 d5:1 | r:12 bb4:1 d5:1 g5:1 r:1 | r:12 d5:1 r:1 bb5:1 f5:1 | r:12 c5:1 f5:1 a5:1 r:1 | " +
                         "r:12 d5:1 r:1 g5:1 d5:1 | r:12 bb4:1 d5:1 g5:1 r:1 | r:12 c5:1 r:1 a5:1 f5:1 | r:12 bb4:1 d5:1 g5:1 r:1",
-                    "g4:1 r:2 g4:1 r:2 g5:1 r:1 r:8 | r:16", gain = -9f, pan = -0.4f, drive = 0.5f),
+                    "g4:1 r:2 g4:1 r:2 g5:1 r:9 | r:12 bb4:1 eb5:1 g5:1 r:1 | a4:1 r:2 a4:1 r:2 a5:1 r:9 | r:12 c5:1 f5:1 a5:1 r:1 | " +
+                        "c5:1 r:2 c5:1 r:2 c6:1 r:9 | r:12 c5:1 eb5:1 g5:1 r:1 | d5:1 r:2 d5:1 r:2 a5:1 r:9 | r:12 bb4:1 d5:1 g5:1 r:1",
+                    gain = -9f, pan = -0.4f, drive = 0.5f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         factPt = "O som ácido vem da TB-303, máquina de 1981 feita para imitar um baixo elétrico e que fracassou nas lojas.",
@@ -289,23 +299,23 @@ object HouseScores {
         layers = with(ClubStyles.PROGRESSIVE_HOUSE) {
             listOf(
                 use(Role.MELODY, "lead-soft"),
-                use(Role.ARPEGGIO, "pluck", "1111 2222 22 3333 ..22 22 3333 33 1.", "0-......2-......", "0-2-1-3-2-1-3-2-",
-                    "0.12.3.10.12.3.2|0.12.3.13.21.0.2"),
-                use(Role.HARMONY, "supersaw", ".... .... .1 1111 .... .1 2222 22 ..", "x...x...x...x...",
+                use(Role.ARPEGGIO, "pluck", "1111 2222 22 3333 ..22 22 44.. 44 1.", "0-......2-......", "0-2-1-3-2-1-3-2-",
+                    "0.12.3.10.12.3.2|0.12.3.13.21.0.2", "0121321012132101|0121321012321213"),
+                use(Role.HARMONY, "supersaw", ".... .... .1 1111 .... .1 ..22 22 ..", "x...x...x...x...",
                     "x--x--x-x--x--x-|x--x--x-x--x-xx-"),
-                riff("bell", "..11 .... .. ..22 .... .. 2222 11 11",
+                riff("bell", "..11 .... .. ..22 .... .. 22.. 11 11",
                     "g6:2 r:4 d6:2 r:8 | r:6 b5:2 r:8 | e6:2 r:4 b5:2 r:8 | r:6 a5:2 r:4 d6:2 r:2",
                     "e6:2 r:4 c6:2 r:8 | r:6 g6:2 r:8 | d6:2 r:4 g6:2 r:8 | r:6 a5:2 r:4 d6:2 r:2", gain = -10f, pan = -0.35f,
                     delay = 0.4f),
-                use(Role.BASS, "bass-synthwave", "...1 1111 .. 2222 .... .. 2222 33 11"),
+                use(Role.BASS, "bass-synthwave", "...1 1111 .. 2222 .... .. 2222 22 11"),
                 use(Role.SUB, "sub", ".... 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .... ## xxxx xx ml"),
                 perc(Kit.BRAZIL, ".... ..mm .. ..mm .... .. mmmm mm m.", Drum.TRIANGLE_OPEN to "......x.........|..............x.",
                     Drum.CONGA_OPEN to "...x..x....x....", gain = -11f),
                 use(Role.PAD, "synth-strings", ".... ..11 11 .... 1111 11 .... 11 11"),
-                double("supersaw", ".... .... .. 1111 .... .. 1111 11 ..", semitones = 0, gain = -5f),
+                double("supersaw", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -5f),
                 // O contracanto do segundo drop sobe por grau enquanto a melodia gira no lugar.
-                riff("synth-brass", ".... .... .. .... .... .. 1111 .. ..",
+                riff("synth-brass", ".... .... .. .... .... .. ..11 .. ..",
                     "e5:16 | g5:16 | b4:8 d5:8 | a4:8 d5:8 | e5:16 | g5:8 b5:8 | c6:8 a5:8 | b5:16", gain = -6f, pan = 0.25f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep")
         },
@@ -316,17 +326,17 @@ object HouseScores {
     private const val SPARK = "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:6 r:8 | " +
         "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 ab4:2 r:2 eb5:2 r:2 | " +
         "e5:3 c5:3 g4:8 r:2 | f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:4 eb5:2 f5:6 eb5:2 | e5:3 c5:3 bb4:2 g4:4 bb4:4 | " +
-        "ab4:3 g4:3 f4:8 r:2"
+        "ab4:3 g4:3 c5:8 r:2"
 
     private const val ALARM = "db5:4 bb4:4 f5:4 db5:4 | bb4:12 r:4 | c5:4 ab4:4 f5:4 c5:4 | c5:4 e5:10 r:2 | f5:4 db5:4 ab5:4 f5:4 | " +
         "bb5:12 ab5:4 | " +
-        "g5:4 e5:4 c5:8 | ab4:4 g4:4 f4:8"
+        "g5:4 e5:4 c5:8 | ab4:4 c5:4 f5:8"
 
     /** Gagueira e pancada: a voz imita o corte do baixo, que responde no meio do compasso. */
     private const val SPARK_DROP = "f5:2 r:1 f5:1 c5:2 r:1 db5:1 c5:2 r:2 bb4:2 r:2 | f5:1 r:1 f5:1 r:1 f5:1 r:1 g5:2 ab5:4 r:4 | " +
         "eb5:2 r:1 eb5:1 c5:2 r:1 db5:1 c5:2 r:2 ab4:2 r:2 | c5:1 r:1 c5:1 r:1 e5:1 r:1 g5:6 r:4 | " +
         "f5:2 r:1 f5:1 c5:2 r:1 db5:1 c5:2 r:2 bb4:2 r:2 | db5:1 r:1 db5:1 r:1 f5:1 r:1 bb5:6 r:4 | " +
-        "g5:3 e5:3 c5:4 e5:2 g5:4 | ab5:3 g5:3 f5:8 r:2"
+        "g5:3 e5:3 c5:4 e5:2 g5:4 | ab5:3 g5:3 c5:6 db5:2 e5:2"
 
     val ELECTRO_HOUSE = Score(
         11, "ea11-curto-circuito", "Curto-Circuito", "Short Circuit", ClubStyles.ELECTRO_HOUSE, 128, 5, ScaleKind.HARMONIC_MINOR,
@@ -337,13 +347,13 @@ object HouseScores {
         ),
         tunes = mapOf(
             "tema" to SPARK,
-            "tema2" to SPARK.vary(2 to "b4:2 c5:4 r:2 f4:2 r:2 g4:2 ab4:2", 6 to "b4:2 c5:4 f5:2 ab5:6 g5:2"),
+            "tema2" to SPARK.vary(2 to "b4:2 c5:4 r:2 f4:2 r:2 g4:2 ab4:2", 6 to "b4:2 c5:4 f5:2 ab5:6 g5:2", 8 to "ab4:3 g4:3 f4:8 r:2"),
             "alarme" to ALARM,
-            "alarme2" to ALARM.vary(2 to "bb4:6 db5:6 r:4", 6 to "bb5:6 db6:6 ab5:4"),
+            "alarme2" to ALARM.vary(2 to "bb4:6 db5:6 r:4", 6 to "bb5:6 db6:6 ab5:4", 8 to "ab4:4 g4:4 f4:8"),
             "gancho" to SPARK_DROP,
             "gancho2" to SPARK_DROP.vary(
                 2 to "f5:1 r:1 f5:1 r:1 f5:1 r:1 c5:2 ab5:4 f5:4", 6 to "f5:1 r:1 f5:1 r:1 bb5:1 r:1 db6:6 r:4",
-                7 to "c6:3 g5:3 e5:4 c5:2 e5:4",
+                7 to "c6:3 g5:3 e5:4 c5:2 e5:4", 8 to "ab5:3 g5:3 f5:8 r:2",
             ),
             "volta" to SPARK_DROP.vary(
                 1 to "f5:1 f5:1 r:1 f5:1 c5:2 r:1 db5:1 c5:2 ab4:2 c5:2 f5:2", 2 to "f5:1 r:1 f5:1 r:1 f5:1 f5:1 g5:2 ab5:4 f5:2 ab5:2",
@@ -354,7 +364,7 @@ object HouseScores {
                 1 to "f5:1 f5:1 r:1 f5:1 c5:2 r:1 db5:1 c5:2 ab4:2 c5:2 f5:2", 2 to "ab5:1 r:1 ab5:1 r:1 ab5:1 ab5:1 bb5:2 c6:4 ab5:4",
                 3 to "eb5:1 eb5:1 r:1 eb5:1 c5:2 r:1 db5:1 c5:2 ab4:2 c5:2 eb5:2", 4 to "c5:1 c5:1 c5:1 r:1 e5:1 r:1 g5:6 e5:2 g5:2",
                 6 to "f5:1 f5:1 f5:1 r:1 bb5:1 r:1 db6:6 bb5:4",
-                7 to "c6:3 g5:3 e5:4 c5:2 e5:4",
+                7 to "c6:3 g5:3 e5:4 c5:2 e5:4", 8 to "ab5:1 ab5:1 r:1 g5:1 r:2 f5:8 r:2",
             ),
             "fim" to "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:6 r:8 | e4:3 g4:3 c5:6 r:4 | f4:16",
         ),
@@ -378,10 +388,10 @@ object HouseScores {
                 use(Role.MELODY, "lead-sharp"),
                 use(Role.BASS, "bass-growl", ".1 1122 .. 2233 .... .. 4444 3333 21"),
                 use(Role.SUB, "sub", ".. 1111 .. 1111 .... .. 1111 1111 11"),
-                use(Role.HARMONY, "square", ".. ..11 .. ..11 ..33 33 1111 2222 ..", "x..x..x.........",
+                use(Role.HARMONY, "square", ".. ..11 .. ..11 ..33 33 1111 ..22 ..", "x..x..x.........",
                     "x.x...x..x......|x.x...x..x.xx...", "x-......x-......"),
                 use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .... ## mmxx xxxx ml"),
-                riff("chip-arp", ".. .... .. .... .... 11 .... 2222 ..",
+                riff("chip-arp", ".. .... .. .... .... 11 ..11 ..22 ..",
                     "f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 | " +
                         "f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 | " +
                         "f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 | " +
@@ -391,7 +401,7 @@ object HouseScores {
                         "e5:1 c5:1 g4:1 c5:1 e5:1 c5:1 g4:1 c5:1 e5:1 c5:1 g4:1 c5:1 e5:1 c5:1 g4:1 c5:1 | " +
                         "f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1", "r:14 f6:1 c6:1 | r:16",
                     gain = -13f, pan = 0.45f),
-                use(Role.PAD, "synth-strings", ".. .... 11 .... 1111 11 .... .... 1."),
+                use(Role.PAD, "synth-strings", ".. .... 11 .... 1111 11 11.. .... 1."),
                 double("supersaw", ".. .... .. .... .... .. .... 1111 ..", semitones = 0, gain = -4f),
             ) + fx("fx-riser", "fx-impact", "fx-sweep")
         },
@@ -409,8 +419,12 @@ object HouseScores {
     /** Uma frase curta que o laço repete até grudar; só o acorde de baixo anda. */
     private const val SUNDAY_DROP = "f5:3 d5:2 r:1 f5:2 r:2 a5:2 f5:4 | e5:3 c5:2 r:1 e5:2 r:2 g5:2 e5:4 | " +
         "f5:3 d5:2 r:1 f5:2 r:2 a5:2 f5:4 | e5:3 c5:2 r:1 g5:6 r:4 | " +
-        "f5:3 d5:2 r:1 f5:2 r:2 a5:2 bb5:4 | a5:3 g5:2 r:1 e5:2 r:2 g5:2 a5:4 | " +
+        "f5:3 d5:2 r:1 f5:2 r:2 a5:2 f5:4 | e5:3 c5:2 r:1 e5:2 r:2 g5:2 e5:4 | " +
         "g5:3 e5:2 r:1 c5:2 r:2 d5:2 e5:4 | f5:3 c5:3 f5:8 r:2"
+
+    /** O laço do segundo drop, picotado como uma fita que pula: um compasso em cada acorde. */
+    private const val SUNDAY_CHOP = "f5:1 f5:1 r:1 d5:2 f5:1 r:2 a5:2 r:1 f5:1 a5:2 bb5:2"
+    private const val SUNDAY_CHOP_LOW = "e5:1 e5:1 r:1 c5:2 e5:1 r:2 g5:2 r:1 e5:1 g5:2 a5:2"
 
     val FRENCH = Score(
         13, "ea13-domingo-de-sol", "Domingo de Sol", "Sunny Sunday", ClubStyles.FRENCH_HOUSE, 124, 5, ScaleKind.MAJOR,
@@ -427,15 +441,21 @@ object HouseScores {
             "gancho" to SUNDAY_DROP,
             "gancho2" to SUNDAY_DROP.vary(4 to "e5:3 g5:2 r:1 g5:6 e5:4", 6 to "c6:3 a5:2 r:1 e5:2 r:2 g5:2 a5:4"),
             "volta" to SUNDAY_DROP.vary(
-                1 to "f5:3 d5:2 f5:1 f5:2 d5:2 a5:2 f5:4", 2 to "e5:3 c5:2 e5:1 e5:2 c5:2 g5:2 e5:4",
-                3 to "f5:3 d5:2 f5:1 f5:2 a5:2 bb5:2 a5:4", 4 to "g5:3 e5:2 r:1 g5:6 c5:2 e5:2",
-                7 to "g5:3 e5:2 g5:1 c5:2 e5:2 d5:2 e5:4",
+                1 to SUNDAY_CHOP, 2 to SUNDAY_CHOP_LOW, 3 to SUNDAY_CHOP, 4 to "g5:3 e5:2 r:1 g5:6 c5:2 e5:2",
+                5 to SUNDAY_CHOP, 6 to SUNDAY_CHOP_LOW, 7 to "g5:1 g5:1 r:1 e5:2 c5:1 r:2 e5:2 r:1 d5:1 e5:2 g5:2",
+                8 to "f5:3 c5:3 a4:6 c5:2 d5:2",
             ),
             "volta2" to SUNDAY_DROP.vary(
-                1 to "f5:3 d5:2 f5:1 f5:2 d5:2 a5:2 f5:4", 2 to "e5:3 c5:2 e5:1 e5:2 a5:2 g5:2 e5:4",
-                3 to "f5:3 d5:2 f5:1 f5:2 a5:2 bb5:2 a5:4", 4 to "g5:3 e5:2 r:1 g5:6 c5:2 e5:2",
-                6 to "c6:3 a5:2 r:1 c6:2 r:2 e6:2 c6:4", 7 to "bb5:3 g5:2 r:1 e5:2 r:2 d5:2 e5:4",
+                1 to SUNDAY_CHOP, 2 to SUNDAY_CHOP_LOW, 3 to SUNDAY_CHOP, 4 to "g5:3 e5:2 r:1 bb5:6 g5:4",
+                5 to SUNDAY_CHOP, 6 to "e5:1 e5:1 r:1 a5:2 c6:1 r:2 e6:2 r:1 c6:1 a5:2 g5:2",
+                7 to "g5:1 g5:1 r:1 e5:2 c5:1 r:2 e5:2 r:1 d5:1 e5:2 g5:2",
             ),
+            "volta3" to SUNDAY_DROP.vary(
+                2 to "e5:3 c5:2 r:1 e5:2 r:2 g5:2 c6:4", 4 to "e5:3 g5:2 r:1 g5:6 e5:4", 6 to "a5:3 c6:2 r:1 e5:2 r:2 g5:2 a5:4",
+                7 to "bb5:3 g5:2 r:1 e5:2 r:2 d5:2 e5:4",
+            ),
+            "tarde3" to "a4:6 d5:2 f5:6 e5:2 | c5:6 f5:2 a5:8 | bb4:6 d5:2 g5:6 f5:2 | e5:6 c5:2 g4:8 | f5:6 d5:2 f5:4 a5:4 | " +
+                "bb5:6 a5:2 d6:4 bb5:4 | g5:4 e5:4 c5:4 e5:4 | f5:12 r:4",
             "fim" to "d5:3 f5:2 r:1 d5:2 r:2 c5:2 d5:4 | c5:3 e5:2 r:1 c5:2 r:2 a4:2 c5:4 | bb4:6 g4:2 e4:4 r:4 | f4:16",
         ),
         form = """
@@ -445,8 +465,8 @@ object HouseScores {
             D/C 16 d: gancho gancho2
             K 8 b: tarde
             U 8 a
-            D/C 24 d: volta volta2 gancho
-            D/B 8 b: tarde
+            D/C 24 d: volta volta2 volta3
+            D/B 8 b: tarde3
             O 8 a: _ fim
         """,
         layers = with(ClubStyles.FRENCH_HOUSE) {
@@ -454,8 +474,8 @@ object HouseScores {
                 use(Role.MELODY, "synth-brass"),
                 // O filtro é o arranjo: o mesmo laço de acordes fecha, abre e respira.
                 use(
-                    Role.HARMONY, "string-pluck", "1111 1111 11 1111 .. 11 2222 2222 11", "..x.x..x..x.x...|..x.x..x..x.x.x.",
-                        "x..x.x..x..x.x..|x..x.x..x.xx.x..",
+                    Role.HARMONY, "string-pluck", "1111 1111 11 1111 .. 11 22.. 3333 11", "..x.x..x..x.x...|..x.x..x..x.x.x.",
+                        "x..x.x..x..x.x..|x..x.x..x.xx.x..", "x.xx.x..x.xx.x..|x.xx.x..x.xx.xx.",
                     motions = listOf(
                         Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.OPEN, 260f, 12000f, 8),
                         Motion(AutomationTarget.RESONANCE, Motion.Shape.WAVE, 0.1f, 0.5f, 16),
@@ -463,19 +483,20 @@ object HouseScores {
                 ),
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .. .. 1122 1122 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .. .. 1111 1111 11"),
-                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx xxxx ml"),
-                perc(Kit.ACOUSTIC, ".... ..mm .. ..mm .. .. mmmm mmmm m.", Drum.TAMBOURINE to "..x...x...x...x.",
+                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx mmxx ml"),
+                perc(Kit.ACOUSTIC, ".... ..mm .. ..mm .. .. mm.. mmmm m.", Drum.TAMBOURINE to "..x...x...x...x.",
                     Drum.CONGA_OPEN to "...x..xx...x..x.", gain = -9f, pan = 0.3f),
-                use(Role.PAD, "synth-strings", ".... .... 11 ..11 11 11 1111 1111 11"),
+                use(Role.PAD, "synth-strings", ".... .... 11 ..11 11 11 ..11 ..11 11"),
                 riff(
-                    "fm-keys", ".... .... .. .... 11 .. 2222 2211 ..",
-                    "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:16 | r:4 g5:2 bb5:2 f6:4 d6:2 bb5:2 | r:16 | " +
-                        "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:16 | r:4 g5:2 bb5:2 e6:4 d6:2 c6:2 | r:16",
+                    "fm-keys", ".... .... .. .... 11 .. ..22 ..11 ..",
+                    "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:4 g5:2 c6:2 e6:4 c6:2 g5:2 | r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | " +
+                        "r:4 g5:2 bb5:2 e6:4 d6:2 c6:2 | r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:4 g5:2 c6:2 e6:4 c6:2 g5:2 | " +
+                        "r:4 g5:2 bb5:2 e6:4 d6:2 c6:2 | r:4 a5:2 c6:2 f6:4 r:4",
                     "r:8 a5:1 bb5:1 d6:2 r:4 | r:8 g5:1 a5:1 c6:2 r:4 | r:8 a5:1 bb5:1 d6:2 f6:4 | r:8 e6:2 c6:2 bb5:4 | " +
                         "r:8 a5:1 bb5:1 d6:2 r:4 | r:8 g5:1 a5:1 c6:2 r:4 | r:8 g5:1 bb5:1 c6:2 e6:4 | r:8 c6:2 a5:2 f5:4",
                     gain = -9f, pan = -0.3f,
                 ),
-                double("supersaw", ".... .... .. .... .. .. .... ..11 ..", semitones = 12, gain = -10f),
+                double("supersaw", ".... .... .. .... .. .. .... 1111 ..", semitones = 12, gain = -10f),
             ) + fx("fx-sweep", "fx-impact")
         },
         factPt = "O house francês dos anos 90 pega um laço de disco e passa um filtro por cima, abrindo aos poucos.",
@@ -484,12 +505,12 @@ object HouseScores {
 
     private const val BOARDWALK = "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 e5:1 d5:2 b4:6 r:4 | d5:3 d5:1 e5:2 d5:4 b4:2 g4:4 | " +
         "a4:4 c#5:4 e5:8 | " +
-        "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 g5:1 a5:2 b5:6 g5:4 | a5:3 a5:1 e5:2 c#5:6 e5:4 | d5:3 c#5:3 b4:8 r:2"
+        "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 g5:1 a5:2 b5:6 g5:4 | a5:3 a5:1 e5:2 c#5:6 e5:4 | d5:3 c#5:3 f#5:8 r:2"
 
     /** Poucas notas e muito ar: quem canta no drop é o baixo, a corda só cutuca. */
     private const val BOARDWALK_DROP = "b4:3 b4:1 d5:2 f#5:4 d5:2 b4:4 | r:4 d5:2 g5:4 d5:2 r:4 | b4:3 b4:1 d5:2 f#5:4 d5:2 b4:4 | " +
         "c#5:2 e5:2 c#5:2 a4:6 r:4 | b4:3 b4:1 d5:2 f#5:4 d5:2 b4:4 | r:4 d5:2 g5:4 b5:4 r:2 | " +
-        "a5:3 a5:1 e5:2 c#5:4 e5:6 | d5:3 c#5:3 b4:8 r:2"
+        "a5:3 a5:1 e5:2 c#5:4 e5:6 | d5:3 c#5:3 f#4:6 a4:2 r:2"
 
     val BRAZILIAN_BASS = Score(
         28, "ea28-calcadao", "Calçadão", "Boardwalk", ClubStyles.BRAZILIAN_BASS, 122, 11, ScaleKind.NATURAL_MINOR,
@@ -500,12 +521,12 @@ object HouseScores {
         ),
         tunes = mapOf(
             "tema" to BOARDWALK,
-            "tema2" to BOARDWALK.vary(6 to "e5:3 g5:1 b5:2 e6:6 b5:4"),
+            "tema2" to BOARDWALK.vary(6 to "e5:3 g5:1 b5:2 e6:6 b5:4", 8 to "d5:3 c#5:3 b4:8 r:2"),
             "brisa" to "g4:2 b4:2 d5:4 g5:8 | e5:2 c#5:2 a4:4 e5:8 | g4:2 b4:2 e5:4 g5:8 | e5:4 c#5:4 a4:8 | g4:2 b4:2 d5:4 g5:8 | " +
                 "a4:2 c#5:2 e5:4 a5:8 | " +
-                "c#6:4 a5:4 f#5:8 | d5:4 c#5:4 b4:8",
+                "c#6:4 a5:4 f#5:8 | d5:4 e5:4 f#5:8",
             "gancho" to BOARDWALK_DROP,
-            "gancho2" to BOARDWALK_DROP.vary(4 to "c#5:2 e5:2 f#5:2 a5:6 r:4", 6 to "r:4 d5:2 g5:4 d6:4 r:2"),
+            "gancho2" to BOARDWALK_DROP.vary(4 to "c#5:2 e5:2 f#5:2 a5:6 r:4", 6 to "r:4 d5:2 g5:4 d6:4 r:2", 8 to "d5:3 c#5:3 b4:8 r:2"),
             "volta" to BOARDWALK_DROP.vary(
                 2 to "r:2 b4:1 d5:1 r:2 g5:6 d5:2 b4:2", 4 to "c#5:2 e5:2 c#5:2 a4:6 c#5:2 e5:2",
                 6 to "r:2 d5:1 g5:1 r:2 b5:6 g5:2 d5:2",
@@ -513,6 +534,7 @@ object HouseScores {
             "volta2" to BOARDWALK_DROP.vary(
                 1 to "f#5:3 f#5:1 d5:2 b4:4 d5:2 f#5:4", 2 to "g5:2 d5:1 g5:1 r:2 b5:6 g5:4", 3 to "f#5:3 f#5:1 d5:2 b4:4 d5:2 f#5:4",
                 4 to "e5:2 c#5:2 e5:2 a5:6 e5:4", 5 to "f#5:3 f#5:1 d5:2 b4:4 d5:2 f#5:4", 6 to "g5:2 b5:1 d6:1 r:2 e6:2 d6:4 b5:4",
+                8 to "d5:3 d5:1 c#5:2 b4:8 r:2",
             ),
             "fim" to "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 e5:1 d5:2 b4:6 r:4 | c#5:6 a4:6 r:4 | b4:16",
         ),
@@ -528,35 +550,33 @@ object HouseScores {
             D/B 8 b: brisa
             O 8 a: _ fim
         """,
-        bass = listOf("R--R--R-R--R--8-|R--R--R-R-8-5-a-", "R-R..R8-R-R..R5-|R-R..R8-R-..8-7-", "R-----R-R-----8-"),
+        // O tempo segurado no fim do compasso é onde o baixo se arrasta até a nota seguinte.
+        bass = listOf("R--R--R-R---R---|R--R--R-8-5-R---", "R-R..R8-R-R.R---|R-R..R8-R-..8-5-", "R-----R-R---R---"),
+        drag = true,
         layers = with(ClubStyles.BRAZILIAN_BASS) {
             listOf(
                 use(Role.MELODY, "pluck"),
-                use(Role.HARMONY, "piano", "11 1111 11 .... .. 22 1. 3311 33 11", "x-----x---......", "x-------x-------",
+                use(Role.HARMONY, "piano", "11 1111 11 .... .. 22 1. ..33 33 11", "x-----x---......", "x-------x-------",
                     "x---..x-..x-....|x---..x-..x-..x-"),
                 use(
-                    Role.BASS, "bass-slap-house", ".. ..33 .. 1122 .. 33 .. 2222 11 33",
-                    motions = listOf(
-                        Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.OPEN, 300f, 4200f, 4),
-                        Motion(AutomationTarget.PITCH_SEMITONES, Motion.Shape.STEPS, -1f, 0f, 4, SLIP),
-                    ),
+                    Role.BASS, "bass-slap-house", ".. ..33 .. 1122 .. 33 .. 2222 22 33",
+                    motions = listOf(Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.OPEN, 300f, 4200f, 4)),
                 ),
                 use(Role.SUB, "sub", ".. ..11 .. 1111 .. 11 .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .. tm ## xxxx xx ml"),
                 perc(Kit.BRAZIL, ".. ..mm .. ..mm .. mm .. mmmm mm m.", Drum.TAMBORIM to "x.x.x..x.x.x..x.",
                     Drum.SHAKER to "xo,oxo,oxo,oxo,o", gain = -10f, pan = 0.3f),
-                double("mallet", ".. .... .. .... .. .. .. 1111 .. ..", gain = -6f),
+                double("mallet", ".. .... .. .... .. .. .. 11.. 11 ..", gain = -6f),
                 use(Role.PAD, "pad-warm", ".. .... 11 .... 11 11 11 .... 11 11"),
-                riff("synth-flute", ".. .... .. ..11 .. .. .. 1111 .. ..", "r:12 f#6:1 r:1 d6:2 | r:16 | r:12 b5:1 r:1 d6:2 | r:16",
+                riff("synth-flute", ".. .... .. ..11 .. .. .. ..11 22 ..", "r:12 f#6:1 r:1 d6:2 | r:16 | r:12 b5:1 r:1 d6:2 | r:16",
+                    "r:12 d6:1 r:1 b5:2 | r:12 e6:1 r:1 c#6:2 | r:12 g6:1 r:1 e6:2 | r:12 e6:1 r:1 c#6:2 | " +
+                        "r:12 d6:1 r:1 b5:2 | r:12 e6:1 r:1 c#6:2 | r:12 c#6:1 r:1 a5:2 | r:12 d6:1 r:1 f#6:2",
                     gain = -9f, pan = -0.35f, delay = 0.35f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         factPt = "O brazilian bass nasceu em Brasília em meados dos anos 2010: baixo gordo, 120 a 125 batidas por minuto.",
         factEn = "Brazilian bass was born in Brasília in the mid-2010s: a fat bass at 120 to 125 beats per minute.",
     )
-
-    /** O deslize de meio tom do baixo: só na última semicolcheia de cada quatro compassos, para não brigar com o sub. */
-    private val SLIP get() = List(64) { if (it == 63) 0f else 1f }
 
     val all = listOf(CHICAGO, DEEP, ACID, PROGRESSIVE, ELECTRO_HOUSE, FRENCH, BRAZILIAN_BASS)
 }

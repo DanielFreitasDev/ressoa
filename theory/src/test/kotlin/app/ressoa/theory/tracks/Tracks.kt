@@ -39,7 +39,7 @@ object Tracks {
     )
 
     val entries: List<Entry> by lazy {
-        all.map { Entry(it.number, it.id, it.pt, it.en, it.factPt, it.factEn, it.style.id, it.bpm, it.song()) } + versions()
+        all.map { Entry(it.number, it.id, it.pt, it.en, it.factPt, it.factEn, it.style.id, it.bpm, it.finished()) } + versions()
     }
 
     fun versions(picked: List<Version> = Versions.all): List<Entry> {
@@ -105,7 +105,7 @@ fun main(args: Array<String>) {
         return
     }
     val picked = args.drop(1).map { it.toInt() }
-    val makers = Tracks.all.map { Triple(it.number, it.id, it::song) } + Versions.all.map { Triple(it.number, it.id, it::song) }
+    val makers = Tracks.all.map { Triple(it.number, it.id, it::finished) } + Versions.all.map { Triple(it.number, it.id, it::song) }
     makers.filter { picked.isEmpty() || it.first in picked }.forEach { (_, id, make) ->
         val song = try {
             make()
