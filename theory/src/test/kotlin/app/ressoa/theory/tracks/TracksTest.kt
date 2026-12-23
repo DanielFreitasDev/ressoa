@@ -145,13 +145,21 @@ class TracksTest {
     private fun blocks(song: Song): List<IntRange> = (song.sections.map { it.tick } + song.lengthTicks).zipWithNext()
         .flatMap { (from, to) -> (from until to step 8 * BAR).map { it until minOf(it + 8 * BAR, to) } }
 
-    /** As faixas que soam em [span]. Na bateria, cada peça conta como uma camada. */
-    private fun layers(song: Song, span: IntRange): Set<Pair<Int, Int>> = song.tracks.flatMapIndexed { i, track ->
-        val drums = track.role == Role.DRUMS
-        // A cauda curta de uma nota que vem do trecho anterior ainda não é uma camada neste.
-        track.notes.filter { it.start in span || !drums && it.start < span.first && it.end > span.first + BAR / 8 }
-            .map { i to if (drums) it.pitch else 0 }
-    }.toSet()
+    /**
+     * As camadas de [span]: as faixas que soam em mais de um quarto dos compassos dele e, na bateria, as peças batidas em mais de um
+     * quarto. Um prato no primeiro tempo ou um efeito de passagem marca a virada, mas não muda o arranjo.
+     */
+    private fun layers(song: Song, span: IntRange): Set<Pair<Int, Int>> {
+        val bars = (span.last + 1 - span.first) / BAR
+        return song.tracks.flatMapIndexed { i, track ->
+            val drums = track.role == Role.DRUMS
+            track.notes.filter { it.start <= span.last && (if (drums) it.start + 1 else it.end) > span.first }.flatMap { n ->
+                val last = if (drums) n.start else n.end - 1
+                ((maxOf(n.start, span.first) - span.first) / BAR..(minOf(last, span.last) - span.first) / BAR)
+                    .map { bar -> (i to if (drums) n.pitch else 0) to bar }
+            }
+        }.distinct().groupingBy { it.first }.eachCount().filterValues { it * 4 > bars }.keys
+    }
 
     @Test
     fun `cada drop traz um gancho novo, o último é maior e o baixo fica na fundamental`() {
