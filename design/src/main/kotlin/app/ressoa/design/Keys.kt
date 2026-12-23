@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.getTextLayoutResult
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -183,7 +184,10 @@ fun PlateKey(
             .clickable(touch, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = description
-                if (label.isNotEmpty()) text = AnnotatedString(label)
+                if (label.isNotEmpty()) {
+                    text = AnnotatedString(label)
+                    getTextLayoutResult { found -> word?.let { found.add(it.first) } ?: false }
+                }
                 if (selected != null) this.selected = selected
             }
             .padding(horizontal = 10.dp)

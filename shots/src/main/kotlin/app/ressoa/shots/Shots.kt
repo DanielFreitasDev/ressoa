@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.MainTestClock
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaTheme
@@ -107,8 +111,18 @@ class Shots : TestRule {
             compose.act()
             clock.pass(settle)
             captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
+            check(cutKeys().isEmpty()) { "$file: a palavra não cabe na tecla: ${cutKeys()}" }
         }
     }
+
+    /** As teclas com a palavra cortada. A foto mostra, mas só a quem olha cada uma com calma. */
+    private fun cutKeys(): List<String> = compose
+        .onAllNodes(hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+        .fetchSemanticsNodes().mapNotNull { node ->
+            val drawn = ArrayList<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
+            drawn.firstOrNull { it.isLineEllipsized(it.lineCount - 1) }?.layoutInput?.text?.text
+        }
 
     private companion object {
         /** Tolera o serrilhado de uma letra; não tolera um botão fora do lugar. */

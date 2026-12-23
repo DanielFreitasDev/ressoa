@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.getTextLayoutResult
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -62,7 +63,11 @@ fun FitText(
 fun SnugText(text: String, cuts: List<TextStyle>, color: Color, modifier: Modifier = Modifier, single: Boolean = false) {
     val measurer = rememberTextMeasurer(cuts.size + 1)
     var shown by remember { mutableStateOf<TextLayoutResult?>(null) }
-    Layout({}, modifier.semantics { this.text = AnnotatedString(text) }.drawBehind { shown?.let { drawText(it, color) } }) { _, room ->
+    val spoken = Modifier.semantics {
+        this.text = AnnotatedString(text)
+        getTextLayoutResult { found -> shown?.let(found::add) ?: false }
+    }
+    Layout({}, modifier.then(spoken).drawBehind { shown?.let { drawText(it, color) } }) { _, room ->
         val best = cuts.firstNotNullOfOrNull { cut -> measurer.measure(text, cut, maxLines = 1, softWrap = false).takeIf { it.size.width <= room.maxWidth } }
             ?: if (single) measurer.squeeze(text, cuts.last(), room.maxWidth)
             else measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = room.maxWidth))
@@ -72,11 +77,8 @@ fun SnugText(text: String, cuts: List<TextStyle>, color: Color, modifier: Modifi
 }
 
 /** Uma linha de [room] pixels: a letra encolhe até pouco mais da metade e, se ainda assim sobrar texto, ele é cortado com reticências. */
-private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextLayoutResult {
-    val full = measure(text, cut, maxLines = 1, softWrap = false).size.width
-    val scale = (0.985f * room / full).coerceAtLeast(0.6f)
-    return measure(text, cut.copy(fontSize = cut.fontSize * scale), TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))
-}
+private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextLayoutResult =
+    alike(text, listOf(text), cut, cut.copy(fontSize = cut.fontSize * 0.6f), room)
 
 /** A largura da mais comprida das [words] em uma linha. */
 internal fun TextMeasurer.widest(words: List<String>, style: TextStyle): Int =
@@ -84,10 +86,16 @@ internal fun TextMeasurer.widest(words: List<String>, style: TextStyle): Int =
 
 /** [text] na maior letra em que qualquer das [words] cabe em [room] pixels, entre [smallest] e [style]. */
 internal fun TextMeasurer.alike(text: String, words: List<String>, style: TextStyle, smallest: TextStyle, room: Int): TextLayoutResult {
-    val full = widest(words, style)
-    val size = if (full <= room) style.fontSize else (style.fontSize.value * 0.985f * room / full).coerceAtLeast(smallest.fontSize.value).sp
+    var size = style.fontSize.value
+    // Com a letra do sistema em 200%, o Android aumenta mais as letras pequenas: metade do tamanho não dá metade da largura. A conta se
+    // repete até a palavra caber.
+    while (size > smallest.fontSize.value) {
+        val wide = widest(words, style.copy(fontSize = size.sp))
+        if (wide <= room) break
+        size = (size * 0.985f * room / wide).coerceAtLeast(smallest.fontSize.value)
+    }
     val line = Constraints(maxWidth = room)
-    return measure(text, style.copy(fontSize = size), TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = line)
+    return measure(text, style.copy(fontSize = size.sp), TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = line)
 }
 
 /**
