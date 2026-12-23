@@ -4,7 +4,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,7 +61,8 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
     val style = remember { arrayOf(FilterStyle.LOW) }.also { if (on) it[0] = design.filter }[0]
     var held by remember { mutableStateOf(false) }
     val path = remember { Path() }
-    Column(modifier) {
+    // Embaixo da curva ficam duas fileiras de deslizantes, de 50 dp cada.
+    CurvePanel(cells + 100.dp, modifier) { curve ->
         Row(Modifier.fillMaxWidth().height(cells).padding(horizontal = 12.dp).selectableGroup()) {
             for (each in FilterStyle.entries) {
                 val chosen = each == design.filter
@@ -72,9 +72,8 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
             }
         }
         Spacer(
-            Modifier
+            curve
                 .fillMaxWidth()
-                .weight(1f)
                 .padding(horizontal = 16.dp)
                 .pointerInput(state) {
                     awaitEachGesture {

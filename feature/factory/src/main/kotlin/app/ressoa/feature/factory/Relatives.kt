@@ -8,10 +8,12 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -53,10 +56,15 @@ import app.ressoa.engine.WaveKind
 @Composable
 internal fun Relatives(state: FactoryState, accent: () -> Color, modifier: Modifier) {
     val group = stringResource(R.string.vary_group)
-    Column(modifier.padding(horizontal = 16.dp).selectableGroup().semantics { contentDescription = group }) {
-        for (row in 0..1) {
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                for (column in 0..1) RelativeCell(state, row * 2 + column, accent, Modifier.weight(1f).fillMaxHeight())
+    val font = LocalDensity.current.fontScale
+    BoxWithConstraints(modifier.padding(horizontal = 16.dp).selectableGroup().semantics { contentDescription = group }) {
+        // Baixo demais para duas fileiras de nome e desenho, os quatro ficam lado a lado.
+        val across = if (maxHeight <= 60.dp + 36.dp * font) 4 else 2
+        Column(Modifier.fillMaxSize()) {
+            for (row in 0 until 4 / across) {
+                Row(Modifier.fillMaxWidth().weight(1f)) {
+                    for (column in 0 until across) RelativeCell(state, row * across + column, accent, Modifier.weight(1f).fillMaxHeight())
+                }
             }
         }
     }

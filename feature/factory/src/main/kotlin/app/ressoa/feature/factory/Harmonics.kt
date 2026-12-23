@@ -200,9 +200,13 @@ internal fun Harmonics(state: FactoryState, accent: () -> Color, modifier: Modif
                         }
                         drawLine(m.outline, Offset(0f, low + 2.dp.toPx()), Offset(size.width, low + 2.dp.toPx()), fine)
                         if (shown < 0) {
+                            var taken = Float.NEGATIVE_INFINITY
                             for ((n, text) in names) {
                                 val x = (step * (n - 0.5f) - text.size.width / 2).coerceIn(0f, size.width - text.size.width)
+                                // Com a letra grande em pouca largura, "1" e "2" encostados se leriam "12".
+                                if (x <= taken) continue
                                 drawText(text, m.resting, Offset(x, size.height - text.size.height))
+                                taken = x + text.size.width
                             }
                         }
                     }

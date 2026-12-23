@@ -3,7 +3,6 @@ package app.ressoa.feature.factory
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +21,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
@@ -51,11 +51,10 @@ internal fun EnvelopeCurve(state: FactoryState, accent: () -> Color, modifier: M
     val letGo = stringResource(R.string.envelope_let_go)
     val style = RessoaType.tiny.upTo(16.dp)
     val label = remember(letGo, style) { measurer.measure(letGo, style, maxLines = 1) }
-    Column(modifier.padding(horizontal = 16.dp)) {
+    CurvePanel(4.dp + 26.dp * LocalDensity.current.fontScale.coerceAtMost(1.5f), modifier.padding(horizontal = 16.dp)) { curve ->
         Spacer(
-            Modifier
+            curve
                 .fillMaxWidth()
-                .weight(1f)
                 .pointerInput(state) {
                     awaitEachGesture {
                         val down = awaitFirstDown()

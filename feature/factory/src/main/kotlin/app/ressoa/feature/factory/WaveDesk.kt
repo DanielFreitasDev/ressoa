@@ -1,6 +1,11 @@
 package app.ressoa.feature.factory
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,9 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Material
 import app.ressoa.design.Ressoa
+import app.ressoa.design.plateScroll
 
 /** A onda do timbre, em tamanho grande, na mesma prancheta em que se desenha a da área Frequência. */
 @Composable
@@ -35,7 +42,8 @@ private fun DrawScope.drawDesk(m: Material, points: FloatArray, color: Color, pa
     val left = 20.dp.toPx()
     val w = size.width - left * 2
     val middle = size.height / 2
-    val reach = middle - 10.dp.toPx()
+    // Sem altura, a onda se achata: o alcance negativo a virava de ponta-cabeça por cima das abas.
+    val reach = (middle - 10.dp.toPx()).coerceAtLeast(0f)
     val fine = 1.dp.toPx()
     drawLine(m.outline, Offset(left, middle), Offset(left + w, middle), fine)
     for (i in 0..4) {
@@ -53,6 +61,23 @@ private fun DrawScope.drawDesk(m: Material, points: FloatArray, color: Color, pa
     }
     drawTrace(m, path, color, 4.dp)
 }
+
+/** Menos que isso, e o dedo não acerta os pontos de uma curva. */
+private val LEAST_CURVE = 56.dp
+
+/**
+ * Uma curva e o que a acompanha, que ocupa [around] de altura. Se a curva não couber junto, ela fica com um tamanho em que o dedo
+ * trabalha, e o conjunto rola.
+ */
+@Composable
+internal fun CurvePanel(around: Dp, modifier: Modifier, content: @Composable ColumnScope.(curve: Modifier) -> Unit) =
+    BoxWithConstraints(modifier) {
+        val fits = maxHeight - around >= LEAST_CURVE
+        val least = (maxHeight - 32.dp).coerceIn(LEAST_CURVE, 96.dp)
+        Column(Modifier.fillMaxSize().then(if (fits) Modifier else Modifier.plateScroll())) {
+            content(if (fits) Modifier.weight(1f) else Modifier.height(least))
+        }
+    }
 
 /** Traço em relevo sobre a placa: um sulco embaixo e a cor por cima. */
 internal fun DrawScope.drawTrace(m: Material, path: Path, color: Color, width: Dp) {
