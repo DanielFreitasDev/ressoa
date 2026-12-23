@@ -1,0 +1,78 @@
+{
+ "fonte": "121-oh-susanna",
+ "trechos": [
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 7200,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 37920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 68880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 84000,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "33",
+   "ate": "64",
+   "em": 115200,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "57",
+   "ate": "64",
+   "em": 130560,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
