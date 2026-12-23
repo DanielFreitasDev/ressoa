@@ -8,8 +8,15 @@
 #include <mutex>
 
 #include "common.h"
+#include "events.h"
 #include "limiter.h"
+#include "mixer.h"
+#include "note_factory.h"
+#include "notes.h"
+#include "pcm_source.h"
 #include "rings.h"
+#include "score.h"
+#include "sequencer.h"
 #include "tone.h"
 
 namespace ressoa {
@@ -24,6 +31,32 @@ enum class Cmd : int32_t {
   ToneRamp,       // x = segundos
   Kids,           // a = 1 corta acima de 8 kHz e aplica o teto infantil em x
   Eco,            // a = 1 com a tela apagada: não guarda histórico para o visual
+
+  SongLoad,       // ptr = Score, ou nulo para tirar a música (o motor passa a ser o dono)
+  SongPlay,       // a = compassos de contagem antes de começar
+  SongPause,
+  SongStop,       // x = segundos até sumir
+  SongSeek,       // x = tique
+  SongSpeed,      // x = 0,5 a 2
+  SongTranspose,  // a = semitons
+  SongLoop,       // a = de, b = até, em tiques; b <= a desliga
+  SongRepeat,     // a = compassos a repetir ao vivo; 0 sai no fim da volta
+  SongDrop,       // na virada do compasso, vai para o próximo drop
+  TrackOn,        // a = faixa, b = 1 ligada
+  ChannelControl, // a = canal, b = Control, x = valor
+  MasterControl,  // b = MasterParam, x = valor
+  OutputControl,  // b = OutputParam, x = valor
+
+  LiveStart,      // a = canal ao vivo, b = id, x = altura, y = força
+  LiveRelease,    // a = canal, b = id
+  LiveSlide,      // a = canal, b = id, x = altura, y = segundos
+  LiveBend,       // a = canal, x = semitons
+  LiveModulation, // a = canal, x = 0 a 1
+  LiveReleaseAll, // a = canal
+
+  InstrumentSet,     // a = canal, ptr = Instrument (o motor não passa a ser o dono)
+  InstrumentRetire,  // ptr = Instrument, drop = como apagar: vai para o lixo quando ninguém mais usar
+  FileAttach,        // ptr = std::shared_ptr<PcmSource>*, ou nulo para soltar
 };
 
 struct Command {
@@ -31,40 +64,14 @@ struct Command {
   int32_t a = 0, b = 0, c = 0;
   double x = 0.0, y = 0.0;
   void* ptr = nullptr;
+  void (*drop)(void*) = nullptr;
 };
-
-enum class EventType : int32_t { ToneOn = 1, ToneOff, NoteOn, NoteOff, Kick, Section, Bar };
-
-struct Event {
-  int64_t frame = 0;  // amostra em que o som sai do motor
-  int32_t type = 0;
-  int32_t channel = 0;
-  int32_t id = 0;
-  float a = 0.0f, b = 0.0f, c = 0.0f;
-};
-
-// Fotografia do que está soando, tirada a cada kSnapshotFrames. O visual lê a que corresponde ao que o ouvido escuta.
-struct Sounding {
-  int32_t id = 0;
-  int16_t channel = 0;  // -1: área Frequência
-  int16_t shape = 0;    // onda, para a área Frequência; índice do timbre, para notas
-  float hz = 0.0f, level = 0.0f, pan = 0.0f;
-  float age = 0.0f;  // segundos desde o ataque; negativo quando a nota já foi solta
-};
-struct Snapshot {
-  static constexpr int kMax = 32;
-  int64_t frame = 0;
-  int32_t count = 0;
-  int32_t pad = 0;
-  std::array<Sounding, kMax> items{};
-};
-inline constexpr int kSnapshotFrames = 384;  // 8 ms: um por quadro da tela de 120 Hz
 
 class Engine {
  public:
   using Snapshots = Broadcast<Snapshot, 1024>;  // 8 s
 
-  Engine();
+  explicit Engine(std::unique_ptr<NoteRenderer> notes = makeNoteRenderer());
   ~Engine();
   Engine(const Engine&) = delete;
   Engine& operator=(const Engine&) = delete;
@@ -76,9 +83,17 @@ class Engine {
   bool post(const Command& c);
   void collect();  // apaga o que a thread de áudio já largou
 
+  // Donos de memória que passam pela fila. Falso quando ela está cheia, e então nada muda de dono.
+  bool loadSong(std::unique_ptr<const Score> score);
+  // O mesmo instrumento pode estar em vários canais. Quem o criou continua dono até aposentá-lo; daí em diante ele é
+  // apagado com `drop` assim que nenhum canal nem nota o usar.
+  bool setInstrument(int channel, const Instrument* instrument);
+  bool retireInstrument(const Instrument* instrument, void (*drop)(void*));
+  bool attachFile(std::shared_ptr<PcmSource> source);
+
   int64_t frames() const { return frames_.load(std::memory_order_acquire); }
   const History& history() const { return history_; }
-  const Broadcast<Event, 4096>& events() const { return events_; }
+  const Events& events() const { return events_; }
   // A fotografia mais recente que não passa de `frame`.
   bool snapshotAt(int64_t frame, Snapshot& out) const;
   float limiterGain() const { return limiterGain_.load(std::memory_order_relaxed); }
@@ -94,6 +109,7 @@ class Engine {
   };
 
   void apply(const Command& c);
+  void applyLive(const Command& c);
   void block(int n);
   void photograph();
   void retire(void* ptr, Deleter drop);
@@ -116,12 +132,25 @@ class Engine {
   SvfCoefs kidsA_, kidsB_;
   int64_t now_ = 0;
   int quiet_ = 0;
-  int untilSnapshot_ = 0;
   Snapshot shot_;
-  BusBlock dry_, reverbSend_, delaySend_, chorusSend_;
+  BusBlock out_, toneDry_;
+
+  Events events_;
+  std::unique_ptr<NoteRenderer> notes_;
+  Mixer mixer_;
+  Sequencer song_;
+  Voices voices_;
+  Heard heard_{};
+  struct Held {  // notas ao vivo presas, para avisar quando acabam
+    int32_t id = 0, channel = -1;
+    float pitch = 0.0f, velocity = 0.0f;
+  };
+  std::array<Held, 64> held_{};
+  std::shared_ptr<PcmSource>* file_ = nullptr;
+  std::array<Garbage, 128> leaving_{};  // instrumentos aposentados que ainda soam
+  int leavingCount_ = 0;
 
   History history_;
-  Broadcast<Event, 4096> events_;
   Snapshots snapshots_;
   std::atomic<int64_t> frames_{0};
   std::atomic<float> limiterGain_{1.0f};

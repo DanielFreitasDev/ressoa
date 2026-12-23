@@ -5,9 +5,12 @@ namespace ressoa {
 namespace {
 void dropTable(void* p) { delete static_cast<WaveTable*>(p); }
 void dropScene(void* p) { delete static_cast<ToneScene*>(p); }
+void dropScore(void* p) { delete static_cast<const Score*>(p); }
+void dropFile(void* p) { delete static_cast<std::shared_ptr<PcmSource>*>(p); }
+bool isLive(int channel) { return channel >= kTracks && channel < kChannels; }
 }  // namespace
 
-Engine::Engine() {
+Engine::Engine(std::unique_ptr<NoteRenderer> notes) : notes_(std::move(notes)), song_(*notes_, mixer_, events_) {
   WaveBank::shared();  // monta as tabelas agora, e não na primeira nota
   kidsA_.set(7600.0f, 0.5412f);  // Butterworth de 4ª ordem
   kidsB_.set(7600.0f, 1.3066f);
@@ -18,6 +21,11 @@ Engine::~Engine() {
   while (commands_.pop(c)) apply(c);
   for (int i = 0; i < retiredCount_; ++i) retired_[static_cast<size_t>(i)].drop(retired_[static_cast<size_t>(i)].ptr);
   for (const auto* t : drawn_) delete t;
+  delete song_.score();
+  delete file_;
+  // Os instrumentos só podem ir embora depois das vozes que ainda apontam para eles.
+  notes_.reset();
+  for (int i = 0; i < leavingCount_; ++i) leaving_[static_cast<size_t>(i)].drop(leaving_[static_cast<size_t>(i)].ptr);
   collect();
 }
 
@@ -25,6 +33,41 @@ bool Engine::post(const Command& c) {
   collect();
   std::lock_guard<std::mutex> lock(producer_);
   return commands_.push(c);
+}
+
+bool Engine::loadSong(std::unique_ptr<const Score> score) {
+  Command c;
+  c.type = Cmd::SongLoad;
+  c.ptr = const_cast<Score*>(score.get());
+  if (!post(c)) return false;
+  (void)score.release();
+  return true;
+}
+
+bool Engine::setInstrument(int channel, const Instrument* instrument) {
+  Command c;
+  c.type = Cmd::InstrumentSet;
+  c.a = channel;
+  c.ptr = const_cast<Instrument*>(instrument);
+  return post(c);
+}
+
+bool Engine::retireInstrument(const Instrument* instrument, void (*drop)(void*)) {
+  Command c;
+  c.type = Cmd::InstrumentRetire;
+  c.ptr = const_cast<Instrument*>(instrument);
+  c.drop = drop;
+  return instrument == nullptr || post(c);
+}
+
+bool Engine::attachFile(std::shared_ptr<PcmSource> source) {
+  Command c;
+  c.type = Cmd::FileAttach;
+  auto holder = source != nullptr ? std::make_unique<std::shared_ptr<PcmSource>>(std::move(source)) : nullptr;
+  c.ptr = holder.get();
+  if (!post(c)) return false;
+  (void)holder.release();
+  return true;
 }
 
 void Engine::collect() {
@@ -45,6 +88,11 @@ void Engine::sweep() {
   for (int i = 0; i < retiredCount_;) {
     auto& g = retired_[static_cast<size_t>(i)];
     if (g.after <= now_ && garbage_.push(g)) g = retired_[static_cast<size_t>(--retiredCount_)];
+    else ++i;
+  }
+  for (int i = 0; i < leavingCount_;) {
+    auto& g = leaving_[static_cast<size_t>(i)];
+    if (!notes_->uses(static_cast<const Instrument*>(g.ptr)) && garbage_.push(g)) g = leaving_[static_cast<size_t>(--leavingCount_)];
     else ++i;
   }
 }
@@ -89,22 +137,116 @@ void Engine::apply(const Command& c) {
       if (c.x > 0.0) kidsCap_ = static_cast<float>(c.x);
       break;
     case Cmd::Eco: eco_ = c.a != 0; break;
+
+    case Cmd::SongLoad: retire(const_cast<Score*>(song_.load(now_, static_cast<const Score*>(c.ptr))), dropScore); break;
+    case Cmd::SongPlay: song_.play(now_, c.a); break;
+    case Cmd::SongPause: song_.pause(now_); break;
+    case Cmd::SongStop: song_.stop(now_, static_cast<float>(c.x)); break;
+    case Cmd::SongSeek: song_.seek(now_, c.x); break;
+    case Cmd::SongSpeed: song_.setSpeed(now_, c.x); break;
+    case Cmd::SongTranspose: song_.setTranspose(c.a); break;
+    case Cmd::SongLoop: song_.setLoop(now_, c.a, c.b); break;
+    case Cmd::SongRepeat: song_.setRepeat(now_, c.a); break;
+    case Cmd::SongDrop: song_.askDrop(); break;
+    case Cmd::TrackOn: song_.setTrackOn(c.a, c.b != 0); break;
+    case Cmd::ChannelControl:
+      if (c.b < 0 || c.b >= kControls) break;
+      if (isLive(c.a)) mixer_.channel(c.a).set(static_cast<Control>(c.b), toInternal(static_cast<Control>(c.b), static_cast<float>(c.x)));
+      else song_.setControl(c.a, static_cast<Control>(c.b), static_cast<float>(c.x));
+      break;
+    case Cmd::MasterControl: mixer_.setMaster(static_cast<MasterParam>(c.b), static_cast<float>(c.x)); break;
+    case Cmd::OutputControl: mixer_.setOutput(static_cast<OutputParam>(c.b), static_cast<float>(c.x)); break;
+
+    case Cmd::LiveStart:
+    case Cmd::LiveRelease:
+    case Cmd::LiveSlide:
+    case Cmd::LiveBend:
+    case Cmd::LiveModulation:
+    case Cmd::LiveReleaseAll:
+      if (isLive(c.a)) applyLive(c);
+      break;
+
+    case Cmd::InstrumentSet:
+      if (c.a >= 0 && c.a < kChannels) notes_->setInstrument(c.a, static_cast<const Instrument*>(c.ptr));
+      break;
+    case Cmd::InstrumentRetire:
+      // Sem lugar na lista, ele fica na memória: vazar é ruim, mas apagar o que ainda soa derrubaria o app.
+      if (leavingCount_ < static_cast<int>(leaving_.size())) leaving_[static_cast<size_t>(leavingCount_++)] = {c.ptr, c.drop, 0};
+      break;
+    case Cmd::FileAttach:
+      retire(file_, dropFile);
+      file_ = static_cast<std::shared_ptr<PcmSource>*>(c.ptr);
+      break;
+  }
+}
+
+void Engine::applyLive(const Command& c) {
+  const auto x = static_cast<float>(c.x), y = static_cast<float>(c.y);
+  const auto ended = [&](Held& h) {
+    events_.push({now_ + Limiter::kLatency, static_cast<int32_t>(EventType::NoteOff), h.channel, h.id, h.pitch, h.velocity, 0.0f});
+    h.channel = -1;
+  };
+  switch (c.type) {
+    case Cmd::LiveStart: {
+      if (!std::isfinite(x) || !(y > 0.0f)) break;
+      const float velocity = std::min(y, 1.0f);
+      for (auto& h : held_) {
+        if (h.channel >= 0) continue;
+        h = {c.b, c.a, x, velocity};
+        break;
+      }
+      notes_->start({c.b, c.a, x, velocity, -1.0f});
+      events_.push({now_ + Limiter::kLatency, static_cast<int32_t>(EventType::NoteOn), c.a, c.b, x, velocity, -1.0f});
+      break;
+    }
+    case Cmd::LiveRelease:
+      notes_->release(c.a, c.b);
+      for (auto& h : held_) {
+        if (h.channel == c.a && h.id == c.b) ended(h);
+      }
+      break;
+    case Cmd::LiveReleaseAll:
+      notes_->releaseAll(c.a);
+      for (auto& h : held_) {
+        if (h.channel == c.a) ended(h);
+      }
+      break;
+    case Cmd::LiveSlide:
+      if (std::isfinite(x)) notes_->slide(c.a, c.b, x, std::clamp(y, 0.0f, 10.0f));
+      break;
+    case Cmd::LiveBend: notes_->setBend(c.a, toInternal(Control::Bend, x)); break;
+    case Cmd::LiveModulation: notes_->setModulation(c.a, toInternal(Control::Modulation, x)); break;
+    default: break;
   }
 }
 
 void Engine::photograph() {
   shot_.frame = now_ + Limiter::kLatency;
-  int count = 0;
-  if (!tone_.silent()) {
-    const float power = tone_.power();
-    for (int i = 0; i < ToneScene::kLayers && count < Snapshot::kMax; ++i) {
+  shot_.count = 0;
+  shot_.fileFrame = file_ != nullptr ? (*file_)->position() : 0;
+  song_.describe(now_, shot_);
+  if (!eco_) {
+    const float power = tone_.silent() ? 0.0f : tone_.power();
+    for (int i = 0; power > 0.0f && i < ToneScene::kLayers; ++i) {
       const auto& l = tone_.layer(i);
       const float level = l.amplitude() * power;
       if (!l.audible() || level < 1.0e-4f) continue;
-      shot_.items[static_cast<size_t>(count++)] = {i, -1, static_cast<int16_t>(l.wave()), static_cast<float>(l.playedHz()), level, l.side(), 0.0f};
+      shot_.items[static_cast<size_t>(shot_.count++)] = {i, -1, static_cast<int16_t>(l.wave()), static_cast<float>(l.playedHz()), level, l.side(), 0.0f};
     }
+    const int first = shot_.count;
+    notes_->describe(shot_);
+    // A voz não sabe o volume nem o lado da faixa: quem sabe é a mesa. Faixa desligada não aparece.
+    int kept = first;
+    for (int i = first; i < std::min(shot_.count, Snapshot::kMax); ++i) {
+      Sounding it = shot_.items[static_cast<size_t>(i)];
+      if (it.channel < 0 || it.channel >= kChannels) continue;
+      const Channel& channel = mixer_.channel(it.channel);
+      it.level *= channel.level();
+      it.pan = std::clamp(it.pan + channel.pan(), -1.0f, 1.0f);
+      if (it.level > 1.0e-4f) shot_.items[static_cast<size_t>(kept++)] = it;
+    }
+    shot_.count = kept;
   }
-  shot_.count = count;
   snapshots_.push(shot_);
 }
 
@@ -124,14 +266,27 @@ bool Engine::snapshotAt(int64_t frame, Snapshot& out) const {
 }
 
 void Engine::block(int n) {
-  dry_.clear();
-  reverbSend_.clear();
-  delaySend_.clear();
-  chorusSend_.clear();
-  const MixBus bus{dry_.bus(), reverbSend_.bus(), delaySend_.bus(), chorusSend_.bus()};
-  auto& left = dry_.l;
-  auto& right = dry_.r;
-  tone_.render(bus, n);
+  out_.clear();
+  toneDry_.clear();
+  tone_.render(mixer_.begin(toneDry_.bus()), n);
+
+  if (file_ != nullptr) (*file_)->render(out_.bus(), n);
+  song_.renderClick(out_.bus(), n);
+  // A mesa trabalha no próprio bloco da faixa: enquanto ela não dormir, ele precisa voltar a zero.
+  for (size_t i = 0; i < voices_.size(); ++i) {
+    if (!heard_[i] && mixer_.channel(static_cast<int>(i)).asleep()) continue;
+    voices_[i].clear();
+    heard_[i] = false;
+  }
+  notes_->render(voices_, heard_, n);
+  mixer_.process(voices_, heard_, out_.bus(), static_cast<int>(now_ % kControlFrames), n);
+
+  auto& left = out_.l;
+  auto& right = out_.r;
+  for (int i = 0; i < n; ++i) {
+    left[static_cast<size_t>(i)] += toneDry_.l[static_cast<size_t>(i)];
+    right[static_cast<size_t>(i)] += toneDry_.r[static_cast<size_t>(i)];
+  }
 
   const float kidsTo = kids_ ? 1.0f : 0.0f;
   if (kids_ || kidsMix_ > 0.0f) {
@@ -156,25 +311,25 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
   const FlushDenormals guard;
   Command c;
   while (commands_.pop(c)) apply(c);
-  if (retiredCount_ > 0) sweep();
+  if (retiredCount_ > 0 || leavingCount_ > 0) sweep();
 
   int done = 0;
   while (done < frames) {
-    const int n = std::min(kMaxBlock, frames - done);
+    // Os controles andam em uma grade fixa de amostras, e o bloco é cortado nela e em cada evento.
+    const int step = static_cast<int>(now_ % kControlFrames);
+    if (step == 0) mixer_.tick(song_.tick(now_));
+    const int n = std::max(1, song_.run(now_, std::min(kControlFrames - step, frames - done)));
+    if (now_ % kSnapshotFrames == 0) photograph();
     block(n);
-    untilSnapshot_ -= n;
-    if (untilSnapshot_ <= 0) {
-      untilSnapshot_ += kSnapshotFrames;
-      if (!eco_) photograph();
-    }
     for (int i = 0; i < n; ++i) {
-      out[(done + i) * 2] = dry_.l[static_cast<size_t>(i)];
-      out[(done + i) * 2 + 1] = dry_.r[static_cast<size_t>(i)];
+      out[(done + i) * 2] = out_.l[static_cast<size_t>(i)];
+      out[(done + i) * 2 + 1] = out_.r[static_cast<size_t>(i)];
     }
     done += n;
     now_ += n;
   }
-  quiet_ = tone_.silent() ? std::min(quiet_ + frames, 1 << 24) : 0;
+  const bool still = tone_.silent() && song_.idle() && notes_->sounding() == 0 && mixer_.asleep() && (file_ == nullptr || (*file_)->silent());
+  quiet_ = still ? std::min(quiet_ + frames, 1 << 24) : 0;
   idle_.store(quiet_ > 48000, std::memory_order_relaxed);
   toneHz_.store(tone_.silent() ? 0.0 : tone_.mainHz(), std::memory_order_relaxed);
   frames_.store(now_, std::memory_order_release);
