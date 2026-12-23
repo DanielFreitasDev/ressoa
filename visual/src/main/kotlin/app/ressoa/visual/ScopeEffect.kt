@@ -146,7 +146,7 @@ class ScopeEffect : GlEffect {
         val push = frame.level.pow(0.5f) * if (music.lead.active) 0.65f + 0.6f * frame.beat else 1f
         drive += (push - drive) * (1f - exp(-dt / 0.10f))
         // No drop o cordão estala e joga areia para os dois lados.
-        if (music.lead.dropped && frame.score?.hasKicks == true) drive = SLAM
+        if (music.lead.sinceDrop < 0.15f && frame.score?.hasKicks == true) drive = SLAM
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         // Com a música inteira, um traço só, do tamanho da área livre: dois teriam metade cada um e diriam quase o mesmo.
         val split = !music.lead.active && (frame.voiceCount > 1 && loud && trace.isStereo() || apart > 0.02f && loud && trace.isStereo())
