@@ -106,8 +106,8 @@ class RecordingsTest {
     }
 
     /**
-     * Onde há gravações de forças diferentes, são elas que dizem como o instrumento soa de leve. Onde uma só serve a todas, o motor escurece
-     * o som: sem isso, tocar de leve seria só baixar o volume.
+     * Onde há gravações de forças diferentes, são elas que dizem como o instrumento soa de leve. Onde uma só serve a todas, o motor
+     * escurece o som: sem isso, tocar de leve seria só baixar o volume.
      */
     @Test
     fun `o toque leve soa mais escuro, e nao so mais baixo`() {
@@ -121,7 +121,9 @@ class RecordingsTest {
                 val darker = sharpness(1f) - sharpness(0.25f)
                 val recordings = forces(timbre.id, pitch)
                 table.append("%s\t%d\t%d\t%.1f\n".format(timbre.id, pitch, recordings, darker))
-                if (darker < if (recordings == 1) 3.0 else -3.0) wrong += "${timbre.id} $pitch, $recordings gravações: %.1f dB".format(darker)
+                if (darker < if (recordings == 1) 3.0 else -3.0) {
+                    wrong += "${timbre.id} $pitch, $recordings gravações: %.1f dB".format(darker)
+                }
             }
         }
         File("build/toque-leve.tsv").writeText(table.toString())
@@ -142,7 +144,9 @@ class RecordingsTest {
         val credits = File(folder, Recordings.CREDITS).inputStream().use(Recordings::credits)
         val ids = Timbres.sampled.map(TimbreInfo::id) + SoundBank.RECORDED.map { it.id }
         assertEquals(emptyList(), ids.filter { id -> credits.none { it.id == id } })
-        assertEquals(emptyList(), credits.filter { it.author.isBlank() || it.license.isBlank() || !it.url.startsWith("https://") }.map { it.id })
+        assertEquals(
+            emptyList(), credits.filter { it.author.isBlank() || it.license.isBlank() || !it.url.startsWith("https://") }.map { it.id },
+        )
         assertEquals(ids.toSet(), folder.listFiles()!!.filter { it.isDirectory }.map { it.name }.toSet())
     }
 
@@ -273,7 +277,8 @@ class RecordingsTest {
 
         /** Sons que acabam antes de 400 ms: iguais no volume da batida, como em tools/sons/instrumentos.py. */
         val SHORT = setOf("xylophone", "pizzicato", "surdo", "pandeiro", "agogo")
-        val FUNDAMENTAL_ONLY = setOf("celesta", "glockenspiel", "vibraphone", "marimba", "xylophone", "kalimba", "timpani", "surdo", "agogo")
+        val FUNDAMENTAL_ONLY =
+            setOf("celesta", "glockenspiel", "vibraphone", "marimba", "xylophone", "kalimba", "timpani", "surdo", "agogo")
 
         /** Percussão em que a altura não é a de uma nota. */
         val UNPITCHED = setOf("pandeiro")
