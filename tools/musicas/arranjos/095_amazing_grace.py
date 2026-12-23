@@ -89,8 +89,9 @@ def monta() -> Arranjo:
     cordas.poe(sem_choques(frase(CORDAS, tres, 0), move(canto, F(0), -2)), transpoe=2)
     levada = [(F(0), F(1), 4), (F(1), F(1, 2), -4), (F(3, 2), F(1, 2), -6), (F(2), F(1), 0)]
     piano.poe(acordes("valsa", harmonia, tres + 1, coda + 1, (54, 71), canto, 4, levada))
-    # oitavas graves do piano na entrada de cada linha
-    piano.poe([Som(tres + 1 + 12 * k, BARRA, n, 4) for k in range(4) for n in (33, 45)])
+    # oitavas graves do piano na entrada de cada linha, na nota do baixo escrito: Lá e, na última, Fá# (que dura dois tempos)
+    for k, (nota, dura) in enumerate(((33, BARRA), (33, BARRA), (33, BARRA), (30, F(2)))):
+        piano.poe([Som(tres + 1 + 12 * k, dura, n, 4) for n in (nota, nota + 12)])
     condu = [(F(k, 2), CONDUCAO, 0 if k % 2 == 0 else -10) for k in range(6)]
     pecas = [(F(0), BUMBO, 4), (F(3, 2), BUMBO, -8), (F(1), CHIMBAL_PE, -4), (F(2), CAIXA, 0), (F(2), CHIMBAL_PE, -6), *condu]
     for k in range(16):
