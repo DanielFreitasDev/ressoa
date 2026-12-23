@@ -47,8 +47,8 @@ object StageVersions {
             D/A 16 ttqt: tema agudo quinta2 agudo
             K 16 lt: lento grave grave
             U 8 qu: quinta quinta2
-            D/A 16 tqcq: tema quinta2 cheio quinta3
-            D/B 8 td: agudo golpes
+            D/A 16 tqct: tema quinta2 cheio agudo
+            D/B 8 qd: quinta3 golpes
             O 8 tf: grave fim
         """,
         layers = with(ClubStyles.PSYTRANCE) {

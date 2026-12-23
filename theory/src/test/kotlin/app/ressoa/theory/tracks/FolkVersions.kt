@@ -160,13 +160,14 @@ object FolkVersions {
             "sino2" to barByBar(9, 16),
             "ceu" to barByBar(17, 24),
             "escada" to barByBar(25, 28),
+            "escadaGrave" to barByBar(25, 28, octave = -1),
             "sinoAlto" to barByBar(9, 16, octave = 1),
             // O mesmo motivo sobre o baixo que desce.
             "descida" to barByBar(29, 32),
             "fim" to barByBar(14, 15, at = 8.0) + Cut(16, 0.0, 16, 12.0, 1.0, 40.0, hold = 64.0),
         ),
         form = """
-            I 16 o: sino sino
+            I 16 oe: sino escadaGrave escada
             A 16 sc: sino2 ceu
             U 8 eu: escada escada
             D/A 16 sc: sino2 ceu
