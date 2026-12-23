@@ -20,7 +20,8 @@ def monta() -> Arranjo:
     escada = c(118) - c(76)  # onde a escada cromática entra na música
     salto = escada - c(219)
     t = lambda n: c(n) - c(76) if n < 200 else c(n) + salto  # do compasso da partitura para o tempo da música
-    a.fim = f.fim + salto
+    ultima = f.fim + salto - 2  # o Ré final, com fermata: dura dois compassos em vez de um
+    a.fim = ultima + 4
 
     mel = a.faixa("MELODY", "string-ensemble", "Violinos e violas", reverb=0.35)
     trompete = a.faixa("COUNTER", "trumpet", "Trompetes", nivel=2, pan=0.25, reverb=0.35)
@@ -35,6 +36,7 @@ def monta() -> Arranjo:
     a.melodia(c(219), c(222), t(219), partes_=3)
     a.melodia(c(222), f.fim, t(222), partes_=2)
     tema = list(mel.sons)
+    a.fermata(F(4))
 
     def direita(de: int, ate: int) -> list[Som]:
         return f.le(c(de), c(ate), 2)
@@ -60,6 +62,10 @@ def monta() -> Arranjo:
             if altura < canto and altura <= 79:
                 celos.poe([Som(s.inicio, s.duracao, altura, s.forca)])
     baixo.poe([Som(t(116), F(4), 31), Som(t(237), F(4), 33)])
+    # cadência: o Mi do c. 259 vale para os dois compassos da melodia presa, e o Lá do c. 261 é uma notinha, que o leitor deixa muda
+    baixo.sons = [replace(s, duracao=F(4)) if s.inicio == t(259) else s for s in baixo.sons]
+    baixo.poe([Som(t(261), F(4), 33)])
+    celos.poe([Som(t(261), F(4), 45)])
     subida = ataques(move(esquerda(219, 223), t(219)))
     baixo.poe([s for s in subida if s.inicio >= t(220)])
     celos.poe(move(ataques(esquerda(219, 223), "agudo"), t(219)))
@@ -78,6 +84,8 @@ def monta() -> Arranjo:
     final = move(direita(273, 276), t(273))
     trompete.poe([s for s in final if s.altura >= 62 and s.altura != 78], forca=4)
     trompas.poe([Som(s.inicio, s.duracao, s.altura - 12) for s in final if 62 <= s.altura <= 74], forca=4)
+    for faixa in (baixo, celos, coro, trompete, trompas):
+        faixa.sons = [replace(s, duracao=F(4)) if s.inicio == ultima else s for s in faixa.sons]
     for k in (263, 264, 265):
         trompete.poe(toca(move([s for s in direita(k, k + 1) if s.duracao >= F(1, 2)], t(k)), 0.7))
 
@@ -89,13 +97,14 @@ def monta() -> Arranjo:
     rufo(t(116), t(219), 43, -14, 10)
     rufo(t(221), t(223), 45, -14, 22)
     rufo(t(237), t(239), 45, -14, 20)
-    rufo(t(261) + 2, t(263), 45, -10, 14)
-    for n in [*range(94, 116, 2), *range(223, 262)]:
+    rufo(t(261), t(263), 45, -14, 18)
+    rufo(ultima, a.fim, 38, 10, -14)
+    for n in [*range(94, 116, 2), *range(223, 261)]:
         nota = next((s for s in baixo.sons if s.inicio == t(n)), None)
         if n != 237 and n != 238 and nota and nota.altura % 12 in (2, 4, 7, 9):
             altura = next(x for x in range(38, 50) if x % 12 == nota.altura % 12)
             timpano.poe([Som(t(n), F(1), altura, -10 if n < 118 else 4)])
-    timpano.poe([Som(t(273), F(1), 38, 6), Som(t(274), F(1), 45, 6), Som(t(275), F(2), 38, 10)])
+    timpano.poe([Som(t(273), F(1), 38, 6), Som(t(274), F(1), 45, 6)])
 
     percussao.poe([Som(t(221) + F(k, 4), F(1, 4), CAIXA, -26 + 2 * k) for k in range(16)])
     for n in range(223, 263):
@@ -106,12 +115,13 @@ def monta() -> Arranjo:
     percussao.poe([Som(t(237) + F(k, 4), F(1, 4), CAIXA, -24 + k) for k in range(16)])
     percussao.poe([Som(t(263) + F(k, 2), F(1, 4), CAIXA, -4 if k % 2 == 0 else -12) for k in range(20)])
     for n in (263, 267, 273, 274, 275):
-        percussao.poe([Som(t(n), F(1, 2), BUMBO, 6), Som(t(n), F(2), PRATO, 4)])
+        percussao.poe([Som(t(n), F(1, 2), BUMBO, 6), Som(t(n), F(4) if n == 275 else F(2), PRATO, 4)])
 
     a.acordes(acordes_das_notas(move(direita(76, 118) + f.le(c(76), c(118), 3), F(0)), F(0), t(219), F(1)))
     volta = move(f.le(c(219), f.fim, 2) + f.le(c(219), f.fim, 3), t(219))
     a.acordes([(t(221), cifra("A7"))])
-    a.acordes(acordes_das_notas(volta, t(223), a.fim, F(1)))
+    a.acordes(acordes_das_notas(volta, t(223), t(259), F(1)) + acordes_das_notas(volta, t(263), a.fim, F(1)))
+    a.acordes([(t(259), cifra("Em7")), (t(261), cifra("A7"))])  # com o baixo preso da cadência
 
     for n, tipo, rotulo in [(76, "INTRO", "Passo da marcha"), (78, "A", "Cordas graves"), (94, "A", "Entram as trompas"), (110, "B", "A frase se abre"),
                             (219, "BUILD", "A escada"), (223, "DROP", "Orquestra e coro"), (239, "A", "Uma oitava acima"), (255, "B", "Ponto mais alto"),
