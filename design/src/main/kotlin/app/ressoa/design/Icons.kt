@@ -89,4 +89,8 @@ object RessoaIcons {
     val Metronome by icon("Andamento", line("M9 4.4h6l3 15.2H6z M12 15.6L17.4 6.8 M7 15.6h10"))
     val Rename by icon("Renomear", line("M4 18.8h16 M5.6 14.4l8.8-8.8 2.6 2.6-8.8 8.8H5.6z"))
     val Save by icon("Salvar", line("M5 5h11l3 3v11H5z M8.4 5v4.6h6V5 M8.4 19v-5.4h7.2V19"))
+    val Lock by icon("Travada", line("M5.8 11h12.4v8.6H5.8z M8.4 11V8a3.6 3.6 0 0 1 7.2 0v3 M12 14.2v2.2"))
+    val Unlock by icon("Destravada", line("M5.8 11h12.4v8.6H5.8z M8.4 11V7.4a3.6 3.6 0 0 1 7-1.2"))
+    val Share by icon("Compartilhar", line("M12 14.6V4.2 M8.2 7.8L12 4l3.8 3.8 M7.4 11H5v8.8h14V11h-2.4"))
+    val Similar by icon("Parecidas", line("M3.4 8.4h3.4l3-3h3.6l3 3h4.2 M3.4 17.6h3.4l3-3h3.6l3-3h4.2"))
 }
