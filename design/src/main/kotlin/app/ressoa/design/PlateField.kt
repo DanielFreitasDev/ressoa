@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Nome de uma linha, escrito direto na placa sobre um risco. Abre com o teclado e com [initial] marcado: aceitar é um toque, e
- * digitar troca tudo.
+ * digitar troca tudo. Um nome que já veio com mais de [limit] letras não cresce, mas se encurta à vontade.
  */
 @Composable
 fun PlateField(initial: String, label: String, onChange: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, limit: Int = 40) {
@@ -40,7 +40,7 @@ fun PlateField(initial: String, label: String, onChange: (String) -> Unit, onDon
     BasicTextField(
         text,
         { next ->
-            if (next.text.length <= limit) {
+            if (next.text.length <= maxOf(limit, text.text.length)) {
                 text = next
                 onChange(next.text)
             }

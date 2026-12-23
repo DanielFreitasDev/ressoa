@@ -221,4 +221,25 @@ class CreateUiTest {
         assertNotNull(runBlocking { app.data.songs.recipe(named) })
     }
 
+    @Test
+    fun `um nome longo demais se encurta aos poucos`() {
+        val long = "Marchinha da grande viagem do trem que nunca chega na estação"
+        state.save(long)
+        wait("salvar") { app.library.singleOrNull()?.title == long }
+        tap("Já está em Minhas músicas. Mudar o nome")
+        val field = compose.onNode(hasSetTextAction())
+        fun write(name: String, shown: String = name) {
+            field.performTextReplacement(name)
+            settle()
+            field.assertTextEquals(shown)
+        }
+        write(long.dropLast(1))
+        write("$long!", shown = long.dropLast(1))
+        write(long.take(45))
+        write(long.take(12))
+        write(long.take(41), shown = long.take(12))
+        tap("Pronto")
+        wait("o nome curto") { app.library.single().title == long.take(12).trim() }
+    }
+
 }
