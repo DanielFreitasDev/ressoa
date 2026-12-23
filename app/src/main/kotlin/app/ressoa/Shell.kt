@@ -1,5 +1,6 @@
 package app.ressoa
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -147,11 +149,15 @@ fun RessoaRoot(container: AppContainer) {
     }
 }
 
-/** "Remover animações", nas opções de acessibilidade do Android. */
+/** "Remover animações", nas opções de acessibilidade do Android. Lida de novo a cada volta ao app, que é quando pode ter mudado. */
 @Composable
 private fun androidReducesMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember { android.provider.Settings.Global.getFloat(resolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    var still by remember { mutableStateOf(!ValueAnimator.areAnimatorsEnabled()) }
+    LifecycleResumeEffect(Unit) {
+        still = !ValueAnimator.areAnimatorsEnabled()
+        onPauseOrDispose {}
+    }
+    return still
 }
 
 @Composable
@@ -191,8 +197,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
 
     fun open(index: Int) {
         val key = areas[index]
-        // Tocar na área em que já se está leva ao começo dela.
-        if (key == SongsKey && inSongs) songs.open = false
+        // Tocar na área em que já se está leva ao começo dela. A área é lida agora: para o Compose, `::open` nunca muda.
+        if (key == SongsKey && backStack.last() == SongsKey) songs.open = false
         // Frequência é a base: voltar de qualquer área cai nela, e dela sai do app.
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         if (key != FrequencyKey) backStack.add(key)
