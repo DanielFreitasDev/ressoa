@@ -32,10 +32,19 @@ import androidx.compose.ui.unit.dp
  * digitar troca tudo. Um nome que já veio com mais de [limit] letras não cresce, mas se encurta à vontade.
  */
 @Composable
-fun PlateField(initial: String, label: String, onChange: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, limit: Int = 40) {
+fun PlateField(
+    initial: String,
+    label: String,
+    onChange: (String) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+    limit: Int = 40,
+) {
     val m = Ressoa.material
     val focus = remember { FocusRequester() }
-    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
+    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length)))
+    }
     LaunchedEffect(Unit) { focus.requestFocus() }
     BasicTextField(
         text,

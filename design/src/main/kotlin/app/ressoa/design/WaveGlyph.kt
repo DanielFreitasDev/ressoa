@@ -37,9 +37,12 @@ fun WaveGlyph(
 }
 
 /** Exemplo de risco à mão, enquanto o usuário não desenha a onda dele. */
-private val sketch = floatArrayOf(0f, .35f, .8f, .95f, .7f, .2f, .05f, .3f, .45f, .2f, -.3f, -.75f, -.6f, -.35f, -.5f, -.9f, -.85f, -.4f, 0f)
+private val sketch = floatArrayOf(
+    0f, .35f, .8f, .95f, .7f, .2f, .05f, .3f, .45f, .2f, -.3f, -.75f, -.6f, -.35f, -.5f, -.9f, -.85f, -.4f, 0f,
+)
 
-private val WaveKind.isSoft get() = this == WaveKind.SINE || this == WaveKind.HALF_SINE || this == WaveKind.DRAWN || this == WaveKind.BROWN_NOISE
+private val WaveKind.isSoft
+    get() = this == WaveKind.SINE || this == WaveKind.HALF_SINE || this == WaveKind.DRAWN || this == WaveKind.BROWN_NOISE
 
 /** Traço de [cycles] ciclos dentro de um retângulo. Os degraus continuam verticais, sem rampa inventada. */
 fun wavePath(cycle: FloatArray, width: Float, height: Float, cycles: Float, stroke: Float): Path {

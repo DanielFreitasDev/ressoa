@@ -69,7 +69,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Superfície de peça usinada: um degrau acima da placa, com a quina de cima pegando luz. */
-fun Modifier.machined(m: Material, corner: Dp = 7.dp, pressed: () -> Float = { 0f }, tint: () -> Color = { Color.Unspecified }) = drawBehind {
+fun Modifier.machined(
+    m: Material,
+    corner: Dp = 7.dp,
+    pressed: () -> Float = { 0f },
+    tint: () -> Color = { Color.Unspecified },
+) = drawBehind {
     val r = CornerRadius(corner.toPx())
     val p = pressed()
     val base = tint().let { if (it == Color.Unspecified) m.raised else it }
@@ -137,7 +142,11 @@ fun RepeatKey(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) Icon(icon, null, tint = m.grain) else FitText(label, style.upTo(KEY_LETTER), m.grain, Modifier.padding(horizontal = 5.dp))
+        if (icon != null) {
+            Icon(icon, null, tint = m.grain)
+        } else {
+            FitText(label, style.upTo(KEY_LETTER), m.grain, Modifier.padding(horizontal = 5.dp))
+        }
     }
 }
 
@@ -198,7 +207,11 @@ fun PlateKey(
         // Em uma tecla estreita, a palavra inteira vale mais que o desenho com metade dela.
         if (drawing != null && label.isNotEmpty() && drawing.width + gap + measurer.widest(words, smallest) > room.maxWidth) drawing = null
         val taken = if (drawing != null && label.isNotEmpty()) drawing.width + gap else drawing?.width ?: 0
-        val written = if (label.isNotEmpty()) measurer.alike(label, words, letters, smallest, (room.maxWidth - taken).coerceAtLeast(0)) else null
+        val written = if (label.isNotEmpty()) {
+            measurer.alike(label, words, letters, smallest, (room.maxWidth - taken).coerceAtLeast(0))
+        } else {
+            null
+        }
         val used = taken + (written?.size?.width ?: 0)
         val width = used.coerceIn(room.minWidth, room.maxWidth)
         val height = maxOf(drawing?.height ?: 0, written?.size?.height ?: 0).coerceIn(room.minHeight, room.maxHeight)
@@ -218,17 +231,24 @@ private val LocalKeyWords = compositionLocalOf<List<String>> { emptyList() }
 fun KeyGroup(@StringRes vararg words: Int, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalKeyWords provides words.map { stringResource(it) }, content = content)
 
-/** Ação de apoio, sem relevo: ícone e palavra direto na placa. Sem lugar para a palavra ([bare]), fica só o ícone, e o leitor de tela a diz. */
+/** Ação de apoio, sem relevo: ícone e palavra direto na placa. Sem lugar para a palavra ([bare]), só o ícone, e o leitor de tela a diz. */
 @Composable
 fun QuietAction(
-    label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, bare: Boolean = false, tint: () -> Color = { Color.Unspecified },
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    bare: Boolean = false,
+    tint: () -> Color = { Color.Unspecified },
 ) {
     val m = Ressoa.material
     val color = tint().let { if (it == Color.Unspecified) m.grain else it }
     Row(
         modifier
             .defaultMinSize(48.dp, 40.dp)
-            .clickable(remember { MutableInteractionSource() }, ripple(bounded = false, radius = 48.dp), role = Role.Button, onClick = onClick)
+            .clickable(
+                remember { MutableInteractionSource() }, ripple(bounded = false, radius = 48.dp), role = Role.Button, onClick = onClick,
+            )
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -245,7 +265,10 @@ fun QuietAction(
 fun DrawScope.engravedLine(m: Material, y: Float = size.height / 2) {
     val line = 1.dp.toPx()
     drawLine(m.groove, Offset(0f, y), Offset(size.width, y), line)
-    drawLine(if (m.isDark) m.outline.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.8f), Offset(0f, y + line), Offset(size.width, y + line), line)
+    drawLine(
+        if (m.isDark) m.outline.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.8f),
+        Offset(0f, y + line), Offset(size.width, y + line), line,
+    )
 }
 
 /** Maior letra das teclas: acima disto, "−0,1" não cabe na menor delas. */

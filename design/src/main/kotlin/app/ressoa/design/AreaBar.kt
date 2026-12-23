@@ -44,19 +44,33 @@ data class AreaTab(val label: String, val icon: ImageVector)
  * As áreas do app, gravadas na placa. O marcador corre de uma para outra com mola e toma a cor da nota que está soando.
  */
 @Composable
-fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent: State<Color>, modifier: Modifier = Modifier, vertical: Boolean = false) {
+fun AreaBar(
+    tabs: List<AreaTab>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    accent: State<Color>,
+    modifier: Modifier = Modifier,
+    vertical: Boolean = false,
+) {
     val m = Ressoa.material
-    val at by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "marcador")
+    val at by animateFloatAsState(
+        selected.toFloat(), spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "marcador",
+    )
     val content: @Composable (Modifier, TextStyle) -> Unit = { cell, letter ->
         tabs.forEachIndexed { i, tab ->
             val on = i == selected
             Column(
-                cell.selectable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 44.dp), role = Role.Tab) { onSelect(i) },
+                cell.selectable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 44.dp), role = Role.Tab) {
+                    onSelect(i)
+                },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(tab.icon, null, Modifier.size(24.dp), tint = if (on) m.grain else m.resting)
-                Text(tab.label, Modifier.padding(top = 3.dp), if (on) m.grain else m.resting, style = letter, maxLines = 1, softWrap = false)
+                Text(
+                    tab.label, Modifier.padding(top = 3.dp), if (on) m.grain else m.resting,
+                    style = letter, maxLines = 1, softWrap = false,
+                )
             }
         }
     }
@@ -66,7 +80,10 @@ fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent:
             modifier.width(84.dp).fillMaxHeight().selectableGroup().drawBehind {
                 val step = size.height / tabs.size
                 val y = step * (at + 0.5f)
-                drawLine(accent.value, Offset(2.dp.toPx(), y - 14.dp.toPx()), Offset(2.dp.toPx(), y + 14.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
+                drawLine(
+                    accent.value, Offset(2.dp.toPx(), y - 14.dp.toPx()), Offset(2.dp.toPx(), y + 14.dp.toPx()),
+                    3.dp.toPx(), StrokeCap.Round,
+                )
             },
         ) { content(Modifier.weight(1f).fillMaxWidth(), letterFor(labels, 84.dp - SIDE * 2)) }
     } else {
@@ -77,7 +94,10 @@ fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent:
                     engravedLine(m, 0f)
                     val step = size.width / tabs.size
                     val x = step * (at + 0.5f)
-                    drawLine(accent.value, Offset(x - 16.dp.toPx(), 1.5.dp.toPx()), Offset(x + 16.dp.toPx(), 1.5.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
+                    drawLine(
+                        accent.value, Offset(x - 16.dp.toPx(), 1.5.dp.toPx()), Offset(x + 16.dp.toPx(), 1.5.dp.toPx()),
+                        3.dp.toPx(), StrokeCap.Round,
+                    )
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) { content(Modifier.weight(1f).fillMaxHeight(), letter) }
@@ -95,6 +115,7 @@ private fun letterFor(labels: List<String>, room: Dp): TextStyle {
     return remember(labels, room, density, measurer) {
         val most = with(density) { room.toPx() }
         fun widest(cut: TextStyle) = labels.maxOf { measurer.measure(it, cut, maxLines = 1, softWrap = false).size.width }
-        RessoaType.labelCuts.firstOrNull { widest(it) <= most } ?: RessoaType.labelCuts.last().let { it.copy(fontSize = it.fontSize * (most / widest(it))) }
+        RessoaType.labelCuts.firstOrNull { widest(it) <= most }
+            ?: RessoaType.labelCuts.last().let { it.copy(fontSize = it.fontSize * (most / widest(it))) }
     }
 }

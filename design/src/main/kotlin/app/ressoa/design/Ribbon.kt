@@ -118,10 +118,10 @@ private val LETTERS = Regex("[A-Z]'*")
 
 /** Palavras que sozinhas já dizem que parte é, da mais útil para a menos. */
 private val GISTS = listOf(
-    "refrão", "estrofe", "tema", "trio", "coda", "resposta", "episódio", "cadência", "fanfarra", "motivo", "solo", "coro", "chamada", "orquestra", "banda",
-    "marcha", "valsa", "galope", "cortejo", "canto", "volta", "eco", "palmas", "cordas", "metais", "sopros", "sinos", "harpa", "piano", "órgão", "cravo",
-    "violino", "violinos", "violoncelo", "viola", "violas", "violão", "flauta", "oboé", "clarinete", "trompa", "trompas", "trompete", "sanfona", "rabeca",
-    "tambores", "todos",
+    "refrão", "estrofe", "tema", "trio", "coda", "resposta", "episódio", "cadência", "fanfarra", "motivo", "solo", "coro", "chamada",
+    "orquestra", "banda", "marcha", "valsa", "galope", "cortejo", "canto", "volta", "eco", "palmas", "cordas", "metais", "sopros",
+    "sinos", "harpa", "piano", "órgão", "cravo", "violino", "violinos", "violoncelo", "viola", "violas", "violão", "flauta", "oboé",
+    "clarinete", "trompa", "trompas", "trompete", "sanfona", "rabeca", "tambores", "todos",
 )
 
 /** O nome mais completo que cabe no trecho de cada seção em uma fita de [width] pixels, ou nulo se nem o mais curto couber. */
@@ -215,7 +215,10 @@ fun Ribbon(
                         }
                     } else {
                         shape.nearestBar(x).let { tick(it); seek(it) }
-                        horizontalDrag(down.id) { drag -> drag.consume(); shape.nearestBar(at(drag.position.x)).let { if (it != current[0]) { tick(it); seek(it) } } }
+                        horizontalDrag(down.id) { drag ->
+                            drag.consume()
+                            shape.nearestBar(at(drag.position.x)).let { if (it != current[0]) { tick(it); seek(it) } }
+                        }
                     }
                     current[0] = -1f
                 }
@@ -224,7 +227,8 @@ fun Ribbon(
                 val labels = shape.fittingNames(text, size.width, 4.dp.toPx(), cuts)
                 // A seção que está tocando sempre diz o nome, o mais completo que não tome a fita toda.
                 val spoken = shape.sections.map { section ->
-                    section.names.map { text.measure(it, style, maxLines = 1) }.let { all -> all.firstOrNull { it.size.width <= size.width * 0.4f } ?: all.last() }
+                    section.names.map { text.measure(it, style, maxLines = 1) }
+                        .let { all -> all.firstOrNull { it.size.width <= size.width * 0.4f } ?: all.last() }
                 }
                 // A altura não depende de quais nomes couberam: a fita não muda de tamanho de uma música para outra.
                 val under = if (shape.sections.isEmpty()) 0f else text.measure("A", style, maxLines = 1).size.height + 2.dp.toPx()
@@ -239,7 +243,10 @@ fun Ribbon(
                     val inside = loop
                     engravedLine(m, bottom + fine)
                     if (inside != null) {
-                        drawRect(color.copy(alpha = 0.12f), Offset(inside.start * size.width, 0f), Size((inside.endInclusive - inside.start) * size.width, bottom))
+                        drawRect(
+                            color.copy(alpha = 0.12f), Offset(inside.start * size.width, 0f),
+                            Size((inside.endInclusive - inside.start) * size.width, bottom),
+                        )
                     }
                     shape.bars.forEachIndexed { i, from ->
                         val x = from * size.width + step / 2
@@ -248,14 +255,19 @@ fun Ribbon(
                     }
                     val here = shape.sections.indexOfLast { now >= it.from }
                     val said = spoken.getOrNull(here)
-                    val from = if (said == null) 0f else (shape.sections[here].from * size.width + 3.dp.toPx()).coerceAtMost(size.width - said.size.width)
+                    val from = if (said == null) {
+                        0f
+                    } else {
+                        (shape.sections[here].from * size.width + 3.dp.toPx()).coerceAtMost(size.width - said.size.width)
+                    }
                     if (said != null) drawText(said, m.grain, Offset(from, bottom + 2.dp.toPx()))
                     shape.sections.forEachIndexed { i, section ->
                         val x = section.from * size.width
                         if (i > 0) drawLine(m.resting, Offset(x, bottom - 8.dp.toPx()), Offset(x, bottom + 3.dp.toPx()), fine)
                         val label = labels[i]?.takeIf { i != here } ?: return@forEachIndexed
                         val at = x + 3.dp.toPx()
-                        val covered = said != null && at < from + said.size.width + 4.dp.toPx() && at + label.size.width + 4.dp.toPx() > from
+                        val covered = said != null && at < from + said.size.width + 4.dp.toPx() &&
+                            at + label.size.width + 4.dp.toPx() > from
                         if (!covered) drawText(label, m.resting, Offset(at, bottom + 2.dp.toPx()))
                     }
                     if (inside != null) {

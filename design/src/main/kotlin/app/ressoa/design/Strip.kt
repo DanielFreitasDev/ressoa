@@ -88,7 +88,13 @@ fun Modifier.stripPlace(strip: StripScroll, key: Any): Modifier = onGloballyPosi
  */
 @Composable
 fun PlateTabs(
-    labels: List<String>, selected: Int, onSelect: (Int) -> Unit, accent: () -> Color, modifier: Modifier = Modifier, height: Dp = 40.dp, margin: Dp = 20.dp,
+    labels: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    accent: () -> Color,
+    modifier: Modifier = Modifier,
+    height: Dp = 40.dp,
+    margin: Dp = 20.dp,
 ) {
     val m = Ressoa.material
     val bounds = remember(labels.size) { mutableStateListOf<Rect>().apply { repeat(labels.size) { add(Rect.Zero) } } }

@@ -122,7 +122,10 @@ private fun DrawScope.drawDisc(path: Path, radius: Float, lit: Float, note: Colo
         drawPath(path, Brush.linearGradient(listOf(top, body, bottom), Offset(-radius * 0.45f, -radius), Offset(radius * 0.45f, radius)))
         drawPath(
             path,
-            Brush.linearGradient(listOf(lerp(body, Color.White, 0.38f), lerp(m.outline, note, lit * 0.6f)), Offset(-radius * 0.4f, -radius), Offset(radius * 0.3f, radius)),
+            Brush.linearGradient(
+                listOf(lerp(body, Color.White, 0.38f), lerp(m.outline, note, lit * 0.6f)),
+                Offset(-radius * 0.4f, -radius), Offset(radius * 0.3f, radius),
+            ),
             style = Stroke(1.2.dp.toPx()),
         )
     }

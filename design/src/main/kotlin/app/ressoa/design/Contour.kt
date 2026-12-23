@@ -24,7 +24,9 @@ class Outline(val from: FloatArray, val to: FloatArray, val midi: IntArray) {
     companion object {
         /** Os primeiros [bars] compassos da melodia, que é por onde se reconhece uma música. */
         fun of(song: Song, bars: Int = 8): Outline {
-            val track = song.track(Role.MELODY) ?: song.tracks.firstOrNull { it.role != Role.DRUMS } ?: return Outline(FloatArray(0), FloatArray(0), IntArray(0))
+            val track = song.track(Role.MELODY)
+                ?: song.tracks.firstOrNull { it.role != Role.DRUMS }
+                ?: return Outline(FloatArray(0), FloatArray(0), IntArray(0))
             val first = track.notes.minOfOrNull { it.start } ?: 0
             val span = (TempoMap(song).meter(0).barTicks * bars).coerceAtMost(maxOf(song.lengthTicks - first, 1))
             return of(track.notes.filter { it.start < first + span }, first, span)

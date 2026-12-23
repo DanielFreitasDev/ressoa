@@ -172,7 +172,10 @@ fun Piano(
     onDown: (finger: Long, midi: Int, force: Float) -> Unit,
     onUp: (finger: Long, midi: Int) -> Unit,
     modifier: Modifier = Modifier,
-    onSlide: (finger: Long, from: Int, to: Int, force: Float) -> Unit = { finger, from, to, force -> onUp(finger, from); onDown(finger, to, force) },
+    onSlide: (finger: Long, from: Int, to: Int, force: Float) -> Unit = { finger, from, to, force ->
+        onUp(finger, from)
+        onDown(finger, to, force)
+    },
     keyWidth: Dp = 38.dp,
     lit: (Int) -> Float = { 0f },
     hints: Set<Int> = emptySet(),
@@ -207,7 +210,8 @@ fun Piano(
                         if (p.y < size.height * Keyboard.BLACK_HEIGHT) {
                             val near = Keyboard.white(floor(x).toInt())
                             for (midi in intArrayOf(near - 1, near + 1)) {
-                                if (Keyboard.isBlack(midi) && kotlin.math.abs(x - Keyboard.blackCenter(midi)) < Keyboard.BLACK_WIDTH / 2) return midi
+                                val nearCenter = kotlin.math.abs(x - Keyboard.blackCenter(midi)) < Keyboard.BLACK_WIDTH / 2
+                                if (Keyboard.isBlack(midi) && nearCenter) return midi
                             }
                         }
                         return Keyboard.white(floor(x).toInt()).coerceIn(21, 108)
@@ -289,7 +293,10 @@ fun Piano(
                 val black = midi != white
                 Box(
                     Modifier
-                        .offset(step * (if (black) Keyboard.blackCenter(midi) - Keyboard.FIRST - Keyboard.BLACK_WIDTH / 2 - state.left else index - state.left))
+                        .offset(
+                            step * (if (black) Keyboard.blackCenter(midi) - Keyboard.FIRST - Keyboard.BLACK_WIDTH / 2 - state.left
+                            else index - state.left),
+                        )
                         .size(step * (if (black) Keyboard.BLACK_WIDTH else 1f), maxHeight * (if (black) Keyboard.BLACK_HEIGHT else 1f))
                         .semantics {
                             contentDescription = Pitch.name(midi, english)
@@ -331,7 +338,13 @@ fun BoxWithConstraintsScope.SideGuards(start: Modifier, end: Modifier) {
 /** O grão apagado da placa some na tecla branca, que é mais clara que ela, e a letra fina perde contraste no contorno. */
 private val Material.keyName: Color get() = lerp(resting, grain, if (isDark) 0.9f else 0.6f)
 
-private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (Int) -> Float, hints: Set<Int>, label: (Int) -> TextLayoutResult?) {
+private inline fun DrawScope.drawKeys(
+    m: Material,
+    state: PianoState,
+    force: (Int) -> Float,
+    hints: Set<Int>,
+    label: (Int) -> TextLayoutResult?,
+) {
     val step = size.width / state.visible
     val gap = 1.5.dp.toPx()
     val corner = CornerRadius(5.dp.toPx())
@@ -350,13 +363,26 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
         )
         if (on > 0f) {
             val color = m.note(midi)
-            drawRoundRect(Brush.verticalGradient(listOf(color.copy(alpha = 0.30f + 0.5f * on), color.copy(alpha = 0.55f + 0.45f * on)), 0f, size.height), Offset(x, -corner.y), body, corner)
+            drawRoundRect(
+                Brush.verticalGradient(
+                    listOf(color.copy(alpha = 0.30f + 0.5f * on), color.copy(alpha = 0.55f + 0.45f * on)), 0f, size.height,
+                ),
+                Offset(x, -corner.y), body, corner,
+            )
         } else {
             // Fio de luz na borda de baixo: a tecla é uma peça de metal, com espessura.
-            drawLine(if (m.isDark) lerp(base, Color.White, 0.16f) else Color.White, Offset(x + corner.x, size.height - corner.y + 1f), Offset(x + step - gap - corner.x, size.height - corner.y + 1f), 1.dp.toPx())
+            drawLine(
+                if (m.isDark) lerp(base, Color.White, 0.16f) else Color.White,
+                Offset(x + corner.x, size.height - corner.y + 1f),
+                Offset(x + step - gap - corner.x, size.height - corner.y + 1f),
+                1.dp.toPx(),
+            )
         }
         label(midi)?.let {
-            drawText(it, if (on > 0.3f) m.onNote else m.keyName, Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx()))
+            drawText(
+                it, if (on > 0.3f) m.onNote else m.keyName,
+                Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx()),
+            )
         }
         if (midi in hints) drawCircle(m.note(midi), 4.5.dp.toPx(), Offset(x + (step - gap) / 2, size.height * 0.74f))
     }
@@ -369,15 +395,30 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
         val on = force(midi).coerceIn(0f, 1f)
         val base = if (m.isDark) Color(0xFF08090A) else Color(0xFF2B3036)
         drawRoundRect(m.groove.copy(alpha = 0.6f), Offset(x - gap, -corner.y), Size(w + gap * 2, tall + corner.y + gap), corner)
-        drawRoundRect(Brush.verticalGradient(listOf(base, lerp(base, Color.White, if (m.isDark) 0.13f else 0.16f)), 0f, tall), Offset(x, -corner.y), Size(w, tall + corner.y), corner)
+        drawRoundRect(
+            Brush.verticalGradient(listOf(base, lerp(base, Color.White, if (m.isDark) 0.13f else 0.16f)), 0f, tall),
+            Offset(x, -corner.y), Size(w, tall + corner.y), corner,
+        )
         if (on > 0f) {
             val color = m.note(midi)
-            drawRoundRect(Brush.verticalGradient(listOf(color.copy(alpha = 0.35f + 0.45f * on), color.copy(alpha = 0.6f + 0.4f * on)), 0f, tall), Offset(x, -corner.y), Size(w, tall + corner.y), corner)
+            drawRoundRect(
+                Brush.verticalGradient(
+                    listOf(color.copy(alpha = 0.35f + 0.45f * on), color.copy(alpha = 0.6f + 0.4f * on)), 0f, tall,
+                ),
+                Offset(x, -corner.y), Size(w, tall + corner.y), corner,
+            )
         } else {
-            drawRoundRect(lerp(base, Color.White, if (m.isDark) 0.20f else 0.26f), Offset(x, -corner.y), Size(w, tall + corner.y), corner, style = Stroke(1.dp.toPx()))
+            drawRoundRect(
+                lerp(base, Color.White, if (m.isDark) 0.20f else 0.26f), Offset(x, -corner.y), Size(w, tall + corner.y), corner,
+                style = Stroke(1.dp.toPx()),
+            )
         }
         // As cores do tema claro são escuras, feitas para o fundo claro: na tecla preta elas sumiriam.
-        if (midi in hints) drawCircle(m.note(midi).let { if (m.isDark) it else lerp(it, Color.White, 0.5f) }, 4.5.dp.toPx(), Offset(x + w / 2, tall * 0.80f))
+        if (midi in hints) {
+            drawCircle(
+                m.note(midi).let { if (m.isDark) it else lerp(it, Color.White, 0.5f) }, 4.5.dp.toPx(), Offset(x + w / 2, tall * 0.80f),
+            )
+        }
     }
 }
 
@@ -386,7 +427,14 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
  * fino, mas o toque vale em [TOUCH] de altura, por cima dos vizinhos. O leitor de tela a muda de oitava em oitava.
  */
 @Composable
-fun PianoMap(state: PianoState, accent: () -> Color, description: String, modifier: Modifier = Modifier, height: Dp = 26.dp, lit: (Int) -> Float = { 0f }) {
+fun PianoMap(
+    state: PianoState,
+    accent: () -> Color,
+    description: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 26.dp,
+    lit: (Int) -> Float = { 0f },
+) {
     val m = Ressoa.material
     val english = Ressoa.english
     Box(Modifier.zIndex(1f).then(modifier).fillMaxWidth().height(height), Alignment.Center) {

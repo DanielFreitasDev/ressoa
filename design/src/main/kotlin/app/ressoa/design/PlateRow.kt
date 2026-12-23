@@ -62,7 +62,9 @@ fun PlateRow(
     icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
     last: Boolean = false,
-    end: @Composable RowScope.() -> Unit = { if (onClick != null) Icon(RessoaIcons.Forward, null, Modifier.size(20.dp), tint = Ressoa.material.resting) },
+    end: @Composable RowScope.() -> Unit = {
+        if (onClick != null) Icon(RessoaIcons.Forward, null, Modifier.size(20.dp), tint = Ressoa.material.resting)
+    },
 ) {
     val m = Ressoa.material
     val touch = remember { MutableInteractionSource() }
@@ -87,7 +89,13 @@ fun PlateRow(
 /** Linha que liga e desliga. O alvo de toque é a linha inteira. */
 @Composable
 fun PlateToggle(
-    title: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, detail: String? = null, icon: ImageVector? = null, last: Boolean = false,
+    title: String,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    icon: ImageVector? = null,
+    last: Boolean = false,
 ) {
     val m = Ressoa.material
     val haptic = LocalHapticFeedback.current
@@ -139,7 +147,9 @@ private fun DrawScope.drawSwitch(m: Material, on: Float) {
     val inner = CornerRadius(5.dp.toPx())
     drawRoundRect(Color.Black.copy(alpha = 0.35f), Offset(x, 3.5.dp.toPx()), Size(width, knob), inner)
     drawRoundRect(
-        Brush.verticalGradient(listOf(lerp(body, Color.White, 0.25f), body, lerp(body, Color.Black, 0.18f)), 2.dp.toPx(), 2.dp.toPx() + knob),
+        Brush.verticalGradient(
+            listOf(lerp(body, Color.White, 0.25f), body, lerp(body, Color.Black, 0.18f)), 2.dp.toPx(), 2.dp.toPx() + knob,
+        ),
         Offset(x, 2.dp.toPx()), Size(width, knob), inner,
     )
     // Três riscos de pega, como em uma chave de equipamento.

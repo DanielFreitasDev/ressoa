@@ -138,7 +138,10 @@ fun PlateSheet(
                     .padding(start = 20.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, Modifier.weight(1f).semantics { heading() }, style = RessoaType.readout, color = m.grain, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    title, Modifier.weight(1f).semantics { heading() }, style = RessoaType.readout, color = m.grain,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 actions()
                 IconButton(dismiss) { Icon(RessoaIcons.Down, stringResource(R.string.sheet_close), Modifier.size(24.dp), tint = m.grain) }
             }

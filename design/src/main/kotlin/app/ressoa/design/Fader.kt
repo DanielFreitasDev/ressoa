@@ -163,9 +163,14 @@ private fun DrawScope.drawFader(m: Material, value: Float, center: Boolean, pres
     val at = Offset(x - knob / 2, y - h / 2)
     drawRoundRect(Color.Black.copy(alpha = if (m.isDark) 0.5f else 0.18f), at + Offset(0f, 1.5.dp.toPx()), Size(knob, h), corner)
     drawRoundRect(
-        Brush.verticalGradient(listOf(lerp(body, Color.White, if (m.isDark) 0.12f else 0.6f), body, lerp(body, Color.Black, 0.2f)), y - h / 2, y + h / 2),
+        Brush.verticalGradient(
+            listOf(lerp(body, Color.White, if (m.isDark) 0.12f else 0.6f), body, lerp(body, Color.Black, 0.2f)), y - h / 2, y + h / 2,
+        ),
         at, Size(knob, h), corner,
     )
     drawRoundRect(lerp(body, Color.White, if (m.isDark) 0.22f else 0.8f), at, Size(knob, h), corner, style = Stroke(1.dp.toPx()))
-    drawLine(if (m.isDark) lerp(accent, m.grain, 0.2f) else accent, Offset(x, y - h * 0.30f), Offset(x, y + h * 0.30f), 1.8.dp.toPx(), StrokeCap.Round)
+    drawLine(
+        if (m.isDark) lerp(accent, m.grain, 0.2f) else accent, Offset(x, y - h * 0.30f), Offset(x, y + h * 0.30f),
+        1.8.dp.toPx(), StrokeCap.Round,
+    )
 }

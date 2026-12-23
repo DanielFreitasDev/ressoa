@@ -55,7 +55,10 @@ fun FitText(
 ) {
     val low = with(LocalDensity.current) { min(smallest, style.fontSize.toDp()).toSp() }
     val size = remember(style, low) { TextAutoSize.StepBased(low, style.fontSize, 0.25.sp) }
-    Text(text, modifier, color, autoSize = size, style = style, textAlign = align, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    Text(
+        text, modifier, color, autoSize = size, style = style, textAlign = align, maxLines = 1, softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /**
@@ -140,5 +143,9 @@ private val BEFORE_FLAT = SpanStyle(letterSpacing = 0.07.em)
 @Composable
 fun TextStyle.upTo(largest: Dp): TextStyle = with(LocalDensity.current) {
     val now = fontSize.toDp()
-    if (now <= largest) this@upTo else copy(fontSize = largest.toSp(), lineHeight = if (lineHeight.isSp) lineHeight * (largest / now) else lineHeight)
+    if (now <= largest) {
+        this@upTo
+    } else {
+        copy(fontSize = largest.toSp(), lineHeight = if (lineHeight.isSp) lineHeight * (largest / now) else lineHeight)
+    }
 }
