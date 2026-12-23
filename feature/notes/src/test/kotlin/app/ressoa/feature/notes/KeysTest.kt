@@ -27,14 +27,14 @@ import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.Timbres
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Teclado e Grade, com os dedos do Compose e o som do motor. */
 @RunWith(RobolectricTestRunner::class)

@@ -42,10 +42,10 @@ import app.ressoa.theory.TimbreInfo
 import app.ressoa.theory.Timbres
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.stageFocus
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Que nota mora em cada célula. As linhas contam de baixo para cima, e cada uma começa uma quarta acima da anterior. */
 @Immutable

@@ -15,13 +15,13 @@ import app.ressoa.theory.record.PlayedNote
 import app.ressoa.theory.record.Take
 import app.ressoa.theory.suggest.ChordSuggestion
 import app.ressoa.theory.suggest.Suggester
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /** Escuta a frase que está sendo tocada e diz o que combina depois. Pensa fora da thread da tela. */
 @Stable

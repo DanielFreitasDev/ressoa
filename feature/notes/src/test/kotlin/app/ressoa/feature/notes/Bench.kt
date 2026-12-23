@@ -11,6 +11,12 @@ import app.ressoa.engine.OutputParam
 import app.ressoa.engine.SpeakerGuard
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.robolectric.shadows.ShadowLooper
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -19,12 +25,6 @@ import kotlin.math.log2
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import org.robolectric.shadows.ShadowLooper
 
 /** A área Notas montada com o motor de verdade e a saída muda. */
 internal class Bench {

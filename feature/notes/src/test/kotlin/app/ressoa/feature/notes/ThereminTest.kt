@@ -18,14 +18,14 @@ import androidx.compose.ui.test.performTouchInput
 import app.ressoa.design.RessoaTheme
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** O Teremim, com dedos e caneta, medido no som. */
 @RunWith(RobolectricTestRunner::class)

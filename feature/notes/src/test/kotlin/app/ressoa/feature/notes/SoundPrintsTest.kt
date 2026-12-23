@@ -7,6 +7,9 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Timbres
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.pow
@@ -14,9 +17,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** Os desenhos da gaveta de timbres vêm do som. Com `-Pcapturas=gravar`, mede tudo de novo e grava o arquivo que o app lê. */
 @RunWith(RobolectricTestRunner::class)

@@ -25,12 +25,12 @@ import app.ressoa.theory.Kit
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
-import java.util.concurrent.TimeUnit
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class NotesShots {

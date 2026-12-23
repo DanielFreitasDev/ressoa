@@ -18,11 +18,6 @@ import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
-import kotlin.math.abs
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import org.junit.Before
 import org.junit.Rule
@@ -31,6 +26,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import kotlin.math.abs
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Bateria, sugestões, gravação e o que a tela lembra. */
 @RunWith(RobolectricTestRunner::class)

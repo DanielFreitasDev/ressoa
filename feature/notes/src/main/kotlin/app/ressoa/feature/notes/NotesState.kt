@@ -25,7 +25,6 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.record.Groove
 import app.ressoa.theory.suggest.ChordSuggestion
-import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 enum class NotesTab { KEYS, GRID, THEREMIN, DRUMS }
 

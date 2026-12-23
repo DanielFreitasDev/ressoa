@@ -39,10 +39,10 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.stageTouch
 import app.ressoa.design.upTo
-import kotlin.math.hypot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.math.hypot
 
 private const val COLUMNS = 4
 private const val ROWS = 3

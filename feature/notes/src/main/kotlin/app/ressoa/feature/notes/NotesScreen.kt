@@ -79,10 +79,10 @@ import app.ressoa.visual.android.rememberStageIsland
 import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
 import app.ressoa.visual.android.stageIsland
-import java.text.DateFormat
-import java.util.Date
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import java.text.DateFormat
+import java.util.Date
 
 /** Teclado, Grade, Teremim e Bateria. [onToCreate] recebe o id da gravação que vai para a área Criar. */
 @Composable

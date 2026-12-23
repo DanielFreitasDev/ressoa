@@ -5,15 +5,15 @@ import app.ressoa.engine.LiveNotes
 import app.ressoa.playback.SoundHub
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /** As notas em volta de um ponto do teremim. */
 internal object Snap {
