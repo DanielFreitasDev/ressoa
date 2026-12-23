@@ -1,7 +1,7 @@
 # Resultados dos testes
 
-Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. O que ainda não foi medido está escrito como
-`a medir`, e o que depende do celular de verdade, como `não testado no celular`.
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. O que ainda não foi medido está escrito
+como `a medir`, e o que depende do celular de verdade, como `não testado no celular`.
 
 - **Computador:** Ryzen 5 4600G, RTX 3060 12 GB, Kubuntu 26.04.
 - **Emulador:** Android 17 (`ressoa_s24`), 1440 x 3120 a 120 Hz, desenhado pela RTX 3060.
@@ -95,3 +95,55 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 
 O limitador segura os picos que passariam do teto. Em "Ponte de Londres" e "Pirulito que bate bate" ele trabalha mais, por instantes: nunca
 mais de 1,8% do tempo da música.
+
+## Músicas
+
+### Conferência
+
+Cada uma das 112 músicas conhecidas passou pelo validador (`tools/musicas/gera.py --valida`), que confere duração, faixas, tom, choques
+entre notas, mistura e o tema contra uma segunda fonte. Depois, um conferente que não a escreveu deu o veredito. O resultado, a fonte e a
+porcentagem de acordo de cada uma estão em [MUSICAS.md](MUSICAS.md).
+
+### Compositor
+
+`:theory:test` compõe 1.152 músicas nos 48 estilos, e nenhuma sai das regras. As quatro notas escolhidas pela pessoa abrem a melodia nas 384
+composições pedidas assim. Dez composições tocadas pelo motor ficaram entre −16,1 e −15,2 LUFS, com pico de até −1,2 dBTP.
+
+### Batida nos arquivos do celular
+
+O palco acha os bumbos de um áudio qualquer sem ter a partitura dele. A medida compara com os bumbos que estão escritos nas músicas do app,
+com cada música fora do treino do detector. Um bumbo vale se for achado de 20 ms antes a 50 ms depois do certo.
+
+| Material | Bumbos | Achados | Batidas a mais |
+|---|---|---|---|
+| 16 eletrônicas de estilos diferentes | 4.825 | 97,5% | 6,0% |
+| 6 músicas com bumbo gravado | 794 | 98,6% | 3,8% |
+| 60 misturas sorteadas de bumbo, baixo e acordes | 2.751 | 98,9% | 4,4% |
+
+O pior caso é "Coração de Trovão", um hardstyle em que o próprio bumbo distorcido faz a linha de baixo: 88% achados e 56% a mais.
+
+## Visual
+
+### Tempo para desenhar um quadro
+
+O laboratório desenha os efeitos com o código do app em 1440 x 3120, na qualidade máxima, e cronometra a placa de vídeo. A RTX 3060 é muito
+mais rápida que a de um celular. A placa que vem dentro do processador (AMD Renoir Vega) fica mais perto da realidade de um aparelho comum.
+Em milésimos de segundo, mediana e 95% dos quadros na placa da AMD, 23/12/2026:
+
+| Efeito | Escuro | Claro |
+|---|---|---|
+| Cordas | 2,6 / 3,9 | 2,6 / 4,0 |
+| Fogos | 3,5 / 8,5 | 4,4 / 9,8 |
+| Constelação | 3,9 / 4,3 | 3,8 / 4,2 |
+| Aurora | 4,3 / 5,0 | 4,6 / 5,4 |
+| Rio de notas | 4,6 / 5,4 | 4,6 / 5,5 |
+| Osciloscópio | 5,4 / 6,5 | 6,1 / 7,1 |
+| Alto-falante | 6,7 / 8,1 | 8,0 / 9,0 |
+| Formas | 6,9 / 9,3 | 8,8 / 11,1 |
+| Lissajous | 6,9 / 8,1 | 7,5 / 9,5 |
+| Água | 8,8 / 17,7 | 8,6 / 17,5 |
+| Placa | 12,6 / 15,1 | 18,3 / 23,1 |
+| Dunas | 15,8 / 16,4 | 16,0 / 16,6 |
+
+Quando um aparelho não acompanha a tela, o app baixa a qualidade sozinho. `QualityTest` simula dez minutos em um celular lento: no máximo
+0,21% dos quadros atrasam.
