@@ -27,7 +27,8 @@ import kotlin.test.assertTrue
 class AutoMixTest {
     private fun Song.voices() = tracks.map { Voice(it.role, it.timbre, LoudnessModel.moments(this, it)) }
 
-    private fun note(pitch: Int, beats: Int, start: Int = 0, velocity: Int = 100) = Note(start * Song.PPQ, beats * Song.PPQ, pitch, velocity)
+    private fun note(pitch: Int, beats: Int, start: Int = 0, velocity: Int = 100) =
+        Note(start * Song.PPQ, beats * Song.PPQ, pitch, velocity)
 
     private fun song(vararg tracks: Track) = Song("t", "t", tracks.toList(), lengthTicks = 8 * Song.PPQ)
 
@@ -39,7 +40,8 @@ class AutoMixTest {
 
     @Test
     fun `quatro notas juntas somam 6 LU, e metade da força tira 11`() {
-        fun lufs(notes: List<Note>) = song(Track(Role.PAD, "organ", notes)).let { LoudnessModel.integrated(LoudnessModel.moments(it, it.tracks[0])) }
+        fun lufs(notes: List<Note>) =
+            song(Track(Role.PAD, "organ", notes)).let { LoudnessModel.integrated(LoudnessModel.moments(it, it.tracks[0])) }
         val one = lufs(listOf(note(60, 8)))
         assertEquals(6.0, lufs(List(4) { note(60, 8) }) - one, 0.1)
         assertEquals(-10.8, lufs(listOf(note(60, 8, velocity = 50))) - one, 0.2)
@@ -60,7 +62,9 @@ class AutoMixTest {
             val voices = song.voices()
             val lead = AutoMix.lead(voices)
             assertTrue(lead.median > if (style.club == null) 2.5 else -0.5, "${style.id} $seed: a melodia fica ${lead.median} LU à frente")
-            voices.forEachIndexed { i, v -> assertTrue(v.role == Role.MELODY || song.tracks[i].sound.gainDb < 8f, "${style.id} $seed ${v.role}") }
+            voices.forEachIndexed { i, v ->
+                assertTrue(v.role == Role.MELODY || song.tracks[i].sound.gainDb < 8f, "${style.id} $seed ${v.role}")
+            }
         }
     }
 
@@ -86,7 +90,8 @@ class AutoMixTest {
     @Test
     fun `o compressor da mesa é previsto com folga de meio decibel`() {
         val measured = listOf(
-            Triple(-19.8, 0.3f, -17.3), Triple(-18.2, 0.3f, -15.9), Triple(-23.5, 0.45f, -19.8), Triple(-15.4, 0.5f, -14.1), Triple(-18.4, 0.15f, -17.1),
+            Triple(-19.8, 0.3f, -17.3), Triple(-18.2, 0.3f, -15.9), Triple(-23.5, 0.45f, -19.8), Triple(-15.4, 0.5f, -14.1),
+            Triple(-18.4, 0.15f, -17.1),
             Triple(-18.3, 0.5f, -15.5), Triple(-25.7, 0.3f, -23.0),
         )
         for ((before, glue, after) in measured) assertEquals(after, LoudnessModel.glued(before, glue), 0.5, "$before com $glue")
@@ -107,7 +112,9 @@ class AutoMixTest {
         for (song in ToolSongs.all) {
             val once = AutoMix.mix(song)
             val twice = AutoMix.mix(once)
-            once.tracks.zip(twice.tracks).forEach { (a, b) -> assertTrue(abs(a.sound.gainDb - b.sound.gainDb) < 1.1f, "${song.title} ${a.role}") }
+            once.tracks.zip(twice.tracks).forEach { (a, b) ->
+                assertTrue(abs(a.sound.gainDb - b.sound.gainDb) < 1.1f, "${song.title} ${a.role}")
+            }
         }
     }
 

@@ -172,6 +172,7 @@ fun Song.recast(track: Track, timbre: String): Track {
     val other = track.copy(timbre = timbre)
     if (track.notes.isEmpty()) return other
     val map = TempoMap(this)
-    val change = LoudnessModel.integrated(LoudnessModel.moments(this, track, map)) - LoudnessModel.integrated(LoudnessModel.moments(this, other, map))
+    val change = LoudnessModel.integrated(LoudnessModel.moments(this, track, map)) -
+        LoudnessModel.integrated(LoudnessModel.moments(this, other, map))
     return other.withGain(((track.sound.gainDb + change) * 10).roundToInt().coerceIn(-300, 120) / 10f)
 }

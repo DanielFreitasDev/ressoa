@@ -37,7 +37,9 @@ class BasicsTest {
                 Track(Role.MELODY, "piano", listOf(Note(0, 480, 60, 100), Note(480, 240, 64, 80))),
                 Track(
                     Role.BASS, "sub", listOf(Note(0, 1920, 36, 110)), sound = TrackSound(sidechain = 0.6f, mono = true),
-                    automation = listOf(AutomationLane(AutomationTarget.LOW_PASS_HZ, listOf(AutomationPoint(0, 200f), AutomationPoint(1920, 4000f)))),
+                    automation = listOf(
+                        AutomationLane(AutomationTarget.LOW_PASS_HZ, listOf(AutomationPoint(0, 200f), AutomationPoint(1920, 4000f))),
+                    ),
                 ),
             ),
             tempos = listOf(TempoMark(0, 90.0), TempoMark(1920, 140.0)),

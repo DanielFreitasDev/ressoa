@@ -219,7 +219,9 @@ class SkinTest {
         val song = songs.first { s -> s.tracks.any { it.role == Role.BASS } && s.tracks.any { it.role == Role.HARMONY } }
         val chords = song.track(Role.HARMONY)!!
         val roles = listOf(Role.EFFECTS, Role.PAD, Role.ARPEGGIO, Role.COUNTER)
-        val full = song.copy(tracks = song.tracks + List(16 - song.tracks.size) { chords.copy(role = roles[it % roles.size], name = "$it") })
+        val full = song.copy(
+            tracks = song.tracks + List(16 - song.tracks.size) { chords.copy(role = roles[it % roles.size], name = "$it") },
+        )
         Skin.entries.forEach { skin ->
             val out = skin.dress(full)
             assertTrue(out.tracks.size <= 16, "$skin: ${out.tracks.size} faixas")
