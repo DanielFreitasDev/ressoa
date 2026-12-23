@@ -33,12 +33,16 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
+import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import kotlin.math.abs
@@ -47,8 +51,11 @@ import kotlin.math.sqrt
 /** A forma de uma música inteira: onde cada compasso começa, o quanto ele é cheio e onde as seções trocam. Tudo de 0 a 1. */
 @Immutable
 class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: List<Section>) {
+    /** Um trecho da música. [names] vai do nome inteiro ao mais curto que ainda se entende. */
     @Immutable
-    class Section(val label: String, val from: Float, val to: Float)
+    class Section(val names: List<String>, val from: Float, val to: Float) {
+        val label: String get() = names.first()
+    }
 
     /** O começo de compasso mais perto de [at]. */
     fun nearestBar(at: Float): Float = bars.minByOrNull { abs(it - at) } ?: at
@@ -73,24 +80,58 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
                 FloatArray(starts.size) { sqrt(weight[it] / top) },
                 marks.mapIndexed { i, mark ->
                     val end = marks.getOrNull(i + 1)?.let { part(it.tick) } ?: 1f
-                    Section(if (english || mark.label.isEmpty()) mark.kind.title(english) else mark.label, part(mark.tick), end)
+                    Section(sectionNames(mark, english), part(mark.tick), end)
                 },
             )
         }
     }
 }
 
-/** O nome da seção quando a música não traz um próprio, que é sempre em português. */
-private fun SectionKind.title(english: Boolean): String = when (this) {
-    SectionKind.INTRO -> "Intro"
-    SectionKind.A -> "A"
-    SectionKind.B -> "B"
-    SectionKind.C -> "C"
-    SectionKind.BRIDGE -> if (english) "Bridge" else "Ponte"
-    SectionKind.BUILD -> if (english) "Build" else "Subida"
-    SectionKind.DROP -> "Drop"
-    SectionKind.BREAK -> if (english) "Break" else "Pausa"
-    SectionKind.OUTRO -> if (english) "Ending" else "Final"
+/** Os nomes da seção quando a música não traz um próprio, que é sempre em português: o de sempre e, se houver, um mais curto. */
+private fun SectionKind.titles(english: Boolean): List<String> = when (this) {
+    SectionKind.INTRO -> listOf("Intro")
+    SectionKind.A -> if (english) listOf("Theme", "Tune") else listOf("Tema")
+    SectionKind.B -> if (english) listOf("Part 2") else listOf("Parte 2", "Meio")
+    SectionKind.C -> if (english) listOf("Part 3") else listOf("Parte 3", "Meio")
+    SectionKind.BRIDGE -> listOf(if (english) "Bridge" else "Ponte")
+    SectionKind.BUILD -> if (english) listOf("Build", "Rise") else listOf("Subida", "Sobe")
+    SectionKind.DROP -> listOf("Drop")
+    SectionKind.BREAK -> if (english) listOf("Break", "Rest") else listOf("Pausa")
+    SectionKind.OUTRO -> if (english) listOf("Ending", "End") else listOf("Final", "Fim")
+}
+
+/** Do nome que veio com a música ao mais curto: "Tema com a orquestra", "Tema". */
+internal fun sectionNames(mark: SectionMark, english: Boolean): List<String> {
+    val kind = mark.kind.titles(english)
+    // "A" e "A'" são letras de análise musical, que pouca gente lê.
+    if (english || mark.label.isBlank() || LETTERS.matches(mark.label)) return kind
+    val head = mark.label.substringBefore(',').substringBefore(':').takeIf { ' ' in it }
+    val words = mark.label.lowercase().split(' ', ',', ':', '!').toSet()
+    val gist = GISTS.firstOrNull { it in words }?.replaceFirstChar(Char::uppercase)
+    return (listOfNotNull(mark.label, head, gist) + kind).fold(emptyList()) { kept, name ->
+        if (kept.isEmpty() || name.length < kept.last().length) kept + name else kept
+    }
+}
+
+private val LETTERS = Regex("[A-Z]'*")
+
+/** Palavras que sozinhas já dizem que parte é, da mais útil para a menos. */
+private val GISTS = listOf(
+    "refrão", "estrofe", "tema", "trio", "coda", "resposta", "episódio", "cadência", "fanfarra", "motivo", "solo", "coro", "chamada", "orquestra", "banda",
+    "marcha", "valsa", "galope", "cortejo", "canto", "volta", "eco", "palmas", "cordas", "metais", "sopros", "sinos", "harpa", "piano", "órgão", "cravo",
+    "violino", "violinos", "violoncelo", "viola", "violas", "violão", "flauta", "oboé", "clarinete", "trompa", "trompas", "trompete", "sanfona", "rabeca",
+    "tambores", "todos",
+)
+
+/** O nome mais completo que cabe no trecho de cada seção em uma fita de [width] pixels, ou nulo se nem o mais curto couber. */
+fun SongShape.fittingNames(
+    text: TextMeasurer, width: Float, spare: Float, cuts: List<TextStyle> = RessoaType.tinyCuts,
+): List<TextLayoutResult?> = sections.map { section ->
+    val room = (section.to - section.from) * width - spare
+    // A letra estreita só entra quando a normal não cabe.
+    section.names.firstNotNullOfOrNull { name ->
+        cuts.firstNotNullOfOrNull { cut -> text.measure(name, cut, maxLines = 1).takeIf { it.size.width <= room } }
+    }
 }
 
 /**
@@ -115,7 +156,9 @@ fun Ribbon(
     val m = Ressoa.material
     val haptic = LocalHapticFeedback.current
     val text = rememberTextMeasurer()
-    val style = RessoaType.tiny
+    // Com a letra do Android no máximo, os nomes não podem tomar a altura dos riscos.
+    val cuts = RessoaType.tinyCuts.map { it.upTo(15.dp) }
+    val style = cuts.first()
     val seek by rememberUpdatedState(onSeek)
     val reloop by rememberUpdatedState(onLoop)
     val range by rememberUpdatedState(loop)
@@ -177,8 +220,13 @@ fun Ribbon(
                 }
             }
             .drawWithCache {
-                val labels = shape.sections.map { text.measure(it.label, style.copy(color = m.resting), maxLines = 1) }
-                val under = labels.maxOfOrNull { it.size.height }?.plus(2.dp.toPx()) ?: 0f
+                val labels = shape.fittingNames(text, size.width, 4.dp.toPx(), cuts)
+                // A seção que está tocando sempre diz o nome, o mais completo que não tome a fita toda.
+                val spoken = shape.sections.map { section ->
+                    section.names.map { text.measure(it, style, maxLines = 1) }.let { all -> all.firstOrNull { it.size.width <= size.width * 0.4f } ?: all.last() }
+                }
+                // A altura não depende de quais nomes couberam: a fita não muda de tamanho de uma música para outra.
+                val under = if (shape.sections.isEmpty()) 0f else text.measure("A", style, maxLines = 1).size.height + 2.dp.toPx()
                 val bottom = size.height - under
                 val tall = bottom - 6.dp.toPx()
                 val step = if (shape.bars.size > 1) size.width / shape.bars.size else size.width
@@ -197,14 +245,17 @@ fun Ribbon(
                         val h = maxOf(tall * shape.fullness[i], fine * 2)
                         drawLine(if (from <= now) color else m.outline, Offset(x, bottom - fine), Offset(x, bottom - h), thick)
                     }
+                    val here = shape.sections.indexOfLast { now >= it.from }
+                    val said = spoken.getOrNull(here)
+                    val from = if (said == null) 0f else (shape.sections[here].from * size.width + 3.dp.toPx()).coerceAtMost(size.width - said.size.width)
+                    if (said != null) drawText(said, m.grain, Offset(from, bottom + 2.dp.toPx()))
                     shape.sections.forEachIndexed { i, section ->
                         val x = section.from * size.width
                         if (i > 0) drawLine(m.resting, Offset(x, bottom - 8.dp.toPx()), Offset(x, bottom + 3.dp.toPx()), fine)
-                        val label = labels[i]
-                        // O nome só aparece se couber no trecho dele.
-                        if (label.size.width + 6.dp.toPx() <= (section.to - section.from) * size.width) {
-                            drawText(label, if (now >= section.from && now < section.to) m.grain else m.resting, Offset(x + 3.dp.toPx(), bottom + 2.dp.toPx()))
-                        }
+                        val label = labels[i]?.takeIf { i != here } ?: return@forEachIndexed
+                        val at = x + 3.dp.toPx()
+                        val covered = said != null && at < from + said.size.width + 4.dp.toPx() && at + label.size.width + 4.dp.toPx() > from
+                        if (!covered) drawText(label, m.resting, Offset(at, bottom + 2.dp.toPx()))
                     }
                     if (inside != null) {
                         for (edge in listOf(inside.start, inside.endInclusive)) {

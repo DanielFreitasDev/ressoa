@@ -39,6 +39,7 @@ object RessoaType {
     val readoutCuts = listOf(readout) + listOf(98f to 28f, 84f to 40f).map { (width, optical) -> style(17.sp, 22.sp, 500, width, optical) }
     val key = style(15.sp, 18.sp, 600, 110f, 14f)
     val tiny = style(11.sp, 13.sp, 500, 100f, 9f, 0.01.em)
+    val tinyCuts = listOf(tiny, style(11.sp, 13.sp, 500, 78f, 36f))
 
     /**
      * Do largo ao estreito, com letras da mesma altura: um nome comprido se aperta em vez de ser cortado. A largura sozinha quase não
