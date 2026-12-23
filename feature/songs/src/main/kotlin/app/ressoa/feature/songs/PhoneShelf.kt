@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -38,7 +35,6 @@ import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
-import app.ressoa.design.softEdges
 
 /** Os arquivos de áudio que a pessoa escolheu no celular. No lugar do contorno da melodia, o desenho do volume. */
 @Composable
@@ -50,7 +46,7 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
     // O tipo do OGG não começa por "audio" em todos os celulares.
     val choose = { picker.launch(arrayOf("audio/*", "application/ogg")) }
     val scroll = state.scroll.getValue(Shelf.PHONE)
-    LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
+    ListGrid(scroll) { columns ->
         item("escolher", { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
                 if (files.isEmpty()) Text(stringResource(R.string.phone_empty), style = RessoaType.material.bodyMedium, color = m.resting)
@@ -65,9 +61,9 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
                 }
             }
         }
-        items(files, { it.uri }, contentType = { "arquivo" }) { file ->
+        itemsIndexed(files, { _, file -> file.uri }, contentType = { _, _ -> "arquivo" }) { i, file ->
             val current = deck.cue?.uri == file.uri
-            FileRow(state, file, current, if (current) ({ progress(deck.seconds, file.durationMs / 1000.0) }) else NONE, { glow.value })
+            FileRow(state, file, current, i >= columns, if (current) ({ progress(deck.seconds, file.durationMs / 1000.0) }) else NONE, { glow.value })
         }
     }
 }
@@ -77,10 +73,10 @@ private val NONE = { 0f }
 private fun progress(seconds: Double, total: Double) = if (total > 0) (seconds / total).toFloat().coerceIn(0f, 1f) else 0f
 
 @Composable
-private fun FileRow(state: SongsState, file: PhoneFile, current: Boolean, progress: () -> Float, accent: () -> Color) {
+private fun FileRow(state: SongsState, file: PhoneFile, current: Boolean, lined: Boolean, progress: () -> Float, accent: () -> Color) {
     val big = LocalDensity.current.fontScale > 1.4f
     val time = clock((file.durationMs / 1000).toInt())
-    ListRow(current, accent, onClick = { state.play(file) }) {
+    ListRow(current, lined, accent, onClick = { state.play(file) }) {
         TwoLines(file.title, if (file.artist.isEmpty()) time else stringResource(R.string.songs_detail, file.artist, time), Modifier.weight(1f).padding(start = 20.dp, end = 10.dp))
         VolumeSketch(rememberVolume(state, file.uri), Modifier.size(if (big) 56.dp else 84.dp, 28.dp), progress, accent)
         IconButton({ state.remove(file) }) {

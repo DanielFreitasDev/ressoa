@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -85,7 +86,7 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
     val m = Ressoa.material
     val now = deck.variation ?: Variation()
     val group = stringResource(R.string.panel_vary)
-    val strip = rememberStripScroll(null)
+    val strip = rememberStripScroll(now.rhythm.takeIf { it != RhythmChange.KEEP } ?: now.ornaments.firstOrNull())
     val minor = deck.original?.key?.minor == true
 
     fun apply(next: Variation) = state.deck.setVariation(next.takeIf { it.copy(seed = 0) != Variation() })
@@ -97,7 +98,7 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
         Divider()
         RhythmChange.entries.filter { it != RhythmChange.KEEP }.forEach { rhythm ->
             val on = now.rhythm == rhythm
-            StripCell(rhythmName(rhythm), on, { apply(now.copy(rhythm = if (on) RhythmChange.KEEP else rhythm)) }) {
+            StripCell(rhythmName(rhythm), on, { apply(now.copy(rhythm = if (on) RhythmChange.KEEP else rhythm)) }, Modifier.stripPlace(strip, rhythm)) {
                 DotGlyph(rhythm.dots, { if (on) accent.value else m.resting }, Modifier.size(48.dp, 24.dp))
             }
         }
@@ -111,7 +112,8 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
         Divider()
         Ornament.entries.forEach { ornament ->
             val on = ornament in now.ornaments
-            StripCell(ornamentName(ornament), on, { apply(now.copy(ornaments = if (on) now.ornaments - ornament else now.ornaments + ornament)) }, role = Role.Checkbox) {
+            val toggle = { apply(now.copy(ornaments = if (on) now.ornaments - ornament else now.ornaments + ornament)) }
+            StripCell(ornamentName(ornament), on, toggle, Modifier.stripPlace(strip, ornament), role = Role.Checkbox) {
                 DotGlyph(ornament.dots, { if (on) accent.value else m.resting }, Modifier.size(48.dp, 26.dp))
             }
         }
@@ -257,13 +259,14 @@ internal fun LivePanel(state: SongsState, accent: State<Color>) {
             for (bars in listOf(1, 2, 4)) {
                 val on = transport.repeatBars == bars
                 PlateKey(
-                    "$bars", { state.deck.repeat(if (on) 0 else bars) }, Modifier.width(48.dp).fillMaxHeight(), stringResource(R.string.live_repeat, bars),
+                    "$bars", { state.deck.repeat(if (on) 0 else bars) }, Modifier.width(48.dp).fillMaxHeight(), pluralStringResource(R.plurals.live_repeat, bars, bars),
                     selected = on, accent = color, style = RessoaType.key,
                 )
             }
             val rising = transport.sectionKind == SectionKind.BUILD || transport.sectionKind == SectionKind.BREAK
             PlateKey(
-                stringResource(R.string.live_drop), { state.deck.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(), icon = RessoaIcons.Down, selected = rising, accent = color,
+                stringResource(R.string.live_drop), { state.deck.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(), icon = RessoaIcons.Down, accent = color,
+                marked = rising,
             )
         }
     }

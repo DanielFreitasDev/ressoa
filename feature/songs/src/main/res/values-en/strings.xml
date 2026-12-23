@@ -64,7 +64,10 @@
     <string name="live_bass">Bass</string>
     <string name="live_treble">Treble</string>
     <string name="live_filter">Filter</string>
-    <string name="live_repeat">Repeat %1$d bars</string>
+    <plurals name="live_repeat">
+        <item quantity="one">Repeat %1$d bar</item>
+        <item quantity="other">Repeat %1$d bars</item>
+    </plurals>
     <string name="live_drop">Drop it</string>
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
@@ -75,6 +78,8 @@
     <string name="player_ribbon">Song tape. Drag to move.</string>
     <string name="player_time">%1$s of %2$s</string>
     <string name="player_failed">This song did not open</string>
+    <string name="player_skipped">%1$s did not open</string>
+    <string name="player_full">Full screen</string>
     <string name="player_loading">Loading instruments</string>
     <string name="order_all">In order</string>
     <string name="order_shuffle">Shuffle</string>
@@ -84,11 +89,17 @@
     <string name="sleep_minutes">In %1$d minutes</string>
     <string name="sleep_off">Do not stop</string>
     <string name="sleep_left">%1$d min</string>
-    <string name="sleep_left_spoken">The sound stops in %1$d minutes. Tap to change.</string>
+    <plurals name="sleep_left_spoken">
+        <item quantity="one">The sound stops in %1$d minute. Tap to change.</item>
+        <item quantity="other">The sound stops in %1$d minutes. Tap to change.</item>
+    </plurals>
     <string name="shelf_phone">On my phone</string>
     <string name="phone_empty">Music stored on your phone plays here with the effects and with your speaker’s bass.</string>
     <string name="phone_choose">Choose files</string>
     <string name="phone_remove">Remove %1$s from the list</string>
+    <string name="phone_failed">This file did not open</string>
+    <string name="phone_silent">This file has no sound</string>
+    <string name="phone_skipped">%1$s did not open</string>
     <string name="phone_shake">Speaker shaker</string>
     <plurals name="phone_refused">
         <item quantity="one">One file did not open</item>

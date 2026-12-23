@@ -57,7 +57,8 @@ object RessoaType {
         displayLarge = style(56.sp, 60.sp, 750, 130f, 96f, (-0.02).em),
         displayMedium = style(44.sp, 48.sp, 750, 130f, 72f, (-0.02).em),
         displaySmall = style(34.sp, 38.sp, 720, 128f, 48f, (-0.01).em),
-        headlineLarge = style(30.sp, 35.sp, 720, 125f, 40f, (-0.01).em),
+        // Em altura relativa: o título encolhe para caber, e as linhas encolhem junto.
+        headlineLarge = style(30.sp, 1.17.em, 720, 125f, 40f, (-0.01).em),
         headlineMedium = style(26.sp, 31.sp, 700, 122f, 32f, (-0.005).em),
         headlineSmall = style(22.sp, 27.sp, 680, 118f, 28f),
         titleLarge = style(20.sp, 25.sp, 660, 115f, 24f),

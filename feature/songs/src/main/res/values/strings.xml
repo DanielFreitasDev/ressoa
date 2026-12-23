@@ -64,7 +64,10 @@
     <string name="live_bass">Grave</string>
     <string name="live_treble">Agudo</string>
     <string name="live_filter">Filtro</string>
-    <string name="live_repeat">Repetir %1$d compassos</string>
+    <plurals name="live_repeat">
+        <item quantity="one">Repetir %1$d compasso</item>
+        <item quantity="other">Repetir %1$d compassos</item>
+    </plurals>
     <string name="live_drop">Soltar o drop</string>
     <string name="player_play">Tocar</string>
     <string name="player_pause">Pausar</string>
@@ -75,6 +78,8 @@
     <string name="player_ribbon">Fita da música. Arraste para mudar de ponto.</string>
     <string name="player_time">%1$s de %2$s</string>
     <string name="player_failed">Esta música não abriu</string>
+    <string name="player_skipped">%1$s não abriu</string>
+    <string name="player_full">Ver em tela cheia</string>
     <string name="player_loading">Abrindo os instrumentos</string>
     <string name="order_all">Na ordem</string>
     <string name="order_shuffle">Aleatória</string>
@@ -84,11 +89,17 @@
     <string name="sleep_minutes">Daqui a %1$d minutos</string>
     <string name="sleep_off">Não parar</string>
     <string name="sleep_left">%1$d min</string>
-    <string name="sleep_left_spoken">O som para em %1$d minutos. Toque para mudar.</string>
+    <plurals name="sleep_left_spoken">
+        <item quantity="one">O som para em %1$d minuto. Toque para mudar.</item>
+        <item quantity="other">O som para em %1$d minutos. Toque para mudar.</item>
+    </plurals>
     <string name="shelf_phone">Do meu celular</string>
     <string name="phone_empty">Músicas guardadas no celular tocam aqui com os efeitos e com o grave da sua caixinha.</string>
     <string name="phone_choose">Escolher arquivos</string>
     <string name="phone_remove">Tirar %1$s da lista</string>
+    <string name="phone_failed">Este arquivo não abriu</string>
+    <string name="phone_silent">Este arquivo não tem som</string>
+    <string name="phone_skipped">%1$s não abriu</string>
     <string name="phone_shake">Treme-caixa</string>
     <plurals name="phone_refused">
         <item quantity="one">Um arquivo não abriu</item>

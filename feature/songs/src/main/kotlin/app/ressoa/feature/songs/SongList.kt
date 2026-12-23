@@ -3,6 +3,7 @@ package app.ressoa.feature.songs
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
@@ -80,17 +83,20 @@ internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, 
         val list = remember(state.songs, favorites, shelf) { state.on(shelf, favorites) }
         key(shelf) {
             val scroll = state.scroll.getValue(shelf)
-            LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
+            ListGrid(scroll) { columns ->
                 var category: SongCategory? = null
+                var first = 0
                 list.forEachIndexed { i, song ->
                     if (shelf.categories.size > 1 && song.category != category) {
                         category = song.category
+                        first = i
                         item(song.category, { GridItemSpan(maxLineSpan) }) { Heading(categoryName(song.category)) }
                     }
+                    val lined = i - first >= columns
                     item(song.id, contentType = "música") {
                         val current = deck.cue?.id == song.id
                         SongRow(
-                            i + 1, song, english, current, song.id in favorites, if (current) progress else NOWHERE, { glow.value },
+                            i + 1, song, english, current, song.id in favorites, lined, if (current) progress else NOWHERE, { glow.value },
                             onPlay = { state.play(list, i, english) }, onFavorite = { state.toggleFavorite(song.id) },
                         )
                     }
@@ -98,6 +104,13 @@ internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, 
             }
         }
     }
+}
+
+/** A lista em uma ou mais colunas. [content] recebe quantas são, para saber quais linhas são as primeiras de cada coluna. */
+@Composable
+internal fun ListGrid(scroll: LazyGridState, content: LazyGridScope.(columns: Int) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val columns = (maxWidth / 340.dp).toInt().coerceAtLeast(1)
+    LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize().softEdges(scroll), scroll) { content(columns) }
 }
 
 internal val NOWHERE = { 0f }
@@ -138,11 +151,11 @@ internal fun Heading(text: String) {
 /** Uma música. O risco na borda e o contorno colorido marcam a que está aberta. */
 @Composable
 private fun SongRow(
-    number: Int, song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, progress: () -> Float, accent: () -> Color, onPlay: () -> Unit,
-    onFavorite: () -> Unit,
+    number: Int, song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, lined: Boolean, progress: () -> Float,
+    accent: () -> Color, onPlay: () -> Unit, onFavorite: () -> Unit,
 ) {
     val big = LocalDensity.current.fontScale > 1.4f
-    ListRow(current, accent, onPlay) {
+    ListRow(current, lined, accent, onPlay) {
         Text(
             number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
             textAlign = TextAlign.End, maxLines = 1,
@@ -153,9 +166,12 @@ private fun SongRow(
     }
 }
 
-/** Uma linha gravada na placa, com o risco colorido na borda quando é a que está aberta. */
+/**
+ * Uma linha da lista, com o risco colorido na borda quando é a que está aberta. O sulco fica em cima, e não embaixo: duas vizinhas de
+ * alturas diferentes começam juntas, e os sulcos delas se encontram.
+ */
 @Composable
-internal fun ListRow(current: Boolean, accent: () -> Color, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun ListRow(current: Boolean, lined: Boolean, accent: () -> Color, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val m = Ressoa.material
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
@@ -164,11 +180,11 @@ internal fun ListRow(current: Boolean, accent: () -> Color, onClick: () -> Unit,
             .fillMaxWidth()
             .drawBehind {
                 if (down) drawRect(m.raised.copy(alpha = 0.6f))
-                engravedLine(m, size.height - 1.dp.toPx())
+                if (lined) engravedLine(m, 0f)
                 if (current) drawLine(accent(), Offset(1.5.dp.toPx(), size.height * 0.24f), Offset(1.5.dp.toPx(), size.height * 0.76f), 3.dp.toPx(), StrokeCap.Round)
             }
             .clickable(touch, indication = null, role = Role.Button, onClick = onClick)
-            .semantics { selected = current }
+            .semantics { if (current) selected = true }
             .heightIn(min = 60.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
