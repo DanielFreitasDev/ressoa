@@ -40,12 +40,12 @@ object WorldScores {
                 "a5:6 f#5:6 d5:4 | e5:12 r:4",
             "gancho" to RATTLE_DROP,
             "gancho2" to RATTLE_DROP.vary(4 to "a4:4 f#4:4 d5:6 r:2", 6 to "a4:2 r:2 c5:2 e5:2 g5:6 e5:2",
-                8 to "g4:4 f#4:4 e4:8"),
+                8 to "g4:4 b4:4 e5:8"),
             "volta" to RATTLE_HIGH,
             "volta2" to RATTLE_HIGH.vary(
                 1 to "g5:1 g5:1 r:2 g5:2 b5:2 g5:2 r:2 e5:2 g5:2", 2 to "c6:2 c6:2 a5:2 g5:2 e5:4 g5:2 a5:2",
                 3 to "g5:1 g5:1 r:2 g5:2 b5:2 g5:2 r:2 b5:2 d6:2", 4 to "a5:2 a5:2 f#5:2 a5:2 d6:6 a5:2",
-                5 to "g5:2 r:2 g5:2 b5:2 g5:2 r:2 e5:2 g5:2", 6 to "a5:2 a5:2 c6:2 e6:2 g6:6 e6:2", 8 to "g5:4 f#5:4 e5:8",
+                5 to "g5:2 r:2 g5:2 b5:2 g5:2 r:2 e5:2 g5:2", 6 to "a5:2 a5:2 c6:2 e6:2 g6:6 e6:2", 8 to "b5:4 d6:4 b5:8",
             ),
             // O passeio e o tema voltam no fim com outra letra: quem já os ouviu reconhece, mas não adivinha a frase.
             "passeio2" to "c5:4 e5:4 g5:4 e5:4 | a5:6 g5:2 e5:8 | d5:4 f#5:4 a5:4 f#5:4 | b5:6 a5:2 f#5:8 | " +

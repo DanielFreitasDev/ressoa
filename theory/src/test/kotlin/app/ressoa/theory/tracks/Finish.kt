@@ -124,7 +124,7 @@ private object Lifts {
         16 to "COUNTER supersaw 1.5, COUNTER chip-lead 1.0",
         17 to "COUNTER fm-keys 3.5, COUNTER supersaw 1.0, COUNTER synth-choir 1.5, PAD pad-air 2.0, ARPEGGIO pluck 2.5, " +
             "BASS bass-reese 2.5",
-        18 to "COUNTER synth-strings 2.0, COUNTER bell 6.0",
+        18 to "COUNTER synth-strings 2.0, COUNTER bell 6.0, COUNTER fx-siren 7.0",
         19 to "COUNTER synth-brass 3.5, COUNTER chip-lead 2.5, BASS bass-acid 2.0, SUB sub 1.0",
         20 to "COUNTER synth-choir 4.0, COUNTER bell 6.0, BASS bass-round 6.0, SUB sub 1.5",
         21 to "REST -1.0, ARPEGGIO glass 1.5, BASS bass-wobble 1.5 2.4, DRUMS kit-909 2.5",

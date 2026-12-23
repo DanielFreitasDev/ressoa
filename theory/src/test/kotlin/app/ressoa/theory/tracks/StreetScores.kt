@@ -85,17 +85,17 @@ object StreetScores {
         factEn = "Drum and bass grew out of jungle in the mid-1990s and runs at 165 to 185 beats per minute.",
     )
 
-    private const val YARD = "f#5:4 a5:2 b5:2 f#5:4 r:2 e5:2 | d5:6 b4:6 r:4 | e5:4 g#5:2 b5:2 e5:4 r:2 d5:2 | c#5:12 r:4 | " +
-        "f#5:4 a5:2 b5:2 f#5:4 r:2 a5:2 | b5:6 c#6:2 b5:8 | a5:6 e5:2 c#5:8 | d5:4 c#5:4 b4:8"
-    private const val PORCH = "e5:2 c#5:2 e5:4 a5:4 e5:4 | g#5:2 e5:2 b4:4 e5:8 | f#5:2 d5:2 f#5:4 a5:4 f#5:4 | e5:4 c#5:4 a4:8 | " +
-        "e5:2 c#5:2 e5:4 a5:4 c#6:4 | b5:2 g#5:2 e5:4 b5:8 | a5:2 f#5:2 c#5:4 e5:8 | d5:4 c#5:4 b4:8"
+    private const val YARD = "f5:4 ab5:2 bb5:2 f5:4 r:2 eb5:2 | db5:6 bb4:6 r:4 | eb5:4 g5:2 bb5:2 eb5:4 r:2 db5:2 | c5:12 r:4 | " +
+        "f5:4 ab5:2 bb5:2 f5:4 r:2 ab5:2 | bb5:6 c6:2 bb5:8 | ab5:6 eb5:2 c5:8 | f5:4 ab5:4 f5:8"
+    private const val PORCH = "eb5:2 c5:2 eb5:4 ab5:4 eb5:4 | g5:2 eb5:2 bb4:4 eb5:8 | f5:2 db5:2 f5:4 ab5:4 f5:4 | eb5:4 c5:4 ab4:8 | " +
+        "eb5:2 c5:2 eb5:4 ab5:4 c6:4 | bb5:2 g5:2 eb5:4 bb5:8 | ab5:2 f5:2 c5:4 eb5:8 | c5:2 bb4:2 db5:12"
 
-    private const val YARD_DROP = "f#5:4 d5:2 b4:2 f#5:4 r:2 a5:2 | c#5:2 e5:2 a5:2 e5:6 r:4 | g#5:4 e5:2 b4:2 g#5:4 r:2 e5:2 | " +
-        "a5:6 f#5:2 c#5:8 | f#5:4 d5:2 b4:2 f#5:4 r:2 a5:2 | c#5:2 e5:2 a5:2 c#6:6 r:4 | " +
-        "a5:4 f#5:2 e5:2 c#5:4 e5:4 | d5:4 c#5:4 b4:8"
+    private const val YARD_DROP = "f5:4 db5:2 bb4:2 f5:4 r:2 ab5:2 | c5:2 eb5:2 ab5:2 eb5:6 r:4 | g5:4 eb5:2 bb4:2 g5:4 r:2 eb5:2 | " +
+        "ab5:6 f5:2 c5:8 | f5:4 db5:2 bb4:2 f5:4 r:2 ab5:2 | c5:2 eb5:2 ab5:2 c6:6 r:4 | " +
+        "ab5:4 f5:2 eb5:2 c5:4 eb5:4 | f5:4 db5:2 f5:10"
 
     val JUNGLE = Score(
-        18, "ea18-quintal-de-bambu", "Quintal de Bambu", "Bamboo Yard", ClubStyles.JUNGLE, 165, 11, ScaleKind.DORIAN,
+        18, "ea18-quintal-de-bambu", "Quintal de Bambu", "Bamboo Yard", ClubStyles.JUNGLE, 165, 10, ScaleKind.DORIAN,
         chords = mapOf(
             'a' to "i7 | i7 | IV | v7 | i7 | IV | bVII | i7",
             'b' to "bVII | IV | i7 | v7 | bVII | IV | v7 | i7",
@@ -103,22 +103,30 @@ object StreetScores {
         ),
         tunes = mapOf(
             "tema" to YARD,
-            "tema2" to YARD.vary(6 to "b5:4 d6:4 e6:8", 7 to "c#6:6 a5:2 e5:8", 8 to "f#5:4 d5:4 b4:8"),
+            "tema2" to YARD.vary(6 to "bb5:4 db6:4 eb6:8", 7 to "c6:6 ab5:2 eb5:8", 8 to "f5:4 db5:4 bb4:8"),
             "varanda" to PORCH,
-            "varanda2" to PORCH.vary(5 to "e5:2 c#5:2 e5:4 a5:4 b5:4", 6 to "b5:2 g#5:2 b5:4 e6:8", 7 to "c#6:2 a5:2 f#5:4 e5:8"),
+            "varanda2" to PORCH.vary(5 to "eb5:2 c5:2 eb5:4 ab5:4 bb5:4", 6 to "bb5:2 g5:2 bb5:4 eb6:8", 7 to "c6:2 ab5:2 f5:4 eb5:8",
+                8 to "f5:4 ab5:4 bb5:8"),
+            // A varanda do último drop responde com outra frase; a da pausa já foi ouvida.
+            "varanda3" to PORCH.vary(5 to "ab5:4 eb5:4 ab5:4 c6:4", 6 to "bb5:4 g5:2 bb5:2 eb5:8", 7 to "ab5:2 c6:2 ab5:4 f5:8",
+                8 to "db5:4 eb5:4 f5:8"),
+            "varanda4" to PORCH.vary(5 to "ab5:2 c6:2 eb5:4 ab5:4 bb5:4", 6 to "g5:2 bb5:2 g5:4 eb6:8", 7 to "c6:6 ab5:2 f5:4 c5:4",
+                8 to "db5:4 ab4:4 bb4:8"),
             "gancho" to YARD_DROP,
-            "gancho2" to YARD_DROP.vary(2 to "c#5:2 e5:2 a5:2 c#5:6 e5:4", 6 to "c#5:2 e5:2 a5:2 e6:6 c#6:4"),
+            "gancho2" to YARD_DROP.vary(2 to "c5:2 eb5:2 ab5:2 c5:6 eb5:4", 6 to "c5:2 eb5:2 ab5:2 eb6:6 c6:4", 8 to "db5:4 c5:4 bb4:8"),
             "volta" to YARD_DROP.vary(
-                1 to "f#5:2 f#5:1 f#5:1 d5:2 b4:2 f#5:2 d5:2 b4:2 a5:2", 2 to "c#5:1 e5:1 a5:1 e5:1 c#5:2 e5:4 a5:2 e5:2 c#5:2",
-                3 to "g#5:2 g#5:1 g#5:1 e5:2 b4:2 g#5:2 e5:2 b4:2 b5:2", 4 to "a5:4 f#5:2 a5:2 c#5:6 e5:2",
-                6 to "c#5:1 e5:1 a5:1 e5:1 a5:2 c#6:4 a5:2 e5:2 c#5:2", 7 to "a5:2 f#5:2 e5:2 c#5:2 a4:2 c#5:2 e5:4",
+                1 to "f5:2 f5:1 f5:1 db5:2 bb4:2 f5:2 db5:2 bb4:2 ab5:2", 2 to "c5:1 eb5:1 ab5:1 eb5:1 c5:2 eb5:4 ab5:2 eb5:2 c5:2",
+                3 to "g5:2 g5:1 g5:1 eb5:2 bb4:2 g5:2 eb5:2 bb4:2 bb5:2", 4 to "ab5:4 f5:2 ab5:2 c5:6 eb5:2",
+                6 to "c5:1 eb5:1 ab5:1 eb5:1 ab5:2 c6:4 ab5:2 eb5:2 c5:2", 7 to "ab5:2 f5:2 eb5:2 c5:2 ab4:2 c5:2 eb5:4",
+                8 to "db5:4 bb4:4 f5:8",
             ),
             "volta2" to YARD_DROP.vary(
-                1 to "f#5:2 f#5:1 f#5:1 d5:2 b4:2 f#5:2 d5:2 b4:2 a5:2", 2 to "c#5:1 e5:1 a5:1 c#6:1 a5:2 e5:4 a5:2 c#6:2 a5:2",
-                3 to "b5:2 b5:1 b5:1 g#5:2 e5:2 b5:2 g#5:2 e5:2 g#5:2", 4 to "a5:4 c#6:2 a5:2 f#5:6 e5:2",
-                6 to "c#5:1 e5:1 a5:1 c#6:1 a5:2 e6:4 c#6:2 a5:2 e5:2", 7 to "a5:2 f#5:2 e5:2 c#5:2 a4:2 c#5:2 e5:4",
+                1 to "f5:2 f5:1 f5:1 db5:2 bb4:2 f5:2 db5:2 bb4:2 ab5:2", 2 to "c5:1 eb5:1 ab5:1 c6:1 ab5:2 eb5:4 ab5:2 c6:2 ab5:2",
+                3 to "bb5:2 bb5:1 bb5:1 g5:2 eb5:2 bb5:2 g5:2 eb5:2 g5:2", 4 to "ab5:4 c6:2 ab5:2 f5:6 eb5:2",
+                6 to "c5:1 eb5:1 ab5:1 c6:1 ab5:2 eb6:4 c6:2 ab5:2 eb5:2", 7 to "ab5:2 f5:2 eb5:2 c5:2 ab4:2 c5:2 eb5:4",
+                8 to "db5:2 eb5:2 f5:4 bb5:8",
             ),
-            "fim" to "f#5:4 a5:2 b5:2 f#5:4 r:2 e5:2 | g#5:6 e5:6 r:4 | e5:6 c#5:6 r:4 | b4:16",
+            "fim" to "f5:4 ab5:2 bb5:2 f5:4 r:2 eb5:2 | g5:6 eb5:6 r:4 | eb5:6 c5:6 r:4 | bb4:16",
         ),
         form = """
             I 16 a
@@ -128,7 +136,7 @@ object StreetScores {
             K 16 b: varanda
             U 8 a
             D/C 16 d: volta volta2
-            D/B 16 b: varanda varanda2
+            D/B 16 b: varanda3 varanda4
             O 12 a: _ _ fim
         """,
         layers = with(ClubStyles.JUNGLE) {
@@ -141,17 +149,17 @@ object StreetScores {
                 perc(Kit.TR808, ".... ..mm . ....mm .... .. mmmm mmmm ...", Drum.CONGA_OPEN to "...x..x....x..x.",
                     Drum.CLAVES to "x.....x.....x...", gain = -11f, pan = -0.35f),
                 use(Role.PAD, "pad-warm", "1111 ..11 1 ...... 1111 11 11.. 1111 111"),
-                riff("fx-siren", ".... .... . 1..... ...1 .. 1... 1... ...", "b5:4 r:4 b5:4 r:4 | r:16 | r:16 | r:16", gain = -15f,
+                riff("fx-siren", ".... .... . 1..... ...1 .. 1... 1... ...", "bb5:4 r:4 bb5:4 r:4 | r:16 | r:16 | r:16", gain = -15f,
                     delay = 0.6f, reverb = 0.4f),
                 double("steel-pan", ".... .... . ...... .... .. 1111 ..11 ...", semitones = 0, gain = -5f),
                 use(Role.COUNTER, "synth-strings", ".... .... . ...... .... .. ..11 ..11 ..."),
-                riff("bell", ".... ..11 . ..11.. ..11 .. 11.. .... ...", "r:12 d6:2 f#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -12f,
+                riff("bell", ".... ..11 . ..11.. ..11 .. 11.. .... ...", "r:12 db6:2 f6:2 | r:16 | r:12 bb5:2 eb6:2 | r:16", gain = -12f,
                     delay = 0.5f, pan = 0.35f),
             ) + fx("fx-riser", "fx-sweep", gain = -10f)
         },
         bass = listOf(
-            "R-----..r-R-..5-|R-r-..5---R--r--|R-----R-..5-R---|R--R--..5-.R--5-",
-                "R---..5-..R-....|R-r-....R-5-....|R-....R-..5-R-..|R--r--5-...R----",
+            "R-----..r-R-..5-|R-r-..5---R--r--|R-----R-..8-R---|R--R--..8-.R--5-",
+                "R---..8-..R-....|R-r-....R-5-....|R-....R-..8-R-..|R--r--5-...R----",
             "R-----..r-R-....|R-r-......R-----",
         ),
         factPt = "O jungle nasceu nas raves britânicas, somando baterias picotadas ao grave dos sound systems jamaicanos.",
@@ -238,14 +246,14 @@ object StreetScores {
     private const val TINT = "r:2 f#5:1 r:1 f#5:2 a5:1 r:3 f#5:2 e5:2 d5:2 | r:2 b4:1 r:1 d5:2 e5:6 r:4 | " +
         "r:2 d5:1 r:1 d5:2 f#5:1 r:3 d5:2 c#5:2 b4:2 | " +
         "r:2 a4:2 c#5:2 e5:8 r:2 | r:2 f#5:1 r:1 f#5:2 a5:1 r:3 f#5:2 e5:2 d5:2 | r:2 b5:1 r:1 a5:2 g5:6 e5:4 | " +
-        "r:2 c#5:1 r:1 e5:2 f#5:1 r:3 e5:2 c#5:2 a4:2 | r:2 c#5:2 a4:2 b4:8 r:2"
+        "r:2 c#5:1 r:1 e5:2 f#5:1 r:3 e5:2 c#5:2 a4:2 | r:2 b4:2 d5:2 f#5:8 r:2"
     private const val SMOKED = "f#5:6 d5:10 | e5:6 c#5:10 | d5:6 b4:6 g4:4 | a4:12 r:4 | f#5:6 d5:6 f#5:4 | a5:6 c#6:10 | " +
-        "a5:6 e5:6 c#5:4 | d5:4 c#5:4 b4:8"
+        "a5:6 e5:6 c#5:4 | d5:4 e5:4 f#5:8"
 
     private const val TINT_DROP = "r:2 f#5:1 r:1 f#5:2 d5:1 r:3 e5:2 f#5:2 a5:2 | r:2 b5:1 r:1 a5:2 g5:1 r:3 d5:6 | " +
         "r:2 g5:1 r:1 g5:2 e5:1 r:3 f#5:2 g5:2 b5:2 | r:2 a5:2 f#5:2 c#5:8 r:2 | " +
         "r:2 f#5:1 r:1 f#5:2 d5:1 r:3 e5:2 f#5:2 a5:2 | r:2 b5:1 r:1 b5:2 d6:6 b5:4 | " +
-        "r:2 c#6:1 r:1 a5:2 f#5:1 r:3 e5:2 c#5:2 a4:2 | r:2 d5:2 c#5:2 b4:8 r:2"
+        "r:2 c#6:1 r:1 a5:2 f#5:1 r:3 e5:2 c#5:2 a4:2 | r:2 d5:2 e5:2 f#5:8 r:2"
 
     val UK_GARAGE = Score(
         20, "ea20-vidro-fume", "Vidro Fumê", "Tinted Glass", ClubStyles.UK_GARAGE, 132, 11, ScaleKind.NATURAL_MINOR,
@@ -253,27 +261,38 @@ object StreetScores {
             'a' to "i9 | iv9 | bVImaj7 | v7 | i9 | iv9 | v7 | i9",
             'b' to "bVImaj7 | v7 | iv9 | v7 | bVImaj7 | v7 | bVII | i9",
             'd' to "i9 | bVImaj7 | iv9 | v7 | i9 | bVImaj7 | v7 | i9",
+            // O último acorde fica sem a nona: parada por um compasso inteiro, ela bate na terça.
+            'f' to "i9 | iv9 | bVImaj7 | v7 | i9 | iv9 | v7 | i",
         ),
         tunes = mapOf(
             "tema" to TINT,
-            "tema2" to TINT.vary(6 to "r:2 f#5:1 r:1 a5:2 d6:6 b5:4", 7 to "r:2 a5:1 r:1 f#5:2 e5:1 r:3 c#5:2 e5:2 c#5:2"),
+            "tema2" to TINT.vary(6 to "r:2 f#5:1 r:1 a5:2 d6:6 b5:4", 7 to "r:2 a5:1 r:1 f#5:2 e5:1 r:3 c#5:2 e5:2 c#5:2",
+                8 to "r:2 c#5:2 a4:2 b4:8 r:2"),
             "fumaça" to SMOKED,
-            "fumaça2" to SMOKED.vary(2 to "e5:6 a5:6 e5:4", 6 to "a5:6 c#6:6 e6:4", 7 to "c#6:6 a5:6 e5:4"),
+            "fumaça2" to SMOKED.vary(2 to "e5:6 a5:6 e5:4", 6 to "a5:6 c#6:6 e6:4", 7 to "c#6:6 a5:6 e5:4",
+                8 to "f#5:6 c#5:2 d5:8"),
+            // Depois do último refrão a fumaça volta com outra segunda metade, para o fim não copiar a pausa.
+            "fumaça3" to SMOKED.vary(5 to "g5:6 b5:6 g5:4", 6 to "c#5:4 e5:4 a5:8", 7 to "a5:6 c#6:6 e5:4", 8 to "f#5:12 r:4"),
+            "fumaça4" to SMOKED.vary(2 to "e5:6 a5:6 e5:4", 5 to "g5:6 d6:6 b5:4", 6 to "a5:6 c#6:2 e6:8", 7 to "c#6:4 a5:4 e5:8",
+                8 to "f#5:4 e5:4 b4:8"),
             "gancho" to TINT_DROP,
             "gancho2" to TINT_DROP.vary(
                 2 to "r:2 b5:1 r:1 d5:2 g5:1 r:3 b5:6", 4 to "r:2 a5:2 f#5:2 e5:8 r:2", 6 to "r:2 b5:1 r:1 d6:2 f#6:6 d6:4",
+                8 to "r:2 d5:2 c#5:2 b4:8 r:2",
             ),
             "volta" to TINT_DROP.vary(
                 1 to "f#5:1 r:1 f#5:1 r:1 f#5:2 d5:1 r:1 d5:1 r:1 e5:2 f#5:2 a5:2",
                 2 to "g5:1 r:1 b5:1 r:1 a5:2 g5:1 r:1 b4:1 r:1 d5:4 g5:2",
                 3 to "g5:1 r:1 g5:1 r:1 g5:2 e5:1 r:1 e5:1 r:1 f#5:2 g5:2 b5:2", 4 to "a5:1 r:1 a5:2 f#5:2 c#5:6 e5:2 c#5:2",
                 7 to "c#6:1 r:1 c#6:1 r:1 a5:2 f#5:1 r:1 f#5:1 r:1 e5:2 c#5:2 e5:2",
+                8 to "r:2 a5:2 f#5:2 d5:8 r:2",
             ),
             "volta2" to TINT_DROP.vary(
                 1 to "f#5:1 r:1 f#5:1 r:1 f#5:2 d5:1 r:1 d5:1 r:1 e5:2 f#5:2 a5:2",
                 2 to "b5:1 r:1 d6:1 r:1 b5:2 g5:1 r:1 d5:1 r:1 g5:4 b5:2",
                 3 to "b5:1 r:1 b5:1 r:1 b5:2 g5:1 r:1 e5:1 r:1 f#5:2 g5:2 b5:2", 4 to "c#6:1 r:1 c#6:2 a5:2 f#5:6 a5:2 e5:2",
-                6 to "b5:1 r:1 b5:1 r:1 d6:2 f#6:6 d6:2 b5:2", 7 to "c#6:1 r:1 c#6:1 r:1 a5:2 f#5:1 r:1 f#5:1 r:1 e5:2 c#5:2 e5:2",
+                6 to "b5:1 r:1 b5:1 r:1 d6:2 f#6:6 e6:2 b5:2", 7 to "c#6:1 r:1 c#6:1 r:1 a5:2 f#5:1 r:1 f#5:1 r:1 e5:2 c#5:2 e5:2",
+                8 to "r:2 f#5:2 a5:2 b5:8 r:2",
             ),
             "fim" to "r:2 f#5:1 r:1 f#5:2 a5:1 r:3 f#5:2 e5:2 d5:2 | r:2 b4:1 r:1 d5:2 e5:6 r:4 | r:2 a4:2 c#5:2 e5:6 r:4 | b4:16",
         ),
@@ -286,8 +305,8 @@ object StreetScores {
             K 8 b: fumaça2
             U 4 a
             D/C 16 d: volta volta2
-            D/B 16 b: fumaça fumaça2
-            O 8 a: _ fim
+            D/B 16 b: fumaça3 fumaça4
+            O 8 f: _ fim
         """,
         layers = with(ClubStyles.UK_GARAGE) {
             listOf(
