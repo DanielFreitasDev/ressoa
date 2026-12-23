@@ -47,6 +47,21 @@ data class Bench(
     val locked: Set<String> = emptySet(),
 )
 
+/** A área Notas como a pessoa deixou. O timbre e a escala ficam em [Settings], porque outras áreas também usam. */
+@Serializable
+data class NoteStand(
+    /** O nome da aba. */
+    val tab: String = "KEYS",
+    /** O teremim tem um timbre só dele: o do piano some logo, e ali a nota precisa durar. */
+    val theremin: String = "theremin",
+    /** De 0, livre, a 1, colado nas notas da escala. */
+    val snap: Float = 0.4f,
+    val kit: String = "kit-acoustic",
+    val bpm: Int = 110,
+    /** Batidas da rajada em cada tempo. */
+    val roll: Int = 4,
+)
+
 data class Settings(
     val theme: ThemeSetting = ThemeSetting.SYSTEM,
     val reduceEffects: Boolean = false,
@@ -65,6 +80,7 @@ data class Settings(
     val bassVibration: Boolean = true,
     val lastArea: AppArea = AppArea.FREQUENCY,
     val bench: Bench = Bench(),
+    val noteStand: NoteStand = NoteStand(),
 )
 
 class Preferences internal constructor(private val store: DataStore<Stored>) {
@@ -106,6 +122,8 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             bassVibration = flag(BASS_VIBRATION, default.bassVibration),
             lastArea = enumOrNull<AppArea>(text(LAST_AREA)) ?: default.lastArea,
             bench = decode(BENCH, Bench.serializer()) ?: default.bench,
+            noteStand = decode(NOTE_STAND, NoteStand.serializer())?.takeIf { it.snap in 0f..1f && it.bpm in 40..240 && it.roll in 1..12 }
+                ?: default.noteStand,
         )
     }
 
@@ -125,6 +143,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[BASS_VIBRATION] = value.bassVibration
         out[LAST_AREA] = value.lastArea.name
         out[BENCH] = json.encodeToString(Bench.serializer(), value.bench)
+        out[NOTE_STAND] = json.encodeToString(NoteStand.serializer(), value.noteStand)
     }
 
     private fun ToneSettings.playable(): Boolean = voices.size in 1..ToneSettings.MAX_VOICES &&
@@ -150,5 +169,6 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val BASS_VIBRATION = booleanPreferencesKey("bass_vibration")
         val LAST_AREA = stringPreferencesKey("last_area")
         val BENCH = stringPreferencesKey("bench")
+        val NOTE_STAND = stringPreferencesKey("note_stand")
     }
 }

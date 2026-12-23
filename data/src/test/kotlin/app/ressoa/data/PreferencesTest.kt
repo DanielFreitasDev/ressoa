@@ -56,6 +56,7 @@ class PreferencesTest {
             bassVibration = false,
             lastArea = AppArea.CREATE,
             bench = Bench(listOf("a", "b"), 0, "techno", Mood.SAD, 200, setOf("BASS"), setOf("DRUMS")),
+            noteStand = NoteStand("THEREMIN", "violin", 0.9f, "kit-808", 96, 6),
         )
         val session = Session()
         session.data.preferences.update { chosen }
