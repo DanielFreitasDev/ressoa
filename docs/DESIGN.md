@@ -77,6 +77,11 @@ composição. É isso que mantém 120 quadros por segundo.
 - `rememberStageIsland()` + `Modifier.stageIsland(island)`: algo pousado na areia que muda de largura.
 - `Modifier.stageTouch()`: o dedo empurra a areia, sem tomar o gesto.
 - São quatro áreas limpas no máximo, e a casca já usa duas (nome e atalhos). Sobram duas para a tela.
+- O primeiro atalho do alto é o efeito: o botão mostra o desenho do que está em cena e muda com ele. Abre a folha dos 12, com a chave
+  "Automático" em cima. Tocar em um trava aquele efeito na área, e a folha fica aberta para comparar: metade do palco segue à vista.
+- Os 12 desenhos (`EffectGlyph`, em `:app`) saem da conta de cada efeito, em traço ou em grão, e não de ícones prontos.
+- Quem define o efeito em repouso de cada área é `StageDirection`, em `Shell.kt`. Em Criar e Músicas a música troca a cena
+  (`EffectDirector`).
 
 ## Bordas de lista
 

@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import app.ressoa.data.AppArea
 import app.ressoa.data.Settings
 import app.ressoa.design.AreaBar
 import app.ressoa.design.AreaTab
@@ -71,6 +73,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.ThemeChoice
 import app.ressoa.design.isWide
 import app.ressoa.design.stageTouch
+import app.ressoa.engine.toys.ToyGroup
 import app.ressoa.feature.create.CreateMini
 import app.ressoa.feature.create.CreateScreen
 import app.ressoa.feature.editor.EditorScreen
@@ -94,12 +97,14 @@ import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Song
 import app.ressoa.theory.mix.AutoMix
+import app.ressoa.visual.EffectId
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
 import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -119,6 +124,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object PlayKey : NavKey
 
 private val areas = listOf<NavKey>(FrequencyKey, NotesKey, CreateKey, SongsKey)
+private val appAreas = listOf(AppArea.FREQUENCY, AppArea.NOTES, AppArea.CREATE, AppArea.SONGS)
 
 /** O app inteiro: o palco atrás e, por cima, a área escolhida. */
 @Composable
@@ -190,6 +196,15 @@ private fun Shell(container: AppContainer, settings: Settings) {
         backStack.removeLastOrNull()
     }
 
+    val appArea = appAreas[area]
+    val locked = settings.effects[appArea]
+    val hidden = !inArea || inSongs && !songs.open
+    StageDirection(container, appArea, locked, hidden)
+    var picking by rememberSaveable { mutableStateOf(false) }
+    if (hidden) picking = false
+    val top: @Composable () -> Unit = {
+        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }, onOpen = { backStack.add(it) })
+    }
     val mini: @Composable () -> Unit = {
         MiniSlot(inArea && songIsOn && !(inSongs && songs.open)) {
             MiniPlayer(songs, songGlow, onOpen = {
@@ -259,14 +274,14 @@ private fun Shell(container: AppContainer, settings: Settings) {
                 Row(Modifier.fillMaxSize()) {
                     if (inArea) AreaBar(tabs, area, ::open, glow, vertical = true)
                     Column(Modifier.weight(1f)) {
-                        if (inArea) TopBar { backStack.add(it) }
+                        top()
                         screen(Modifier.weight(1f).fillMaxWidth())
                         mini()
                     }
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    if (inArea) TopBar { backStack.add(it) }
+                    top()
                     screen(Modifier.weight(1f).fillMaxWidth())
                     mini()
                     if (inArea) AreaBar(tabs, area, ::open, glow)
@@ -275,9 +290,38 @@ private fun Shell(container: AppContainer, settings: Settings) {
         }
     }
     if (full) FullStage { full = false }
+    EffectSheet(
+        picking && !full, appArea, locked, container.stage.effect,
+        onLock = { effect ->
+            container.change { it.copy(effects = if (effect == null) it.effects - appArea else it.effects + (appArea to effect)) }
+        },
+        onDismiss = { picking = false },
+    )
     ShareSheet(share, share.open, onDismiss = { share.open = null })
     ArrivalSheet(share, onSong = { backStack.add(EditorKey(it)) })
 }
+
+/** Diz ao palco quem deve estar em cena na área aberta e o deixa descansar quando outra tela o cobre. */
+@Composable
+private fun StageDirection(container: AppContainer, area: AppArea, locked: EffectId?, hidden: Boolean) {
+    val stage = container.stage
+    val rest = if (area == AppArea.FREQUENCY) container.frequency.toy?.group.effect else EffectId.PLATE
+    LaunchedEffect(stage, area, locked, rest) { stage.choose(locked, rest, area.followsSong) }
+    LaunchedEffect(stage, hidden) {
+        // A tela nova ainda está entrando, e o palco aparece por trás dela.
+        if (hidden) delay(400)
+        stage.update { it.copy(paused = hidden) }
+    }
+}
+
+/** O efeito que combina com cada família de brincadeira. Uma onda pura fica na placa. */
+private val ToyGroup?.effect: EffectId
+    get() = when (this) {
+        ToyGroup.RUMBLE -> EffectId.SPEAKER
+        ToyGroup.NATURE, ToyGroup.MAGIC -> EffectId.WATER
+        ToyGroup.ANIMALS, ToyGroup.HOME, ToyGroup.SILLY -> EffectId.SCOPE
+        ToyGroup.SPACE, null -> EffectId.PLATE
+    }
 
 private val ToneKind.ringtone: RingtoneKind
     get() = when (this) {
@@ -315,14 +359,16 @@ private fun SettingsEntry(container: AppContainer, settings: Settings, onSpeaker
     SettingsScreen(settings, container::change, speakers.size, BuildConfig.VERSION_NAME, links, Modifier.background(Ressoa.material.plate))
 }
 
+/** Sem [effect] a área não mostra o palco agora, e o botão do efeito não aparece. */
 @Composable
-private fun TopBar(onOpen: (NavKey) -> Unit) {
+private fun TopBar(effect: EffectId?, onEffect: () -> Unit, onOpen: (NavKey) -> Unit) {
     val m = Ressoa.material
     Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // A areia desvia do nome e dos botões até a borda de cima, para nada passar por baixo deles.
         Text("Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START), style = RessoaType.wordmark, color = m.grain)
         Spacer(Modifier.weight(1f))
         Row(Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.END)) {
+            if (effect != null) EffectButton(effect, onEffect)
             TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) { onOpen(SpeakerKey) }
             TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) { onOpen(PlayKey) }
             TopButton(RessoaIcons.Settings, stringResource(R.string.open_settings)) { onOpen(SettingsKey) }
@@ -333,6 +379,15 @@ private fun TopBar(onOpen: (NavKey) -> Unit) {
 @Composable
 private fun TopButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     IconButton(onClick) { Icon(icon, description, Modifier.size(26.dp), tint = Ressoa.material.grain) }
+}
+
+/** O desenho do botão é o do efeito em cena, e muda com ele. */
+@Composable
+private fun EffectButton(effect: EffectId, onClick: () -> Unit) {
+    val description = stringResource(R.string.effect_button, effect.name(Ressoa.english))
+    IconButton(onClick, Modifier.semantics { contentDescription = description }) {
+        EffectGlyph(effect, Ressoa.material.grain, Modifier.size(24.dp))
+    }
 }
 
 /** Só o palco. Toque duplo ou o gesto de voltar devolve os controles. */

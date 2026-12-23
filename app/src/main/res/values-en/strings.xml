@@ -13,4 +13,24 @@
     <string name="favorite_play">Play %1$s, %2$s</string>
     <string name="favorite_stop">Stop %1$s, %2$s</string>
     <string name="favorite_tile">Favorite frequency</string>
+    <string name="effect_button">Effect: %1$s</string>
+    <string name="effect_in_frequency">Effect in Frequency</string>
+    <string name="effect_in_notes">Effect in Notes</string>
+    <string name="effect_in_create">Effect in Create</string>
+    <string name="effect_in_songs">Effect in Songs</string>
+    <string name="effect_auto">Automatic</string>
+    <string name="effect_auto_song">The song chooses, and the scene changes with it</string>
+    <string name="effect_auto_area">The app chooses from what you play</string>
+    <string name="about_plate">Grains run to where the metal stays still.</string>
+    <string name="about_scope">The sound wave, with a trail that slowly fades.</string>
+    <string name="about_water">Rings that cross, closer together on high notes.</string>
+    <string name="about_speaker">The cone in slow motion, with dust jumping to the bass.</string>
+    <string name="about_lissajous">The figure two notes make together: calm when they agree.</string>
+    <string name="about_strings">Strings that move with the harmonics of each note.</string>
+    <string name="about_shapes">Each note is born, holds and dissolves like a solid.</string>
+    <string name="about_river">Notes travel to the line of now.</string>
+    <string name="about_aurora">Curtains of light that change color with the chord.</string>
+    <string name="about_dunes">Sound becomes sand dunes, blown by the rhythm.</string>
+    <string name="about_constellation">The melody links stars and leaves a portrait of the song.</string>
+    <string name="about_fireworks">One firework for every note.</string>
 </resources>

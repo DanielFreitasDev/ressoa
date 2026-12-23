@@ -14,4 +14,24 @@
     <string name="favorite_play">Tocar %1$s, %2$s</string>
     <string name="favorite_stop">Parar %1$s, %2$s</string>
     <string name="favorite_tile">Frequência favorita</string>
+    <string name="effect_button">Efeito: %1$s</string>
+    <string name="effect_in_frequency">Efeito em Frequência</string>
+    <string name="effect_in_notes">Efeito em Notas</string>
+    <string name="effect_in_create">Efeito em Criar</string>
+    <string name="effect_in_songs">Efeito em Músicas</string>
+    <string name="effect_auto">Automático</string>
+    <string name="effect_auto_song">A música escolhe, e a cena muda com ela</string>
+    <string name="effect_auto_area">O app escolhe pelo que você toca</string>
+    <string name="about_plate">Os grãos correm para onde o metal não se mexe.</string>
+    <string name="about_scope">A onda do som, com um rastro que some aos poucos.</string>
+    <string name="about_water">Anéis que se cruzam, mais juntos no agudo.</string>
+    <string name="about_speaker">O cone em câmera lenta, com a poeira pulando no grave.</string>
+    <string name="about_lissajous">A figura que duas notas formam juntas: calma quando combinam.</string>
+    <string name="about_strings">Cordas que vibram com os harmônicos de cada nota.</string>
+    <string name="about_shapes">Cada nota nasce, dura e se desfaz como um sólido.</string>
+    <string name="about_river">As notas chegam até a linha do agora.</string>
+    <string name="about_aurora">Cortinas de luz que mudam de cor com o acorde.</string>
+    <string name="about_dunes">O som vira dunas de areia, sopradas pelo ritmo.</string>
+    <string name="about_constellation">A melodia liga estrelas e deixa o retrato da música.</string>
+    <string name="about_fireworks">Um fogo de artifício para cada nota.</string>
 </resources>
