@@ -37,12 +37,15 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -52,6 +55,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.floor
+
+/** A letra dos nomes das teclas cresce com a do sistema até o nome mais largo encher a tecla. */
+@Composable
+private fun pianoNameStyle(measurer: TextMeasurer, keyWidth: Dp, english: Boolean): TextStyle {
+    val density = LocalDensity.current
+    return remember(measurer, keyWidth, density, english) {
+        val style = RessoaType.tiny
+        val whites = (60..71).filterNot(Keyboard::isBlack)
+        val widest = whites.maxOf { measurer.measure(Pitch.name(it, english), style, maxLines = 1).size.width }
+        val fit = with(density) { (keyWidth - 6.dp).toPx() } / widest
+        if (fit >= 1f) style else style.copy(fontSize = style.fontSize * fit, lineHeight = style.lineHeight * fit)
+    }
+}
 
 /** Contas do teclado. As teclas brancas são numeradas desde o Dó mais grave da numeração MIDI. */
 internal object Keyboard {
@@ -134,8 +150,7 @@ fun Piano(
     val english = Ressoa.english
     val haptic = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
-    // "Sol#4" cabe em uma tecla de 38 dp com esta letra; maior que isso, os nomes se encostam.
-    val nameStyle = RessoaType.tiny.upTo(keyWidth * 0.36f)
+    val nameStyle = pianoNameStyle(measurer, keyWidth, english)
     val scope = rememberCoroutineScope()
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
@@ -254,6 +269,9 @@ fun Piano(
     }
 }
 
+/** O grão apagado da placa some na tecla branca, que é mais clara que ela. */
+private val Material.keyName: Color get() = lerp(resting, grain, if (isDark) 0.45f else 0.35f)
+
 private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (Int) -> Float, hints: Set<Int>, label: (Int) -> TextLayoutResult?) {
     val step = size.width / state.visible
     val gap = 1.5.dp.toPx()
@@ -279,7 +297,7 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
             drawLine(if (m.isDark) lerp(base, Color.White, 0.16f) else Color.White, Offset(x + corner.x, size.height - corner.y + 1f), Offset(x + step - gap - corner.x, size.height - corner.y + 1f), 1.dp.toPx())
         }
         label(midi)?.let {
-            drawText(it, if (on > 0.3f) m.onNote else m.resting, Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx()))
+            drawText(it, if (on > 0.3f) m.onNote else m.keyName, Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx()))
         }
         if (midi in hints) drawCircle(m.note(midi), 4.5.dp.toPx(), Offset(x + (step - gap) / 2, size.height * 0.74f))
     }
