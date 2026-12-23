@@ -46,7 +46,13 @@ data class CatalogSong(
     val bpm: Int = 0,
     /** Começo do tema para o desenho da lista: início, duração e altura de cada nota, em semicolcheias. */
     val outline: List<Int> = emptyList(),
-)
+) {
+    /** Os nomes da partitura e da fonte que a conferiu, sem os endereços, que ficam em `docs/MUSICAS.md`. */
+    val sources: List<String> get() = source.split(CHECKED).map { it.replace(ADDRESS, "").trim() }.filter { it.isNotEmpty() }
+}
+
+private const val CHECKED = "; conferida com "
+private val ADDRESS = Regex("""\s*\(https?://[^)]*\)""")
 
 /** Lê as músicas que vêm no app. O catálogo é lido uma vez; cada música, só na hora de tocar. */
 class SongCatalog(private val open: (path: String) -> InputStream) {

@@ -34,6 +34,8 @@ class SongCatalogTest {
             val electronic = entry.category == SongCategory.ELECTRONIC
             assertTrue(entry.composer.isNotBlank() && (electronic || entry.source.isNotBlank()), entry.id)
             assertEquals(electronic, entry.style.isNotBlank() && entry.bpm > 0, entry.id)
+            if (!electronic) assertEquals(2, entry.sources.size, "${entry.id}: partitura e conferência em ${entry.source}")
+            assertTrue(entry.sources.none { "http" in it || it.isBlank() }, "${entry.id}: a ficha mostraria ${entry.sources}")
             outline(entry, song)
         }
     }
