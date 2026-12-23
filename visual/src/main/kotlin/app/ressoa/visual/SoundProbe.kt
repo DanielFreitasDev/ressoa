@@ -2,6 +2,7 @@ package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.BeatDetector
+import app.ressoa.engine.KickFinder
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import kotlin.math.PI
@@ -10,6 +11,7 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -25,6 +27,7 @@ class SoundProbe(private val engine: AudioEngine) {
     private val meter = WaveMeter(frame)
     private val song = SongSense(engine, frame)
     private val heard = HeardNotes(frame)
+    private val scout = KickScout(engine)
     private var last = 0L
 
     /** Atualiza [frame] para a amostra [audible] do motor. */
@@ -37,9 +40,10 @@ class SoundProbe(private val engine: AudioEngine) {
         readVoices(audible)
         meter.measure((audible - last).coerceIn(0L, SoundFrame.WAVE_SIZE.toLong()).toInt(), delta)
         last = audible
-        song.beat(audible, meter.kick, delta)
+        val kick = if (f.fromFile) scout.hear(audible) else meter.kick
+        song.beat(audible, kick, delta)
         if (f.fromFile && f.voiceCount == 0) {
-            heard.update(meter.magnitude, WaveMeter.HZ_PER_BIN, meter.kick, meter.tick, delta)
+            heard.update(meter.magnitude, WaveMeter.HZ_PER_BIN, kick, meter.tick, delta)
             chooseLead()
         }
         f.playing = f.voiceCount > 0 || f.level > 0.002f
@@ -91,6 +95,31 @@ class SoundProbe(private val engine: AudioEngine) {
     companion object {
         /** Começo da faixa [band]: nove faixas por oitava, com as primeiras presas à resolução da transformada. */
         fun bandHz(band: Int): Double = SoundFrame.BAND_LOW_HZ * 2.0.pow(band / 7.8)
+    }
+}
+
+/**
+ * Procura os bumbos de um arquivo um pouco à frente do ouvido. O som de um arquivo é calculado bem antes de soar, e essa folga paga a
+ * espera do [KickFinder]: a batida aparece na hora, e não atrasada.
+ */
+private class KickScout(private val engine: AudioEngine) {
+    private val finder = KickFinder()
+    private val left = FloatArray(SoundFrame.WAVE_SIZE)
+    private val right = FloatArray(SoundFrame.WAVE_SIZE)
+
+    /** Até onde o som já foi examinado. */
+    private var end = 0L
+
+    /** Força do bumbo que o ouvido escuta na amostra [audible], ou 0. */
+    fun hear(audible: Long): Float {
+        val until = min(engine.frames, audible + KickFinder.DELAY)
+        val fresh = (until - end).coerceIn(0L, left.size.toLong()).toInt()
+        if (fresh == 0) return 0f
+        end = until
+        engine.history(until, left, right, fresh)
+        var top = 0f
+        for (i in 0 until fresh) top = max(top, finder.next((left[i] + right[i]) * 0.5))
+        return top
     }
 }
 

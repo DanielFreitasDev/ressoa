@@ -364,3 +364,8 @@ delas foi acertado com o motor, faixa a faixa.
 O computador desenha com uma placa da NVIDIA, que perdoa contas sem resultado definido pela norma, e o celular tem uma da Qualcomm. Um
 compilador de referência lê os 49 programas de vídeo em cada teste, e os 12 efeitos também foram desenhados na placa da AMD do próprio
 computador, quadro a quadro ao lado dos da NVIDIA. Os grupos de cálculo têm 128 pontos, o mínimo que a norma garante a qualquer aparelho.
+
+## D87. O bumbo de um arquivo se confirma 50 ms depois
+No instante do ataque, uma nota de baixo é igual a um bumbo, e nenhum ajuste do detector servia ao mesmo tempo às eletrônicas e às músicas com
+bumbo gravado. O som de um arquivo é calculado pelo menos 80 ms antes de ser ouvido, então o palco usa essa folga: espera 50 ms, vê se o tom
+caiu e só então confirma a batida, que ainda aparece na hora certa. A vibração não pode esperar e segue reagindo a todo ataque do grave.

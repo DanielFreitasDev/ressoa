@@ -65,17 +65,26 @@ class ToneSource : SoundSource {
     override fun close() = engine.close()
 }
 
-/** O que [SongSource] e [FileSource] têm em comum: o motor do app e a sonda que os efeitos usam no celular. */
-abstract class EngineSource(bank: SoundBank) : SoundSource {
+/**
+ * O que [SongSource] e [FileSource] têm em comum: o motor do app e a sonda que os efeitos usam no celular. O motor calcula o som
+ * [ahead] amostras antes de ele ser ouvido.
+ */
+abstract class EngineSource(bank: SoundBank, private val ahead: Int = 0) : SoundSource {
     protected val engine = AudioEngine(bank)
     private val probe = SoundProbe(engine)
+
+    /** O som já calculado que ninguém ouviu ainda. */
+    private var waiting = FloatArray(0)
     override var audio = FloatArray(0)
         protected set
 
     protected fun play(samples: Int): SoundFrame {
-        audio = engine.render(samples)
-        engine.song.refresh(engine.frames)
-        return probe.update(engine.frames, samples.toFloat() / AudioEngine.SAMPLE_RATE)
+        val sound = waiting + engine.render(samples + ahead - waiting.size / 2)
+        audio = sound.copyOf(samples * 2)
+        waiting = sound.copyOfRange(samples * 2, sound.size)
+        val heard = engine.frames - ahead
+        engine.song.refresh(heard)
+        return probe.update(heard, samples.toFloat() / AudioEngine.SAMPLE_RATE)
     }
 
     override fun close() = engine.close()
@@ -115,7 +124,7 @@ class SongSource(song: Song, bank: SoundBank = bank()) : EngineSource(bank) {
 }
 
 /** Um arquivo de áudio, como os do celular: sem partitura, só o som, em estéreo intercalado. O `ffmpeg` abre qualquer formato. */
-class FileSource(private val sound: FloatArray) : EngineSource(SoundBank({ error("um arquivo não usa gravações") })) {
+class FileSource(private val sound: FloatArray) : EngineSource(SoundBank({ error("um arquivo não usa gravações") }), AHEAD) {
     private val feed = PcmFeed(AudioEngine.SAMPLE_RATE)
     private var sent = 0
 
@@ -145,6 +154,9 @@ class FileSource(private val sound: FloatArray) : EngineSource(SoundBank({ error
     }
 
     companion object {
+        /** A saída do celular guarda pelo menos 80 ms quando ninguém toca com o dedo, e os efeitos contam com essa folga. */
+        private const val AHEAD = AudioEngine.SAMPLE_RATE * 80 / 1000
+
         fun open(file: File): FileSource {
             val process = ProcessBuilder(
                 "ffmpeg", "-v", "error", "-i", file.path, "-f", "f32le", "-ac", "2", "-ar", "${AudioEngine.SAMPLE_RATE}", "-",

@@ -20,7 +20,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 
 - [Volume de faixa escrito sem ouvir encobre a melodia](docs/learning/gotcha-volume-das-faixas.md): a mistura é medida, não chutada.
 - [FM desafinada em poucos cents apaga a nota ou cria corrente contínua](docs/learning/gotcha-fm-desafinada.md): deixe o movimento para o chorus.
-- [Batida não se acha pelo espectro](docs/learning/gotcha-batida-pelo-espectro.md): a janela de 85 ms borra o ataque; siga o volume do grave.
+- [Batida não se acha pelo espectro, e baixo passa por bumbo](docs/learning/gotcha-batida-pelo-espectro.md): confirme 50 ms depois, pela queda do tom.
 - [Instrumento gravado com uma força só fica igual tocado de leve](docs/learning/gotcha-gravacao-unica.md): o filtro do toque segue a altura da nota.
 
 ## Telas
