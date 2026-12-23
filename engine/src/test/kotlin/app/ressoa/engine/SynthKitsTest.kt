@@ -176,23 +176,38 @@ class SynthKitsTest {
         return SoundProbe(instrument.play(pitch, velocity, held, total = held + 5f)).also { instrument.retire() }
     }
 
+    /**
+     * O custo é contado em notas de seno do próprio motor, tocadas na mesma hora. Em porcentagem de um núcleo o número subia um terço
+     * com a máquina ocupada, sem o código ter mudado; a régua sofre os mesmos vizinhos e vale em qualquer computador. Sessenta notas
+     * são um pouco menos que um décimo de um núcleo livre do Ryzen 5 4600G.
+     */
     @Test
-    fun `a levada mais cheia custa menos de um decimo de um nucleo`() = check {
-        val clock = ManagementFactory.getThreadMXBean()
+    fun `a levada mais cheia custa menos que 60 notas de seno`() = check {
         val bank = SoundBank({ error("não deveria abrir $it") })
         for (kit in synthetic) {
-            val song = busy(kit)
-            SongRenderer(bank).measure(song)  // aquece: a primeira volta paga a montagem dos sons
-            // A menor de quatro: com a máquina ocupada, as outras medem também a disputa pelo cache.
-            val load = List(4) {
-                val start = clock.currentThreadCpuTime
-                SongRenderer(bank).render(song) { _, _, _ -> }
-                (clock.currentThreadCpuTime - start) / 1e9 / song.lengthSeconds()
-            }.min()
-            println("custo de $kit: ${"%.1f".format(load * 100)} % de um núcleo")
-            if (load > 0.1) add("$kit gasta $load de um núcleo")
+            val sine = cost(bank, sines) / SINES
+            val load = cost(bank, busy(kit))
+            println("custo de $kit: ${"%.0f notas, %.1f %% de um núcleo agora".format(load / sine, load * 100)}")
+            if (load / sine > 60) add("$kit custa ${load / sine} notas de seno")
         }
     }
+
+    /** Partes de um núcleo que a música ocupa. Para cada bloco vale a volta mais barata: um vizinho não atrapalha sempre os mesmos. */
+    private fun cost(bank: SoundBank, song: Song): Double {
+        val clock = ManagementFactory.getThreadMXBean()
+        val rounds = List(ROUNDS) {
+            buildList {
+                var last = clock.currentThreadCpuTime
+                SongRenderer(bank).render(song) { _, _, _ -> clock.currentThreadCpuTime.let { add(it - last); last = it } }
+            }
+        }
+        return rounds.first().indices.sumOf { block -> rounds.minOf { it[block] } } / 1e9 / song.seconds
+    }
+
+    private val sines = Song(
+        id = "regua", title = "Régua", lengthTicks = 8 * Song.PPQ, tempos = listOf(TempoMark(0, 120.0)),
+        tracks = listOf(Track(Role.MELODY, "sine", List(SINES) { Note(0, 8 * Song.PPQ, 48 + it, 100) })),
+    )
 
     /** Jungle a 165 BPM com tudo somado: mais peças por compasso do que qualquer levada do compositor. */
     private fun busy(kit: Kit): Song {
@@ -217,6 +232,9 @@ class SynthKitsTest {
     }
 
     private companion object {
+        const val ROUNDS = 8
+        const val SINES = 16
+
         /** Cada peça com força 0,8. Fica aqui porque o JUnit cria a classe de novo a cada teste. */
         val sounds: Map<Kit, Map<Drum, SoundProbe>> by lazy {
             Kit.entries.associateWith { kit -> play(SynthKits[kit], 0.8f, seconds = 3f) }
