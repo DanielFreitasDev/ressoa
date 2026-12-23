@@ -1,9 +1,376 @@
 package app.ressoa.share
 
+import android.content.Context
+import android.text.format.Formatter
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
+import app.ressoa.data.RessoaFileError
+import app.ressoa.design.Contour
+import app.ressoa.design.Outline
+import app.ressoa.design.PlateKey
+import app.ressoa.design.PlateSheet
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
+import app.ressoa.design.RessoaType
+import app.ressoa.design.StripCell
+import app.ressoa.design.engravedLine
 import app.ressoa.theory.Song
+import kotlin.math.roundToInt
 
 /** A escolha do formato e do destino de [song]. Nula, a folha está fechada. */
 @Composable
-fun ShareSheet(song: Song?, onDismiss: () -> Unit, modifier: Modifier = Modifier) = Unit
+fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    // Ao fechar, a música some antes de a gaveta terminar de descer.
+    var last by remember { mutableStateOf(song) }
+    if (song != null) last = song
+    val shown = last ?: return
+    LaunchedEffect(song == null) { if (song == null) state.close(shown) }
+    val window = LocalWindowInfo.current.containerDpSize
+    val wide = window.width > window.height
+    PlateSheet(
+        song != null, shown.title, onDismiss,
+        modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)),
+        share = if (wide) 0.96f else 0.72f,
+    ) {
+        val job = state.of(shown)
+        Offer(state, job, song != null)
+        AfterPermission(state, shown)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            val shapes = remember(shown) { SongShapes(shown) }
+            if (wide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Melody(shown, job)
+                        if (job?.active != true) Formats(state, shapes)
+                    }
+                    Column(Modifier.weight(1f)) { Actions(state, shown, job) }
+                }
+            } else {
+                Melody(shown, job)
+                if (job?.active != true) Formats(state, shapes)
+                Actions(state, shown, job)
+            }
+            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+    }
+}
+
+private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+
+/** Abre a lista de aplicativos assim que o arquivo fica pronto; com o app fora da tela, espera a pessoa voltar. */
+@Composable
+private fun Offer(state: ShareState, job: ShareJob?, open: Boolean) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val phase = job?.phase
+    LaunchedEffect(job, phase, open) {
+        if (open && job != null && phase is Phase.Ready && job.goal == Goal.Send && !job.offered) {
+            lifecycle.withResumed { send(context, state, job) }
+        }
+    }
+}
+
+private fun send(context: Context, state: ShareState, job: ShareJob) {
+    val ready = job.phase as? Phase.Ready ?: return
+    job.offered = true
+    context.startActivity(state.delivery.sendIntent(ready.uri, job.format, job.song.title))
+}
+
+/** Na volta da tela de permissão, o toque pedido segue sozinho. */
+@Composable
+private fun AfterPermission(state: ShareState, song: Song) = LifecycleResumeEffect(song) {
+    state.asking?.let { if (state.delivery.canSetRingtone) state.start(song, ShareFormat.WAV, Goal.Ringtone(it, use = true)) }
+    onPauseOrDispose {}
+}
+
+/** A melodia, que se acende nota a nota enquanto o arquivo é feito. Nessa hora ela toma também o lugar da escolha, que já passou. */
+@Composable
+private fun Melody(song: Song, job: ShareJob?) {
+    val outline = remember(song) { Outline.of(song, bars = 16) }
+    val height = if (job?.active == true) 154.dp else 64.dp
+    Contour(outline, Modifier.fillMaxWidth().height(height).padding(vertical = 6.dp).clearAndSetSemantics {}, lit = {
+        if (job?.phase == Phase.Working) job.progress else 0f
+    })
+}
+
+@Composable
+private fun Formats(state: ShareState, shapes: SongShapes) = BoxWithConstraints(Modifier.padding(top = 6.dp)) {
+    val each = maxWidth / ShareFormat.entries.size
+    val labels = ShareFormat.entries.map { stringResource(it.label) }
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    // A letra grande só cresce até o nome mais comprido caber: com um corpo em cada nome, os desenhos sairiam do prumo.
+    val scale = remember(labels, each, density) {
+        val widest = labels.maxOf { measurer.measure(it, RessoaType.tiny, maxLines = 1, density = Density(density.density)).size.width }
+        minOf(density.fontScale, with(density) { (each - 11.dp).toPx() } / widest)
+    }
+    CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+        Row(Modifier.selectableGroup()) {
+            ShareFormat.entries.forEachIndexed { i, format ->
+                val on = state.format == format
+                StripCell(
+                    labels[i], on,
+                    onClick = {
+                        state.format = format
+                        state.asking = null
+                    },
+                    Modifier.weight(1f).heightIn(min = 76.dp).mark(on), width = each,
+                ) { FormatDrawing(format, shapes, on, Modifier.size(44.dp, 40.dp)) }
+            }
+        }
+    }
+}
+
+/** O risco da escolha, como nas abas: a cor do desenho não pode ser a única pista. */
+@Composable
+private fun Modifier.mark(on: Boolean): Modifier {
+    val ink = Ressoa.material.grain
+    return drawBehind {
+        if (on) drawLine(ink, Offset(size.width * 0.3f, size.height), Offset(size.width * 0.7f, size.height), 3.dp.toPx(), StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
+    val context = LocalContext.current
+    when {
+        job?.active == true -> Working(state, job)
+        state.asking != null -> Permission(state, song)
+        else -> {
+            Notice(state.format, song, job)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val key = Modifier.weight(1f).heightIn(min = 52.dp)
+                PlateKey(stringResource(R.string.send), {
+                    val ready = job?.takeIf {
+                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.song == song
+                    }
+                    if (ready != null) send(context, state, ready) else state.start(song, state.format, Goal.Send)
+                }, key, icon = RessoaIcons.Share)
+                PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
+            }
+            Ringtones { kind ->
+                if (state.delivery.canSetRingtone) {
+                    state.start(song, ShareFormat.WAV, Goal.Ringtone(kind, use = true))
+                } else {
+                    state.asking = kind
+                }
+            }
+        }
+    }
+}
+
+/** O que o formato é ou, depois de um pedido, o que aconteceu com ele. */
+@Composable
+private fun Notice(format: ShareFormat, song: Song, job: ShareJob?) {
+    val m = Ressoa.material
+    val failed = job?.phase as? Phase.Failed
+    val news = when {
+        failed != null -> stringResource(if (failed.noRoom) R.string.failed_room else R.string.failed)
+        job?.phase is Phase.Ready -> when (val goal = job.goal) {
+            Goal.Send -> null
+            Goal.Keep -> stringResource(R.string.kept, job.format.folder)
+            is Goal.Ringtone -> stringResource(if (goal.use) goal.kind.done else R.string.ringtone_listed)
+        }
+        else -> null
+    }
+    val about = stringResource(format.about)
+    val size = format.size(remember(song) { song.seconds })
+    val measured = size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
+    val text = news ?: if (measured == null) about else stringResource(R.string.about_size, about, measured)
+    Text(
+        text, Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
+        style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
+    )
+}
+
+@Composable
+private fun Ringtones(onPick: (RingtoneKind) -> Unit) {
+    val m = Ressoa.material
+    Text(
+        stringResource(R.string.ringtone_title),
+        Modifier.fillMaxWidth().padding(top = 18.dp).drawBehind { engravedLine(m, 0f) }.padding(top = 12.dp, bottom = 8.dp)
+            .semantics { heading() },
+        style = RessoaType.material.titleSmall, color = m.resting,
+    )
+    // Três palavras compridas não cabem lado a lado em letra grande, e encolher uma delas é tirar o que a pessoa pediu.
+    if (LocalDensity.current.fontScale > 1.4f) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (kind in RingtoneKind.entries) {
+                PlateKey(stringResource(kind.label), { onPick(kind) }, Modifier.fillMaxWidth().heightIn(min = 52.dp))
+            }
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (kind in RingtoneKind.entries) {
+                PlateKey(stringResource(kind.label), { onPick(kind) }, Modifier.weight(1f).heightIn(min = 48.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Permission(state: ShareState, song: Song) {
+    val context = LocalContext.current
+    Text(
+        stringResource(R.string.ringtone_ask),
+        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        style = RessoaType.material.bodyLarge, color = Ressoa.material.grain,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        val key = Modifier.weight(1f).heightIn(min = 52.dp)
+        PlateKey(stringResource(R.string.ringtone_settings), { context.startActivity(state.delivery.permissionScreen()) }, key)
+        PlateKey(stringResource(R.string.ringtone_list), {
+            state.asking?.let { state.start(song, ShareFormat.WAV, Goal.Ringtone(it, use = false)) }
+        }, key)
+    }
+}
+
+@Composable
+private fun Working(state: ShareState, job: ShareJob) {
+    val m = Ressoa.material
+    val waiting = job.phase == Phase.Waiting
+    val percent = (job.progress * 100).roundToInt()
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp).semantics(mergeDescendants = true) {
+            progressBarRangeInfo = if (waiting) ProgressBarRangeInfo.Indeterminate else ProgressBarRangeInfo(job.progress, 0f..1f)
+        },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            val doing = when {
+                job.goal is Goal.Ringtone -> R.string.working_ringtone
+                job.format == ShareFormat.VIDEO -> R.string.working_video
+                else -> R.string.working
+            }
+            Text(stringResource(if (waiting) R.string.waiting else doing), style = RessoaType.material.titleMedium, color = m.grain)
+            Text(stringResource(R.string.working_leave), style = RessoaType.material.bodyMedium, color = m.resting)
+        }
+        if (!waiting) Text("$percent%", style = RessoaType.material.headlineMedium, color = m.grain)
+    }
+    PlateKey(stringResource(R.string.cancel), { state.cancel(job) }, Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp))
+}
+
+/** O fim de um arquivo aberto de fora: a música guardada segue para [onSong]; o que não abriu diz por quê. */
+@Composable
+fun ArrivalSheet(state: ShareState, onSong: (songId: String) -> Unit, modifier: Modifier = Modifier) {
+    val arrival = state.arrival
+    LaunchedEffect(arrival) {
+        if (arrival !is Arrival.Opened) return@LaunchedEffect
+        state.arrival = null
+        onSong(arrival.songId)
+    }
+    var last by remember { mutableStateOf<Arrival.Refused?>(null) }
+    if (arrival is Arrival.Refused) last = arrival
+    val refused = last ?: return
+    PlateSheet(
+        arrival is Arrival.Refused, stringResource(R.string.refused_title), { state.arrival = null },
+        modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)),
+    ) {
+        Text(
+            stringResource(refused.error.reason), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            style = RessoaType.material.bodyLarge, color = Ressoa.material.grain,
+        )
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+}
+
+private val ShareFormat.label: Int
+    @StringRes get() = when (this) {
+        ShareFormat.AUDIO -> R.string.format_audio
+        ShareFormat.VIDEO -> R.string.format_video
+        ShareFormat.WAV -> R.string.format_wav
+        ShareFormat.MIDI -> R.string.format_midi
+        ShareFormat.RESSOA -> R.string.format_ressoa
+    }
+
+private val ShareFormat.about: Int
+    @StringRes get() = when (this) {
+        ShareFormat.AUDIO -> R.string.about_audio
+        ShareFormat.VIDEO -> R.string.about_video
+        ShareFormat.WAV -> R.string.about_wav
+        ShareFormat.MIDI -> R.string.about_midi
+        ShareFormat.RESSOA -> R.string.about_ressoa
+    }
+
+/** Como o Android mostra a pasta no gerenciador de arquivos. */
+private val ShareFormat.folder: String
+    get() = when (this) {
+        ShareFormat.VIDEO -> "Movies/Ressoa"
+        ShareFormat.RESSOA -> "Download/Ressoa"
+        else -> "Music/Ressoa"
+    }
+
+private val RingtoneKind.label: Int
+    @StringRes get() = when (this) {
+        RingtoneKind.CALL -> R.string.ringtone_call
+        RingtoneKind.NOTIFICATION -> R.string.ringtone_notification
+        RingtoneKind.ALARM -> R.string.ringtone_alarm
+    }
+
+private val RingtoneKind.done: Int
+    @StringRes get() = when (this) {
+        RingtoneKind.CALL -> R.string.ringtone_set_call
+        RingtoneKind.NOTIFICATION -> R.string.ringtone_set_notification
+        RingtoneKind.ALARM -> R.string.ringtone_set_alarm
+    }
+
+private val RessoaFileError?.reason: Int
+    @StringRes get() = when (this) {
+        null -> R.string.refused_read
+        RessoaFileError.NOT_RESSOA -> R.string.refused_not_ressoa
+        RessoaFileError.DAMAGED -> R.string.refused_damaged
+        RessoaFileError.NEWER_VERSION -> R.string.refused_newer
+        RessoaFileError.TOO_LARGE, RessoaFileError.OUT_OF_LIMITS -> R.string.refused_limits
+    }
