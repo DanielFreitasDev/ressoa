@@ -8,7 +8,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Acorde, Arranjo, Fonte, Som, acordes_das_notas, corta
-from levadas import dedilhado, sem_choques
+from levadas import dedilhado, sem_borrao, sem_choques
 
 C = F(4)
 VOLTA = 21 * C
@@ -80,10 +80,11 @@ def monta() -> Arranjo:
     for em, de, ate in ((um, GLORIA2, F(80)), (dois, GLORIA1, F(80)), (ultimo - GLORIA2, GLORIA2, F(80))):
         for s in corta(grave, de, ate):
             if s.inicio % 2 == 0:
-                sinos.poe([Som(em + s.inicio, F(2), next(n for n in range(64, 76) if (n - s.altura) % 12 == 0), 0 if s.inicio % 4 == 0 else -6)])
+                segue = [c for t, c in lida if t <= s.inicio + 1][-1].classes  # o acorde do tempo seguinte
+                sinos.poe([Som(em + s.inicio, F(2 if s.altura % 12 in segue else 1), next(n for n in range(64, 76) if (n - s.altura) % 12 == 0), 0 if s.inicio % 4 == 0 else -6)])
     sinos.poe([Som(final + k, F(8) - k, n, 4 - 2 * k) for k, n in enumerate((77, 72, 69, 65))])
     harpa.poe([Som(final + F(k, 4), F(8) - F(k, 4), n, 2) for k, n in enumerate((41, 48, 53, 57, 60, 65, 69, 72, 77, 81, 84, 89))])
-    harpa.sons = sem_choques(harpa.sons, melodias)
+    harpa.sons = sem_borrao(sem_choques(harpa.sons, melodias))
 
     a.secao(0, "INTRO", "Sinos ao longe")
     a.secao(um, "A", "Caixinha e harpa")
@@ -104,4 +105,5 @@ def monta() -> Arranjo:
     a.respira(ultimo, 0.88)
     a.andamento(dois, 118)
     a.desliza(ultimo + 14, final, 76)
+    a.acorde_final(4.7)
     return a

@@ -63,7 +63,7 @@ def monta() -> Arranjo:
     for k, altura in enumerate((46, 53, 58, 62, 65, 70, 74, 77)):
         inicio = ultimo + F(k, 4)
         harpa.poe([Som(inicio, a.fim - inicio, altura, -k)])
-    celesta.poe([Som(ultimo + F(5, 2), F(3), 94, -4), Som(ultimo + F(5, 2), F(3), 89, -8)])
+    celesta.poe([Som(ultimo + 2, F(1), 94, -4), Som(ultimo + 2, F(1), 89, -8)])
 
     a.secao(0, "INTRO", "Harpa")
     a.secao(um, "A", "Flauta sozinha")
@@ -83,4 +83,5 @@ def monta() -> Arranjo:
     a.andamento(tres, 57)
     a.andamento(fim_das_voltas, 50)
     a.desliza(fim_das_voltas + 1, ultimo, 38)
+    a.acorde_final(4.7)
     return a

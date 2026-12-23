@@ -65,16 +65,20 @@ def monta() -> Arranjo:
     trompetes.poe(corta(contralto, REFRAO + 16, FIM), ultimo, forca=-6)
 
     # violinos: notas longas por cima, da metade da segunda estrofe em diante
-    violinos.poe(contracanto(harmonia, segunda + 36, segunda + REFRAO, (76, 88), m2))
+    # nos compassos 31 e 32 a harmonia muda a cada tempo, e a linha anda junto com ela
+    alto = [s for s in contracanto(harmonia, segunda + 36, segunda + REFRAO, (76, 88), m2) if not 120 <= s.inicio < 128]
+    violinos.poe(alto + [Som(F(t), F(d), n) for t, d, n in ((120, 1, 81), (121, 1, 80), (122, 2, 81), (124, 1, 80), (125, 3, 81))])
     violinos.poe(corta(soprano, REFRAO + 16, FIM), ultimo, transpoe=12)
 
     # sinos: dois toques abrem a música, e no refrão final eles marcam cada compasso com uma nota do acorde
     sinos.poe([Som(F(0), F(4), 69, 16), Som(F(2), F(4), 69, 6)])
     sinos.poe([Som(CANTO + segunda - 3 + k, F(4), n, -4) for k, n in enumerate((69, 76))])
     for k in range(int(ultimo + 52), int(final), 2):
-        classe = _acorde(harmonia, F(k)).classes[0 if k % 4 == 0 else 2]
-        sinos.poe([Som(F(k), F(2), next(n for n in range(64, 77) if n % 12 == classe), 0 if k % 4 == 0 else -8)])
-    sinos.poe([Som(final + k, F(8) - k, n, -k) for k, n in enumerate((69, 76, 73, 69, 64))])
+        # o sino dura dois tempos: a nota precisa servir aos dois acordes
+        agora, depois = _acorde(harmonia, F(k)).classes, _acorde(harmonia, F(k + 1)).classes
+        classe = next((agora[i] for i in ((0, 2, 1) if k % 4 == 0 else (2, 0, 1)) if agora[i] in depois), agora[0])
+        sinos.poe([Som(F(k), F(2 if classe in depois else 1), next(n for n in range(64, 77) if n % 12 == classe), 0 if k % 4 == 0 else -8)])
+    sinos.poe([Som(final + F(3 * k, 4), F(4) - F(3 * k, 4), n, -k) for k, n in enumerate((69, 76, 73, 69, 64))])
 
     # tímpano: só nas notas em que o baixo é Lá, Mi ou Ré
     def bate(de: F, ate: F, desloca: F) -> None:
@@ -87,7 +91,7 @@ def monta() -> Arranjo:
     timpano.poe(rufo(ultimo + REFRAO - 1, 1, 40, -16, -4))
     timpano.poe([Som(ultimo + REFRAO + t, F(1), n, 0) for t, n in ((0, 45), (8, 45))])
     timpano.poe(rufo(final - 2, 2, 40, -14, 2))
-    timpano.poe(rufo(final, 4, 45, 0, -14) + [Som(final + 4, F(4), 45, 4)])
+    timpano.poe(rufo(final, 3, 45, 0, -14) + [Som(final + 3, F(1), 45, 4)])
 
     # o último acorde segura até o fim em todos os naipes
     for faixa in (orgao, pedaleira, coro, trompetes, violinos):
@@ -114,4 +118,5 @@ def monta() -> Arranjo:
     a.andamento(segunda + CANTO, 102)
     a.andamento(ultimo + REFRAO, 94)
     a.desliza(final - 8, final, 62)
+    a.acorde_final(3.8, de=final)
     return a
