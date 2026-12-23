@@ -2,6 +2,8 @@ package app.ressoa.theory.skins
 
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Song
+import app.ressoa.theory.mix.AutoMix
+import app.ressoa.theory.mix.Places
 
 /** O que a roupagem precisa saber de fora da música. */
 data class SkinContext(
@@ -25,13 +27,14 @@ enum class Skin(val pt: String, val en: String) {
     fun dress(song: Song, context: SkinContext = SkinContext()): Song {
         if (this == INSTRUMENTS || song.noteCount == 0) return song
         val layers = Layers(song)
+        // Quem veste troca os instrumentos, e com eles o volume de cada faixa.
         return when (this) {
             INSTRUMENTS -> song
-            PURE_WAVES -> PureWaves(layers).dress()
-            CHIPTUNE -> Chiptune(layers).dress()
-            MUSIC_BOX -> MusicBox(layers).dress()
-            ELECTRONIC -> Electronic(layers).dress()
-            SPEAKER_SHAKER -> SpeakerShaker(layers, context).dress()
+            PURE_WAVES -> AutoMix.mix(PureWaves(layers).dress())
+            CHIPTUNE -> AutoMix.mix(Chiptune(layers).dress())
+            MUSIC_BOX -> AutoMix.mix(MusicBox(layers).dress())
+            ELECTRONIC -> AutoMix.mix(Electronic(layers).dress(), Places.CLUB)
+            SPEAKER_SHAKER -> AutoMix.mix(SpeakerShaker(layers, context).dress(), Places.SHAKER)
         }
     }
 }

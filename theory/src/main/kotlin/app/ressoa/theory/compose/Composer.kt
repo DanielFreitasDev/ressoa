@@ -13,6 +13,8 @@ import app.ressoa.theory.TempoMap
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.Track
+import app.ressoa.theory.mix.AutoMix
+import app.ressoa.theory.mix.Places
 import kotlin.math.abs
 
 /** Escreve músicas inteiras. A mesma entrada dá sempre a mesma música. */
@@ -98,7 +100,8 @@ object Composer {
                 .write(plan.sections)
         }
         val tracks = (kept + arranger.arrange(melody, kept)).sortedBy { it.role.ordinal }
-        if (base != null) return base.copy(id = id(request), tracks = tracks, seed = request.seed)
+        val places = if (style.club == null) Places.SONG else Places.CLUB
+        if (base != null) return AutoMix.mix(base.copy(id = id(request), tracks = tracks, seed = request.seed), places, kept)
         val song = Song(
             id = id(request),
             title = Titles.of(style, request.mood, rng.fork("título")),
@@ -120,7 +123,7 @@ object Composer {
         val bpm = (plan.form.bpm * TempoMap(song).seconds(song.lengthTicks) / request.seconds).coerceIn(style.bpm)
             // Na pista, andamento inteiro: é como quem mistura músicas conta.
             .let { if (style.club == null) it else Math.round(it).toDouble() }
-        return song.copy(tempos = tempos(plan, bpm))
+        return AutoMix.mix(song.copy(tempos = tempos(plan, bpm)), places)
     }
 
     private fun id(request: ComposeRequest): String =

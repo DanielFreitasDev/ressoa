@@ -1,6 +1,7 @@
 package app.ressoa.theory.vary
 
 import app.ressoa.theory.Song
+import app.ressoa.theory.mix.AutoMix
 import app.ressoa.theory.suggest.Harmony
 import kotlin.random.Random
 
@@ -34,7 +35,10 @@ data class Variation(
     val mode: ModeChange = ModeChange.KEEP,
     val ornaments: Set<Ornament> = emptySet(),
     val seed: Long = 0,
-)
+) {
+    /** O acompanhamento é escrito de novo, e o volume medido no arranjo original deixa de valer. */
+    val rewritesBacking: Boolean get() = rhythm != RhythmChange.KEEP && rhythm != RhythmChange.SYNCOPATED
+}
 
 /**
  * Recria a música mantendo o tema: o ritmo muda quando as notas soam, o modo muda a cor delas e os enfeites só acrescentam.
@@ -45,5 +49,6 @@ fun Song.vary(variation: Variation): Song {
     val withChords = copy(chords = Harmony.of(this))
     val moded = ModeSwap.apply(withChords, variation.mode)
     val grooved = RhythmSwap.apply(moded, variation.rhythm, Random(variation.seed))
-    return Ornaments.apply(grooved, variation.ornaments, Random(variation.seed + 1))
+    val ornamented = Ornaments.apply(grooved, variation.ornaments, Random(variation.seed + 1))
+    return if (variation.rewritesBacking) AutoMix.mix(ornamented) else ornamented
 }

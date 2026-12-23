@@ -10,6 +10,7 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
+import app.ressoa.theory.mix.recast
 import app.ressoa.theory.vary.ModeChange
 import app.ressoa.theory.vary.Variation
 import app.ressoa.theory.vary.vary
@@ -223,7 +224,7 @@ class SongEditor private constructor(
     }
 
     fun setTimbre(track: Int, timbre: String): SongEditor = edit { s ->
-        s.copy(song = s.song.withTrack(track) { if (fits(it.role, timbre)) it.copy(timbre = timbre) else it })
+        s.copy(song = s.song.withTrack(track) { if (fits(it.role, timbre)) s.song.recast(it, timbre) else it })
     }
 
     fun rename(track: Int, name: String): SongEditor = edit { s -> s.copy(song = s.song.withTrack(track) { it.copy(name = name) }) }

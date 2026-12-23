@@ -8,6 +8,7 @@ import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
+import app.ressoa.theory.mix.withGain
 import kotlin.math.roundToInt
 
 /**

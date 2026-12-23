@@ -1,0 +1,149 @@
+package app.ressoa.theory.mix
+
+import app.ressoa.theory.AutomationLane
+import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.TempoMap
+import app.ressoa.theory.Track
+import kotlin.math.log10
+import kotlin.math.log2
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+/**
+ * Estima quanto uma faixa soa sem tocá-la: soma a energia de cada nota como o ouvido a pesa (norma BS.1770). O comportamento de cada
+ * timbre foi medido no computador, com o motor e os sons de verdade (`tools/estudio.sh timbres`).
+ */
+object LoudnessModel {
+    /** O volume da faixa, em LUFS, nos últimos 400 ms, a cada 100 ms. Sem som, [SILENCE]. */
+    fun moments(song: Song, track: Track, map: TempoMap = TempoMap(song)): DoubleArray {
+        val steps = DoubleArray((map.seconds(song.lengthTicks) / STEP).toInt() + TAIL)
+        val drums = track.role == Role.DRUMS
+        val level = TimbreLevels[track.timbre]
+        for (note in track.notes) {
+            val from = map.seconds(note.start)
+            val held = map.seconds(note.end) - from
+            level.spread(note.pitch, note.velocity / 127.0, held, from, drums, steps)
+        }
+        val curve = track.automation.firstOrNull { it.target == AutomationTarget.GAIN_DB && it.points.isNotEmpty() }
+        return DoubleArray(steps.size) { i ->
+            var sum = 0.0
+            for (k in max(0, i - WINDOW + 1)..i) sum += steps[k]
+            db(sum / (WINDOW * STEP))?.plus(curve?.at(map.tick(i * STEP)) ?: track.sound.gainDb.toDouble()) ?: SILENCE
+        }
+    }
+
+    /** A curva de volume vale no lugar do ganho da faixa. */
+    private fun AutomationLane.at(tick: Double): Double {
+        val next = points.indexOfFirst { it.tick > tick }
+        if (next <= 0) return (if (next == 0) points.first() else points.last()).value.toDouble()
+        val (a, b) = points[next - 1] to points[next]
+        return a.value + (b.value - a.value) * (tick - a.tick) / (b.tick - a.tick)
+    }
+
+    /** O volume integrado de uma lista de momentos, com os mesmos cortes de silêncio da norma. */
+    fun integrated(moments: DoubleArray): Double {
+        val audible = moments.filter { it > -70.0 }
+        if (audible.isEmpty()) return SILENCE
+        val gate = mean(audible) - 10.0
+        return mean(audible.filter { it > gate })
+    }
+
+    /**
+     * O volume depois do compressor da mesa (`Mixer::Glue`, com a mesma curva e o mesmo ganho automático): ele levanta a música suave
+     * e segura a forte. A distância entre o volume e os picos que ele enxerga foi ajustada em 15 músicas medidas.
+     */
+    fun glued(lufs: Double, glue: Float): Double {
+        if (glue <= 0f || lufs <= SILENCE) return lufs
+        val threshold = -12.0 - 12.0 * glue
+        val slope = 1 - 1 / (1 + 2.0 * glue)
+        fun cut(over: Double) = when {
+            over <= -KNEE / 2 -> 0.0
+            over >= KNEE / 2 -> slope * over
+            else -> slope * (over + KNEE / 2).pow(2) / (2 * KNEE)
+        }
+        return lufs + cut(-threshold) / 2 - cut(lufs + PEAKS - threshold)
+    }
+
+    private fun mean(levels: List<Double>) = 10 * log10(levels.sumOf { 10.0.pow(it / 10) } / levels.size)
+
+    private fun db(power: Double): Double? = if (power > 1e-12) 10 * log10(power) - 0.691 else null
+
+    const val SILENCE = -120.0
+    private const val KNEE = 10.0
+    private const val PEAKS = 3.4
+    internal const val STEP = 0.1
+    private const val WINDOW = 4
+
+    /** Três segundos depois da última nota. */
+    private const val TAIL = 30
+}
+
+/** Como um timbre se comporta, medido em três alturas. */
+internal class TimbreLevel(
+    private val pitches: IntArray,
+    /** A energia acumulada da nota presa, com força 0,8, nos tempos de [TIMES]. */
+    private val energy: Array<DoubleArray>,
+    /** Quantos dB muda ao dobrar a força. */
+    private val touch: Double,
+    /** Quanto tempo de som sobra depois de soltar, em segundos do volume que havia. */
+    private val release: Double,
+) {
+    /** Reparte a energia de uma nota pelos passos de tempo de [steps]. */
+    fun spread(pitch: Int, velocity: Double, held: Double, from: Double, drum: Boolean, steps: DoubleArray) {
+        val gain = 10.0.pow(touch * log2(max(velocity, 0.02) / 0.8) / 10)
+        // Na bateria cada peça tem a sua medida, e o som não depende de quanto a nota dura.
+        val at = if (drum) pitches.indexOf(pitch).let { if (it < 0) return else it.toDouble() } else place(pitch)
+        val length = if (drum) TIMES.last() else held
+        var step = (from / LoudnessModel.STEP).toInt()
+        var before = 0.0
+        var time = 0.0
+        while (step < steps.size && time < length) {
+            time = min((step + 1) * LoudnessModel.STEP - from, length)
+            val now = energy(at, time)
+            steps[step] += (now - before) * gain
+            before = now
+            if (time < length) step++
+        }
+        if (drum) return
+        val last = energy(at, length) - energy(at, max(0.0, length - 0.05))
+        val tail = last / min(0.05, length) * release * gain
+        // O rabo da nota cai pela metade a cada passo: a soma é a mesma, e o ouvido não percebe a forma dele.
+        var left = tail
+        while (step < steps.size && left > tail * 0.05) {
+            steps[step++] += left / 2
+            left /= 2
+        }
+    }
+
+    private fun place(pitch: Int): Double = when {
+        pitch <= pitches[0] -> 0.0
+        pitch >= pitches[2] -> 2.0
+        pitch <= pitches[1] -> (pitch - pitches[0]) / (pitches[1] - pitches[0]).toDouble()
+        else -> 1 + (pitch - pitches[1]) / (pitches[2] - pitches[1]).toDouble()
+    }
+
+    private fun energy(at: Double, time: Double): Double {
+        val low = min(at.toInt(), energy.lastIndex)
+        val high = min(low + 1, energy.lastIndex)
+        return energy(energy[low], time) + (energy(energy[high], time) - energy(energy[low], time)) * (at - low)
+    }
+
+    private fun energy(curve: DoubleArray, time: Double): Double {
+        val k = TIMES.indexOfFirst { time <= it }
+        if (k < 0) {
+            // Mais longa que a medida: segue no passo do último trecho.
+            val rate = (curve.last() - curve[curve.size - 2]) / (TIMES.last() - TIMES[TIMES.size - 2])
+            return curve.last() + rate * (time - TIMES.last())
+        }
+        val t0 = if (k == 0) 0.0 else TIMES[k - 1]
+        val e0 = if (k == 0) 0.0 else curve[k - 1]
+        return e0 + (curve[k] - e0) * (time - t0) / (TIMES[k] - t0)
+    }
+
+    companion object {
+        val TIMES = doubleArrayOf(0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2)
+    }
+}

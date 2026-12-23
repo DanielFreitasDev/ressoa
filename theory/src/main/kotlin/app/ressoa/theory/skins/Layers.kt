@@ -133,18 +133,6 @@ internal fun fitTrack(notes: List<Note>, timbre: String): List<Note> {
 internal fun lane(target: AutomationTarget, points: List<Pair<Int, Float>>) =
     AutomationLane(target, points.sortedBy { it.first }.distinctBy { it.first }.map { (t, v) -> AutomationPoint(t, v) })
 
-/** Muda o ganho da faixa, e junto a curva de volume, que vale no lugar dele. */
-internal fun Track.withGain(gainDb: Float): Track {
-    val change = gainDb - sound.gainDb
-    return copy(
-        sound = sound.copy(gainDb = gainDb),
-        automation = automation.map { lane ->
-            if (lane.target != AutomationTarget.GAIN_DB) return@map lane
-            lane.copy(points = lane.points.map { it.copy(value = it.value + change) })
-        },
-    )
-}
-
 /** Vai e vem entre dois valores a cada [barsEach] compassos: um filtro ou volume que respira. */
 internal fun Layers.breathe(target: AutomationTarget, low: Float, high: Float, barsEach: Int = 4): AutomationLane {
     val turns = bars.filter { it.index % barsEach == 0 }.map { it.start } + song.lengthTicks
