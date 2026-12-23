@@ -27,6 +27,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Completa o SDK do Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "ndk;30.0.16248370" "cmake;4.4.5" > /dev/null
+      - name: Instala o ffmpeg, que confere os arquivos exportados
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: Testes
         run: tools/testes.sh
       - name: APK
