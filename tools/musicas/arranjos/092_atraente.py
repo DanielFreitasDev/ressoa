@@ -8,7 +8,7 @@ do trio para a última polca é a da edição para flauta de 1932.
 from fractions import Fraction as F
 
 from abc_leitor import le_abc
-from arranjo import Arranjo, Fonte, Som, corta, move, toca
+from arranjo import Arranjo, Fonte, Som, cifra, corta, move, toca
 from levadas import PANDEIRO, TRIANGULO, acordes, contracanto, percussao, sem_choques
 from partitura import notas
 
@@ -83,6 +83,9 @@ def monta() -> Arranjo:
     a.corrige(B + c(29) - c(23) + F(5, 4), 76, lido)
     a.corrige(B + c(29) - c(23) + F(7, 4), 72, lido)
     a.corrige(B + c(32) - c(23) + F(3, 2), 76, lido)
+    for t in (T1, T2):
+        a.corrige(t + c(49) - c(43) + F(7, 4), 76, "o bequadro do compasso 49 vale para os dois Mi, na mesma linha da pauta; a edição para flauta de 1932 "
+                                                   "(compasso 48) escreve o bequadro nas duas vezes")
     a.fermata(F(3))
     canto = next(x for x in a.faixas if x.papel == "MELODY").sons[:]
     # apojaturas da introdução e da volta dela (compassos 37 a 40), sempre meio tom abaixo da nota
@@ -98,6 +101,9 @@ def monta() -> Arranjo:
     harmonia = a.acordes([(F(0), x) for _, x in f.cifras(c(6), c(7))[:1]])
     harmonia += a.acordes(sorted(f.cifras_dos_trechos(trechos[:8]), key=lambda x: x[0]))
     harmonia += a.acordes([(FIM, f.cifras(c(20), c(21))[0][1])])
+    # o compasso 44 tem cifra de Mi bemol nas duas edições do Acervo; faltou em a.abc
+    harmonia += a.acordes([(t + BARRA, cifra("Eb")) for t in (T1, T2)])
+    harmonia.sort(key=lambda x: x[0])
 
     # a mão esquerda inteira, em cada parte: (texto, tom, onde)
     polca, casa, solto = le(POLCA), le("[F,A,CF]4 z4 |"), le("[F,A,CF]2z2 z4 |")
@@ -123,6 +129,13 @@ def monta() -> Arranjo:
     oficleide.poe(contracanto(harmonia, A3, em(71), (50, 64), canto, F(1)), forca=-1)
     oficleide.poe(contracanto(harmonia, T2, em(103), (50, 63), canto, F(1)))
     oficleide.poe(contracanto(harmonia, A4, FIM, (50, 64), canto, F(1)), forca=2)
+    # no fim dos compassos 44 e 52 a mão esquerda passa sozinha por Mi natural: quem toca Mi bemol se cala
+    for passa in (t + BARRA * k + F(3, 2) for t in (T1, T2) for k in (1, 9)):
+        cavaco.sons = [s for s in cavaco.sons if not passa <= s.inicio < passa + F(1, 2)]
+        presas = [s for s in oficleide.sons if s.inicio < passa < s.fim]
+        oficleide.sons = [s for s in oficleide.sons if s not in presas]
+        for s in presas:
+            oficleide.sons += [Som(ini, fim - ini, s.altura, s.forca) for ini, fim in ((s.inicio, passa), (passa + F(1, 2), s.fim)) if fim > ini]
     # clarinete: dobra os staccatos uma oitava abaixo, puxa o trio repetido e fecha a última polca
     dobra = lambda de, ate: [Som(s.inicio, s.duracao, s.altura - 12) for s in canto if de <= s.inicio < ate and s.altura - 12 >= 50]
     clarinete.poe(toca(dobra(*solta), 0.6))

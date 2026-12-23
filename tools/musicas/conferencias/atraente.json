@@ -142,6 +142,18 @@
    "ate": 44881
   },
   {
+   "tipo": "melodia",
+   "motivo": "o bequadro do compasso 49 vale para os dois Mi, na mesma linha da pauta; a edição para flauta de 1932 (compasso 48) escreve o bequadro nas duas vezes",
+   "de": 75720,
+   "ate": 75721
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "o bequadro do compasso 49 vale para os dois Mi, na mesma linha da pauta; a edição para flauta de 1932 (compasso 48) escreve o bequadro nas duas vezes",
+   "de": 91080,
+   "ate": 91081
+  },
+  {
    "tipo": "tom",
    "motivo": "a armadura é de Fá maior, mas o tema mora na dominante, Dó com sétima, e só resolve no fim de cada parte",
    "em": 0
