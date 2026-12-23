@@ -58,7 +58,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,11 +102,11 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
     val rows = if (drums) state.rows() else emptyList()
     val keysWide = if (drums) PIECES else KEYS
 
+    BoxWithConstraints(modifier) {
         val edge = with(density) { 9.dp.roundToPx() }
         // Em uma placa baixa, a linha dos acordes vira linha de nota.
         val chords = constraints.maxHeight >= text.line * 2 + edge + with(density) { (BoardView.LEAST_ROWS * BoardView.ROW).dp.roundToPx() }
         val rulerPx = text.line * (if (chords) 2 else 1) + edge
-    BoxWithConstraints(modifier) {
         val ruler = with(density) { rulerPx.toDp() }
         with(density) {
             val wide = constraints.maxWidth - keysWide.toPx()
@@ -227,8 +226,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
         )
         if (drums) MorePieces(state, cutName = small, chords, Modifier.size(PIECES, if (chords) max(ruler, 48.dp) else ruler))
         if (readerIsOn()) {
-            if (drums) StepsForReader(state, now, keysWide, ruler)
-            else NotesForReader(state, now, Modifier.padding(start = keysWide, top = ruler).fillMaxSize())
+            if (drums) StepsForReader(state, now, inside) else NotesForReader(state, now, inside)
         }
     }
 }
@@ -303,39 +301,59 @@ private fun readerIsOn(): Boolean {
 }
 
 /**
- * Os passos do compasso da agulha para quem usa a tela de ouvido: uma caixa invisível em cima de cada um, que diz se há batida e a
- * põe ou tira. Só existe com o leitor de tela ligado.
+ * Uma grade invisível sobre a placa para quem usa a tela de ouvido: casas do tamanho do dedo, na ordem de leitura. O que não couber na
+ * altura rola, então nada fica fora do alcance por estar fora da vista. [columns] recebe quantas colunas e linhas cabem.
  */
 @Composable
-private fun StepsForReader(state: EditorState, bar: Int, keys: Dp, ruler: Dp) {
+private fun SpotGrid(
+    modifier: Modifier, columns: (most: Int, lines: Int) -> Int, rows: (columns: Int) -> Int,
+    content: @Composable (columns: Int, spot: (Int) -> Modifier) -> Unit,
+) = BoxWithConstraints(modifier) {
+    val lines = (maxHeight / SPOT).toInt().coerceAtLeast(1)
+    val across = columns((maxWidth / SPOT).toInt().coerceAtLeast(1), lines)
+    val down = rows(across)
+    val wide = maxWidth / across
+    val tall = max(maxHeight / down, SPOT)
+    Box((if (down <= lines) Modifier else Modifier.verticalScroll(rememberScrollState())).size(maxWidth, tall * down)) {
+        content(across) { at -> Modifier.offset(wide * (at % across), tall * (at / across)).size(wide, tall) }
+    }
+}
+
+/** O menor alvo que se acha com o dedo sem ver a tela. */
+private val SPOT = 48.dp
+
+/**
+ * Os passos do compasso da agulha, peça por peça, também das peças fora da vista. Cada um diz se há batida e a põe ou tira. Só existe
+ * com o leitor de tela ligado.
+ */
+@Composable
+private fun StepsForReader(state: EditorState, bar: Int, modifier: Modifier) {
     val english = Ressoa.english
-    val density = LocalDensity.current
-    val view = state.view
-    val bars = state.bars
-    val start = bars.starts[bar]
-    if (view.scale == 0f) return
     val on = stringResource(R.string.reader_step_on)
     val off = stringResource(R.string.reader_step_off)
     val grid = state.grid
-    state.rows().forEachIndexed { row, drum ->
-        for (column in 0 until (bars.ticks(bar) + grid.ticks - 1) / grid.ticks) {
-            val force = state.step(drum, bar, column)
-            val x = view.x(start + column * grid.ticks)
-            val y = row * view.stepRow - view.down
-            val wide = grid.ticks * view.scale
-            if (x + wide < 0 || y + view.stepRow < 0 || x > view.width || y > view.height) continue
-            val says = stringResource(R.string.reader_step, if (english) drum.en else drum.pt, column + 1)
-            with(density) {
+    val drums = state.rows()
+    val steps = (state.bars.ticks(bar) + grid.ticks - 1) / grid.ticks
+    // Cada peça começa em uma linha nova. Se der, as linhas quebram no tempo, e não no meio dele.
+    val columns = { most: Int, _: Int -> (most downTo most / 2 + 1).firstOrNull { steps % it == 0 } ?: minOf(most, steps) }
+    val lines = { across: Int -> (steps + across - 1) / across }
+    SpotGrid(modifier, columns, { drums.size * lines(it) }) { across, spot ->
+        drums.forEachIndexed { row, drum ->
+            for (step in 0 until steps) {
+                val force = state.step(drum, bar, step)
+                val says = stringResource(R.string.reader_step, if (english) drum.en else drum.pt, step + 1)
                 Box(
-                    Modifier
-                        .offset(keys + x.coerceAtLeast(0f).toDp(), ruler + y.coerceAtLeast(0f).toDp())
-                        .size(max(wide.toDp(), 24.dp), max(view.stepRow.toDp(), 24.dp))
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = says
-                            stateDescription = if (force > 0) on else off
-                            onClick { state.setStep(drum, bar, column, if (force > 0) 0 else EditorState.VELOCITY); true }
-                        },
+                    spot(row * lines(across) * across + step).semantics {
+                        role = Role.Button
+                        contentDescription = says
+                        stateDescription = if (force > 0) on else off
+                        onClick {
+                            state.setStep(drum, bar, step, if (force > 0) 0 else EditorState.VELOCITY)
+                            state.view.reveal(state.bars.starts[bar] + step * grid.ticks)
+                            state.view.revealStepRow(row)
+                            true
+                        }
+                    },
                 )
             }
         }
@@ -355,8 +373,8 @@ private class NoteNames {
 }
 
 /**
- * As notas do compasso da agulha para quem usa a tela de ouvido: uma grade invisível sobre a placa, em ordem de tempo, com todas as
- * notas do compasso, também as que estão fora da vista ou debaixo de outra. O menu de ações faz o que os dedos fazem.
+ * As notas do compasso da agulha para quem usa a tela de ouvido, em ordem de tempo, também as que estão fora da vista ou debaixo de
+ * outra. O menu de ações faz o que os dedos fazem.
  */
 @Composable
 private fun NotesForReader(state: EditorState, bar: Int, modifier: Modifier) {
@@ -394,47 +412,36 @@ private fun NotesForReader(state: EditorState, bar: Int, modifier: Modifier) {
         stringResource(R.string.erase) to state::erase,
     )
     val hear = stringResource(R.string.reader_hear)
-    BoxWithConstraints(modifier) {
-        // O menor número de colunas que faz tudo caber na altura. Só um compasso muito cheio precisa rolar.
-        val most = (maxWidth / SPOT).toInt().coerceAtLeast(1)
-        val lines = (maxHeight / SPOT).toInt().coerceAtLeast(1)
-        val columns = ((notes.size + lines - 1) / lines).coerceIn(1, most)
-        val rows = (notes.size + columns - 1) / columns
-        val wide = maxWidth / columns
-        val tall = max(maxHeight / rows, SPOT)
-        val fits = rows <= lines
-        Box((if (fits) Modifier else Modifier.verticalScroll(rememberScrollState())).size(maxWidth, tall * rows)) {
-            notes.forEachIndexed { i, note ->
-                key(names.of(note)) {
-                    val at = (note.start - start).toFloat() / beat + 1
-                    val says = stringResource(
-                        R.string.reader_note, Pitch.name(note.pitch, english), short(at), short(note.length.toFloat() / beat),
-                    )
-                    val chosen = note in state.chosen
-                    Box(
-                        Modifier.offset(wide * (i % columns), tall * (i / columns)).size(wide, tall).semantics {
-                            role = Role.Button
-                            contentDescription = says
-                            selected = chosen
-                            // Quem muda a nota pelo menu precisa ouvir no que ela deu.
-                            if (chosen) liveRegion = LiveRegionMode.Polite
-                            onClick(hear) {
-                                state.select(listOf(note))
-                                state.view.reveal(note.start)
-                                state.preview(note.pitch, note.velocity)
-                                true
-                            }
-                            customActions = actions.map { (name, act) -> CustomAccessibilityAction(name) { act(note); true } }
-                        },
-                    )
-                }
+    // O menor número de colunas que faz tudo caber na altura. Só um compasso muito cheio precisa rolar.
+    val columns = { most: Int, lines: Int -> ((notes.size + lines - 1) / lines).coerceIn(1, most) }
+    SpotGrid(modifier, columns, { (notes.size + it - 1) / it }) { _, spot ->
+        notes.forEachIndexed { i, note ->
+            key(names.of(note)) {
+                val at = (note.start - start).toFloat() / beat + 1
+                val says = stringResource(
+                    R.string.reader_note, Pitch.name(note.pitch, english), short(at), short(note.length.toFloat() / beat),
+                )
+                val chosen = note in state.chosen
+                Box(
+                    spot(i).semantics {
+                        role = Role.Button
+                        contentDescription = says
+                        selected = chosen
+                        // Quem muda a nota pelo menu precisa ouvir no que ela deu.
+                        if (chosen) liveRegion = LiveRegionMode.Polite
+                        onClick(hear) {
+                            state.select(listOf(note))
+                            state.view.reveal(note.start)
+                            state.preview(note.pitch, note.velocity)
+                            true
+                        }
+                        customActions = actions.map { (name, act) -> CustomAccessibilityAction(name) { act(note); true } }
+                    },
+                )
             }
         }
     }
 }
-
-/** O menor alvo que se acha com o dedo sem ver a tela. */
-private val SPOT = 48.dp
 
 /** Número com até duas casas, sem zeros à toa. */
 @Composable

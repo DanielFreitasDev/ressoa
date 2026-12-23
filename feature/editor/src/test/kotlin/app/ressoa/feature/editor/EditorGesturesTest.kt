@@ -631,6 +631,31 @@ class EditorGesturesTest {
         assertTrue(state.chosen.single() in barNotes())
     }
 
+    @Test
+    fun `leitor de tela alcanca todos os passos de todas as pecas, em alvos do tamanho do dedo`() {
+        withReader(FIRST_LIGHT, Role.DRUMS)
+        compose.runOnIdle { state.allDrums = true }
+        compose.waitForIdle()
+        val density = compose.density.density
+        val drums = state.rows()
+        val bar = state.barAtCursor
+        val steps = state.bars.ticks(bar) / state.grid.ticks
+        assertTrue(drums.size * view.stepRow > view.height * 1.5f, "nenhuma peça ficou fora da vista")
+        val spots = compose.onAllNodes(hasContentDescription(", passo ", substring = true))
+        val nodes = spots.fetchSemanticsNodes()
+        assertEquals(drums.size * steps, nodes.size)
+        nodes.forEach { assertTrue(it.size.width >= 48 * density - 1 && it.size.height >= 48 * density - 1, "alvo de ${it.size}") }
+        val places = nodes.map { Rect(it.positionInRoot, it.size.toSize()).deflate(1f) }
+        places.forEachIndexed { i, a -> assertTrue(places.drop(i + 1).none { it.overlaps(a) }, "um alvo cobre o outro") }
+
+        val last = drums.last()
+        val before = state.step(last, bar, steps - 1) > 0
+        compose.onNode(hasContentDescription("${last.pt}, passo $steps")).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertEquals(!before, state.step(last, bar, steps - 1) > 0)
+        assertTrue(at(last, bar, 0).y < corner.y + view.height, "a peça mudada não veio para a vista")
+    }
+
     private fun undoSteps(): Int {
         var steps = 0
         while (state.editor?.canUndo == true) {
