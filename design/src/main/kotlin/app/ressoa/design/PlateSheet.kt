@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
@@ -129,6 +132,32 @@ fun PlateSheet(
                 IconButton(onDismiss) { Icon(RessoaIcons.Down, stringResource(R.string.sheet_close), Modifier.size(24.dp), tint = m.grain) }
             }
             Box(Modifier.weight(1f, fill = false)) { Column(content = content) }
+        }
+    }
+}
+
+/**
+ * As linhas de uma gaveta, uma embaixo da outra. Se não couberem todas, a parte à vista termina no fim de uma linha, e não no meio
+ * dela, e some aos poucos para dizer que há mais. Só uma linha maior que a gaveta inteira ainda aparece cortada.
+ */
+@Composable
+fun SheetColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // Onde cada linha acaba. As linhas são medidas dentro da rolagem, depois da altura dela: a conta vale para a medida seguinte.
+    var ends by remember { mutableStateOf(emptyList<Int>()) }
+    Layout(
+        content,
+        modifier
+            .layout { inside, room ->
+                val whole = ends.lastOrNull { it <= room.maxHeight }?.takeIf { it < ends.last() } ?: room.maxHeight
+                val placed = inside.measure(room.copy(minHeight = minOf(room.minHeight, whole), maxHeight = whole))
+                layout(placed.width, room.constrainHeight(placed.height)) { placed.place(0, 0) }
+            }
+            .plateScroll(),
+    ) { rows, room ->
+        val placed = rows.map { it.measure(room.copy(minHeight = 0)) }
+        ends = placed.runningFold(0) { at, row -> at + row.height }.drop(1)
+        layout(room.maxWidth, maxOf(ends.lastOrNull() ?: 0, room.minHeight)) {
+            placed.forEachIndexed { i, row -> row.place(0, ends[i] - row.height) }
         }
     }
 }

@@ -79,8 +79,8 @@ fun isWide(width: Dp, height: Dp): Boolean = width >= 560.dp && width > height &
 /** A coluna dos controles quando há duas, e também a da gaveta que os cobre. Com menos de 360 dp as teclas se espremem. */
 fun sideWidth(width: Dp): Dp = (width * 0.48f).coerceIn(360.dp, 460.dp)
 
-/** Baixo demais para o palco e os controles, um em cima do outro. */
-private fun isLow(height: Dp, font: Float): Boolean = height < 220.dp + 100.dp * font
+/** Baixo demais para o palco e os controles, um em cima do outro. Quem se arruma sem [StageFrame] usa a mesma conta. */
+fun isLow(height: Dp, font: Float): Boolean = height < 220.dp + 100.dp * font
 
 /**
  * A armação das áreas com palco: ele em cima e os controles embaixo, ao alcance do polegar; deitado, ele à esquerda e os controles
