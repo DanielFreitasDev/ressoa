@@ -134,3 +134,17 @@ porcentagem do processador reprovava ou aprovava conforme a carga da máquina. O
 ## D34. As 109 músicas aprovadas entram, não só 100
 O pedido permite incluir as reservas quando as 100 estiverem prontas. Três das 100 (010, 076 e 085) ficaram sem fonte confiável.
 Doze reservas aprovadas ocupam o lugar delas e somam mais nove.
+
+## D35. Volume de cada música guardado à parte
+As músicas saem em −16 LUFS por um ganho medido para cada uma nas seis roupagens (`songs/volumes.json`), aplicado depois do
+compressor. Um nivelador ao vivo daria trabalho ao aparelho e mudaria o volume dentro da música. O que nasce no app usa uma
+estimativa pela tabela dos timbres, com erro perto de 1 dB.
+
+## D36. Mistura automática pelo papel de cada faixa
+Os arranjos foram escritos sem ninguém ouvir. Em vez de confiar nos volumes do script, a mistura põe cada papel a uma distância
+da melodia, conforme o tipo de música (tema com acompanhamento, pista, treme-caixa). A mesma conta serve ao catálogo, às
+roupagens, ao compositor, às variações de ritmo e à troca de instrumento no editor.
+
+## D37. Estúdio no computador
+O módulo `:studio` toca as músicas pelo mesmo motor do celular e mede volume, andamento, grave e distância da melodia. Fica
+fora do app: serve para fazer e conferir, não para usar.
