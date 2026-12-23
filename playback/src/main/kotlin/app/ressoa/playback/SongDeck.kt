@@ -18,9 +18,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -107,6 +110,8 @@ class SongDeck(
 
     /** Velocidade, tom, trecho que se repete, seção e fase desta música, esteja ela no motor ou não. */
     val transport: StateFlow<SongState> = _transport.asStateFlow()
+
+    override val speed: StateFlow<Double> = _transport.map { it.speed }.stateIn(scope, SharingStarted.Eagerly, 1.0)
 
     private val _place = MutableStateFlow(SongPosition())
 

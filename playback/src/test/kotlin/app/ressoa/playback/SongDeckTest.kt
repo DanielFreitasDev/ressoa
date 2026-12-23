@@ -350,4 +350,15 @@ class SongDeckTest {
         val low = loudness()
         assertTrue(low < full / 8, "tocou com o volume antigo: $low de $full")
     }
+
+    @Test
+    fun `a tela bloqueada recebe a velocidade da musica`() {
+        val session = SessionPlayer(hub, scope)
+        deck.open(song("a", bars = 8))
+        ready("a")
+        assertEquals(1f, session.playbackParameters.speed)
+        deck.setSpeed(1.5)
+        pass(0.2)
+        assertEquals(1.5f, session.playbackParameters.speed)
+    }
 }

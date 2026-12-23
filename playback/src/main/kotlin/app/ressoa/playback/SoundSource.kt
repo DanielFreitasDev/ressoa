@@ -1,5 +1,6 @@
 package app.ressoa.playback
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** O que o celular mostra na tela bloqueada e nos botões da caixinha sobre o que está tocando. */
@@ -22,6 +23,9 @@ interface SoundSource {
     val playing: StateFlow<Boolean>
     val now: StateFlow<NowPlaying?>
 
+    /** Quantos segundos da música passam em cada segundo do relógio. A barra da tela bloqueada anda sozinha neste passo. */
+    val speed: StateFlow<Double> get() = STEADY
+
     /** Só o [SoundHub] chama as duas: quem quer tocar usa [SoundHub.play] e [SoundHub.pause]. */
     fun onPlay()
     fun onPause()
@@ -30,4 +34,8 @@ interface SoundSource {
     fun previous() = Unit
     fun seek(seconds: Double) = Unit
     fun position(): Double = 0.0
+
+    private companion object {
+        val STEADY = MutableStateFlow(1.0)
+    }
 }

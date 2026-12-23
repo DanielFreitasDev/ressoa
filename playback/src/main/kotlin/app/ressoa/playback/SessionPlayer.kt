@@ -5,6 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
@@ -23,8 +24,9 @@ class SessionPlayer(private val hub: SoundHub, scope: CoroutineScope) : SimpleBa
     init {
         scope.launch {
             @kotlin.OptIn(ExperimentalCoroutinesApi::class)
-            hub.current.flatMapLatest { source -> if (source == null) flowOf(Unit) else combine(source.playing, source.now) { _, _ -> } }
-                .collect { invalidateState() }
+            hub.current.flatMapLatest { source ->
+                if (source == null) flowOf(Unit) else combine(source.playing, source.now, source.speed) { _, _, _ -> }
+            }.collect { invalidateState() }
         }
     }
 
@@ -51,6 +53,7 @@ class SessionPlayer(private val hub: SoundHub, scope: CoroutineScope) : SimpleBa
             .setCurrentMediaItemIndex(0)
             .setPlaybackState(STATE_READY)
             .setPlayWhenReady(playing, PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            .setPlaybackParameters(PlaybackParameters(source.speed.value.toFloat()))
             .setContentPositionMs { (source.position() * 1000).toLong() }
             .build()
     }
