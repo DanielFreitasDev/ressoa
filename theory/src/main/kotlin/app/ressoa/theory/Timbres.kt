@@ -138,14 +138,18 @@ object Timbres {
 }
 
 /** Conjuntos de bateria. As peças seguem [Drum], com os números do General MIDI. */
-enum class Kit(val id: String, val pt: String, val en: String) {
+enum class Kit(
+    val id: String, val pt: String, val en: String,
+    /** Nota em que a cauda do bumbo foi feita, nos conjuntos em que ela dura o bastante para se ouvir: quem compõe a afina. */
+    val kickNote: Int? = null,
+) {
     ACOUSTIC("kit-acoustic", "Bateria acústica", "Acoustic kit"),
     BRAZIL("kit-brazil", "Percussão brasileira", "Brazilian percussion"),
     ORCHESTRA("kit-orchestra", "Percussão de orquestra", "Orchestral percussion"),
     TR808("kit-808", "808", "808"),
     TR909("kit-909", "909", "909"),
     TECHNO("kit-techno", "Techno", "Techno"),
-    HARD("kit-hard", "Bumbo pesado", "Hard kick"),
+    HARD("kit-hard", "Bumbo pesado", "Hard kick", kickNote = 31),
     BREAKS("kit-breaks", "Bateria quebrada", "Breaks"),
     TRAP("kit-trap", "Trap", "Trap"),
     LOFI("kit-lofi", "Lo-fi", "Lo-fi"),

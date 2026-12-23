@@ -3,6 +3,7 @@ package app.ressoa.theory.compose
 import app.ressoa.theory.AutomationLane
 import app.ressoa.theory.AutomationPoint
 import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
 import kotlin.math.pow
 
@@ -23,6 +24,24 @@ internal class ClubMotion(private val sections: List<SectionPlan>, private val c
             drawn.forEach { (tick, place) -> points.put(tick, value(motion, place)) }
         }
         return AutomationLane(motion.target, thin(points))
+    }
+
+    /**
+     * O volume da camada pela forma: guarda um pouco até o segundo drop, recolhe na pausa e cresce na subida. Sem isso a pausa troca a
+     * bateria por acordes e fica quase tão alta quanto o drop, e o segundo drop não tem para onde crescer.
+     */
+    fun level(role: Role, gainDb: Float): AutomationLane? {
+        if (role == Role.EFFECTS || stages.none { it == 'K' || it == 'E' }) return null
+        val calm = CALM[role] ?: 0f
+        val arrival = stages.indexOf('E')
+        val points = mutableListOf<AutomationPoint>()
+        sections.forEachIndexed { i, s ->
+            val base = gainDb - if (i < arrival) HELD_BACK else 0f
+            val from = when (stages[i]) { 'K' -> calm; 'U' -> calm / 2; else -> 0f }
+            points.put(s.start, base + from)
+            points.put(s.start + s.cells * cell, base + if (stages[i] == 'K') calm else 0f)
+        }
+        return AutomationLane(AutomationTarget.GAIN_DB, thin(points))
     }
 
     private fun MutableList<AutomationPoint>.put(tick: Int, value: Float) {
@@ -108,6 +127,14 @@ internal class ClubMotion(private val sections: List<SectionPlan>, private val c
     }
 
     private companion object {
+        /**
+         * O que cada papel muda na pausa, em dB. A melodia recua mais: sozinha, ela segura o volume da música inteira. A cama sobe,
+         * porque há compassos em que só ela toca, e sem isso a pausa vira um buraco.
+         */
+        val CALM = mapOf(Role.MELODY to -4.5f, Role.COUNTER to -3.5f, Role.HARMONY to -4.5f, Role.ARPEGGIO to -3.5f, Role.PAD to 2f)
+
+        /** O que tudo antes do segundo drop toca abaixo dele, em dB. */
+        const val HELD_BACK = 1.5f
         val FREQUENCIES = setOf(AutomationTarget.LOW_PASS_HZ, AutomationTarget.HIGH_PASS_HZ)
     }
 }

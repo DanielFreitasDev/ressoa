@@ -1,5 +1,7 @@
 package app.ressoa.theory.compose
 
+import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
@@ -52,6 +54,39 @@ class ClubStylesTest {
                 val loud = song.tracks.filter { it.role != Role.MELODY && it.role != Role.EFFECTS }
                     .filter { t -> t.notes.any { it.start < drop && it.end > drop - Song.PPQ } }
                 assertTrue(loud.isEmpty(), "${style.id}: ${loud.map { it.role }} soando antes do drop")
+            }
+        }
+    }
+
+    @Test
+    fun `o 808 só escorrega com o som ainda cheio`() {
+        val basses = (1L..6L).map { Composer.compose(ComposeRequest(ClubStyles.TRAP, Mood.SAD, 180, it)).track(Role.BASS)!!.notes }
+        basses.forEachIndexed { seed, bass ->
+            var struck = 0
+            bass.forEachIndexed { i, n ->
+                val slides = i > 0 && bass[i - 1].end >= n.start
+                if (!slides) struck = n.start
+                // Um tempo e meio depois do golpe o 808 já perdeu força: outra nota ligada sumiria.
+                assertTrue(n.start - struck <= Song.PPQ * 3 / 2, "semente $seed: nota ligada longe do golpe no tique ${n.start}")
+            }
+        }
+        assertTrue(basses.any { bass -> bass.zipWithNext().any { (a, b) -> a.end == b.start } }, "nenhum deslize em seis músicas")
+    }
+
+    @Test
+    fun `o bumbo de cauda longa segue o baixo do acorde`() {
+        val tuned = ClubStyles.all.filter { style -> style.layers.any { l -> l.timbres.any { Kit.byId(it)?.kickNote != null } } }
+        assertTrue(tuned.containsAll(listOf(ClubStyles.HARDSTYLE, ClubStyles.HARDCORE)), "${tuned.map { it.id }}")
+        tuned.forEach { style ->
+            val song = Composer.compose(ComposeRequest(style, Mood.HEROIC, 120, 4))
+            val drums = song.track(Role.DRUMS)!!
+            val note = Kit.byId(drums.timbre)!!.kickNote!!
+            val lane = drums.automation.first { it.target == AutomationTarget.PITCH_SEMITONES }.points
+            drums.notes.filter { it.pitch in DrumWriter.KICKS }.forEach { kick ->
+                val chord = song.chords.last { it.tick <= kick.start }.chord
+                val heard = note + lane.last { it.tick <= kick.start }.value.toInt()
+                assertEquals(chord.bass.mod(12), heard.mod(12), "${style.id}: bumbo fora do acorde no tique ${kick.start}")
+                assertTrue(heard in 28..39, "${style.id}: bumbo na nota $heard")
             }
         }
     }

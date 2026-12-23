@@ -29,7 +29,8 @@ internal class ClubCritic(private val song: Song) {
     }
     private val drops = blocks.filter { it.kind == SectionKind.DROP }
 
-    fun review(): List<RuleResult> = listOf(form(), lowBass(), monoSub(), sidechain(), dropOverBreak(), biggerSecondDrop(), motion())
+    fun review(): List<RuleResult> = listOf(form(), lowBass(), monoSub(), sidechain(), dropOverBreak(), biggerSecondDrop(), motion(),
+        bareBreak(), cleanEnding())
 
     private fun form(): RuleResult {
         val problems = buildList {
@@ -101,6 +102,25 @@ internal class ClubCritic(private val song: Song) {
         return RuleResult(
             Rule.SECOND_DROP, passed, "camadas %.1f para %.1f, força %.1f para %.1f".format(layers(a), layers(b), force(a), force(b)),
         )
+    }
+
+    private fun bareBreak(): RuleResult {
+        val heavy = blocks.filter { it.kind == SectionKind.BREAK }.flatMap { k ->
+            (drums + subs).filter { t -> t.notes.any { it.start in k.start until k.end } }
+                .map { "${it.role} no compasso ${k.start / bar + 1}" }
+        }
+        return RuleResult(Rule.BARE_BREAK, heavy.isEmpty(), heavy.joinToString())
+    }
+
+    /** Um semitom segurado contra a última nota soa como erro: no fim não há acorde seguinte que o explique. */
+    private fun cleanEnding(): RuleResult {
+        val last = song.track(Role.MELODY)?.notes?.lastOrNull() ?: return RuleResult(Rule.CLEAN_ENDING, false, "sem melodia")
+        val rubbing = song.tracks.filter { it.role.pitched }.filter { t ->
+            t.notes.any {
+                minOf(it.end, last.end) - maxOf(it.start, last.start) >= Song.PPQ / 2 && (it.pitch - last.pitch).mod(12) in setOf(1, 11)
+            }
+        }
+        return RuleResult(Rule.CLEAN_ENDING, rubbing.isEmpty(), rubbing.joinToString { it.timbre })
     }
 
     /** A cada 8 compassos alguma faixa entra ou sai, ou algum controle da mesa anda de verdade. */

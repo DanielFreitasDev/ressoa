@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.lang.management.ManagementFactory
 import kotlin.math.abs
+import kotlin.math.log2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -93,6 +94,15 @@ class SynthKitsTest {
                 val sound = sounds.getValue(kit).getValue(drum).sound
                 if ((0 until sound.size / 2).any { sound[it * 2] != sound[it * 2 + 1] }) add("$kit $drum sai do centro")
             }
+        }
+    }
+
+    @Test
+    fun `a cauda do bumbo afinado soa na nota que ele declara`() = check {
+        for (kit in Kit.entries) {
+            val note = kit.kickNote ?: continue
+            val heard = 69 + 12 * log2(sounds.getValue(kit).getValue(Drum.KICK).strongestHz / 440)
+            if (abs(heard - note) > 0.5) add("$kit: a cauda soa na nota $heard, e não na $note")
         }
     }
 

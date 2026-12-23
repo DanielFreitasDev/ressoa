@@ -1,8 +1,12 @@
 package app.ressoa.theory.compose
 
+import app.ressoa.theory.AutomationLane
+import app.ressoa.theory.AutomationPoint
+import app.ressoa.theory.AutomationTarget
 import app.ressoa.theory.Chord
 import app.ressoa.theory.ChordQuality
 import app.ressoa.theory.Drum
+import app.ressoa.theory.Kit
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
@@ -48,11 +52,12 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
                 is Part.Comp -> performer.backing(comp(layer, timbre, part), plan.sections, 4.0)
                 is Part.Sustain -> performer.backing(sustain(layer, timbre, part), plan.sections, 1.0)
             }
-            layer to Track(layer.role, timbre, written, name(layer, timbre), layer.sound, layer.motions.map { motion.lane(it) })
+            layer to Track(layer.role, timbre, written, name(layer, timbre), layer.sound, lanes(layer, timbre))
         }.let { drafts ->
             val low = (drafts.map { it.second } + kept).firstOrNull { it.role == Role.BASS }?.notes.orEmpty()
             drafts.map { (layer, track) -> if (layer.part == Part.Sub) track.copy(notes = sub(layer, low)) else track }
-        }.map { if (style.club == null) it else it.copy(notes = breathe(it)) }.filter { it.notes.isNotEmpty() }
+        }.map { if (style.club == null) it else it.copy(notes = breathe(it.copy(notes = soften(it, melody)))) }
+            .filter { it.notes.isNotEmpty() }
     }
 
     // --- Pista ----------------------------------------------------------------------------------------------------
@@ -69,6 +74,43 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
             }
             if (mark == '.') null else Spot(section, index, start, stages[i], mark)
         }
+    }
+
+    private fun lanes(layer: Layer, timbre: String): List<AutomationLane> {
+        val drawn = layer.motions.map { motion.lane(it) }
+        if (style.club == null) return drawn
+        val kick = if (layer.role == Role.DRUMS) Kit.byId(timbre)?.kickNote?.let { tunedKick(it) } else null
+        val level = if (drawn.none { it.target == AutomationTarget.GAIN_DB }) motion.level(layer.role, layer.sound.gainDb) else null
+        return drawn + listOfNotNull(kick, level)
+    }
+
+    /** O bumbo de cauda longa é uma nota: ela acompanha o baixo do acorde, na mesma oitava do sub. */
+    private fun tunedKick(note: Int): AutomationLane {
+        var last: Float? = null
+        val points = plan.chords.flatMap { (tick, chord) ->
+            val shift = (SUB_WIDE.first { it.mod(12) == chord.bass.mod(12) } - note).toFloat()
+            // A troca vem antes do tempo, quando a cauda do golpe anterior já morreu.
+            val at = maxOf(0, tick - KICK_AHEAD)
+            listOfNotNull(last?.takeIf { it != shift && at > 0 }?.let { AutomationPoint(at - 1, it) },
+                AutomationPoint(at, shift).takeIf { last != shift }).also { last = shift }
+        }
+        return AutomationLane(AutomationTarget.PITCH_SEMITONES, points)
+    }
+
+    /**
+     * A sétima maior e a nona raspam na melodia que segura a nota vizinha. Onde o choque dura, a voz do acorde cede e canta a nota da
+     * melodia.
+     */
+    private fun soften(track: Track, melody: List<Note>): List<Note> {
+        if (track.role != Role.HARMONY && track.role != Role.PAD && track.role != Role.ARPEGGIO) return track.notes
+        val held = melody.filter { it.length >= Song.PPQ }
+        return track.notes.map { n ->
+            val chord = plan.line.at(n.start)
+            val top = held.firstOrNull { m ->
+                minOf(m.end, n.end) - maxOf(m.start, n.start) >= Song.PPQ / 2 && (m.pitch - n.pitch).mod(12) in RUB && m.pitch in chord
+            }
+            if (top == null) n else n.copy(pitch = n.pitch + if ((top.pitch - n.pitch).mod(12) == 1) 1 else -1)
+        }.distinctBy { it.start to it.pitch }
     }
 
     /** Silêncio antes de cada drop. A melodia pode atravessá-lo, e os efeitos vivem dele. */
@@ -148,7 +190,7 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
     }
 
     private fun name(layer: Layer, timbre: String): String =
-        Timbres[timbre]?.pt ?: app.ressoa.theory.Kit.byId(timbre)?.pt ?: layer.role.name
+        Timbres[timbre]?.pt ?: Kit.byId(timbre)?.pt ?: layer.role.name
 
     // --- Forma ---------------------------------------------------------------------------------------------------
 
@@ -220,7 +262,27 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
             val text = if (spot.mark.isDigit()) feels.getValue(material).bass[spot.mark - '1'] else choice.getValue(material)
             val pattern = if (spot.start == finalCell) "R" else Grid.cell(text, spot.index)
             writer.write(pattern, spot.start, cell, tonic, layer.velocity)
-        })
+        }).let { if (layer.sound.legato && !info.sustains) reattacked(it) else it }
+    }
+
+    /**
+     * O 808 só perde força depois do golpe: ligado de ponta a ponta, ele some no meio da frase. Só escorrega o enfeite curto (oitava,
+     * quinta ou aproximação) que chega com o som ainda cheio; as outras notas soltam a tecla antes e batem de novo.
+     */
+    private fun reattacked(notes: List<Note>): List<Note> {
+        var struck = Int.MIN_VALUE / 2
+        val slides = notes.mapIndexed { i, n ->
+            val before = notes.getOrNull(i - 1)
+            val slides = before != null && before.end == n.start && n.pitch != before.pitch && n.length <= Song.PPQ &&
+                n.start - struck <= SLIDE_WITHIN &&
+                (n.pitch.mod(12) != plan.line.at(n.start).bass.mod(12) || n.pitch == before.pitch + 12)
+            if (!slides) struck = n.start
+            slides
+        }
+        return notes.mapIndexed { i, n ->
+            val next = notes.getOrNull(i + 1)
+            if (next == null || next.start != n.end || slides[i + 1]) n else n.copy(length = maxOf(n.length - LIFT, n.length / 2))
+        }
     }
 
     private fun drums(layer: Layer, feels: Map<Char, Feel>): List<Note> {
@@ -386,6 +448,18 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         /** Compassos de cada sinal de [Blocks]. */
         const val BLOCK = 4
         val SUB = 28..36
+
+        /** Uma fusa: o bumbo troca de nota antes do tempo, e o 808 solta a tecla antes do golpe seguinte. */
+        const val KICK_AHEAD = 60
+        const val LIFT = 60
+
+        /** Um tempo e meio depois do golpe o 808 já perdeu força. */
+        const val SLIDE_WITHIN = 720
+
+        /** Distâncias de um semitom, para cima ou para baixo, em qualquer oitava. */
+        val RUB = setOf(1, 11)
+
+        /** Aqui cabem as doze notas, uma vez cada. */
         val SUB_WIDE = 28..39
     }
 }

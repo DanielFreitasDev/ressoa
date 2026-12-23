@@ -35,6 +35,8 @@ enum class Rule(val pt: String, /** Só se cobra dos estilos de pista. */ val cl
     DROP_OVER_BREAK("drop com mais camadas e força que a pausa", club = true),
     SECOND_DROP("segundo drop maior que o primeiro", club = true),
     MOTION("algo muda a cada 8 compassos", club = true),
+    BARE_BREAK("pausa sem bateria e sem sub", club = true),
+    CLEAN_ENDING("nada raspa na última nota da melodia", club = true),
     ;
 }
 

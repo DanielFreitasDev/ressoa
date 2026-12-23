@@ -76,6 +76,15 @@ class ClubCriticTest {
     }
 
     @Test
+    fun `percebe pausa com bateria e fim que raspa`() {
+        val kick = Note(pause.first, 120, 36, 100)
+        assertCaught(Rule.BARE_BREAK, good.track(Role.DRUMS) { t -> t.copy(notes = (t.notes + kick).sortedBy { it.start }) })
+        val end = good.track(Role.MELODY)!!.notes.last()
+        val under = end.copy(pitch = end.pitch - 13)
+        assertCaught(Rule.CLEAN_ENDING, good.track(Role.BASS) { it.copy(notes = it.notes + under) })
+    }
+
+    @Test
     fun `percebe trecho parado`() {
         val beats = (0 until good.lengthTicks step Song.PPQ).toList()
         val frozen = good.tracks.map { t -> t.copy(notes = beats.map { Note(it, 240, t.notes[0].pitch, 90) }, automation = emptyList()) }
