@@ -41,6 +41,10 @@ internal class Paints(val m: Material) {
     val whiteKey = if (m.isDark) lerp(m.raised, m.grain, 0.18f) else Color(0xFFF9FAFB)
     val whiteKeyLine = if (m.isDark) Color(0xFF08090A) else m.outline
     val blackKey = if (m.isDark) Color(0xFF0A0B0C) else Color(0xFF2B3036)
+    /** O nome escrito na tecla branca. No escuro ela é clareada, e a tinta de repouso sumiria nela. */
+    val keyInk = if (m.isDark) lerp(m.resting, m.grain, 0.65f) else m.resting
+    /** A tecla que soa. No claro as notas agudas são claras demais para o nome escrito nelas. */
+    val litKey = Array(128) { if (m.isDark) m.note(it) else lerp(m.note(it), Color.Black, 0.06f) }
     val blackKeyEdge = lerp(blackKey, Color.White, 0.18f)
 
     fun block(pitch: Int, velocity: Int): Color = block[at(pitch, velocity)]
@@ -215,14 +219,14 @@ internal fun DrawScope.drawKeys(view: BoardView, p: Paints, names: Array<TextLay
         if (isBlack(pitch)) {
             // Atrás da preta, duas brancas se encontram.
             drawLine(p.whiteKeyLine, Offset(short, y + view.row / 2), Offset(size.width, y + view.row / 2), thin)
-            drawRect(if (on) p.m.note(pitch) else p.blackKey, Offset(0f, y), Size(short, view.row - thin / 2))
+            drawRect(if (on) p.litKey[pitch] else p.blackKey, Offset(0f, y), Size(short, view.row - thin / 2))
             drawLine(p.blackKeyEdge, Offset(0f, y + thin / 2), Offset(short, y + thin / 2), thin)
         } else {
-            if (on) drawRect(p.m.note(pitch), Offset(0f, y), Size(size.width, view.row))
+            if (on) drawRect(p.litKey[pitch], Offset(0f, y), Size(size.width, view.row))
             if (!isBlack(pitch - 1)) drawLine(p.whiteKeyLine, Offset(0f, y + view.row), Offset(size.width, y + view.row), thin)
             // Com as teclas baixas só cabe o nome dos Dós, que são os que orientam.
             if (name.size.height <= view.row * 1.12f || pitch.mod(12) == 0 && name.size.height <= view.row * 2) {
-                val ink = if (on) p.m.onNote else p.m.resting
+                val ink = if (on) p.m.onNote else p.keyInk
                 drawText(name, ink, Offset(size.width - name.size.width - 4.dp.toPx(), y + (view.row - name.size.height) / 2))
             }
         }
