@@ -1,0 +1,126 @@
+{
+ "fonte": "007-setima-sinfonia",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    9
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "36",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    8
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "52",
+   "ate": "100",
+   "em": 17280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "100",
+   "ate": "148",
+   "em": 40320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "148",
+   "ate": "196",
+   "em": 63360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "524",
+   "ate": "528",
+   "em": 86400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "528",
+   "ate": "532",
+   "em": 88320,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "532",
+   "ate": "536",
+   "em": 90240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "536",
+   "ate": "540",
+   "em": 92160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "540",
+   "ate": "544",
+   "em": 94080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "544",
+   "ate": "552",
+   "em": 96000,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
