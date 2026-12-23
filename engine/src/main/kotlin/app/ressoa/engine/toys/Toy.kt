@@ -57,7 +57,7 @@ object Toys {
     /** Rampa de ligar para `AudioEngine.setToneRamp`: curta, para não engolir a primeira batida, e ainda sem estalo. */
     const val RAMP_SECONDS = 0.02f
 
-    val all: List<Toy> = listOf<List<Toy>>(rumbleToys, animalToys, spaceToys).flatten()
+    val all: List<Toy> = listOf<List<Toy>>(rumbleToys, animalToys, spaceToys, homeToys).flatten()
 
     private val byId = all.associateBy { it.id }
 
