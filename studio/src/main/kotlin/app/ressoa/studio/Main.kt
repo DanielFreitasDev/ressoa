@@ -24,6 +24,8 @@ import kotlin.system.exitProcess
  * `volumes [ids]` mede cada música nas seis roupagens e grava em `volumes.json` quanto somar para todas soarem iguais; `estimar` faz
  * o mesmo sem tocar nada, com erro perto de 1 dB.
  * `conferir [ids]` toca tudo com esses volumes e mede com o ffmpeg.
+ * `sons` mede com o ffmpeg o que não é música: timbres, baterias, brincadeiras e toques.
+ * `trechos [ids]` aponta onde uma música fica baixa por tempo demais.
  * `pista [ids]` mede nas eletrônicas o andamento, o grave em mono e quanto cada drop fica acima da pausa.
  * `faixas [ids]` mostra o volume de cada faixa e o quanto a melodia fica à frente do resto.
  * `misturar [ids]` acerta esses volumes nas músicas do catálogo e grava a mudança em `tools/musicas/mistura.json`; `gera.py` a aplica.
@@ -38,6 +40,8 @@ fun main(args: Array<String>) {
         "volumes" -> volumes(studio, rest)
         "estimar" -> estimate(studio, rest)
         "conferir" -> check(studio, rest)
+        "sons" -> sounds(studio)
+        "trechos" -> quiet(studio, rest)
         "pista" -> club(studio, rest)
         "faixas" -> tracks(studio, rest)
         "misturar" -> mix(studio, rest)
@@ -45,7 +49,7 @@ fun main(args: Array<String>) {
         "modelo" -> model(studio, rest)
         "wav" -> wav(studio, rest)
         else -> {
-            System.err.println("uso: volumes [ids] | estimar [ids] | conferir [ids] | pista [ids] | faixas [ids] | misturar [ids] | timbres | modelo [ids] | wav id roupagem arquivo")
+            System.err.println("uso: volumes [ids] | estimar [ids] | conferir [ids] | sons | trechos [ids] | pista [ids] | faixas [ids] | misturar [ids] | timbres | modelo [ids] | wav id roupagem arquivo")
             exitProcess(2)
         }
     }
@@ -94,6 +98,38 @@ private fun check(studio: Studio, wanted: List<String>) {
     if (wrong.isNotEmpty()) exitProcess(1)
 }
 
+private fun sounds(studio: Studio) {
+    val takes = Sounds(studio).all()
+    val all = takes.zip(takes.together { ffmpeg(it.play) })
+    println("tipo,nome,lufs,dbtp")
+    all.forEach { (take, m) -> println("%s,%s,%.1f,%.1f".format(take.kind, take.id, m.lufs, m.truePeakDb)) }
+    val silent = all.filter { it.second.lufs < SILENCE_LUFS }
+    val wrong = all.filter { it.second.truePeakDb > CEILING_DB }
+    all.groupBy({ it.first.kind }, { it.second }).forEach { (kind, m) ->
+        System.err.println("%s: %d, de %.1f a %.1f LUFS, pico até %.1f dBTP".format(kind, m.size, m.minOf { it.lufs }, m.maxOf { it.lufs }, m.maxOf { it.truePeakDb }))
+    }
+    wrong.forEach { System.err.println("  acima de -1 dBTP: ${it.first.kind} ${it.first.id}, ${it.second.truePeakDb}") }
+    silent.forEach { System.err.println("  quase mudo: ${it.first.kind} ${it.first.id}, ${it.second.lufs} LUFS") }
+    if (wrong.isNotEmpty() || silent.isNotEmpty()) exitProcess(1)
+}
+
+/** Um trecho muito abaixo do resto parece defeito, e no celular some. O começo e o fim ficam de fora: ali a música entra e sai. */
+private fun quiet(studio: Studio, wanted: List<String>) {
+    val ids = studio.pick(wanted)
+    val renderer = SongRenderer(studio.bank)
+    println("musica,comeca em (s),dura (s),abaixo da musica (LU)")
+    ids.zip(
+        ids.together { id ->
+            val song = studio.song(id)
+            studio.bank.prepare(song)
+            Quiet(song.seconds).use { probe ->
+                renderer.render(song, probe::add)
+                probe.stretches()
+            }
+        },
+    ).forEach { (id, found) -> found.forEach { println("%s,%.0f,%.0f,%.1f".format(id, it.from, it.seconds, it.belowDb)) } }
+}
+
 private fun club(studio: Studio, wanted: List<String>) {
     val ids = studio.pick(wanted.ifEmpty { listOf("eletronica") })
     val renderer = SongRenderer(studio.bank)
@@ -122,6 +158,9 @@ private fun tracks(studio: Studio, wanted: List<String>) {
         b.song.tracks.zip(b.voices).forEach { (t, v) -> println("${t.role}\t${t.timbre}\t${t.name}\t%.1f\t%.1f\t${t.notes.size}".format(v.lufs, t.sound.gainDb)) }
     }
 }
+
+/** Abaixo disto, um som tocado com força passa por defeito. */
+private const val SILENCE_LUFS = -45.0
 
 private fun Lead.words() = "mediana %.1f\tpior décimo %.1f\tcoberta %.0f%%".format(median, at(0.1), covered * 100)
 
