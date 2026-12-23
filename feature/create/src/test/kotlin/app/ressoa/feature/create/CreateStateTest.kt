@@ -421,4 +421,28 @@ class CreateStateTest {
         app.ready()
         assertEquals(portuguese.title, app.song.title)
     }
+
+    @Test
+    fun `o timbre da pessoa entra na camada, fica no disco e sobrevive a refazer o resto`() {
+        app.enter()
+        val base = compose()
+        val mine = app.design("Sino da varanda")
+        state.setTimbre(Layer.MELODY, mine)
+        waitFor("a troca de timbre") { app.song.track(Role.MELODY)!!.timbre == mine }
+        app.ready()
+        val before = base.track(Role.MELODY)!!
+        val after = app.song.track(Role.MELODY)!!
+        assertEquals(mine, after.timbre)
+        assertEquals(before.notes, after.notes)
+        assertEquals(base.tracks - before, app.song.tracks - after)
+        assertEquals(app.song, app.await { songs.flush(); songs.load(base.id) })
+
+        state.lock(Layer.MELODY, true)
+        state.recompose()
+        waitFor("refazer") { state.song?.id != base.id }
+        app.ready()
+        assertFalse(state.failed)
+        assertEquals(after, app.song.track(Role.MELODY))
+        assertNotEquals(base.layer(Layer.CHORDS), app.song.layer(Layer.CHORDS))
+    }
 }

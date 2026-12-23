@@ -204,6 +204,25 @@ class CreateUiTest {
     }
 
     @Test
+    fun `trocar o timbre de uma camada`() {
+        val mine = app.design("Sino da varanda")
+        tap("Camadas")
+        tap("Trocar o timbre de Melodia")
+        // A fila de abas começa na família do timbre de agora, com "Meus" fora da vista.
+        compose.onAllNodes(hasText("Meus"))[0].performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        settle()
+        tap("Sino da varanda")
+        assertNotEquals(mine, app.song.track(Role.MELODY)!!.timbre, "o primeiro toque só deixa ouvir")
+        tap("Usar Sino da varanda")
+        wait("trocar") { app.song.track(Role.MELODY)!!.timbre == mine }
+        app.ready()
+        settle()
+        val slides = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+        compose.onNode(hasContentDescription("Melodia, Sino da varanda") and slides).assertExists()
+    }
+
+    @Test
     fun `o nome escrito durante a composicao vai para a musica que estava na tela`() {
         val named = app.song.id
         tap("Compor")

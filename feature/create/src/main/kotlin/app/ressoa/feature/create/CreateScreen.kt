@@ -82,6 +82,7 @@ import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.DeckTape
 import app.ressoa.sound.ui.MiniBar
+import app.ressoa.sound.ui.TimbreSheet
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.theory.Role as SongRole
 import app.ressoa.theory.Song
@@ -100,6 +101,9 @@ fun CreateScreen(
 ) {
     val focus = remember { FocusRequester() }
     var allStyles by rememberSaveable { mutableStateOf(false) }
+    // A camada que troca de timbre. Fechada a gaveta, ela fica: o conteúdo não pode mudar enquanto desce.
+    var voice by rememberSaveable { mutableStateOf(Layer.MELODY) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     // A música que está ganhando nome.
     var naming by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -153,19 +157,29 @@ fun CreateScreen(
                         ),
                         state.panel.ordinal, { state.panel = CreatePanel.entries[it] }, { glow.value }, height = sizes.tabs,
                     )
-                    Panels(state, glow, sizes, actions, Modifier.weight(1f, fill = false)) { allStyles = true }
+                    Panels(
+                        state, glow, sizes, actions, Modifier.weight(1f, fill = false), onPickTimbre = { voice = it; picking = true },
+                        onAllStyles = { allStyles = true },
+                    )
                     Transport(state, glow, sizes, saved != null, { naming = song?.id }, onEdit)
                 }
             }
         }
         StylesSheet(state, glow, allStyles) { allStyles = false }
         SimilarSheet(state)
+        val track = state.song?.voice(voice)
+        val mine by state.mine.collectAsStateWithLifecycle()
+        TimbreSheet(
+            picking && track != null, track?.timbre.orEmpty(), mine.orEmpty(), { glow.value }, { state.tryTimbre(voice, it) },
+            { state.setTimbre(voice, it) }, { picking = false }, kits = voice == Layer.DRUMS,
+        )
     }
 }
 
 @Composable
 private fun Panels(
-    state: CreateState, glow: State<Color>, sizes: PlateSizes, actions: SongActions, modifier: Modifier, onAllStyles: () -> Unit,
+    state: CreateState, glow: State<Color>, sizes: PlateSizes, actions: SongActions, modifier: Modifier, onPickTimbre: (Layer) -> Unit,
+    onAllStyles: () -> Unit,
 ) {
     val marked = state.recipe?.notes?.isNotEmpty() == true
     val layers = state.song?.let { song -> Layer.entries.count { it.isIn(song) } } ?: 0
@@ -191,7 +205,7 @@ private fun Panels(
     ) { panel ->
         when (panel) {
             CreatePanel.COMPOSE -> ComposePanel(state, glow, sizes, onAllStyles)
-            CreatePanel.LAYERS -> LayersPanel(state, sizes)
+            CreatePanel.LAYERS -> LayersPanel(state, sizes, onPickTimbre)
             CreatePanel.LIBRARY -> LibraryPanel(state, glow, actions)
         }
     }

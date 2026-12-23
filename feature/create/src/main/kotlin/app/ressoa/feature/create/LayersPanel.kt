@@ -37,20 +37,19 @@ import app.ressoa.design.plateScroll
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.LayerGlyph
 import app.ressoa.sound.ui.layerMarks
-import app.ressoa.theory.Kit
-import app.ressoa.theory.Song
-import app.ressoa.theory.Timbres
+import app.ressoa.sound.ui.timbreName
 import kotlin.math.roundToInt
 
 internal fun layerRow(sizes: PlateSizes): Dp = maxOf(48.dp, sizes.strip * 0.9f)
 
-/** Uma linha por camada: travar, ligar (o desenho das notas é a tecla) e o volume. [onPickTimbre] espera o seletor de timbres. */
+/** Uma linha por camada: travar, ligar (o desenho das notas é a tecla), o volume e a troca do timbre. */
 @Composable
-internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: ((Layer) -> Unit)? = null) {
+internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: (Layer) -> Unit) {
     val m = Ressoa.material
     val english = Ressoa.english
     val deck by state.deck.state.collectAsStateWithLifecycle()
     val playing by state.deck.playing.collectAsStateWithLifecycle()
+    val mine by state.mine.collectAsStateWithLifecycle()
     val song = deck.song ?: return
     // Mexer no volume troca a música, mas não as notas.
     val layers = remember(deck.compiled) {
@@ -64,7 +63,7 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: ((
             val on = layer !in deck.silent
             Row(
                 Modifier.fillMaxWidth().height(layerRow(sizes)).drawBehind { if (i > 0) engravedLine(m, 0f) }
-                    .padding(start = 8.dp, end = 20.dp),
+                    .padding(start = 8.dp, end = 4.dp),
                 Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
             ) {
                 LockKey(layer in state.locked, stringResource(R.string.layer_lock, name)) { state.lock(layer, it) }
@@ -72,7 +71,7 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: ((
                     val drums = layer == Layer.DRUMS
                     LayerGlyph(marks, on, drums, { if (playing && !drums) m.note(it) else m.grain }, m.resting, Modifier.size(62.dp, 20.dp))
                 }
-                val timbre = song.timbreName(layer, english)
+                val timbre = timbreName(song.voice(layer)?.timbre.orEmpty(), mine, english)
                 val place = ((song.gain(layer) - GAIN.start) / GAIN_SPAN).coerceIn(0f, 1f)
                 Fader(
                     { place }, { state.setGain(layer, GAIN.start + it * GAIN_SPAN) }, timbre, "${(place * 100).roundToInt()}%",
@@ -80,9 +79,10 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: ((
                     Modifier.weight(1f).semantics { contentDescription = "$name, $timbre" }, height = 40.dp,
                     onDone = { state.gainDone(layer) },
                 )
-                if (onPickTimbre != null) {
-                    QuietAction(stringResource(R.string.layer_timbre, name), RessoaIcons.Forward, { onPickTimbre(layer) }, bare = true)
-                }
+                QuietAction(
+                    stringResource(R.string.layer_timbre, name), RessoaIcons.Forward, { onPickTimbre(layer) }, Modifier.height(48.dp),
+                    bare = true, tint = { m.resting },
+                )
             }
         }
     }
@@ -107,11 +107,6 @@ private fun LockKey(on: Boolean, description: String, onChange: (Boolean) -> Uni
             .size(22.dp),
         tint = if (on) m.grain else m.resting,
     )
-}
-
-private fun Song.timbreName(layer: Layer, english: Boolean): String {
-    val id = tracks.first { it.role in layer.roles }.timbre
-    return Timbres[id]?.let { if (english) it.en else it.pt } ?: Kit.byId(id)?.let { if (english) it.en else it.pt } ?: ""
 }
 
 @Composable

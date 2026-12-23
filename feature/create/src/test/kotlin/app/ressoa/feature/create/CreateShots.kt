@@ -15,6 +15,7 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Role
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
 import org.junit.After
@@ -79,6 +80,23 @@ class CreateShots {
         state.lock(Layer.MELODY, true)
         state.setLayer(Layer.CHORDS, false)
         shoot("camadas", Look.main + Look.ENGLISH)
+    }
+
+    @Test
+    fun `timbre de uma camada`() {
+        compose("samba", Mood.HAPPY)
+        val mine = app.design("Sino da varanda")
+        state.setTimbre(Layer.MELODY, mine)
+        waitFor("a troca de timbre") { app.song.track(Role.MELODY)!!.timbre == mine }
+        app.ready()
+        state.panel = CreatePanel.LAYERS
+        shoot("camada-timbre", listOf(Look.DARK, Look.LIGHT, Look.LANDSCAPE)) {
+            onNodeWithContentDescription("Trocar o timbre de Melodia").performSemanticsAction(SemanticsActions.OnClick)
+            repeat(8) {
+                ShadowLooper.idleMainLooper()
+                mainClock.advanceTimeBy(120)
+            }
+        }
     }
 
     @Test

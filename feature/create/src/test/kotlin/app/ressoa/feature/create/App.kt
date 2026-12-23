@@ -3,8 +3,11 @@ package app.ressoa.feature.create
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
+import app.ressoa.engine.factory.SavedTimbre
+import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +37,10 @@ class App(seed: Int = 7) {
 
     /** O idioma do app. O da máquina que roda os testes não serve de resposta. */
     var english = false
+    private val sounds = UserSounds(data.timbres, hub.bank)
     val state = CreateState(
-        hub, SongDeck(hub, scope, {}, { 60.0 }), SongDeck(hub, scope, {}, { 60.0 }), data, scope, Random(seed), english = { english },
+        hub, SongDeck(hub, scope, { sounds.bring(it.song) }, { 60.0 }), SongDeck(hub, scope, {}, { 60.0 }), data, scope, sounds,
+        Random(seed), english = { english },
     )
     val deck get() = state.deck
     val song: Song get() = state.song!!
@@ -56,6 +61,13 @@ class App(seed: Int = 7) {
         waitFor("o disco responder") { work.isCompleted }
         @OptIn(ExperimentalCoroutinesApi::class)
         return work.getCompleted()
+    }
+
+    /** Um timbre feito na Fábrica, como ela o guarda. */
+    fun design(name: String, design: TimbreDesign = TimbreDesign()): String {
+        val id = await { timbres.save(name, SavedTimbre.DESIGN, design.toJson()) }
+        waitFor("o timbre chegar à tela") { state.mine.value.orEmpty().any { it.id == id } }
+        return id
     }
 
     /** O prazo do autossalvamento, com folga. O relógio dele é o de verdade. */

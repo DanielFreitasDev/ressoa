@@ -12,17 +12,21 @@ import app.ressoa.data.Recipe
 import app.ressoa.data.RessoaData
 import app.ressoa.data.SongInfo
 import app.ressoa.data.SongOrigin
+import app.ressoa.data.UserTimbre
 import app.ressoa.design.Outline
 import app.ressoa.playback.Layer
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.playback.SoundSource
+import app.ressoa.sound.ui.TimbreTaste
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Song
 import app.ressoa.theory.compose.Composer
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.NoMelody
 import app.ressoa.theory.compose.Style
 import app.ressoa.theory.compose.Styles
+import app.ressoa.theory.mix.recast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +61,8 @@ class CreateState(
     private val hub: SoundHub, val deck: SongDeck,
     /** Toca as parecidas, para a música aberta não sair do lugar enquanto a pessoa escolhe. */
     val preview: SongDeck,
-    private val data: RessoaData, private val scope: CoroutineScope, private val random: Random = Random.Default,
+    private val data: RessoaData, private val scope: CoroutineScope, private val sounds: UserSounds,
+    private val random: Random = Random.Default,
     /** O idioma em que a próxima música ganha nome. O nome que ela já tem não muda com o do aparelho. */
     private val english: () -> Boolean = { Locale.getDefault().language == "en" },
 ) {
@@ -98,6 +103,10 @@ class CreateState(
 
     /** Minhas músicas. Nula até a primeira leitura do disco. */
     val library: StateFlow<List<SongInfo>?> = data.songs.observeSongs().stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** Os timbres que a pessoa criou. Nulo até a primeira leitura do disco. */
+    val mine: StateFlow<List<UserTimbre>?> = data.timbres.observe().stateIn(scope, SharingStarted.Eagerly, null)
+    private val taste = TimbreTaste(hub, sounds, scope)
 
     /** A que acabou de ser apagada, no lugar da lista onde ela estava. */
     var removed by mutableStateOf<Removed?>(null)
@@ -161,6 +170,7 @@ class CreateState(
         closeSimilar()
         closePicker()
         settleRemoved()
+        taste.stop()
     }
 
     private suspend fun restore(): Song {
@@ -203,6 +213,8 @@ class CreateState(
         val recipe = recipe ?: return@work
         val roles = locked.flatMapTo(HashSet()) { it.roles }
         val keepsAny = base.tracks.any { it.role in roles }
+        // As camadas novas se acertam pelo volume das travadas.
+        base.tracks.forEach { sounds.measure(it.timbre) }
         val (song, seed) = withContext(Dispatchers.Default) {
             attempt { seed ->
                 val request = recipe.copy(seed = seed).request(english()) ?: return@withContext null
@@ -332,6 +344,27 @@ class CreateState(
         data.songs.autosave(song, mine = true)
         // Volume escrito como curva mora dentro da música: só trocando ela no motor é que muda.
         if (song.tracks.any { it.role in layer.roles && it.movesGain }) deck.replace(song)
+    }
+
+    /** Deixa ouvir [timbre] com as notas da camada que vêm a seguir, sem mudar a música. */
+    fun tryTimbre(layer: Layer, timbre: String) {
+        val track = deck.state.value.original?.voice(layer) ?: return
+        taste.play(track, timbre, deck.place.value.tick.toInt(), deck.transport.value.transpose)
+    }
+
+    /** Troca o som da camada no volume em que ela já soava, e guarda a música. */
+    fun setTimbre(layer: Layer, timbre: String) {
+        val before = deck.state.value.original?.voice(layer)?.timbre ?: return
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            sounds.measure(before)
+            sounds.measure(timbre)
+            // Durante a medida, outra música pode ter aberto.
+            val song = deck.state.value.original ?: return@launch
+            val voice = song.voice(layer)?.takeIf { it.timbre == before && before != timbre } ?: return@launch
+            val next = song.copy(tracks = song.tracks.map { if (it === voice) song.recast(it, timbre) else it })
+            deck.replace(next)
+            data.songs.autosave(next, mine = true)
+        }
     }
 
     // Quatro notas

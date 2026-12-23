@@ -9,6 +9,9 @@ import app.ressoa.theory.Track
 /** Volume de uma camada: o da faixa mais alta dela, em decibéis. */
 internal fun Song.gain(layer: Layer): Float = tracks.filter { it.role in layer.roles }.maxOfOrNull { it.sound.gainDb } ?: 0f
 
+/** A faixa que dá nome ao timbre da camada. Só ela troca de som: o sub, por exemplo, não vira o mesmo instrumento que o baixo. */
+internal fun Song.voice(layer: Layer): Track? = tracks.firstOrNull { it.role in layer.roles }
+
 /** A camada inteira sobe ou desce junta: a diferença entre as faixas dela é parte do arranjo. */
 internal fun Song.withGain(layer: Layer, db: Float): Song {
     val shift = db - gain(layer)
