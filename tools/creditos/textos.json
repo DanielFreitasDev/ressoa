@@ -1,0 +1,232 @@
+{
+ "gravacoes": {
+  "Salamander Grand Piano V3": {"nomes": ["Alexander Holm"]},
+  "Brazilian Rhythmic Instruments Dataset (BRID)": {
+   "nomes": [
+    "Lucas S. Maia",
+    "Pedro D. de Tomaz Júnior",
+    "Magdalena Fuentes",
+    "Martín Rocamora",
+    "Luiz W. P. Biscainho",
+    "Maurício V. M. da Costa",
+    "Sara Cohen"
+   ]
+  },
+  "University of Iowa Musical Instrument Samples": {
+   "nomes": ["Lawrence Fritts"],
+   "casa": {"pt": "Estúdios de Música Eletrônica da Universidade de Iowa", "en": "University of Iowa Electronic Music Studios"}
+  },
+  "VSCO 2 Community Edition": {
+   "nomes": ["Sam Gossner", "Simon Dalzell"],
+   "casa": {"pt": "Versilian Studios e colaboradores", "en": "Versilian Studios and contributors"}
+  },
+  "Versilian Community Sample Library (VCSL)": {"nomes": ["Versilian Studios"], "casa": {"pt": "Com colaboradores", "en": "With contributors"}},
+  "Virtuosity Drums": {
+   "nomes": ["Versilian Studios", "Karoryfer Samples"],
+   "casa": {"pt": "Bateria tocada por Austin McMahon", "en": "Drums played by Austin McMahon"}
+  },
+  "FreePats World Percussion": {"nomes": ["Xavimart", "Gonzalo", "Roberto"], "casa": "FreePats"},
+  "A Sampled Celesta": {"nomes": ["Neil Bickford"]},
+  "FreePats Button Accordion": {"nomes": ["Jeff Stauffer"], "casa": "FreePats"},
+  "FreePats Ukulele": {"nomes": ["Mateusz Dąbrowski"], "casa": "FreePats"}
+ },
+ "licenca_das_gravacoes": {
+  "CC BY 3.0": "cc-by-3.0",
+  "CC BY 4.0": "cc-by-4.0",
+  "CC0 1.0": "cc0-1.0",
+  "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)": {"pt": "Livre para qualquer projeto, sem restrições", "en": "Free for any project, without restrictions"}
+ },
+ "instrumentos_em_ingles": {
+  "Piano de cauda Yamaha C5": "Yamaha C5 grand piano",
+  "Cravo francês": "French harpsichord",
+  "Sinos tubulares": "Tubular bells",
+  "Kalimba da Tanzânia": "Tanzanian kalimba",
+  "Harpa de concerto": "Concert harp",
+  "Saxofone tenor": "Tenor saxophone",
+  "Órgão renascentista": "Renaissance organ",
+  "Tímpanos": "Timpani",
+  "Agogô (campana aguda)": "Agogô (high bell)",
+  "Bumbo sinfônico, caixa, tons e triângulo abafado": "Concert bass drum, snare, toms and muted triangle",
+  "Celesta Mustel": "Mustel celesta",
+  "Glockenspiel": "Glockenspiel",
+  "Vibrafone": "Vibraphone",
+  "Marimba": "Marimba",
+  "Xilofone": "Xylophone",
+  "Violão Raimundo 118, tocado por Brian Penkrot": "Raimundo 118 classical guitar, played by Brian Penkrot",
+  "Pizzicato de violoncelo, viola e violino": "Cello, viola and violin pizzicato",
+  "Violino": "Violin",
+  "Viola": "Viola",
+  "Violoncelo": "Cello",
+  "Contrabaixo": "Double bass",
+  "Trompa, notas médias e agudas": "French horn, middle and high notes",
+  "Trompa, notas graves": "French horn, low notes",
+  "Naipe montado com solos de violino, viola, violoncelo e contrabaixo": "String section built from violin, viola, cello and double bass solos",
+  "Pandeirola e bloco de madeira": "Tambourine and woodblock",
+  "Bloco de madeira": "Woodblock",
+  "Pratos, pandeirola, güiro, clave, bloco de madeira e triângulo": "Cymbals, tambourine, güiro, claves, woodblock and triangle",
+  "Ukulele": "Ukulele",
+  "Flauta": "Flute",
+  "Clarinete": "Clarinet",
+  "Oboé": "Oboe",
+  "Fagote": "Bassoon",
+  "Trompete": "Trumpet",
+  "Trombone": "Trombone",
+  "Tuba": "Tuba",
+  "Agogô": "Agogô",
+  "Cowbell, atabaques (congas), clave e triângulo": "Cowbell, congas, claves and triangle",
+  "Zabumba, caixa, atabaques (congas), agogô, cowbell, clave e triângulo": "Zabumba, snare, congas, agogô, cowbell, claves and triangle",
+  "Caixa 2": "Second snare",
+  "Acordeão de botão Hohner": "Hohner button accordion",
+  "Surdo de primeira": "Low surdo",
+  "Pandeiro": "Pandeiro",
+  "Surdo, pandeiro, tamborim, cuíca e reco-reco": "Surdo, pandeiro, tamborim, cuíca and reco-reco",
+  "Bateria acústica": "Acoustic drum kit",
+  "Palmas e chocalho": "Hand claps and shaker",
+  "Palmas, chocalho e bongô": "Hand claps, shaker and bongos"
+ },
+ "acervos": [
+  {
+   "nome": "Mutopia Project",
+   "url": "https://www.mutopiaproject.org",
+   "enderecos": ["www.mutopiaproject.org", "github.com/MutopiaProject"]
+  },
+  {
+   "nome": {"pt": "Wikipédia", "en": "Wikipedia"},
+   "url": "https://www.wikipedia.org",
+   "enderecos": ["en.wikipedia.org", "fr.wikipedia.org", "de.wikipedia.org", "ja.wikipedia.org", "zh.wikipedia.org", "it.wikipedia.org"]
+  },
+  {"nome": "Wikibooks, Liederbuch", "url": "https://de.wikibooks.org/wiki/Liederbuch", "enderecos": ["de.wikibooks.org"]},
+  {
+   "nome": "Musica Brasilis",
+   "url": "https://musicabrasilis.org.br",
+   "enderecos": ["musicabrasilis.org.br", "musicabrasilis.com", "upload.wikimedia.org"]
+  },
+  {"nome": "Wikimedia Commons", "url": "https://commons.wikimedia.org", "enderecos": ["commons.wikimedia.org"]},
+  {"nome": "Super Partituras", "url": "https://www.superpartituras.com.br", "enderecos": ["www.superpartituras.com"]},
+  {"nome": "Internet Archive", "url": "https://archive.org", "enderecos": ["archive.org"]},
+  {"nome": "PDMX", "url": "https://zenodo.org/records/15571083", "enderecos": ["zenodo.org/records/15571083"]},
+  {"nome": "Open Hymnal Project", "url": "https://openhymnal.org", "enderecos": ["openhymnal.org"]},
+  {"nome": "OpenScore Lieder", "url": "https://github.com/OpenScore/Lieder", "enderecos": ["github.com/OpenScore"]},
+  {"nome": "Digital and Cognitive Musicology Lab (DCML)", "url": "https://github.com/DCMLab", "enderecos": ["github.com/DCMLab"]},
+  {"nome": "Craig Stuart Sapp", "url": "https://github.com/craigsapp", "enderecos": ["github.com/craigsapp"]},
+  {
+   "nome": "NIFC, primeiras edições de Chopin",
+   "ingles": "NIFC, Chopin first editions",
+   "url": "https://github.com/pl-wnifc/humdrum-chopin-first-editions",
+   "enderecos": ["github.com/pl-wnifc"]
+  },
+  {"nome": "UNIRIO, Canções do Brasil", "url": "https://www.unirio.br", "enderecos": ["www.unirio.br"]},
+  {"nome": "Acervo Digital Chiquinha Gonzaga", "url": "https://chiquinhagonzaga.com", "enderecos": ["chiquinhagonzaga.com"]},
+  {"nome": "Ernesto Nazareth 150 Anos", "url": "https://ernestonazareth150anos.com.br", "enderecos": ["ernestonazareth150anos.com.br"]},
+  {"nome": "Portal Brasil Sonoro", "url": "https://brasilsonoro.com", "enderecos": ["brasilsonoro.com"]},
+  {"nome": "Portal Partituras", "url": "https://www.portalpartituras.com.br", "enderecos": ["www.portalpartituras.com.br"]},
+  {"nome": "Clave de C", "url": "https://clavedec.com.br", "enderecos": ["clavedec.com.br"]},
+  {"nome": "Mama Lisa's World", "url": "https://www.mamalisa.com", "enderecos": ["www.mamalisa.com"]},
+  {"nome": "The Session", "url": "https://thesession.org", "enderecos": ["thesession.org"]},
+  {
+   "nome": "Le Concert",
+   "url": "https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/",
+   "enderecos": ["web.archive.org"]
+  }
+ ],
+ "referencias": [
+  {
+   "titulo": "A Physically-Informed, Circuit-Bendable, Digital Model of the Roland TR-808 Bass Drum Circuit",
+   "autor": "Kurt James Werner, Jonathan S. Abel, Julius O. Smith III",
+   "onde": "DAFx-14, 2014",
+   "url": "https://dafx14.fau.de/papers/dafx14_kurt_james_werner_a_physically_informed,_ci.pdf",
+   "para": {"pt": "Bumbo da 808", "en": "808 kick"}
+  },
+  {
+   "titulo": "TR-808",
+   "autor": "0b5vr",
+   "onde": "Scrapbox",
+   "url": "https://scrapbox.io/0b5vr/TR-808",
+   "para": {"pt": "Alturas das peças da 808", "en": "Pitches of the 808 parts"}
+  },
+  {
+   "titulo": "808 Snare - Mutations",
+   "autor": "Steve Norgate",
+   "onde": "Norgatronics, 2021",
+   "url": "https://norgatronics.blogspot.com/2021/11/808-snare-mutations.html",
+   "para": {"pt": "Caixa da 808", "en": "808 snare"}
+  },
+  {
+   "titulo": "Practical Cymbal Synthesis",
+   "autor": "Gordon Reid",
+   "onde": "Sound On Sound, 2002",
+   "url": "https://www.soundonsound.com/techniques/practical-cymbal-synthesis",
+   "para": {"pt": "Pratos", "en": "Cymbals"}
+  },
+  {
+   "titulo": "A Era Lula/Tamborzão: política e sonoridade",
+   "autor": "Guillermo Caceres, Lucas Ferrari, Carlos Palombini",
+   "onde": "Revista do Instituto de Estudos Brasileiros 58, 2014",
+   "url": "https://revistas.usp.br/rieb/article/view/82394",
+   "para": {"pt": "Tamborzão", "en": "Tamborzão"}
+  },
+  {
+   "titulo": "How to program 6 different jungle and drum ’n’ bass grooves",
+   "autor": "Future Music",
+   "onde": "MusicRadar, 2022",
+   "url": "https://www.musicradar.com/how-to/how-to-program-6-different-jungle-and-drum-n-bass-grooves",
+   "para": {"pt": "Levadas de jungle e drum and bass", "en": "Jungle and drum and bass grooves"}
+  }
+ ],
+ "fonte": {
+  "name": "Roboto Flex",
+  "author": "The Roboto Flex Project Authors",
+  "license": "ofl-1.1",
+  "url": "https://github.com/TypeNetwork/Roboto-Flex"
+ },
+ "arquivo_da_fonte": "roboto_flex.ttf",
+ "projetos": [
+  {
+   "nome": "Jetpack Compose",
+   "grupos": ["androidx.compose"],
+   "autor": "The Android Open Source Project",
+   "url": "https://developer.android.com/compose"
+  },
+  {
+   "nome": "Media3",
+   "grupos": ["androidx.media3"],
+   "autor": "The Android Open Source Project",
+   "url": "https://developer.android.com/media/media3"
+  },
+  {
+   "nome": "Protocol Buffers",
+   "grupos": ["androidx.datastore:datastore-preferences-external-protobuf"],
+   "autor": "Google",
+   "url": "https://protobuf.dev"
+  },
+  {
+   "nome": "AndroidX",
+   "grupos": ["androidx"],
+   "autor": "The Android Open Source Project",
+   "url": "https://developer.android.com/jetpack/androidx"
+  },
+  {"nome": "Kotlin", "grupos": ["org.jetbrains.kotlin"], "autor": "JetBrains, Kotlin Team", "url": "https://kotlinlang.org"},
+  {
+   "nome": "kotlinx",
+   "grupos": ["org.jetbrains.kotlinx"],
+   "autor": "JetBrains",
+   "url": "https://github.com/Kotlin"
+  },
+  {
+   "nome": "JetBrains Annotations",
+   "grupos": ["org.jetbrains"],
+   "autor": "JetBrains",
+   "url": "https://github.com/JetBrains/java-annotations"
+  },
+  {"nome": "Oboe", "grupos": ["com.google.oboe"], "autor": "The Android Open Source Project", "url": "https://github.com/google/oboe"},
+  {"nome": "Guava", "grupos": ["com.google.guava"], "autor": "Google", "url": "https://github.com/google/guava"},
+  {"nome": "JSpecify", "grupos": ["org.jspecify"], "autor": "The JSpecify Authors", "url": "https://jspecify.dev"},
+  {"nome": "Okio", "grupos": ["com.squareup.okio"], "url": "https://github.com/square/okio"}
+ ],
+ "nativas": [
+  {"name": "dr_flac", "author": "David Reid", "license": "dr-flac", "url": "https://github.com/mackron/dr_libs"},
+  {"name": "SQLite", "author": "D. Richard Hipp, Hwaci", "license": "sqlite", "url": "https://sqlite.org", "versao": "3.50.1",
+   "dentro_de": "androidx.sqlite:sqlite-bundled-android:2.7.1"},
+  {"name": "libc++", "author": "The LLVM Project", "license": "llvm", "url": "https://libcxx.llvm.org"}
+ ]
+}

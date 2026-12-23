@@ -1,0 +1,1116 @@
+{
+ "recordings": [
+  {
+   "names": [
+    "Alexander Holm"
+   ],
+   "library": "Salamander Grand Piano V3",
+   "url": "https://github.com/sfzinstruments/SalamanderGrandPiano",
+   "license": "cc-by-3.0",
+   "sounds": [
+    {
+     "id": "piano",
+     "name": {
+      "pt": "Piano de cauda Yamaha C5",
+      "en": "Yamaha C5 grand piano"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Lucas S. Maia",
+    "Pedro D. de Tomaz Júnior",
+    "Magdalena Fuentes",
+    "Martín Rocamora",
+    "Luiz W. P. Biscainho",
+    "Maurício V. M. da Costa",
+    "Sara Cohen"
+   ],
+   "library": "Brazilian Rhythmic Instruments Dataset (BRID)",
+   "url": "https://zenodo.org/records/14051323",
+   "license": "cc-by-4.0",
+   "sounds": [
+    {
+     "id": "surdo",
+     "name": {
+      "pt": "Surdo de primeira",
+      "en": "Low surdo"
+     }
+    },
+    {
+     "id": "pandeiro",
+     "name": "Pandeiro"
+    },
+    {
+     "id": "kit-brazil",
+     "name": {
+      "pt": "Surdo, pandeiro, tamborim, cuíca e reco-reco",
+      "en": "Surdo, pandeiro, tamborim, cuíca and reco-reco"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Lawrence Fritts"
+   ],
+   "house": {
+    "pt": "Estúdios de Música Eletrônica da Universidade de Iowa",
+    "en": "University of Iowa Electronic Music Studios"
+   },
+   "library": "University of Iowa Musical Instrument Samples",
+   "url": "https://theremin.music.uiowa.edu/MIS.html",
+   "terms": {
+    "pt": "Livre para qualquer projeto, sem restrições",
+    "en": "Free for any project, without restrictions"
+   },
+   "sounds": [
+    {
+     "id": "glockenspiel",
+     "name": "Glockenspiel"
+    },
+    {
+     "id": "vibraphone",
+     "name": {
+      "pt": "Vibrafone",
+      "en": "Vibraphone"
+     }
+    },
+    {
+     "id": "marimba",
+     "name": "Marimba"
+    },
+    {
+     "id": "xylophone",
+     "name": {
+      "pt": "Xilofone",
+      "en": "Xylophone"
+     }
+    },
+    {
+     "id": "guitar",
+     "name": {
+      "pt": "Violão Raimundo 118, tocado por Brian Penkrot",
+      "en": "Raimundo 118 classical guitar, played by Brian Penkrot"
+     }
+    },
+    {
+     "id": "pizzicato",
+     "name": {
+      "pt": "Pizzicato de violoncelo, viola e violino",
+      "en": "Cello, viola and violin pizzicato"
+     }
+    },
+    {
+     "id": "violin",
+     "name": {
+      "pt": "Violino",
+      "en": "Violin"
+     }
+    },
+    {
+     "id": "viola",
+     "name": "Viola"
+    },
+    {
+     "id": "cello",
+     "name": {
+      "pt": "Violoncelo",
+      "en": "Cello"
+     }
+    },
+    {
+     "id": "double-bass",
+     "name": {
+      "pt": "Contrabaixo",
+      "en": "Double bass"
+     }
+    },
+    {
+     "id": "horn",
+     "name": {
+      "pt": "Trompa, notas médias e agudas",
+      "en": "French horn, middle and high notes"
+     }
+    },
+    {
+     "id": "string-ensemble",
+     "name": {
+      "pt": "Naipe montado com solos de violino, viola, violoncelo e contrabaixo",
+      "en": "String section built from violin, viola, cello and double bass solos"
+     }
+    },
+    {
+     "id": "kit-acoustic",
+     "name": {
+      "pt": "Pandeirola e bloco de madeira",
+      "en": "Tambourine and woodblock"
+     }
+    },
+    {
+     "id": "kit-brazil",
+     "name": {
+      "pt": "Bloco de madeira",
+      "en": "Woodblock"
+     }
+    },
+    {
+     "id": "kit-orchestra",
+     "name": {
+      "pt": "Pratos, pandeirola, güiro, clave, bloco de madeira e triângulo",
+      "en": "Cymbals, tambourine, güiro, claves, woodblock and triangle"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Sam Gossner",
+    "Simon Dalzell"
+   ],
+   "house": {
+    "pt": "Versilian Studios e colaboradores",
+    "en": "Versilian Studios and contributors"
+   },
+   "library": "VSCO 2 Community Edition",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "flute",
+     "name": {
+      "pt": "Flauta",
+      "en": "Flute"
+     }
+    },
+    {
+     "id": "clarinet",
+     "name": {
+      "pt": "Clarinete",
+      "en": "Clarinet"
+     }
+    },
+    {
+     "id": "oboe",
+     "name": {
+      "pt": "Oboé",
+      "en": "Oboe"
+     }
+    },
+    {
+     "id": "bassoon",
+     "name": {
+      "pt": "Fagote",
+      "en": "Bassoon"
+     }
+    },
+    {
+     "id": "trumpet",
+     "name": {
+      "pt": "Trompete",
+      "en": "Trumpet"
+     }
+    },
+    {
+     "id": "horn",
+     "name": {
+      "pt": "Trompa, notas graves",
+      "en": "French horn, low notes"
+     }
+    },
+    {
+     "id": "trombone",
+     "name": "Trombone"
+    },
+    {
+     "id": "tuba",
+     "name": "Tuba"
+    },
+    {
+     "id": "agogo",
+     "name": "Agogô"
+    },
+    {
+     "id": "kit-acoustic",
+     "name": {
+      "pt": "Cowbell, atabaques (congas), clave e triângulo",
+      "en": "Cowbell, congas, claves and triangle"
+     }
+    },
+    {
+     "id": "kit-brazil",
+     "name": {
+      "pt": "Zabumba, caixa, atabaques (congas), agogô, cowbell, clave e triângulo",
+      "en": "Zabumba, snare, congas, agogô, cowbell, claves and triangle"
+     }
+    },
+    {
+     "id": "kit-orchestra",
+     "name": {
+      "pt": "Caixa 2",
+      "en": "Second snare"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Versilian Studios"
+   ],
+   "house": {
+    "pt": "Com colaboradores",
+    "en": "With contributors"
+   },
+   "library": "Versilian Community Sample Library (VCSL)",
+   "url": "https://github.com/sgossner/VCSL",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "harpsichord",
+     "name": {
+      "pt": "Cravo francês",
+      "en": "French harpsichord"
+     }
+    },
+    {
+     "id": "tubular-bells",
+     "name": {
+      "pt": "Sinos tubulares",
+      "en": "Tubular bells"
+     }
+    },
+    {
+     "id": "kalimba",
+     "name": {
+      "pt": "Kalimba da Tanzânia",
+      "en": "Tanzanian kalimba"
+     }
+    },
+    {
+     "id": "harp",
+     "name": {
+      "pt": "Harpa de concerto",
+      "en": "Concert harp"
+     }
+    },
+    {
+     "id": "saxophone",
+     "name": {
+      "pt": "Saxofone tenor",
+      "en": "Tenor saxophone"
+     }
+    },
+    {
+     "id": "pipe-organ",
+     "name": {
+      "pt": "Órgão renascentista",
+      "en": "Renaissance organ"
+     }
+    },
+    {
+     "id": "timpani",
+     "name": {
+      "pt": "Tímpanos",
+      "en": "Timpani"
+     }
+    },
+    {
+     "id": "agogo",
+     "name": {
+      "pt": "Agogô (campana aguda)",
+      "en": "Agogô (high bell)"
+     }
+    },
+    {
+     "id": "kit-orchestra",
+     "name": {
+      "pt": "Bumbo sinfônico, caixa, tons e triângulo abafado",
+      "en": "Concert bass drum, snare, toms and muted triangle"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Versilian Studios",
+    "Karoryfer Samples"
+   ],
+   "house": {
+    "pt": "Bateria tocada por Austin McMahon",
+    "en": "Drums played by Austin McMahon"
+   },
+   "library": "Virtuosity Drums",
+   "url": "https://github.com/sfzinstruments/virtuosity_drums",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "kit-acoustic",
+     "name": {
+      "pt": "Bateria acústica",
+      "en": "Acoustic drum kit"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Xavimart",
+    "Gonzalo",
+    "Roberto"
+   ],
+   "house": "FreePats",
+   "library": "FreePats World Percussion",
+   "url": "https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "kit-acoustic",
+     "name": {
+      "pt": "Palmas e chocalho",
+      "en": "Hand claps and shaker"
+     }
+    },
+    {
+     "id": "kit-brazil",
+     "name": {
+      "pt": "Palmas, chocalho e bongô",
+      "en": "Hand claps, shaker and bongos"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Neil Bickford"
+   ],
+   "library": "A Sampled Celesta",
+   "url": "https://gitlab.com/echoparallax/a-sampled-celesta",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "celesta",
+     "name": {
+      "pt": "Celesta Mustel",
+      "en": "Mustel celesta"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Jeff Stauffer"
+   ],
+   "house": "FreePats",
+   "library": "FreePats Button Accordion",
+   "url": "https://freepats.zenvoid.org/Organ/accordion.html",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "accordion",
+     "name": {
+      "pt": "Acordeão de botão Hohner",
+      "en": "Hohner button accordion"
+     }
+    }
+   ]
+  },
+  {
+   "names": [
+    "Mateusz Dąbrowski"
+   ],
+   "house": "FreePats",
+   "library": "FreePats Ukulele",
+   "url": "https://github.com/freepats/ukulele1",
+   "license": "cc0-1.0",
+   "sounds": [
+    {
+     "id": "ukulele",
+     "name": "Ukulele"
+    }
+   ]
+  }
+ ],
+ "scores": [
+  {
+   "name": "Mutopia Project",
+   "url": "https://www.mutopiaproject.org",
+   "songs": 33,
+   "licenses": [
+    "CC BY 3.0",
+    "CC BY 4.0",
+    "CC BY-SA 3.0",
+    "CC BY-SA 4.0",
+    "CC0 1.0"
+   ]
+  },
+  {
+   "name": {
+    "pt": "Wikipédia",
+    "en": "Wikipedia"
+   },
+   "url": "https://www.wikipedia.org",
+   "songs": 25,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "name": "Super Partituras",
+   "url": "https://www.superpartituras.com.br",
+   "songs": 15,
+   "licenses": []
+  },
+  {
+   "name": "Internet Archive",
+   "url": "https://archive.org",
+   "songs": 14,
+   "licenses": []
+  },
+  {
+   "name": "cellist/Lilypond-Sheet-Music",
+   "url": "https://github.com/cellist/Lilypond-Sheet-Music",
+   "songs": 8,
+   "licenses": []
+  },
+  {
+   "name": "baobach/abc_search",
+   "url": "https://github.com/baobach/abc_search",
+   "songs": 7,
+   "licenses": []
+  },
+  {
+   "name": "adamborecki/duets",
+   "url": "https://github.com/adamborecki/duets",
+   "songs": 6,
+   "licenses": []
+  },
+  {
+   "name": "Craig Stuart Sapp",
+   "url": "https://github.com/craigsapp",
+   "songs": 6,
+   "licenses": [
+    "CC BY-NC-SA 4.0"
+   ]
+  },
+  {
+   "name": "PDMX",
+   "url": "https://zenodo.org/records/15571083",
+   "songs": 6,
+   "licenses": [
+    "CC0 1.0"
+   ]
+  },
+  {
+   "name": "Digital and Cognitive Musicology Lab (DCML)",
+   "url": "https://github.com/DCMLab",
+   "songs": 5,
+   "licenses": [
+    "CC BY-NC-SA 4.0"
+   ]
+  },
+  {
+   "name": "Musica Brasilis",
+   "url": "https://musicabrasilis.org.br",
+   "songs": 5,
+   "licenses": [
+    "CC BY-SA"
+   ]
+  },
+  {
+   "name": "Open Hymnal Project",
+   "url": "https://openhymnal.org",
+   "songs": 5,
+   "licenses": []
+  },
+  {
+   "name": "syntithenai/abc2book",
+   "url": "https://github.com/syntithenai/abc2book",
+   "songs": 5,
+   "licenses": []
+  },
+  {
+   "name": "bbloomf/christmas-carols",
+   "url": "https://github.com/bbloomf/christmas-carols",
+   "songs": 4,
+   "licenses": []
+  },
+  {
+   "name": "UNIRIO, Canções do Brasil",
+   "url": "https://www.unirio.br",
+   "songs": 4,
+   "licenses": []
+  },
+  {
+   "name": "Wikibooks, Liederbuch",
+   "url": "https://de.wikibooks.org/wiki/Liederbuch",
+   "songs": 4,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "name": {
+    "pt": "NIFC, primeiras edições de Chopin",
+    "en": "NIFC, Chopin first editions"
+   },
+   "url": "https://github.com/pl-wnifc/humdrum-chopin-first-editions",
+   "songs": 3,
+   "licenses": []
+  },
+  {
+   "name": "shanahdt/corpus-studies-class",
+   "url": "https://github.com/shanahdt/corpus-studies-class",
+   "songs": 3,
+   "licenses": []
+  },
+  {
+   "name": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org",
+   "songs": 3,
+   "licenses": [
+    "CC BY-SA 3.0"
+   ]
+  },
+  {
+   "name": "Acervo Digital Chiquinha Gonzaga",
+   "url": "https://chiquinhagonzaga.com",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "automata/ana-music",
+   "url": "https://github.com/automata/ana-music",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "cuthbertLab/music21",
+   "url": "https://github.com/cuthbertLab/music21",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "Ernesto Nazareth 150 Anos",
+   "url": "https://ernestonazareth150anos.com.br",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "kjpye/Songs",
+   "url": "https://github.com/kjpye/Songs",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "Mama Lisa's World",
+   "url": "https://www.mamalisa.com",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "noggyamamoto/Flutter_App",
+   "url": "https://github.com/noggyamamoto/Flutter_App",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "OpenScore Lieder",
+   "url": "https://github.com/OpenScore/Lieder",
+   "songs": 2,
+   "licenses": [
+    "CC0 1.0"
+   ]
+  },
+  {
+   "name": "Portal Brasil Sonoro",
+   "url": "https://brasilsonoro.com",
+   "songs": 2,
+   "licenses": []
+  },
+  {
+   "name": "arnost/budovatel",
+   "url": "https://github.com/arnost/budovatel",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "avnerdorman/abc-solfege-tool",
+   "url": "https://github.com/avnerdorman/abc-solfege-tool",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "Bill-Gray/abc",
+   "url": "https://github.com/Bill-Gray/abc",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "Buschke/sheet-music",
+   "url": "https://github.com/Buschke/sheet-music",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "ccoors/lilypond-arrangements",
+   "url": "https://github.com/ccoors/lilypond-arrangements",
+   "songs": 1,
+   "licenses": [
+    "CC BY-SA 4.0"
+   ]
+  },
+  {
+   "name": "Clave de C",
+   "url": "https://clavedec.com.br",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "fosfrancesco/asap-dataset",
+   "url": "https://github.com/fosfrancesco/asap-dataset",
+   "songs": 1,
+   "licenses": [
+    "CC BY-NC-SA 4.0"
+   ]
+  },
+  {
+   "name": "GiowGiow/nes-genetic-arranger",
+   "url": "https://github.com/GiowGiow/nes-genetic-arranger",
+   "songs": 1,
+   "licenses": [
+    "CC BY 4.0",
+    "CC0 1.0"
+   ]
+  },
+  {
+   "name": "gredin/SheetMusic",
+   "url": "https://github.com/gredin/SheetMusic",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "jbfavre/lilypond-music",
+   "url": "https://github.com/jbfavre/lilypond-music",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "jcowgar/easynotes",
+   "url": "https://github.com/jcowgar/easynotes",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "Le Concert",
+   "url": "https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/",
+   "songs": 1,
+   "licenses": [
+    "CC BY-NC-SA 3.0"
+   ]
+  },
+  {
+   "name": "MikeiLL/uumusic",
+   "url": "https://github.com/MikeiLL/uumusic",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "musetrainer/library",
+   "url": "https://github.com/musetrainer/library",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "Musikpiraten/public-domain-season-songs",
+   "url": "https://github.com/Musikpiraten/public-domain-season-songs",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "oriolcolomefont/The-Sound-of-AI-workshop",
+   "url": "https://github.com/oriolcolomefont/The-Sound-of-AI-workshop",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "Portal Partituras",
+   "url": "https://www.portalpartituras.com.br",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "rodrigoborgesdeoliveira/sheet-music-and-chords",
+   "url": "https://github.com/rodrigoborgesdeoliveira/sheet-music-and-chords",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "SBurrell23/Sheets",
+   "url": "https://github.com/SBurrell23/Sheets",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "The Session",
+   "url": "https://thesession.org",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "TimoWintz/piano-practice",
+   "url": "https://github.com/TimoWintz/piano-practice",
+   "songs": 1,
+   "licenses": [
+    "CC0 1.0"
+   ]
+  },
+  {
+   "name": "willysunny/StarboundTW",
+   "url": "https://github.com/willysunny/StarboundTW",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "yetist/music-score",
+   "url": "https://github.com/yetist/music-score",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": "ztime/polska",
+   "url": "https://github.com/ztime/polska",
+   "songs": 1,
+   "licenses": []
+  }
+ ],
+ "references": [
+  {
+   "title": "A Physically-Informed, Circuit-Bendable, Digital Model of the Roland TR-808 Bass Drum Circuit",
+   "author": "Kurt James Werner, Jonathan S. Abel, Julius O. Smith III",
+   "place": "DAFx-14, 2014",
+   "url": "https://dafx14.fau.de/papers/dafx14_kurt_james_werner_a_physically_informed,_ci.pdf",
+   "use": {
+    "pt": "Bumbo da 808",
+    "en": "808 kick"
+   }
+  },
+  {
+   "title": "TR-808",
+   "author": "0b5vr",
+   "place": "Scrapbox",
+   "url": "https://scrapbox.io/0b5vr/TR-808",
+   "use": {
+    "pt": "Alturas das peças da 808",
+    "en": "Pitches of the 808 parts"
+   }
+  },
+  {
+   "title": "808 Snare - Mutations",
+   "author": "Steve Norgate",
+   "place": "Norgatronics, 2021",
+   "url": "https://norgatronics.blogspot.com/2021/11/808-snare-mutations.html",
+   "use": {
+    "pt": "Caixa da 808",
+    "en": "808 snare"
+   }
+  },
+  {
+   "title": "Practical Cymbal Synthesis",
+   "author": "Gordon Reid",
+   "place": "Sound On Sound, 2002",
+   "url": "https://www.soundonsound.com/techniques/practical-cymbal-synthesis",
+   "use": {
+    "pt": "Pratos",
+    "en": "Cymbals"
+   }
+  },
+  {
+   "title": "A Era Lula/Tamborzão: política e sonoridade",
+   "author": "Guillermo Caceres, Lucas Ferrari, Carlos Palombini",
+   "place": "Revista do Instituto de Estudos Brasileiros 58, 2014",
+   "url": "https://revistas.usp.br/rieb/article/view/82394",
+   "use": "Tamborzão"
+  },
+  {
+   "title": "How to program 6 different jungle and drum ’n’ bass grooves",
+   "author": "Future Music",
+   "place": "MusicRadar, 2022",
+   "url": "https://www.musicradar.com/how-to/how-to-program-6-different-jungle-and-drum-n-bass-grooves",
+   "use": {
+    "pt": "Levadas de jungle e drum and bass",
+    "en": "Jungle and drum and bass grooves"
+   }
+  }
+ ],
+ "font": {
+  "name": "Roboto Flex",
+  "author": "The Roboto Flex Project Authors",
+  "license": "ofl-1.1",
+  "url": "https://github.com/TypeNetwork/Roboto-Flex"
+ },
+ "libraries": [
+  {
+   "name": "Jetpack Compose",
+   "author": "The Android Open Source Project",
+   "license": "apache-2.0",
+   "url": "https://developer.android.com/compose",
+   "parts": [
+    "androidx.compose.animation:animation-android:1.13.1",
+    "androidx.compose.animation:animation-core-android:1.13.1",
+    "androidx.compose.foundation:foundation-android:1.13.1",
+    "androidx.compose.foundation:foundation-layout-android:1.13.1",
+    "androidx.compose.material3:material3-android:1.5.0",
+    "androidx.compose.material3:material3-ripple-android:1.5.0",
+    "androidx.compose.material:material-ripple-android:1.13.1",
+    "androidx.compose.runtime:runtime-android:1.13.1",
+    "androidx.compose.runtime:runtime-annotation-android:1.13.1",
+    "androidx.compose.runtime:runtime-retain-android:1.13.1",
+    "androidx.compose.runtime:runtime-saveable-android:1.13.1",
+    "androidx.compose.ui:ui-android:1.13.1",
+    "androidx.compose.ui:ui-geometry-android:1.13.1",
+    "androidx.compose.ui:ui-graphics-android:1.13.1",
+    "androidx.compose.ui:ui-text-android:1.13.1",
+    "androidx.compose.ui:ui-tooling-preview-android:1.13.1",
+    "androidx.compose.ui:ui-unit-android:1.13.1",
+    "androidx.compose.ui:ui-util-android:1.13.1"
+   ]
+  },
+  {
+   "name": "Media3",
+   "author": "The Android Open Source Project",
+   "license": "apache-2.0",
+   "url": "https://developer.android.com/media/media3",
+   "parts": [
+    "androidx.media3:media3-common:1.11.2",
+    "androidx.media3:media3-database:1.11.2",
+    "androidx.media3:media3-datasource:1.11.2",
+    "androidx.media3:media3-session:1.11.2"
+   ]
+  },
+  {
+   "name": "Protocol Buffers",
+   "author": "Google",
+   "license": "bsd-3-protobuf",
+   "url": "https://protobuf.dev",
+   "parts": [
+    "androidx.datastore:datastore-preferences-external-protobuf:1.3.0"
+   ]
+  },
+  {
+   "name": "AndroidX",
+   "author": "The Android Open Source Project",
+   "license": "apache-2.0",
+   "url": "https://developer.android.com/jetpack/androidx",
+   "parts": [
+    "androidx.activity:activity-compose:1.13.1",
+    "androidx.activity:activity-ktx:1.13.1",
+    "androidx.activity:activity:1.13.1",
+    "androidx.annotation:annotation-experimental:1.5.0",
+    "androidx.annotation:annotation-jvm:1.10.0",
+    "androidx.appcompat:appcompat-resources:1.7.0",
+    "androidx.arch.core:core-common:2.2.0",
+    "androidx.arch.core:core-runtime:2.2.0",
+    "androidx.autofill:autofill:1.0.0",
+    "androidx.collection:collection-jvm:1.6.0",
+    "androidx.collection:collection-ktx:1.6.0",
+    "androidx.concurrent:concurrent-futures:1.2.0",
+    "androidx.core:core-ktx:1.20.0",
+    "androidx.core:core-splashscreen:1.2.0",
+    "androidx.core:core-viewtree:1.0.0",
+    "androidx.core:core:1.20.0",
+    "androidx.customview:customview-poolingcontainer:1.0.0",
+    "androidx.datastore:datastore-android:1.3.0",
+    "androidx.datastore:datastore-core-android:1.3.0",
+    "androidx.datastore:datastore-core-okio-jvm:1.3.0",
+    "androidx.datastore:datastore-preferences-android:1.3.0",
+    "androidx.datastore:datastore-preferences-core-android:1.3.0",
+    "androidx.datastore:datastore-preferences-proto:1.3.0",
+    "androidx.emoji2:emoji2:1.7.0",
+    "androidx.exifinterface:exifinterface:1.3.6",
+    "androidx.graphics:graphics-core:1.0.4",
+    "androidx.graphics:graphics-path:1.1.0",
+    "androidx.graphics:graphics-shapes-android:1.1.0",
+    "androidx.interpolator:interpolator:1.0.0",
+    "androidx.lifecycle:lifecycle-common-java8:2.11.1",
+    "androidx.lifecycle:lifecycle-common-jvm:2.11.1",
+    "androidx.lifecycle:lifecycle-livedata-core:2.11.1",
+    "androidx.lifecycle:lifecycle-process:2.11.1",
+    "androidx.lifecycle:lifecycle-runtime-android:2.11.1",
+    "androidx.lifecycle:lifecycle-runtime-compose-android:2.11.1",
+    "androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.1",
+    "androidx.lifecycle:lifecycle-service:2.11.1",
+    "androidx.lifecycle:lifecycle-viewmodel-android:2.11.1",
+    "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.1",
+    "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1",
+    "androidx.lifecycle:lifecycle-viewmodel-navigation3-android:2.11.1",
+    "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.1",
+    "androidx.media:media:1.7.0",
+    "androidx.navigation3:navigation3-runtime-android:1.2.2",
+    "androidx.navigation3:navigation3-ui-android:1.2.2",
+    "androidx.navigationevent:navigationevent-android:1.1.1",
+    "androidx.navigationevent:navigationevent-compose-android:1.1.1",
+    "androidx.profileinstaller:profileinstaller:1.4.0",
+    "androidx.room3:room3-common-jvm:3.0.3",
+    "androidx.room3:room3-runtime-android:3.0.3",
+    "androidx.savedstate:savedstate-android:1.5.0",
+    "androidx.savedstate:savedstate-compose-android:1.5.0",
+    "androidx.savedstate:savedstate-ktx:1.5.0",
+    "androidx.sqlite:sqlite-android:2.7.1",
+    "androidx.sqlite:sqlite-async-android:2.7.1",
+    "androidx.sqlite:sqlite-bundled-android:2.7.1",
+    "androidx.sqlite:sqlite-framework-android:2.7.1",
+    "androidx.startup:startup-runtime:1.1.1",
+    "androidx.tracing:tracing-android:2.0.1",
+    "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+    "androidx.vectordrawable:vectordrawable:1.1.0",
+    "androidx.versionedparcelable:versionedparcelable:1.1.1",
+    "androidx.window:window-core-android:1.5.0",
+    "androidx.window:window:1.5.0"
+   ]
+  },
+  {
+   "name": "Kotlin",
+   "author": "JetBrains, Kotlin Team",
+   "license": "apache-2.0",
+   "url": "https://kotlinlang.org",
+   "parts": [
+    "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+   ]
+  },
+  {
+   "name": "kotlinx",
+   "author": "JetBrains",
+   "license": "apache-2.0",
+   "url": "https://github.com/Kotlin",
+   "parts": [
+    "org.jetbrains.kotlinx:atomicfu-jvm:0.28.0",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0"
+   ]
+  },
+  {
+   "name": "JetBrains Annotations",
+   "author": "JetBrains",
+   "license": "apache-2.0",
+   "url": "https://github.com/JetBrains/java-annotations",
+   "parts": [
+    "org.jetbrains:annotations:23.0.0"
+   ]
+  },
+  {
+   "name": "Oboe",
+   "author": "The Android Open Source Project",
+   "license": "apache-2.0",
+   "url": "https://github.com/google/oboe",
+   "parts": [
+    "com.google.oboe:oboe:1.11.2"
+   ]
+  },
+  {
+   "name": "Guava",
+   "author": "Google",
+   "license": "apache-2.0",
+   "url": "https://github.com/google/guava",
+   "parts": [
+    "com.google.guava:failureaccess:1.0.2",
+    "com.google.guava:guava:33.3.1-android",
+    "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"
+   ]
+  },
+  {
+   "name": "JSpecify",
+   "author": "The JSpecify Authors",
+   "license": "apache-2.0",
+   "url": "https://jspecify.dev",
+   "parts": [
+    "org.jspecify:jspecify:1.0.0"
+   ]
+  },
+  {
+   "name": "Okio",
+   "author": "Square, Inc.",
+   "license": "apache-2.0",
+   "url": "https://github.com/square/okio",
+   "parts": [
+    "com.squareup.okio:okio-jvm:3.17.0"
+   ]
+  },
+  {
+   "name": "dr_flac",
+   "author": "David Reid",
+   "license": "dr-flac",
+   "url": "https://github.com/mackron/dr_libs",
+   "parts": [
+    "dr_flac v0.13.5"
+   ]
+  },
+  {
+   "name": "SQLite",
+   "author": "D. Richard Hipp, Hwaci",
+   "license": "sqlite",
+   "url": "https://sqlite.org",
+   "parts": [
+    "SQLite 3.50.1"
+   ]
+  },
+  {
+   "name": "libc++",
+   "author": "The LLVM Project",
+   "license": "llvm",
+   "url": "https://libcxx.llvm.org",
+   "parts": [
+    "libc++ Android NDK 30.0.16248370"
+   ]
+  }
+ ],
+ "licenses": [
+  {
+   "id": "apache-2.0",
+   "name": "Apache License 2.0",
+   "url": "https://www.apache.org/licenses/LICENSE-2.0"
+  },
+  {
+   "id": "ofl-1.1",
+   "name": "SIL Open Font License 1.1",
+   "url": "https://openfontlicense.org"
+  },
+  {
+   "id": "dr-flac",
+   "name": "Unlicense / MIT-0",
+   "url": "https://github.com/mackron/dr_libs"
+  },
+  {
+   "id": "bsd-3-protobuf",
+   "name": "BSD 3-Clause",
+   "url": "https://github.com/protocolbuffers/protobuf/blob/main/LICENSE"
+  },
+  {
+   "id": "sqlite",
+   "name": "Public domain",
+   "url": "https://sqlite.org/copyright.html"
+  },
+  {
+   "id": "llvm",
+   "name": "Apache License 2.0 with LLVM Exceptions",
+   "url": "https://llvm.org/LICENSE.txt"
+  },
+  {
+   "id": "cc-by-3.0",
+   "name": "CC BY 3.0",
+   "url": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "id": "cc-by-4.0",
+   "name": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  {
+   "id": "cc0-1.0",
+   "name": "CC0 1.0",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+ ]
+}
