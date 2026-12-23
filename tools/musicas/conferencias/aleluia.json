@@ -1,0 +1,102 @@
+{
+ "fonte": "025-aleluia",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "162",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "202",
+   "ate": "277",
+   "em": 77760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    6
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "277",
+   "ate": "283",
+   "em": 113760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "283",
+   "ate": "294",
+   "em": 116640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    6
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "294",
+   "ate": "595/2",
+   "em": 121920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "595/2",
+   "ate": "301",
+   "em": 123600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    6
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "301",
+   "ate": "611/2",
+   "em": 125280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "611/2",
+   "ate": "376",
+   "em": 127440,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
