@@ -3,37 +3,39 @@ package app.ressoa.engine
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 
-/** As peças de bateria feitas só de frequências. */
+/** As peças de bateria feitas só de frequências. Todo conjunto tem todas as peças de [Drum]: nenhuma levada fica muda. */
 object SynthKits {
-    operator fun get(kit: Kit): Map<Drum, SynthPiece> = basic
+    operator fun get(kit: Kit): Map<Drum, SynthPiece> = when (kit) {
+        Kit.TR808 -> KitClassics.tr808
+        Kit.TR909 -> KitClassics.tr909
+        Kit.SYNTHWAVE -> KitClassics.synthwave
+        Kit.LOFI -> KitClassics.lofi
+        Kit.TECHNO -> KitClub.techno
+        Kit.HARD -> KitClub.hard
+        Kit.BREAKS -> KitClub.breaks
+        Kit.TRAP -> KitClub.trap
+        Kit.TAMBORZAO -> KitClub.tamborzao
+        Kit.CHIP -> KitWaves.chip
+        Kit.WAVES -> KitWaves.waves
+        Kit.ACOUSTIC, Kit.BRAZIL, Kit.ORCHESTRA -> extras(kit)
+    }
 
     /** Peças que uma bateria gravada não tem. */
-    fun extras(kit: Kit): Map<Drum, SynthPiece> = emptyMap()
+    fun extras(kit: Kit): Map<Drum, SynthPiece> = when (kit) {
+        Kit.ACOUSTIC -> KitPercussion.hands.filterKeys { it in NOT_IN_ACOUSTIC }
+        Kit.BRAZIL -> KitPercussion.plates
+        Kit.ORCHESTRA -> KitPercussion.plates.filterKeys { it !in ORCHESTRA_PLATES } +
+            KitPercussion.hands.filterKeys { it in NOT_IN_ORCHESTRA } +
+            KitClub.breaks.filterKeys { it == Drum.CLAP || it == Drum.TOM_MID }
+        else -> emptyMap()
+    }
 
-    private val basic = mapOf(
-        Drum.KICK to SynthPiece(
-            patch {
-                osc(0) { hz = 48f; fixedPhase() }
-                amp { attack = 0f; decay = 0.5f; sustain = 0f }
-                drop(26f, 0.02f)
-                gain = 6f
-            },
-        ),
-        Drum.SNARE to SynthPiece(
-            patch {
-                osc(0) { hz = 190f; fixedPhase(); decay = 0.1f; sustain = 0f }
-                osc(1) { wave = OscWave.WHITE_NOISE; level = 0.8f }
-                filter(0) { kind = VoiceFilter.HIGH_PASS; cut = 180f }
-                amp { attack = 0f; decay = 0.2f; sustain = 0f }
-            },
-        ),
-        Drum.HAT_CLOSED to SynthPiece(
-            patch {
-                osc(0) { wave = OscWave.METAL; hz = 400f }
-                filter(0) { kind = VoiceFilter.HIGH_PASS; cut = 7_000f }
-                amp { attack = 0f; decay = 0.05f; sustain = 0f }
-            },
-            choke = 1,
-        ),
+    private val NOT_IN_ACOUSTIC = setOf(
+        Drum.AGOGO_HIGH, Drum.AGOGO_LOW, Drum.GUIRO, Drum.CUICA_LOW, Drum.CUICA_HIGH, Drum.SURDO_MUTE, Drum.SURDO, Drum.TAMBORIM,
     )
+
+    /** Gravados na orquestra; os chimbais não. */
+    private val ORCHESTRA_PLATES = setOf(Drum.CRASH, Drum.RIDE)
+    private val NOT_IN_ORCHESTRA = NOT_IN_ACOUSTIC - Drum.GUIRO +
+        setOf(Drum.COWBELL, Drum.CONGA_MUTE, Drum.CONGA_OPEN, Drum.CONGA_LOW, Drum.SHAKER)
 }
