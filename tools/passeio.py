@@ -1,0 +1,464 @@
+"""Passeia pelo app em um emulador ou celular e fotografa cada tela nos dois temas, com som tocando.
+
+Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/passeio.py <pasta> [começo do nome de uma parada ...]
+
+Sem nomes, faz o passeio inteiro. `--lista` mostra as paradas, `--claro` e `--escuro` fazem um tema só. Cada foto sai como
+`<parada>-<tema>.png`, no tamanho da tela. O app precisa estar instalado, no tema do celular e em português. O passeio só toca em textos que
+a pessoa vê ou que o leitor de tela lê: se um deles sumir, a parada falha e o passeio diz qual.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+
+APP = "io.github.danielfreitasdev.ressoa"
+SERIAL = os.environ.get("SERIAL", "emulator-5590")
+ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
+PARADAS = {}
+
+
+def adb(*partes: str) -> bytes:
+    return subprocess.run([ADB, "-s", SERIAL, *partes], capture_output=True, check=False).stdout
+
+
+def sh(comando: str) -> str:
+    return adb("shell", comando).decode(errors="replace")
+
+
+def tela() -> tuple[int, int]:
+    m = re.search(r"cur=(\d+)x(\d+)", sh("dumpsys window displays"))
+    return int(m.group(1)), int(m.group(2))
+
+
+def pecas() -> list[dict]:
+    """O que está na tela, em ordem, com texto, descrição e centro. A Android CLI não espera a tela parar: aqui ela nunca para."""
+    texto = subprocess.run(["android", "layout", "--no-idle", "--flat", f"--device={SERIAL}"], capture_output=True, text=True, check=False).stdout
+    achadas: list[dict] = []
+
+    def anda(no) -> None:
+        if isinstance(no, dict):
+            if "center" in no:
+                achadas.append(no)
+            for filho in no.values():
+                anda(filho)
+        elif isinstance(no, list):
+            for filho in no:
+                anda(filho)
+
+    comeco = min((i for i in (texto.find("["), texto.find("{")) if i >= 0), default=-1)
+    if comeco >= 0:
+        anda(json.loads(texto[comeco:]))
+    return achadas
+
+
+def nomes(peca: dict) -> list[str]:
+    return [t for t in (peca.get("text"), peca.get("content-desc")) if t]
+
+
+def acha(texto: str, vez: int = 0, espera: float = 8.0) -> tuple[int, int] | None:
+    """O centro da peça chamada [texto]. Sem uma igual, vale a que começa assim, e depois a que contém."""
+    fim = time.monotonic() + espera
+    while True:
+        todas = [p for p in pecas() if not p.get("off-screen")]
+        for combina in (lambda n: n == texto, lambda n: n.startswith(texto), lambda n: texto in n):
+            certas = [p for p in todas if any(combina(n) for n in nomes(p))]
+            if len(certas) > vez:
+                x, y = map(int, re.findall(r"-?\d+", certas[vez]["center"]))
+                return x, y
+        if time.monotonic() > fim:
+            return None
+        time.sleep(0.4)
+
+
+class Falta(Exception):
+    """Uma peça que a parada esperava não está na tela."""
+
+
+def toca(texto: str, vez: int = 0, espera: float = 8.0, pausa: float = 0.7) -> None:
+    lugar = acha(texto, vez, espera)
+    if not lugar:
+        raise Falta(texto)
+    sh(f"input tap {lugar[0]} {lugar[1]}")
+    time.sleep(pausa)
+
+
+def toca_se(texto: str, pausa: float = 0.7) -> bool:
+    lugar = acha(texto, espera=0.0)
+    if lugar:
+        sh(f"input tap {lugar[0]} {lugar[1]}")
+        time.sleep(pausa)
+    return bool(lugar)
+
+
+def rola_ate(texto: str, na_altura_de: str | None = None, vezes: int = 8) -> None:
+    """Empurra a tela para cima, ou a faixa em que está [na_altura_de] para o lado, até [texto] aparecer inteiro."""
+    largura, altura = tela()
+    for _ in range(vezes):
+        if acha(texto, espera=0.0):
+            return
+        if na_altura_de:
+            y = (acha(na_altura_de) or (0, altura // 2))[1]
+            sh(f"input swipe {largura * 3 // 4} {y} {largura // 4} {y} 260")
+        else:
+            sh(f"input swipe {largura // 2} {altura * 3 // 4} {largura // 2} {altura * 2 // 5} 260")
+        time.sleep(0.9)
+    raise Falta(texto)
+
+
+def dedo(x: float, y: float, segundos: float = 0.0) -> None:
+    """Toca em uma fração da tela, ou segura o dedo ali sem prender o passeio."""
+    largura, altura = tela()
+    ponto = f"{int(x * largura)} {int(y * altura)}"
+    if segundos:
+        threading.Thread(target=sh, args=(f"input swipe {ponto} {ponto} {int(segundos * 1000)}",), daemon=True).start()
+        time.sleep(0.5)
+    else:
+        sh(f"input tap {ponto}")
+
+
+def abre() -> None:
+    """Do zero, para uma parada não herdar a tela da outra."""
+    sh(f"am force-stop {APP}")
+    sh(f"am start -W -n {APP}/app.ressoa.MainActivity")
+    if not acha("Frequência", espera=20.0):
+        raise Falta("Frequência")
+
+
+def area(nome: str) -> None:
+    abre()
+    if nome != "Frequência":
+        toca(nome, pausa=1.2)
+
+
+def som() -> None:
+    """Liga o som da Frequência."""
+    toca("Tocar", pausa=2.5)
+
+
+def hertz(numero: str) -> None:
+    """Escolhe a frequência digitando, como a pessoa faz."""
+    toca("Hz", pausa=0.8)
+    for algarismo in numero:
+        toca(algarismo, pausa=0.15)
+    toca("Pronto", pausa=0.8)
+
+
+def efeito(nome: str) -> None:
+    toca("Efeito: ", pausa=1.0)
+    rola_ate(nome)
+    toca(nome, pausa=0.8)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1.5)
+
+
+def musica(titulo: str, prateleira: str) -> None:
+    area("Músicas")
+    rola_ate(prateleira, na_altura_de="Clássicos")
+    toca(prateleira, pausa=1.0)
+    rola_ate(titulo)
+    toca(titulo, pausa=6.0)
+
+
+def parada(nome: str):
+    def guarda(funcao):
+        PARADAS[nome] = funcao
+        return funcao
+    return guarda
+
+
+# ---- Frequência ----
+
+@parada("frequencia")
+def _():
+    area("Frequência")
+    hertz("60")
+    som()
+
+
+@parada("frequencia-digitar")
+def _():
+    area("Frequência")
+    toca("Hz", pausa=1.0)
+
+
+@parada("frequencia-misturar")
+def _():
+    area("Frequência")
+    hertz("220")
+    som()
+    toca("Misturar")
+    toca("Mais uma", pausa=2.0)
+
+
+@parada("frequencia-movimento")
+def _():
+    area("Frequência")
+    som()
+    toca("Movimento")
+    toca("Vibrato", pausa=2.0)
+
+
+@parada("frequencia-brincadeiras")
+def _():
+    area("Frequência")
+    toca("Brincadeiras")
+    toca("Ver todas as brincadeiras", pausa=1.2)
+
+
+@parada("frequencia-desenhar")
+def _():
+    area("Frequência")
+    toca("Desenhar", pausa=1.2)
+    largura, altura = tela()
+    sh(f"input swipe {largura // 8} {altura // 3} {largura * 7 // 8} {altura // 5} 700")
+    time.sleep(1.0)
+
+
+# ---- Notas ----
+
+@parada("notas-teclado")
+def _():
+    area("Notas")
+    toca("Teclado")
+    dedo(0.30, 0.80, 4)
+    time.sleep(0.9)
+
+
+@parada("notas-grade")
+def _():
+    area("Notas")
+    toca("Grade")
+    dedo(0.40, 0.70, 4)
+    time.sleep(0.9)
+
+
+@parada("notas-teremim")
+def _():
+    area("Notas")
+    toca("Teremim")
+    dedo(0.55, 0.40, 5)
+    time.sleep(1.2)
+
+
+@parada("notas-bateria")
+def _():
+    area("Notas")
+    toca("Bateria")
+    dedo(0.30, 0.72)
+    dedo(0.70, 0.72)
+
+
+@parada("fabrica")
+def _():
+    area("Notas")
+    toca("Timbre: ")
+    toca("Criar timbre", pausa=1.5)
+    toca("Inventar", pausa=4.0)
+    toca("Ouvir o timbre", pausa=1.2)
+
+
+# ---- Criar ----
+
+@parada("criar-compor")
+def _():
+    area("Criar")
+    time.sleep(5.0)
+    toca_se("Tocar", pausa=4.0)
+
+
+@parada("criar-quatro-notas")
+def _():
+    area("Criar")
+    time.sleep(3.0)
+    toca("Compor a partir de 4 notas suas", pausa=1.2)
+
+
+@parada("criar-camadas")
+def _():
+    area("Criar")
+    time.sleep(5.0)
+    toca("Camadas", pausa=1.0)
+
+
+@parada("criar-minhas-musicas")
+def _():
+    area("Criar")
+    time.sleep(5.0)
+    if toca_se("Salvar"):
+        toca_se("Pronto")
+    toca("Minhas músicas", pausa=1.2)
+
+
+@parada("editor")
+def _():
+    area("Criar")
+    time.sleep(5.0)
+    toca("Editar", pausa=2.5)
+    toca("Tocar", pausa=5.0)
+
+
+# ---- Músicas ----
+
+@parada("musicas")
+def _():
+    area("Músicas")
+
+
+@parada("musicas-tocador")
+def _():
+    musica("Für Elise", "Clássicos")
+
+
+@parada("musicas-ficha")
+def _():
+    musica("Odeon", "Brasil")
+    rola_ate("Ficha", na_altura_de="Roupagem")
+    toca("Ficha", pausa=1.0)
+
+
+@parada("musicas-junto")
+def _():
+    musica("Ode à Alegria", "Clássicos")
+    rola_ate("Junto", na_altura_de="Roupagem")
+    toca("Junto", pausa=3.0)
+
+
+@parada("musicas-eletronica")
+def _():
+    area("Músicas")
+    rola_ate("Eletrônica", na_altura_de="Clássicos")
+    toca("Eletrônica", pausa=1.2)
+
+
+@parada("musicas-toques")
+def _():
+    area("Músicas")
+    rola_ate("Toques", na_altura_de="Clássicos")
+    toca("Toques", pausa=1.2)
+
+
+@parada("compartilhar")
+def _():
+    musica("Für Elise", "Clássicos")
+    toca("Compartilhar", pausa=2.5)
+
+
+# ---- Caixinha, Ajustes e Brincar ----
+
+@parada("caixinha")
+def _():
+    area("Frequência")
+    toca("Caixinha", pausa=2.0)
+
+
+@parada("ajustes")
+def _():
+    area("Frequência")
+    toca("Ajustes", pausa=1.2)
+
+
+@parada("creditos")
+def _():
+    area("Frequência")
+    toca("Ajustes", pausa=1.0)
+    rola_ate("Créditos")
+    toca("Créditos", pausa=1.2)
+
+
+@parada("efeitos")
+def _():
+    area("Frequência")
+    som()
+    toca("Efeito: ", pausa=1.5)
+
+
+@parada("brincar")
+def _():
+    area("Frequência")
+    toca("Brincar", pausa=2.5)
+    for x, y in ((0.3, 0.7), (0.7, 0.5), (0.5, 0.35)):
+        dedo(x, y)
+        time.sleep(0.2)
+
+
+# ---- os 12 efeitos, cada um na área em que estreia ----
+
+def na_frequencia(nome: str, numero: str):
+    def _():
+        area("Frequência")
+        hertz(numero)
+        som()
+        efeito(nome)
+    return _
+
+
+def na_musica(nome: str, titulo: str, prateleira: str):
+    def _():
+        musica(titulo, prateleira)
+        efeito(nome)
+        time.sleep(8.0)
+    return _
+
+
+def nas_notas(nome: str):
+    def _():
+        area("Notas")
+        toca("Teclado")
+        efeito(nome)
+        dedo(0.30, 0.80, 5)
+        time.sleep(1.5)
+    return _
+
+
+for _nome, _funcao in {
+    "efeito-placa": na_frequencia("Placa", "880"),
+    "efeito-osciloscopio": na_frequencia("Osciloscópio", "220"),
+    "efeito-agua": na_frequencia("Água", "440"),
+    "efeito-alto-falante": na_frequencia("Alto-falante", "60"),
+    "efeito-lissajous": nas_notas("Lissajous"),
+    "efeito-cordas": nas_notas("Cordas"),
+    "efeito-formas": nas_notas("Formas"),
+    "efeito-rio": na_musica("Rio de notas", "Cânone em Ré", "Clássicos"),
+    "efeito-aurora": na_musica("Aurora", "Clair de Lune", "Clássicos"),
+    "efeito-dunas": na_musica("Dunas", "Na Gruta do Rei da Montanha", "Clássicos"),
+    "efeito-constelacao": na_musica("Constelação", "Für Elise", "Clássicos"),
+    "efeito-fogos": na_musica("Fogos", "Can-Can", "Clássicos"),
+}.items():
+    PARADAS[_nome] = _funcao
+
+
+def main() -> int:
+    argumentos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--lista" in sys.argv:
+        print("\n".join(PARADAS))
+        return 0
+    if not argumentos:
+        print(__doc__)
+        return 64
+    pasta, pedidos = argumentos[0], argumentos[1:]
+    os.makedirs(pasta, exist_ok=True)
+    temas = [t for t in ("escuro", "claro") if f"--{t}" in sys.argv] or ["escuro", "claro"]
+    escolhidas = [n for n in PARADAS if not pedidos or any(n.startswith(p) for p in pedidos)]
+    faltas = []
+    for tema in temas:
+        sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
+        for nome in escolhidas:
+            try:
+                PARADAS[nome]()
+            except Falta as falta:
+                faltas.append(f"{nome} ({tema}): não achei \"{falta}\"")
+                print("  FALTA", faltas[-1], flush=True)
+            with open(os.path.join(pasta, f"{nome}-{tema}.png"), "wb") as arquivo:
+                arquivo.write(adb("exec-out", "screencap", "-p"))
+            print(f"  {nome}-{tema}", flush=True)
+    sh(f"am force-stop {APP}")
+    print(f"{len(escolhidas) * len(temas)} fotos, {len(faltas)} paradas com falta")
+    return 1 if faltas else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
