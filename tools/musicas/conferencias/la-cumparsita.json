@@ -1,0 +1,66 @@
+{
+ "fonte": "100-la-cumparsita",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "36",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "36",
+   "ate": "68",
+   "em": 17280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "68",
+   "ate": "100",
+   "em": 32640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "132",
+   "ate": "164",
+   "em": 48000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "36",
+   "em": 63360,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
