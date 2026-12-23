@@ -128,18 +128,21 @@ class EditorState(
             if (song != null && song == editor?.song) {
                 sent = song
                 handToDeck(song)
+                meetNeedle()
                 return@launch
             }
             editor = song?.let(::SongEditor)
             if (song == null) return@launch
             sent = song
-            handToDeck(song)
+            val goesOn = handToDeck(song)
             view.reset()
+            if (goesOn) meetNeedle()
             show(song.tracks.indexOfFirst { it.role == Role.MELODY }.coerceAtLeast(0))
         }
     }
 
-    private fun handToDeck(song: Song) {
+    /** Falso quando o tocador estava com outra música: esta começa do começo. */
+    private fun handToDeck(song: Song): Boolean {
         val now = deck.state.value
         when {
             now.original == song -> Unit
@@ -147,8 +150,16 @@ class EditorState(
             else -> {
                 if (deck.playing.value) deck.toggle()
                 deck.open(song, play = false)
+                return false
             }
         }
+        return true
+    }
+
+    /** A placa abre onde a agulha está. Se a música já acabou, as duas vão para o começo, que é de onde ela volta a tocar. */
+    private fun meetNeedle() {
+        if (!deck.playing.value && (deck.transport.value.ended || cursor() >= bars.length)) seek(0)
+        view.revealFirst(cursor())
     }
 
     /** A tela saiu: o que estava calado volta a soar, e a última mudança vai para o disco. */

@@ -53,6 +53,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
@@ -654,6 +656,37 @@ class EditorGesturesTest {
         compose.waitForIdle()
         assertEquals(!before, state.step(last, bar, steps - 1) > 0)
         assertTrue(at(last, bar, 0).y < corner.y + view.height, "a peça mudada não veio para a vista")
+    }
+
+    @Test
+    fun `musica que ja acabou abre no comeco, com a agulha e a placa juntas`() {
+        val song = bench.song(ELISE)
+        val deck = bench.deck
+        deck.open(song)
+        bench.waitFor("tocar") { deck.playing.value && deck.state.value.song != null && !deck.state.value.loading }
+        deck.seekTick(song.lengthTicks - 200.0)
+        bench.waitFor("acabar") {
+            bench.hub.engine.render(4_800)
+            ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+            !deck.playing.value
+        }
+        assertTrue(deck.place.value.tick > song.lengthTicks / 2)
+        start(ELISE)
+        assertEquals(0, state.cursor())
+        assertEquals(0.0, view.left)
+    }
+
+    @Test
+    fun `musica parada no meio abre com a agulha a vista`() {
+        val song = bench.song(ELISE)
+        val deck = bench.deck
+        deck.open(song, play = false)
+        bench.waitFor("carregar") { deck.state.value.song != null && !deck.state.value.loading }
+        deck.seekTick(song.lengthTicks * 0.6)
+        start(ELISE)
+        assertTrue(state.cursor() > song.lengthTicks / 2)
+        val needle = view.x(state.cursor())
+        assertTrue(needle in 0f..view.width * 0.9f, "a agulha está em $needle, e a placa tem ${view.width}")
     }
 
     private fun undoSteps(): Int {
