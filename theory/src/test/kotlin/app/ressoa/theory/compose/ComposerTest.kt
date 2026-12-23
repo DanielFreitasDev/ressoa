@@ -170,6 +170,21 @@ class ComposerTest {
     }
 
     @Test
+    fun `o nome nasce no idioma pedido e as notas são as mesmas`() {
+        Styles.all.forEachIndexed { i, style ->
+            val request = request(style, i)
+            val pt = Composer.compose(request)
+            val en = Composer.compose(request.copy(english = true))
+            assertEquals(pt.copy(title = en.title), en)
+            assertTrue(pt.title.startsWith("${style.pt} "), pt.title)
+            assertTrue(en.title.startsWith("${style.en} "), en.title)
+            assertTrue(Regex(" (in|on|at|of|by|down) ").containsMatchIn(en.title), en.title)
+            // Refazer uma camada mexe na música, e não no nome que ela já tem.
+            assertEquals(pt.title, Composer.recompose(pt, request.copy(english = true), setOf(Role.MELODY), 3).title)
+        }
+    }
+
+    @Test
     fun `parecidas têm o mesmo estilo, notas diferentes e ficam mais perto que as outras`() {
         var near = 0.0
         var far = 0.0

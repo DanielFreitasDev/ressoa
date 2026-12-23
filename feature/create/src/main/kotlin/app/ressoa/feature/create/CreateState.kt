@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
@@ -57,6 +58,8 @@ class CreateState(
     /** Toca as parecidas, para a música aberta não sair do lugar enquanto a pessoa escolhe. */
     val preview: SongDeck,
     private val data: RessoaData, private val scope: CoroutineScope, private val random: Random = Random.Default,
+    /** O idioma em que a próxima música ganha nome. O nome que ela já tem não muda com o do aparelho. */
+    private val english: () -> Boolean = { Locale.getDefault().language == "en" },
 ) {
     var panel by mutableStateOf(CreatePanel.COMPOSE)
 
@@ -202,7 +205,7 @@ class CreateState(
         val keepsAny = base.tracks.any { it.role in roles }
         val (song, seed) = withContext(Dispatchers.Default) {
             attempt { seed ->
-                val request = recipe.copy(seed = seed).request() ?: return@withContext null
+                val request = recipe.copy(seed = seed).request(english()) ?: return@withContext null
                 Composer.recompose(base, request, roles, seed).withGainsOf(base) to seed
             }
         } ?: return@work
@@ -214,7 +217,7 @@ class CreateState(
     private suspend fun write(notes: List<Int>): Pair<Song, Recipe> {
         val wish = Recipe(style.id, mood, seconds, 0, notes)
         return withContext(Dispatchers.Default) {
-            attempt { seed -> wish.copy(seed = seed).let { Composer.compose(it.request()!!) to it } }
+            attempt { seed -> wish.copy(seed = seed).let { Composer.compose(it.request(english())!!) to it } }
         }
     }
 
@@ -357,7 +360,7 @@ class CreateState(
 
     fun findSimilar() {
         val base = deck.state.value.original ?: return
-        val request = recipe?.request() ?: return
+        val request = recipe?.request(english()) ?: return
         if (writing != null) return
         val found = Similar(base, wasPlaying = deck.playing.value)
         similar = found

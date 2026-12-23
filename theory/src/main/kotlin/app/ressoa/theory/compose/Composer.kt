@@ -109,7 +109,7 @@ object Composer {
         if (base != null) return AutoMix.mix(base.copy(id = id(request), tracks = tracks, seed = request.seed), places, kept)
         val song = Song(
             id = id(request),
-            title = Titles.of(style, request.mood, rng.fork("título")),
+            title = Titles.of(style, request.mood, request.english, rng.fork("título")),
             tracks = tracks,
             lengthTicks = plan.form.lengthTicks,
             tempos = tempos(plan, plan.form.bpm),
@@ -252,9 +252,9 @@ object Likenesses {
     fun density(song: Song): Double = song.track(Role.MELODY)!!.notes.size / (song.lengthTicks / 480.0)
 }
 
-/** Nomes de brincadeira para a música já nascer com título. */
+/** Nomes de brincadeira para a música já nascer com título. As duas línguas têm listas na mesma ordem: a semente escolhe o mesmo nome. */
 object Titles {
-    private val endings = mapOf(
+    private val portuguese = mapOf(
         Mood.HAPPY to listOf("do quintal", "de domingo", "da feira", "do balanço", "da primavera"),
         Mood.CALM to listOf("da rede", "do fim de tarde", "da garoa", "da varanda", "do riacho"),
         Mood.DREAMY to listOf("da lua cheia", "das nuvens", "do vaga-lume", "do céu de algodão", "das estrelas"),
@@ -265,5 +265,17 @@ object Titles {
         Mood.FUNNY to listOf("do pato", "da meia furada", "do soluço", "da formiga", "do chapéu voador"),
     )
 
-    fun of(style: Style, mood: Mood, rng: Rng): String = "${style.pt} ${rng.pick(endings.getValue(mood))}"
+    private val english = mapOf(
+        Mood.HAPPY to listOf("in the backyard", "on a Sunday", "at the fair", "on the swing", "in spring"),
+        Mood.CALM to listOf("in the hammock", "at sunset", "in the drizzle", "on the porch", "by the stream"),
+        Mood.DREAMY to listOf("of the full moon", "in the clouds", "of the firefly", "of the cotton sky", "of the stars"),
+        Mood.MYSTERIOUS to listOf("of the dark lighthouse", "in the mist", "in the cellar", "of the owl", "down the hallway"),
+        Mood.SAD to listOf("of longing", "of the old letter", "in the rain", "at the empty station", "of goodbye"),
+        Mood.HEROIC to listOf("of the dragon", "of the mountain", "of the knight", "of the great journey", "of the castle"),
+        Mood.RESTLESS to listOf("of the race", "in the storm", "of the lightning", "at recess", "of the train"),
+        Mood.FUNNY to listOf("of the duck", "of the holey sock", "of the hiccups", "of the ant", "of the flying hat"),
+    )
+
+    fun of(style: Style, mood: Mood, inEnglish: Boolean, rng: Rng): String =
+        if (inEnglish) "${style.en} ${rng.pick(english.getValue(mood))}" else "${style.pt} ${rng.pick(portuguese.getValue(mood))}"
 }

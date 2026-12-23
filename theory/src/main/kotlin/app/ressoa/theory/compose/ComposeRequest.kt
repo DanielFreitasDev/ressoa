@@ -12,4 +12,6 @@ data class ComposeRequest(
     val key: Key? = null,
     /** Alturas que abrem a melodia, em número MIDI. O tom sai delas quando [key] não vem. */
     val seedNotes: List<Int>? = null,
+    /** O nome da música sai em inglês. As notas não mudam. */
+    val english: Boolean = false,
 )

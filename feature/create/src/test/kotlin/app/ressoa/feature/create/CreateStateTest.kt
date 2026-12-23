@@ -405,4 +405,21 @@ class CreateStateTest {
         assertEquals(base.layer(Layer.BASS), app.song.layer(Layer.BASS))
     }
 
+    @Test
+    fun `a musica nasce com nome no idioma do app, e o nome nao muda depois`() {
+        app.enter()
+        val portuguese = compose()
+        assertTrue(portuguese.title.startsWith("Samba d"), portuguese.title)
+        app.english = true
+        val english = compose()
+        assertTrue(Regex("Samba (in|on|at|of|by|down) .*").matches(english.title), english.title)
+        state.lock(Layer.BASS, true)
+        state.undo()
+        waitFor("voltar") { state.song?.id == portuguese.id }
+        app.ready()
+        state.recompose()
+        waitFor("refazer") { state.song?.id != portuguese.id }
+        app.ready()
+        assertEquals(portuguese.title, app.song.title)
+    }
 }

@@ -18,6 +18,7 @@ data class Recipe(
     /** As notas que a pessoa escolheu para abrir a melodia, em número MIDI. */
     val notes: List<Int> = emptyList(),
 ) {
-    /** Nulo se o estilo não existe mais nesta versão do app. */
-    fun request(): ComposeRequest? = Styles[style]?.let { ComposeRequest(it, mood, seconds, seed, seedNotes = notes.ifEmpty { null }) }
+    /** Nulo se o estilo não existe mais nesta versão do app. [english] escolhe o idioma do nome que a música ganha. */
+    fun request(english: Boolean = false): ComposeRequest? =
+        Styles[style]?.let { ComposeRequest(it, mood, seconds, seed, seedNotes = notes.ifEmpty { null }, english = english) }
 }

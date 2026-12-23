@@ -30,7 +30,12 @@ class App(seed: Int = 7) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val data = RessoaData(context, scope, clock)
     val hub = muteHub(context, scope)
-    val state = CreateState(hub, SongDeck(hub, scope, {}, { 60.0 }), SongDeck(hub, scope, {}, { 60.0 }), data, scope, Random(seed))
+
+    /** O idioma do app. O da máquina que roda os testes não serve de resposta. */
+    var english = false
+    val state = CreateState(
+        hub, SongDeck(hub, scope, {}, { 60.0 }), SongDeck(hub, scope, {}, { 60.0 }), data, scope, Random(seed), english = { english },
+    )
     val deck get() = state.deck
     val song: Song get() = state.song!!
     val library get() = state.library.value.orEmpty()
