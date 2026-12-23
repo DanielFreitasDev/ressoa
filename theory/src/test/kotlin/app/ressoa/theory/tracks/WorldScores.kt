@@ -370,11 +370,13 @@ object WorldScores {
                     Drum.CONGA_OPEN to "...x......x..x..|......x...x.....", gain = -10f, pan = 0.3f),
                 double("synth-strings", ".... .... . .... .. . 1111 11 ..", semitones = 0, gain = -7f),
                 use(Role.PAD, "pad-warm", "1111 .... 1 .... 11 1 11.. 11 11"),
-                riff("synth-flute", ".... ..11 . .... .1 1 ..22 11 ..",
+                // Um aceno do tema aos 17 segundos: sem ele, a melodia só chegaria aos 35.
+                riff("synth-flute", "..3. ..11 . .... .1 1 ..22 11 ..",
                     "r:16 | r:12 f5:2 a5:2 | r:16 | r:10 c6:2 a5:2 f5:2 | r:16 | r:12 f5:2 a5:2 | r:16 | " +
                         "r:10 d6:2 bb5:2 f5:2",
                     "r:12 f5:2 d5:2 | r:12 eb5:2 g5:2 | r:12 a5:2 f5:2 | r:10 c6:2 a5:2 f5:2 | " +
-                        "r:12 f5:2 d5:2 | r:12 eb5:2 g5:2 | r:12 c6:2 a5:2 | r:10 d6:2 bb5:2 f5:2", gain = -5f,
+                        "r:12 f5:2 d5:2 | r:12 eb5:2 g5:2 | r:12 c6:2 a5:2 | r:10 d6:2 bb5:2 f5:2",
+                    "r:4 d5:2 f5:2 a5:3 f5:3 d5:2 | r:4 d5:2 bb4:2 f5:6 r:2 | r:16 | r:16", gain = -5f,
                     delay = 0.4f, reverb = 0.4f, pan = -0.3f),
                 riff("log-drum", ".... .... . ..11 .. . ..11 22 ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | " +
                     "r:12 a3:2 f3:2 | " +

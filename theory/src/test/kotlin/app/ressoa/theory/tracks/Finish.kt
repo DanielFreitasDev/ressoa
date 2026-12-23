@@ -37,7 +37,11 @@ object Finish {
         val shaped = dragged.copy(tracks = dragged.tracks.map { level(it, dragged, levels) })
         val mixed = AutoMix.mix(shaped, Places.CLUB, filters = false)
         return mixed.copy(
-            tracks = mixed.tracks.map { it.withGain(((it.sound.gainDb + Lifts.of(score.number, it)) * 10).roundToInt() / 10f) },
+            tracks = mixed.tracks.map {
+                val lift = Lifts.of(score.number, it)
+                val raised = it.withGain(((it.sound.gainDb + lift.all) * 10).roundToInt() / 10f)
+                if (lift.drop == 0f) raised else level(raised, mixed, mapOf(SectionKind.DROP to Level(lift.drop)))
+            },
             master = plain.master,
         )
     }
@@ -94,13 +98,19 @@ object Finish {
 /**
  * Quanto somar a cada voz depois da mistura, em dB. A mistura parte de um volume estimado, que erra em alguns timbres; aqui mora a
  * diferença medida com `estudio faixas` em cada faixa tocada sozinha: sem ela, a camada que entra no segundo drop quase não se ouve.
+ *
+ * Um segundo número vale só nos drops: ali o som que dá nome ao estilo vem para a frente. Para ele não encobrir a melodia, quem cede é o
+ * `REST`, isto é, a base sem número próprio para o drop. As respostas (`COUNTER`) ficam onde estão: são a novidade do segundo drop.
  */
 private object Lifts {
+    class Lift(val all: Float, val drop: Float)
+
     private val TABLE = mapOf(
         1 to "COUNTER piano 2.0, BASS bass-pluck 3.0, SUB sub 2.0, DRUMS kit-808 2.5",
         2 to "COUNTER synth-flute 3.5",
-        3 to "BASS bass-acid 2.5",
-        4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0",
+        3 to "REST -1.2, BASS bass-acid 2.5 2.7",
+        4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0, " +
+            "REST -1.8, HARMONY chord-stab 0 3.7",
         5 to "PAD pad-dark 3.0, ARPEGGIO square 4.0, BASS bass-reese 1.5",
         6 to "COUNTER lead-sharp 1.0, PAD pad-dark 2.0, ARPEGGIO pluck 1.0, BASS bass-reese 4.5",
         7 to "COUNTER pluck 1.5, COUNTER glass 1.0, DRUMS kit-acoustic 2.0",
@@ -117,18 +127,24 @@ private object Lifts {
         18 to "COUNTER synth-strings 2.0, COUNTER bell 6.0",
         19 to "COUNTER synth-brass 3.5, COUNTER chip-lead 2.5, BASS bass-acid 2.0, SUB sub 1.0",
         20 to "COUNTER synth-choir 4.0, COUNTER bell 6.0, BASS bass-round 6.0, SUB sub 1.5",
-        21 to "ARPEGGIO glass 1.5, BASS bass-wobble 1.5, DRUMS kit-909 2.5",
+        21 to "REST -1.0, ARPEGGIO glass 1.5, BASS bass-wobble 1.5 2.4, DRUMS kit-909 2.5",
         22 to "COUNTER bass-pluck 6.0, COUNTER supersaw 1.0, COUNTER lead-sharp 1.5, ARPEGGIO string-pluck 1.0",
-        23 to "COUNTER synth-choir 6.0, COUNTER bell 6.0, COUNTER supersaw 1.0, ARPEGGIO glass 2.0, BASS bass-reese 3.0",
+        23 to "REST -1.5, HARMONY supersaw 0 3.6, COUNTER synth-choir 6.0, COUNTER bell 6.0, " +
+            "COUNTER supersaw 1.0, ARPEGGIO glass 2.0, BASS bass-reese 3.0",
         24 to "COUNTER synth-brass 2.5, ARPEGGIO chip-arp 1.5",
-        25 to "COUNTER chip-lead 2.5, ARPEGGIO square 3.0, BASS bass-synthwave 1.0",
+        25 to "COUNTER chip-lead 2.5, ARPEGGIO square 3.0, BASS bass-synthwave 1.0 2.6, REST -1.0",
         26 to "COUNTER fm-keys 4.0, COUNTER supersaw 1.5, BASS bass-synthwave 3.0, DRUMS kit-synthwave 1.0",
         27 to "COUNTER synth-choir 5.5, PAD pad-dark 2.0, ARPEGGIO mallet 2.0, DRUMS kit-brazil 1.5",
         28 to "COUNTER mallet 1.5, COUNTER synth-flute 3.0, BASS bass-slap-house 3.0",
-        29 to "COUNTER synth-flute 3.0, COUNTER log-drum 3.0",
+        29 to "REST -0.8, BASS log-drum 0 2.0, COUNTER synth-flute 3.0, COUNTER log-drum 3.0",
         30 to "COUNTER synth-strings 2.5, COUNTER synth-flute 3.0, ARPEGGIO glass 3.0, DRUMS kit-brazil 6.0",
     )
 
-    fun of(number: Int, track: Track): Float = TABLE[number].orEmpty().split(", ").map { it.split(" ") }
-        .firstOrNull { it.size == 3 && it[0] == track.role.name && it[1] == track.timbre }?.get(2)?.toFloat() ?: 0f
+    fun of(number: Int, track: Track): Lift {
+        val entries = TABLE[number].orEmpty().split(", ").map { it.split(" ") }
+        val own = entries.firstOrNull { it.size >= 3 && it[0] == track.role.name && it[1] == track.timbre }
+        val base = track.role != Role.MELODY && track.role != Role.COUNTER
+        val rest = entries.firstOrNull { base && it[0] == "REST" }?.get(1)?.toFloat() ?: 0f
+        return Lift(own?.get(2)?.toFloat() ?: 0f, own?.getOrNull(3)?.toFloat() ?: rest)
+    }
 }
