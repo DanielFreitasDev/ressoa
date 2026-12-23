@@ -1,0 +1,36 @@
+# Build
+.gradle/
+.kotlin/
+build/
+.cxx/
+.externalNativeBuild/
+local.properties
+*.apk
+*.aab
+
+# Segredos: a chave de assinatura e as senhas ficam fora do repositório
+*.jks
+*.keystore
+keystore.properties
+*.local
+
+# Editor e sistema
+.idea/
+*.iml
+.DS_Store
+
+# Ferramentas
+tools/.venv/
+__pycache__/
+*.pyc
+
+# Material baixado para conferência (partituras e gravações originais)
+fontes/
+
+# Skills instaladas pela Android CLI (reinstale com: android skills add)
+.claude/skills/
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Capturas e áudio gerados pelos testes
+saida/
