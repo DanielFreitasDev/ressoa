@@ -33,11 +33,16 @@ import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /** As abas da lista. */
@@ -108,23 +113,41 @@ class SongsState(
 
     private val live = mutableStateMapOf<OutputParam, Float>()
 
+    /** De quem é a posição do filtro. Ele é um gesto daquela música, e a seguinte começa aberta. */
+    private var filtered: String? = null
+
     init {
         scope.launch { songs = catalog.songs() }
         scope.launch { tones = toneCatalog.tones() }
-        // Os controles ao vivo mexem na saída inteira: com outra coisa tocando, como uma frequência, eles saem de cena.
         scope.launch {
-            hub.current.collect { source ->
-                if (source === deck) front = deck
-                if (source === files) front = files
-                LIVE.forEach { hub.engine.setOutput(it, if (owns(source)) live(it) else 0f) }
-                hub.engine.setOutput(OutputParam.SHAKE_DB, if (source === files && shaking) SHAKE_DB else 0f)
-            }
+            combine(hub.current, deck.state, files.state) { source, song, file ->
+                source to if (source === files) file.cue?.uri else song.cue?.id
+            }.distinctUntilChanged().collect { (source, id) -> onStage(source, id) }
         }
         deck.onStarted = { cue -> if (find(cue.id) != null) scope.launch { data.catalog.recordPlay(cue.id) } }
     }
 
     /** [source] é um dos dois tocadores desta área. */
     fun owns(source: SoundSource?): Boolean = source === deck || source === files
+
+    /**
+     * Os controles ao vivo mexem na saída inteira. Fora das faixas que têm a mesa, como em uma frequência ou em uma valsa que vem
+     * depois na fila, eles saem de cena: um grave cortado sem o botão à vista pareceria defeito.
+     */
+    private fun onStage(source: SoundSource?, id: String?) {
+        if (source === deck) front = deck
+        if (source === files) front = files
+        if (owns(source) && id != filtered) {
+            filtered = id
+            live[OutputParam.DJ_FILTER] = 0f
+        }
+        val table = source === files || source === deck && hasLive(id)
+        LIVE.forEach { hub.engine.setOutput(it, if (table) live(it) else 0f) }
+        hub.engine.setOutput(OutputParam.SHAKE_DB, if (source === files && shaking) SHAKE_DB else 0f)
+    }
+
+    /** A música [id] tem a mesa ao vivo. */
+    internal fun hasLive(id: String?): Boolean = find(id)?.category == SongCategory.ELECTRONIC
 
     fun find(id: String?): CatalogSong? = songs.firstOrNull { it.id == id }
 
@@ -151,7 +174,6 @@ class SongsState(
     fun play(list: List<CatalogSong>, index: Int, english: Boolean) {
         val now = deck.state.value
         if (now.cue?.id != list[index].id || now.failed) {
-            setLive(OutputParam.DJ_FILTER, 0f)
             val cues = list.map { song ->
                 Cue(song.id, song.title.get(english), song.composer.get(english), { catalog.level(song.id, it) }) { catalog.load(song.id) }
             }
@@ -167,7 +189,6 @@ class SongsState(
         val list = phone.value
         val now = files.state.value
         if (now.cue?.uri != file.uri || now.failed) {
-            setLive(OutputParam.DJ_FILTER, 0f)
             files.open(list.map { PhoneCue(it.uri, it.title, it.artist, it.durationMs / 1000.0) }, list.indexOf(file))
         } else if (!files.playing.value) {
             files.toggle()
@@ -243,6 +264,21 @@ class SongsState(
     }
 
     fun release(note: Int) = hub.engine.live.release(note)
+
+    /**
+     * Roda enquanto o piano do Tocar junto está à vista: a saída responde na hora, e as teclas que a melodia não usa também têm as
+     * gravações delas.
+     */
+    suspend fun keepKeysReady(song: Song) {
+        val timbre = melodyTimbre(song)
+        hub.warmUp()
+        try {
+            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) }
+            awaitCancellation()
+        } finally {
+            hub.coolDown()
+        }
+    }
 
     private fun melodyTimbre(song: Song) = (song.track(Role.MELODY) ?: song.tracks.first { it.role != Role.DRUMS }).timbre
 

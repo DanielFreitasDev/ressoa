@@ -33,14 +33,18 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SongShape
 import app.ressoa.design.ThemeChoice
 import app.ressoa.design.fittingNames
+import app.ressoa.engine.LiveNotes
+import app.ressoa.engine.OutputParam
 import app.ressoa.playback.FileDeck
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
+import app.ressoa.theory.Role
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
+import kotlin.math.log10
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -102,6 +106,42 @@ class PlayerTouchTest {
         state.deck.toggle()
         hub.engine.render(48_000)
         open()
+    }
+
+    /** Quanto de um sub sozinho chega à saída, em dB. */
+    private fun bass(): Double {
+        hub.bank.assign(hub.engine, LiveNotes.FIRST_CHANNEL, Role.BASS, "sub")
+        hub.engine.render(96_000)
+        val note = hub.note(33f)
+        hub.engine.render(24_000)
+        val power = hub.engine.render(24_000).sumOf { it.toDouble() * it } / 48_000
+        hub.engine.live.release(note)
+        return 10 * log10(power)
+    }
+
+    /** Abre [song] e a deixa parada, com o tocador ainda no comando da saída. */
+    private fun load(song: String) {
+        state.play(state.songs, state.songs.indexOfFirst { it.id == song }, english = false)
+        waitFor(song) { state.deck.state.value.let { !it.loading && it.cue?.id == song && it.song != null } }
+        state.deck.toggle()
+        ShadowLooper.idleMainLooper()
+    }
+
+    @Test
+    fun `o grave cortado na mesa nao segue para a musica que nao tem mesa`() {
+        waitFor("o catálogo") { state.songs.isNotEmpty() }
+        load("ea05-subsolo")
+        val before = bass()
+        state.setLive(OutputParam.BASS_DB, -12f)
+        state.setLive(OutputParam.DJ_FILTER, 0.9f)
+        assertTrue(bass() < before - 8, "a mesa não cortou o grave: ${bass()} contra $before")
+        load("fur-elise")
+        assertEquals(before, bass(), 0.5, "a valsa ficou sem grave")
+        // De volta à pista: o grave fica como a pessoa deixou, e o filtro, que era um gesto daquela música, abre.
+        load("ea01-piano-na-janela")
+        assertEquals(-12f, state.live(OutputParam.BASS_DB))
+        assertEquals(0f, state.live(OutputParam.DJ_FILTER))
+        assertTrue(bass() < before - 8)
     }
 
     private fun SemanticsNode.selected() = config.getOrNull(SemanticsProperties.Selected)

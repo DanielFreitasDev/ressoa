@@ -84,7 +84,6 @@ import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
 import app.ressoa.playback.PlayOrder
 import app.ressoa.songs.CatalogSong
-import app.ressoa.songs.SongCategory
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.skins.Skin
@@ -135,7 +134,7 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
     val song = state.find(deck.cue?.id)
     val title = song?.title?.get(Ressoa.english) ?: deck.cue?.title.orEmpty()
     val panels = remember(song) {
-        PlayerPanel.entries.filter { (it != PlayerPanel.LIVE || song?.category == SongCategory.ELECTRONIC) && (it != PlayerPanel.ABOUT || song != null) }
+        PlayerPanel.entries.filter { (it != PlayerPanel.LIVE || state.hasLive(song?.id)) && (it != PlayerPanel.ABOUT || song != null) }
     }
     val panel = state.panel.takeIf { it in panels } ?: PlayerPanel.SKIN
     PlayerFrame(state, state.deck, onFullScreen) { sizes, clear, onSleep ->
@@ -162,7 +161,7 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
                     PlayerPanel.VARY -> VaryPanel(state, deck, glow)
                     PlayerPanel.LAYERS -> LayersPanel(state, deck, playing)
                     PlayerPanel.TEMPO -> TempoPanel(state, deck, glow)
-                    PlayerPanel.ALONG -> AlongPanel(state)
+                    PlayerPanel.ALONG -> AlongPanel(state, deck.song)
                     PlayerPanel.ABOUT -> if (song != null) AboutPanel(song)
                 }
             }

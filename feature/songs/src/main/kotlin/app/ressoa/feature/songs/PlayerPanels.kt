@@ -52,6 +52,7 @@ import app.ressoa.songs.CatalogSong
 import app.ressoa.sound.ui.rememberMelody
 import app.ressoa.sound.ui.ticksIn
 import app.ressoa.theory.SectionKind
+import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.compose.Styles
 import app.ressoa.theory.skins.Skin
@@ -204,8 +205,9 @@ private fun signed(value: Int) = if (value > 0) "+$value" else if (value < 0) "â
 
 /** O piano com as teclas da melodia clareando um pouco antes da hora. */
 @Composable
-internal fun AlongPanel(state: SongsState) {
+internal fun AlongPanel(state: SongsState, song: Song?) {
     val line = rememberMelody(state.deck)
+    LaunchedEffect(song) { song?.let { state.keepKeysReady(it) } }
     val transport by state.deck.transport.collectAsStateWithLifecycle()
     val position = state.deck.place.collectAsStateWithLifecycle()
     val shift = transport.transpose
