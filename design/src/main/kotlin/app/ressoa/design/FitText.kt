@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.getTextLayoutResult
@@ -33,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 /**
  * Texto de uma linha que encolhe até caber na peça, em vez de ser cortado. Com letra grande no celular, é o que mantém as teclas
@@ -57,28 +61,41 @@ fun FitText(
 /**
  * Texto que se estreita antes de quebrar: usa o corte mais largo de [cuts] que couber em uma linha e, se nem o mais estreito couber,
  * passa para duas. A altura das letras não muda, então uma lista de nomes curtos e compridos continua alinhada. Com [single], fica em uma
- * linha: o corte mais estreito encolhe até caber.
+ * linha: o corte mais estreito encolhe até caber, sem passar de [smallest].
+ *
+ * @param words os nomes das peças iguais e vizinhas: todas saem na letra em que o mais comprido cabe.
  */
 @Composable
-fun SnugText(text: String, cuts: List<TextStyle>, color: Color, modifier: Modifier = Modifier, single: Boolean = false) {
-    val measurer = rememberTextMeasurer(cuts.size + 1)
+fun SnugText(
+    text: String, cuts: List<TextStyle>, color: Color, modifier: Modifier = Modifier, single: Boolean = false, smallest: Dp? = null,
+    words: List<String> = listOf(text),
+) {
+    val measurer = rememberTextMeasurer(cuts.size * words.size + 1)
     var shown by remember { mutableStateOf<TextLayoutResult?>(null) }
     val spoken = Modifier.semantics {
         this.text = AnnotatedString(text)
         getTextLayoutResult { found -> shown?.let(found::add) ?: false }
     }
     Layout({}, modifier.then(spoken).drawBehind { shown?.let { drawText(it, color) } }) { _, room ->
-        val best = cuts.firstNotNullOfOrNull { cut -> measurer.measure(text, cut, maxLines = 1, softWrap = false).takeIf { it.size.width <= room.maxWidth } }
-            ?: if (single) measurer.squeeze(text, cuts.last(), room.maxWidth)
-            else measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = room.maxWidth))
+        val cut = cuts.firstOrNull { measurer.widest(words, it) <= room.maxWidth }
+        val best = when {
+            cut != null -> measurer.measure(text, cut, maxLines = 1, softWrap = false)
+            single -> {
+                val last = cuts.last()
+                val least = smallest?.let { min(it, last.fontSize.toDp()).toSp() } ?: (last.fontSize * 0.6f)
+                measurer.alike(text, words, last, last.copy(fontSize = least), room.maxWidth)
+            }
+            else -> {
+                val line = Constraints(maxWidth = room.maxWidth)
+                measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = line)
+            }
+        }
         shown = best
-        layout(best.size.width.coerceAtLeast(room.minWidth), best.size.height.coerceAtLeast(room.minHeight)) {}
+        val first = best.firstBaseline.roundToInt()
+        val lines = mapOf<AlignmentLine, Int>(FirstBaseline to first, LastBaseline to best.lastBaseline.roundToInt())
+        layout(best.size.width.coerceAtLeast(room.minWidth), best.size.height.coerceAtLeast(room.minHeight), lines) {}
     }
 }
-
-/** Uma linha de [room] pixels: a letra encolhe até pouco mais da metade e, se ainda assim sobrar texto, ele é cortado com reticências. */
-private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextLayoutResult =
-    alike(text, listOf(text), cut, cut.copy(fontSize = cut.fontSize * 0.6f), room)
 
 /** A largura da mais comprida das [words] em uma linha. */
 internal fun TextMeasurer.widest(words: List<String>, style: TextStyle): Int =

@@ -41,6 +41,9 @@ object RessoaType {
     val tiny = style(11.sp, 13.sp, 500, 100f, 9f, 0.01.em)
     val tinyCuts = listOf(tiny, style(11.sp, 13.sp, 500, 78f, 36f))
 
+    /** Para um nome comprido em lugar apertado, como o de um controle ao lado do número dele. */
+    val tightCuts = tinyCuts + style(11.sp, 13.sp, 500, 62f, 48f)
+
     /**
      * Do largo ao estreito, com letras da mesma altura: um nome comprido se aperta em vez de ser cortado. A largura sozinha quase não
      * aperta em corpo pequeno; é o corpo óptico que também encosta as letras.

@@ -171,7 +171,10 @@ internal fun tabFit(widths: List<List<Float>>, room: Float, margin: Float): TabF
     return TabFit(0, gap * 2)
 }
 
-/** Uma casa das faixas roláveis: desenho em cima, nome embaixo. Alarga se o nome precisar. */
+/**
+ * Uma casa das faixas roláveis: desenho em cima, nome embaixo. Alarga se o nome precisar. Em uma fileira de casas de largura fixa, [words]
+ * traz os nomes de todas, para nenhuma sair com a letra menor que a da vizinha.
+ */
 @Composable
 fun StripCell(
     label: String,
@@ -182,6 +185,7 @@ fun StripCell(
     role: Role = Role.RadioButton,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    words: List<String> = listOf(label),
     drawing: @Composable () -> Unit,
 ) {
     val m = Ressoa.material
@@ -205,6 +209,7 @@ fun StripCell(
         verticalArrangement = Arrangement.Center,
     ) {
         drawing()
-        FitText(label, RessoaType.tiny, if (selected) m.grain else m.resting, Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp))
+        val name = Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp)
+        SnugText(label, RessoaType.tightCuts, if (selected) m.grain else m.resting, name, single = true, smallest = 9.dp, words = words)
     }
 }

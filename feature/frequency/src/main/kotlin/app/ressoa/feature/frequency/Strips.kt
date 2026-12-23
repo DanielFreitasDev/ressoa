@@ -89,10 +89,11 @@ internal fun MixStrip(state: FrequencyState, accent: State<Color>) {
     val m = Ressoa.material
     val locale = LocalConfiguration.current.locales[0]
     val group = stringResource(R.string.freq_mix)
+    val names = state.tone.voices.map { shortHz(it.hz, locale) + " Hz" }
     Row(Modifier.fillMaxSize().selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         state.tone.voices.forEachIndexed { i, voice ->
             val on = i == state.selected && state.toy == null
-            StripCell(shortHz(voice.hz, locale) + " Hz", on, { state.select(i) }, Modifier.weight(1f)) {
+            StripCell(names[i], on, { state.select(i) }, Modifier.weight(1f), words = names) {
                 WaveGlyph(
                     voice.wave, { if (on) accent.value else m.resting },
                     Modifier.size(52.dp, 26.dp).graphicsLayer { scaleY = 0.12f + 0.88f * voice.gain; translationX = voice.pan * 8.dp.toPx() },
@@ -120,7 +121,7 @@ internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         MotionKind.entries.forEach { kind ->
             val on = state.toy == null && state.tone.motion.has(kind)
-            StripCell(names[kind.ordinal], on, { state.tapMotion(kind) }, Modifier.weight(1f), role = Role.Switch) {
+            StripCell(names[kind.ordinal], on, { state.tapMotion(kind) }, Modifier.weight(1f), role = Role.Switch, words = names) {
                 MotionGlyph(kind, state.tone.motion, { if (on) accent.value else m.resting }, Modifier.size(52.dp, 26.dp), if (on) 3.dp else 1.8.dp)
             }
         }

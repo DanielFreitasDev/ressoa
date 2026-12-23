@@ -129,10 +129,11 @@ fun Fader(
                 }
             },
     ) {
-        val style = if (large) RessoaType.material.titleMedium.upTo(26.dp) else RessoaType.tiny.upTo(18.dp)
+        val cuts = if (large) listOf(RessoaType.material.titleMedium.upTo(26.dp)) else RessoaType.tightCuts.map { it.upTo(18.dp) }
         Row(Modifier.fillMaxWidth()) {
-            FitText(label, style, if (large) m.grain else m.resting, Modifier.weight(1f).padding(end = 6.dp))
-            Text(valueText, color = m.grain, maxLines = 1, softWrap = false, style = style)
+            val name = Modifier.weight(1f).alignByBaseline().padding(end = 6.dp)
+            SnugText(label, cuts, if (large) m.grain else m.resting, name, single = true, smallest = 9.dp)
+            Text(valueText, Modifier.alignByBaseline(), m.grain, maxLines = 1, softWrap = false, style = cuts.first())
         }
         Spacer(Modifier.fillMaxWidth().weight(1f).drawBehind { drawFader(m, value(), center, press, accent()) })
     }

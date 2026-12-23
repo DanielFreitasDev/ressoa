@@ -57,9 +57,10 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: (L
             layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles })
         }
     }
+    val names = layers.map { (layer, _) -> layerName(layer) }
     Column(Modifier.plateScroll()) {
         layers.forEachIndexed { i, (layer, marks) ->
-            val name = layerName(layer)
+            val name = names[i]
             val on = layer !in deck.silent
             Row(
                 Modifier.fillMaxWidth().height(layerRow(sizes)).drawBehind { if (i > 0) engravedLine(m, 0f) }
@@ -67,7 +68,8 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: (L
                 Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
             ) {
                 LockKey(layer in state.locked, stringResource(R.string.layer_lock, name)) { state.lock(layer, it) }
-                StripCell(name, on, { state.setLayer(layer, !on) }, Modifier.width(76.dp).fillMaxHeight(), role = Role.Switch) {
+                val cell = Modifier.width(76.dp).fillMaxHeight()
+                StripCell(name, on, { state.setLayer(layer, !on) }, cell, role = Role.Switch, words = names) {
                     val drums = layer == Layer.DRUMS
                     LayerGlyph(marks, on, drums, { if (playing && !drums) m.note(it) else m.grain }, m.resting, Modifier.size(62.dp, 20.dp))
                 }

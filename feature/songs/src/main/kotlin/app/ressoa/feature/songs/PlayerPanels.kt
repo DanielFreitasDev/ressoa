@@ -150,10 +150,11 @@ internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
     val layers = remember(song) {
         Layer.entries.filter { it.isIn(song) }.map { layer -> layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles }) }
     }
+    val names = layers.map { layerName(it.first) }
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
-        layers.forEach { (layer, marks) ->
+        layers.forEachIndexed { i, (layer, marks) ->
             val on = layer !in deck.silent
-            StripCell(layerName(layer), on, { state.deck.setLayer(layer, !on) }, Modifier.weight(1f), role = Role.Switch) {
+            StripCell(names[i], on, { state.deck.setLayer(layer, !on) }, Modifier.weight(1f), role = Role.Switch, words = names) {
                 // A bateria não tem altura: fica na cor do grão.
                 LayerGlyph(
                     marks, on, layer == Layer.DRUMS, { if (playing && layer != Layer.DRUMS) m.note(it + transport.transpose) else m.grain }, m.resting,

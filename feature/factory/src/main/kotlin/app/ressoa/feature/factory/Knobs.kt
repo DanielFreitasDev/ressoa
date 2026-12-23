@@ -36,9 +36,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
-import app.ressoa.design.FitText
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
 import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
@@ -150,9 +150,9 @@ internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Mod
             .focusable(enabled),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val style = RessoaType.tiny.upTo(17.dp)
-        FitText(name, style, m.resting)
-        FitText(text, style, if (enabled) m.grain else m.resting)
+        val cuts = RessoaType.tightCuts.map { it.upTo(17.dp) }
+        SnugText(name, cuts, m.resting, single = true, smallest = 9.dp)
+        SnugText(text, cuts, if (enabled) m.grain else m.resting, single = true, smallest = 9.dp)
     }
 }
 
@@ -166,10 +166,12 @@ internal fun MovementPanel(state: FactoryState, accent: () -> Color, cells: Dp, 
         PairOf(state, Knob.VIBRATO, Knob.VIBRATO_SPEED, accent)
         PairOf(state, Knob.SWAY_VOLUME, Knob.SWAY_BRIGHT, accent)
         KnobFader(state, Knob.SWAY_SPEED, accent, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+        val english = Ressoa.english
+        val names = SwayStyle.entries.map { if (english) it.en else it.pt }
         Row(Modifier.fillMaxWidth().height(cells).selectableGroup()) {
             for (style in SwayStyle.entries) {
                 val on = style == design.sway
-                StripCell(if (Ressoa.english) style.en else style.pt, on, { state.set(style) }, Modifier.weight(1f)) {
+                StripCell(names[style.ordinal], on, { state.set(style) }, Modifier.weight(1f), words = names) {
                     SwayGlyph(style, { if (on && sways) accent() else if (on) m.grain else m.resting }, on)
                 }
             }

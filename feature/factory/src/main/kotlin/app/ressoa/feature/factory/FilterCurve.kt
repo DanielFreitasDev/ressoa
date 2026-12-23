@@ -62,11 +62,13 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
     var held by remember { mutableStateOf(false) }
     val path = remember { Path() }
     // Embaixo da curva ficam duas fileiras de deslizantes, de 50 dp cada.
+    val english = Ressoa.english
+    val names = FilterStyle.entries.map { if (english) it.en else it.pt }
     CurvePanel(cells + 100.dp, modifier) { curve ->
         Row(Modifier.fillMaxWidth().height(cells).padding(horizontal = 12.dp).selectableGroup()) {
             for (each in FilterStyle.entries) {
                 val chosen = each == design.filter
-                StripCell(if (Ressoa.english) each.en else each.pt, chosen, { state.set(each) }, Modifier.weight(1f)) {
+                StripCell(names[each.ordinal], chosen, { state.set(each) }, Modifier.weight(1f), words = names) {
                     FilterGlyph(each, { if (chosen) accent() else m.resting }, chosen)
                 }
             }
