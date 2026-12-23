@@ -1,0 +1,268 @@
+{
+ "fonte": "033-amanhecer",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 0,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "12",
+   "ate": "24",
+   "em": 5760,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "36",
+   "em": 11520,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "36",
+   "ate": "48",
+   "em": 17280,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "51",
+   "em": 23040,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "51",
+   "ate": "54",
+   "em": 24480,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "54",
+   "ate": "57",
+   "em": 25920,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "57",
+   "ate": "60",
+   "em": 27360,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "60",
+   "ate": "93",
+   "em": 28800,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "93",
+   "ate": "102",
+   "em": 44640,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "102",
+   "ate": "105",
+   "em": 48960,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "105",
+   "ate": "111",
+   "em": 50400,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "111",
+   "ate": "126",
+   "em": 53280,
+   "transpoe": 4
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 1560,
+   "de": 1680
+  },
+  {
+   "em": 1620,
+   "de": 1680
+  },
+  {
+   "em": 2800,
+   "de": 2880
+  },
+  {
+   "em": 2840,
+   "de": 2880
+  },
+  {
+   "em": 49020,
+   "de": 48960
+  },
+  {
+   "em": 49080,
+   "de": 48960
+  },
+  {
+   "em": 49140,
+   "de": 48960
+  },
+  {
+   "em": 49200,
+   "de": 48960
+  },
+  {
+   "em": 49260,
+   "de": 48960
+  },
+  {
+   "em": 49320,
+   "de": 48960
+  },
+  {
+   "em": 49380,
+   "de": 48960
+  },
+  {
+   "em": 49440,
+   "de": 48960
+  },
+  {
+   "em": 49500,
+   "de": 48960
+  },
+  {
+   "em": 49560,
+   "de": 48960
+  },
+  {
+   "em": 49620,
+   "de": 48960
+  },
+  {
+   "em": 49680,
+   "de": 48960
+  },
+  {
+   "em": 49740,
+   "de": 48960
+  },
+  {
+   "em": 49800,
+   "de": 48960
+  },
+  {
+   "em": 49860,
+   "de": 48960
+  },
+  {
+   "em": 49920,
+   "de": 48960
+  },
+  {
+   "em": 49980,
+   "de": 48960
+  },
+  {
+   "em": 50040,
+   "de": 48960
+  },
+  {
+   "em": 50100,
+   "de": 48960
+  },
+  {
+   "em": 50160,
+   "de": 48960
+  },
+  {
+   "em": 50220,
+   "de": 48960
+  },
+  {
+   "em": 50280,
+   "de": 48960
+  }
+ ]
+}
