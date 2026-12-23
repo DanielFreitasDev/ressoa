@@ -40,7 +40,7 @@ def monta() -> Arranjo:
     a = Arranjo(22, "verao", "Verão, 3º movimento", "Summer, 3rd movement", "classicos", tom=(7, True), formula=(3, 4), bpm=150, fonte=f,
                 curiosidade_en="Each of the four concertos has three movements, and the sonnet that goes with it falls into three matching parts.")
     a.fim = c(131)
-    a.faixa("MELODY", "violin", "Violino solo", pan=-0.1, reverb=0.25)
+    mel = a.faixa("MELODY", "violin", "Violino solo", pan=-0.1, reverb=0.25)
     primeiro = a.faixa("COUNTER", "string-ensemble", "Violinos I", nivel=-2, pan=-0.4, reverb=0.25)
     segundo = a.faixa("COUNTER", "string-ensemble", "Violinos II", nivel=-2, pan=0.4, reverb=0.25)
     violas = a.faixa("HARMONY", "viola", "Violas", nivel=4, pan=0.25, reverb=0.25)
@@ -56,11 +56,20 @@ def monta() -> Arranjo:
     natural = "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte"
     for t, altura in [(c(44), 88), (c(49) - S, 88), (c(49), 88), (c(52) + F(1, 2), 64), (c(52) + 2, 64)]:
         a.corrige(t, altura, natural)
+    # c. 51-54: a linha alterna com a corda solta Ré, em semicolcheias. A fonte a abrevia isso como um Ré preso de quatro
+    # compassos, e o Ré se perde; a segunda fonte escreve cada um deles
+    escritas = {s.inicio for s in mel.sons}
+    for t in [c(51) + S * k for k in range(48)]:
+        if t not in escritas:
+            mel.sons.append(Som(t, S, 62, -3))
+            a.excecao("melodia", "corda solta Ré que alterna com a linha: a segunda fonte a escreve, e a fonte só traz um Ré preso",
+                      de=round(t * 480), ate=round(t * 480) + 1)
+    mel.sons = [replace(s, duracao=S) if c(51) <= s.inicio < c(55) else s for s in mel.sons]
 
     vozes = [f.le(F(0), a.fim, p) for p in range(5)]
     # a segunda fonte e as outras três vozes têm Dó no começo do c. 85; o Lá dos primeiros violinos é erro da fonte
     primeiro.poe([replace(s, altura=60) if c(85) <= s.inicio < c(86) and s.altura == 57 else s for s in vozes[1]])
-    presas = [s for s in vozes[0] if s.duracao >= 3 and s.inicio < c(79)]
+    presas = [s for s in vozes[0] if s.duracao >= 3 and c(74) <= s.inicio < c(79)]
     primeiro.poe(presas, forca=-4)
     # as escadas passam de um naipe ao outro: a resposta dos segundos violinos vem para a frente
     respostas = [11, 13, 15, 17, 19, 102, 104, 106, 108]
