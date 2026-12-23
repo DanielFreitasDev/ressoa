@@ -86,7 +86,7 @@ def monta() -> Arranjo:
     sanfona.poe([s for s in segunda_voz(voltas[dois], harmonia, SOL, 8) if s.inicio >= dois + F(47, 2)])
     sanfona.poe(segunda_voz([s for s in dueto if s.inicio < final], harmonia, SOL, 8) + [Som(final, F(7), 59)])
     celesta.poe([s for s in voltas[tres] if tres + F(23, 2) <= s.inicio < tres + 24], transpoe=12)
-    celesta.poe([Som(tres + q, F(1), n, -4) for q, n in ((2, 86), (5, 83), (8, 90), (28, 86), (31, 83), (34, 90))])
+    celesta.poe([Som(tres + q, F(1), n, -4) for q, n in ((2, 86), (5, 83), (8, 90), (26, 86), (29, 83), (32, 90))])
     celesta.poe([Som(final + 2 + F(k, 2), F(5) - F(k, 2), n, -k) for k, n in enumerate((79, 83, 86, 91))])
     violao.sons = sem_choques(violao.sons, melodias)
     violas.sons = sem_choques(violas.sons, melodias)
