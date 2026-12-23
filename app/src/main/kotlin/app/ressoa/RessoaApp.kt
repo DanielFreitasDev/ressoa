@@ -181,10 +181,17 @@ class AppContainer(app: RessoaApp) {
     fun toggleFavorite(done: (playing: Boolean) -> Unit) {
         if (hub.tonePlaying.value) {
             hub.playTone(false)
+            scope.launch {
+                // Trocar o som antes de ele sumir faria ouvir a troca.
+                delay(FADE_MS)
+                if (!hub.tonePlaying.value) frequency.giveBackIfUntouched()
+            }
             return done(false)
         }
         scope.launch {
             val saved = settings.filterNotNull().first()
+            // Com o app acabando de nascer, o som da última vez pode ainda não ter chegado à tela.
+            frequency.restore(saved.lastTone)
             frequency.recall(saved.favoriteTone?.tone ?: saved.lastTone)
             hub.playTone(true)
             done(hub.tonePlaying.value)
@@ -197,5 +204,6 @@ class AppContainer(app: RessoaApp) {
 
     private companion object {
         const val DEFAULT_SHAKE_HZ = 60.0
+        const val FADE_MS = 500L
     }
 }

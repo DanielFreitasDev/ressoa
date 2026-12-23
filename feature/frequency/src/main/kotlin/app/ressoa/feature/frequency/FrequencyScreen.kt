@@ -302,6 +302,8 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSiz
             QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action)
         } else if (state.panel == Panel.MIX) {
             if (state.tone.voices.size > 1) QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action)
+        } else if (state.waiting != null) {
+            QuietAction(stringResource(R.string.freq_give_back), RessoaIcons.Undo, state::giveBack, action)
         } else {
             QuietAction(stringResource(R.string.freq_to_note), RessoaIcons.ToNote, onToNote, action)
         }

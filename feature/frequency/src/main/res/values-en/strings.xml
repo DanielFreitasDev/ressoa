@@ -2,6 +2,8 @@
 <resources>
     <string name="freq_play">Play</string>
     <string name="freq_stop">Stop</string>
+    <string name="freq_full">Full screen</string>
+    <string name="freq_give_back">Back to my sound</string>
     <string name="freq_hertz_spoken">%1$s hertz. %2$s. Tap to type another frequency.</string>
     <string name="freq_minus">Down %1$s hertz</string>
     <string name="freq_plus">Up %1$s hertz</string>

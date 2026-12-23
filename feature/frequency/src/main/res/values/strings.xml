@@ -2,6 +2,8 @@
 <resources>
     <string name="freq_play">Tocar</string>
     <string name="freq_stop">Parar</string>
+    <string name="freq_full">Ver em tela cheia</string>
+    <string name="freq_give_back">Voltar ao meu som</string>
     <string name="freq_hertz_spoken">%1$s hertz. %2$s. Toque para digitar outra frequência.</string>
     <string name="freq_minus">Diminuir %1$s hertz</string>
     <string name="freq_plus">Aumentar %1$s hertz</string>

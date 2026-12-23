@@ -89,11 +89,16 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     private var changed = false
 
+    /** O som que a pessoa montava quando o widget ou o botão das Configurações rápidas pôs a favorita no lugar dele, ou nulo. */
+    var waiting by mutableStateOf<ToneSettings?>(null)
+        private set
+    private var recalled: ToneSettings? = null
+
     init {
         // O som desta área, e não o do motor: a tela Caixinha toma o motor emprestado para medir.
         @OptIn(FlowPreview::class)
         scope.launch {
-            snapshotFlow { tone }.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } }
+            snapshotFlow { waiting ?: tone }.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } }
         }
     }
 
@@ -102,10 +107,26 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         if (!changed) apply(last)
     }
 
-    /** Volta a um som guardado, como a favorita que o widget pediu. */
+    /** Troca para um som guardado, como a favorita que o widget pediu. O que estava na tela espera em [waiting]. */
     fun recall(saved: ToneSettings) {
+        // Pedir de novo a favorita que já está na tela não pode pôr ela no lugar do que espera.
+        if (saved != tone && (waiting == null || tone != recalled)) waiting = tone
+        recalled = saved
         selected = 0
         apply(saved)
+    }
+
+    /** Devolve à tela o som que esperava. */
+    fun giveBack() {
+        val mine = waiting ?: return
+        waiting = null
+        selected = 0
+        apply(mine)
+    }
+
+    /** O mesmo, só se ninguém mexeu na favorita desde que ela entrou. */
+    fun giveBackIfUntouched() {
+        if (tone == recalled) giveBack()
     }
 
     private val editsSweep get() = toy == null && panel == Panel.MOTION && tuned == MotionKind.SWEEP && tone.motion.sweep != null
