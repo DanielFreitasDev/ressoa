@@ -432,7 +432,7 @@ object WorldScores {
             D/B 8 b: asa
             O 8 a: _ fim
         """,
-        // A introdução já é rala: recuar mais deixaria os primeiros segundos longe demais do drop.
+        // A introdução já é rala: sem subir um pouco, os primeiros segundos ficam longe demais do drop.
         levels = mapOf(SectionKind.INTRO to Level(1f)),
         layers = with(ClubStyles.DOWNTEMPO) {
             listOf(

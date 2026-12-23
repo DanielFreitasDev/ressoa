@@ -25,25 +25,16 @@ object Finish {
         SectionKind.BUILD to Level(-5f, -4.5f), SectionKind.OUTRO to Level(-2f),
     )
 
-    /** Onde o grave é a atração: ele anda ao lado do tema, e não atrás. */
-    val DEEP = Places(
-        mapOf(
-            Role.COUNTER to 4.0, Role.HARMONY to 6.0, Role.PAD to 8.0, Role.ARPEGGIO to 7.0, Role.BASS to 0.5, Role.SUB to 3.0,
-            Role.DRUMS to 0.5, Role.EFFECTS to 8.0,
-        ),
-        least = 0.0, most = 4.0,
-    )
-
     private const val BAR = 1920
 
     /** O respiro que o escritor do baixo deixa no fim da nota segurada. */
-    private const val LIFT = 60
+    private const val BREATH = 60
 
     fun apply(score: Score, plain: Song): Song {
         val dragged = if (score.drag) drag(plain) else plain
         val levels = LEVELS + score.levels
         val shaped = dragged.copy(tracks = dragged.tracks.map { level(it, dragged, levels) })
-        val mixed = AutoMix.mix(shaped, score.places)
+        val mixed = AutoMix.mix(shaped, Places.CLUB)
         return mixed.copy(
             tracks = mixed.tracks.map { it.withGain(((it.sound.gainDb + Lifts.of(score.number, it)) * 10).roundToInt() / 10f) },
             master = plain.master,
@@ -84,7 +75,7 @@ object Finish {
             val points = mutableListOf(AutomationPoint(0, 0f))
             for (bar in BAR until song.lengthTicks step BAR) {
                 val from = bar - Song.PPQ
-                val held = track.notes.firstOrNull { it.start <= from && it.end >= bar - LIFT } ?: continue
+                val held = track.notes.firstOrNull { it.start <= from && it.end >= bar - BREATH } ?: continue
                 val next = track.notes.firstOrNull { it.start == bar } ?: continue
                 if (next.pitch == held.pitch) continue
                 val way = (next.pitch - held.pitch).toFloat()

@@ -56,7 +56,7 @@ object StreetScores {
             D/B 16 b: túnel túnel2
             O 12 a: _ _ fim
         """,
-        // A introdução já é rala: recuar mais deixaria os primeiros segundos longe demais do drop.
+        // A introdução já é rala: sem subir um pouco, os primeiros segundos ficam longe demais do drop.
         levels = mapOf(SectionKind.INTRO to Level(1f)),
         layers = with(ClubStyles.DRUM_AND_BASS) {
             listOf(
