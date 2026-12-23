@@ -3,7 +3,6 @@ package app.ressoa.engine
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
-import app.ressoa.theory.TempoMap
 import app.ressoa.theory.Track
 import app.ressoa.theory.midi.Swing
 import kotlin.math.max
@@ -106,6 +105,3 @@ object SongCompiler {
         return out
     }
 }
-
-/** Segundos do começo ao fim, em velocidade normal. */
-internal fun Song.lengthSeconds(): Double = TempoMap(this).seconds(lengthTicks)

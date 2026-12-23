@@ -18,7 +18,7 @@ class SongRenderer(private val bank: InstrumentBank = InstrumentBank.NONE, priva
         val chunk = FloatArray(CHUNK * 2)
         // O limitador atrasa a saída: sem tirar isso, o arquivo começaria depois da primeira nota.
         var skip = NativeEngine.outputDelay()
-        val limit = ((song.lengthSeconds() * 2 + 60) * AudioEngine.SAMPLE_RATE).toLong()
+        val limit = ((song.seconds * 2 + 60) * AudioEngine.SAMPLE_RATE).toLong()
         while (true) {
             NativeEngine.render(engine.handle, chunk, CHUNK)
             sink(chunk, skip, CHUNK - skip)

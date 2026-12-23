@@ -13,6 +13,7 @@ import sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
+import contorno  # noqa: E402
 import valida  # noqa: E402
 from arranjo import SAIDA  # noqa: E402
 
@@ -48,7 +49,7 @@ def main(argumentos: list[str]) -> int:
         linhas[a.id] = a.ficha() | {"seconds": round(m.segundos(m.fim)), "key": {"tonic": tonica, "minor": menor}}
         feitas.append(a.id)
         print(f"{destino.name}: {destino.stat().st_size / 1024:.0f} KB, {m.segundos(m.fim):.0f} s")
-    CATALOGO.write_text(json.dumps(sorted(linhas.values(), key=lambda x: x["numero"]), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    contorno.grava(CATALOGO, sorted(linhas.values(), key=lambda x: x["numero"]))
     return valida.main(feitas) if "--valida" in argumentos else 0
 
 

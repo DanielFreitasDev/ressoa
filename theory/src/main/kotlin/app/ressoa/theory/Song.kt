@@ -39,6 +39,9 @@ data class Song(
     val key: Key get() = keys.first().key
     val noteCount: Int get() = tracks.sumOf { it.notes.size }
 
+    /** Quanto dura na velocidade normal. */
+    val seconds: Double get() = TempoMap(this).seconds(lengthTicks)
+
     fun track(role: Role): Track? = tracks.firstOrNull { it.role == role }
 
     companion object {
