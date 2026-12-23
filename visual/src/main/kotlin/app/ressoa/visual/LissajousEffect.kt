@@ -195,7 +195,7 @@ class LissajousEffect : GlEffect {
             offeredFor = 0f
         }
         val same = offered.contentEquals(notes)
-        if (!same && (notes[0] < 0 || offeredFor > 0.07f && heldFor > 0.42f)) take()
+        if (!same && (notes[0] < 0 || offeredFor > 0.07f && heldFor > 0.70f)) take()
     }
 
     private fun lonely(low: Int, top: Float): Boolean {
@@ -225,7 +225,9 @@ class LissajousEffect : GlEffect {
             drift = if (abs(cents) < 3f) 0f else (cents * 0.0052f).coerceIn(-0.55f, 0.55f)
             turns[2] = if (notes[2] < 0) 0f else (turns[0] * 2.0.pow(Pitch.pitchClass(notes[2] - notes[0]) / 12.0)).roundToInt().toFloat()
         }
-        if (turns[0] != was0 || turns[1] != was1 || turns[2] != was2) phase = 0.25f / max(turns[0], turns[1])
+        // O ponto em que a figura está mais aberta: um quarto de volta adiante, ela se fecharia em uma linha.
+        val bothOdd = turns[0] % 2f == 1f && turns[1] % 2f == 1f
+        if (turns[0] != was0 || turns[1] != was1 || turns[2] != was2) phase = if (bothOdd) 0.25f / max(turns[0], turns[1]) else 0f
     }
 
     private fun roughness(low: Int, high: Int) = if (low < 0 || high < 0) 0f else ROUGH[Pitch.pitchClass(high - low)]
@@ -243,7 +245,7 @@ class LissajousEffect : GlEffect {
 
         val rough = max(roughness(notes[0], notes[1]), max(roughness(notes[0], notes[2]), roughness(notes[1], notes[2]) * 0.8f))
         unrest += (max(rough, frame.tension * 0.5f) * calm - unrest) * (1f - exp(-dt / 0.25f))
-        depth += ((if (notes[1] < 0) 0.62f else if (notes[2] < 0) 0.10f else 0.85f) - depth) * (1f - exp(-dt / 0.25f))
+        depth += ((if (notes[1] < 0) 0.62f else if (notes[2] < 0) 0.10f else 0.70f) - depth) * (1f - exp(-dt / 0.25f))
 
         val moving = dt * energy
         phase = (phase + moving * drift * calm) % 1f
@@ -251,7 +253,7 @@ class LissajousEffect : GlEffect {
         sway += moving * 0.36f * calm
         clock += moving * (0.7f + 1.6f * unrest) * calm
 
-        val wanted = 0.50f + 0.34f * drive + 0.05f * punch * calm - 0.10f * frame.build
+        val wanted = 0.58f + 0.32f * drive + 0.05f * punch * calm - 0.10f * frame.build
         size += (wanted - size) * (1f - exp(-dt / 0.09f))
         val low = if (notes[0] < 0) 55 else notes[0]
         // Grave é grosso, agudo é fino; e a areia é sempre a mesma: figura mais comprida, cordão mais fino.
@@ -266,7 +268,8 @@ class LissajousEffect : GlEffect {
         }
         for (k in 0..2) {
             val midi = if (notes[k] >= 0) notes[k] else notes[0]
-            if (midi >= 0) colors[k] = colors[k].mix(settings.theme.note(midi.toDouble()), ease)
+            // Rápido: entre duas cores opostas do círculo, o meio do caminho é cinza.
+            if (midi >= 0) colors[k] = colors[k].mix(settings.theme.note(midi.toDouble()), 1f - exp(-dt / 0.06f))
         }
         painted += ((if (notes[0] >= 0 && loud) 1f else 0f) - painted) * (1f - exp(-dt / if (loud) 0.12f else 0.8f))
     }
@@ -288,8 +291,10 @@ class LissajousEffect : GlEffect {
         simulate.set("uFrame", frameIndex)
         simulate.set("uReset", if (reset) 1 else 0)
         simulate.set("uDt", dt)
-        simulate.set("uReach", size * min(across, 1.35f), size * min(tall, 1.35f), size * depth)
-        simulate.set("uMove", phase, flow, sway, clock)
+        simulate.set("uReach", size * min(across, 1.45f), size * min(tall, 1.45f), size * depth)
+        // Quase em uníssono, a volta inteira passaria por um risco: o anel só abre e fecha até perto dele.
+        val ring = turns[0] == 1f && turns[1] == 1f
+        simulate.set("uMove", if (ring) 0.25f + 0.16f * sin((phase - 0.25f) * 2f * PI.toFloat()) else phase, flow, sway, clock)
         simulate.set("uForce", energy, unrest, punch * if (s.reduced) 0.3f else 1f, burst)
         simulate.set("uThick", thick)
         simulate.set("uCoveredCount", space.coveredCount)
@@ -304,7 +309,10 @@ class LissajousEffect : GlEffect {
         grains.use()
         grains.set("uSize", width.toFloat(), height.toFloat())
         grains.set("uStage", space.centerX, space.centerY, space.unit)
-        grains.set("uGrain", s.density * if (s.theme.isDark) 0.52f else 0.40f)
+        val share = 0.35f + 0.65f * s.quality
+        val used = (GRAINS * share).toInt()
+        // Com menos areia, cada grão cresce um pouco: o cordão fica mais rústico, e não ralo.
+        grains.set("uGrain", s.density * (if (s.theme.isDark) 0.52f else 0.40f) * share.pow(-0.45f))
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
@@ -313,7 +321,6 @@ class LissajousEffect : GlEffect {
         grains.set("uSecond", colors[1])
         grains.set("uThird", colors[2])
         gl.bindVertexArray(grainArray)
-        val used = (GRAINS * (0.35f + 0.65f * s.quality)).toInt()
         // A sombra na placa, por baixo de tudo.
         grains.set("uShadow", 1f)
         grains.set("uSlice", -9f, 9f, 0f)
@@ -372,7 +379,7 @@ uniform vec4 uForce;  // som, inquietação, bumbo, estouro
 uniform vec4 uShape;
 uniform vec4 uCovered[4];
 const float TAU = 6.2831853;
-const float FLOOR = -0.44;
+const float FLOOR = -0.62;
 
 // A onda do timbre: o cordão da quadrada tem cantos e o da serra, quinas de um lado só.
 vec2 tone(float a) {
@@ -401,16 +408,18 @@ void main() {
   vec3 at, way;
   curve(t, at, way);
   vec3 share = way * way;
+  // Ao quadrado: cada trecho tem a cor de uma nota só, e a passagem entre duas é curta, sem lama no meio.
+  share *= share;
   share /= share.x + share.y + share.z + 1e-4;
   at *= uReach;
   way = normalize(way * uReach + 1e-5);
   // Inquieto, o cordão ondula fora do lugar; em paz, é um fio liso.
   float rough = uForce.y;
   vec2 q = vec2(t * 26.0, uMove.w * 1.6);
-  at += rough * 0.075 * (vec3(noise2(q), noise2(q + 37.0), noise2(q + 91.0)) - 0.5);
+  at += rough * 0.055 * (vec3(noise2(q), noise2(q + 37.0), noise2(q + 91.0)) - 0.5);
 
   // O olhar balança em volta da figura: é o que mostra que ela tem fundo.
-  float yaw = 0.42 * sin(uMove.z) * clamp(uReach.z * 1.6, 0.25, 1.0), pitch = 0.26 * sin(uMove.z * 0.73 + 1.0) * clamp(uReach.z * 1.6, 0.25, 1.0);
+  float solid = clamp(uReach.z * 1.6, 0.25, 1.0), yaw = 0.42 * sin(uMove.z) * solid, pitch = 0.26 * sin(uMove.z * 0.73 + 1.0) * solid;
   mat3 turn = mat3(cos(yaw), 0.0, -sin(yaw), 0.0, 1.0, 0.0, sin(yaw), 0.0, cos(yaw)) *
               mat3(1.0, 0.0, 0.0, 0.0, cos(pitch), sin(pitch), 0.0, -sin(pitch), cos(pitch));
   at = turn * at;
@@ -421,7 +430,7 @@ void main() {
   vec3 up = cross(across, way);
   float spin = a * TAU, out_ = sqrt(b);
   vec3 skin = across * cos(spin) + up * sin(spin);
-  float fray = 1.0 + rough * 2.4 * c * c * c * c;
+  float fray = 1.0 + rough * 1.7 * c * c * c * c;
   vec3 home = at + skin * out_ * uThick * fray;
   home *= 1.0 + 0.035 * uForce.z;
 
@@ -438,19 +447,24 @@ void main() {
 
   bool awake = uForce.x > 0.35;
   if (awake && v.w < -1.5) v.w = -1.0;
-  if (!awake && v.w > -1.5 && v.w < 0.0) v.w = -2.0;
+  if (!awake && v.w > -1.5 && v.w < 0.0) {
+    // A pressa de alcançar o cordão não pode virar um voo que ainda dure quando a tela já descansa.
+    v.xyz *= min(1.0, 0.5 / (length(v.xyz) + 1e-4));
+    v.w = -2.0;
+  }
   float light = 0.0;
   if (v.w == -1.0) {
     vec3 before = g.xyz;
-    float chase = mix(5.0, 42.0, haste * haste);
+    float chase = mix(9.0, 44.0, haste * haste);
     g.xyz += (home - g.xyz) * (1.0 - exp(-uDt * chase));
     v.xyz = (g.xyz - before) / uDt;
     // O lado virado para a luz clareia: é um cordão redondo, e não uma fita.
     light = dot(skin, normalize(vec3(-0.42, -0.72, 0.55))) * out_;
-    float chance = 0.010 + 0.12 * rough + 0.9 * uForce.z * uForce.z * uForce.z + 9.0 * uForce.w;
+    float chance = 0.010 + 0.07 * rough + 0.45 * uForce.z * uForce.z * uForce.z + 3.2 * uForce.w;
     if (rand(s) < chance * uDt * step(0.25, c)) {
       vec3 toss = normalize(vec3(rand(s), rand(s), rand(s)) * 2.0 - 1.0 + 1e-4);
-      v.xyz = v.xyz * 0.3 + skin * (0.10 + 0.35 * uForce.z) + toss * (0.10 + 0.25 * rand(s)) + normalize(at + 1e-4) * uForce.w * (0.5 + 1.6 * rand(s));
+      v.xyz = v.xyz * min(0.3, 0.6 / (length(v.xyz) + 1e-4)) + skin * (0.10 + 0.35 * uForce.z) + toss * (0.10 + 0.25 * rand(s));
+      v.xyz += normalize(at + 1e-4) * uForce.w * (0.4 + 1.0 * rand(s));
       v.w = 0.0;
     }
   } else {
@@ -467,7 +481,7 @@ void main() {
     for (int n = 0; n < uCoveredCount; ++n) {
       vec2 outward;
       float inside = buried(g.xy, uCovered[n], outward);
-      if (inside > -0.02) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
+      if (inside > -0.02 - 0.16 * c * c) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
     }
     g.xyz += v.xyz * uDt;
     if (g.z < FLOOR) {
@@ -494,7 +508,7 @@ uniform vec3 uStage, uResting, uAwake, uFirst, uSecond, uThird, uSlice;
 uniform float uGrain, uDark;
 out vec3 vColor;
 out float vAlpha;
-const float FLOOR = -0.44;
+const float FLOOR = -0.62;
 void main() {
   if (aPlace.z < uSlice.x || aPlace.z >= uSlice.y) {
     gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
@@ -504,14 +518,15 @@ void main() {
   uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s);
   bool rides = aSpeed.w == -1.0;
-  float high = aPlace.z - FLOOR;
+  // O grão que voa para longe não pode virar uma pedra na frente da tela.
+  float deep = min(aPlace.z, 0.8), high = max(0.0, deep - FLOOR);
   float size = uGrain * mix(0.72, 1.70, r1 * r1 * r1);
   float stretch = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(2.0, 4.6, r2 * r2);
   float angle = r3 * 6.2831853;
   // A limalha se deita ao longo do cordão.
   if (rides && uDark < 0.5) angle = aLook.w + (r3 - 0.5) * 1.3;
-  vec2 at = aPlace.xy / (1.0 - aPlace.z * 0.20);
-  float grow = 1.0 / (1.0 - aPlace.z * 0.34);
+  vec2 at = aPlace.xy / (1.0 - deep * 0.20);
+  float grow = 1.0 / (1.0 - deep * 0.34);
   if (uShadow > 0.5 && uSlice.z > 0.5) {
     // A sombra curta, sobre o trecho do cordão que passa atrás.
     vec2 px = uStage.xy + at * uStage.z + vec2(0.9, 1.9) * uGrain;
@@ -521,10 +536,10 @@ void main() {
     return;
   }
   if (uShadow > 0.5) {
-    vec2 ground = aPlace.xy / (1.0 - FLOOR * 0.20) + vec2(0.30, 0.56) * high * 0.62;
+    vec2 ground = aPlace.xy / (1.0 - FLOOR * 0.20) + vec2(0.30, 0.56) * high * 0.52;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.60 : 0.24) / (1.0 + high * 7.0);
-    putGrain(uStage.xy + ground * uStage.z + vec2(0.20, 0.42) * uGrain, uSize, size * (1.0 + high * 3.4), 1.0, 0.0, 0.0);
+    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + high * high * 24.0 + high * 4.0);
+    putGrain(uStage.xy + ground * uStage.z + vec2(0.20, 0.42) * uGrain, uSize, size * (1.0 + high * 4.6), 1.0, 0.0, 0.0);
     return;
   }
   vec3 tint = (uFirst * aLook.x + uSecond * aLook.y + uThird * aLook.z);
