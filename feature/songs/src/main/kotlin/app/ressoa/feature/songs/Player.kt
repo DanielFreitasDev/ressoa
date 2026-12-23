@@ -103,7 +103,8 @@ internal fun Player(state: SongsState, glow: State<Color>, onFullScreen: () -> U
 /** A armação dos dois tocadores: palco, teclas do teclado físico e o timer de dormir. */
 @Composable
 private fun PlayerFrame(
-    state: SongsState, deck: Deck, onFullScreen: () -> Unit, controls: @Composable ColumnScope.(sizes: PlateSizes, panel: Modifier, onSleep: () -> Unit) -> Unit,
+    state: SongsState, deck: Deck, onFullScreen: () -> Unit,
+    controls: @Composable ColumnScope.(sizes: PlateSizes, panel: Modifier, onSleep: () -> Unit) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     var sleeping by rememberSaveable { mutableStateOf(false) }
@@ -145,8 +146,12 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
             SupportLine(state, deck, song, title, panel, sizes, share)
             // Deitado, o piano e a ficha precisam da altura da fita.
             if (!(sizes.short && tall)) SongTape(state, deck, glow)
-            PlateTabs(panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs)
-            val height by animateDpAsState(if (tall) sizes.strip * 2.2f else sizes.strip, spring(dampingRatio = 0.86f, stiffness = 500f), label = "faixa")
+            PlateTabs(
+                panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs,
+            )
+            val height by animateDpAsState(
+                if (tall) sizes.strip * 2.2f else sizes.strip, spring(dampingRatio = 0.86f, stiffness = 500f), label = "faixa",
+            )
             AnimatedContent(
                 panel, Modifier.fillMaxWidth().height(height),
                 transitionSpec = {
@@ -179,7 +184,10 @@ private fun FilePlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
     val volume = rememberVolume(state, deck.cue?.uri)
     PlayerFrame(state, state.files, onFullScreen) { sizes, clear, onSleep ->
         Plate(state, state.files, deck.cue?.title.orEmpty(), playing, WaveKind.SINE, glow, sizes, clear, onFullScreen, onSleep) {
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val skipped = briefly(deck.skipped)
                 val text = when {
                     deck.empty -> stringResource(R.string.phone_silent)
@@ -192,7 +200,8 @@ private fun FilePlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
                     Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 QuietAction(
-                    stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, Modifier.wrapContentHeight(unbounded = true),
+                    stringResource(R.string.player_list), RessoaIcons.List, { state.open = false },
+                    Modifier.wrapContentHeight(unbounded = true),
                     bare = LocalDensity.current.fontScale > 1.4f || sizes.low,
                 )
             }
@@ -224,7 +233,9 @@ private fun ColumnScope.Plate(
 ) {
     val aside = onShare?.takeIf { sizes.crowded() }
     if (!sizes.low) {
-        if (aside == null) Title(title, sizes) else Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.Bottom) {
+        if (aside == null) Title(title, sizes) else Row(
+            Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.Bottom,
+        ) {
             Title(title, sizes, Modifier.weight(1f), beside = 60.dp)
             ShareKey(aside)
         }
@@ -281,10 +292,14 @@ private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier
     val smallest = with(LocalDensity.current) { 17.dp.toSp() }
     val key = with(LocalDensity.current) { beside.toPx() }
     val room = if (sizes.low) Modifier.height(48.dp) else Modifier.heightIn(max = sizes.number * 1.25f)
-    Box(modifier.fillMaxWidth().then(room).padding(start = 20.dp, end = if (sizes.low) 4.dp else 20.dp, bottom = 2.dp), Alignment.BottomStart) {
+    Box(
+        modifier.fillMaxWidth().then(room).padding(start = 20.dp, end = if (sizes.low) 4.dp else 20.dp, bottom = 2.dp),
+        Alignment.BottomStart,
+    ) {
         Text(
             text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
-            color = Ressoa.material.grain, style = style, autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
+            color = Ressoa.material.grain, style = style,
+            autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
             maxLines = 2, overflow = TextOverflow.Ellipsis,
             onTextLayout = { layout ->
                 val edge = (0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f
@@ -323,7 +338,9 @@ private fun SupportLine(
                 text, RessoaType.readoutCuts, if (deck.failed || skipped != null) m.warning else m.resting,
                 Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite }, single = true,
             )
-            if (song != null) FavoriteStar(song.id in favorites, { state.toggleFavorite(song.id) }, Modifier.wrapContentHeight(unbounded = true))
+            if (song != null) {
+                FavoriteStar(song.id in favorites, { state.toggleFavorite(song.id) }, Modifier.wrapContentHeight(unbounded = true))
+            }
         }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
@@ -333,7 +350,8 @@ private fun SupportLine(
             panel == PlayerPanel.ALONG -> {
                 val off = Layer.MELODY in deck.silent
                 QuietAction(
-                    stringResource(if (off) R.string.along_melody_on else R.string.along_melody_off), if (off) RessoaIcons.Volume else RessoaIcons.Mute,
+                    stringResource(if (off) R.string.along_melody_on else R.string.along_melody_off),
+                    if (off) RessoaIcons.Volume else RessoaIcons.Mute,
                     { state.deck.setLayer(Layer.MELODY, off) }, action, bare,
                 )
             }
@@ -398,7 +416,10 @@ private fun Transport(
     state: SongsState, deck: Deck, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, onSleep: () -> Unit,
 ) = TransportKeys {
     val side = Modifier.fillMaxWidth()
-    Row(Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {
             PlateKey("", deck::previous, side.weight(1f), stringResource(R.string.player_previous), RessoaIcons.Previous)
             OrderKey(deck, side.weight(1f))
@@ -413,7 +434,8 @@ private fun Transport(
 
 @Composable
 private fun Disc(deck: Deck, playing: Boolean, wave: WaveKind, glow: State<Color>, modifier: Modifier, size: Dp) = PlayDisc(
-    playing, remember(wave) { TimbreShape.of(wave) }, glow, stringResource(if (playing) R.string.player_pause else R.string.player_play), deck::toggle,
+    playing, remember(wave) { TimbreShape.of(wave) }, glow,
+    stringResource(if (playing) R.string.player_pause else R.string.player_play), deck::toggle,
     modifier, size,
 )
 
@@ -436,7 +458,9 @@ private fun OrderKey(deck: Deck, modifier: Modifier) {
         PlayOrder.SHUFFLE -> R.string.order_shuffle to RessoaIcons.Shuffle
         PlayOrder.SAME -> R.string.order_one to RessoaIcons.RepeatOne
     }
-    PlateKey(stringResource(label), { deck.setOrder(PlayOrder.entries[(order.ordinal + 1) % PlayOrder.entries.size]) }, modifier, icon = icon)
+    PlateKey(
+        stringResource(label), { deck.setOrder(PlayOrder.entries[(order.ordinal + 1) % PlayOrder.entries.size]) }, modifier, icon = icon,
+    )
 }
 
 /** A forma do disco é a do timbre: a roupagem escolhe a onda que mais lembra o som dela. */
@@ -473,7 +497,8 @@ private fun SleepSheet(state: SongsState, visible: Boolean, onDismiss: () -> Uni
             if (at != null) PlateRow(stringResource(R.string.sleep_off), onClick = { state.sleepIn(null); onDismiss() }, end = {})
             for (minutes in SLEEP_MINUTES) {
                 PlateRow(
-                    stringResource(R.string.sleep_minutes, minutes), onClick = { state.sleepIn(minutes); onDismiss() }, last = minutes == SLEEP_MINUTES.last(), end = {},
+                    stringResource(R.string.sleep_minutes, minutes), onClick = { state.sleepIn(minutes); onDismiss() },
+                    last = minutes == SLEEP_MINUTES.last(), end = {},
                 )
             }
         }

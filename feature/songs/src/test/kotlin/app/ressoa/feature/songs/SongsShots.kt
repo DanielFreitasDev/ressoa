@@ -96,7 +96,8 @@ class SongsShots {
 
     @Composable
     private fun Screen() = SongsScreen(
-        state, rememberSongGlow(state) { 64 }, onFullScreen = {}, onShare = { shared = it }, onRingtone = { song, kind -> used = song to kind },
+        state, rememberSongGlow(state) { 64 }, onFullScreen = {}, onShare = { shared = it },
+        onRingtone = { song, kind -> used = song to kind },
         Modifier.fillMaxSize(),
     )
 
@@ -181,13 +182,17 @@ class SongsShots {
     fun `timer de dormir`() {
         play(ELISE, 24.0)
         state.sleepIn(20)
-        shots.take("dormir", act = { onNodeWithContentDescription("O som para em 20 minutos. Toque para mudar.").performClick() }) { Screen() }
+        shots.take("dormir", act = { onNodeWithContentDescription("O som para em 20 minutos. Toque para mudar.").performClick() }) {
+            Screen()
+        }
     }
 
     @Test
     fun `tocador pequeno`() {
         play(ELISE, 24.0)
-        shots.take("pequeno") { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { MiniPlayer(state, rememberSongGlow(state) { 64 }, onOpen = {}) } }
+        shots.take("pequeno") {
+            Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { MiniPlayer(state, rememberSongGlow(state) { 64 }, onOpen = {}) }
+        }
     }
 
     @Test

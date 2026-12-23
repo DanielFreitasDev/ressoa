@@ -42,7 +42,8 @@ fun SongsScreen(
         transitionSpec = {
             val move = spring<IntOffset>(dampingRatio = 0.86f, stiffness = 420f)
             if (reduced) fadeIn(tween(180)) togetherWith fadeOut(tween(120))
-            else (slideInVertically(move) { it / 5 } + fadeIn(tween(200, 40))) togetherWith (slideOutVertically(move) { it / 4 } + fadeOut(tween(140)))
+            else (slideInVertically(move) { it / 5 } + fadeIn(tween(200, 40))) togetherWith
+                (slideOutVertically(move) { it / 4 } + fadeOut(tween(140)))
         },
         label = "lista ou tocador",
     ) { open -> if (open) Player(state, glow, onFullScreen, onShare) else SongList(state, glow, onRingtone) }
@@ -55,7 +56,8 @@ fun MiniPlayer(state: SongsState, glow: State<Color>, onOpen: () -> Unit, modifi
     if (front === state.files) {
         val deck by state.files.state.collectAsStateWithLifecycle()
         val cue = deck.cue ?: return
-        MiniBar(front, cue.title, cue.artist, { if (cue.seconds > 0) (deck.seconds / cue.seconds).toFloat() else 0f }, glow, onOpen, modifier) {}
+        val progress = { if (cue.seconds > 0) (deck.seconds / cue.seconds).toFloat() else 0f }
+        MiniBar(front, cue.title, cue.artist, progress, glow, onOpen, modifier) {}
         return
     }
     val deck by state.deck.state.collectAsStateWithLifecycle()

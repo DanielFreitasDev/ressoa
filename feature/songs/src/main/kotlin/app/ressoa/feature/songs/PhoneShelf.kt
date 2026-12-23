@@ -54,7 +54,10 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     val refused = state.refused
                     if (refused > 0) {
-                        Text(pluralStringResource(R.plurals.phone_refused, refused, refused), Modifier.weight(1f), style = RessoaType.material.bodySmall, color = m.warning)
+                        Text(
+                            pluralStringResource(R.plurals.phone_refused, refused, refused), Modifier.weight(1f),
+                            style = RessoaType.material.bodySmall, color = m.warning,
+                        )
                     } else {
                         Spacer(Modifier.weight(1f))
                     }
@@ -64,7 +67,8 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
         }
         itemsIndexed(files, { _, file -> file.uri }, contentType = { _, _ -> "arquivo" }) { i, file ->
             val current = deck.cue?.uri == file.uri
-            FileRow(state, file, current, i >= columns, if (current) ({ progress(deck.seconds, file.durationMs / 1000.0) }) else NONE, { glow.value })
+            val position = if (current) ({ progress(deck.seconds, file.durationMs / 1000.0) }) else NONE
+            FileRow(state, file, current, i >= columns, position, { glow.value })
         }
     }
 }
@@ -78,7 +82,10 @@ private fun FileRow(state: SongsState, file: PhoneFile, current: Boolean, lined:
     val big = LocalDensity.current.fontScale > 1.4f
     val time = clock((file.durationMs / 1000).toInt())
     ListRow(current, lined, accent, onClick = { state.play(file) }) {
-        TwoLines(file.title, if (file.artist.isEmpty()) time else stringResource(R.string.songs_detail, file.artist, time), Modifier.weight(1f).padding(start = 20.dp, end = 10.dp))
+        TwoLines(
+            file.title, if (file.artist.isEmpty()) time else stringResource(R.string.songs_detail, file.artist, time),
+            Modifier.weight(1f).padding(start = 20.dp, end = 10.dp),
+        )
         VolumeSketch(rememberVolume(state, file.uri), Modifier.size(if (big) 56.dp else 84.dp, 28.dp), progress, accent)
         IconButton({ state.remove(file) }) {
             Icon(RessoaIcons.Close, stringResource(R.string.phone_remove, file.title), Modifier.size(20.dp), tint = Ressoa.material.resting)
@@ -106,7 +113,10 @@ private fun VolumeSketch(volume: FloatArray?, modifier: Modifier, progress: () -
                 val part = (i + 0.5f) / columns
                 val h = maxOf(shown[(part * shown.size).toInt()] * size.height, 1.5.dp.toPx()) / 2
                 val x = (i + 0.5f) * step
-                drawLine(if (part < played) accent() else m.resting, Offset(x, center.y - h), Offset(x, center.y + h), 1.6.dp.toPx(), StrokeCap.Round)
+                drawLine(
+                    if (part < played) accent() else m.resting, Offset(x, center.y - h), Offset(x, center.y + h),
+                    1.6.dp.toPx(), StrokeCap.Round,
+                )
             }
         },
     )

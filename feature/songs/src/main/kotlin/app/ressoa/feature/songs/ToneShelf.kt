@@ -72,7 +72,8 @@ internal fun ToneShelf(state: SongsState, onRingtone: (Song, ToneKind) -> Unit) 
                 itemsIndexed(tones, { _, tone -> tone.id }, contentType = { _, _ -> "toque" }) { i, tone ->
                     val current = deck.cue?.id == tone.id
                     ToneRow(
-                        tone, english, current, current && playing, lined = i >= columns, if (current) progress else NOWHERE, { glow.value },
+                        tone, english, current, current && playing, lined = i >= columns, if (current) progress else NOWHERE,
+                        { glow.value },
                         onHear = { state.hear(tone, english) },
                     ) {
                         scope.launch { onRingtone(state.load(tone, english), it) }

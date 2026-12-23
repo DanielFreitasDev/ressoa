@@ -160,7 +160,8 @@ private fun SongRow(
     val big = LocalDensity.current.fontScale > 1.4f
     ListRow(current, lined, accent, onPlay) {
         Text(
-            number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
+            number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow,
+            color = Ressoa.material.resting,
             textAlign = TextAlign.End, maxLines = 1,
         )
         TwoLines(song.title.get(english), detail(song, english), Modifier.weight(1f).padding(start = 12.dp, end = 10.dp))
@@ -184,7 +185,12 @@ internal fun ListRow(current: Boolean, lined: Boolean, accent: () -> Color, onCl
             .drawBehind {
                 if (down) drawRect(m.raised.copy(alpha = 0.6f))
                 if (lined) engravedLine(m, 0f)
-                if (current) drawLine(accent(), Offset(1.5.dp.toPx(), size.height * 0.24f), Offset(1.5.dp.toPx(), size.height * 0.76f), 3.dp.toPx(), StrokeCap.Round)
+                if (current) {
+                    drawLine(
+                        accent(), Offset(1.5.dp.toPx(), size.height * 0.24f), Offset(1.5.dp.toPx(), size.height * 0.76f),
+                        3.dp.toPx(), StrokeCap.Round,
+                    )
+                }
             }
             .clickable(touch, indication = null, role = Role.Button, onClick = onClick)
             .semantics { if (current) selected = true }
@@ -223,7 +229,9 @@ internal fun FavoriteStar(on: Boolean, onChange: () -> Unit, modifier: Modifier 
     Icon(
         if (on) RessoaIcons.StarFilled else RessoaIcons.Star, null,
         modifier
-            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) { onChange() }
+            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) {
+                onChange()
+            }
             .semantics { contentDescription = description }
             .padding(14.dp)
             .size(20.dp),

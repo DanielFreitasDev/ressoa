@@ -101,7 +101,8 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
         Divider()
         RhythmChange.entries.filter { it != RhythmChange.KEEP }.forEach { rhythm ->
             val on = now.rhythm == rhythm
-            StripCell(rhythmName(rhythm), on, { apply(now.copy(rhythm = if (on) RhythmChange.KEEP else rhythm)) }, Modifier.stripPlace(strip, rhythm)) {
+            val pick = { apply(now.copy(rhythm = if (on) RhythmChange.KEEP else rhythm)) }
+            StripCell(rhythmName(rhythm), on, pick, Modifier.stripPlace(strip, rhythm)) {
                 DotGlyph(rhythm.dots, { if (on) accent.value else m.resting }, Modifier.size(48.dp, 24.dp))
             }
         }
@@ -109,7 +110,10 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
         // Só o modo contrário: o da própria música não muda nada.
         val other = if (minor) ModeChange.MAJOR else ModeChange.MINOR
         val swapped = now.mode == other
-        StripCell(stringResource(if (minor) R.string.vary_major else R.string.vary_minor), swapped, { apply(now.copy(mode = if (swapped) ModeChange.KEEP else other)) }) {
+        StripCell(
+            stringResource(if (minor) R.string.vary_major else R.string.vary_minor), swapped,
+            { apply(now.copy(mode = if (swapped) ModeChange.KEEP else other)) },
+        ) {
             DotGlyph(modeDots(!minor), { if (swapped) accent.value else m.resting }, Modifier.size(48.dp, 26.dp))
         }
         Divider()
@@ -138,7 +142,11 @@ private fun randomVariation(now: Variation, minor: Boolean): Variation {
 @Composable
 private fun Divider() {
     val m = Ressoa.material
-    Spacer(Modifier.width(13.dp).fillMaxHeight().padding(vertical = 10.dp).drawBehind { drawLine(m.outline, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 1.dp.toPx()) })
+    Spacer(
+        Modifier.width(13.dp).fillMaxHeight().padding(vertical = 10.dp).drawBehind {
+            drawLine(m.outline, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 1.dp.toPx())
+        },
+    )
 }
 
 @Composable
@@ -148,7 +156,8 @@ internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
     val transport by state.deck.transport.collectAsStateWithLifecycle()
     val group = stringResource(R.string.panel_layers)
     val layers = remember(song) {
-        Layer.entries.filter { it.isIn(song) }.map { layer -> layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles }) }
+        Layer.entries.filter { it.isIn(song) }
+            .map { layer -> layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles }) }
     }
     val names = layers.map { layerName(it.first) }
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
@@ -157,7 +166,8 @@ internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
             StripCell(names[i], on, { state.deck.setLayer(layer, !on) }, Modifier.weight(1f), role = Role.Switch, words = names) {
                 // A bateria não tem altura: fica na cor do grão.
                 LayerGlyph(
-                    marks, on, layer == Layer.DRUMS, { if (playing && layer != Layer.DRUMS) m.note(it + transport.transpose) else m.grain }, m.resting,
+                    marks, on, layer == Layer.DRUMS,
+                    { if (playing && layer != Layer.DRUMS) m.note(it + transport.transpose) else m.grain }, m.resting,
                     Modifier.size(56.dp, 26.dp),
                 )
             }
@@ -173,7 +183,8 @@ internal fun TempoPanel(state: SongsState, deck: DeckState, accent: State<Color>
         // Cada metade do curso dobra: 50% à esquerda, 100% no meio, 200% à direita.
         Fader(
             { (log2(transport.speed).toFloat() + 1) / 2 }, { state.deck.setSpeed((2.0.pow(it * 2.0 - 1) * 100).roundToInt() / 100.0) },
-            stringResource(R.string.tempo_speed), "${(transport.speed * 100).roundToInt()}%", { accent.value }, Modifier.weight(1f), center = true,
+            stringResource(R.string.tempo_speed), "${(transport.speed * 100).roundToInt()}%", { accent.value },
+            Modifier.weight(1f), center = true,
         )
         Fader(
             { (transport.transpose + 12) / 24f }, { state.deck.setTranspose((it * 24).roundToInt() - 12) },
@@ -182,7 +193,8 @@ internal fun TempoPanel(state: SongsState, deck: DeckState, accent: State<Color>
         val on = transport.loop != null
         PlateKey(
             stringResource(R.string.tempo_section), { if (on) state.deck.clearLoop() else loopHere(state, deck) }, Modifier.width(104.dp),
-            stringResource(if (on) R.string.tempo_section_off else R.string.tempo_section_on), RessoaIcons.Section, on, accent = { accent.value },
+            stringResource(if (on) R.string.tempo_section_off else R.string.tempo_section_on), RessoaIcons.Section, on,
+            accent = { accent.value },
         )
     }
 }
@@ -216,7 +228,9 @@ internal fun AlongPanel(state: SongsState, song: Song?) {
     val shift = transport.transpose
     val none = remember { FloatArray(128) }
     val lights by remember(line, shift, transport.playing) {
-        derivedStateOf { if (transport.playing) line?.lights(position.value.tick, position.value.ticksIn(AHEAD_SECONDS), shift) ?: none else none }
+        derivedStateOf {
+            if (transport.playing) line?.lights(position.value.tick, position.value.ticksIn(AHEAD_SECONDS), shift) ?: none else none
+        }
     }
     val piano = rememberPianoState()
     // O teclado acompanha a melodia: quando a próxima nota cai fora da vista, ele anda até ela.
@@ -226,7 +240,8 @@ internal fun AlongPanel(state: SongsState, song: Song?) {
     val held = remember { HashMap<Pair<Long, Int>, Int>() }
     DisposableEffect(state) { onDispose { held.values.forEach(state::release) } }
     Piano(
-        piano, { finger, midi, force -> held[finger to midi] = state.press(midi, force) }, { finger, midi -> held.remove(finger to midi)?.let(state::release) },
+        piano, { finger, midi, force -> held[finger to midi] = state.press(midi, force) },
+        { finger, midi -> held.remove(finger to midi)?.let(state::release) },
         Modifier.fillMaxSize(), lit = { lights[it] }, names = true,
     )
 }
@@ -270,7 +285,8 @@ internal fun LivePanel(state: SongsState, accent: State<Color>) {
             }
             val rising = transport.sectionKind == SectionKind.BUILD || transport.sectionKind == SectionKind.BREAK
             PlateKey(
-                stringResource(R.string.live_drop), { state.deck.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(), icon = RessoaIcons.Down, accent = color,
+                stringResource(R.string.live_drop), { state.deck.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(),
+                icon = RessoaIcons.Down, accent = color,
                 marked = rising,
             )
         }
@@ -284,7 +300,8 @@ internal fun FilePanel(state: SongsState, accent: State<Color>, modifier: Modifi
     Column(modifier.padding(horizontal = 16.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
         LiveFaders(state, color, Modifier.weight(1f))
         PlateKey(
-            stringResource(R.string.phone_shake), { state.shake(!state.shaking) }, Modifier.weight(1f).fillMaxWidth(), icon = RessoaIcons.Speaker,
+            stringResource(R.string.phone_shake), { state.shake(!state.shaking) }, Modifier.weight(1f).fillMaxWidth(),
+            icon = RessoaIcons.Speaker,
             selected = state.shaking, accent = color,
         )
     }

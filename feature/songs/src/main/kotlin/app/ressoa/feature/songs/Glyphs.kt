@@ -65,7 +65,11 @@ internal fun DotGlyph(dots: Dots, color: () -> Color, modifier: Modifier = Modif
         val room = size.height - unit * 2
         val wide = size.width - unit * 2
         fun place(i: Int) = Offset(unit + dots.at[i].first * wide, unit + (1 - dots.at[i].second) * room)
-        if (dots.linked) for (i in 1 until dots.at.size) drawLine(color().copy(alpha = 0.55f), place(i - 1), place(i), 1.4.dp.toPx(), StrokeCap.Round)
+        if (dots.linked) {
+            for (i in 1 until dots.at.size) {
+                drawLine(color().copy(alpha = 0.55f), place(i - 1), place(i), 1.4.dp.toPx(), StrokeCap.Round)
+            }
+        }
         for (i in dots.at.indices) drawCircle(color(), unit * dots.at[i].third, place(i))
     },
 )
@@ -79,9 +83,12 @@ internal val RhythmChange.dots: Dots
         RhythmChange.COMMON_TIME -> Dots(dot(0f, 0f, 1f), dot(0.33f, 0.8f), dot(0.67f, 0f, 1f), dot(1f, 0.8f))
         RhythmChange.WALTZ -> Dots(dot(0f, 0f, 1f), dot(0.5f, 0.8f), dot(1f, 0.8f))
         RhythmChange.SAMBA -> Dots(
-            dot(0f, 0f, 0.8f), dot(0.12f, 0.9f, 0.6f), dot(0.31f, 0.9f, 0.6f), dot(0.44f, 0.9f, 0.6f), dot(0.5f, 0f, 1.1f), dot(0.69f, 0.9f, 0.6f), dot(1f, 0.9f, 0.6f),
+            dot(0f, 0f, 0.8f), dot(0.12f, 0.9f, 0.6f), dot(0.31f, 0.9f, 0.6f), dot(0.44f, 0.9f, 0.6f), dot(0.5f, 0f, 1.1f),
+            dot(0.69f, 0.9f, 0.6f), dot(1f, 0.9f, 0.6f),
         )
-        RhythmChange.BALLAD -> Dots(dot(0f, 0f, 0.9f), dot(0.25f, 0.35f, 0.6f), dot(0.5f, 0.7f, 0.6f), dot(0.75f, 1f, 0.6f), dot(1f, 0.7f, 0.6f), linked = true)
+        RhythmChange.BALLAD -> Dots(
+            dot(0f, 0f, 0.9f), dot(0.25f, 0.35f, 0.6f), dot(0.5f, 0.7f, 0.6f), dot(0.75f, 1f, 0.6f), dot(1f, 0.7f, 0.6f), linked = true,
+        )
         RhythmChange.SYNCOPATED -> Dots(dot(0f), dot(0.18f, 0.5f, 1f), dot(0.5f), dot(0.68f, 0.5f, 1f), dot(1f))
     }
 

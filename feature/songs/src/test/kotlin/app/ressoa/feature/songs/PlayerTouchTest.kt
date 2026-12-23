@@ -275,7 +275,8 @@ class PlayerTouchTest {
                 val names = shape.fittingNames(measurer, 264 * density, 4 * density)
                 // Só o nome completo, na letra normal e com a folga antiga: a regra de antes, na mesma régua.
                 before += shape.sections.count {
-                    measurer.measure(it.names.first(), RessoaType.tiny, maxLines = 1).size.width + 6 * density <= (it.to - it.from) * 264 * density
+                    measurer.measure(it.names.first(), RessoaType.tiny, maxLines = 1).size.width + 6 * density <=
+                        (it.to - it.from) * 264 * density
                 }
                 all += names.size
                 named += names.count { it != null }
