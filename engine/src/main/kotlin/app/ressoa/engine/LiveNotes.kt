@@ -52,6 +52,9 @@ class LiveNotes internal constructor(private val engine: AudioEngine) {
         const val FIRST_CHANNEL = 16
         const val CHANNELS = 8
 
+        /** Nenhuma nota. Soltar ou deslizar este número não faz nada. */
+        const val NONE = 0
+
         fun channelOf(id: Int): Int = FIRST_CHANNEL + id % CHANNELS
     }
 }

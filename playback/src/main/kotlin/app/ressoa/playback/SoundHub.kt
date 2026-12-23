@@ -150,9 +150,15 @@ class SoundHub(
 
     fun playTone(on: Boolean) = if (on) play(tone) else pause(tone)
 
-    /** Toca uma nota de teclado, por cima do que estiver tocando. Devolve o número dela para `engine.live`. */
+    /** Pede a vez ao Android e abre a saída. Falso quando outro som manda, como em uma ligação: nada novo deve soar. */
+    fun ready(): Boolean = hasFocus && output.running || acquire()
+
+    /**
+     * Toca uma nota de teclado, por cima do que estiver tocando. Devolve o número dela para `engine.live`, ou [LiveNotes.NONE]
+     * quando o app não está com a vez.
+     */
     fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL): Int {
-        if (!hasFocus || !output.running) acquire()
+        if (!ready()) return LiveNotes.NONE
         if (instruments == 0) closeWhenQuiet()
         return engine.live.start(pitch, velocity, channel)
     }
@@ -234,6 +240,8 @@ class SoundHub(
 
     private fun silence() {
         _current.value?.onPause()
+        // Os bichos de Brincar falam pelo tom sem passar por uma fonte de som.
+        engine.playTone(false)
         repeat(LiveNotes.CHANNELS) { engine.live.releaseAll(LiveNotes.FIRST_CHANNEL + it) }
         closeWhenQuiet()
     }
@@ -246,13 +254,15 @@ class SoundHub(
                 silence()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                // O pedido continua na fila do Android, que devolve a vez no fim da ligação, dure ela o quanto durar.
+                hasFocus = false
                 val wasPlaying = _current.value?.playing?.value == true
                 silence()
                 resumeAfterLoss = wasPlaying
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 hasFocus = true
-                if (resumeAfterLoss) _current.value?.let(::play)
+                if (resumeAfterLoss) _current.value?.let(::play) else closeWhenQuiet()
                 resumeAfterLoss = false
             }
         }
