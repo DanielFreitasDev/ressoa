@@ -3,6 +3,8 @@ package app.ressoa.visual.lab
 import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
+import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
@@ -108,6 +110,156 @@ class NoteEffectsTest {
         }
     }
 
+    /** Formas e Fogos já ficaram quase vazios justo no ponto mais forte da música. */
+    @Test
+    fun `o drop tem mais cor do que a subida`() {
+        for (id in listOf(EffectId.SHAPES, EffectId.FIREWORKS)) for (theme in StageTheme.entries) Stage(id, theme, 360, 780).use { stage ->
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "13")
+                val build = colored(stage, sound, 4 * FPS)
+                sound.act("seek", "20")
+                repeat(FPS) { stage.step(sound) }
+                val drop = colored(stage, sound, 6 * FPS)
+                println("$id $theme: cor em $build pontos na subida e em $drop no drop")
+                assertTrue(drop > build * 1.2, "$id $theme: $drop pontos com cor no drop e $build na subida")
+            }
+        }
+    }
+
+    @Test
+    fun `so com bateria, a subida junta a areia solta de Formas`() {
+        for (theme in StageTheme.entries) {
+            val quiet = Stage(EffectId.SHAPES, theme, 360, 780).use { stage -> play(roll(SectionKind.A)).use { gathered(stage, it) } }
+            val build = Stage(EffectId.SHAPES, theme, 360, 780).use { stage -> play(roll(SectionKind.BUILD)).use { gathered(stage, it) } }
+            println("Formas $theme: areia no meio em $quiet pontos sem subida e em $build com ela")
+            assertTrue(build > quiet * 1.5, "Formas $theme: a subida junta $build pontos no meio, contra $quiet sem ela")
+        }
+    }
+
+    @Test
+    fun `a forca do som muda o tamanho do solido de Formas`() {
+        for (theme in StageTheme.entries) {
+            val weak = toneInk(theme, 0.05f)
+            val strong = toneInk(theme, 0.9f)
+            println("Formas $theme: tom fraco em $weak pontos, forte em $strong")
+            assertTrue(strong > weak * 2, "Formas $theme: tom forte em $strong pontos e fraco em $weak")
+        }
+    }
+
+    /** A figura leva tempo para trocar; a cor, não: em uma melodia rápida, cada nota precisa aparecer enquanto soa. */
+    @Test
+    fun `em musica rapida, a cor de Lissajous acompanha a melodia`() {
+        for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
+            play(run).use { sound ->
+                var seen = 0
+                val inks = ArrayList<Int>()
+                val notes = run.tracks[0].notes
+                // Cada ponto conta para a nota de cor mais parecida: as doze cores não têm distâncias iguais na tela.
+                val hues = FloatArray(12) { n -> stage.theme.note(60.0 + n).let { hue(it.r.pow(0.45f), it.g.pow(0.45f), it.b.pow(0.45f)) } }
+                for ((i, note) in notes.withIndex()) {
+                    repeat(NOTE_FRAMES) { stage.step(sound) }
+                    val ink = stage.image().count { r, g, b ->
+                        if (!strong(r, g, b)) return@count false
+                        val h = hue(r / 255f, g / 255f, b / 255f)
+                        hues.indices.minBy { abs((h - hues[it] + 540f) % 360f - 180f) } == note.pitch % 12
+                    }
+                    inks += ink
+                    if (i >= 8 && ink > 300) seen++
+                }
+                println("Lissajous $theme: a cor da nota aparece em $seen de ${notes.size - 8} notas: $inks")
+                assertTrue(seen >= (notes.size - 8) * 3 / 4, "Lissajous $theme mostra a cor de só $seen de ${notes.size - 8} notas")
+            }
+        }
+    }
+
+    private fun hue(r: Float, g: Float, b: Float): Float {
+        val top = maxOf(r, g, b)
+        val span = top - minOf(r, g, b)
+        if (span == 0f) return 0f
+        return (60f * when (top) {
+            r -> (g - b) / span
+            g -> 2f + (b - r) / span
+            else -> 4f + (r - g) / span
+        } + 360f) % 360f
+    }
+
+    /** Colcheias a 180 batidas por minuto: uma nota a cada 10 quadros, sem repetir altura por perto. */
+    private val run = Song(
+        id = "teste-corrida",
+        title = "Corrida",
+        lengthTicks = 16 * Song.PPQ,
+        tempos = listOf(TempoMark(0, 180.0)),
+        tracks = listOf(
+            Track(Role.MELODY, "synth-flute", List(32) { Note(it * Song.PPQ / 2, Song.PPQ * 9 / 20, 67 + it * 5 % 12, 110) }),
+            Track(Role.BASS, "bass-round", listOf(Note(0, 16 * Song.PPQ, 45, 80))),
+        ),
+    )
+
+    /** O que se vê no claro são as notas; a limalha solta entre as cordas não pode pesar mais do que elas. */
+    @Test
+    fun `no claro, as cordas tem mais cor do que limalha solta`() {
+        Stage(EffectId.STRINGS, StageTheme.LIGHT, 360, 780).use { stage ->
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "20")
+                var ink = 0
+                var dirt = 0
+                repeat(6 * FPS) {
+                    stage.step(sound)
+                    if (it < FPS || it % 15 != 0) return@repeat
+                    val image = stage.image()
+                    ink += image.count(::strong)
+                    dirt += image.count { r, g, b -> maxOf(r, g, b) < 110 && maxOf(r, g, b) - minOf(r, g, b) < 25 }
+                }
+                println("Cordas LIGHT: cor em $ink pontos, limalha escura em $dirt")
+                assertTrue(ink > dirt, "Cordas no claro: $dirt pontos de limalha e $ink de cor")
+            }
+        }
+    }
+
+    private fun strong(r: Int, g: Int, b: Int) = maxOf(r, g, b) - minOf(r, g, b) > 45
+
+    private fun colored(stage: Stage, sound: SoundSource, frames: Int): Int {
+        var ink = 0
+        repeat(frames) {
+            stage.step(sound)
+            if (it % 10 == 0) ink += stage.image().count(::strong)
+        }
+        return ink / (frames / 10)
+    }
+
+    /** Pontos de areia no meio da tela, longe do lugar do bumbo e das bordas. */
+    private fun gathered(stage: Stage, sound: SoundSource): Int {
+        var grains = 0
+        repeat(5 * FPS) {
+            stage.step(sound)
+            if (it < 3 * FPS || it % 15 != 0) return@repeat
+            val image = stage.image()
+            val middle = image.getSubimage(image.width / 4, image.height * 3 / 8, image.width / 2, image.height / 4)
+            grains += if (stage.theme.isDark) middle.count { r, _, _ -> r > 90 } else middle.count { r, _, _ -> r < 130 }
+        }
+        return grains
+    }
+
+    private fun toneInk(theme: StageTheme, gain: Float): Int = Stage(EffectId.SHAPES, theme, 360, 780).use { stage ->
+        ToneSource().use { sound ->
+            sound.act("hz", "220")
+            sound.act("gain", "$gain")
+            sound.act("play", null)
+            repeat(3 * FPS) { stage.step(sound) }
+            stage.image().count(::strong)
+        }
+    }
+
+    /** Só caixa, sem nota nenhuma. */
+    private fun roll(kind: SectionKind) = Song(
+        id = "teste-rufo",
+        title = "Rufo",
+        lengthTicks = 16 * Song.PPQ,
+        tempos = listOf(TempoMark(0, 120.0)),
+        sections = listOf(SectionMark(0, kind), SectionMark(12 * Song.PPQ, SectionKind.DROP)),
+        tracks = listOf(Track(Role.DRUMS, "kit-909", List(48) { Note(it * Song.PPQ / 4, Song.PPQ / 8, 38, 60 + it) })),
+    )
+
     /** Pontos com a cor do Mi bemol da melodia, que fica do lado oposto do círculo de cores à do Lá do baixo. */
     private fun melodyInk(id: EffectId, theme: StageTheme, muted: Boolean): Int = Stage(id, theme, 360, 780).use { stage ->
         play(duet).use { sound ->
@@ -208,6 +360,7 @@ class NoteEffectsTest {
     companion object {
         private const val FPS = 60
         private const val STEP = 800
+        private const val NOTE_FRAMES = 10
         private const val COLUMNS = 4
         private const val ROWS = 8
         private const val CELLS = COLUMNS * ROWS
