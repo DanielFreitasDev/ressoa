@@ -428,7 +428,8 @@ float Sequencer::tick(int64_t now) {
 void Sequencer::automate(double tick) {
   for (const auto& lane : score_->lanes) {
     const auto& p = lane.points;
-    const auto next = std::upper_bound(p.begin(), p.end(), tick, [](double t, const ScoreSource::Point& x) { return t < static_cast<double>(x.tick); });
+    const auto next =
+        std::upper_bound(p.begin(), p.end(), tick, [](double t, const ScoreSource::Point& x) { return t < static_cast<double>(x.tick); });
     float v;
     if (next == p.begin()) v = p.front().value;
     else if (next == p.end()) v = p.back().value;
@@ -443,7 +444,7 @@ void Sequencer::automate(double tick) {
 void Sequencer::describe(int64_t now, Snapshot& shot) const {
   shot.phase = static_cast<int32_t>(phase_);
   if (score_ == nullptr) {
-    shot.tick = shot.seconds = shot.ticksPerFrame = 0.0;
+    shot.tick = shot.seconds = shot.ticksPerFrame = shot.secondsPerFrame = 0.0;
     shot.bpm = 0.0f;
     shot.section = -1;
     shot.bar = 0;
@@ -454,6 +455,7 @@ void Sequencer::describe(int64_t now, Snapshot& shot) const {
   shot.tick = tick;
   shot.seconds = samples / kSampleRate;
   shot.ticksPerFrame = clockRuns() ? speed_ / span.perTick : 0.0;
+  shot.secondsPerFrame = clockRuns() ? speed_ / kSampleRate : 0.0;
   shot.bpm = static_cast<float>(span.bpm * speed_);
   shot.section = score_->sectionAt(tick);
   shot.bar = score_->barAt(tick);

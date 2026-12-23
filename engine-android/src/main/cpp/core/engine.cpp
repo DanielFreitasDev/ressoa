@@ -98,6 +98,7 @@ void Engine::sweep() {
 }
 
 void Engine::apply(const Command& c) {
+  if (c.type >= Cmd::SongLoad && c.type <= Cmd::SongDrop) ++shot_.songCommands;
   switch (c.type) {
     case Cmd::ToneParam: tone_.setParam(c.a, c.b, static_cast<float>(c.x)); break;
     case Cmd::ToneWave: {
@@ -231,7 +232,8 @@ void Engine::photograph() {
       const auto& l = tone_.layer(i);
       const float level = l.amplitude() * power;
       if (!l.audible() || level < 1.0e-4f) continue;
-      shot_.items[static_cast<size_t>(shot_.count++)] = {i, -1, static_cast<int16_t>(l.wave()), static_cast<float>(l.playedHz()), level, l.side(), 0.0f};
+      shot_.items[static_cast<size_t>(shot_.count++)] = {
+          i, -1, static_cast<int16_t>(l.wave()), static_cast<float>(l.playedHz()), level, l.side(), 0.0f};
     }
     const int first = shot_.count;
     notes_->describe(shot_);
@@ -328,7 +330,8 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
     done += n;
     now_ += n;
   }
-  const bool still = tone_.silent() && song_.idle() && notes_->sounding() == 0 && mixer_.asleep() && (file_ == nullptr || (*file_)->silent());
+  const bool still =
+      tone_.silent() && song_.idle() && notes_->sounding() == 0 && mixer_.asleep() && (file_ == nullptr || (*file_)->silent());
   quiet_ = still ? std::min(quiet_ + frames, 1 << 24) : 0;
   idle_.store(quiet_ > 48000, std::memory_order_relaxed);
   toneHz_.store(tone_.silent() ? 0.0 : tone_.mainHz(), std::memory_order_relaxed);

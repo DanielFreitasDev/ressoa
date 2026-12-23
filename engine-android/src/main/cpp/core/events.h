@@ -11,7 +11,8 @@ namespace ressoa {
 // Os números fazem parte do contrato com o Kotlin (EventKind). O que vai em a, b e c:
 //   NoteOn   canal, id, a = altura, b = força, c = segundos (-1 ao vivo)     NoteOff  canal, id, a = altura, b = força
 //   Kick     canal, id, a = força                                           Section  id = índice, a = papel, b = tique
-//   Bar      id = compasso, a = tempos, b = unidade, c = BPM                 Beat     id = tempo, a = compasso, c = BPM; canal -1 na contagem
+//   Bar      id = compasso, a = tempos, b = unidade, c = BPM                 Beat     id = tempo, a = compasso, c = BPM
+// Na contagem de entrada, Beat vem com canal -1 e a = tempos que faltam.
 enum class EventType : int32_t { ToneOn = 1, ToneOff, NoteOn, NoteOff, Kick, Section, Bar, Beat, SongEnd };
 
 struct Event {
@@ -34,13 +35,13 @@ struct Sounding {
 struct Snapshot {
   static constexpr int kMax = 32;
   int64_t frame = 0;
-  // A música nesta amostra. Entre duas fotografias, ela anda `ticksPerFrame` por amostra (0 quando parada).
-  double tick = 0.0, seconds = 0.0, ticksPerFrame = 0.0;
+  // A música nesta amostra e quanto ela anda por amostra até a próxima fotografia (0 quando parada).
+  double tick = 0.0, seconds = 0.0, ticksPerFrame = 0.0, secondsPerFrame = 0.0;
   int64_t fileFrame = 0;  // posição no arquivo do celular, na taxa dele
   float bpm = 0.0f;       // já com a velocidade escolhida
   int32_t section = -1, bar = 0, phase = 0;
   int32_t count = 0;
-  int32_t pad = 0;
+  int32_t songCommands = 0;  // comandos de SongLoad a SongDrop já aplicados: quem pediu sabe se esta foto já conta com o pedido
   std::array<Sounding, kMax> items{};
 };
 // 8 ms: uma por quadro da tela de 120 Hz. Múltiplo do passo de controle, para o intervalo ser exato.
