@@ -23,6 +23,10 @@ data class FileDeckState(
     val cue: PhoneCue? = null, val loading: Boolean = false, val seconds: Double = 0.0,
     /** O arquivo não abriu: sumiu do celular, ou não é um formato que o Android conheça. */
     val failed: Boolean = false,
+    /** O motivo da falha: o arquivo abriu, mas não há som dentro dele. */
+    val empty: Boolean = false,
+    /** O arquivo que não abriu e foi pulado para este tocar. */
+    val skipped: PhoneCue? = null,
 )
 
 /** Toca arquivos do celular pelo motor do app: os efeitos enxergam o som, e os controles ao vivo valem para ele. */
@@ -38,6 +42,9 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
 
     /** Para onde a agulha acabou de ser levada, até o som chegar lá. */
     private var landing: Double? = null
+
+    /** Para que lado a fila andou até o arquivo atual. Zero quando a pessoa o escolheu na lista. */
+    private var heading = 0
     private val heard = DoubleArray(SongField.COUNT)
 
     private val _state = MutableStateFlow(FileDeckState())
@@ -60,6 +67,7 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
 
     fun open(cues: List<PhoneCue>, index: Int, play: Boolean = true) {
         queue.open(cues, index)
+        heading = 0
         load(play)
     }
 
@@ -70,12 +78,14 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         _order.value = order
     }
 
-    override fun next() {
-        if (queue.step(1, around = true) != null) load(_playing.value)
-    }
+    override fun next() = walk(1)
 
-    override fun previous() {
-        if (position() > 4 || queue.size < 2) seek(0.0) else if (queue.step(-1, around = true) != null) load(_playing.value)
+    override fun previous() = if (position() > 4 || queue.size < 2) seek(0.0) else walk(-1)
+
+    private fun walk(by: Int) {
+        if (queue.step(by, around = true) == null) return
+        heading = by
+        load(_playing.value)
     }
 
     override fun seek(seconds: Double) {
@@ -88,6 +98,8 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
 
     override fun onPlay() {
         _playing.value = true
+        // Depois de uma falha, tocar é tentar outra vez: o arquivo pode ter voltado, como o de um cartão recolocado.
+        if (_state.value.failed) return load(play = false)
         val ready = feed ?: return
         if (ready.ended) seek(0.0)
         ready.playing = true
@@ -98,36 +110,51 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         feed?.playing = false
     }
 
-    private fun load(play: Boolean) {
+    private fun load(play: Boolean, skipped: PhoneCue? = null) {
         val cue = queue.current ?: return
-        val before = decoding
+        decoding?.cancel()
+        decoder = null
         feed?.playing = false
         landing = null
-        _state.value = FileDeckState(cue, loading = true)
+        _state.value = FileDeckState(cue, loading = true, skipped = skipped)
         _now.value = NowPlaying(cue.title, cue.artist, cue.seconds, canSkip = queue.size > 1)
         if (play) hub.play(this)
         decoding = scope.launch {
-            before?.cancel()
-            before?.join()
+            // Um arquivo lento pode só largar o decodificador depois de outro já estar tocando: cada carga fecha a própria fila.
+            var own: PcmFeed? = null
             try {
                 // O volume vem da medida do arquivo inteiro. Em um muito longo ela demora, e a música não espera por isso.
                 val sketch = withTimeoutOrNull(1_500) { phone.sketch(cue.uri) }
                 val next = FileDecoder(app, Uri.parse(cue.uri), sketch?.gain ?: FileSketch.UNKNOWN_GAIN)
                 decoder = next
+                landing?.let(next::seek)
                 next.run { ready ->
-                    scope.launch { start(ready) }.join()
+                    own = ready
+                    scope.launch { if (decoder === next) start(ready) }.join()
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(loading = false, failed = true) }
-                hub.pause(this@FileDeck)
+                fail(cue, empty = e is EmptyFileException, started = own != null)
             } finally {
-                hub.engine.attach(null)
-                feed?.close()
-                feed = null
+                if (own != null && feed === own) {
+                    hub.engine.attach(null)
+                    feed = null
+                }
+                own?.close()
             }
         }
+    }
+
+    /**
+     * No meio da fila, avisa e segue para o próximo; no fim dela, ou no arquivo que a pessoa acabou de escolher, para e mostra o motivo.
+     * A fila só anda para um lado, então termina mesmo que nenhum abra.
+     */
+    private fun fail(cue: PhoneCue, empty: Boolean, started: Boolean) {
+        if (started && heading == 0) heading = 1
+        if (_playing.value && heading != 0 && queue.step(heading, around = false) != null) return load(play = true, skipped = cue)
+        _state.update { it.copy(loading = false, failed = true, empty = empty) }
+        hub.pause(this)
     }
 
     private fun start(ready: PcmFeed) {
@@ -142,7 +169,10 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         if (feed.ended && landing == null) {
             when {
                 _order.value == PlayOrder.SAME -> seek(0.0)
-                queue.size > 1 && queue.step(1, around = false) != null -> load(play = true)
+                queue.size > 1 && queue.step(1, around = false) != null -> {
+                    heading = 1
+                    load(play = true)
+                }
                 else -> hub.pause(this)
             }
             return

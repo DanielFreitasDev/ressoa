@@ -7,7 +7,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
+
+/** O arquivo abriu, mas acabou antes do primeiro som. */
+internal class EmptyFileException : IOException("o arquivo não tem som")
 
 /** Leva o som de um arquivo, no volume [gain], para a fila que o motor toca. */
 internal class FileDecoder(private val context: Context, private val uri: Uri, private val gain: Float) {
@@ -31,7 +35,7 @@ internal class FileDecoder(private val context: Context, private val uri: Uri, p
                     landing = it
                 }
                 val block = reader.next()
-                val queue = feed ?: PcmFeed(block?.rate ?: break).also {
+                val queue = feed ?: PcmFeed(block?.rate ?: throw EmptyFileException()).also {
                     feed = it
                     ready(it)
                 }

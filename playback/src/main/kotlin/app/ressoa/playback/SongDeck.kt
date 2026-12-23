@@ -70,6 +70,8 @@ data class DeckState(
     /** Faixas caladas uma a uma, pela posição em [original]. Só valem sem roupagem, porque ela troca as faixas. */
     val silentTracks: Set<Int> = emptySet(),
     val failed: Boolean = false,
+    /** A música que não abriu e foi pulada para esta tocar. */
+    val skipped: Cue? = null,
 )
 
 /**
@@ -120,6 +122,9 @@ class SongDeck(
     private var loading: Job? = null
     private var art: ByteArray? = null
 
+    /** Para que lado a fila andou até a música atual. Zero quando a pessoa a escolheu. */
+    private var heading = 0
+
     /** A última que este tocador entregou ao motor. */
     private var given: Song? = null
 
@@ -142,6 +147,7 @@ class SongDeck(
     /** Põe [cues] na fila e abre a de número [index]. */
     fun open(cues: List<Cue>, index: Int, play: Boolean = true) {
         queue.open(cues, index)
+        heading = 0
         load(play)
     }
 
@@ -240,13 +246,15 @@ class SongDeck(
         _order.value = order
     }
 
-    override fun next() {
-        if (queue.step(1, around = true) != null) load(_playing.value)
-    }
+    override fun next() = walk(1)
 
     /** Depois de alguns segundos, volta ao começo da mesma, como em qualquer tocador. */
-    override fun previous() {
-        if (position() > RESTART_AFTER_SECONDS || queue.size < 2) seekTick(0.0) else if (queue.step(-1, around = true) != null) load(_playing.value)
+    override fun previous() = if (position() > RESTART_AFTER_SECONDS || queue.size < 2) seekTick(0.0) else walk(-1)
+
+    private fun walk(by: Int) {
+        if (queue.step(by, around = true) == null) return
+        heading = by
+        load(_playing.value)
     }
 
     override fun seek(seconds: Double) {
@@ -269,6 +277,8 @@ class SongDeck(
         _playing.value = true
         // Ainda abrindo: começa sozinha quando ficar pronta.
         if (loading?.isActive == true) return
+        // Depois de uma falha, tocar é tentar outra vez.
+        if (_state.value.failed) return load(play = false)
         if (holds) player.play() else give()
     }
 
@@ -279,13 +289,13 @@ class SongDeck(
         look()
     }
 
-    private fun load(play: Boolean) {
+    private fun load(play: Boolean, skipped: Cue? = null) {
         val cue = queue.current ?: return
         loading?.cancel()
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
         if (holds) player.stop()
         given = null
-        _state.update { DeckState(cue, loading = true, skin = it.skin) }
+        _state.update { DeckState(cue, loading = true, skin = it.skin, skipped = skipped) }
         if (play) hub.play(this)
         loading = scope.launch {
             try {
@@ -297,10 +307,19 @@ class SongDeck(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(loading = false, failed = true) }
-                hub.pause(this@SongDeck)
+                fail(cue)
             }
         }
+    }
+
+    /**
+     * No meio da fila, avisa e segue para a próxima; no fim dela, ou na música que a pessoa acabou de escolher, para. A fila só anda para
+     * um lado, então termina mesmo que nenhuma abra.
+     */
+    private fun fail(cue: Cue) {
+        if (_playing.value && heading != 0 && queue.step(heading, around = false) != null) return load(play = true, skipped = cue)
+        _state.update { it.copy(loading = false, failed = true) }
+        hub.pause(this)
     }
 
     private fun dressAgain() {
@@ -379,7 +398,10 @@ class SongDeck(
         if (!player.state.value.ended || !_playing.value || loading?.isActive == true) return
         when {
             _order.value == PlayOrder.SAME -> player.play()
-            queue.size > 1 && queue.step(1, around = false) != null -> load(play = true)
+            queue.size > 1 && queue.step(1, around = false) != null -> {
+                heading = 1
+                load(play = true)
+            }
             else -> hub.pause(this)
         }
     }

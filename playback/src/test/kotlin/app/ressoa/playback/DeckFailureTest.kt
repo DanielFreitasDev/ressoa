@@ -1,0 +1,194 @@
+package app.ressoa.playback
+
+import android.app.Application
+import android.media.MediaFormat
+import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
+import app.ressoa.engine.SoundBank
+import app.ressoa.shots.MuteOutput
+import app.ressoa.theory.Note
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowMediaCodec
+import org.robolectric.shadows.ShadowMediaExtractor
+import org.robolectric.shadows.util.DataSource
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** O que acontece quando uma música ou um arquivo não abre, demora ou vem vazio. */
+@RunWith(RobolectricTestRunner::class)
+class DeckFailureTest {
+    private val app = ApplicationProvider.getApplicationContext<Application>()
+    private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
+    private val hub = SoundHub(app, scope, SoundBank({ error("sem gravações") }), ::MuteOutput)
+    private val deck = SongDeck(hub, scope, {}, { 60.0 })
+    private val files = FileDeck(app, hub, scope, PhoneAudio(app, scope))
+
+    @After
+    fun fecha() {
+        scope.cancel()
+        hub.engine.close()
+    }
+
+    /** O arquivo é lido em outra thread, no relógio de verdade; a tela anda no relógio do Robolectric. */
+    private fun waitFor(what: String, seconds: Int = 40, condition: () -> Boolean) {
+        val end = System.nanoTime() + seconds * 1_000_000_000L
+        // A condição só é olhada uma vez por volta: medir o som consome meio segundo dele.
+        while (!condition()) {
+            assertTrue(
+                System.nanoTime() < end,
+                "não aconteceu: $what. Música: ${deck.state.value.brief()}. Arquivo: ${files.state.value}, tocando ${files.playing.value}",
+            )
+            hub.engine.render(2_400)
+            shadowOf(app.mainLooper).idleFor(Duration.ofMillis(50))
+            Thread.sleep(4)
+            ShadowLooper.idleMainLooper()
+        }
+    }
+
+    private fun DeckState.brief() = "${cue?.id}, abrindo $loading, falhou $failed"
+
+    private fun loudness(): Double = hub.engine.render(24_000).let { out -> sqrt(out.sumOf { it.toDouble() * it } / out.size) }
+
+    private fun good(id: String, bars: Int = 8) = Cue(id, id, "") {
+        Song(
+            id = id, title = id, composer = "", lengthTicks = Song.PPQ * 4 * bars,
+            tracks = listOf(Track(Role.MELODY, "lead-soft", List(bars * 4) { Note(it * Song.PPQ, 400, 60 + it % 5, 90) })),
+        )
+    }
+
+    private var broken = true
+    private var tries = 0
+
+    private fun failing(id: String) = Cue(id, id, "") {
+        tries++
+        if (broken) error("não abriu")
+        good(id).open()
+    }
+
+    @Test
+    fun `tocar depois da falha abre a musica outra vez`() {
+        deck.open(listOf(failing("x")), 0)
+        waitFor("a falha") { deck.state.value.failed }
+        assertFalse(deck.playing.value)
+
+        broken = false
+        deck.toggle()
+        waitFor("a música soando") { deck.state.value.song != null && deck.playing.value && loudness() > 0.001 }
+        assertFalse(deck.state.value.failed)
+    }
+
+    @Test
+    fun `a fila pula a musica quebrada e diz qual foi`() {
+        deck.open(listOf(good("a", bars = 1), failing("quebrada"), good("c")), 0)
+        waitFor("chegar na terceira") { deck.state.value.cue?.id == "c" && deck.state.value.song != null }
+        assertEquals("quebrada", deck.state.value.skipped?.id)
+        assertTrue(deck.playing.value)
+        waitFor("a terceira soando") { loudness() > 0.001 }
+    }
+
+    @Test
+    fun `uma fila toda quebrada para no fim`() {
+        deck.open(listOf(good("a", bars = 1), failing("b"), failing("c"), failing("d")), 0)
+        waitFor("a parada") { deck.state.value.failed }
+        assertEquals("d", deck.state.value.cue?.id)
+        assertEquals(3, tries)
+        assertFalse(deck.playing.value)
+    }
+
+    @Test
+    fun `a musica escolhida que nao abre fica na tela em vez de dar lugar a outra`() {
+        deck.open(listOf(failing("x"), good("b")), 0)
+        waitFor("a falha") { deck.state.value.failed }
+        assertEquals("x", deck.state.value.cue?.id)
+        assertNull(deck.state.value.skipped)
+    }
+
+    private fun file(name: String, seconds: Double, mime: String): PhoneCue {
+        val uri = Uri.parse("content://teste/$name")
+        val n = (48_000 * seconds).toInt()
+        val bytes = ByteBuffer.allocate(n * 4).order(ByteOrder.nativeOrder())
+        repeat(n) { bytes.putFloat((0.3 * sin(2 * PI * 440 * it / 48_000)).toFloat()) }
+        val format = MediaFormat.createAudioFormat(mime, 48_000, 1).apply { setLong(MediaFormat.KEY_DURATION, (seconds * 1e6).toLong()) }
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(app, uri, null), format, bytes.array())
+        return PhoneCue(uri.toString(), name, "", seconds)
+    }
+
+    private fun codec(mime: String, before: () -> Unit = {}) =
+        ShadowMediaCodec.addDecoder(mime, ShadowMediaCodec.CodecConfig(8192, 8192) { input, output -> before(); output.put(input) })
+
+    @Test
+    fun `um arquivo lento que ficou para tras nao corta o que esta tocando`() {
+        val gate = CountDownLatch(1)
+        // O arquivo entra duas vezes no decodificador: primeiro para medir o volume, depois para tocar. A corrida é com a segunda.
+        val entered = CountDownLatch(2)
+        codec("audio/lento") {
+            entered.countDown()
+            gate.await(30, TimeUnit.SECONDS)
+        }
+        codec("audio/bom")
+        files.open(listOf(file("a", 5.0, "audio/lento"), file("b", 5.0, "audio/bom"), file("c", 60.0, "audio/bom")), 0)
+        waitFor("o primeiro no decodificador") { entered.count == 0L }
+        files.next()
+        files.next()
+        waitFor("o terceiro soando") { files.state.value.cue?.title == "c" && !files.state.value.loading && loudness() > 0.01 }
+
+        gate.countDown()
+        val before = files.position()
+        waitFor("mais dois segundos do terceiro") { files.position() > before + 2 }
+        waitFor("o terceiro ainda soando") { loudness() > 0.01 }
+        assertTrue(files.playing.value)
+    }
+
+    @Test
+    fun `tocar depois da falha abre o arquivo outra vez`() {
+        val lost = PhoneCue("content://teste/volta", "volta", "", 3.0)
+        files.open(listOf(lost), 0)
+        waitFor("a falha") { files.state.value.failed }
+        assertFalse(files.playing.value)
+
+        codec("audio/bom")
+        file("volta", 20.0, "audio/bom")
+        files.toggle()
+        waitFor("o arquivo soando") { files.playing.value && !files.state.value.failed && loudness() > 0.01 }
+    }
+
+    @Test
+    fun `um arquivo sem som dentro vira falha com motivo`() {
+        codec("audio/vazio")
+        files.open(listOf(file("vazio", 0.0, "audio/vazio")), 0)
+        waitFor("a falha") { files.state.value.failed }
+        assertTrue(files.state.value.empty)
+        assertFalse(files.playing.value)
+        assertFalse(files.state.value.loading)
+    }
+
+    @Test
+    fun `a fila pula o arquivo que sumiu`() {
+        codec("audio/bom")
+        files.open(listOf(file("a", 1.0, "audio/bom"), PhoneCue("content://teste/sumiu", "sumiu", "", 3.0), file("c", 20.0, "audio/bom")), 0)
+        waitFor("chegar no terceiro") { files.state.value.cue?.title == "c" && loudness() > 0.01 }
+        assertEquals("sumiu", files.state.value.skipped?.title)
+    }
+}
