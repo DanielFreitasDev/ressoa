@@ -1,0 +1,94 @@
+# Resultados dos testes
+
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. O que ainda não foi medido está escrito como
+`a medir`, e o que depende do celular de verdade, como `não testado no celular`.
+
+- **Computador:** Ryzen 5 4600G, RTX 3060 12 GB, Kubuntu 26.04.
+- **Emulador:** Android 17 (`ressoa_s24`), 1440 x 3120 a 120 Hz, desenhado pela RTX 3060.
+- **Celular:** o S24 Ultra não estava conectado. Nada daqui foi medido nele.
+
+O motor de som é o mesmo código em C++ no celular e no computador. Por isso as medidas de pureza, volume e estalos valem para os dois: o que
+muda no aparelho é só a saída de som dele.
+
+## Resumo
+
+| O quê | Pedido | Medido | Passa |
+|---|---|---|---|
+| Frequência exata | erro até 0,01 Hz | erro abaixo de 0,000001 Hz em 20, 60, 440, 1.000 e 10.000 Hz | sim |
+| Pureza do seno | THD+N de −100 dB ou melhor | −146,6 a −153,7 dB, de 20 Hz a 18 kHz | sim |
+| Quadrada e serra limpas | 70 dB abaixo da fundamental | −141,8 dB na pior onda, em 5 kHz | sim |
+| Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
+| Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | a medir | |
+| Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
+| Carga | 99% dos blocos em menos da metade do tempo | a medir | |
+| Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz na versão de desenvolvimento; a medir na final | |
+| Músicas | validador e conferência | 109 de 109 aprovadas | sim |
+| Compositor | 200 músicas em 18 estilos | 1.152 músicas em 48 estilos, nenhuma fora das regras | sim |
+| Salvar | volta idêntica | a medir no emulador | |
+| Compartilhar | todos abrem e soam certo | a medir no emulador | |
+| Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | a medir | |
+| Tema | muda na hora, sem falha no som | a medir | |
+| Jornadas | todas completas | a medir | |
+| Resistência | 100 mil eventos e 2 horas tocando | a medir | |
+| Interrupções | reage como um bom player | a medir | |
+| Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | a medir no emulador; não testado no celular | |
+| Memória e abertura | até 400 MB; abre em até 1 s | a medir | |
+| Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM | sim |
+| Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −56 dB ou menos nas faixas | sim |
+| Drop | 3 LU acima da pausa | 3,9 LU no menor dos 50 | sim |
+| Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,05 dBTP, em 300 medidas | sim |
+| Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | a medir no emulador | |
+
+## Som
+
+### Frequência, pureza e limpeza
+
+`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 23/12/2026, 132 testes, nenhuma falha.
+
+| Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
+|---|---|---|
+| 20 Hz | 20,000000 Hz | −146,7 dB |
+| 60 Hz | 60,000000 Hz | −146,7 dB |
+| 440 Hz | 440,000000 Hz | −146,6 dB |
+| 1.000 Hz | 1000,000000 Hz | −146,7 dB (medida em 997 Hz) |
+| 10.000 Hz | 10000,000000 Hz | −146,9 dB |
+
+Energia fora dos harmônicos em 5 kHz, em relação à fundamental:
+
+| Quadrada | Serra subindo | Serra descendo | Triangular | Pulso | Meia-onda | Escada |
+|---|---|---|---|---|---|---|
+| −146,1 dB | −143,5 dB | −143,5 dB | −149,2 dB | −141,8 dB | −146,3 dB | −143,8 dB |
+
+### Estalos
+
+O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de −80 dBFS.
+
+| Situação | Pior trecho |
+|---|---|
+| Ligar, desligar e mudar um seno de 60 Hz | −103,8 dBFS |
+| Trocar de onda e de cena com o som ligado | −114,0 dBFS |
+| Varredura de 30 a 200 Hz da Caixinha | −138,7 dBFS |
+| Começar e soltar uma nota | −88,9 dBFS |
+| Trocar de voz com as 64 ocupadas | −98,4 dBFS |
+| Soltar, calar e chegar ao fim de uma gravação | −87,8 dBFS |
+| Volume subindo e descendo sem parar | −82,7 dBFS |
+| Pausar, pular e secar um arquivo do celular | −142,0 dBFS |
+
+### Volume
+
+`tools/estudio.sh sons` escreve cada som em WAV e mede com o `ffmpeg` (filtro `ebur128`). 23/12/2026.
+
+| Sons | Quantos | Volume | Maior pico |
+|---|---|---|---|
+| Timbres, uma nota | 84 | −31,7 a −17,3 LUFS | −1,7 dBTP |
+| Timbres, acorde de 4 notas na força máxima | 84 | −21,7 a −8,0 LUFS | −1,0 dBTP |
+| Baterias | 14 | −20,1 a −17,8 LUFS | −1,3 dBTP |
+| Brincadeiras | 103 | −24,5 a −17,8 LUFS | −1,3 dBTP |
+| Toques | 40 | −20,2 a −13,9 LUFS | −1,2 dBTP |
+
+`tools/estudio.sh volumes` toca cada música inteira nas seis roupagens e guarda o ganho que a leva a −16 LUFS.
+
+| Músicas | Medidas | Volume | Maior pico |
+|---|---|---|---|
+| 50 eletrônicas, 6 roupagens | 300 | −16,2 a −16,0 LUFS | −1,05 dBTP |
+| 109 do catálogo, 6 roupagens | a medir | | |

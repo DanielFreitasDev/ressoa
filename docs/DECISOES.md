@@ -179,9 +179,9 @@ O mesmo vale para mexer: uma nota ou um volume mudado põe a música em "Minhas 
 rascunho, e só rascunho se descarta.
 
 ## D45. "Virar nota" guarda o som como ele é
-O som da Frequência vira um timbre guardado, com nome, e a Fábrica abre com ele. Só vira barras quando a pessoa pede, com o aviso de
-que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não cabem inteiros em 32 harmônicos. "Variar" também
-precisa das barras, e avisa antes.
+O som da Frequência vira um timbre guardado, com nome, e a área Notas abre com ele escolhido (D74). Na Fábrica, ele só vira barras quando a
+pessoa pede, com o aviso de que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não cabem inteiros em 32 harmônicos.
+"Variar" também precisa das barras, e avisa antes.
 
 ## D46. Toque de celular é partitura
 Os 40 toques são guardados como notas e viram som na hora de salvar no celular, pelo mesmo motor. O arquivo que repete é gravado depois
@@ -301,3 +301,39 @@ recusa com um aviso o que não for dele. A leitura tem tetos (5 MB, 30 minutos, 
 ## D73. Os toques têm o próprio tocador
 Provar um toque na aba Toques não troca a música que estava aberta: ela para, e ao voltar está no mesmo ponto. O arquivo do toque é WAV de
 16 bits, que repete sem o silêncio que o AAC põe nas pontas.
+
+## D74. "Virar nota" termina em Notas, pronta para tocar
+Antes a Fábrica se abria com o som novo. Quem toca no botão quer tocar aquele som, e não ajustá-lo: a Fábrica continua a um toque, na gaveta
+de timbres. O botão está sempre à mão em Frequência, inclusive com uma brincadeira ou uma mistura tocando.
+
+## D75. Uma brincadeira vira nota como gravação do próprio motor
+Um latido ou um laser junta camadas, batidas e sorteios que não cabem em um timbre de síntese. O app grava nove segundos dela com o motor,
+acha dois instantes parecidos para o laço e toca essa gravação mais grave ou mais aguda, como um instrumento gravado. O que se guarda é só
+o nome da brincadeira e a frequência: a gravação é refeita ao abrir. A tecla que a toca como ela é fica no meio do teclado.
+
+## D76. Onde uma gravação só serve a todas as forças, o toque leve escurece mais
+Sanfona, celesta, cravo, kalimba e ukulele livres só existem gravados com uma intensidade, e algumas regiões de outros instrumentos também.
+Nelas o filtro do toque leve fecha 1,75 vez mais oitavas do que onde há outra gravação: sem isso, tocar de leve seria só baixar o volume. No
+cravo de verdade a força não muda o som, mas quem toca na tela espera resposta. Procurei mais camadas em VCSL, FreePats, Musical Artifacts
+e coleções do SFZ e não achei com licença livre e sem cadastro.
+
+## D77. Uma faixa calada some de todos os efeitos
+Os efeitos leem as vozes que soam no motor. Calar uma faixa deixava as notas dela acesas até a cauda acabar, e cada efeito teria de saber
+disso. Quem lê o motor (`SoundProbe`) já entrega a lista sem as faixas caladas.
+
+## D78. A saída de som muda de modo na troca de música
+Trocar entre pouca latência e economia fecha e abre a saída, com um corte curto. Tocando músicas, a troca espera o começo da próxima. Um tom
+contínuo da Frequência não tem próxima: com o app fora da tela por alguns segundos, ele abaixa, troca de saída e volta.
+
+## D79. Mesa ao vivo só onde ela muda alguma coisa
+Filtro de DJ, grave, agudo e pular para o drop aparecem nas faixas eletrônicas e nos arquivos do celular. Nas outras músicas eles não
+estavam no pedido e tomavam o lugar de "Tocar junto".
+
+## D80. A versão de testes tem outro nome de pacote
+`io.github.danielfreitasdev.ressoa.teste` se instala ao lado da versão final. Assim ela faz o papel de "outro app tocando" nas provas, e quem
+desenvolve não perde as próprias músicas ao trocar de versão.
+
+## D81. O retrato da Constelação é um formato de Compartilhar
+No fim da música sobra o desenho completo, que é sempre o mesmo para a mesma melodia. Ele se salva pela folha Compartilhar, ao lado de áudio
+e vídeo, no tamanho da tela, escuro ou claro, e abre a tela do Android que troca o papel de parede. Assim qualquer música tem o retrato,
+mesmo a de quem nunca abriu esse efeito.
