@@ -175,7 +175,7 @@ class StringsEffect : GlEffect {
         }
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS || v.role == Role.EFFECTS || v.level < 0.004f || frame.isMuted(v)) continue
+            if (v.noise > 0.5f || v.role == Role.DRUMS || v.role == Role.EFFECTS || v.level < 0.004f) continue
             pluck(v, settings)
         }
         val calm = if (settings.reduced) 0.5f else 1f

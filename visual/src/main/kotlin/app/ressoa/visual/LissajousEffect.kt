@@ -135,7 +135,7 @@ class LissajousEffect : GlEffect {
         for (h in heard) h.level = 0f
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS || v.role == Role.EFFECTS || v.level < 0.01f || frame.isMuted(v)) continue
+            if (v.noise > 0.5f || v.role == Role.DRUMS || v.role == Role.EFFECTS || v.level < 0.01f) continue
             val midi = Pitch.hzToMidi(v.hz).roundToInt()
             var spot: Heard? = null
             for (h in heard) {

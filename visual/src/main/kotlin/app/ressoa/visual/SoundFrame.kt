@@ -67,7 +67,7 @@ class SoundFrame {
     /** Espectro em faixas de um terço de tom, de [BAND_LOW_HZ] a cerca de 16 kHz, cada uma de 0 a 1. */
     val bands = FloatArray(BANDS)
 
-    /** Tudo que soa agora: ondas da área Frequência ou notas. */
+    /** Tudo que se ouve agora: ondas da área Frequência ou notas. As de uma faixa calada ficam de fora. */
     val voices = Array(MAX_VOICES) { SoundVoice() }
     var voiceCount: Int = 0
 

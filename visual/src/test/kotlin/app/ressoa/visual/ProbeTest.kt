@@ -117,6 +117,24 @@ class ProbeTest {
     }
 
     @Test
+    fun `a nota que ja soava some do desenho quando a faixa dela e calada`() = Rig(latency = 0).use { rig ->
+        rig.engine.song.load(song)
+        rig.engine.song.play()
+        repeat(12) { rig.next(step) }
+        val f = rig.next(step)
+        val melody = song.tracks.indexOfFirst { it.role == Role.MELODY }
+        fun sounding() = (0 until f.voiceCount).map { f.voices[it].role }
+        assertTrue(Role.MELODY in sounding(), "soam ${sounding()}")
+        val others = sounding().count { it != Role.MELODY }
+        rig.engine.song.setTrackOn(melody, false)
+        rig.next(step)
+        assertTrue(Role.MELODY !in sounding() && sounding().size == others, "soam ${sounding()}")
+        rig.engine.song.setTrackOn(melody, true)
+        rig.next(step)
+        assertTrue(Role.MELODY in sounding(), "soam ${sounding()}")
+    }
+
+    @Test
     fun `a partitura acha a primeira nota a partir de um instante`() = Rig(latency = 0).use { rig ->
         rig.engine.song.load(song)
         val score = rig.next(step).score!!

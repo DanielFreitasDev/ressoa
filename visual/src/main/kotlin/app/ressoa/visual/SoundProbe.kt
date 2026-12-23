@@ -50,9 +50,14 @@ class SoundProbe(private val engine: AudioEngine) {
         val f = frame
         val n = engine.snapshot(audible, snapshot)
         val roles = f.score?.roles
+        var count = 0
         for (i in 0 until n) {
             val at = i * AudioEngine.SNAPSHOT_STRIDE
-            val v = f.voices[i]
+            // Os primeiros canais são as faixas da música; os outros, notas ao vivo, que ficam como melodia.
+            val track = snapshot[at + 1].toInt().takeIf { roles != null && it in roles.indices } ?: -1
+            // O motor leva até o fim, muda, a nota que já soava em uma faixa que a pessoa calou. Ninguém a ouve: ela não entra na conta.
+            if (track >= 0 && f.mutedTracks ushr track and 1 == 1) continue
+            val v = f.voices[count++]
             v.id = snapshot[at].toInt()
             v.tone = snapshot[at + 1] < 0f
             v.hz = snapshot[at + 3].toDouble().coerceAtLeast(0.5)
@@ -62,11 +67,9 @@ class SoundProbe(private val engine: AudioEngine) {
             v.age = abs(snapshot[at + 6])
             v.releasing = snapshot[at + 6] < 0f
             VoiceForms.describe(v, snapshot[at + 2].toInt())
-            // Os primeiros canais são as faixas da música; os outros, notas ao vivo, que ficam como melodia.
-            val channel = snapshot[at + 1].toInt()
-            if (roles != null && channel in roles.indices && v.role != Role.DRUMS) v.role = roles[channel]
+            if (track >= 0 && v.role != Role.DRUMS) v.role = roles!![track]
         }
-        f.voiceCount = n
+        f.voiceCount = count
         chooseLead()
     }
 

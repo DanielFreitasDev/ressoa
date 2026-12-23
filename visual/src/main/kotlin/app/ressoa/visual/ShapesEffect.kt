@@ -211,7 +211,7 @@ class ShapesEffect : GlEffect {
         for (s in solids) s.fed = false
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.level < 0.006f || v.role == Role.EFFECTS || frame.isMuted(v)) continue
+            if (v.level < 0.006f || v.role == Role.EFFECTS) continue
             feed(v, settings)
         }
     }
