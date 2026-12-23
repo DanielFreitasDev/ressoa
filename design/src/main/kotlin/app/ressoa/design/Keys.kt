@@ -1,5 +1,6 @@
 package app.ressoa.design
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -20,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,7 +56,11 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -158,11 +166,10 @@ fun PlateKey(
     val measurer = rememberTextMeasurer()
     val letters = style.upTo(KEY_LETTER)
     val smallest = with(LocalDensity.current) { letters.copy(fontSize = 9.5.dp.toSp()) }
+    val words = LocalKeyWords.current + label
+    var word by remember { mutableStateOf<Pair<TextLayoutResult, Offset>?>(null) }
     Layout(
-        {
-            if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = m.grain)
-            if (label.isNotEmpty()) FitText(label, letters, m.grain)
-        },
+        { if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = m.grain) },
         modifier
             .defaultMinSize(48.dp, 44.dp)
             .graphicsLayer { translationY = press * 1.5.dp.toPx(); alpha = if (enabled) 1f else 0.4f }
@@ -176,27 +183,36 @@ fun PlateKey(
             .clickable(touch, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = description
+                if (label.isNotEmpty()) text = AnnotatedString(label)
                 if (selected != null) this.selected = selected
             }
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 10.dp)
+            .drawBehind { word?.let { (letters, at) -> drawText(letters, m.grain, at) } },
     ) { parts, room ->
         val gap = 6.dp.roundToPx()
-        val loose = room.copy(minWidth = 0, minHeight = 0)
-        var drawing = if (icon != null) parts.first().measure(loose) else null
+        var drawing = parts.firstOrNull()?.measure(room.copy(minWidth = 0, minHeight = 0))
         // Em uma tecla estreita, a palavra inteira vale mais que o desenho com metade dela.
-        if (drawing != null && label.isNotEmpty() && drawing.width + gap + measurer.measure(label, smallest, maxLines = 1).size.width > room.maxWidth) drawing = null
+        if (drawing != null && label.isNotEmpty() && drawing.width + gap + measurer.widest(words, smallest) > room.maxWidth) drawing = null
         val taken = if (drawing != null && label.isNotEmpty()) drawing.width + gap else drawing?.width ?: 0
-        val word = if (label.isNotEmpty()) parts.last().measure(loose.copy(maxWidth = (room.maxWidth - taken).coerceAtLeast(0))) else null
-        val used = taken + (word?.width ?: 0)
+        val written = if (label.isNotEmpty()) measurer.alike(label, words, letters, smallest, (room.maxWidth - taken).coerceAtLeast(0)) else null
+        val used = taken + (written?.size?.width ?: 0)
         val width = used.coerceIn(room.minWidth, room.maxWidth)
-        val height = maxOf(drawing?.height ?: 0, word?.height ?: 0).coerceIn(room.minHeight, room.maxHeight)
-        layout(width, height) {
-            val start = (width - used) / 2
-            drawing?.placeRelative(start, (height - drawing.height) / 2)
-            word?.placeRelative(start + taken, (height - word.height) / 2)
-        }
+        val height = maxOf(drawing?.height ?: 0, written?.size?.height ?: 0).coerceIn(room.minHeight, room.maxHeight)
+        val start = (width - used) / 2
+        word = written?.let { it to Offset((start + taken).toFloat(), ((height - it.size.height) / 2).toFloat()) }
+        layout(width, height) { drawing?.placeRelative(start, (height - drawing.height) / 2) }
     }
 }
+
+private val LocalKeyWords = compositionLocalOf<List<String>> { emptyList() }
+
+/**
+ * Teclas de mesma largura que aparecem juntas, com as palavras que elas usam. Com letra grande, cada uma acharia o tamanho que serve à
+ * palavra dela, e as vizinhas sairiam com letras diferentes. Aqui todas usam a maior letra em que qualquer das palavras cabe.
+ */
+@Composable
+fun KeyGroup(@StringRes vararg words: Int, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalKeyWords provides words.map { stringResource(it) }, content = content)
 
 /** Ação de apoio, sem relevo: ícone e palavra direto na placa. Sem lugar para a palavra ([bare]), fica só o ícone, e o leitor de tela a diz. */
 @Composable
@@ -216,7 +232,7 @@ fun QuietAction(
         Icon(icon, if (bare) label else null, Modifier.size(if (bare) 28.dp else 20.dp), tint = color)
         if (!bare) {
             Spacer(Modifier.width(5.dp))
-            Text(label, style = RessoaType.material.labelLarge, color = color, maxLines = 1)
+            Text(label, style = RessoaType.material.labelLarge.upTo(KEY_LETTER), color = color, maxLines = 1)
         }
     }
 }

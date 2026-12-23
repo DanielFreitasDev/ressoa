@@ -59,6 +59,7 @@ import app.ressoa.data.UserTimbre
 import app.ressoa.design.FitText
 import app.ressoa.design.Piano
 import app.ressoa.design.PlateField
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateHeader
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSizes
@@ -324,7 +325,7 @@ private fun Disc(state: FactoryState, glow: FactoryGlow, size: Dp, modifier: Mod
 @Composable
 private fun DiscRow(
     state: FactoryState, glow: FactoryGlow, sizes: PlateSizes, disc: @Composable (Dp, Modifier) -> Unit, onList: () -> Unit,
-) {
+) = KeyGroup(R.string.invent, R.string.undo, R.string.vary, R.string.mine) {
     Row(
         Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
         verticalAlignment = Alignment.CenterVertically,

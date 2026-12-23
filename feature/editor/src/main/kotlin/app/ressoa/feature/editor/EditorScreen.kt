@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateHeader
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSizes
@@ -345,7 +346,7 @@ internal fun Modifier.struckOut(on: Boolean, color: Color): Modifier = drawWithC
 }
 
 @Composable
-private fun Transport(state: EditorState, sizes: PlateSizes, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit) {
+private fun Transport(state: EditorState, sizes: PlateSizes, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit) = FourKeys {
     Row(
         Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
         verticalAlignment = Alignment.CenterVertically,
@@ -363,18 +364,22 @@ private fun Transport(state: EditorState, sizes: PlateSizes, onSheet: (Sheet) ->
     }
 }
 
+@Composable
+private fun FourKeys(content: @Composable () -> Unit) =
+    KeyGroup(R.string.tracks, R.string.song, R.string.duplicate, R.string.paste, content = content)
+
 /** As mesmas quatro teclas do celular em pé, em duas fileiras. */
 @Composable
-private fun SideKeys(onSheet: (Sheet) -> Unit, state: EditorState, tracks: Boolean, modifier: Modifier) = Column(
-    modifier, Arrangement.spacedBy(8.dp),
-) {
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        if (tracks) TracksKey(onSheet, Modifier.weight(1f))
-        SongKey(onSheet, Modifier.weight(1f))
-    }
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        DuplicateKey(state, Modifier.weight(1f))
-        PasteKey(state, Modifier.weight(1f))
+private fun SideKeys(onSheet: (Sheet) -> Unit, state: EditorState, tracks: Boolean, modifier: Modifier) = FourKeys {
+    Column(modifier, Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            if (tracks) TracksKey(onSheet, Modifier.weight(1f))
+            SongKey(onSheet, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            DuplicateKey(state, Modifier.weight(1f))
+            PasteKey(state, Modifier.weight(1f))
+        }
     }
 }
 

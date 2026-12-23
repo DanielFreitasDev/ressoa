@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.FitText
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateRow
 import app.ressoa.design.PlateSheet
@@ -242,9 +243,11 @@ private fun ColumnScope.Plate(
     }
     Column(clear.weight(1f, fill = false).plateScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         content()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(48.dp), Arrangement.spacedBy(8.dp)) {
-            OrderKey(deck, Modifier.weight(1f).fillMaxHeight())
-            SleepKey(state, glow, Modifier.weight(1f).fillMaxHeight(), onSleep)
+        TransportKeys {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(48.dp), Arrangement.spacedBy(8.dp)) {
+                OrderKey(deck, Modifier.weight(1f).fillMaxHeight())
+                SleepKey(state, glow, Modifier.weight(1f).fillMaxHeight(), onSleep)
+            }
         }
     }
     Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -384,9 +387,16 @@ private class LoopScale(song: Song) {
     }
 }
 
+/** A ordem e o timer, com a mesma letra em qualquer ordem. */
+@Composable
+private fun TransportKeys(content: @Composable () -> Unit) =
+    KeyGroup(R.string.order_all, R.string.order_shuffle, R.string.order_one, R.string.sleep, content = content)
+
 /** O disco, com a ordem da fila de um lado e o timer de dormir do outro. */
 @Composable
-private fun Transport(state: SongsState, deck: Deck, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, onSleep: () -> Unit) {
+private fun Transport(
+    state: SongsState, deck: Deck, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, onSleep: () -> Unit,
+) = TransportKeys {
     val side = Modifier.fillMaxWidth()
     Row(Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {

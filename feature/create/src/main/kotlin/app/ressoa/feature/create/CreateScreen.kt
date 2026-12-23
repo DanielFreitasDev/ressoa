@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
 import app.ressoa.design.FitText
 import app.ressoa.design.Outline
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateField
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSizes
@@ -336,7 +337,7 @@ private fun LikeStar(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
 @Composable
 private fun Transport(
     state: CreateState, glow: State<Color>, sizes: PlateSizes, saved: Boolean, onName: () -> Unit, onEdit: (String) -> Unit,
-) {
+) = KeyGroup(R.string.compose, R.string.similar, R.string.recompose, R.string.edit, R.string.save, R.string.saved) {
     val playing by state.deck.playing.collectAsStateWithLifecycle()
     val song = state.song
     val idle = song != null && state.writing == null

@@ -78,6 +78,18 @@ private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextL
     return measure(text, cut.copy(fontSize = cut.fontSize * scale), TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))
 }
 
+/** A largura da mais comprida das [words] em uma linha. */
+internal fun TextMeasurer.widest(words: List<String>, style: TextStyle): Int =
+    words.maxOf { measure(it, style, maxLines = 1, softWrap = false).size.width }
+
+/** [text] na maior letra em que qualquer das [words] cabe em [room] pixels, entre [smallest] e [style]. */
+internal fun TextMeasurer.alike(text: String, words: List<String>, style: TextStyle, smallest: TextStyle, room: Int): TextLayoutResult {
+    val full = widest(words, style)
+    val size = if (full <= room) style.fontSize else (style.fontSize.value * 0.985f * room / full).coerceAtLeast(smallest.fontSize.value).sp
+    val line = Constraints(maxWidth = room)
+    return measure(text, style.copy(fontSize = size), TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = line)
+}
+
 /**
  * O nome de uma nota ou de um acorde com o sustenido e o bemol na altura da letra. A Roboto Flex não tem os dois sinais, e os da fonte
  * que o Android põe no lugar descem abaixo da linha.
