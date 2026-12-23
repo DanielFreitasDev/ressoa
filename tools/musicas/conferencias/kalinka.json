@@ -1,0 +1,232 @@
+{
+ "fonte": "116-kalinka",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "2",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "2",
+   "ate": "18",
+   "em": 960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "18",
+   "ate": "34",
+   "em": 8640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "34",
+   "ate": "50",
+   "em": 16320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "50",
+   "ate": "64",
+   "em": 24000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "64",
+   "ate": "129/2",
+   "em": 30720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "68",
+   "ate": "203/2",
+   "em": 32640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "2",
+   "em": 48720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "34",
+   "ate": "50",
+   "em": 48960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "50",
+   "ate": "64",
+   "em": 56640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "64",
+   "ate": "129/2",
+   "em": 63360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "84",
+   "ate": "203/2",
+   "em": 65280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "2",
+   "em": 73680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "2",
+   "ate": "18",
+   "em": 73920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "18",
+   "ate": "34",
+   "em": 81600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "34",
+   "ate": "50",
+   "em": 89280,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "50",
+   "ate": "64",
+   "em": 96960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "64",
+   "ate": "129/2",
+   "em": 103680,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a armadura da fonte é a de Sol menor; o refrão fica 6 de cada 8 compassos na dominante, e o detector ouve Ré",
+   "em": 0
+  },
+  {
+   "tipo": "andamento",
+   "motivo": "Kalinka acelera sem parar no último refrão e acaba no ponto mais rápido, com um golpe seco"
+  }
+ ]
+}
