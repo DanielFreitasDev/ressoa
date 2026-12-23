@@ -3,6 +3,8 @@ package app.ressoa.share
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.system.ErrnoException
+import android.system.OsConstants
 import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -20,6 +22,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -66,6 +69,9 @@ class ShareJob internal constructor(val song: Song, val format: ShareFormat, val
     internal val folder: String = UUID.randomUUID().toString()
     internal var work: Job? = null
 
+    /** Como desfazer cada coisa já entregue ao Android, da primeira à última. */
+    internal val undo = mutableListOf<() -> Unit>()
+
     val active: Boolean get() = phase == Phase.Waiting || phase == Phase.Working
 
     /** MIDI e `.ressoa` saem na hora; o resto pode levar minutos. */
@@ -100,8 +106,10 @@ class ShareState(
     codecs: Codecs = AndroidCodecs(context),
     internal val delivery: Delivery = Delivery(context),
     private val clock: () -> Long = System::currentTimeMillis,
+    private val free: (File) -> Long = File::getUsableSpace,
 ) {
     private val exporter = Exporter(codecs, bank, cover, ::pack)
+    private val kept = Kept(context)
     private val turn = Mutex()
     private val folder = File(context.cacheDir, "share")
     private val list = mutableStateListOf<ShareJob>()
@@ -116,10 +124,18 @@ class ShareState(
     /** O toque que espera a pessoa liberar a permissão do Android. */
     var asking by mutableStateOf<RingtoneKind?>(null)
 
-    var arrival by mutableStateOf<Arrival?>(null)
+    private val arrivals = mutableStateListOf<Arrival>()
+
+    /** O arquivo aberto de fora que falta anunciar. Dois abertos juntos saem um depois do outro. */
+    val arrival: Arrival? get() = arrivals.firstOrNull()
 
     init {
         scope.launch(Dispatchers.IO) { sweep() }
+    }
+
+    /** O arquivo de [arrival] já foi anunciado. */
+    fun announced() {
+        arrivals.removeFirstOrNull()
     }
 
     /** O pedido mais novo desta música. */
@@ -134,14 +150,14 @@ class ShareState(
             try {
                 turn.withLock {
                     job.phase = Phase.Working
-                    job.phase = Phase.Ready(withContext(Dispatchers.Default) { make(job) })
+                    job.phase = Phase.Ready(finished(job))
                 }
             } catch (e: CancellationException) {
                 list.remove(job)
                 throw e
             } catch (e: Exception) {
                 Log.w("Ressoa", "o arquivo não ficou pronto", e)
-                job.phase = Phase.Failed(noRoom = folder.usableSpace < LITTLE_ROOM || e is NoRoom)
+                job.phase = Phase.Failed(noRoom = e is NoRoom)
             }
         }
         if (job.long) ExportService.start(context)
@@ -166,16 +182,29 @@ class ShareState(
         of(song)?.takeIf { !it.active }?.let(list::remove)
     }
 
+    /** Cancelar vale até o arquivo aparecer como pronto: o que já tinha sido entregue ao Android é desfeito. */
+    private suspend fun finished(job: ShareJob): Uri = try {
+        withContext(Dispatchers.Default) { make(job) }
+    } catch (e: Exception) {
+        withContext(NonCancellable + Dispatchers.IO) { job.undo.asReversed().forEach { it() } }
+        throw e
+    }
+
     private suspend fun make(job: ShareJob): Uri {
         sweep()
+        // O palco pode mudar no meio do preparo: a chave e o vídeo precisam falar do mesmo desenho.
+        val look = look()
+        val key = key(job, look)
+        val old = key?.let(kept::find)
+        if (old != null) return old.also { use(job, it) }
         val room = File(folder, job.folder).apply { mkdirs() }
+        val running = currentCoroutineContext()
         var done = false
         try {
             val ringtone = job.goal as? Goal.Ringtone
             val file = File(room, fileName(job.song.title, if (ringtone != null) ShareFormat.WAV.extension else job.format.extension))
             val needed = job.format.size(job.song.seconds) ?: 0L
-            if (ringtone == null && room.usableSpace < needed * (if (job.goal == Goal.Keep) 2 else 1) + LITTLE_ROOM) throw NoRoom()
-            val running = currentCoroutineContext()
+            if (ringtone == null && free(room) < needed * (if (job.goal == Goal.Keep) 2 else 1) + LITTLE_ROOM) throw NoRoom()
             val progress = { at: Float ->
                 running.ensureActive()
                 job.progress = at
@@ -183,17 +212,55 @@ class ShareState(
             if (ringtone != null) {
                 exporter.writeRingtone(job.song, ringtone.kind, file, progress)
             } else {
-                exporter.write(job.song, job.format, look(), file, progress)
+                exporter.write(job.song, job.format, look, file, progress)
             }
             running.ensureActive()
-            return when (job.goal) {
-                Goal.Send -> delivery.address(file).also { done = true }
-                Goal.Keep -> delivery.keep(file, job.song, job.format)
-                is Goal.Ringtone -> delivery.ringtone(file, job.song, job.goal.kind, job.goal.use)
+            if (job.goal == Goal.Send) {
+                job.undo += { room.deleteRecursively() }
+                return delivery.address(file).also { done = true }
             }
+            val check = { running.ensureActive() }
+            val stored = when (ringtone) {
+                null -> delivery.keep(file, job.song, job.format, check)
+                else -> delivery.ringtone(file, job.song, ringtone.kind, check)
+            }
+            job.undo += stored.undo
+            if (key != null) kept.remember(key, stored.uri, file.length())
+            use(job, stored.uri)
+            return stored.uri
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Medido agora: apagado o temporário, volta a sobrar espaço, e a pessoa não saberia por que falhou.
+            throw if (e.isDiskFull() || free(folder) < LITTLE_ROOM) NoRoom(e) else e
         } finally {
             // Só o que vai para outro aplicativo precisa continuar aqui.
             if (!done) room.deleteRecursively()
+        }
+    }
+
+    private fun use(job: ShareJob, uri: Uri) {
+        if (job.goal is Goal.Ringtone && job.goal.use) job.undo += delivery.use(uri, job.goal.kind).undo
+    }
+
+    /** O que identifica um arquivo guardado. Nula no envio, que é sempre feito de novo. */
+    private suspend fun key(job: ShareJob, look: VideoLook): String? {
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
+        // O trecho escolhido depende de a música ser a do catálogo ou uma cópia dela.
+        val place = FAMOUS[job.song.id].orEmpty()
+        return try {
+            when (job.goal) {
+                Goal.Send -> null
+                Goal.Keep -> {
+                    // O roteiro dos efeitos também sai do id da música.
+                    val drawn = if (job.format == ShareFormat.VIDEO) "$look ${job.song.id}" else ""
+                    Kept.key(pack(job.song), version, job.format, drawn, place)
+                }
+                is Goal.Ringtone -> Kept.key(pack(job.song), version, job.goal.kind, place)
+            }
+        } catch (_: RessoaFileException) {
+            // Grande demais para um `.ressoa`: os outros formatos ainda servem, só não se reaproveitam.
+            null
         }
     }
 
@@ -210,12 +277,12 @@ class ShareState(
 
     /** Trata um arquivo aberto de fora do app. O resultado sai em [arrival]. */
     fun receive(intent: Intent?) {
-        val uri = intent?.data ?: return
-        val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val uri = intent.data ?: return
         // Só endereço de conteúdo: um "file:" poderia apontar para dentro do próprio Ressoa.
-        if (intent.action != Intent.ACTION_VIEW || uri.scheme != "content" || old) return
+        if (intent.action != Intent.ACTION_VIEW || uri.scheme != "content") return
         scope.launch {
-            arrival = try {
+            arrivals += try {
                 Arrival.Opened(import(uri))
             } catch (e: CancellationException) {
                 throw e
@@ -237,7 +304,10 @@ class ShareState(
         return exchange.import(file)
     }
 
-    private class NoRoom : IOException("sem espaço para o arquivo")
+    private class NoRoom(cause: Throwable? = null) : IOException("sem espaço para o arquivo", cause)
+
+    private fun Throwable.isDiskFull() = this is NoRoom ||
+        generateSequence(this) { it.cause }.any { it is ErrnoException && it.errno == OsConstants.ENOSPC }
 
     private companion object {
         const val KEPT_MILLIS = 60 * 60 * 1000L

@@ -1,6 +1,7 @@
 package app.ressoa.share
 
 import android.content.Context
+import android.content.res.Resources
 import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -179,7 +181,7 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
         job?.active == true -> Working(state, job)
         state.asking != null -> Permission(state, song)
         else -> {
-            Notice(state.format, song, job)
+            Notice(state, song, job)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val key = Modifier.weight(1f).heightIn(min = 52.dp)
                 PlateKey(stringResource(R.string.send), {
@@ -197,26 +199,22 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
 
 /** O que o formato é ou, depois de um pedido, o que aconteceu com ele. */
 @Composable
-private fun Notice(format: ShareFormat, song: Song, job: ShareJob?) {
+private fun Notice(state: ShareState, song: Song, job: ShareJob?) {
     val m = Ressoa.material
+    val format = state.format
+    val words = LocalResources.current
     val failed = job?.phase as? Phase.Failed
-    val news = when {
-        failed != null -> stringResource(if (failed.noRoom) R.string.failed_room else R.string.failed)
-        job?.phase is Phase.Ready -> when (val goal = job.goal) {
-            Goal.Send -> null
-            Goal.Keep -> stringResource(R.string.kept, job.format.folder)
-            is Goal.Ringtone -> stringResource(if (goal.use) goal.kind.done else R.string.ringtone_listed)
-        }
-        else -> null
-    }
+    val news = job?.news(words)
     val about = stringResource(format.about)
     val size = format.size(remember(song) { song.seconds })
     val measured = size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
     val text = news ?: if (measured == null) about else stringResource(R.string.about_size, about, measured)
-    Text(
-        text, Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
-        style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
-    )
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        Text(
+            text, Modifier.semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
+            style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
+        )
+    }
 }
 
 @Composable
@@ -292,14 +290,14 @@ fun ArrivalSheet(state: ShareState, onSong: (songId: String) -> Unit, modifier: 
     val arrival = state.arrival
     LaunchedEffect(arrival) {
         if (arrival !is Arrival.Opened) return@LaunchedEffect
-        state.arrival = null
+        state.announced()
         onSong(arrival.songId)
     }
     var last by remember { mutableStateOf<Arrival.Refused?>(null) }
     if (arrival is Arrival.Refused) last = arrival
     val refused = last ?: return
     PlateSheet(
-        arrival is Arrival.Refused, stringResource(R.string.refused_title), { state.arrival = null },
+        arrival is Arrival.Refused, stringResource(R.string.refused_title), state::announced,
         modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)),
     ) {
         Text(
@@ -328,26 +326,11 @@ private val ShareFormat.about: Int
         ShareFormat.RESSOA -> R.string.about_ressoa
     }
 
-/** Como o Android mostra a pasta no gerenciador de arquivos. */
-private val ShareFormat.folder: String
-    get() = when (this) {
-        ShareFormat.VIDEO -> "Movies/Ressoa"
-        ShareFormat.RESSOA -> "Download/Ressoa"
-        else -> "Music/Ressoa"
-    }
-
 private val RingtoneKind.label: Int
     @StringRes get() = when (this) {
         RingtoneKind.CALL -> R.string.ringtone_call
         RingtoneKind.NOTIFICATION -> R.string.ringtone_notification
         RingtoneKind.ALARM -> R.string.ringtone_alarm
-    }
-
-private val RingtoneKind.done: Int
-    @StringRes get() = when (this) {
-        RingtoneKind.CALL -> R.string.ringtone_set_call
-        RingtoneKind.NOTIFICATION -> R.string.ringtone_set_notification
-        RingtoneKind.ALARM -> R.string.ringtone_set_alarm
     }
 
 private val RessoaFileError?.reason: Int
@@ -357,4 +340,30 @@ private val RessoaFileError?.reason: Int
         RessoaFileError.DAMAGED -> R.string.refused_damaged
         RessoaFileError.NEWER_VERSION -> R.string.refused_newer
         RessoaFileError.TOO_LARGE, RessoaFileError.OUT_OF_LIMITS -> R.string.refused_limits
+    }
+
+/** O que dizer de um pedido terminado. No envio que deu certo não há o que dizer: a lista de aplicativos se abre. */
+private fun ShareJob.news(words: Resources): String? = when (val end = phase) {
+    is Phase.Failed -> words.getString(if (end.noRoom) R.string.failed_room else R.string.failed)
+    is Phase.Ready -> when (goal) {
+        Goal.Send -> null
+        Goal.Keep -> words.getString(R.string.kept, format.folder)
+        is Goal.Ringtone -> words.getString(if (goal.use) goal.kind.done else R.string.ringtone_listed)
+    }
+    else -> null
+}
+
+/** Como o Android mostra a pasta no gerenciador de arquivos. */
+private val ShareFormat.folder: String
+    get() = when (this) {
+        ShareFormat.VIDEO -> "Movies/Ressoa"
+        ShareFormat.RESSOA -> "Download/Ressoa"
+        else -> "Music/Ressoa"
+    }
+
+private val RingtoneKind.done: Int
+    get() = when (this) {
+        RingtoneKind.CALL -> R.string.ringtone_set_call
+        RingtoneKind.NOTIFICATION -> R.string.ringtone_set_notification
+        RingtoneKind.ALARM -> R.string.ringtone_set_alarm
     }

@@ -1,8 +1,8 @@
 package app.ressoa.share
 
 import android.app.AppOpsManager
-import android.net.Uri
 import android.content.Intent
+import android.net.Uri
 import android.os.Process
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.Lifecycle
 import app.ressoa.data.RessoaData
-import app.ressoa.data.RessoaFileError
+import app.ressoa.data.RessoaFile
 import app.ressoa.design.RessoaTheme
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
@@ -122,7 +122,10 @@ class ShareSheetShots {
 
     @Test
     fun `arquivo recusado`() {
-        state.arrival = Arrival.Refused(RessoaFileError.DAMAGED)
+        val uri = Uri.parse("content://conversas/cortado")
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { RessoaFile(tune(4)).toBytes().copyOf(900).inputStream() }
+        state.receive(Intent(Intent.ACTION_VIEW, uri))
+        waitFor("a recusa") { state.arrival != null }
         shots.take("recusado") { ArrivalSheet(state, onSong = {}) }
     }
 }

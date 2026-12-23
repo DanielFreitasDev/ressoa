@@ -1,11 +1,12 @@
 package app.ressoa.share
 
-import android.app.Service
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
+import android.system.ErrnoException
+import android.system.OsConstants
 import app.ressoa.data.RessoaData
 import app.ressoa.data.RessoaFile
 import app.ressoa.data.RessoaFileError
@@ -36,13 +37,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Codificador que só entrega bytes e espera [gate] antes do primeiro: dá para olhar a fila com um arquivo no meio. */
-internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), private val broken: Boolean = false) : Codecs {
+internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), private val error: Exception? = null) : Codecs {
     override fun audio() = object : AudioCodec {
         override val priming = 0
         override val config = byteArrayOf(0x11, 0x90.toByte())
         override fun encode(sound: FloatArray, offset: Int, frames: Int, out: (ByteArray) -> Unit) {
             gate.await(20, TimeUnit.SECONDS)
-            if (broken) throw IOException("disco cheio")
+            error?.let { throw it }
             out(ByteArray(8))
         }
 
@@ -64,8 +65,9 @@ class ShareStateTest {
     private val data = RessoaData(context, scope)
     private val temporary = File(context.cacheDir, "share")
 
-    private fun state(codecs: Codecs = SlowCodecs(), clock: () -> Long = System::currentTimeMillis) =
-        ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs, clock = clock)
+    private fun state(
+        codecs: Codecs = SlowCodecs(), clock: () -> Long = System::currentTimeMillis, free: (File) -> Long = File::getUsableSpace,
+    ) = ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs, clock = clock, free = free)
 
     private fun ShareState.finish(job: ShareJob): Phase {
         waitFor("o arquivo ${job.format}") { !job.active }
@@ -124,9 +126,76 @@ class ShareStateTest {
 
     @Test
     fun `falha vira aviso e nao deixa resto`() {
-        val state = state(SlowCodecs(broken = true))
-        assertIs<Phase.Failed>(state.finish(state.start(tune(2), ShareFormat.AUDIO, Goal.Keep)))
+        val state = state(SlowCodecs(error = IOException("quebrou")))
+        assertEquals(Phase.Failed(noRoom = false), state.finish(state.start(tune(2), ShareFormat.AUDIO, Goal.Keep)))
         assertEquals(emptyList(), files())
+    }
+
+    @Test
+    fun `disco cheio no meio diz que falta espaco, mesmo que apagar o temporario o devolva`() {
+        // Só há pouco espaço enquanto o arquivo pela metade está lá.
+        val crowded = state(SlowCodecs(error = IOException("quebrou")), free = { if (files().isEmpty()) 1L shl 40 else 1_000 })
+        assertEquals(Phase.Failed(noRoom = true), crowded.finish(crowded.start(tune(2), ShareFormat.AUDIO, Goal.Send)))
+        assertEquals(emptyList(), files())
+        val full = IllegalStateException(IOException(ErrnoException("write", OsConstants.ENOSPC)))
+        val told = state(SlowCodecs(error = full))
+        assertEquals(Phase.Failed(noRoom = true), told.finish(told.start(tune(2), ShareFormat.AUDIO, Goal.Send)))
+    }
+
+    /** Cancela com a cópia no meio e, depois, com ela já publicada. */
+    @Test
+    fun `cancelar durante a copia final nao deixa arquivo nem troca o toque`() {
+        val media = FakeMedia.install()
+        Settings.System.putString(context.contentResolver, Settings.System.RINGTONE, "content://settings/antigo")
+        val goals = listOf(ShareFormat.MIDI to Goal.Keep, ShareFormat.WAV to Goal.Ringtone(RingtoneKind.CALL, use = true))
+        for ((format, goal) in goals) for (published in listOf(false, true)) {
+            val reached = CountDownLatch(1)
+            val gate = CountDownLatch(1)
+            val wait = {
+                reached.countDown()
+                assertTrue(gate.await(20, TimeUnit.SECONDS))
+            }
+            media.onOpen = if (published) ({}) else wait
+            media.onPublish = if (published) wait else ({})
+            val state = state()
+            val job = state.start(tune(2), format, goal)
+            waitFor("a cópia") { reached.count == 0L }
+            state.cancel(job)
+            gate.countDown()
+            waitFor("o fim de $goal") { job.work!!.isCompleted }
+            assertEquals(emptyMap(), media.rows, "$goal, publicado: $published")
+            assertEquals(emptyList(), state.jobs)
+            assertEquals("content://settings/antigo", Settings.System.getString(context.contentResolver, Settings.System.RINGTONE))
+        }
+        assertEquals(emptyList(), files())
+    }
+
+    @Test
+    fun `usar ou guardar de novo o mesmo reaproveita o arquivo que ja esta la`() {
+        val media = FakeMedia.install()
+        val state = state()
+        fun run(song: Song, format: ShareFormat, goal: Goal): Uri {
+            val phase = state.finish(state.start(song, format, goal))
+            return assertIs<Phase.Ready>(phase).uri
+        }
+        val call = Goal.Ringtone(RingtoneKind.CALL, use = true)
+        val first = run(tune(2), ShareFormat.WAV, call)
+        run(tune(2), ShareFormat.WAV, Goal.Ringtone(RingtoneKind.ALARM, use = true))
+        assertEquals(2, media.rows.size, "cada uso tem a sua pasta")
+        assertEquals(first, run(tune(2).copy(id = "outra-copia"), ShareFormat.WAV, call))
+        assertEquals(2, media.rows.size)
+        assertEquals(first.toString(), Settings.System.getString(context.contentResolver, Settings.System.RINGTONE))
+
+        val kept = run(tune(2), ShareFormat.MIDI, Goal.Keep)
+        assertEquals(kept, run(tune(2), ShareFormat.MIDI, Goal.Keep))
+        assertNotEquals(kept, run(tune(2, title = "Outro nome"), ShareFormat.MIDI, Goal.Keep))
+        assertNotEquals(kept, run(tune(3), ShareFormat.MIDI, Goal.Keep))
+        assertEquals(5, media.rows.size)
+
+        // Quem apagou o arquivo pelo gerenciador e pede de novo recebe outro.
+        media.delete(kept)
+        assertNotEquals(kept, run(tune(2), ShareFormat.MIDI, Goal.Keep))
+        assertEquals(5, media.rows.size)
     }
 
     @Test
@@ -219,7 +288,7 @@ class ShareStateTest {
         shadowOf(context.contentResolver).registerInputStreamSupplier(uri, input)
         state.receive(Intent(Intent.ACTION_VIEW, uri))
         waitFor("a resposta do arquivo") { state.arrival != null }
-        return state.arrival!!.also { state.arrival = null }
+        return state.arrival!!.also { state.announced() }
     }
 
     @Test
@@ -230,6 +299,23 @@ class ShareStateTest {
         assertEquals(song, runBlocking { data.songs.load(opened.songId) })
         val again = assertIs<Arrival.Opened>(arrive(state) { ByteArrayInputStream(RessoaFile(song).toBytes()) })
         assertNotEquals(opened.songId, again.songId, "a que a pessoa já tinha não pode ser trocada")
+    }
+
+    @Test
+    fun `dois arquivos abertos juntos sao anunciados os dois`() {
+        val state = state()
+        for ((name, bytes) in listOf("um" to RessoaFile(tune(4)).toBytes(), "dois" to "oi".toByteArray())) {
+            val uri = Uri.parse("content://conversas/$name")
+            shadowOf(context.contentResolver).registerInputStreamSupplier(uri) { ByteArrayInputStream(bytes) }
+            state.receive(Intent(Intent.ACTION_VIEW, uri))
+        }
+        val seen = List(2) {
+            waitFor("a resposta ${it + 1}") { state.arrival != null }
+            state.arrival!!.also { state.announced() }
+        }
+        assertEquals(1, seen.count { it is Arrival.Opened })
+        assertEquals(1, seen.count { it is Arrival.Refused })
+        assertNull(state.arrival)
     }
 
     @Test

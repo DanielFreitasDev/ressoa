@@ -34,6 +34,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -184,7 +185,7 @@ class CodecsTest {
         val song = beats
         for (format in listOf(ShareFormat.WAV, ShareFormat.MIDI, ShareFormat.RESSOA)) {
             val file = write(song, format, "Batidas")
-            val uri = delivery.keep(file, song, format).also(stored::add)
+            val uri = delivery.keep(file, song, format) {}.uri.also(stored::add)
             val columns = arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.RELATIVE_PATH)
             context.contentResolver.query(uri, columns, null, null).use { row ->
                 assertTrue(assertNotNull(row).moveToFirst())
@@ -192,6 +193,11 @@ class CodecsTest {
                 assertTrue(row.getString(1).endsWith("/Ressoa/"), row.getString(1))
             }
             assertEquals(file.length(), context.contentResolver.openFileDescriptor(uri, "r")!!.use { it.statSize })
+            // Guardar de novo só reaproveita o arquivo se o Android informar o tamanho dele.
+            val kept = Kept(context).apply { remember("teste", uri, file.length()) }
+            assertEquals(uri, kept.find("teste"))
+            context.contentResolver.delete(uri, null, null)
+            assertNull(kept.find("teste"))
         }
     }
 
@@ -199,7 +205,7 @@ class CodecsTest {
     fun ringtone() {
         val file = File(folder, "Toque.wav")
         exporter.writeRingtone(elise(), RingtoneKind.CALL, file) {}
-        val uri = Delivery(context).ringtone(file, elise(), RingtoneKind.CALL, use = false).also(stored::add)
+        val uri = Delivery(context).ringtone(file, elise(), RingtoneKind.CALL) {}.uri.also(stored::add)
         val columns = arrayOf(MediaStore.Audio.Media.IS_RINGTONE, MediaStore.MediaColumns.RELATIVE_PATH)
         context.contentResolver.query(uri, columns, null, null).use { row ->
             assertTrue(assertNotNull(row).moveToFirst())

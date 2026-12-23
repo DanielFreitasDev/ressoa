@@ -25,6 +25,9 @@ enum class RingtoneKind(internal val type: Int, internal val folder: String, int
     internal val loops: Boolean get() = this != NOTIFICATION
 }
 
+/** Algo entregue ao Android que ainda dá para desfazer. */
+internal class Delivered(val uri: Uri, val undo: () -> Unit)
+
 /** Entrega um arquivo pronto ao Android: a outro aplicativo, às pastas da pessoa ou aos toques. */
 class Delivery(private val context: Context) {
     /** Falso até a pessoa liberar "Alterar ajustes do sistema" para o Ressoa. */
@@ -44,25 +47,33 @@ class Delivery(private val context: Context) {
         return Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
-    /** Copia para `Music/Ressoa`, `Movies/Ressoa` ou, no que não é som nem imagem, `Download/Ressoa`. */
-    fun keep(file: File, song: Song, format: ShareFormat): Uri = when (format) {
-        ShareFormat.VIDEO -> store(file, MediaStore.Video.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MOVIES) {}
-        ShareFormat.RESSOA -> store(file, MediaStore.Downloads.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_DOWNLOADS) {}
-        else -> store(file, MediaStore.Audio.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MUSIC) {
+    /**
+     * Copia para `Music/Ressoa`, `Movies/Ressoa` ou, no que não é som nem imagem, `Download/Ressoa`. [check] é chamada durante a cópia:
+     * o que ela lançar interrompe tudo, sem deixar arquivo.
+     */
+    internal fun keep(file: File, song: Song, format: ShareFormat, check: () -> Unit): Delivered = when (format) {
+        ShareFormat.VIDEO -> store(file, MediaStore.Video.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MOVIES, check) {}
+        ShareFormat.RESSOA ->
+            store(file, MediaStore.Downloads.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_DOWNLOADS, check) {}
+        else -> store(file, MediaStore.Audio.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MUSIC, check) {
             describe(song)
             put(MediaStore.Audio.Media.IS_MUSIC, true)
         }
     }
 
-    /** Guarda na lista de toques e, se [use], já põe para tocar. */
-    fun ringtone(file: File, song: Song, kind: RingtoneKind, use: Boolean): Uri {
-        val uri = store(file, MediaStore.Audio.Media.getContentUri(VOLUME), ShareFormat.WAV.mime, kind.folder) {
+    /** Guarda na lista de toques. */
+    internal fun ringtone(file: File, song: Song, kind: RingtoneKind, check: () -> Unit): Delivered =
+        store(file, MediaStore.Audio.Media.getContentUri(VOLUME), ShareFormat.WAV.mime, kind.folder, check) {
             describe(song)
             put(MediaStore.Audio.Media.IS_MUSIC, false)
             RingtoneKind.entries.forEach { put(it.mark, it == kind) }
         }
-        if (use) RingtoneManager.setActualDefaultRingtoneUri(context, kind.type, uri)
-        return uri
+
+    /** Põe para tocar um toque que já está na lista. */
+    internal fun use(uri: Uri, kind: RingtoneKind): Delivered {
+        val before = RingtoneManager.getActualDefaultRingtoneUri(context, kind.type)
+        RingtoneManager.setActualDefaultRingtoneUri(context, kind.type, uri)
+        return Delivered(uri) { RingtoneManager.setActualDefaultRingtoneUri(context, kind.type, before) }
     }
 
     private fun ContentValues.describe(song: Song) {
@@ -71,7 +82,9 @@ class Delivery(private val context: Context) {
     }
 
     /** Enquanto a cópia não termina, o arquivo fica invisível aos outros aplicativos. */
-    private fun store(file: File, collection: Uri, mime: String, folder: String, more: ContentValues.() -> Unit): Uri {
+    private fun store(
+        file: File, collection: Uri, mime: String, folder: String, check: () -> Unit, more: ContentValues.() -> Unit,
+    ): Delivered {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
@@ -83,13 +96,24 @@ class Delivery(private val context: Context) {
         val uri = resolver.insert(collection, values) ?: throw IOException("o Android não abriu a pasta $folder")
         try {
             val out = resolver.openOutputStream(uri) ?: throw IOException("o Android não abriu o arquivo novo")
-            out.use { to -> file.inputStream().use { it.copyTo(to) } }
+            out.use { to ->
+                file.inputStream().use { from ->
+                    val block = ByteArray(1 shl 18)
+                    while (true) {
+                        check()
+                        val count = from.read(block)
+                        if (count < 0) break
+                        to.write(block, 0, count)
+                    }
+                }
+            }
+            check()
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
         } catch (e: Exception) {
             resolver.delete(uri, null, null)
             throw e
         }
-        return uri
+        return Delivered(uri) { resolver.delete(uri, null, null) }
     }
 
     private companion object {
