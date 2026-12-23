@@ -24,7 +24,7 @@ class CriticTest {
     @Test
     fun `a música de partida passa em tudo`() {
         assertEquals(emptyList(), Critic.failures(good, 90))
-        assertEquals(Rule.entries.toList(), Critic.review(good, 90).map { it.rule })
+        assertEquals(Rule.entries.filterNot { it.club }, Critic.review(good, 90).map { it.rule })
     }
 
     @Test

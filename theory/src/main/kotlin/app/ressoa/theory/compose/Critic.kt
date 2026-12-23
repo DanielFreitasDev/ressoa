@@ -12,7 +12,7 @@ import kotlin.math.sign
 import kotlin.math.sqrt
 
 /** As regras de composição que toda música precisa cumprir. */
-enum class Rule(val pt: String) {
+enum class Rule(val pt: String, /** Só se cobra dos estilos de pista. */ val club: Boolean = false) {
     MOTIF("o motivo volta, reconhecível e transformado"),
     PHRASES("as frases terminam em cadência"),
     CONTRAST("A e B contrastam"),
@@ -28,6 +28,13 @@ enum class Rule(val pt: String) {
     DYNAMICS("a força varia com a frase e o compasso"),
     STRUCTURE("mapa da música completo e em compasso inteiro"),
     LENGTH("duração perto do pedido"),
+    CLUB_FORM("introdução, subida, drop, pausa, segundo drop e final", club = true),
+    CLUB_BASS("a base do grave fica entre 41 e 65 Hz", club = true),
+    SUB_MONO("sub em mono", club = true),
+    SIDECHAIN("o baixo abre espaço para o bumbo reto", club = true),
+    DROP_OVER_BREAK("drop com mais camadas e força que a pausa", club = true),
+    SECOND_DROP("segundo drop maior que o primeiro", club = true),
+    MOTION("algo muda a cada 8 compassos", club = true),
     ;
 }
 
@@ -44,7 +51,7 @@ object Critic {
         listOfNotNull(
             motif(), phrases(), contrast(), strongBeats(), leaps(), bassAndKick(), layers(), climax(), ending(), range(),
             lowClarity(), voiceLeading(), dynamics(), structure(), seconds?.let { length(it) },
-        )
+        ) + if (club) ClubCritic(song).review() else emptyList()
     }
 
     fun failures(song: Song, seconds: Int? = null): List<RuleResult> = review(song, seconds).filter { !it.passed }
@@ -56,6 +63,7 @@ private class Span(val kind: SectionKind, val label: String, val start: Int, val
 
 private class Measure(private val song: Song) {
     private val style = song.style?.let { Styles[it] }
+    val club: Boolean get() = style?.club != null
     private val meter = song.meters.first()
     private val bar = meter.barTicks
     private val cell = bar * (style?.cellBars ?: 1)
@@ -304,7 +312,9 @@ private class Measure(private val song: Song) {
             val together = bassStarts.count { it in from until from + cell && it in kickStarts }
             // Baixo só nos contratempos de um bumbo reto também é encaixe: um ocupa o espaço que o outro deixa.
             val offbeats = bassStarts.count { it in from until from + cell && it % Song.PPQ == Song.PPQ / 2 }
-            val interlock = together == 0 && k >= 4 && b >= 2 && offbeats * 2 >= b
+            // No galope do psytrance, o baixo preenche as três semicolcheias que o bumbo deixa.
+            val gallop = club && together == 0 && k >= 3 && b >= 3 * k - 3
+            val interlock = together == 0 && k >= 4 && b >= 2 && offbeats * 2 >= b || gallop
             if (together >= 0.5 * minOf(b, k) || interlock) locked++
         }
         val share = locked / bars.coerceAtLeast(1).toDouble()
@@ -439,7 +449,7 @@ private class Measure(private val song: Song) {
                 if (t.notes.isEmpty()) add("${t.role} vazia")
                 if (t.notes.any { it.length <= 0 || it.start < 0 || it.end > song.lengthTicks }) add("${t.role} com nota fora da música")
             }
-            if (song.tracks.size > MAX_TRACKS) add("${song.tracks.size} faixas")
+            if (song.tracks.size > if (club) MAX_CLUB_TRACKS else MAX_TRACKS) add("${song.tracks.size} faixas")
             if (melody.zipWithNext().any { (a, b) -> b.start < a.end }) add("melodia com notas sobrepostas")
         }
         return result(Rule.STRUCTURE, problems.isEmpty(), problems.joinToString())
@@ -456,5 +466,8 @@ private class Measure(private val song: Song) {
         val CHORDAL = setOf(Role.HARMONY, Role.PAD, Role.ARPEGGIO)
         const val OVERLAP = 60
         const val MAX_TRACKS = 8
+
+        /** Limite do motor. O compositor fica em 8, que é o que o editor abre; as faixas do catálogo usam mais. */
+        const val MAX_CLUB_TRACKS = 16
     }
 }
