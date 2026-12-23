@@ -160,7 +160,7 @@ object ClassicVersions {
                 use(Role.HARMONY, "chord-stab", ".... .... .. ..11 .... .. 1111 2222 1.", "x-----..........", "x.....x...x....."),
                 use(Role.BASS, "bass-reese", "..11 1111 .. 1122 .... .. 1122 2222 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 1111 11"),
-                use(Role.DRUMS, Kit.BREAKS.id, "..lm mmmm ## mmxx ..tt ## xxxx xxxx ml"),
+                use(Role.DRUMS, Kit.BREAKS.id, "..lm mmmm ## mmxx .... ## xxxx xxxx ml"),
                 use(Role.PAD, "synth-strings", "11.. .... 11 ..11 1111 11 1111 1111 1."),
                 double("supersaw", ".... .... .. ..11 .... .. 1111 1111 ..", semitones = 0, gain = -8f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
@@ -270,7 +270,7 @@ object ClassicVersions {
                 use(Role.MELODY, "fm-keys", sound = { it.copy(reverb = 0.35f, delay = 0.25f) }),
                 use(Role.HARMONY, "house-organ", "..11 .... 22 1111 ... 22 2222 33 1.", "..x-..x-....", "x-...x-..x..", "x-.x-...x-.x"),
                 use(Role.BASS, "bass-round", "..11 1111 .. 1111 ... .. 2222 22 11"),
-                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx ..t ## xxxx xx ml"),
+                use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx ... ## xxxx xx ml"),
                 use(Role.PAD, "pad-warm", "1111 ..11 11 ..11 111 11 1111 11 11"),
                 double("synth-flute", ".... .... .. ..11 ... .. 1111 11 ..", gain = -10f),
             ) + fx("fx-sweep", "fx-downlifter", gain = -10f)
@@ -448,7 +448,7 @@ object ClassicVersions {
                 use(Role.ARPEGGIO, "glass", "11 ... 11 .... 111 11 .... .. 1.", "0.1.230.1.32"),
                 use(Role.BASS, "bass-wobble", ".. ... .. 1212 ... .. 1212 22 11"),
                 use(Role.SUB, "sub", ".. 111 .. 1111 ... .. 1111 11 11"),
-                use(Role.DRUMS, Kit.TRAP.id, ".. lmm ## mmxx .t. ## xxxx xx ml"),
+                use(Role.DRUMS, Kit.TRAP.id, ".. lmm ## mmxx ... ## xxxx xx ml"),
                 use(Role.PAD, "pad-dark", "11 .11 11 .... 111 11 1111 11 11"),
                 use(Role.HARMONY, "lead-hoover", ".. ... .. .11. ... .. 1111 11 ..", "x-......x-..|......x-..x."),
                 double("supersaw", ".. ... .1 1111 ... .1 1111 11 ..", semitones = 0, gain = -5f),

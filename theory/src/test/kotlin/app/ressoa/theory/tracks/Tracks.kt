@@ -127,7 +127,8 @@ fun main(args: Array<String>) {
         (if (picked.isEmpty()) Critic.failures(song) else Critic.review(song)).forEach {
             println((if (it.passed) "  ok  " else "  NÃO ") + it.rule + ": " + it.detail.take(400))
         }
-        Drops(song).run {
+        // Nas versões de clássicos o gancho do drop é o tema, que já se ouviu antes.
+        if (Tracks.all.any { it.id == id }) Drops(song).run {
             println("  drop: já ouvido %.0f%%, repetido no último %.0f%%, notas x%.2f, novas %s, baixo na fundamental %.0f%%"
                 .format(100 * heard, 100 * repeated, growth, newcomers, 100 * rooted))
             problems().forEach { println("  NÃO DROP: $it") }

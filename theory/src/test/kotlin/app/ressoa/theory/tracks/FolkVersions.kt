@@ -296,7 +296,7 @@ object FolkVersions {
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .... .. 2222 33 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                perc(Kit.BRAZIL, "mmmm ..mm mm mmmm ..mm mm mmmm mm mm", Drum.TAMBORIM to "x,x,xx,x,x,x,xx,",
+                perc(Kit.BRAZIL, "mmmm ..mm mm mmmm .... mm mmmm mm mm", Drum.TAMBORIM to "x,x,xx,x,x,x,xx,",
                     Drum.TAMBOURINE to "xooxxooxxooxxoox",
                     gain = -7f, pan = 0.2f),
                 perc(Kit.BRAZIL, ".... .... .. ..mm .... .m mmmm mm ..", Drum.AGOGO_HIGH to "x.x...x..x......",
