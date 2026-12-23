@@ -4,6 +4,7 @@
 set -euo pipefail
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
 [ "${SEM_BUILD:-0}" = 1 ] || { SO_COMPILAR=1 "$raiz/tools/motor.sh"; "$raiz/tools/g.sh" :visual-lab:installDist --console=plain -q; }
-export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+# RESSOA_PLACA=1 desenha na segunda placa que o EGL lista: outra marca não perdoa as mesmas coisas.
+[ -n "${RESSOA_PLACA:-}" ] || export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
 export JAVA_OPTS="-Dressoa.native=$raiz/build/host/libressoa.so -Dressoa.root=$raiz"
 exec "$raiz/visual-lab/build/install/visual-lab/bin/visual-lab" "$@"

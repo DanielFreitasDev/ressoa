@@ -40,16 +40,20 @@ class LabContext : AutoCloseable {
             check(eglQueryDevicesEXT(null as PointerBuffer?, count)) { "o EGL não lista placas de vídeo" }
             val devices = stack.mallocPointer(count[0])
             eglQueryDevicesEXT(devices, count)
-            display = eglGetPlatformDisplay(EGL_PLATFORM_DEVICE_EXT, devices[0], null as PointerBuffer?)
+            display = eglGetPlatformDisplay(EGL_PLATFORM_DEVICE_EXT, devices[CARD.coerceIn(0, count[0] - 1)], null as PointerBuffer?)
             val major = stack.mallocInt(1)
             val minor = stack.mallocInt(1)
             check(eglInitialize(display, major, minor)) { "o EGL não iniciou: ${eglGetError()}" }
             EGL.createDisplayCapabilities(display, major[0], minor[0])
             eglBindAPI(EGL_OPENGL_ES_API)
             val configs = stack.mallocPointer(1)
-            val wanted = stack.ints(EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE)
+            val wanted = stack.ints(
+                EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+                EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE,
+            )
             check(eglChooseConfig(display, wanted, configs, count) && count[0] > 0) { "nenhuma configuração serve" }
-            context = eglCreateContext(display, configs[0], 0L, stack.ints(EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 1, EGL_NONE))
+            val version = stack.ints(EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 1, EGL_NONE)
+            context = eglCreateContext(display, configs[0], 0L, version)
             check(context != 0L) { "não criou o contexto: ${eglGetError()}" }
             check(eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, context)) { "não ativou o contexto: ${eglGetError()}" }
         }
@@ -62,5 +66,10 @@ class LabContext : AutoCloseable {
         eglTerminate(display)
         // Sem isto o driver da NVIDIA derruba o processo quando a thread termina.
         eglReleaseThread()
+    }
+
+    private companion object {
+        /** Qual placa desenha, na ordem do EGL. Ver o mesmo quadro em duas marcas mostra o que só uma delas perdoa. */
+        val CARD = System.getenv("RESSOA_PLACA")?.toInt() ?: 0
     }
 }
