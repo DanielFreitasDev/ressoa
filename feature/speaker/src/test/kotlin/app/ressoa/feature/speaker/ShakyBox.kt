@@ -5,6 +5,7 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.tan
 import kotlin.random.Random
 import kotlin.random.asJavaRandom
 
@@ -69,16 +70,23 @@ internal class ShakyBox(
         return TremorTrack(time.toDoubleArray(), axes[0].toFloatArray(), axes[1].toFloatArray(), axes[2].toFloatArray())
     }
 
+    /**
+     * Aceleração da massa. A integração é a trapezoidal, com a frequência compensada: a conta simples de Euler empurrava o pico 1,6% para
+     * cima em 170 Hz, e o erro parecia ser do app.
+     */
     private fun move(r: Resonance, sound: FloatArray, dt: Double): DoubleArray {
-        val w = 2 * PI * r.hz
+        val g = tan(PI * r.hz * dt)
+        val loss = 1 / r.q
         val gain = push * r.strength / r.q
-        var x = 0.0
-        var v = 0.0
+        var first = 0.0
+        var second = 0.0
         return DoubleArray(sound.size) { i ->
-            val a = gain * sound[i] - w * w * x - w / r.q * v
-            v += a * dt
-            x += v * dt
-            a
+            val push = (gain * sound[i] - (g + loss) * first - second) / (1 + g * (g + loss))
+            val speed = g * push + first
+            val place = g * speed + second
+            first = g * push + speed
+            second = g * speed + place
+            push
         }
     }
 

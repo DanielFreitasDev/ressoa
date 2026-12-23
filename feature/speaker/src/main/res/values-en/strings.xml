@@ -29,7 +29,7 @@
     <string name="relief_spot">Shake relief. It shakes the most at %1$s Hz.</string>
 
     <string name="spot_title">Where does it shake most?</string>
-    <string name="spot_how">Lay the phone on top of it, set the volume halfway and tap the disc. It takes 40 seconds.</string>
+    <string name="spot_how">Lay the phone on top of it, set the volume halfway and tap the disc. It takes about 40 seconds.</string>
     <string name="spot_first">Going up: first pass</string>
     <string name="spot_second">Going down: second pass</string>
     <string name="spot_bumped_now">The phone moved. Don\'t touch it.</string>

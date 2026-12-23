@@ -29,7 +29,7 @@
     <string name="relief_spot">Relevo do tremor. Ela treme mais em %1$s Hz.</string>
 
     <string name="spot_title">Onde ela treme mais?</string>
-    <string name="spot_how">Deite o celular em cima dela, deixe o volume no meio e toque no disco. Leva 40 segundos.</string>
+    <string name="spot_how">Deite o celular em cima dela, deixe o volume no meio e toque no disco. Leva uns 40 segundos.</string>
     <string name="spot_first">Subindo: primeira passada</string>
     <string name="spot_second">Descendo: segunda passada</string>
     <string name="spot_bumped_now">O celular se mexeu. Não encoste nele.</string>

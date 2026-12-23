@@ -112,7 +112,7 @@ internal fun TinyRelief(curve: List<CurvePoint>, spotHz: Float?, modifier: Modif
                     drawLine(m.resting, Offset(x, size.height - line), Offset(x, y), line, StrokeCap.Round)
                 }
                 if (spotHz != null) {
-                    val x = size.width * Tremor.place(spotHz.toDouble().coerceIn(30.0, 200.0))
+                    val x = size.width * Tremor.place(spotHz.toDouble()).coerceIn(0f, 1f)
                     drawLine(m.grain, Offset(x, size.height - line), Offset(x, line), line * 1.5f, StrokeCap.Round)
                 }
             }

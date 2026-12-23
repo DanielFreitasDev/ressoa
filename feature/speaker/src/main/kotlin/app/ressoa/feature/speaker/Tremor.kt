@@ -10,8 +10,11 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Varredura que sobe de [fromHz] a [toHz] em [seconds] e desce no mesmo tempo, com a mesma conta do motor. */
-internal class SweepPlan(val fromHz: Double = 30.0, val toHz: Double = 200.0, val seconds: Double = 20.0) {
+/**
+ * Varredura que sobe de [fromHz] a [toHz] em [seconds] e desce no mesmo tempo, com a mesma conta do motor. Passa um pouco dos 200 Hz
+ * que interessam: um ponto perto do fim só é pico depois que se vê a curva descer do outro lado.
+ */
+internal class SweepPlan(val fromHz: Double = 30.0, val toHz: Double = 220.0, val seconds: Double = 21.0) {
     private val rate = ln(toHz / fromHz) / seconds
     val total: Double get() = seconds * 2
 
@@ -86,7 +89,8 @@ internal object Tremor {
 
     /** [drive] diz com que volume o motor tocava em cada instante: a curva mostra a caixinha, e não a rampa nem a proteção. */
     fun read(track: TremorTrack, sweep: SweepPlan, drive: (Double) -> Float): TremorReport {
-        val rate = if (track.size < 2) 0.0 else (track.size - 1) / (track.time.last() - track.time.first())
+        // Pela média, as leituras que se perdem fariam o sensor parecer mais lento, e a ponta cega sairia do lugar.
+        val rate = if (track.size < 2) 0.0 else 1 / median(track.time.asList().zipWithNext { a, b -> b - a })
         val clearHz = rate * CLEAR_SHARE
         val windows = windows(track)
         if (windows.size < 10 || rate < 40) return refused(Finding.WEAK, clearHz)

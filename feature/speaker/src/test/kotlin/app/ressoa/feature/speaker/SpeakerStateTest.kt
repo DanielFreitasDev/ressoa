@@ -54,7 +54,7 @@ class SpeakerStateTest {
     private fun sweepSound(name: String = "JBL Flip 7"): FloatArray {
         val rig = open(name)
         rig.state.toggleMeasuring()
-        rig.pass(42.0)
+        rig.pass(SweepPlan().total + 2)
         return rig.heard
     }
 
@@ -70,7 +70,7 @@ class SpeakerStateTest {
         // O som começa no mesmo ponto das duas vezes, e chega ao ouvido com o atraso da saída.
         val at = (from + LateOutput.LATE) * 1_000_000_000L / 48_000
         rig.heard.start().let { if (it >= 0) assertEquals(from, it) }
-        rig.pass(42.5, at to track)
+        rig.pass(SweepPlan().total + 2.5, at to track)
         rig.waitFor("a medida terminar") { !rig.state.measuring }
         return rig
     }
@@ -83,7 +83,7 @@ class SpeakerStateTest {
         // O tempo entre duas subidas por zero diz a frequência: ela tem que ser a do plano em toda a ida e a volta.
         var last = -1.0
         var checked = 0
-        for (i in zero + 48_000 until zero + 39 * 48_000) {
+        for (i in zero + 48_000 until zero + ((plan.total - 1) * 48_000).toInt()) {
             if (!(sound[i] <= 0 && sound[i + 1] > 0)) continue
             val at = (i - zero + sound[i] / (sound[i] - sound[i + 1]).toDouble()) / 48_000
             if (last > 0) {
@@ -100,15 +100,15 @@ class SpeakerStateTest {
         assertTrue(sound.peak(0.0, 2.0) < 0.2f * full)
         assertTrue(full in 0.1f..1f, "$full")
         // Proteção: a Flip 7 alcança 60 Hz, e abaixo de 69 Hz o volume cai com o quadrado da frequência.
-        for (at in listOf(34.0, 36.0)) {
+        for (at in listOf(plan.total - 6, plan.total - 4)) {
             assertEquals((plan.hz(at) / 69).let { it * it }.toFloat(), sound.peak(at - 0.05, at + 0.05) / full, 0.05f, "aos $at s")
         }
-        // Nenhum salto: uma onda de 200 Hz não anda mais que isto entre duas amostras.
-        val step = full * (2 * PI * 200 / 48_000).toFloat() * 1.15f
+        // Nenhum salto: a onda mais rápida da varredura não anda mais que isto entre duas amostras.
+        val step = full * (2 * PI * plan.toHz / 48_000).toFloat() * 1.15f
         for (i in 1 until sound.size) assertTrue(abs(sound[i] - sound[i - 1]) <= step, "salto na amostra $i")
         // Acaba na segunda descida, em silêncio.
-        assertTrue(sound.peak(39.9, 40.0) > 0f)
-        assertTrue((zero + (40.4 * 48_000).toInt() until sound.size).all { sound[it] == 0f })
+        assertTrue(sound.peak(plan.total - 0.1, plan.total) > 0f)
+        assertTrue((zero + ((plan.total + 0.4) * 48_000).toInt() until sound.size).all { sound[it] == 0f })
     }
 
     @Test

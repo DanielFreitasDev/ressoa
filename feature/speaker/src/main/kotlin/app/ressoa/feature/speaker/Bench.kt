@@ -64,6 +64,7 @@ import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.isWide
@@ -392,7 +393,7 @@ internal fun Line(text: String, sizes: PlateSizes, color: Color = Ressoa.materia
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = sizes.note + 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FitText(text, RessoaType.readout, color, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        SnugText(text, RessoaType.readoutCuts, color, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
         end()
     }
 }

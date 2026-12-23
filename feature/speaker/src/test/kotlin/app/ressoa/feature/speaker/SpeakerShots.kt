@@ -102,7 +102,7 @@ class SpeakerShots {
         val rig = open()
         shoot("ponto-recusado") {
             rig.state.toggleMeasuring()
-            rig.pass(42.0)
+            rig.pass(SweepPlan().total + 2)
             rig.waitFor("a medida acabar") { !rig.state.measuring }
         }
     }

@@ -22,8 +22,8 @@ class TremorTest {
     @Test
     fun `a varredura vai e volta, e as voltas da onda sao a integral da frequencia`() {
         assertEquals(30.0, sweep.hz(0.0), 1e-9)
-        assertEquals(200.0, sweep.hz(20.0), 1e-9)
-        assertEquals(30.0, sweep.hz(40.0), 1e-9)
+        assertEquals(sweep.toHz, sweep.hz(sweep.seconds), 1e-9)
+        assertEquals(30.0, sweep.hz(sweep.total), 1e-9)
         for (at in listOf(3.0, 12.5, 19.9, 20.1, 33.0)) {
             assertEquals(sweep.hz(at), (sweep.cycles(at + 1e-4) - sweep.cycles(at - 1e-4)) / 2e-4, 0.01)
         }
@@ -41,6 +41,17 @@ class TremorTest {
         for (hz in listOf(105.0, 120.0, 150.0)) found(hz, measure(ShakyBox(listOf(Resonance(hz, 5.0)))))
         // Com o filtro que muitos sensores têm, a curva cai com o agudo, e o pico ainda fica no lugar.
         found(120.0, measure(ShakyBox(listOf(Resonance(120.0, 6.0)), sensorCut = 100.0)))
+    }
+
+    @Test
+    fun `acha o ponto ate os 200 Hz que a tela mostra`() {
+        for (hz in listOf(170.0, 185.0, 190.0, 193.0)) for (q in listOf(4.0, 9.0)) found(hz, measure(ShakyBox(listOf(Resonance(hz, q)))))
+        // Em volta da taxa do sensor a curva é emendada pelos vizinhos: o ponto sai menos exato, mas sai.
+        for (hz in listOf(197.0, 200.0)) {
+            val report = measure(ShakyBox(listOf(Resonance(hz, 5.0))))
+            assertEquals(Finding.FOUND, report.finding, "em $hz Hz")
+            assertEquals(hz, report.peakHz, 6.0)
+        }
     }
 
     @Test
@@ -100,8 +111,8 @@ class TremorTest {
         // Alguém trocou o celular de lugar no meio, com cuidado, e a caixa passou a tremer em outro ponto.
         val a = ShakyBox(listOf(Resonance(55.0, 6.0))).feel(ideal.sound(), IdealSweep.RATE)
         val b = ShakyBox(listOf(Resonance(90.0, 6.0))).feel(ideal.sound(), IdealSweep.RATE)
-        val half = a.time.indexOfFirst { it > 20 }
-        val rest = b.time.indexOfFirst { it > 20 }
+        val half = a.time.indexOfFirst { it > sweep.seconds }
+        val rest = b.time.indexOfFirst { it > sweep.seconds }
         fun mix(x: FloatArray, y: FloatArray) = x.copyOfRange(0, half) + y.copyOfRange(rest, y.size)
         val track = TremorTrack(a.time.copyOfRange(0, half) + b.time.copyOfRange(rest, b.size), mix(a.x, b.x), mix(a.y, b.y), mix(a.z, b.z))
         assertEquals(Finding.DISAGREE, Tremor.read(track, sweep) { ideal.drive(it) }.finding)
