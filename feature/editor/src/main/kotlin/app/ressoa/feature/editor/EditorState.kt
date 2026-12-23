@@ -189,7 +189,7 @@ class EditorState(
         if (song == sent) return
         sent = song
         deck.replace(song)
-        data.songs.autosave(song)
+        data.songs.autosave(song, mine = true)
     }
 
     /** Música do catálogo, ou com mais faixas do que o editor mexe, só muda em uma cópia. */

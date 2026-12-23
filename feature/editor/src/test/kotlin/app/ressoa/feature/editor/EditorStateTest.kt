@@ -1,5 +1,6 @@
 package app.ressoa.feature.editor
 
+import app.ressoa.data.SongOrigin
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.theory.Drum
@@ -97,6 +98,21 @@ class EditorStateTest {
         bench.waitFor("reabrir") { state.song == left && !state.failed }
         state.undo()
         assertNotEquals("Voz", bench.song.tracks[0].name)
+    }
+
+    @Test
+    fun `rascunho em que a pessoa mexeu entra em minhas musicas e nao se descarta`() {
+        val draft = bench.song(ELISE).copy(id = "rascunho", title = "Do app")
+        bench.data.songs.autosave(draft, SongOrigin.COMPOSED)
+        bench.open("rascunho")
+        assertEquals(emptyList(), bench.library(), "abrir para olhar não guarda")
+        state.addNote(960, 84)
+        val edited = bench.song
+        state.close()
+        bench.waitFor("salvar") { bench.saved("rascunho") == edited }
+        assertEquals(listOf("rascunho"), bench.library())
+        bench.discard("rascunho")
+        assertEquals(edited, bench.saved("rascunho"))
     }
 
     @Test

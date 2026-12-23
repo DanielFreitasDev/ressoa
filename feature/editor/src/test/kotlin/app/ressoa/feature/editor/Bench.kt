@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
 import kotlin.test.assertTrue
@@ -55,12 +56,26 @@ internal class Bench(extra: Song? = null) {
         }
     }
 
-    /** O que está guardado no aparelho. Quem salva e quem lê dividem a linha principal, então ela não pode ficar presa esperando. */
-    fun saved(id: String): Song? {
-        val reading = scope.async { data.songs.load(id) }
-        waitFor("ler do disco") { reading.isCompleted }
+    /** O que está guardado no aparelho. */
+    fun saved(id: String): Song? = await { data.songs.load(id) }
+
+    /** Os ids de Minhas músicas. */
+    fun library(): List<String> = await { data.songs.observeSongs().first() }.map { it.id }
+
+    /** Descarta [id] como faz quem limpa os rascunhos: o que a pessoa guardou fica. */
+    fun discard(id: String) = await { data.songs.discardDraft(id) }
+
+    fun forget(id: String) = await { data.songs.delete(id) }
+
+    /** Uma música do catálogo, sem abrir. */
+    fun song(id: String): Song = await { checkNotNull(catalog.load(id)) }
+
+    /** Quem salva e quem lê dividem a linha principal, então ela não pode ficar presa esperando. */
+    private fun <T> await(block: suspend () -> T): T {
+        val work = scope.async { block() }
+        waitFor("o disco responder") { work.isCompleted }
         @OptIn(ExperimentalCoroutinesApi::class)
-        return reading.getCompleted()
+        return work.getCompleted()
     }
 
     fun show(role: Role) = state.show(song.tracks.indexOfFirst { it.role == role })
