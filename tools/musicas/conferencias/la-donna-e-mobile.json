@@ -1,0 +1,94 @@
+{
+ "fonte": "040-la-donna-e-mobile",
+ "trechos": [
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    14
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "12",
+   "em": 720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    10
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "15",
+   "ate": "66",
+   "em": 7200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    14
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "66",
+   "ate": "153/2",
+   "em": 31680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    10
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "159/2",
+   "ate": "267/2",
+   "em": 38160,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a ária está em Si maior, mas mais da metade dos compassos é de Fá sustenido com sétima, a dominante",
+   "em": 0
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 10740,
+   "de": 10800
+  },
+  {
+   "em": 12180,
+   "de": 12240
+  },
+  {
+   "em": 16500,
+   "de": 16560
+  },
+  {
+   "em": 17940,
+   "de": 18000
+  },
+  {
+   "em": 41700,
+   "de": 41760
+  },
+  {
+   "em": 43140,
+   "de": 43200
+  },
+  {
+   "em": 47460,
+   "de": 47520
+  },
+  {
+   "em": 48900,
+   "de": 48960
+  }
+ ]
+}
