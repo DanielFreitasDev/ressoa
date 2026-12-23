@@ -8,9 +8,11 @@ import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.ToolSongs
 import app.ressoa.theory.ToolSongs.line
+import app.ressoa.theory.Track
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -167,6 +169,17 @@ class SuggestTest {
         assertEquals(4, dominant.root)
         assertTrue(8 in dominant.pitchClasses)
         assertNotEquals(0, chords.size)
+    }
+
+    @Test
+    fun `anacruse da melodia e baixo alternado não viram baixo do acorde`() {
+        // Só a melodia no primeiro tempo; depois Dó grave, acorde, Sol mais grave ainda, acorde.
+        val left = listOf(Note(480, 480, 48, 80), Note(960, 480, 43, 80), Note(1440, 480, 52, 60), Note(1440, 480, 60, 60))
+        val song = Song(
+            "b", "b", lengthTicks = 1920,
+            tracks = listOf(Track(Role.MELODY, "piano", line(76 to 1.0, 79 to 3.0)), Track(Role.HARMONY, "piano", left)),
+        )
+        assertEquals(listOf(Chord(0, ChordQuality.MAJOR)), Harmony.infer(song).map { it.chord })
     }
 
     @Test

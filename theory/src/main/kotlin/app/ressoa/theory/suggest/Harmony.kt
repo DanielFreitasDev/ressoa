@@ -36,7 +36,9 @@ object Harmony {
         fill(beats, notes)
         val path = bestPath(beats) { tick -> song.keys.lastOrNull { it.tick <= tick }?.key ?: song.key }
         val changes = beats.indices.filter { it == 0 || path[it] != path[it - 1] }
-        return changes.map { ChordMark(beats[it].start, withBass(path[it], beats[it])) }
+        return changes.mapIndexed { i, at ->
+            ChordMark(beats[at].start, withBass(path[at], beats.subList(at, changes.getOrNull(i + 1) ?: beats.size)))
+        }
     }
 
     /** O acorde que um punhado de notas sugere, com mais peso para as mais novas. */
@@ -58,17 +60,21 @@ object Harmony {
 
     private class Beat(val start: Int, val end: Int, val changeCost: Float) {
         val weight = FloatArray(12)
-        var bass = Int.MAX_VALUE
-        private var bassStart = Int.MAX_VALUE
+        private val attacks = mutableListOf<Pair<Int, Int>>()
+
+        /**
+         * A primeira nota realmente grave. Só olhar o começo confundiria a anacruse da melodia com o baixo, e só olhar a mais
+         * grave trocaria a fundamental pela quinta de um baixo alternado.
+         */
+        val bass: Int by lazy {
+            val lowest = attacks.minOfOrNull { it.second } ?: Int.MAX_VALUE
+            attacks.filter { it.second <= lowest + 7 }.minWithOrNull(compareBy({ it.first }, { it.second }))?.second ?: Int.MAX_VALUE
+        }
 
         fun add(note: Note, sounding: Float) {
             // Nota que ataca no tempo define o acorde; a que passa no meio costuma ser enfeite.
             weight[note.pitch.mod(12)] += sounding * if (note.start <= start) 1.5f else 1f
-            val at = maxOf(note.start, start)
-            if (at < bassStart || (at == bassStart && note.pitch < bass)) {
-                bassStart = at
-                bass = note.pitch
-            }
+            attacks += maxOf(note.start, start) to note.pitch
         }
     }
 
@@ -121,9 +127,11 @@ object Harmony {
         return path.map { candidates[it] }
     }
 
-    private fun withBass(chord: Chord, beat: Beat): Chord {
-        val bass = beat.bass.mod(12)
-        return if (beat.bass != Int.MAX_VALUE && beat.weight.sum() > 0 && bass in chord.pitchClasses) chord.copy(bass = bass) else chord
+    private fun withBass(chord: Chord, beats: List<Beat>): Chord {
+        val lowest = beats.minOf { it.bass }
+        if (lowest == Int.MAX_VALUE) return chord
+        val bass = beats.first { it.bass <= lowest + 7 }.bass.mod(12)
+        return if (bass in chord.pitchClasses) chord.copy(bass = bass) else chord
     }
 }
 
