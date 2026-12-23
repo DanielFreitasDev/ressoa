@@ -236,7 +236,9 @@ class SongEditor private constructor(
     private fun sound(track: Int, change: (TrackSound) -> TrackSound) =
         slide { s -> s.copy(song = s.song.withTrack(track) { it.copy(sound = change(it.sound)) }) }
 
-    private fun fits(role: Role, timbre: String) = if (role == Role.DRUMS) Kit.byId(timbre) != null else Timbres[timbre] != null
+    /** De um timbre da pessoa só se sabe o id: se ele foi apagado, a faixa soa com o som neutro do motor. */
+    private fun fits(role: Role, timbre: String) =
+        if (role == Role.DRUMS) Kit.byId(timbre) != null else Timbres[timbre] != null || timbre.startsWith(Timbres.MINE)
 
     // Sequenciador de passos.
 

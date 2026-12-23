@@ -128,8 +128,8 @@ object LoudnessModel {
     private const val TAIL = 30
 }
 
-/** Como um timbre se comporta, medido em três alturas. */
-internal class TimbreLevel(
+/** Como um timbre se comporta, medido em três alturas, da mais grave para a mais aguda. */
+class TimbreLevel(
     private val pitches: IntArray,
     /** A energia acumulada da nota presa, com força 0,8, nos tempos de [TIMES]. */
     private val energy: Array<DoubleArray>,
@@ -139,7 +139,7 @@ internal class TimbreLevel(
     private val release: Double,
 ) {
     /** Reparte a energia de uma nota pelos passos de tempo de [steps]. */
-    fun spread(pitch: Int, velocity: Double, held: Double, from: Double, drum: Boolean, steps: DoubleArray) {
+    internal fun spread(pitch: Int, velocity: Double, held: Double, from: Double, drum: Boolean, steps: DoubleArray) {
         val gain = 10.0.pow(touch * log2(max(velocity, 0.02) / 0.8) / 10)
         // Na bateria cada peça tem a sua medida, e o som não depende de quanto a nota dura.
         val at = if (drum) pitches.indexOf(pitch).let { if (it < 0) return else it.toDouble() } else place(pitch)

@@ -134,6 +134,9 @@ object Timbres {
     val all: List<TimbreInfo> = synthesized + sampled
     private val byId = all.associateBy { it.id }
 
+    /** Começo do id de todo timbre criado por uma pessoa. O som dele mora no banco do app, e não aqui. */
+    const val MINE = "user:"
+
     operator fun get(id: String): TimbreInfo? = byId[id]
 }
 

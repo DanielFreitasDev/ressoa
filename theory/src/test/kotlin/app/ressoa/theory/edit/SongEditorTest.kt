@@ -255,6 +255,16 @@ class SongEditorTest {
     }
 
     @Test
+    fun `uma faixa aceita o timbre de uma pessoa, menos a bateria`() {
+        val e = editor.setTimbre(0, "user:sino")
+        assertEquals("user:sino", e.song.tracks[0].timbre)
+        assertEquals(song.tracks[0].notes, e.song.tracks[0].notes)
+        assertEquals(song, e.undo().song)
+        assertEquals("user:sino", editor.addTrack(Role.PAD, "user:sino").song.tracks.last().timbre)
+        assertSame(editor, editor.setTimbre(drums, "user:sino"))
+    }
+
+    @Test
     fun `colar respeita bateria e substitui o que estava no lugar`() {
         val clip = assertNotNull(editor.selectArea(0, 0..479, 0..127).copy())
         assertSame(editor, editor.paste(clip, drums, 0))

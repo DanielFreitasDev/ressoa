@@ -43,11 +43,12 @@ import app.ressoa.theory.TimbreFamily
 import app.ressoa.theory.Timbres
 import kotlinx.coroutines.launch
 
-/** O nome de um timbre do app, de uma bateria ou de um dos que a pessoa criou. */
-fun timbreName(id: String, mine: List<UserTimbre>, english: Boolean): String {
+/** O nome de um timbre do app, de uma bateria ou de um dos que a pessoa criou. Vazio enquanto [mine], ainda nulo, não veio do disco. */
+fun timbreName(id: String, mine: List<UserTimbre>?, english: Boolean): String {
     Timbres[id]?.let { return if (english) it.en else it.pt }
     Kit.byId(id)?.let { return if (english) it.en else it.pt }
-    return mine.firstOrNull { it.id == id }?.name ?: "Timbre"
+    if (mine == null) return ""
+    return mine.firstOrNull { it.id == id }?.name ?: if (english) "Deleted sound" else "Timbre apagado"
 }
 
 private class Shelf(val name: String, val ids: List<String>)
