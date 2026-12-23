@@ -1,0 +1,53 @@
+package app.ressoa.data
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Tudo o que o app guarda no celular. Crie uma vez por processo, no `Application`. Criar não lê o disco.
+ */
+class RessoaData(
+    context: Context,
+    scope: CoroutineScope,
+    clock: () -> Long = System::currentTimeMillis,
+    autosaveDelayMs: Long = 500,
+) {
+    private val job = SupervisorJob(scope.coroutineContext[Job])
+    private val own = CoroutineScope(scope.coroutineContext + job + Dispatchers.IO)
+    private val db = Db(context.applicationContext)
+
+    val songs = SongLibrary(db, own, clock, autosaveDelayMs)
+    val drawings = Drawings(db, clock)
+    val timbres = UserTimbres(db, clock)
+    val catalog = CatalogMarks(db, clock)
+    val phoneFiles = PhoneFiles(db, clock)
+    val speakers = Speakers(db)
+
+    init {
+        own.launch {
+            try {
+                songs.purgeExpired()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Limpeza adiada não impede o app de abrir.
+                Log.w("RessoaData", "limpeza das músicas apagadas falhou", e)
+            }
+        }
+    }
+
+    /** Grava o que estiver pendente e solta os arquivos. Depois disso este objeto não serve mais. */
+    suspend fun close() {
+        songs.flush()
+        job.cancelAndJoin()
+        withContext(Dispatchers.IO) { db.close() }
+    }
+}

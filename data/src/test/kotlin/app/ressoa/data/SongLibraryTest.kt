@@ -1,0 +1,247 @@
+package app.ressoa.data
+
+import app.cash.turbine.test
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.system.measureTimeMillis
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class SongLibraryTest {
+    private val clock = FakeClock()
+    private var session = Session(clock)
+    private val songs get() = session.data.songs
+
+    private suspend fun restart() {
+        session.close()
+        session = Session(clock)
+    }
+
+    private suspend fun list() = songs.observeSongs().first()
+
+    private fun run(block: suspend () -> Unit) = runBlocking {
+        try {
+            block()
+        } finally {
+            session.close()
+        }
+    }
+
+    @Test
+    fun savedSongComesBackIdenticalAfterTheAppIsClosed() = run {
+        val song = fullSong()
+        songs.save(song, SongOrigin.RECORDED, sourceId = "origem")
+        restart()
+
+        assertEquals(song, songs.load(song.id))
+        val info = list().single()
+        assertEquals(song.title, info.title)
+        assertEquals("baiao", info.style)
+        assertEquals(SongOrigin.RECORDED, info.origin)
+        assertEquals("origem", info.sourceId)
+        // 30 compassos de 4 tempos: 4 tempos a 96 BPM e o resto a 101,3 BPM.
+        assertEquals(71, info.durationSeconds)
+    }
+
+    @Test
+    fun savingAgainKeepsMarksOriginAndCreationDate() = run {
+        songs.save(fullSong(), SongOrigin.VARIATION)
+        val created = list().single().createdAt
+        songs.setFavorite("song-1", true)
+        songs.setLiked("song-1", true)
+        songs.save(fullSong(title = "Outro nome"))
+
+        val info = list().single()
+        assertEquals("Outro nome", info.title)
+        assertEquals(SongOrigin.VARIATION, info.origin)
+        assertEquals(created, info.createdAt)
+        assertTrue(info.favorite && info.liked)
+        assertTrue(info.updatedAt > created)
+    }
+
+    @Test
+    fun burstOfEditsEndsWithTheLastVersionWithoutAskingForFlush() = run {
+        repeat(300) { songs.autosave(fullSong(title = "versão $it")) }
+        withTimeout(10_000) { songs.observeDrafts().first { it.singleOrNull()?.title == "versão 299" } }
+        restart()
+        assertEquals(fullSong(title = "versão 299"), songs.load("song-1"))
+    }
+
+    @Test
+    fun editsThatNeverStopAreStillWritten() = run {
+        var edit = 0
+        // Uma espera que recomeçasse a cada edição nunca gravaria neste laço.
+        withTimeout(10_000) {
+            while (session.data.songs.observeDrafts().first().isEmpty()) {
+                songs.autosave(fullSong(title = "versão ${edit++}"))
+                delay(5)
+            }
+        }
+    }
+
+    @Test
+    fun closingRightAfterAnEditKeepsIt() = run {
+        session.close()
+        session = Session(clock, autosaveDelayMs = 60_000)
+        songs.autosave(fullSong(title = "na fila"))
+        restart()
+        assertEquals("na fila", songs.load("song-1")?.title)
+    }
+
+    @Test
+    fun pendingEditNeverOverwritesANewerChange() = run {
+        session.close()
+        session = Session(clock, autosaveDelayMs = 60_000)
+        songs.autosave(fullSong(title = "antiga"))
+        songs.save(fullSong(title = "salva"))
+        assertEquals("salva", songs.load("song-1")?.title)
+
+        songs.autosave(fullSong(title = "editando").copy(seed = 7))
+        songs.rename("song-1", "  renomeada  ")
+        restart()
+        val loaded = assertNotNull(songs.load("song-1"))
+        assertEquals("renomeada", loaded.title)
+        assertEquals(7L, loaded.seed)
+    }
+
+    @Test
+    fun editMadeAfterSaveWinsAndStaysInTheList() = run {
+        session.close()
+        session = Session(clock, autosaveDelayMs = 60_000)
+        // Com o banco ocupado por outra gravação, o save espera e a edição seguinte chega antes de ele gravar.
+        coroutineScope {
+            val busy = launch(start = CoroutineStart.UNDISPATCHED) { songs.save(fullSong("outra")) }
+            val saving = launch(start = CoroutineStart.UNDISPATCHED) { songs.save(fullSong(title = "salva")) }
+            songs.autosave(fullSong(title = "editada depois"))
+            joinAll(busy, saving)
+        }
+        songs.flush()
+        assertEquals("editada depois", list().single { it.id == "song-1" }.title)
+    }
+
+    @Test
+    fun aSongThatCannotBeWrittenDoesNotBlockTheOthers() = run {
+        val broken = fullSong("quebrada").copy(swing = Float.NaN)
+        assertFailsWith<IllegalArgumentException> { songs.save(broken) }
+        songs.autosave(broken)
+        songs.save(fullSong())
+        assertEquals(fullSong(), songs.load("song-1"))
+    }
+
+    @Test
+    fun autosaveDoesNotPutADraftInTheListUntilItIsSaved() = run {
+        songs.autosave(fullSong())
+        songs.flush()
+        assertTrue(list().isEmpty())
+        assertEquals("song-1", songs.observeDrafts().first().single().id)
+
+        songs.save(fullSong())
+        songs.autosave(fullSong(title = "mexi depois"))
+        songs.flush()
+        assertEquals("mexi depois", list().single().title)
+        assertTrue(songs.observeDrafts().first().isEmpty())
+    }
+
+    @Test
+    fun deleteCanBeUndoneUntilPurged() = run {
+        songs.save(fullSong())
+        songs.delete("song-1")
+        assertTrue(list().isEmpty())
+        assertNull(songs.load("song-1"))
+        restart()
+        songs.restore("song-1")
+        assertEquals(fullSong(), songs.load("song-1"))
+
+        // Música que não foi apagada não é removida.
+        songs.purge("song-1")
+        assertEquals(1, list().size)
+        songs.delete("song-1")
+        songs.purge("song-1")
+        songs.restore("song-1")
+        assertTrue(list().isEmpty())
+    }
+
+    @Test
+    fun deletedSongsAreRemovedOnlyAfterTheDeadline() = run {
+        songs.save(fullSong())
+        songs.delete("song-1")
+        restart()
+        songs.purgeExpired()
+        songs.restore("song-1")
+        assertEquals(1, list().size)
+
+        songs.delete("song-1")
+        clock.now += SongLibrary.RETENTION_MS + 1
+        restart()
+        songs.purgeExpired()
+        assertTrue(!songs.exists("song-1"))
+    }
+
+    @Test
+    fun duplicateIsAnIndependentCopy() = run {
+        songs.save(fullSong(), SongOrigin.RECORDED)
+        songs.setFavorite("song-1", true)
+        val id = assertNotNull(songs.duplicate("song-1", "Baião da caixinha (cópia)"))
+        assertNotEquals("song-1", id)
+        assertEquals(fullSong().copy(id = id, title = "Baião da caixinha (cópia)"), songs.load(id))
+        val info = list().first { it.id == id }
+        assertEquals("song-1", info.sourceId)
+        assertEquals(SongOrigin.RECORDED, info.origin)
+        assertTrue(!info.favorite)
+
+        songs.rename(id, "Só a cópia")
+        assertEquals(fullSong(), songs.load("song-1"))
+        assertNull(songs.duplicate("não existe", "x"))
+    }
+
+    @Test
+    fun blankRenameIsIgnored() = run {
+        songs.save(fullSong())
+        songs.rename("song-1", "   ")
+        assertEquals(fullSong().title, list().single().title)
+    }
+
+    @Test
+    fun listShowsTheMostRecentlyChangedFirstAndFollowsChanges() = run {
+        songs.observeSongs().test {
+            assertEquals(emptyList(), awaitItem())
+            songs.save(fullSong("a", "A"))
+            assertEquals(listOf("a"), awaitItem().map { it.id })
+            songs.save(fullSong("b", "B"))
+            assertEquals(listOf("b", "a"), awaitItem().map { it.id })
+            songs.setFavorite("a", true)
+            assertEquals(listOf("b", "a"), awaitItem().map { it.id })
+            songs.rename("a", "A2")
+            assertEquals(listOf("a", "b"), awaitItem().map { it.id })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun fiveHundredSongsListQuickly() = run {
+        repeat(500) { songs.save(fullSong("song-$it", "Música $it")) }
+        restart()
+        // A primeira leitura inclui abrir o banco, como na abertura do app.
+        var size = 0
+        val cold = measureTimeMillis { size = list().size }
+        val warm = measureTimeMillis { list() }
+        println("lista de $size músicas: $cold ms abrindo o banco, $warm ms depois")
+        assertEquals(500, size)
+        assertTrue(cold < 2_000, "lista lenta: $cold ms")
+        assertTrue(warm < 500, "lista lenta: $warm ms")
+    }
+}

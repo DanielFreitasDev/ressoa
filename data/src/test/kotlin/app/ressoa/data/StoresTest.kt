@@ -1,0 +1,100 @@
+package app.ressoa.data
+
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class StoresTest {
+    @Test
+    fun drawingsAndTimbresSurviveARestart() = runBlocking {
+        var session = Session()
+        val wave = session.data.drawings.save("Minha onda", listOf(0f, 0.5f, -1f, 1f))
+        val timbre = session.data.timbres.save("Meu sino", "harmonics", """{"partials":[1,0.5]}""")
+        session.close()
+
+        session = Session(FakeClock(2_000_000))
+        val drawing = session.data.drawings.observe().first().single()
+        assertEquals(listOf(0f, 0.5f, -1f, 1f), drawing.points)
+        assertEquals("""{"partials":[1,0.5]}""", session.data.timbres.get(timbre)?.json)
+
+        session.data.drawings.save("Outro nome", listOf(1f, -1f), id = wave)
+        assertEquals(drawing.createdAt, session.data.drawings.get(wave)?.createdAt)
+        assertEquals("Outro nome", session.data.drawings.observe().first().single().name)
+
+        session.data.drawings.delete(wave)
+        session.data.timbres.delete(timbre)
+        assertTrue(session.data.drawings.observe().first().isEmpty())
+        assertTrue(session.data.timbres.observe().first().isEmpty())
+        session.close()
+    }
+
+    @Test
+    fun invalidDrawingAndTimbreAreRefused() = runBlocking {
+        val session = Session()
+        assertFailsWith<IllegalArgumentException> { session.data.drawings.save("x", listOf(0f, 2f)) }
+        assertFailsWith<IllegalArgumentException> { session.data.drawings.save("x", listOf(0f, Float.NaN)) }
+        assertFailsWith<IllegalArgumentException> { session.data.timbres.save("x", "tone", "{quebrado") }
+        assertFailsWith<IllegalArgumentException> { session.data.timbres.save("x", "tone", "{}", id = "piano") }
+        session.close()
+    }
+
+    @Test
+    fun catalogSongKeepsFavoriteAndPlayCount() = runBlocking {
+        var session = Session()
+        session.data.catalog.setFavorite("ode-a-alegria", true)
+        session.data.catalog.recordPlay("ode-a-alegria")
+        session.data.catalog.recordPlay("ode-a-alegria")
+        session.data.catalog.recordPlay("can-can")
+        session.close()
+
+        session = Session()
+        val marks = session.data.catalog.observe().first()
+        val ode = marks.getValue("ode-a-alegria")
+        assertTrue(ode.favorite)
+        assertEquals(2, ode.timesPlayed)
+        assertTrue(ode.lastPlayedAt != null)
+        assertTrue(!marks.getValue("can-can").favorite)
+
+        session.data.catalog.setFavorite("ode-a-alegria", false)
+        assertEquals(2, session.data.catalog.observe().first().getValue("ode-a-alegria").timesPlayed)
+        session.close()
+    }
+
+    @Test
+    fun phoneFilesAreListedOnceAndCanBeRemoved() = runBlocking {
+        val session = Session()
+        val files = session.data.phoneFiles
+        files.add("content://a", "Primeira", "Alguém", 61_000)
+        files.add("content://b", "Segunda", "", 1_000)
+        files.add("content://a", "Primeira", "Alguém", 61_000)
+        assertEquals(listOf("content://b", "content://a"), files.observe().first().map { it.uri })
+        files.remove("content://b")
+        assertEquals(61_000L, files.observe().first().single().durationMs)
+        session.close()
+    }
+
+    @Test
+    fun eachSpeakerHasItsOwnMeasurements() = runBlocking {
+        var session = Session()
+        val flip = Speaker("aa:bb", "Flip 7", 60f, 72.5f, listOf(CurvePoint(30f, 0.1f), CurvePoint(72.5f, 0.9f)), -40)
+        session.data.speakers.save(flip)
+        session.data.speakers.save(Speaker("cc:dd", "Go 4"))
+        session.close()
+
+        session = Session()
+        assertEquals(flip, session.data.speakers.get("aa:bb"))
+        assertNull(session.data.speakers.get("cc:dd")?.shakeHz)
+        assertNull(session.data.speakers.observe("ee:ff").first())
+        session.data.speakers.save(flip.copy(syncOffsetMs = 15))
+        assertEquals(15, session.data.speakers.observe("aa:bb").first()?.syncOffsetMs)
+        assertEquals(2, session.data.speakers.observe().first().size)
+        session.close()
+    }
+}
