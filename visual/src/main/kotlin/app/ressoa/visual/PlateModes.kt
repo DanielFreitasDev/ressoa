@@ -1,5 +1,6 @@
 package app.ressoa.visual
 
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
@@ -141,16 +142,18 @@ class PlateModes {
     /** Deslocamento da placa em um ponto, com sinal; o shader faz a mesma conta. Serve aos testes e ao ícone do app. */
     fun displacement(x: Double, y: Double): Double {
         var u = 0.0
-        for (k in 0 until count) {
-            val a = selected[k * 4] * Math.PI
-            val b = selected[k * 4 + 1] * Math.PI
-            val s = selected[k * 4 + 2]
-            u += selected[k * 4 + 3] * (kotlin.math.cos(a * x) * kotlin.math.cos(b * y) + s * kotlin.math.cos(b * x) * kotlin.math.cos(a * y))
-        }
+        for (k in 0 until count) u += selected[k * 4 + 3] * mode(selected[k * 4], selected[k * 4 + 1], selected[k * 4 + 2], x, y)
         return u
     }
 
     companion object {
+        /** Um modo puro da placa em um ponto. As figuras de Chladni são os lugares onde ele vale zero. */
+        fun mode(a: Float, b: Float, sign: Float, x: Double, y: Double): Double {
+            val p = a * Math.PI
+            val q = b * Math.PI
+            return cos(p * x) * cos(q * y) + sign * cos(q * x) * cos(p * y)
+        }
+
         const val SELECTED = 10
         private const val MAX_ORDER = 27
         private const val ORDER_AT_60 = 5.0
