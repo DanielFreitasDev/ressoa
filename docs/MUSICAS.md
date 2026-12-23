@@ -873,6 +873,7 @@ Gerardo Matos Rodríguez, 1916.
 - Partitura: [GitHub cellist/Lilypond-Sheet-Music](<https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Vlc%2C%20Vlc/Rodr%C3%ADguez%2C%20Gerardo%20Hernan%20Matos/La%20Cumparsita/rodr%C3%ADguez_la_cumparsita.ly>). Trio de violoncelos (2014); sintaxe atualizada com convert-ly (notas inalteradas). Licença: não declarada no repositório.
 - Conferida com: [GitHub adamborecki/duets (OpenEWLD)](<https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/oldies/la-cumparsita.abc>). Lead sheet do OpenEWLD, melodia com acordes. Licença: domínio público nos EUA (declarado no arquivo).
 - Tema: 36 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Ressalva: a obra é livre pela autoria registrada, a de Matos Rodríguez, morto em 1948. Roberto Firpo, morto em 1969, dizia ter composto parte dela.
 
 ### 101. Maple Leaf Rag
 

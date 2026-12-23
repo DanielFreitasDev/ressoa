@@ -19,6 +19,11 @@ CATALOGOS = RAIZ / "songs/src/main/assets/songs"
 FONTES = RAIZ / "fontes/musicas"
 CONFERENCIAS = pathlib.Path(__file__).resolve().parent / "conferencias"
 AUTORES = pathlib.Path(__file__).resolve().parent / "autores.json"
+# O que o leitor precisa saber sobre a autoria e que a conta de `protegidas` não vê.
+RESSALVAS = {
+    100: "Ressalva: a obra é livre pela autoria registrada, a de Matos Rodríguez, morto em 1948. Roberto Firpo, morto em 1969, dizia "
+         "ter composto parte dela.",
+}
 ESTILOS = RAIZ / "theory/src/main/kotlin/app/ressoa/theory/compose"
 SAIDA = RAIZ / "docs/MUSICAS.md"
 
@@ -138,7 +143,8 @@ def excecoes(id_: str) -> list[str]:
 def bloco(m: dict, ficha: dict) -> list[str]:
     credito = ", ".join(x for x in (pt(m["composer"]), pt(m.get("country", "")), pt(m["year"])) if x)
     return [f"### {m['numero']}. {pt(m['title'])}", "", f"{credito}.", "", fonte("Partitura", ficha["a"]),
-            fonte("Conferida com", ficha["b"]), resultado(ficha["resultado"]), *excecoes(m["id"]), ""]
+            fonte("Conferida com", ficha["b"]), resultado(ficha["resultado"]), *excecoes(m["id"]),
+            *([f"- {RESSALVAS[m['numero']]}"] if m["numero"] in RESSALVAS else []), ""]
 
 
 def estilos() -> dict[str, str]:
