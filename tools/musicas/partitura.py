@@ -147,8 +147,11 @@ def notas(
     parte: int | str = 0,
     compassos: str | None = None,
     voz: str | None = None,
+    absoluto: bool = False,
 ) -> list[Nota]:
     """Todas as notas da parte no trecho, com ligaduras somadas e sem enfeites de duração zero.
+
+    O tempo conta a partir da primeira nota do trecho ou, com `absoluto`, do começo da partitura.
 
     As ligaduras são somadas aqui, e não com stripTies(): ele copia a partitura inteira, e essa cópia
     entra em recursão infinita quando há muitas ligaduras de expressão.
@@ -178,7 +181,7 @@ def notas(
     if not soltas:
         raise ValueError(f"nenhuma nota na parte {parte}, compassos {compassos or 'todos'}, voz {voz or 'todas'}")
     soltas.sort(key=lambda s: (s[0], s[2]))
-    base = soltas[0][0]
+    base = Fraction(0) if absoluto else soltas[0][0]
     saida: list[Nota] = []
     abertas: dict[int, int] = {}  # altura -> posição em `saida` da nota que continua ligada
     for inicio, duracao, altura, compasso, laco in soltas:
@@ -198,10 +201,11 @@ def linha(todas: list[Nota], qual: str = "superior") -> list[Nota]:
     """A linha mais aguda ("superior") ou mais grave ("inferior").
 
     Uma nota que começa enquanto outra mais extrema da linha ainda soa é acompanhamento, e fica de fora.
+    "todas" guarda a mais aguda de cada ataque sem essa regra: serve para melodia passada de uma mão à outra.
     """
-    if qual not in ("superior", "inferior"):
-        raise ValueError("a linha é 'superior' ou 'inferior'")
-    sinal = 1 if qual == "superior" else -1
+    if qual not in ("superior", "inferior", "todas"):
+        raise ValueError("a linha é 'superior', 'inferior' ou 'todas'")
+    sinal = -1 if qual == "inferior" else 1
     por_inicio: dict[Fraction, Nota] = {}
     for n in todas:
         atual = por_inicio.get(n.inicio)
@@ -210,7 +214,7 @@ def linha(todas: list[Nota], qual: str = "superior") -> list[Nota]:
     saida: list[Nota] = []
     for inicio in sorted(por_inicio):
         n = por_inicio[inicio]
-        if saida:
+        if saida and qual != "todas":
             ultima = saida[-1]
             if ultima.inicio + ultima.duracao > inicio and sinal * ultima.altura > sinal * n.altura:
                 continue
