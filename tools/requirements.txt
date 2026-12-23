@@ -1,0 +1,7 @@
+numpy
+scipy
+soundfile
+matplotlib
+pillow
+music21
+mido
