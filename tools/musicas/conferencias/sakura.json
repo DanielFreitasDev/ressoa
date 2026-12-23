@@ -1,0 +1,54 @@
+{
+ "fonte": "120-sakura",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "56",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "56",
+   "em": 30720,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "40",
+   "em": 57600,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "40",
+   "ate": "56",
+   "em": 76800,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
