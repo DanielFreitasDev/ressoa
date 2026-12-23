@@ -1,0 +1,78 @@
+{
+ "fonte": "081-seu-lobato",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 3840,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "15",
+   "ate": "32",
+   "em": 34080,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 42240,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 49920,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "64",
+   "em": 57600,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "56",
+   "ate": "64",
+   "em": 65280,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
