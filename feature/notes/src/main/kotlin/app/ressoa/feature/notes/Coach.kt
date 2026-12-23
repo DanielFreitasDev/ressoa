@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.ressoa.theory.Chord
+import app.ressoa.theory.Key
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Scale
@@ -33,6 +34,10 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
     var chords by mutableStateOf<List<ChordSuggestion>>(emptyList())
         private set
 
+    /** O tom em que [chords] foi pensado: é ele que diz se um acorde se escreve com bemol. */
+    var key by mutableStateOf(Key(0, false))
+        private set
+
     /** Já há frase para completar. */
     var ready by mutableStateOf(false)
         private set
@@ -51,7 +56,10 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
     private val held = HashMap<Int, Held>()
     private var chord: Chord? = null
     private var lastSound = Double.NEGATIVE_INFINITY
-    private var thinking: Job? = null
+    private var thought: Job? = null
+
+    /** [hints] e [chords] ainda não são os da última nota. */
+    val thinking: Boolean get() = thought?.isActive == true
 
     /** [chord] é o acorde sugerido que a pessoa tocou, se a nota veio dele. */
     fun on(midi: Int, force: Float, chord: Chord? = null) {
@@ -85,20 +93,23 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
 
     /** Só o pedido mais novo interessa: quem toca depressa não espera pelas respostas das notas que já passaram. */
     fun think() {
-        thinking?.cancel()
+        thought?.cancel()
         val played = phrase()
         val suggester = Suggester(scale = scale)
         val current = chord
-        thinking = scope.launch {
+        thought = scope.launch {
             val notes = played.map {
                 Note((it.start * TICKS).toInt(), ((it.end - it.start) * TICKS).toInt().coerceAtLeast(1), it.pitch, it.velocity)
             }
             if (notes.isNotEmpty()) {
-                hints = withContext(Dispatchers.Default) { suggester.nextNotes(notes, limit = 5).mapTo(LinkedHashSet()) { it.pitch } }
+                val next = withContext(Dispatchers.Default) { suggester.nextNotes(notes, PIANO, limit = 5) }
+                hints = next.mapTo(LinkedHashSet()) { it.pitch }
                 // Os acordes trocados a cada nota piscariam: eles esperam a mão respirar.
                 delay(CHORD_DELAY)
             }
-            chords = withContext(Dispatchers.Default) { suggester.chords(notes, current) }
+            val (found, four) = withContext(Dispatchers.Default) { suggester.keyOf(notes) to suggester.chords(notes, current) }
+            key = found
+            chords = four
         }
     }
 
@@ -109,8 +120,9 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
         val suggester = Suggester(scale = scale)
         return withContext(Dispatchers.Default) {
             val groove = take.groove()
+            // A ideia que se repete vai certa na grade: uma nota adiantada perderia o primeiro tempo a cada volta.
+            val more = suggester.complete(take.toNotes(groove, strength = 1f), groove.meter)
             val played = take.toNotes(groove, strength = 0.7f)
-            val more = suggester.complete(played)
             val chords = more.chords.flatMapIndexed { i, mark ->
                 val end = more.chords.getOrNull(i + 1)?.tick ?: more.end
                 close(mark.chord).map { Note(mark.tick, end - mark.tick, it, 64) }
@@ -120,8 +132,10 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
                 .map { if (it.end > more.start) it.copy(length = more.start - it.start) else it }
             songOf(
                 id, title, groove,
-                listOf(Track(Role.MELODY, timbre, before + more.notes),
-                    Track(Role.HARMONY, timbre, chords, sound = TrackSound(gainDb = -8f))),
+                listOf(
+                    Track(Role.MELODY, timbre, before + more.notes, sound = TrackSound(reverb = NotesState.ROOM)),
+                    Track(Role.HARMONY, chordTimbre(timbre), chords, sound = TrackSound(gainDb = -8f, reverb = NotesState.ROOM)),
+                ),
             ) to more.start
         }
     }
@@ -135,6 +149,7 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
         const val PAUSE_SECONDS = 5.0
         const val MOST_NOTES = 64
         const val CHORD_DELAY = 260L
+        val PIANO = 21..108
 
         /** Tiques em um segundo, a 120 batidas. Para sugerir, o andamento exato não faz diferença. */
         const val TICKS = Song.PPQ * 2

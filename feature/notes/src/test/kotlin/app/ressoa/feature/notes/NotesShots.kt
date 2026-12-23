@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -50,7 +51,10 @@ class NotesShots {
         )
         val screen: @Composable (Modifier) -> Unit = { NotesScreen(state, glow, {}, {}, {}, it) }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxHeight < 560.dp || maxWidth >= 840.dp) {
+            if (maxWidth <= 600.dp && maxHeight <= 400.dp) {
+                // Tela dividida: o tamanho já é o do miolo, sem o alto e sem a barra.
+                screen(Modifier)
+            } else if (maxHeight < 560.dp || maxWidth >= 840.dp) {
                 Row {
                     AreaBar(tabs, 1, {}, glow, vertical = true)
                     Column(Modifier.weight(1f)) { Spacer(Modifier.height(48.dp)); screen(Modifier.weight(1f)) }
@@ -85,14 +89,12 @@ class NotesShots {
     }
 
     @Test
-    fun teclado() = shoot("teclado", Look.all)
+    fun teclado() = shoot("teclado", Look.all + Look.split)
 
     @Test
     fun `teclado com sugestoes`() {
         play(60, 62, 64, 67)
-        bench.waitFor("as próximas notas") { state.coach.hints.isNotEmpty() }
-        pass(400)
-        bench.waitFor("os acordes") { state.coach.chords.size == 4 }
+        bench.advised()
         shoot("sugestoes", Look.main + Look.ENGLISH) { hold(60) }
     }
 
@@ -101,8 +103,8 @@ class NotesShots {
         state.show(NotesTab.GRID)
         state.tune(Scale(2, ScaleKind.NORTHEASTERN))
         play(62, 66, 69)
-        bench.waitFor("as sugestões") { state.coach.hints.isNotEmpty() }
-        shoot("grade", Look.all)
+        bench.advised()
+        shoot("grade", Look.all + Look.split)
     }
 
     @Test
@@ -114,13 +116,13 @@ class NotesShots {
     @Test
     fun teremim() {
         state.show(NotesTab.THEREMIN)
-        shoot("teremim", Look.all) { hold(64) }
+        shoot("teremim", Look.all + Look.split) { hold(64) }
     }
 
     @Test
     fun bateria() {
         state.show(NotesTab.DRUMS)
-        shoot("bateria", Look.all)
+        shoot("bateria", Look.all + Look.split)
     }
 
     @Test
@@ -134,6 +136,8 @@ class NotesShots {
     fun timbres() = shoot("timbres") {
         onNodeWithContentDescription("Timbre", substring = true).performClick()
         repeat(8) { ShadowLooper.idleMainLooper(); mainClock.advanceTimeBy(100) }
+        // Com a máquina ocupada, a gaveta demora mais a chegar.
+        bench.waitFor("a gaveta") { mainClock.advanceTimeBy(20); onAllNodesWithText("Cravo").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Cravo").performClick()
     }
 
@@ -148,6 +152,27 @@ class NotesShots {
         play(60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60)
         state.toggleRecording("Gravação")
         bench.waitFor("a fita") { state.draft != null }
-        shoot("gravado", Look.all)
+        shoot("gravado", Look.all + Look.split)
+    }
+
+    @Test
+    fun andamento() {
+        state.toggleRecording("Gravação")
+        play(60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60)
+        state.toggleRecording("Gravação")
+        bench.waitFor("a fita") { state.draft != null }
+        shoot("andamento", Look.main + Look.ENGLISH + Look.TABLET + Look.split) {
+            onNodeWithContentDescription("120", substring = true).performClick()
+            repeat(8) { ShadowLooper.idleMainLooper(); mainClock.advanceTimeBy(100) }
+        }
+    }
+
+    @Test
+    fun descartado() {
+        state.toggleRecording("Gravação")
+        play(60, 67, 69, 67)
+        state.toggleRecording("Gravação")
+        bench.waitFor("a fita") { state.draft != null }
+        shoot("descartado", listOf(Look.DARK, Look.LIGHT, Look.BIG_TEXT, Look.LANDSCAPE)) { state.undoRemove(); state.discard() }
     }
 }

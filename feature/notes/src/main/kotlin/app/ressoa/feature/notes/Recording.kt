@@ -2,12 +2,13 @@ package app.ressoa.feature.notes
 
 import androidx.compose.runtime.Immutable
 import app.ressoa.theory.KeyMark
-import app.ressoa.theory.MeterMark
+import app.ressoa.theory.MasterSound
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
+import app.ressoa.theory.TrackSound
 import app.ressoa.theory.mix.AutoMix
 import app.ressoa.theory.record.Groove
 import app.ressoa.theory.record.LiveRecorder
@@ -23,11 +24,17 @@ internal data class PartKey(val role: Role, val timbre: String)
 internal class Recorder(private val start: Double) {
     private val parts = LinkedHashMap<PartKey, LiveRecorder>()
 
-    fun on(part: PartKey, midi: Int, force: Float, seconds: Double) =
-        parts.getOrPut(part, ::LiveRecorder).liveOn(midi, (force * 127).roundToInt(), seconds - start)
+    /** A faixa em que cada nota presa nasceu: o timbre pode trocar antes de o dedo sair. */
+    private val born = HashMap<Pair<Role, Int>, PartKey>()
 
-    fun off(part: PartKey, midi: Int, seconds: Double) {
-        parts[part]?.liveOff(midi, seconds - start)
+    fun on(part: PartKey, midi: Int, force: Float, seconds: Double) {
+        off(part.role, midi, seconds)
+        born[part.role to midi] = part
+        parts.getOrPut(part, ::LiveRecorder).liveOn(midi, (force * 127).roundToInt(), seconds - start)
+    }
+
+    fun off(role: Role, midi: Int, seconds: Double) {
+        parts[born.remove(role to midi)]?.liveOff(midi, seconds - start)
     }
 
     /** Nulo se ninguém tocou nada. */
@@ -49,10 +56,15 @@ internal class Recording(private val parts: List<Pair<PartKey, Take>>) {
 
     fun groove(): Groove = whole.groove()
 
+    /** O andamento que a pessoa disse, com o resto da conta como estava em [before]. */
+    fun groove(bpm: Double, tapped: Boolean, before: Groove): Groove = whole.groove(bpm, tapped).startedLike(before)
+
     /** A gravação como música, pronta para tocar e para ir para Criar. Demora: fora da thread da tela. */
     fun song(id: String, title: String, groove: Groove, strength: Float): Song {
         val placed = whole.toNotes(groove, strength = strength).groupBy({ it.pitch / PART }) { it.copy(pitch = it.pitch % PART) }
-        return songOf(id, title, groove, parts.mapIndexed { i, (key, _) -> Track(key.role, key.timbre, placed[i].orEmpty()) })
+        val sound = TrackSound(reverb = NotesState.ROOM)
+        val tracks = parts.mapIndexed { i, (key, _) -> Track(key.role, key.timbre, placed[i].orEmpty(), sound = sound) }
+        return songOf(id, title, groove, tracks)
     }
 
     private companion object {
@@ -60,9 +72,9 @@ internal class Recording(private val parts: List<Pair<PartKey, Take>>) {
     }
 }
 
-/** Fecha os compassos, acha o tom e a cifra e mede o volume. */
+/** Fecha os compassos e acha o tom e a cifra. A fita soa como a mão tocou: sem compressor nem volume de música pronta. */
 internal fun songOf(id: String, title: String, groove: Groove, tracks: List<Track>): Song {
-    val meter = MeterMark(0, 4, 4)
+    val meter = groove.meter
     val end = tracks.maxOf { track -> track.notes.maxOfOrNull(Note::end) ?: 0 }
     // Soltar a última nota um pouco depois da barra não merece um compasso vazio a mais.
     val length = maxOf((end - groove.grid / 2 + meter.barTicks - 1) / meter.barTicks, 1) * meter.barTicks
@@ -72,8 +84,10 @@ internal fun songOf(id: String, title: String, groove: Groove, tracks: List<Trac
     val pitched = whole.filter { it.role != Role.DRUMS }.flatMap { it.notes }.sortedBy { it.start }
     val song = Song(
         id = id, title = title, tracks = whole, lengthTicks = length, tempos = listOf(TempoMark(0, groove.bpm)), meters = listOf(meter),
-        keys = listOf(KeyMark(0, Suggester().keyOf(pitched))),
+        keys = listOf(KeyMark(0, Suggester().keyOf(pitched))), master = MasterSound(glue = 0f),
     )
-    val named = if (pitched.isEmpty()) song else song.copy(chords = Harmony.infer(song))
-    return named.copy(master = named.master.copy(gainDb = AutoMix.level(named)))
+    return if (pitched.isEmpty()) song else song.copy(chords = Harmony.infer(song))
 }
+
+/** A fita como música da área Criar, onde todas soam com a mesma força. */
+internal fun Song.finished(): Song = copy(master = MasterSound()).let { it.copy(master = it.master.copy(gainDb = AutoMix.level(it))) }

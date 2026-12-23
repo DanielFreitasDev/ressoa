@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SideGuards
+import app.ressoa.design.noteName
 import app.ressoa.design.stageTouch
 import app.ressoa.design.upTo
 import app.ressoa.theory.Pitch
@@ -53,11 +56,13 @@ internal class Span(val low: Float, val high: Float) {
     fun place(pitch: Float, width: Float): Float = (pitch - low) / (high - low) * width
 
     companion object {
+        /** A nota do meio do palco, onde o timbre canta melhor. */
+        fun middle(timbre: TimbreInfo?): Int = timbre?.let { ((it.low + it.high) / 2).coerceIn(48, 72) } ?: 60
+
         /** Duas oitavas em pé e três deitado, a partir da tônica, na região em que o timbre canta melhor. */
         fun of(scale: Scale, timbre: TimbreInfo?, width: Dp): Span {
             val octaves = if (width > 520.dp) 3 else 2
-            val middle = timbre?.let { ((it.low + it.high) / 2).coerceIn(48, 72) } ?: 60
-            val start = middle - octaves * 6
+            val start = middle(timbre) - octaves * 6
             val tonic = start - (start - scale.tonic).mod(12).let { if (it > 6) it - 12 else it }
             // Meio semitom de folga: a tônica das pontas também tem os dois lados.
             return Span(tonic - 0.75f, tonic + octaves * 12 + 0.75f)
@@ -74,6 +79,7 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val style = RessoaType.tiny.upTo(16.dp)
+    val flats = state.scale.prefersFlats
     BoxWithConstraints(modifier.clipToBounds().stageFocus(LocalStage.current).stageTouch()) {
         val span = remember(state.scale, state.thereminTimbre, maxWidth) { Span.of(state.scale, Timbres[state.thereminTimbre], maxWidth) }
         val notes = remember(span, state.scale) { state.scale.notesBetween(span.low.toInt(), span.high.toInt()).filter { it > span.low } }
@@ -83,7 +89,7 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
         val touched = remember(span, state, view) { ThereminTouch(state, span, view, marks) { version++ } }
         Spacer(
             Modifier.fillMaxSize().fingers(span, touched).drawWithCache {
-                val names = notes.map { measurer.measure(Pitch.className(it, english), style, maxLines = 1) }
+                val names = notes.map { measurer.measure(noteName(Pitch.className(it, english, flats)), style, maxLines = 1) }
                 val step = notes.zipWithNext { a, b -> span.place(b.toFloat(), size.width) - span.place(a.toFloat(), size.width) }
                     .minOrNull() ?: size.width
                 val all = names.maxOfOrNull { it.size.width } ?: 0
@@ -98,7 +104,7 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
                         val hold = step * snap * 0.42f
                         if (hold > 1f) drawRect(m.outline.copy(alpha = 0.22f), Offset(x - hold, 0f), Size(hold * 2, size.height - foot))
                         val thick = (if (tonic) 2.4.dp else 1.dp).toPx()
-                        drawLine(if (tonic) m.resting else m.outline, Offset(x, 0f), Offset(x, size.height - foot), thick)
+                        drawLine(if (tonic) m.resting else m.wire, Offset(x, 0f), Offset(x, size.height - foot), thick)
                         // Com nomes demais para a largura, ficam os da tônica e os da quinta.
                         val fits = all + 3.dp.toPx() < step || tonic || (midi - state.scale.tonic).mod(12) == 7
                         val left = (x - names[i].size.width / 2f).coerceIn(0f, size.width - names[i].size.width)
@@ -115,11 +121,12 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
                 }
             },
         )
+        SideGuards(Modifier.align(Alignment.CenterStart), Modifier.align(Alignment.CenterEnd))
         for (midi in notes) {
             val wide = maxWidth / notes.size
             Box(
                 Modifier.offset(maxWidth * span.place(midi.toFloat(), 1f) - wide / 2).width(wide).fillMaxHeight().semantics {
-                    contentDescription = Pitch.name(midi, english)
+                    contentDescription = Pitch.name(midi, english, flats)
                     role = Role.Button
                     onClick {
                         scope.launch {
@@ -147,6 +154,8 @@ private class ThereminTouch(
     private fun time(event: PointerEvent) = event.changes.maxOf { it.uptimeMillis } / 1000.0
 
     private fun mark(finger: Long, pitch: Float, at: Offset, size: IntSize) {
+        // Um dedo a mais do que as vozes não toca, e um anel nele mentiria.
+        if (!state.theremin.sounds(finger)) return
         marks[finger] = Offset(span.place(pitch, size.width.toFloat()), at.y.coerceIn(0f, size.height.toFloat()))
         moved()
     }

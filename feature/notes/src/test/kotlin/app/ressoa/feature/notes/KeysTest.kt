@@ -221,8 +221,8 @@ class KeysTest {
         bench.quiet()
         assertTrue(bench.hub.engine.idle)
         val map = GridMap(state.scale, 6, 7)
-        val notes = (0 until 42).mapNotNull { map.midi(it % 6, it / 6) }
+        val notes = (0 until 42).map { map.midi(it % 6, it / 6) }
         assertTrue(notes.all { it in state.scale } && 62 in notes)
-        assertEquals(5, map.midi(0, 1)!! - map.midi(0, 0)!!, "as fileiras sobem em quartas")
+        assertEquals(5, map.midi(0, 1) - map.midi(0, 0), "as fileiras sobem em quartas")
     }
 }

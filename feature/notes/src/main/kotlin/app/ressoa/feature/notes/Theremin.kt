@@ -3,7 +3,6 @@ package app.ressoa.feature.notes
 import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.LiveNotes
 import app.ressoa.playback.SoundHub
-import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -12,7 +11,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.log10
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** As notas em volta de um ponto do teremim. */
@@ -45,11 +43,13 @@ internal object Snap {
 }
 
 /**
- * As vozes do teremim. Cada dedo tem um canal só dele, porque o brilho e o volume são do canal. A altura, o brilho e o volume vão por
- * controles que o motor alisa: entre dois avisos da tela não há degrau.
+ * As vozes do teremim. Cada dedo tem um canal só dele, porque o brilho e o volume são do canal: com a aba aberta, ele usa todos os canais
+ * ao vivo, e [voiced] põe o timbre em um deles antes da nota. A altura, o brilho e o volume vão por controles que o motor alisa: entre
+ * dois avisos da tela não há degrau.
  */
 internal class Theremin(
-    private val hub: SoundHub, private val scope: CoroutineScope, private val onStart: (midi: Int, force: Float, seconds: Double) -> Unit,
+    private val hub: SoundHub, private val scope: CoroutineScope, private val voiced: (channel: Int) -> Unit,
+    private val onStart: (midi: Int, force: Float, seconds: Double) -> Unit,
     private val onEnd: (midi: Int, seconds: Double) -> Unit,
 ) {
     private class Voice(val channel: Int, val id: Int, var midi: Int, val force: Float) {
@@ -57,6 +57,9 @@ internal class Theremin(
         var going = midi
         var since = 0.0
         var level = 0f
+
+        /** O que desfaz a mudança de volume do brilho. */
+        var even = 0f
         var levelAt = 0.0
 
         /** Leva o volume até a última medida, se a caneta parar de mandar. */
@@ -66,18 +69,26 @@ internal class Theremin(
     private val voices = LinkedHashMap<Long, Voice>()
 
     /** Os canais soltos, do que está quieto há mais tempo ao que acabou de soar: o fim de uma nota não é cortado por outra. */
-    private val free = ArrayDeque((0 until VOICES).map { FIRST_CHANNEL + it })
+    private val free = ArrayDeque(CHANNELS)
+
+    /** O volume que cada brilho muda no timbre de agora, ou nulo enquanto não foi medido. */
+    var evenness: Evenness? = null
 
     val busy: Boolean get() = voices.isNotEmpty()
+
+    /** O dedo tem voz. Com mais dedos do que canais, os últimos não têm. */
+    fun sounds(finger: Long): Boolean = finger in voices
 
     /** [level] é o volume de 0 a 1, já com o que a caneta mediu. */
     fun press(finger: Long, pitch: Float, bright: Float, level: Float, seconds: Double) {
         lift(finger, seconds)
         val channel = free.removeFirstOrNull() ?: return
+        voiced(channel)
         // Antes da nota: um canal calado vai direto ao valor, sem varredura no ataque.
-        shine(channel, bright, pitch)
-        hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(level), channel)
+        val even = shine(channel, bright, pitch)
+        hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(level, even), channel)
         val voice = Voice(channel, hub.note(pitch, FORCE, channel), pitch.roundToInt(), FORCE)
+        voice.even = even
         voice.since = seconds
         voice.level = level
         voice.levelAt = seconds
@@ -88,7 +99,8 @@ internal class Theremin(
     fun move(finger: Long, pitch: Float, bright: Float, seconds: Double) {
         val voice = voices[finger] ?: return
         hub.engine.live.slide(voice.id, pitch, SLIDE_SECONDS)
-        shine(voice.channel, bright, pitch)
+        voice.even = shine(voice.channel, bright, pitch)
+        hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(voice.level, voice.even), voice.channel)
         follow(voice, pitch, seconds)
     }
 
@@ -102,12 +114,12 @@ internal class Theremin(
         voice.levelAt = maxOf(seconds, voice.levelAt)
         voice.level += (level - voice.level) * (1 - exp(-passed / PRESSURE_SECONDS)).toFloat()
         if (!last) return
-        hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(voice.level), voice.channel)
+        hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(voice.level, voice.even), voice.channel)
         voice.rest?.cancel()
         voice.rest = scope.launch {
             delay(REST_MILLIS)
             voice.level = level
-            hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(level), voice.channel)
+            hub.engine.live.setChannel(ChannelControl.GAIN_DB, decibels(level, voice.even), voice.channel)
         }
     }
 
@@ -122,25 +134,25 @@ internal class Theremin(
 
     fun liftAll(seconds: Double) {
         voices.keys.toList().forEach { lift(it, seconds) }
-        repeat(VOICES) { hub.engine.live.releaseAll(FIRST_CHANNEL + it) }
+        CHANNELS.forEach(hub.engine.live::releaseAll)
     }
 
     /** Devolve os canais como estavam: outras áreas também tocam neles. */
-    fun reset() = repeat(VOICES) {
-        hub.engine.live.setChannel(ChannelControl.GAIN_DB, 0f, FIRST_CHANNEL + it)
-        hub.engine.live.setChannel(ChannelControl.LOW_PASS_HZ, 0f, FIRST_CHANNEL + it)
-        hub.engine.live.setChannel(ChannelControl.DRIVE, 0f, FIRST_CHANNEL + it)
+    fun reset(channels: List<Int> = CHANNELS) = channels.forEach {
+        hub.engine.live.setChannel(ChannelControl.GAIN_DB, 0f, it)
+        hub.engine.live.setChannel(ChannelControl.LOW_PASS_HZ, 0f, it)
+        hub.engine.live.setChannel(ChannelControl.DRIVE, 0f, it)
     }
 
     /**
-     * Embaixo o som é abafado; em cima ele se abre e ganha harmônicos, que é o que se ouve de brilho em um timbre quase puro. O corte
-     * acompanha a nota: no mesmo ponto do palco, uma aguda não fica mais fraca que uma grave.
+     * Embaixo o som é abafado; em cima ele se abre e ganha harmônicos, que é o que se ouve de brilho em um timbre quase puro. Devolve os
+     * decibéis que mantêm o volume.
      */
-    private fun shine(channel: Int, bright: Float, pitch: Float) {
-        val b = bright.coerceIn(0f, 1f)
-        val cut = Pitch.midiToHz(pitch.toDouble()).toFloat() * 1.25f * 2f.pow(b * 5f)
-        hub.engine.live.setChannel(ChannelControl.LOW_PASS_HZ, cut.coerceAtMost(18_000f), channel)
-        hub.engine.live.setChannel(ChannelControl.DRIVE, ((b - 0.3f) / 0.7f).coerceAtLeast(0f) * 0.75f, channel)
+    private fun shine(channel: Int, bright: Float, pitch: Float): Float {
+        val shine = evenness?.shine(pitch, bright) ?: Shine.of(pitch, bright)
+        hub.engine.live.setChannel(ChannelControl.LOW_PASS_HZ, shine.cutHz, channel)
+        hub.engine.live.setChannel(ChannelControl.DRIVE, shine.drive, channel)
+        return shine.gainDb
     }
 
     /** Escreve em notas o que a mão faz: só vale a altura em que ela se demora, e não as que ela atravessa. */
@@ -160,8 +172,8 @@ internal class Theremin(
     }
 
     companion object {
-        const val FIRST_CHANNEL = LiveNotes.FIRST_CHANNEL + 3
-        const val VOICES = 5
+        /** Primeiro os que as outras abas não usam: o fim de uma nota do teclado não é cortado por quem passa para cá. */
+        val CHANNELS = (3 until LiveNotes.CHANNELS).map { LiveNotes.FIRST_CHANNEL + it } + (0..2).map { LiveNotes.FIRST_CHANNEL + it }
         const val FORCE = 0.85f
         const val SLIDE_SECONDS = 0.03f
         const val STAY_SECONDS = 0.07
@@ -169,6 +181,7 @@ internal class Theremin(
         const val REST_MILLIS = 40L
 
         /** O ouvido sente o volume em proporção. No zero a caneta mal encosta, e o som quase some. */
-        fun decibels(level: Float): Float = if (level < 0.001f) -60f else (30 * log10(level)).coerceIn(-60f, 0f)
+        fun decibels(level: Float, even: Float = 0f): Float =
+            if (level < 0.001f) -60f else ((30 * log10(level)).coerceAtMost(0f) + even).coerceAtLeast(-60f)
     }
 }

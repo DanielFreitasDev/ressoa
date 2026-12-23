@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import kotlin.math.roundToInt
 
 enum class NotesTab { KEYS, GRID, THEREMIN, DRUMS }
 
@@ -88,10 +89,16 @@ class NotesState(
     internal var lit by mutableStateOf<Set<Int>>(emptySet())
         private set
 
-    var recording by mutableStateOf(false)
+    /** Quando a gravação começou, no relógio de [seconds], ou nulo. */
+    internal var recordedFrom by mutableStateOf<Double?>(null)
         private set
+    val recording: Boolean get() = recordedFrom != null
 
     internal var draft by mutableStateOf<Draft?>(null)
+        private set
+
+    /** A fita que acabou de sair da tela e ainda pode voltar. */
+    internal var removed by mutableStateOf<Draft?>(null)
         private set
 
     /** O app está escrevendo a continuação. */
@@ -105,11 +112,11 @@ class NotesState(
     private val now = { SystemClock.uptimeMillis() / 1000.0 }
     internal val coach = Coach(scope, now)
     internal val hand = Hand(hub, Hand.CHANNEL, ::onNote, ::onNoteEnd)
-    internal val beats = Beats(hub, scope, ::onHit) { recorder?.off(PartKey(Role.DRUMS, kit.id), it.midi, now()) }
+    internal val beats = Beats(hub, scope, ::onHit) { recorder?.off(Role.DRUMS, it.midi, now()) }
     internal val theremin = Theremin(
-        hub, scope,
+        hub, scope, { voice(it, thereminTimbre) },
         { midi, force, at -> recorder?.on(PartKey(Role.MELODY, thereminTimbre), midi, force, at); hear(midi) },
-        { midi, at -> recorder?.off(PartKey(Role.MELODY, thereminTimbre), midi, at) },
+        { midi, at -> recorder?.off(Role.MELODY, midi, at) },
     )
 
     /** O mesmo relógio dos toques. */
@@ -125,6 +132,13 @@ class NotesState(
     private var opening: Job? = null
     private var trying: Job? = null
     private var shaping: Job? = null
+    private var forgetting: Job? = null
+
+    /** A fita que esta gravação tirou da tela: volta se ninguém tocar nada. */
+    private var replaced: Draft? = null
+
+    /** O que cada timbre pede ao teremim. Medir leva um instante, e a pessoa vai e volta entre os mesmos. */
+    private val evenness = HashMap<String, Evenness>()
     private var chordNotes: List<Int> = emptyList()
     private var chordDown = 0.0
     private var chordEnd: Job? = null
@@ -157,7 +171,7 @@ class NotesState(
                     changed.forEach { t -> SavedTimbre.patch(t.kind, t.json)?.let { hub.bank.put(t.id, it) } }
                 }
                 mine = list
-                changed.forEach { t -> voiced.entries.removeAll { it.value == t.id } }
+                changed.forEach { t -> voiced.entries.removeAll { it.value == t.id }; evenness.remove(t.id) }
                 if (shown) voiceAll()
             }
         }
@@ -177,11 +191,20 @@ class NotesState(
     internal fun leave() {
         if (!shown) return
         shown = false
-        hush()
+        rest()
         if (deck.playing.value) hub.pause(deck)
         theremin.reset()
         repeat(LiveNotes.CHANNELS) { hub.engine.live.setChannel(ChannelControl.REVERB, 0f, LiveNotes.FIRST_CHANNEL + it) }
         hub.coolDown()
+    }
+
+    /** A tela deixou de ser vista: nada fica soando, e o que "Completar" ainda ia tocar não começa sozinho. */
+    internal fun rest() {
+        hush()
+        if (!completing) return
+        shaping?.cancel()
+        // Cancelado antes de começar, o trabalho não chega ao fim que desligaria isto.
+        completing = false
     }
 
     /** Solta tudo o que está preso, quando a superfície de tocar sai de vista. */
@@ -198,6 +221,8 @@ class NotesState(
         if (tab == this.tab) return
         touched = true
         hush()
+        // Os canais que o teremim pegou emprestados voltam limpos para o teclado, a bateria e os acordes.
+        if (this.tab == NotesTab.THEREMIN) theremin.reset(BORROWED)
         this.tab = tab
         coach.scale = scale.takeIf { tab == NotesTab.GRID }
         voiceAll()
@@ -214,16 +239,22 @@ class NotesState(
             else -> timbre
         }
 
-    /** Vale para a aba aberta: na Bateria, [id] é o de um conjunto. */
+    /**
+     * Vale para a aba aberta. Um timbre pedido na Bateria, que só toca conjuntos, abre o Teclado, e um conjunto pedido fora dela abre a
+     * Bateria.
+     */
     fun choose(id: String) {
         touched = true
-        trying?.cancel()
-        when (tab) {
-            NotesTab.DRUMS -> {
-                kit = Kit.byId(id) ?: return
+        // Antes da troca: a nota presa acaba com o som em que nasceu.
+        hush()
+        val set = Kit.byId(id)
+        if (set != null) show(NotesTab.DRUMS) else if (tab == NotesTab.DRUMS) show(NotesTab.KEYS)
+        when {
+            set != null -> {
+                kit = set
                 saveStand { it.copy(kit = id) }
             }
-            NotesTab.THEREMIN -> {
+            tab == NotesTab.THEREMIN -> {
                 thereminTimbre = id
                 saveStand { it.copy(theremin = id) }
             }
@@ -232,7 +263,6 @@ class NotesState(
                 scope.launch { data.preferences.update { it.copy(lastTimbre = id) } }
             }
         }
-        hush()
         voiceAll()
     }
 
@@ -241,6 +271,7 @@ class NotesState(
         trying?.cancel()
         hub.engine.live.releaseAll(CHORD_CHANNEL)
         trying = scope.launch {
+            if (tab == NotesTab.THEREMIN) theremin.reset(listOf(CHORD_CHANNEL))
             voice(CHORD_CHANNEL, id)
             withContext(Dispatchers.IO) { hub.bank.prepare(id) }
             val drums = Kit.byId(id) != null
@@ -304,16 +335,19 @@ class NotesState(
         if (!shown) return
         hand.reach = glideReach(Timbres[timbre])
         voice(Hand.CHANNEL, timbre)
-        voice(CHORD_CHANNEL, timbre)
+        voice(CHORD_CHANNEL, chordTimbre(timbre))
         voice(Beats.CHANNEL, kit.id)
-        repeat(Theremin.VOICES) { voice(Theremin.FIRST_CHANNEL + it, thereminTimbre) }
+        theremin.evenness = evenness[thereminTimbre]
         opening?.cancel()
         opening = scope.launch {
             loading = true
             withContext(Dispatchers.IO) { hub.bank.prepare(current) }
             loading = false
             // Os outros vêm depois, sem fazer ninguém esperar.
-            withContext(Dispatchers.IO) { listOf(timbre, kit.id, thereminTimbre).forEach { hub.bank.prepare(it) } }
+            withContext(Dispatchers.IO) { listOf(timbre, chordTimbre(timbre), kit.id, thereminTimbre).forEach { hub.bank.prepare(it) } }
+            val sung = thereminTimbre
+            if (tab != NotesTab.THEREMIN || sung in evenness) return@launch
+            theremin.evenness = Evenness.measure(hub.bank, sung, Span.middle(Timbres[sung])).also { evenness[sung] = it }
         }
     }
 
@@ -330,7 +364,7 @@ class NotesState(
     }
 
     private fun onNoteEnd(midi: Int) {
-        recorder?.off(PartKey(Role.MELODY, timbre), midi, now())
+        recorder?.off(Role.MELODY, midi, now())
         coach.off(midi)
     }
 
@@ -370,14 +404,15 @@ class NotesState(
     /** Toca um acorde sugerido. Ele soa enquanto o dedo fica, e pelo menos um instante. */
     internal fun pressChord(suggestion: ChordSuggestion) {
         endChord()
-        voice(CHORD_CHANNEL, timbre)
+        val sound = chordTimbre(timbre)
+        voice(CHORD_CHANNEL, sound)
         trying?.cancel()
         chordDown = now()
         chordNotes = suggestion.voicing
         chordIds = suggestion.voicing.map { hub.note(it.toFloat(), 0.62f, CHORD_CHANNEL) }
         lit = suggestion.voicing.toSet()
         suggestion.voicing.forEach {
-            recorder?.on(PartKey(Role.HARMONY, timbre), it, 0.62f, now())
+            recorder?.on(PartKey(Role.HARMONY, sound), it, 0.62f, now())
             coach.on(it, 0.62f, suggestion.chord)
         }
         hear(suggestion.voicing.first())
@@ -397,7 +432,7 @@ class NotesState(
         chordEnd?.cancel()
         chordIds.forEach(hub.engine.live::release)
         chordNotes.forEach {
-            recorder?.off(PartKey(Role.HARMONY, timbre), it, now())
+            recorder?.off(Role.HARMONY, it, now())
             coach.off(it)
         }
         chordIds = emptyList()
@@ -413,15 +448,22 @@ class NotesState(
         if (running == null) {
             if (deck.playing.value) hub.pause(deck)
             shaping?.cancel()
-            draft = null
-            recorder = Recorder(now())
-            recording = true
+            replaced = draft
+            draft?.let(::remove)
+            val from = now()
+            recorder = Recorder(from)
+            recordedFrom = from
             return
         }
         hush()
         recorder = null
-        recording = false
-        val recorded = running.stop(now()) ?: return
+        recordedFrom = null
+        val recorded = running.stop(now())
+        if (recorded == null) {
+            replaced?.let(::restore)
+            return
+        }
+        forget()
         shaping = scope.launch {
             val made = withContext(Dispatchers.Default) {
                 val groove = recorded.groove()
@@ -438,6 +480,20 @@ class NotesState(
     internal fun doubleTime() = reshape { it.copy(groove = it.groove?.doubled()) }
 
     internal fun halfTime() = reshape { it.copy(groove = it.groove?.halved()) }
+
+    /** Muda o andamento para [bpm]. Com [tapped], ele veio do dedo batendo no ritmo, e o número certo é procurado em volta. */
+    internal fun setTempo(bpm: Double, tapped: Boolean = false) = reshape { draft ->
+        val groove = draft.groove ?: return@reshape draft
+        draft.copy(groove = draft.recording?.groove(bpm.coerceIn(TEMPOS), tapped, groove))
+    }
+
+    /** Um número inteiro para cima ou para baixo. */
+    internal fun nudgeTempo(step: Int) = draft?.groove?.let { setTempo((it.bpm.roundToInt() + step).toDouble()) } ?: Unit
+
+    internal fun count(beats: Int) = reshape { it.copy(groove = it.groove?.counted(beats)) }
+
+    /** O primeiro tempo do compasso anda [steps] casas da grade. */
+    internal fun shift(steps: Int) = reshape { it.copy(groove = it.groove?.shifted(steps)) }
 
     /** O ajuste aparece na hora, e a música refeita chega um instante depois. */
     private fun reshape(change: (Draft) -> Draft) {
@@ -460,6 +516,7 @@ class NotesState(
         if (completing || recording) return
         completing = true
         hush()
+        forget()
         shaping?.cancel()
         shaping = scope.launch {
             try {
@@ -478,7 +535,37 @@ class NotesState(
     internal fun discard() {
         shaping?.cancel()
         if (deck.playing.value) hub.pause(deck)
+        draft?.let(::remove)
+    }
+
+    /** Traz de volta a fita que saiu. Desiste do que se começou a gravar no lugar dela. */
+    internal fun undoRemove() {
+        hush()
+        recorder = null
+        recordedFrom = null
+        restore(removed ?: return)
+    }
+
+    private fun remove(old: Draft) {
         draft = null
+        removed = old
+        forgetting?.cancel()
+        forgetting = scope.launch {
+            delay(UNDO_MILLIS)
+            removed = null
+        }
+    }
+
+    private fun restore(old: Draft) {
+        forget()
+        draft = old
+        deck.open(old.song, play = false)
+    }
+
+    private fun forget() {
+        forgetting?.cancel()
+        removed = null
+        replaced = null
     }
 
     /** Guarda e entrega o id para a área Criar abrir. */
@@ -486,7 +573,7 @@ class NotesState(
         val song = draft?.song ?: return
         if (deck.playing.value) hub.pause(deck)
         scope.launch {
-            data.songs.save(song, SongOrigin.RECORDED)
+            data.songs.save(withContext(Dispatchers.Default) { song.finished() }, SongOrigin.RECORDED)
             draft = null
             onSaved(song.id)
         }
@@ -494,14 +581,19 @@ class NotesState(
 
     internal companion object {
         const val CHORD_CHANNEL = LiveNotes.FIRST_CHANNEL + 2
+        private val BORROWED = listOf(Hand.CHANNEL, Beats.CHANNEL, CHORD_CHANNEL)
         const val SLOWEST = 50
         const val FASTEST = 200
+
+        /** Os andamentos que se pode dar a uma gravação. */
+        val TEMPOS = 30.0..300.0
         val ROLLS = listOf(2, 3, 4, 6, 8)
 
         /** Um pouco de sala: sem ela, o som seco cola no ouvido. */
         const val ROOM = 0.14f
         const val GLOW_MILLIS = 900L
         const val CHORD_SECONDS = 0.7
+        const val UNDO_MILLIS = 8_000L
         private val TASTE_DRUMS = listOf(Drum.KICK, Drum.HAT_CLOSED, Drum.SNARE, Drum.HAT_OPEN).map { it.midi }
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,9 +95,10 @@ fun NotesScreen(
         state.enter()
         onDispose { state.leave() }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { state.hush() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { state.rest() }
     var timbres by rememberSaveable { mutableStateOf(false) }
     var scales by rememberSaveable { mutableStateOf(false) }
+    var tempo by rememberSaveable { mutableStateOf(false) }
     val accent = { glow.value }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = isWide(maxWidth, maxHeight)
@@ -111,7 +113,7 @@ fun NotesScreen(
                     when {
                         state.tab == NotesTab.GRID -> GridPad(state, place.padding(horizontal = 6.dp))
                         state.tab == NotesTab.THEREMIN -> ThereminPad(state, place)
-                        state.tab == NotesTab.DRUMS && low ->
+                        state.tab == NotesTab.DRUMS && wide ->
                             DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp))
                         else -> StageArea(onFullScreen, place)
                     }
@@ -120,7 +122,7 @@ fun NotesScreen(
                 Headline(state, glow, sizes, Modifier.fillMaxWidth()) { timbres = true }
                 Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
                     Tabs(state, accent, sizes)
-                    Instrument(state, glow, sizes, low, { scales = true }, onToCreate)
+                    Instrument(state, glow, sizes, wide, low, { scales = true }, { tempo = true }, onToCreate)
                 }
             }
         }
@@ -129,6 +131,7 @@ fun NotesScreen(
             onFactory = { timbres = false; onFactory() }, kits = state.tab == NotesTab.DRUMS,
         )
         ScaleSheet(state, scales, accent) { scales = false }
+        TempoSheet(state, tempo, accent, low = maxHeight < 560.dp, slim = maxWidth < 340.dp) { tempo = false }
     }
 }
 
@@ -138,35 +141,45 @@ private fun Tabs(state: NotesState, accent: () -> Color, sizes: PlateSizes, modi
         stringResource(R.string.notes_keys), stringResource(R.string.notes_grid),
         stringResource(R.string.notes_theremin), stringResource(R.string.notes_drums),
     )
-    PlateTabs(labels, state.tab.ordinal, { state.show(NotesTab.entries[it]) }, accent, modifier, sizes.tabs)
+    // Com letra grande, a margem é o que falta para as quatro abas caberem.
+    val margin = if (LocalDensity.current.fontScale > 1.3f) 8.dp else 20.dp
+    PlateTabs(labels, state.tab.ordinal, { state.show(NotesTab.entries[it]) }, accent, modifier, sizes.tabs, margin)
 }
 
 /** A faixa da aba e o que se toca ou se ajusta embaixo dela; depois de gravar, a fita no lugar dos dois. */
 @Composable
 private fun Instrument(
-    state: NotesState, glow: State<Color>, sizes: PlateSizes, low: Boolean, onScale: () -> Unit, onToCreate: (String) -> Unit,
+    state: NotesState, glow: State<Color>, sizes: PlateSizes, wide: Boolean, low: Boolean, onScale: () -> Unit, onTempo: () -> Unit,
+    onToCreate: (String) -> Unit,
 ) {
     val accent = { glow.value }
     val surface = if (low) 132.dp else sizes.pads * 2 + sizes.wheel
     state.draft?.let { draft ->
-        DraftPanel(state, draft, glow, sizes.pads * 0.86f, onToCreate, Modifier.height(sizes.strip + surface))
+        DraftPanel(state, draft, glow, sizes.pads * 0.86f, onTempo, onToCreate, Modifier.height(sizes.strip + surface))
         return
     }
     Box(Modifier.fillMaxWidth().height(sizes.strip)) {
-        when (state.tab) {
-            NotesTab.KEYS -> ChordStrip(state)
-            NotesTab.GRID -> GridStrip(state, onScale)
-            NotesTab.THEREMIN -> ThereminStrip(state, accent, onScale)
-            NotesTab.DRUMS -> KitStrip(state, accent)
+        val removed = state.removed
+        when {
+            removed != null -> RemovedStrip(state, removed)
+            state.tab == NotesTab.THEREMIN -> ThereminStrip(state, accent, onScale)
+            state.tab == NotesTab.DRUMS -> KitStrip(state, accent)
+            state.tab == NotesTab.GRID && sizes.low -> Row {
+                ScaleKey(state, onScale, Modifier.width(52.dp), bare = true)
+                ChordStrip(state)
+            }
+            else -> ChordStrip(state)
         }
     }
     when (state.tab) {
         NotesTab.KEYS -> KeyBoard(state, accent, Modifier.height(surface))
         NotesTab.DRUMS -> {
-            if (!low) DrumPads(state, Modifier.fillMaxWidth().height(surface).padding(horizontal = 8.dp))
+            if (!wide) DrumPads(state, Modifier.fillMaxWidth().height(surface).padding(horizontal = 8.dp))
             RollControls(state, accent, sizes)
         }
-        else -> Spacer(Modifier.height(sizes.gap))
+        // Em uma tira de tela dividida, a linha da escala vale uma fileira da grade: o desenho dela vai para a faixa dos acordes.
+        NotesTab.GRID -> if (!sizes.low) ScaleKey(state, onScale, Modifier.height(48.dp).padding(horizontal = 12.dp))
+        NotesTab.THEREMIN -> Spacer(Modifier.height(sizes.gap))
     }
 }
 
@@ -182,11 +195,11 @@ private fun LongKeyboard(
         StageArea(onFullScreen, Modifier.weight(1f).fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically) {
             Headline(state, glow, sizes, Modifier.weight(1f), onTimbres)
-            Tabs(state, accent, sizes, Modifier.weight(1f))
+            Tabs(state, accent, sizes, Modifier.weight(1.2f))
         }
         Column(Modifier.stageClear(LocalStage.current, StageEdge.BOTTOM, StageEdge.START, StageEdge.END)) {
             Row(Modifier.height(sizes.strip), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { ChordStrip(state) }
+                Box(Modifier.weight(1f)) { state.removed?.let { RemovedStrip(state, it) } ?: ChordStrip(state) }
                 Map(state, piano, accent, Modifier.weight(1f))
             }
             Keys(state, piano, Modifier.height(keys))
@@ -216,7 +229,7 @@ private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, m
                 Icon(RessoaIcons.Down, null, Modifier.size(20.dp), tint = m.resting)
             }
         }
-        if (state.recording) RecordClock()
+        state.recordedFrom?.let { RecordClock(state, it) }
         val now = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())
         val title = stringResource(R.string.notes_recording_title, now)
         val red = m.warning
@@ -234,14 +247,15 @@ private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, m
     }
 }
 
-/** Só este texto recompõe a cada segundo. */
+/** Só este texto recompõe a cada segundo. A conta sai do começo da gravação: girar a tela no meio não a zera. */
 @Composable
-private fun RecordClock() {
-    var seconds by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
+private fun RecordClock(state: NotesState, from: Double) {
+    var seconds by remember(from) { mutableIntStateOf((state.seconds() - from).toInt()) }
+    LaunchedEffect(from) {
         while (true) {
-            delay(1000)
-            seconds++
+            val passed = state.seconds() - from
+            seconds = passed.toInt()
+            delay(((1 - passed % 1) * 1000).toLong() + 1)
         }
     }
     Text(clock(seconds), Modifier.padding(end = 10.dp), Ressoa.material.grain, style = RessoaType.readout, maxLines = 1)

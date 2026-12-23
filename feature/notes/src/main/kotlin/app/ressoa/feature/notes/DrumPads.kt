@@ -32,7 +32,9 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Ressoa
@@ -97,7 +99,9 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
             Modifier.fillMaxSize().fingers(drums, touched).drawWithCache {
                 val wide = size.width / COLUMNS
                 val tall = size.height / ROWS
-                val names = drums.map { measurer.fit(if (english) it.en else it.pt, style, (wide - 6.dp.toPx()).toInt()) }
+                // Em uma faixa estreita e alta sobra altura embaixo do desenho, e os nomes compridos usam duas linhas.
+                val spare = tall - wide >= style.lineHeight.toPx() * 2
+                val names = drums.map { measurer.fit(if (english) it.en else it.pt, style, (wide - 6.dp.toPx()).toInt(), spare) }
                 val foot = names.maxOf { it.size.height } + 3.dp.toPx()
                 val reach = minOf(wide / 2 - 6.dp.toPx(), (tall - foot) / 2 - 4.dp.toPx())
                 onDrawBehind {
@@ -139,11 +143,19 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
     }
 }
 
-/** O nome inteiro em uma linha: a letra se estreita e, se ainda não couber, diminui. Nome cortado não diz qual é a peça. */
-private fun TextMeasurer.fit(text: String, style: TextStyle, width: Int): TextLayoutResult {
+/**
+ * O nome inteiro: a letra se estreita e, se ainda não couber, passa para duas linhas, com [spare], ou diminui. Nome cortado não diz qual é
+ * a peça.
+ */
+private fun TextMeasurer.fit(text: String, style: TextStyle, width: Int, spare: Boolean): TextLayoutResult {
     val cuts = listOf(style) + RessoaType.detailCuts.drop(1).map { it.copy(fontSize = style.fontSize, lineHeight = style.lineHeight) }
     val tries = cuts.map { measure(text, it, maxLines = 1) }
     tries.firstOrNull { it.size.width <= width }?.let { return it }
+    if (spare) {
+        val words = text.split(' ')
+        val cut = cuts.firstOrNull { cut -> words.all { measure(it, cut).size.width <= width } }?.copy(textAlign = TextAlign.Center)
+        if (cut != null) return measure(text, cut, maxLines = 2, constraints = Constraints(maxWidth = width))
+    }
     val shrink = width.toFloat() / tries.last().size.width * 0.98f
     return measure(text, cuts.last().copy(fontSize = style.fontSize * shrink), overflow = TextOverflow.Ellipsis, maxLines = 1)
 }

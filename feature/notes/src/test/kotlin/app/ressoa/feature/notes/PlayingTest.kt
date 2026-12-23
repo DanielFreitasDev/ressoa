@@ -113,7 +113,8 @@ class PlayingTest {
         // As primeiras contas esquentam o código, como em um app já aberto.
         repeat(20) { play(60 + it % 5, 50); bench.waitFor("aquecer") { state.coach.hints.isNotEmpty() } }
         pass(6000)
-        state.hand.press(1, 60, 0.8f)
+        // Uma oitava acima das que aqueceram: as sugestões são outras, e a troca se vê.
+        state.hand.press(1, 72, 0.8f)
         val start = System.nanoTime()
         val old = state.coach.hints
         bench.waitFor("as próximas notas") { state.coach.hints !== old }
@@ -121,8 +122,7 @@ class PlayingTest {
         assertTrue(millis < 100, "$millis ms")
         assertTrue(state.coach.hints.size in 3..5)
         state.hand.lift(1)
-        pass(400)
-        bench.waitFor("os acordes") { state.coach.chords.size == 4 }
+        bench.advised()
         assertEquals(4, state.coach.chords.map { it.chord.root }.toSet().size)
     }
 

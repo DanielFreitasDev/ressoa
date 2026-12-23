@@ -7,9 +7,14 @@ import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
+import app.ressoa.engine.LoudnessMeter
 import app.ressoa.engine.OutputParam
+import app.ressoa.engine.SampleSource
+import app.ressoa.engine.SoundBank
 import app.ressoa.engine.SpeakerGuard
 import app.ressoa.playback.SongDeck
+import app.ressoa.playback.SoundHub
+import app.ressoa.shots.MuteOutput
 import app.ressoa.shots.muteHub
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +22,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -26,13 +33,13 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.assertTrue
 
-/** A área Notas montada com o motor de verdade e a saída muda. */
-internal class Bench {
+/** A área Notas montada com o motor de verdade e a saída muda. Com [recorded], os instrumentos gravados também soam. */
+internal class Bench(recorded: Boolean = false) {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     val scope = CoroutineScope(Dispatchers.Main + Job())
     val data = RessoaData(context, scope)
-    val hub = muteHub(context, scope)
-    val deck = SongDeck(hub, scope, prepare = {}, sweetSpot = { 60.0 })
+    val hub = if (recorded) SoundHub(context, scope, SoundBank(samples), ::MuteOutput) else muteHub(context, scope)
+    val deck = SongDeck(hub, scope, prepare = { hub.bank.prepare(it) }, sweetSpot = { 60.0 })
     val state = NotesState(hub, deck, data, scope)
 
     init {
@@ -52,6 +59,9 @@ internal class Bench {
         }
     }
 
+    /** As sugestões da última nota. Os acordes esperam pelo relógio dos toques, e a conta, pelo de verdade. */
+    fun advised() = waitFor("as sugestões") { pass(20); !state.coach.thinking && state.coach.chords.size == 4 }
+
     /** O que [block] lê do disco. Esperar parado travaria: a resposta volta por esta mesma thread. */
     fun <T : Any> read(block: suspend () -> T): T {
         var out: T? = null
@@ -64,6 +74,23 @@ internal class Bench {
 
     fun hear(seconds: Double) = Sound(hub.engine.render((seconds * Sound.RATE).toInt()))
 
+    /** Deixa o relógio dos toques andar. */
+    fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
+
+    fun play(midi: Int, millis: Long, gap: Long = 50) {
+        state.hand.press(1, midi, 0.8f)
+        pass(millis - gap)
+        state.hand.lift(1)
+        pass(gap)
+    }
+
+    /** Para de gravar e espera a fita. */
+    fun stop(): Draft {
+        state.toggleRecording("Gravação")
+        waitFor("a fita") { state.draft != null }
+        return state.draft!!
+    }
+
     /** Espera o que ainda soa acabar. */
     fun quiet() {
         hub.engine.render(Sound.RATE * 6)
@@ -73,6 +100,10 @@ internal class Bench {
     fun Screen(onToCreate: (String) -> Unit = {}, onFactory: () -> Unit = {}) =
         NotesScreen(state, rememberNotesGlow(state), {}, onToCreate, onFactory, Modifier.fillMaxSize())
 }
+
+private val samples = SampleSource { File("../../samples/src/main/assets/samples/$it").inputStream().buffered() }
+
+internal fun lufs(raw: FloatArray): Float = LoudnessMeter().use { it.add(raw); it.read().integrated }
 
 /** O que os testes medem em um som de dois canais intercalados, a 48 kHz. Tempos em segundos. */
 internal class Sound(val raw: FloatArray) {

@@ -16,8 +16,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import app.ressoa.design.RessoaTheme
+import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.Timbres
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -142,6 +144,69 @@ class ThereminTest {
         touch { up(0); up(1) }
         bench.quiet()
         assertTrue(bench.hub.engine.idle)
+    }
+
+    @Test
+    fun `oito dedos sao oito vozes e o nono nao acende anel`() {
+        state.choose("sine")
+        bench.waitFor("o timbre") { !state.loading }
+        val before = organ()
+        val notes = listOf(48, 52, 55, 60, 64, 67, 72, 76)
+        notes.forEachIndexed { i, midi -> state.theremin.press(i.toLong(), midi.toFloat(), 0.4f, 1f, state.seconds()) }
+        state.theremin.press(8, 79f, 0.4f, 1f, state.seconds())
+        assertTrue(state.theremin.sounds(7) && !state.theremin.sounds(8))
+        bench.hear(0.4)
+        val all = bench.hear(0.6)
+        val levels = notes.map { all.tone(Pitch.midiToHz(it)) }
+        assertTrue(levels.all { it > -45 }, "$levels")
+        repeat(9) { state.theremin.lift(it.toLong(), state.seconds()) }
+        bench.quiet()
+        // Os canais emprestados voltam para as outras abas como eram.
+        assertEquals(before, organ(), 0.5f)
+    }
+
+    /** O volume de uma nota do Teclado, e de volta ao Teremim. */
+    private fun organ(): Float {
+        state.show(NotesTab.KEYS)
+        state.choose("organ")
+        bench.waitFor("o timbre") { !state.loading }
+        state.hand.press(1, 72, 0.8f)
+        bench.hear(0.3)
+        return lufs(bench.hear(1.0).raw).also { state.hand.lift(1); bench.quiet(); state.show(NotesTab.THEREMIN) }
+    }
+
+    @Test
+    fun `subir o dedo abre o som e nao o volume, em todos os timbres`() {
+        val bank = bench.hub.bank
+        val report = StringBuilder()
+        var slowest = 0L
+        for (timbre in Timbres.all.filter { !it.sampled }) {
+            val middle = Span.middle(timbre)
+            val start = System.nanoTime()
+            val even = bench.read { Evenness.measure(bank, timbre.id, middle) }
+            slowest = maxOf(slowest, System.nanoTime() - start)
+            // Fora das alturas e dos brilhos medidos, e com outro sorteio das vozes.
+            for (midi in listOf(middle - 17f, middle - 6f, middle + 5f, middle + 16f)) {
+                val row = listOf(0f, 0.12f, 0.4f, 0.75f, 1f).map { Evenness.loudness(bank, timbre.id, midi, even.shine(midi, it), 4..7) }
+                if (row.max() - row.min() > 2f) report.append("${timbre.id} $midi: ${row.map { (it * 10).toInt() / 10f }}\n")
+            }
+        }
+        println("a medida mais demorada levou ${slowest / 1_000_000} ms")
+        assertTrue(report.isEmpty(), "mais de 2 LU entre embaixo e em cima:\n$report")
+    }
+
+    @Test
+    fun `o volume tambem fica parado na mao de quem toca`() {
+        for (timbre in listOf("theremin", "sine", "saw", "organ")) {
+            state.choose(timbre)
+            bench.waitFor("a medida do timbre") { state.theremin.evenness != null }
+            val row = listOf(0f, 0.25f, 0.5f, 0.75f, 1f).map { bright ->
+                state.theremin.press(1, 60f, bright, 1f, state.seconds())
+                bench.hear(0.2)
+                lufs(bench.hear(0.8).raw).also { state.theremin.lift(1, state.seconds()); bench.quiet() }
+            }
+            assertTrue(row.max() - row.min() <= 2f, "$timbre: $row")
+        }
     }
 
     // ---- a caneta ----

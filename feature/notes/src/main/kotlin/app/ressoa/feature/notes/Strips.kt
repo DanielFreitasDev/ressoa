@@ -34,9 +34,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -44,10 +49,12 @@ import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
 import app.ressoa.design.FitText
 import app.ressoa.design.PlateSheet
+import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
@@ -76,7 +83,7 @@ internal fun ChordStrip(state: NotesState) {
             val place = Modifier.weight(1f).fillMaxHeight()
             chords.getOrNull(i)?.let { ChordCell(state, it, place) } ?: Spacer(place)
         }
-        CompleteCell(state, Modifier.weight(1.25f))
+        CompleteCell(state, Modifier.weight(1.6f))
     }
 }
 
@@ -89,7 +96,7 @@ internal fun CompleteCell(state: NotesState, modifier: Modifier = Modifier) {
     StripCell(
         stringResource(if (state.completing) R.string.notes_completing else R.string.notes_complete), false,
         { if (on) state.complete(title) },
-        modifier.alpha(if (on) 1f else 0.45f).semantics { contentDescription = spoken }, role = Role.Button,
+        modifier.alpha(if (on) 1f else 0.45f).semantics { contentDescription = spoken; if (!on) disabled() }, role = Role.Button,
     ) { Icon(RessoaIcons.Next, null, Modifier.size(24.dp), tint = m.grain) }
 }
 
@@ -97,7 +104,7 @@ internal fun CompleteCell(state: NotesState, modifier: Modifier = Modifier) {
 @Composable
 private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, modifier: Modifier) {
     val m = Ressoa.material
-    val name = suggestion.chord.label(Ressoa.english)
+    val name = suggestion.chord.label(state.coach.key, Ressoa.english)
     val mood = stringResource(
         when (suggestion.mood) {
             ChordMood.SAFE -> R.string.notes_mood_safe
@@ -132,8 +139,23 @@ private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, modifier: 
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
         ChordGlyph(suggestion.chord.pitchClasses, color, { down }, Modifier.size(28.dp))
-        FitText(name, RessoaType.tiny.upTo(18.dp), m.grain)
+        NoteLabel(name, m.grain)
     }
+}
+
+/** O sustenido e o bemol levantados deixam a linha mais alta. Presos pela base, todos os nomes ficam no mesmo nível. */
+@Composable
+private fun NoteLabel(name: String, color: Color, modifier: Modifier = Modifier) {
+    // Um nome como "Fá♯m7(♭5)" só cabe ao lado dos outros com a letra estreita.
+    val style = RessoaType.tinyCuts[if (name.length > 5) 1 else 0].upTo(18.dp)
+    FitText(
+        noteName(name), style, color,
+        modifier.padding(horizontal = 1.dp).layout { measurable, constraints ->
+            val text = measurable.measure(constraints)
+            val base = (style.fontSize.toPx() * 0.93f).roundToInt()
+            layout(text.width, style.lineHeight.roundToPx()) { text.place(0, base - text[FirstBaseline]) }
+        },
+    )
 }
 
 /** As doze notas em roda, como em um relógio, com o Dó no alto: cada acorde é um polígono de um jeito. */
@@ -159,9 +181,9 @@ private fun ChordGlyph(notes: List<Int>, color: Color, filled: () -> Boolean, mo
     )
 }
 
-/** A escala de agora, com as notas dela em roda. Tocar abre a escolha. */
+/** A escala de agora, com as notas dela em roda. Tocar abre a escolha. Com [bare], só o desenho. */
 @Composable
-internal fun ScaleKey(state: NotesState, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ScaleKey(state: NotesState, onOpen: () -> Unit, modifier: Modifier = Modifier, bare: Boolean = false) {
     val m = Ressoa.material
     val scale = state.scale
     val name = scaleTitle(scale)
@@ -175,7 +197,8 @@ internal fun ScaleKey(state: NotesState, onOpen: () -> Unit, modifier: Modifier 
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
         ScaleGlyph(scale, m.note(scale.tonic + 60), Modifier.size(32.dp))
-        FitText(name, RessoaType.readout.upTo(26.dp), m.grain, Modifier.weight(1f, fill = false))
+        if (bare) return@Row
+        FitText(noteName(name), RessoaType.readout.upTo(26.dp), m.grain, Modifier.weight(1f, fill = false))
         Icon(RessoaIcons.Down, null, Modifier.size(18.dp), tint = m.resting)
     }
 }
@@ -186,7 +209,8 @@ internal fun scaleTitle(scale: Scale): String {
     if (scale.kind == ScaleKind.CHROMATIC) return name
     val english = Ressoa.english
     // Em inglês, "Japanese" e "Brazil" levam maiúscula também no meio da frase.
-    return stringResource(R.string.notes_scale_title, Pitch.className(scale.tonic, english), if (english) name else name.lowercase())
+    val tonic = Pitch.className(scale.tonic, english, scale.prefersFlats)
+    return stringResource(R.string.notes_scale_title, tonic, if (english) name else name.lowercase())
 }
 
 /** As notas da escala em roda, com a tônica no alto e maior. */
@@ -221,12 +245,17 @@ internal fun ThereminStrip(state: NotesState, accent: () -> Color, onScale: () -
     }
 }
 
+/** O que acabou de sair da tela e a volta dele, no lugar da faixa da aba. */
 @Composable
-internal fun GridStrip(state: NotesState, onScale: () -> Unit) = Row(
-    Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
-) {
-    ScaleKey(state, onScale, Modifier.weight(1f))
-    CompleteCell(state, Modifier.width(96.dp))
+internal fun RemovedStrip(state: NotesState, removed: Draft) {
+    val gone = stringResource(if (removed.recording != null) R.string.notes_recording_removed else R.string.notes_idea_removed)
+    Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        FitText(
+            gone, RessoaType.material.bodyMedium.upTo(24.dp), Ressoa.material.resting,
+            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        QuietAction(stringResource(R.string.notes_undo), RessoaIcons.Undo, state::undoRemove)
+    }
 }
 
 @Composable
@@ -260,12 +289,16 @@ internal fun ScaleSheet(state: NotesState, visible: Boolean, accent: () -> Color
                 for (row in 0..1) Row(Modifier.fillMaxWidth()) {
                     for (tonic in row * 6 until row * 6 + 6) {
                         val on = tonic == state.scale.tonic
-                        StripCell(
-                            Pitch.className(tonic, english), on, { state.tune(state.scale.copy(tonic = tonic)) },
-                            Modifier.weight(1f).height(52.dp), 48.dp,
+                        Column(
+                            Modifier.weight(1f).height(52.dp).selectable(on, role = Role.RadioButton) {
+                                state.tune(state.scale.copy(tonic = tonic))
+                            },
+                            Arrangement.Center, Alignment.CenterHorizontally,
                         ) {
                             val dot = if (on) 6.dp else 4.dp
                             Spacer(Modifier.size(24.dp, 14.dp).drawBehind { drawCircle(m.note(tonic + 60), dot.toPx()) })
+                            val name = Pitch.className(tonic, english, Scale(tonic, state.scale.kind).prefersFlats)
+                            NoteLabel(name, if (on) m.grain else m.resting, Modifier.padding(top = 4.dp))
                         }
                     }
                 }
