@@ -34,7 +34,7 @@ object StreetScores {
             "gancho2" to CITY_DROP.vary(2 to "d#5:6 g#5:4 d#5:6", 6 to "d#5:4 g#5:4 d#6:8", 7 to "c#6:6 a#5:2 f#5:4 c#5:4"),
             "volta" to CITY_DROP.vary(
                 1 to "b4:2 b4:2 b4:2 e5:2 e5:2 d#5:2 b4:2 d#5:2", 2 to "d#5:2 g#5:2 d#5:2 g#5:6 f#5:2 d#5:2",
-                3 to "f#5:2 f#5:2 f#5:2 b5:2 b5:2 a#5:2 f#5:2 d#5:2", 4 to "a#5:2 f#5:2 c#5:2 f#5:2 a#5:2 f#5:2 c#5:4",
+                3 to "f#5:2 f#5:2 f#5:2 b5:2 b5:2 a#5:2 f#5:2 d#5:2", 4 to "a#5:2 f#5:2 c#5:2 f#5:2 a#5:2 c#6:2 a#5:4",
                 6 to "d#5:2 g#5:2 d#5:2 g#5:4 b5:4 g#5:2", 7 to "a#5:2 a#5:2 a#5:2 f#5:2 c#5:4 f#5:4",
             ),
             "volta2" to CITY_DROP.vary(
