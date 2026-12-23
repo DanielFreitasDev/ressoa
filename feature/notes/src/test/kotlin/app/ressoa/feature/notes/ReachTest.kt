@@ -1,5 +1,7 @@
 package app.ressoa.feature.notes
 
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -144,6 +146,31 @@ class ReachTest {
         compose.waitForIdle()
         assertEquals("soando", state(Pitch.name(state.lit.first { it in 60..76 })))
         state.releaseChord()
+    }
+
+    @Test
+    fun `num baixo, as proximas notas acendem abaixo do Do2`() {
+        for (midi in listOf(33, 31, 28, 31)) bench.play(midi, 300)
+        bench.advised()
+        assertTrue(state.coach.hints.any { it < 36 }, "${state.coach.hints}")
+    }
+
+    @Test
+    fun `o gesto de voltar do Android nao rouba as pontas do teclado nem do teremim`() {
+        fun views(view: View): List<View> =
+            listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { views(view.getChildAt(it)) } else emptyList()
+
+        for (tab in listOf(NotesTab.KEYS, NotesTab.THEREMIN)) {
+            state.show(tab)
+            compose.waitForIdle()
+            val rects = compose.runOnIdle { views(compose.activity.window.decorView).flatMap { it.systemGestureExclusionRects } }
+            val wide = 384 * compose.density.density
+            assertTrue(rects.any { it.left <= 1 } && rects.any { it.right >= wide - 1 }, "$tab: $rects")
+            // Mais do que isto por lado, o Android ignora.
+            for (side in rects.groupBy { it.left <= 1 }.values) {
+                assertTrue(side.sumOf { it.height() } <= 200 * compose.density.density + 1, "$tab: $rects")
+            }
+        }
     }
 
     @Test
