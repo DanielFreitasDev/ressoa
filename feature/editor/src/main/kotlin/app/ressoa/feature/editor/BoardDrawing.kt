@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Material
+import app.ressoa.design.SongShape
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Note
 import app.ressoa.theory.Pitch
@@ -67,14 +68,11 @@ internal class RulerText(song: Song, bars: Bars, english: Boolean, measurer: Tex
     val line: Int = maxOf(this.bars[0].size.height, measurer.measure("Á♯", name, maxLines = 1).size.height)
 
     init {
-        val marks = song.sections.filter { it.label.isNotEmpty() }.sortedBy { it.tick }
+        val marks = song.sections.sortedBy { it.tick }
         sectionAt = IntArray(marks.size) { marks[it].tick }
-        // O nome próprio da seção vem sempre em português; em inglês vale só a letra dela.
-        sections = Array(marks.size) { i ->
-            val kind = marks[i].kind.name
-            val shown = if (!english) marks[i].label else if (kind.length == 1) kind else kind.lowercase().replaceFirstChar(Char::uppercase)
-            measurer.measure(shown, name, maxLines = 1)
-        }
+        // Os mesmos nomes da fita, na mesma ordem. Eles não dependem das notas, que são o que custa medir.
+        val named = SongShape.of(song.copy(tracks = emptyList()), english).sections
+        sections = Array(marks.size) { measurer.measure(named[it].label, name, maxLines = 1) }
         val chordMarks = song.chords.sortedBy { it.tick }
         val flats = song.key.prefersFlats
         val measured = HashMap<String, TextLayoutResult>()
