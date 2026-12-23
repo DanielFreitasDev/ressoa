@@ -1,5 +1,7 @@
 package app.ressoa.engine
 
+import app.ressoa.engine.factory.ToyNote
+import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -14,17 +16,29 @@ import app.ressoa.theory.Timbres
 class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : InstrumentBank {
     private val library = SampleLibrary(source, maxBytes)
     private val sounds = HashMap<String, Instrument>()
+    private val toys = HashMap<String, ToyNote>()
 
     /** Memória que as gravações ocupam agora. */
     val bytes: Long get() = library.bytes
 
     /** O som de [id]. Um id desconhecido, como o de um timbre que o usuário apagou, toca com um som neutro. */
-    fun sound(id: String): Instrument = synchronized(sounds) { sounds.getOrPut(id) { build(id) } }
+    fun sound(id: String): Instrument {
+        synchronized(sounds) { sounds[id] }?.let { return it }
+        // Montar pode demorar, e a tela não espera por um som que outra thread está montando.
+        val made = build(id)
+        return synchronized(sounds) { sounds.getOrPut(id) { made } }.also { if (it !== made) made.retire() }
+    }
 
     /** Guarda ou troca um timbre criado pelo usuário. Quem já toca o antigo termina com ele. */
     fun put(id: String, patch: Patch) {
         val sound = Instrument.synth(patch, SoundShape.CUSTOM)
         synchronized(sounds) { sounds[id] = sound }
+    }
+
+    /** O mesmo para uma brincadeira que virou nota. Ela só é gravada quando alguém pede o som: chame [prepare] antes de tocar. */
+    fun put(id: String, toy: ToyNote) = synchronized(sounds) {
+        if (toys.put(id, toy) != toy) sounds.remove(id)
+        Unit
     }
 
     override fun assign(engine: AudioEngine, channel: Int, role: Role, timbre: String) {
@@ -52,7 +66,9 @@ class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : Ins
     private fun build(id: String): Instrument {
         val shape = SoundShape.of(id)
         val kit = Kit.byId(id)
+        val toy = synchronized(sounds) { toys[id] }
         return when {
+            toy != null -> ToyTimbre.instrument(toy, shape)
             kit != null && kit in RECORDED -> library.kit(id, SynthKits.extras(kit), shape = shape)
             kit != null -> Instrument.kit(SynthKits[kit], shape)
             Timbres[id]?.sampled == true -> library.instrument(id, shape = shape)

@@ -127,6 +127,11 @@ INSTRUMENTS(jlong, decode)(JNIEnv* env, jobject, jbyteArray flac) {
   return reinterpret_cast<jlong>(SampleData::fromFlac(bytes.data(), bytes.size()).release());
 }
 
+INSTRUMENTS(jlong, recording)(JNIEnv* env, jobject, jfloatArray interleaved, jint channels) {
+  const auto sound = floats(env, interleaved);
+  return reinterpret_cast<jlong>(SampleData::fromFloat(sound.data(), static_cast<int>(sound.size()) / channels, channels).release());
+}
+
 INSTRUMENTS(void, dropRecording)(JNIEnv*, jobject, jlong recording) { delete reinterpret_cast<SampleData*>(recording); }
 
 // Fica com a gravação, aceite ou não.

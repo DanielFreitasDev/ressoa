@@ -28,6 +28,9 @@ internal object NativeInstruments {
 
     /** Abre um FLAC. Zero se o arquivo não serve. */
     external fun decode(flac: ByteArray): Long
+
+    /** Guarda um som calculado, com os canais intercalados. */
+    external fun recording(interleaved: FloatArray, channels: Int): Long
     external fun dropRecording(recording: Long)
 
     /** Fica com a gravação mesmo quando devolve falso. */

@@ -149,6 +149,20 @@ class Instrument internal constructor(private val address: Long, val shape: Int,
         fun synth(patch: Patch, shape: Int = 0) =
             Instrument(NativeInstruments.synth(patch.values, patch.cycles, patch.harmonics, shape), shape)
 
+        /**
+         * Um som calculado na hora: [sound], em estéreo intercalado, toca até [loopEnd] e volta a [loopStart]. A tecla [root] o toca como
+         * ele é.
+         */
+        fun recorded(
+            sound: FloatArray, root: Float, loopStart: Int, loopEnd: Int, settings: SampleSettings = SampleSettings(), shape: Int = 0,
+        ): Instrument {
+            val address = NativeInstruments.sampled(
+                settings.values(0f, null), floatArrayOf(root, 0f, 1f), intArrayOf(0, 127, 1, 127, loopStart, loopEnd), shape,
+            )
+            check(NativeInstruments.putZone(address, 0, NativeInstruments.recording(sound, 2))) { "o laço passa do fim do som" }
+            return Instrument(address, shape)
+        }
+
         fun kit(pieces: Map<Drum, SynthPiece>, shape: Int = 0): Instrument {
             val address = NativeInstruments.kit(FloatArray(0), FloatArray(0), IntArray(0), shape)
             addPieces(address, pieces)
