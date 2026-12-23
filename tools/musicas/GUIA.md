@@ -44,6 +44,8 @@ tools/g.sh :theory:test --rerun --console=plain -q   # o app consegue ler? (o Gr
 - `a.dinamica((t, força), ...)`: nível geral (p 50, mf 72, f 92). Dois pontos no mesmo tempo fazem um degrau.
 - `a.frase(de, ate)`: cresce e descansa. Comece na anacruse, onde o canto começa, e não na barra.
 - `a.respira(t)`: segura antes de `t`. `a.andamento(t, bpm)` muda de vez; `a.desliza(de, ate, bpm)` aos poucos.
+- `a.apojatura(t, [alturas])`, `a.trinado(t, intervalo)`, `a.mordente(t, intervalo)`: os enfeites. O leitor de partituras os
+  deixa mudos; se a obra tem um que todo mundo reconhece, abra o arquivo da fonte, veja onde ele está e ponha aqui. Só os escritos.
 - `a.fermata(duração)`: segura a última nota da melodia. `a.fim`: onde a música acaba, sempre em barra de compasso.
 - `a.secao(t, tipo, rótulo)`: em barra de compasso. A primeira em 0, a última é `OUTRO`.
 

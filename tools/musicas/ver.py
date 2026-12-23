@@ -25,6 +25,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from partitura import FONTES  # noqa: E402
 from valida import MUSICAS, PPQ, Musica  # noqa: E402
 
+# Vários agentes desenham partituras ao mesmo tempo: a fila deixa passar um MuseScore por vez, que é o que pesa na memória.
+FILA = [str(pathlib.Path(__file__).resolve().parents[1] / "exclusivo.sh"), "partitura", "nice", "-n", "10"]
 MUSESCORE = FONTES / "ferramentas/musescore/AppRun"
 SOUNDFONT = FONTES / "ferramentas/soundfont/gu.sf2"
 CORES = {"MELODY": "#d1495b", "COUNTER": "#e08e2b", "HARMONY": "#3a7ca5", "PAD": "#8ab6d6", "ARPEGGIO": "#4f9d69",
@@ -127,11 +129,11 @@ def mostra(id: str, pasta: pathlib.Path, som: bool, partitura: bool) -> None:
     if partitura:
         for velha in pasta.glob("partitura-*.png"):
             velha.unlink()
-        subprocess.run(["nice", "-n", "10", str(MUSESCORE), "-r", "75", "-o", str(pasta / "partitura.png"), str(pasta / f"{id}.mid")],
-                       env=os.environ | {"QT_QPA_PLATFORM": "offscreen"}, check=True, capture_output=True, timeout=180)
+        subprocess.run([*FILA, str(MUSESCORE), "-r", "75", "-o", str(pasta / "partitura.png"), str(pasta / f"{id}.mid")],
+                       env=os.environ | {"QT_QPA_PLATFORM": "offscreen"}, check=True, capture_output=True, timeout=1800)
     if som:
-        subprocess.run(["nice", "-n", "10", "fluidsynth", "-ni", "-q", "-g", "0.6", "-r", "44100", "-F", str(pasta / f"{id}.wav"),
-                        str(SOUNDFONT), str(pasta / f"{id}.mid")], check=True, capture_output=True, timeout=180)
+        subprocess.run([*FILA, "fluidsynth", "-ni", "-q", "-g", "0.6", "-r", "44100", "-F", str(pasta / f"{id}.wav"),
+                        str(SOUNDFONT), str(pasta / f"{id}.mid")], check=True, capture_output=True, timeout=1800)
     print(f"{pasta}: {', '.join(sorted(p.name for p in pasta.iterdir()))}")
 
 

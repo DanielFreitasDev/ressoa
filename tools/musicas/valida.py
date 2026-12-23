@@ -237,6 +237,25 @@ def confere_mistura(m: Musica, laudo: Laudo, excecoes: list[dict]) -> None:
     laudo.estranha(embolo <= 0.05 * max(1, len(graves)), f"{embolo} intervalos fechados no grave (abaixo de Ré2)")
 
 
+def sem_enfeites(m: Musica, prova: dict) -> list[N]:
+    """A melodia escrita, sem as notinhas de apojatura e trinado que o arranjo anotou à parte."""
+    fora = {e["em"] for e in prova.get("enfeites", [])}
+    return [n for n in m.de("MELODY") if n.inicio not in fora]
+
+
+def confere_enfeites(m: Musica, laudo: Laudo, prova: dict) -> None:
+    """Enfeite é nota rápida e vizinha da nota que enfeita. Sem isso, uma nota errada poderia passar por enfeite."""
+    tocadas, escritas = {n.inicio: n for n in m.de("MELODY")}, {n.inicio for n in sem_enfeites(m, prova)}
+    ruins = []
+    for e in prova.get("enfeites", []):
+        n, dona = tocadas.get(e["em"]), tocadas.get(e["de"])
+        volta = bool(n and dona and n.altura == dona.altura)  # a última nota do trinado pode ser longa
+        if not n or e["de"] not in escritas or abs(n.altura - dona.altura) > 12 or not (volta or n.duracao <= PPQ // 4) or n.inicio < dona.inicio - PPQ:
+            ruins.append(e["em"])
+    laudo.exige(not ruins, f"enfeite longo, distante ou sem dona nos tiques {ruins[:6]}")
+    laudo.medidas["enfeites"] = len(prova.get("enfeites", []))
+
+
 def confere_melodia(m: Musica, laudo: Laudo, prova: dict) -> None:
     pasta = FONTES / "musicas" / prova["fonte"]
     placares, esperadas, donos = {}, {}, []
@@ -249,7 +268,7 @@ def confere_melodia(m: Musica, laudo: Laudo, prova: dict) -> None:
         donos.append((t["em"], t["em"] + round((ate - de) * PPQ)))
     livres = [(e["de"], e["ate"]) for e in prova["excecoes"] if e["tipo"] == "melodia"]
     solta = lambda t: any(a <= t < b for a, b in livres)
-    tocadas = {n.inicio: n for n in m.de("MELODY")}
+    tocadas = {n.inicio: n for n in sem_enfeites(m, prova)}
     certas, erradas = 0, []
     for t, (altura, origem) in sorted(esperadas.items()):
         n = tocadas.get(t)
@@ -270,7 +289,7 @@ def confere_tema(m: Musica, laudo: Laudo, prova: dict) -> None:
     pasta = FONTES / "musicas" / prova["fonte"]
     tema = json.loads((pasta / "fonte.json").read_text(encoding="utf-8"))["tema"]
     la, lb = lado(pasta, tema["a"]), lado(pasta, tema["b"])
-    mel = [Nota(F(n.inicio, PPQ), F(n.duracao, PPQ), n.altura, 0) for n in m.de("MELODY")]
+    mel = [Nota(F(n.inicio, PPQ), F(n.duracao, PPQ), n.altura, 0) for n in sem_enfeites(m, prova)]
     alvo, tocado = passos(la), passos(mel)
     # as janelas mais parecidas nota a nota passam pela comparação completa
     pontos = sorted(range(max(1, len(mel) - len(la) + 1)), key=lambda k: -sum(x == y for x, y in zip(alvo, tocado[k:k + len(alvo)])))[:3]
@@ -305,6 +324,7 @@ def confere(id: str, numero: int) -> Laudo:
     confere_som(m, laudo, numero)
     confere_dinamica(m, laudo)
     confere_mistura(m, laudo, prova["excecoes"])
+    confere_enfeites(m, laudo, prova)
     confere_melodia(m, laudo, prova)
     confere_tema(m, laudo, prova)
     confere_final(m, laudo, prova["excecoes"])

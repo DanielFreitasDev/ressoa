@@ -293,6 +293,7 @@ class Arranjo:
         self._frases: list[tuple[F, F, float]] = []
         self.trechos: list[dict] = []
         self.excecoes: list[dict] = []
+        self.enfeites: list[dict] = []
         self.ajustes: dict = {}
         self.mestre: dict = {}
 
@@ -365,15 +366,48 @@ class Arranjo:
 
     def corrige(self, t: F, altura: int, motivo: str, inicio: F | None = None, duracao: F | None = None) -> None:
         """Conserta uma nota errada da fonte (altura ou lugar) e declara a exceção ao validador."""
-        faixa = next(f for f in self.faixas if f.papel == "MELODY")
-        k = next((i for i, s in enumerate(faixa.sons) if s.inicio == t), None)
-        if k is None:
-            raise ValueError(f"{self.id}: não há nota da melodia na semínima {float(t)}")
+        faixa, k = self._escrita_em(F(t))
         velha = faixa.sons[k]
         nova = replace(velha, altura=altura, inicio=velha.inicio if inicio is None else F(inicio), duracao=F(duracao or velha.duracao))
         faixa.sons[k] = nova
         de, ate = sorted((velha.inicio, nova.inicio))
         self.excecao("melodia", motivo, de=_tique(de), ate=_tique(ate) + 1)
+
+    # enfeites: as notinhas que a partitura pede por sinal. A nota principal fica onde está escrita; as outras são anotadas à parte.
+    def apojatura(self, t: F, alturas: list[int], figura: F = F(1, 8)) -> None:
+        """Notas rápidas logo antes da nota escrita em `t`. Quem cede o tempo é a nota anterior."""
+        faixa, _ = self._escrita_em(F(t))
+        for k, altura in enumerate(alturas):
+            self._enfeita(faixa, Som(F(t) - figura * (len(alturas) - k), figura, altura, -8), F(t))
+
+    def trinado(self, t: F, intervalo: int = 2, figura: F = F(1, 8), ate: F | None = None) -> None:
+        """A nota escrita em `t` alterna com a vizinha (`intervalo` em semitons) até o fim dela ou até `ate`, e termina nela mesma."""
+        faixa, k = self._escrita_em(F(t))
+        nota = faixa.sons[k]
+        vezes = int((nota.duracao if ate is None else F(ate) - nota.inicio) / figura)
+        vezes -= 1 - vezes % 2
+        if vezes < 3:
+            raise ValueError(f"{self.id}: a nota da semínima {float(t)} é curta demais para um trinado de figura {figura}")
+        faixa.sons[k] = replace(nota, duracao=figura)
+        for i in range(1, vezes):
+            inicio = nota.inicio + figura * i
+            dura = nota.fim - inicio if i == vezes - 1 else figura
+            self._enfeita(faixa, Som(inicio, dura, nota.altura + (intervalo if i % 2 else 0), nota.forca - 4), F(t))
+
+    def mordente(self, t: F, intervalo: int = 2, figura: F = F(1, 8)) -> None:
+        """Um trinado de uma volta só: a nota, a vizinha e a nota de novo."""
+        self.trinado(t, intervalo, figura, ate=F(t) + figura * 3)
+
+    def _enfeita(self, faixa: Faixa, som: Som, dona: F) -> None:
+        faixa.sons.append(som)
+        self.enfeites.append({"em": _tique(som.inicio), "de": _tique(dona)})
+
+    def _escrita_em(self, t: F) -> tuple[Faixa, int]:
+        faixa = next(f for f in self.faixas if f.papel == "MELODY")
+        k = next((i for i, s in enumerate(faixa.sons) if s.inicio == t), None)
+        if k is None:
+            raise ValueError(f"{self.id}: não há nota da melodia na semínima {float(t)}")
+        return faixa, k
 
     def excecao(self, tipo: str, motivo: str, **dados) -> None:
         """Declara ao validador uma diferença de propósito (veja GUIA.md). Sem declaração, é erro."""
@@ -468,6 +502,7 @@ class Arranjo:
         destino = SAIDA / f"{self.id}.json"
         destino.write_text(json.dumps(self.song(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         prova = {"fonte": self.fonte.pasta, "trechos": self.trechos, "excecoes": self.excecoes}
+        prova |= {"enfeites": self.enfeites} if self.enfeites else {}
         (CONFERENCIAS / f"{self.id}.json").write_text(json.dumps(prova, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return destino
 
@@ -476,7 +511,7 @@ class Arranjo:
         a, b = self.fonte.ficha["a"], self.fonte.ficha["b"]
         return {"numero": self.numero, "id": self.id, "title": {"pt": self.titulo, "en": self.titulo_en}, "composer": self.compositor,
                 "year": self.ano, "category": self.categoria, "curiosity": {"pt": self.curiosidade, "en": self.curiosidade_en},
-                "source": f"{a['site']} ({a['url']}); conferida com {b['site']} ({b['url']})"}
+                "source": f"{a['site']} ({a['url']}); conferida com {b['site']} ({b['url']})", "sourceLicense": a.get("licenca") or "não informada"}
 
 
 def _interpola(pontos: list[tuple[F, float]], t: F) -> float:

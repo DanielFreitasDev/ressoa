@@ -13,7 +13,7 @@ from fractions import Fraction as F
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import valida  # noqa: E402
-from arranjo import Acorde, Som, cifra, pedal, progressao, separa_baixo  # noqa: E402
+from arranjo import Acorde, Arranjo, Som, cifra, pedal, progressao, separa_baixo  # noqa: E402
 from levadas import LEVADAS, acordes, baixo, camada, contracanto, dedilhado, percussao, sem_choques  # noqa: E402
 
 
@@ -73,6 +73,35 @@ class Piano(unittest.TestCase):
         self.assertEqual([s.altura for s in resto], [52])
 
 
+class Enfeites(unittest.TestCase):
+    def setUp(self):
+        class Fonte:
+            ficha = {"compositor": "", "ano": "", "curiosidade": ""}
+        self.a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 100, "", Fonte())
+        self.f = self.a.faixa("MELODY", "piano", "Melodia")
+        self.f.poe([Som(F(0), F(1), 60), Som(F(1), F(1), 64)])
+
+    def sons(self):
+        return [(s.inicio, s.duracao, s.altura) for s in sorted(self.f.sons, key=lambda s: s.inicio)]
+
+    def test_apojatura_vem_antes_e_a_nota_fica_no_lugar(self):
+        self.a.apojatura(F(1), [65, 67])
+        self.assertEqual(self.sons()[1:], [(F(3, 4), F(1, 8), 65), (F(7, 8), F(1, 8), 67), (F(1), F(1), 64)])
+        self.assertEqual(self.a.enfeites, [{"em": 360, "de": 480}, {"em": 420, "de": 480}])
+
+    def test_trinado_comeca_e_termina_na_nota_escrita(self):
+        self.a.trinado(F(1), 2, F(1, 4))
+        self.assertEqual(self.sons()[1:], [(F(1), F(1, 4), 64), (F(5, 4), F(1, 4), 66), (F(3, 2), F(1, 2), 64)])
+
+    def test_mordente_da_uma_volta(self):
+        self.a.mordente(F(0), -1)
+        self.assertEqual([x[2] for x in self.sons()], [60, 59, 60, 64])
+
+    def test_nota_curta_nao_aceita_trinado(self):
+        with self.assertRaises(ValueError):
+            self.a.trinado(F(0), 2, F(1, 2))
+
+
 @unittest.skipUnless((valida.FONTES / "musicas").is_dir(), "a pasta fontes/ não está nesta máquina")
 class Validador(unittest.TestCase):
     """Cada teste estraga a Ciranda de um jeito e espera a reprovação certa."""
@@ -80,15 +109,18 @@ class Validador(unittest.TestCase):
 
     def erros(self, estraga) -> str:
         d = json.loads((valida.MUSICAS / f"{self.ID}.json").read_text(encoding="utf-8"))
+        prova = json.loads((valida.CONFERENCIAS / f"{self.ID}.json").read_text(encoding="utf-8"))
+        self.enfeites = []
         estraga(d)
-        original = valida.MUSICAS
-        with tempfile.TemporaryDirectory() as pasta:
-            valida.MUSICAS = pathlib.Path(pasta)
+        originais = valida.MUSICAS, valida.CONFERENCIAS
+        with tempfile.TemporaryDirectory() as musicas, tempfile.TemporaryDirectory() as provas:
+            valida.MUSICAS, valida.CONFERENCIAS = pathlib.Path(musicas), pathlib.Path(provas)
             try:
                 (valida.MUSICAS / f"{self.ID}.json").write_text(json.dumps(d), encoding="utf-8")
+                (valida.CONFERENCIAS / f"{self.ID}.json").write_text(json.dumps(prova | {"enfeites": self.enfeites}), encoding="utf-8")
                 return " | ".join(valida.confere(self.ID, self.NUMERO).erros)
             finally:
-                valida.MUSICAS = original
+                valida.MUSICAS, valida.CONFERENCIAS = originais
 
     @staticmethod
     def faixa(d: dict, papel: str) -> dict:
@@ -112,6 +144,18 @@ class Validador(unittest.TestCase):
             notas[41] //= 2
             notas[44:44] = [notas[40] + notas[41], notas[41], notas[42], 80]
         self.assertIn("não estão na fonte", self.erros(poe))
+
+    def test_enfeite_declarado_passa_e_nota_errada_nao_se_esconde_nele(self):
+        def mordente(altura, dura):
+            def estraga(d):
+                notas = self.faixa(d, "MELODY")["notes"]
+                t, longa, escrita, forca = notas[40:44]
+                notas[40:44] = [t, 30, escrita, forca, t + 30, dura, altura(escrita), forca, t + 30 + dura, longa - 30 - dura, escrita, forca]
+                self.enfeites = [{"em": t + 30, "de": t}, {"em": t + 30 + dura, "de": t}]
+            return estraga
+        self.assertEqual(self.erros(mordente(lambda x: x + 2, 30)), "")
+        self.assertIn("enfeite", self.erros(mordente(lambda x: x + 14, 30)))
+        self.assertIn("enfeite", self.erros(mordente(lambda x: x + 2, 150)))
 
     def test_nota_alongada(self):
         def estraga(d):  # some a respiração: a nota antes da pausa passa do que está escrito

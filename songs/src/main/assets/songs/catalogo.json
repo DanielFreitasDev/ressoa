@@ -14,6 +14,7 @@
    "en": "It was only published in 1867, about 40 years after Beethoven's death."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
+  "sourceLicense": "CC0-1.0",
   "seconds": 142,
   "key": {
    "tonic": 9,
@@ -35,6 +36,7 @@
    "en": "Vivaldi published the concertos with sonnets describing what each season's music evokes."
   },
   "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n01a.krn)",
+  "sourceLicense": "CC-BY-SA-3.0",
   "seconds": 172,
   "key": {
    "tonic": 4,
@@ -56,6 +58,7 @@
    "en": "Grieg wrote it for Henrik Ibsen's play Peer Gynt."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
+  "sourceLicense": "CC0-1.0",
   "seconds": 138,
   "key": {
    "tonic": 11,
@@ -77,6 +80,7 @@
    "en": "Gruber wrote the tune in 1818 for a poem by Joseph Mohr, meant for voices and guitar."
   },
   "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/GruberFX/stille_nacht/stille_nacht.mid); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
+  "sourceLicense": "CC0-1.0",
   "seconds": 138,
   "key": {
    "tonic": 10,
@@ -98,6 +102,7 @@
    "en": "The ciranda, the ring dance that names this song, came from Portugal and became popular in Pernambuco, Brazil, in the 1960s and 1970s."
   },
   "source": "Wikimedia Commons (imagem de partitura) (https://commons.wikimedia.org/wiki/File:Ciranda_cirandinha.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/ciranda--cirandinha-e-a-canoa-virou.jpg)",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 48,
   "key": {
    "tonic": 7,
@@ -119,6 +124,7 @@
    "en": "The sheet music carries the subtitle \"very suitable for serenades\"."
   },
   "source": "Ernesto Nazareth 150 Anos (Instituto Moreira Salles) (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_20/apanhei_te_cavaquinho_cifra.pdf); conferida com Musica Brasilis (cópia no Wikimedia Commons) (https://upload.wikimedia.org/wikipedia/commons/e/e8/Apanhei-te%2C_cavaquinho%21...%2C_Ernesto_Nazareth%2C_Musica_Brasilis.pdf)",
+  "sourceLicense": "não declarada na partitura (obra em domínio público; edição © IMS)",
   "seconds": 154,
   "key": {
    "tonic": 7,
