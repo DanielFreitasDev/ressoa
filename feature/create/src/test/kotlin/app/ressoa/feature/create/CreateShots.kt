@@ -92,10 +92,7 @@ class CreateShots {
         state.panel = CreatePanel.LAYERS
         shoot("camada-timbre", listOf(Look.DARK, Look.LIGHT, Look.LANDSCAPE)) {
             onNodeWithContentDescription("Trocar o timbre de Melodia").performSemanticsAction(SemanticsActions.OnClick)
-            repeat(8) {
-                ShadowLooper.idleMainLooper()
-                mainClock.advanceTimeBy(120)
-            }
+            mainClock.pass(960)
         }
     }
 

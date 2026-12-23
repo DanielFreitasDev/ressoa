@@ -39,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import kotlin.test.assertTrue
 
 /** Girar o celular ou dividir a tela não pode apagar o que a pessoa fazia. */
 @RunWith(RobolectricTestRunner::class)
@@ -67,6 +68,22 @@ class ResizeTest {
     }
 
     private fun key(name: String) = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(name)))
+
+    /**
+     * Um celular de 384 x 832 dp. Em volta da tela ficam a barra de estado, o nome do app, as quatro áreas e o que o Android usa embaixo:
+     * a linha dos gestos ou os três botões. A areia sobe por trás do nome e da barra de estado.
+     */
+    @Test
+    fun `o palco fica com mais da metade da tela`() {
+        for (android in listOf(16, 48)) {
+            val above = 24 + 52
+            resize(DpSize(384.dp, (832 - above - 58 - android).dp))
+            val stage = compose.onNodeWithContentDescription("Palco", substring = true).fetchSemanticsNode().boundsInRoot
+            val share = (above + stage.height) / 832
+            println("palco de Frequência com $android dp do Android embaixo: %.1f%% da tela".format(share * 100))
+            assertTrue(share > 0.5f, "$share da tela")
+        }
+    }
 
     @Test
     fun `o numero que se digita continua ao girar e ao dividir a tela`() {

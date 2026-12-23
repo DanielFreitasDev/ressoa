@@ -43,8 +43,8 @@ import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
 
 /**
- * Alturas das faixas de controles. A placa fica com metade da tela ou mais: em tela baixa as peças encolhem juntas, e com letra
- * grande só crescem as que têm texto.
+ * Alturas das faixas de controles. Em um celular em pé, a placa fica com mais da metade da tela, mesmo com os três botões do Android
+ * embaixo. Em tela baixa as peças encolhem juntas, e com letra grande só crescem as que têm texto.
  */
 @Immutable
 class PlateSizes(
@@ -54,7 +54,8 @@ class PlateSizes(
     /** Tela dividida com outro app: sobra só uma tira. O palco sai, e o que não couber rola entre o assunto da tela e o disco. */
     val low: Boolean = false,
 ) {
-    private val scale = (room / 660.dp).coerceIn(0.80f, 1.25f)
+    private val whole = if (short) 660.dp else 750.dp
+    private val scale = (room / whole).coerceIn(0.80f, 1.25f)
 
     /** O assunto da tela, em letra grande. */
     val number = 64.dp * scale
@@ -63,7 +64,7 @@ class PlateSizes(
     val note = 14.dp + 10.dp * font
     val tabs = maxOf(36.dp * scale, 24.dp * font)
     val strip = 36.dp * scale + 14.dp * font
-    val wheel = 56.dp * (room / 660.dp).coerceIn(0.60f, 1.25f)
+    val wheel = 56.dp * (room / whole).coerceIn(0.60f, 1.25f)
 
     /** O disco e o que fica dos lados dele. Só no celular deitado encolhe: são duas fileiras de teclas, e o dedo é o mesmo. */
     val pads = 88.dp * if (short && !low) scale else maxOf(scale, 1f)
