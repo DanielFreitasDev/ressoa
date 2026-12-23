@@ -19,6 +19,7 @@ import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -32,6 +33,17 @@ import kotlinx.coroutines.withTimeout
 
 class SongPlayerTest {
     private val bar = Song.PPQ * 4
+
+    /** Um seno em todos os canais: aqui interessa a música, e não o timbre. */
+    private val sine = Instrument.synth(patch {})
+    private val bank = InstrumentBank { engine, channel, _, _ -> engine.setInstrument(channel, sine.handle) }
+
+    @AfterTest
+    fun limpa() = sine.retire()
+
+    private fun engine() = AudioEngine(bank).also { engine ->
+        repeat(LiveNotes.CHANNELS) { engine.setInstrument(LiveNotes.FIRST_CHANNEL + it, sine.handle) }
+    }
 
     /** Oito compassos: melodia, baixo que se abaixa e bateria, com mudança de andamento e um drop no compasso 5. */
     private val song = Song(
@@ -90,7 +102,7 @@ class SongPlayerTest {
         assertEquals(listOf(2f, 1f, 0f), List(3) { c.sounds[per * it + ChannelControl.MONO.ordinal] })
         assertEquals(listOf(0, 2, 1), listOf(c.flags[0], c.flags[3], c.flags[15]))
         assertEquals(1f, c.master[MasterParam.MONO_BASS.ordinal])
-        AudioEngine().use { engine ->
+        engine().use { engine ->
             assertTrue(engine.song.load(swung))
             engine.song.play()
             engine.advance(1.0)
@@ -101,7 +113,7 @@ class SongPlayerTest {
     }
 
     @Test
-    fun `tres faixas tocam, pulam, repetem e chegam ao fim`(): Unit = AudioEngine().use { engine ->
+    fun `tres faixas tocam, pulam, repetem e chegam ao fim`(): Unit = engine().use { engine ->
         val player = engine.song
         val assigned = mutableListOf<String>()
         assertTrue(player.load(song))
@@ -179,7 +191,7 @@ class SongPlayerTest {
     }
 
     @Test
-    fun `avisos trazem notas, bumbos, batidas, compassos, secoes e o fim`(): Unit = AudioEngine().use { engine ->
+    fun `avisos trazem notas, bumbos, batidas, compassos, secoes e o fim`(): Unit = engine().use { engine ->
         engine.song.load(song)
         engine.song.play()
         val reader = EventReader()
@@ -202,7 +214,7 @@ class SongPlayerTest {
 
     @Test
     fun `mede o volume e grava um WAV de 24 bits`() {
-        val renderer = SongRenderer()
+        val renderer = SongRenderer(bank)
         val loudness = renderer.measure(song)
         val file = File.createTempFile("ressoa", ".wav")
         try {
@@ -233,13 +245,13 @@ class SongPlayerTest {
         } finally {
             file.delete()
         }
-        val quieter = SongRenderer { it.setOutput(OutputParam.MUSIC_GAIN_DB, -6f) }.measure(song)
+        val quieter = SongRenderer(bank) { it.setOutput(OutputParam.MUSIC_GAIN_DB, -6f) }.measure(song)
         assertEquals(loudness.integrated - 6f, quieter.integrated, 0.6f)
-        assertFailsWith<IllegalStateException> { SongRenderer { it.song.setLoop(0, bar) }.measure(song) }
+        assertFailsWith<IllegalStateException> { SongRenderer(bank) { it.song.setLoop(0, bar) }.measure(song) }
     }
 
     @Test
-    fun `compasso composto e contagem de entrada`(): Unit = AudioEngine().use { engine ->
+    fun `compasso composto e contagem de entrada`(): Unit = engine().use { engine ->
         engine.song.load(song.copy(meters = listOf(MeterMark(0, 6, 8))))
         engine.song.play(countInBars = 1)
         engine.advance(1.0)
@@ -252,7 +264,7 @@ class SongPlayerTest {
 
     @Test
     fun `follow mantem o estado em dia ate ser cancelado`(): Unit = runBlocking {
-        AudioEngine().use { engine ->
+        engine().use { engine ->
             engine.song.load(song)
             engine.song.play()
             val job = launch { engine.song.follow(everyMillis = 1) { engine.frames } }
@@ -268,7 +280,7 @@ class SongPlayerTest {
     }
 
     @Test
-    fun `notas ao vivo comecam, deslizam e soltam`(): Unit = AudioEngine().use { engine ->
+    fun `notas ao vivo comecam, deslizam e soltam`(): Unit = engine().use { engine ->
         val snapshot = FloatArray(AudioEngine.SNAPSHOT_MAX * AudioEngine.SNAPSHOT_STRIDE)
         val a = engine.live.start(69f)
         val b = engine.live.start(60f, velocity = 0.5f, channel = 23)
@@ -290,7 +302,7 @@ class SongPlayerTest {
     }
 
     @Test
-    fun `arquivo de 44,1 kHz passa pela fila e sai em 48`(): Unit = AudioEngine().use { engine ->
+    fun `arquivo de 44,1 kHz passa pela fila e sai em 48`(): Unit = engine().use { engine ->
         PcmFeed(44_100).use { feed ->
             assertTrue(engine.attach(feed))
             val sound = FloatArray(44_100 * 2 * 2) { (0.5 * sin(2 * PI * 440 * (it / 2) / 44_100)).toFloat() }

@@ -10,15 +10,13 @@ data class SpeakerGuard(val enabled: Boolean = true, val lowHz: Double = 0.0, va
     fun reduces(hz: Double): Boolean = enabled && ((lowHz > 0 && hz < lowHz) || (highHz > 0 && hz > highHz))
 }
 
-/**
- * Coloca o timbre pedido em um canal, com [AudioEngine.setInstrument]. É por aqui que o módulo das vozes se liga: quem
- * cria o motor entrega o seu, e [SongPlayer.load] chama uma vez por faixa.
- */
-fun interface Timbres {
+/** Coloca em um canal, com [AudioEngine.setInstrument], o som que uma faixa pede. [SongPlayer.load] chama uma vez por faixa. */
+fun interface InstrumentBank {
     fun assign(engine: AudioEngine, channel: Int, role: Role, timbre: String)
 
     companion object {
-        val NONE = Timbres { _, _, _, _ -> }
+        /** Nenhum som: as notas ficam mudas. */
+        val NONE = InstrumentBank { _, _, _, _ -> }
     }
 }
 
@@ -26,7 +24,7 @@ fun interface Timbres {
  * O motor visto pelo app. As chamadas só enfileiram comandos e voltam na hora: podem vir da thread da interface.
  * Quem puxa o som é a saída de áudio do celular ou, nos testes e na exportação, [render].
  */
-class AudioEngine(internal val timbres: Timbres = Timbres.NONE) : AutoCloseable {
+class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : AutoCloseable {
     /** Endereço do motor nativo, para a saída de áudio se ligar a ele. */
     val handle: Long = NativeEngine.create()
 

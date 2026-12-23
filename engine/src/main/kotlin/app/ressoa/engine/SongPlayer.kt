@@ -75,7 +75,7 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
         compiled = ready
         tempo = song?.let(::TempoMap)
         // Depois da troca, para o fim da música anterior não mudar de timbre.
-        song?.tracks?.forEachIndexed { i, track -> engine.timbres.assign(engine, i, track.role, track.timbre) }
+        song?.tracks?.forEachIndexed { i, track -> engine.bank.assign(engine, i, track.role, track.timbre) }
         _state.update { SongState(song = song, speed = it.speed, transpose = it.transpose) }
         _position.value = at(0.0)
         true

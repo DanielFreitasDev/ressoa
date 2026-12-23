@@ -9,9 +9,9 @@ import kotlin.math.roundToInt
  * Toca uma música inteira mais depressa que o tempo real, em um motor só dela: exportar, medir o volume, testar.
  * [prepare] roda com a música carregada e antes de ela começar, para ajustar velocidade, tom, faixas e saída.
  */
-class SongRenderer(private val timbres: Timbres = Timbres.NONE, private val prepare: (AudioEngine) -> Unit = {}) {
+class SongRenderer(private val bank: InstrumentBank = InstrumentBank.NONE, private val prepare: (AudioEngine) -> Unit = {}) {
     /** Entrega o áudio em pedaços de estéreo intercalado, até a cauda dos efeitos sumir. O vetor é sempre o mesmo. */
-    fun render(song: Song, sink: (interleaved: FloatArray, offset: Int, frames: Int) -> Unit) = AudioEngine(timbres).use { engine ->
+    fun render(song: Song, sink: (interleaved: FloatArray, offset: Int, frames: Int) -> Unit) = AudioEngine(bank).use { engine ->
         check(engine.song.load(song)) { "a música não carregou" }
         prepare(engine)
         engine.song.play()
