@@ -4,7 +4,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -61,7 +60,7 @@ internal fun WaveStrip(state: FrequencyState, accent: State<Color>) {
     val strip = rememberStripScroll(sounding?.id ?: voice.wave)
     Row(Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         WaveKind.entries.filter { it != WaveKind.DRAWN || unsaved }.forEach { wave ->
-            val on = wave == voice.wave && sounding == null
+            val on = wave == voice.wave && sounding == null && state.toy == null
             StripCell(if (english) wave.en else wave.pt, on, { state.setWave(wave) }, Modifier.stripPlace(strip, wave), CELL) {
                 WaveGlyph(
                     wave, { if (on) accent.value else m.resting }, Modifier.size(44.dp, 26.dp),
@@ -70,7 +69,7 @@ internal fun WaveStrip(state: FrequencyState, accent: State<Color>) {
             }
         }
         saved.forEach { drawing ->
-            val on = drawing == sounding
+            val on = drawing == sounding && state.toy == null
             StripCell(drawing.name, on, { state.setDrawing(drawing) }, Modifier.stripPlace(strip, drawing.id).widthIn(max = 120.dp), CELL) {
                 WaveGlyph(
                     WaveKind.DRAWN, { if (on) accent.value else m.resting }, Modifier.size(44.dp, 26.dp),
@@ -92,7 +91,7 @@ internal fun MixStrip(state: FrequencyState, accent: State<Color>) {
     val group = stringResource(R.string.freq_mix)
     Row(Modifier.fillMaxSize().selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         state.tone.voices.forEachIndexed { i, voice ->
-            val on = i == state.selected
+            val on = i == state.selected && state.toy == null
             StripCell(shortHz(voice.hz, locale) + " Hz", on, { state.select(i) }, Modifier.weight(1f)) {
                 WaveGlyph(
                     voice.wave, { if (on) accent.value else m.resting },
@@ -120,7 +119,7 @@ internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
     )
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         MotionKind.entries.forEach { kind ->
-            val on = state.tone.motion.has(kind)
+            val on = state.toy == null && state.tone.motion.has(kind)
             StripCell(names[kind.ordinal], on, { state.tapMotion(kind) }, Modifier.weight(1f), role = Role.Switch) {
                 MotionGlyph(kind, state.tone.motion, { if (on) accent.value else m.resting }, Modifier.size(52.dp, 26.dp), if (on) 3.dp else 1.8.dp)
             }

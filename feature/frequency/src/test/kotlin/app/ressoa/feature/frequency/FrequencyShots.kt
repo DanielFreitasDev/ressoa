@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.engine.WaveKind
+import app.ressoa.engine.toys.Toys
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
@@ -79,8 +80,25 @@ class FrequencyShots {
     @Test
     fun `aviso de grave demais e frequencia favorita`() {
         val state = state().apply { setHz(45.0); play(); toggleFavorite("45 Hz") }
-        shots.take("aviso", Look.main + Look.ENGLISH) { Screen(state) }
+        shots.take("aviso", Look.main + Look.ENGLISH, act = { waitUntil(5_000) { state.favorite.value != null } }) { Screen(state) }
     }
+
+    @Test
+    fun `brincadeira tocando`() {
+        portraits()
+        val state = state().apply { panel = Panel.TOYS; play(Toys["passarinho"]!!) }
+        shots.take("brincadeiras", Look.main + Look.ENGLISH) { Screen(state) }
+    }
+
+    @Test
+    fun `todas as brincadeiras`() {
+        portraits()
+        val state = state().apply { panel = Panel.TOYS; play(Toys["terremoto"]!!) }
+        shots.take("brincadeiras-todas", act = { onNodeWithContentDescription("Ver todas as brincadeiras").performClick() }) { Screen(state) }
+    }
+
+    /** Os retratos se fazem em outra thread, que o relógio da foto não espera. */
+    private fun portraits() = runBlocking { Toys.all.forEach { Portraits.of(it) } }
 
     @Test
     fun `teclado numerico`() {

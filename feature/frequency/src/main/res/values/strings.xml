@@ -15,6 +15,9 @@
     <string name="freq_mix">Misturar</string>
     <string name="freq_motion">Movimento</string>
     <string name="freq_toys">Brincadeiras</string>
+    <string name="freq_leave_toy">Voltar à onda</string>
+    <string name="toys_all">Todas</string>
+    <string name="toys_all_spoken">Ver todas as brincadeiras</string>
     <string name="freq_to_note">Virar nota</string>
     <string name="freq_draw">Desenhar</string>
     <string name="freq_add_wave">Mais uma</string>

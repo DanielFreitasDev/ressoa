@@ -9,6 +9,8 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
 import app.ressoa.engine.SoundBank
+import app.ressoa.engine.ToneSettings
+import app.ressoa.engine.ToneVoice
 import app.ressoa.feature.create.CreateState
 import app.ressoa.feature.editor.EditorState
 import app.ressoa.feature.factory.FactoryState
@@ -111,15 +113,20 @@ class AppContainer(app: RessoaApp) {
             hub.current.flatMapLatest { it?.playing ?: flowOf(false) }.distinctUntilChanged().filter { it }.collect { keepSounding(app) }
         }
         scope.launch {
-            combine(snapshotFlow { frequency.tone }, hub.tonePlaying) { tone, on -> tone to on }.collectLatest { (tone, on) ->
+            val sound = snapshotFlow { Triple(frequency.tone, frequency.toy, frequency.mainHz) }
+            combine(sound, hub.tonePlaying) { heard, on -> heard to on }.collectLatest { (heard, on) ->
                 if (!on) return@collectLatest
+                val (tone, toy, hz) = heard
                 val locale = app.resources.configuration.locales[0]
-                val title = "${shortHz(tone.main.hz, locale)} Hz"
-                val note = Pitch.nearest(tone.main.hz).label(locale.language == "en")
-                hub.tone.describe(title, note, hub.tone.now.value?.cover)
+                val english = locale.language == "en"
+                val height = "${shortHz(if (toy == null) tone.main.hz else hz, locale)} Hz"
+                val title = if (toy == null) height else if (english) toy.en else toy.pt
+                val detail = if (toy == null) Pitch.nearest(tone.main.hz).label(english) else height
+                hub.tone.describe(title, detail, hub.tone.now.value?.cover)
                 // A roda muda a frequência muitas vezes por segundo: a figura espera ela parar.
                 delay(300)
-                hub.tone.describe(title, note, withContext(Dispatchers.Default) { SandPicture.cover(tone) })
+                val figure = if (toy == null) tone else ToneSettings(listOf(ToneVoice(hz = hz)))
+                hub.tone.describe(title, detail, withContext(Dispatchers.Default) { SandPicture.cover(figure) })
             }
         }
         scope.launch { combine(ready.map { it.favoriteTone }, hub.tonePlaying) { tone, on -> tone to on }.distinctUntilChanged().collect { refreshFavorite(app) } }

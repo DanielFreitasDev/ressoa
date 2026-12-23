@@ -33,6 +33,11 @@ internal fun SidePad(state: FrequencyState, accent: State<Color>, left: Boolean,
         val row = Modifier.weight(1f).fillMaxWidth()
         val motion = state.tone.motion
         when {
+            // Uma brincadeira só muda de altura.
+            state.toy != null -> {
+                WideKeys(state, left, row)
+                FineKeys(state, left, row)
+            }
             state.panel == Panel.MIX && state.tone.voices.size > 1 -> {
                 MixFader(state, accent, left, row)
                 FineKeys(state, left, row)

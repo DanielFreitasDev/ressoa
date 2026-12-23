@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -95,7 +96,7 @@ fun rememberFrequencyGlow(state: FrequencyState): FrequencyGlow {
     val m = Ressoa.material
     val playing by state.playing.collectAsStateWithLifecycle()
     val live = rememberLiveHz(state, playing)
-    val settled = animateColorAsState(if (playing) m.frequency(state.voice.hz) else m.grain, tween(140), label = "cor da nota")
+    val settled = animateColorAsState(if (playing) m.frequency(state.mainHz) else m.grain, tween(140), label = "cor da nota")
     return remember(m, live) { FrequencyGlow(derivedStateOf { live()?.let(m::frequency) ?: settled.value }, live) }
 }
 
@@ -110,34 +111,38 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
     val stage = LocalStage.current
     val focus = remember { FocusRequester() }
     var typing by rememberSaveable { mutableStateOf(false) }
+    var allToys by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(stage) { stage?.update { it.copy(idleHz = state.tone.main.hz) } }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    StageFrame(
-        modifier.onKeyEvent { event ->
-            // Teclado físico, no DeX ou com capa: setas andam 1 Hz ou uma oitava, espaço toca.
-            if (typing || event.type != KeyEventType.KeyDown) return@onKeyEvent false
-            when (event.key) {
-                Key.DirectionRight -> state.step(1.0)
-                Key.DirectionLeft -> state.step(-1.0)
-                Key.DirectionUp -> state.octave(true)
-                Key.DirectionDown -> state.octave(false)
-                Key.Spacebar -> state.toggle()
-                else -> return@onKeyEvent false
-            }
-            true
-        }.focusRequester(focus).focusable(),
-        stage = { place -> if (state.drawing) WaveBoard(state, accent, place) else StageArea(onFullScreen, place) },
-    ) { sizes, panel ->
-        // O número repousa na placa, com a areia correndo em volta; o painel limpo só começa na linha da nota.
-        Controls(state, playing, glow, sizes, typing, { typing = it }, onToNote, panel)
+    Box(modifier.fillMaxSize()) {
+        StageFrame(
+            Modifier.onKeyEvent { event ->
+                // Teclado físico, no DeX ou com capa: setas andam 1 Hz ou uma oitava, espaço toca.
+                if (typing || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (event.key) {
+                    Key.DirectionRight -> state.step(1.0)
+                    Key.DirectionLeft -> state.step(-1.0)
+                    Key.DirectionUp -> state.octave(true)
+                    Key.DirectionDown -> state.octave(false)
+                    Key.Spacebar -> state.toggle()
+                    else -> return@onKeyEvent false
+                }
+                true
+            }.focusRequester(focus).focusable(),
+            stage = { place -> if (state.drawing) WaveBoard(state, accent, place) else StageArea(onFullScreen, place) },
+        ) { sizes, panel ->
+            // O número repousa na placa, com a areia correndo em volta; o painel limpo só começa na linha da nota.
+            Controls(state, playing, glow, sizes, typing, { typing = it }, { allToys = true }, onToNote, panel)
+        }
+        ToysSheet(state, accent, allToys) { allToys = false }
     }
 }
 
 @Composable
 private fun Controls(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit, onToNote: () -> Unit,
-    panel: Modifier,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit, onAllToys: () -> Unit,
+    onToNote: () -> Unit, panel: Modifier,
 ) {
     AnimatedContent(
         typing,
@@ -150,7 +155,7 @@ private fun Controls(
         if (open) {
             NumberPad(state.shownHz, glow.color, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
         } else {
-            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onToNote, panel)
+            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onAllToys, onToNote, panel)
         }
     }
 }
@@ -169,19 +174,20 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
 
 @Composable
 private fun Instrument(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onToNote: () -> Unit, panel: Modifier,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onAllToys: () -> Unit, onToNote: () -> Unit,
+    panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Readout(state, playing, glow, sizes, onType)
         Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
             NoteLine(state, glow.live, sizes, onToNote)
-            Panels(state, playing, glow, sizes)
+            Panels(state, playing, glow, sizes, onAllToys)
         }
     }
 }
 
 @Composable
-private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes) {
+private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onAllToys: () -> Unit) {
     val accent = glow.color
     val locale = LocalConfiguration.current.locales[0]
     val tabs = listOf(
@@ -203,7 +209,7 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
                 Panel.WAVE -> WaveStrip(state, accent)
                 Panel.MIX -> MixStrip(state, accent)
                 Panel.MOTION -> MotionStrip(state, accent)
-                Panel.TOYS -> Box(Modifier)
+                Panel.TOYS -> ToyStrip(state, accent, onAllToys)
             }
         }
         FrequencyWheel(
@@ -213,8 +219,12 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
         )
         Row(Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap), verticalAlignment = Alignment.CenterVertically) {
             SidePad(state, accent, left = true, Modifier.weight(1f).fillMaxHeight())
+            val portrait = rememberPortrait(state.toy)
+            val shape = remember(state.voice.wave, state.voice.drawing, portrait) {
+                if (portrait != null) TimbreShape.of(portrait) else TimbreShape.of(state.voice.wave, state.voice.drawing)
+            }
             PlayDisc(
-                playing, remember(state.voice.wave, state.voice.drawing) { TimbreShape.of(state.voice.wave, state.voice.drawing) }, accent,
+                playing, shape, accent,
                 stringResource(if (playing) R.string.freq_stop else R.string.freq_play), state::toggle, Modifier.padding(horizontal = 12.dp), sizes.pads,
             )
             SidePad(state, accent, left = false, Modifier.weight(1f).fillMaxHeight())
@@ -283,11 +293,14 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSiz
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             FitText(note, RessoaType.readout, Ressoa.material.resting, Modifier.weight(1f, fill = false))
-            FavoriteStar(state)
+            // O widget toca ondas, e não brincadeiras.
+            if (state.toy == null) FavoriteStar(state)
         }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
-        if (state.panel == Panel.MIX) {
+        if (state.toy != null) {
+            QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action)
+        } else if (state.panel == Panel.MIX) {
             if (state.tone.voices.size > 1) QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action)
         } else {
             QuietAction(stringResource(R.string.freq_to_note), RessoaIcons.ToNote, onToNote, action)

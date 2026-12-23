@@ -15,6 +15,9 @@
     <string name="freq_mix">Mix</string>
     <string name="freq_motion">Motion</string>
     <string name="freq_toys">Toy sounds</string>
+    <string name="freq_leave_toy">Back to the wave</string>
+    <string name="toys_all">All</string>
+    <string name="toys_all_spoken">See all toy sounds</string>
     <string name="freq_to_note">Make a note</string>
     <string name="freq_draw">Draw</string>
     <string name="freq_add_wave">One more</string>

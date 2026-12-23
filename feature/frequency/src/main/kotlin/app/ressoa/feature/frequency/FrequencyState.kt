@@ -2,6 +2,7 @@ package app.ressoa.feature.frequency
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,12 +12,17 @@ import app.ressoa.data.FavoriteTone
 import app.ressoa.data.RessoaData
 import app.ressoa.engine.Motion
 import app.ressoa.engine.SweepMode
+import app.ressoa.engine.ToneParam
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
+import app.ressoa.engine.toys.Toy
 import app.ressoa.playback.OutputRoute
 import app.ressoa.playback.RouteHint
 import app.ressoa.playback.SoundHub
+import java.util.Locale
+import kotlin.math.pow
+import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,9 +32,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Locale
-import kotlin.math.pow
-import kotlin.math.roundToLong
 
 /** O que a faixa acima da roda mostra. */
 enum class Panel { WAVE, MIX, MOTION, TOYS }
@@ -49,6 +52,11 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         private set
 
     var panel by mutableStateOf(Panel.WAVE)
+
+    /** A brincadeira que está no lugar das ondas, ou nulo. As ondas esperam como estavam. */
+    var toy by mutableStateOf<Toy?>(null)
+        private set
+    private var toyHz by mutableDoubleStateOf(0.0)
 
     /** Movimento cujos ajustes estão ao lado do botão de tocar. */
     var tuned by mutableStateOf<MotionKind?>(null)
@@ -100,13 +108,16 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         apply(saved)
     }
 
-    private val editsSweep get() = panel == Panel.MOTION && tuned == MotionKind.SWEEP && tone.motion.sweep != null
+    private val editsSweep get() = toy == null && panel == Panel.MOTION && tuned == MotionKind.SWEEP && tone.motion.sweep != null
+
+    /** A altura que dá cor ao que se ouve. */
+    val mainHz: Double get() = if (toy != null) toyHz else voice.hz
 
     /** Frequência que o número e a roda mostram e mudam. */
     val shownHz: Double
         get() {
             val sweep = tone.motion.sweep
-            return if (!editsSweep || sweep == null) voice.hz else if (sweepEnd == SweepEnd.FROM) sweep.fromHz else sweep.toHz
+            return if (!editsSweep || sweep == null) mainHz else if (sweepEnd == SweepEnd.FROM) sweep.fromHz else sweep.toHz
         }
 
     /** Instante do último ajuste de altura, no relógio dos quadros. */
@@ -114,12 +125,13 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         private set
 
     /** O som está mudando de altura sozinho: o número acompanha o que se ouve. */
-    val wanders: Boolean get() = tone.motion.sweep != null || tone.motion.swing != null
+    val wanders: Boolean get() = toy == null && (tone.motion.sweep != null || tone.motion.swing != null)
 
     fun soundingHz(): Double = hub.engine.toneHz
 
     /** O que atrapalha ouvir este som por esta saída. Com varredura, vale a ponta mais aguda. */
     fun hint(route: OutputRoute): RouteHint? {
+        toy?.let { return if (it.pure) route.hint(toyHz) else null }
         val sweep = tone.motion.sweep
         val hints = tone.voices.filter { it.gain > 0f }.map { voice ->
             val hint = route.hint(if (sweep != null) maxOf(sweep.fromHz, sweep.toHz) else voice.hz)
@@ -137,10 +149,30 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     fun toggle() = hub.playTone(!hub.tonePlaying.value)
     fun play() = hub.playTone(true)
 
+    /** Toca [chosen] no lugar das ondas. O segundo toque na mesma para. */
+    fun play(chosen: Toy) {
+        if (chosen == toy) return toggle()
+        toy = chosen
+        toyHz = chosen.baseHz
+        hub.tone.setToy(chosen)
+        play()
+    }
+
+    /** Volta às ondas da pessoa, do jeito que estavam. */
+    fun leaveToy() {
+        if (toy == null) return
+        toy = null
+        hub.tone.setToy(null)
+    }
+
     fun setHz(hz: Double) {
         val exact = hz.exact()
         val sweep = tone.motion.sweep
         touchedAt = System.nanoTime()
+        toy?.let {
+            toyHz = exact.coerceIn(it.minHz, it.maxHz)
+            return hub.tone.tuneToy(toyHz)
+        }
         when {
             sweep == null -> change { it.copy(hz = exact) }
             editsSweep -> retune(tone.motion.copy(sweep = if (sweepEnd == SweepEnd.FROM) sweep.copy(fromHz = exact) else sweep.copy(toHz = exact)))
@@ -175,7 +207,7 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     /** Primeiro toque liga e mostra os ajustes; o segundo desliga. Tocar em outro já ligado só mostra os ajustes dele. */
     fun tapMotion(kind: MotionKind) {
-        val on = tone.motion.has(kind)
+        val on = toy == null && tone.motion.has(kind)
         if (on && tuned == kind) {
             retune(tone.motion.without(kind))
             tuned = MotionKind.entries.firstOrNull { tone.motion.has(it) }
@@ -230,6 +262,7 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     private fun change(edit: (ToneVoice) -> ToneVoice) = apply(tone.copy(voices = voicesWith(edit)))
 
     private fun apply(settings: ToneSettings) {
+        leaveToy()
         if (settings == tone) return
         changed = true
         tone = settings
@@ -242,6 +275,12 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         const val DRAWN_POINTS = 256
     }
 }
+
+/** Só curvas suaves: em caixa que não alcança o grave dela, não sobra nada para ouvir. */
+private val Toy.pure: Boolean
+    get() = layers.all { (it[ToneParam.WAVE] ?: 0f).toInt() in SMOOTH && (it[ToneParam.DRIVE] ?: 0f) == 0f }
+
+private val SMOOTH = setOf(WaveKind.SINE.ordinal, WaveKind.TRIANGLE.ordinal)
 
 internal fun Motion.has(kind: MotionKind): Boolean = when (kind) {
     MotionKind.SWEEP -> sweep != null

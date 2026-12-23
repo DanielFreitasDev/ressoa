@@ -6,6 +6,7 @@ import androidx.graphics.shapes.circle
 import androidx.graphics.shapes.rectangle
 import androidx.graphics.shapes.star
 import app.ressoa.engine.WaveKind
+import app.ressoa.engine.toys.ToyPortrait
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -21,6 +22,14 @@ object TimbreShape {
     fun of(wave: WaveKind, drawing: List<Float>? = null): RoundedPolygon {
         if (wave == WaveKind.DRAWN) return drawn(drawing)
         return made[wave.ordinal] ?: build(wave).also { made[wave.ordinal] = it }
+    }
+
+    /** Uma volta do som em redor do disco: onde ele é forte a borda sai, onde cala ela entra. */
+    fun of(portrait: ToyPortrait): RoundedPolygon {
+        val loud = FloatArray(ToyPortrait.COLUMNS) { c -> (0 until ToyPortrait.BANDS).sumOf { portrait[c, it].toDouble() }.toFloat() }
+        val low = loud.min()
+        val span = (loud.max() - low).coerceAtLeast(0.15f * loud.max()).coerceAtLeast(1e-6f)
+        return polar(loud.size, start = -90.0) { i -> (0.8f + 0.2f * (loud[i] - low) / span) to CornerRounding(0.04f, 0.5f) }
     }
 
     private fun build(wave: WaveKind): RoundedPolygon = when (wave) {

@@ -1,6 +1,7 @@
 package app.ressoa.shots
 
 import android.content.Context
+import android.media.AudioManager
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.SampleSource
@@ -32,7 +33,11 @@ class MuteOutput(private val engine: AudioEngine) : EngineOutput {
 }
 
 /** Um [SoundHub] mudo. Os instrumentos gravados entram vazios: abrir as gravações não faz falta a uma tela e demora. */
-fun muteHub(context: Context, scope: CoroutineScope) = SoundHub(context, scope, SoundBank(noRecordings), ::MuteOutput)
+fun muteHub(context: Context, scope: CoroutineScope): SoundHub {
+    // O celular de mentira nasce com o volume no zero, e toda tela mostraria esse aviso.
+    context.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
+    return SoundHub(context, scope, SoundBank(noRecordings), ::MuteOutput)
+}
 
 private val noRecordings = SampleSource { path ->
     if (path.endsWith("/map.json")) """{"zones":[],"pieces":[]}""".byteInputStream() else throw IOException("sem gravações: $path")
