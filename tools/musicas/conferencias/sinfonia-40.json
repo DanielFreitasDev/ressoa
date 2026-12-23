@@ -1,0 +1,441 @@
+{
+ "fonte": "010-sinfonia-40",
+ "trechos": [
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "53",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "53",
+   "ate": "76",
+   "em": 25440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "76",
+   "ate": "168",
+   "em": 36480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "172",
+   "ate": "176",
+   "em": 82560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "176",
+   "ate": "181",
+   "em": 84480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "181",
+   "ate": "200",
+   "em": 86880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "200",
+   "ate": "204",
+   "em": 96000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "204",
+   "ate": "208",
+   "em": 97920,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "208",
+   "ate": "213",
+   "em": 99840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    5
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "213",
+   "ate": "228",
+   "em": 102240,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "228",
+   "ate": "244",
+   "em": 109440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "244",
+   "ate": "252",
+   "em": 117120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "252",
+   "ate": "256",
+   "em": 120960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "256",
+   "ate": "260",
+   "em": 122880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "260",
+   "ate": "287",
+   "em": 124800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "287",
+   "ate": "291",
+   "em": 137760,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "291",
+   "ate": "295",
+   "em": 139680,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "295",
+   "ate": "299",
+   "em": 141600,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "299",
+   "ate": "303",
+   "em": 143520,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "303",
+   "ate": "319",
+   "em": 145440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "319",
+   "ate": "323",
+   "em": 153120,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "323",
+   "ate": "327",
+   "em": 155040,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    7
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "327",
+   "ate": "331",
+   "em": 156960,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "331",
+   "ate": "335",
+   "em": 158880,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "335",
+   "ate": "400",
+   "em": 160800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1100",
+   "ate": "1136",
+   "em": 192000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1136",
+   "ate": "1139",
+   "em": 209280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1139",
+   "ate": "1147",
+   "em": 210720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1147",
+   "ate": "1163",
+   "em": 214560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1163",
+   "ate": "1168",
+   "em": 222240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1168",
+   "ate": "1192",
+   "em": 224640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscz",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "1192",
+   "ate": "1196",
+   "em": 236160,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 123000,
+   "de": 122880
+  },
+  {
+   "em": 123120,
+   "de": 122880
+  },
+  {
+   "em": 123240,
+   "de": 122880
+  },
+  {
+   "em": 123360,
+   "de": 122880
+  },
+  {
+   "em": 123480,
+   "de": 122880
+  },
+  {
+   "em": 123600,
+   "de": 122880
+  },
+  {
+   "em": 123720,
+   "de": 122880
+  },
+  {
+   "em": 123840,
+   "de": 122880
+  },
+  {
+   "em": 123960,
+   "de": 122880
+  },
+  {
+   "em": 124080,
+   "de": 122880
+  },
+  {
+   "em": 124200,
+   "de": 122880
+  },
+  {
+   "em": 124320,
+   "de": 122880
+  }
+ ]
+}

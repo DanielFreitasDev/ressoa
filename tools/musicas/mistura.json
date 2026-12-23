@@ -878,6 +878,16 @@
     "Celesta": [0.0, -9.2],
     "Sinos": [0.0, -7.5]
   },
+  "sinfonia-40": {
+    "Violinos I": [1.5, 0.0],
+    "Violinos II e violas": [0.0, 0.0],
+    "Flauta": [0.0, 0.0],
+    "Oboés": [0.0, 0.0],
+    "Clarinetes": [0.0, 0.0],
+    "Trompas": [0.0, 0.0],
+    "Fagotes": [0.0, 0.0],
+    "Violoncelos e contrabaixos": [0.0, 0.0]
+  },
   "sonata-ao-luar": {
     "Canto": [0.0, 0.0],
     "Eco do canto no grave": [0.0, -0.2],
