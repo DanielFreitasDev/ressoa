@@ -1,0 +1,43 @@
+{
+ "fonte": "004-sonata-ao-luar",
+ "trechos": [
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "112",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "236",
+   "ate": "260",
+   "em": 53760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "260",
+   "ate": "276",
+   "em": 65280,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
