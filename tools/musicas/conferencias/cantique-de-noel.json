@@ -1,0 +1,148 @@
+{
+ "fonte": "061-cantique-de-noel",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "311/8",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "39",
+   "ate": "695/8",
+   "em": 18720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "87",
+   "ate": "106",
+   "em": 41760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "106",
+   "ate": "235/2",
+   "em": 50880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "120",
+   "ate": "128",
+   "em": 57600,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 18660,
+   "de": 18720
+  },
+  {
+   "em": 41700,
+   "de": 41760
+  },
+  {
+   "em": 56520,
+   "de": 55680
+  },
+  {
+   "em": 56580,
+   "de": 55680
+  },
+  {
+   "em": 56640,
+   "de": 55680
+  },
+  {
+   "em": 56700,
+   "de": 55680
+  },
+  {
+   "em": 56760,
+   "de": 55680
+  },
+  {
+   "em": 56820,
+   "de": 55680
+  },
+  {
+   "em": 56880,
+   "de": 55680
+  },
+  {
+   "em": 56940,
+   "de": 55680
+  },
+  {
+   "em": 57000,
+   "de": 55680
+  },
+  {
+   "em": 57060,
+   "de": 55680
+  },
+  {
+   "em": 57120,
+   "de": 55680
+  },
+  {
+   "em": 57180,
+   "de": 55680
+  },
+  {
+   "em": 57240,
+   "de": 55680
+  },
+  {
+   "em": 57300,
+   "de": 55680
+  },
+  {
+   "em": 57360,
+   "de": 55680
+  },
+  {
+   "em": 57420,
+   "de": 55680
+  },
+  {
+   "em": 57480,
+   "de": 55680
+  },
+  {
+   "em": 57540,
+   "de": 55680
+  }
+ ]
+}
