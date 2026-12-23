@@ -1,0 +1,198 @@
+package app.ressoa.feature.create
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import app.ressoa.design.RessoaTheme
+import app.ressoa.playback.Layer
+import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Song
+import app.ressoa.theory.compose.Mood
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** O caminho de quem usa, só pelos toques, com o motor e o compositor de verdade. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "pt-rBR-w384dp-h832dp-night-hdpi")
+class CreateUiTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val app = App(seed = 5)
+    private val state = app.state
+    private var edited: String? = null
+    private var shared: Song? = null
+
+    @Before
+    fun abre() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            RessoaTheme { CreateScreen(state, rememberDeckGlow(state.deck), {}, { edited = it }, { shared = it }, Modifier.fillMaxSize()) }
+        }
+        app.ready("a música de abertura")
+        settle()
+    }
+
+    @After
+    fun fecha() = app.close()
+
+    private fun settle() = repeat(8) {
+        ShadowLooper.idleMainLooper()
+        compose.mainClock.advanceTimeBy(120)
+    }
+
+    private fun node(name: String): SemanticsNodeInteraction {
+        // O que tem descrição se acha por ela: a casa vazia de número 4 também mostra "4".
+        val all = listOf(hasContentDescription(name), hasText(name)).map { compose.onAllNodes(it) }
+            .firstOrNull { it.fetchSemanticsNodes().isNotEmpty() }
+        return assertNotNull(all, "não está na tela: $name").onLast()
+    }
+
+    private fun tap(name: String) {
+        node(name).performClick()
+        settle()
+    }
+
+    private fun wait(what: String, condition: () -> Boolean) {
+        waitFor(what, condition)
+        settle()
+    }
+
+    @Test
+    fun `escolher estilo e clima, compor, tocar e voltar`() {
+        val opening = app.song.id
+        tap("Ver todos os estilos")
+        tap("Samba")
+        tap("Triste")
+        assertEquals("samba" to Mood.SAD, state.style.id to state.mood)
+        tap("Compor")
+        wait("compor") { state.song?.id != opening }
+        app.ready()
+        assertEquals("samba", app.song.style)
+        assertTrue(app.deck.playing.value)
+        node("Samba, triste")
+        tap("Pausar")
+        assertTrue(!app.deck.playing.value)
+        tap("Voltar à música de antes")
+        wait("voltar") { state.song?.id == opening }
+        tap("Avançar para a música seguinte")
+        wait("avançar") { state.song?.id != opening }
+    }
+
+    @Test
+    fun `travar tudo impede refazer, e com a melodia travada so o resto muda`() {
+        tap("Camadas")
+        val layers = Layer.entries.filter { it.isIn(app.song) }
+        val names = Layer.entries.zip(listOf("Melodia", "Acordes", "Baixo", "Bateria", "Enfeites")).toMap()
+        layers.forEach { tap("Travar ${names[it]}") }
+        node("Refazer").assertIsNotEnabled()
+        layers.drop(1).forEach { tap("Travar ${names[it]}") }
+        node("Travar Melodia").assertIsOn()
+        val before = app.song
+        tap("Refazer")
+        wait("refazer") { state.song?.id != before.id }
+        fun Song.melody() = tracks.filter { it.role in Layer.MELODY.roles }
+        assertEquals(before.melody(), app.song.melody())
+        assertNotEquals(before.tracks, app.song.tracks)
+        tap("Editar")
+        assertEquals(app.song.id, edited)
+    }
+
+    @Test
+    fun `quatro notas digitadas viram musica`() {
+        tap("Compor a partir de 4 notas suas")
+        tap("Digitar")
+        for (hz in listOf("440", "494", "523", "440")) {
+            hz.forEach { tap("$it") }
+            tap("Próxima")
+        }
+        assertEquals(listOf(69, 71, 72, 69), state.picker?.notes)
+        val before = app.song.id
+        tap("Compor")
+        wait("compor das notas") { state.song?.id != before }
+        assertEquals(listOf(69, 71, 72, 69), state.recipe?.notes)
+        assertNotNull(SeedMarks.find(app.song, listOf(69, 71, 72, 69)))
+        node("A melodia começa pelas suas notas: Lá4, Si4, Dó5, Lá4")
+    }
+
+    @Test
+    fun `parecidas, ouvir uma e ficar com ela`() {
+        val base = app.song.id
+        tap("Parecidas")
+        wait("as parecidas") { state.similar!!.options.any { it != null } }
+        wait("a primeira") { state.similar!!.options[0] != null || state.similar!!.missing[0] }
+        val index = state.similar!!.options.indexOfFirst { it != null }
+        val option = state.similar!!.options[index]!!
+        tap("Parecida ${index + 1}")
+        waitFor("ouvir") { state.preview.state.value.cue?.id == option.id }
+        node("Ficar com esta")
+        assertEquals(base, app.song.id)
+        state.take(option)
+        wait("ficar com ela") { state.song?.id == option.id }
+    }
+
+    @Test
+    fun `salvar com nome, gostar, compartilhar, renomear, duplicar, apagar e desfazer`() {
+        tap("Salvar")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Beira do rio")
+        tap("Pronto")
+        wait("salvar") { app.library.singleOrNull()?.title == "Beira do rio" }
+        node("Beira do rio")
+        tap("Gostei")
+        wait("gostar") { app.library.single().liked }
+        node("Gostei").assertIsOn()
+        tap("Compartilhar")
+        assertEquals("Beira do rio", shared?.title)
+
+        tap("Minhas músicas")
+        tap("Mais ações para Beira do rio")
+        tap("Duplicar")
+        wait("duplicar") { app.library.size == 2 }
+        tap("Mais ações para Beira do rio (cópia)")
+        tap("Renomear")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Foz")
+        tap("Pronto")
+        wait("renomear") { app.library.any { it.title == "Foz" } }
+        tap("Mais ações para Foz")
+        tap("Apagar")
+        wait("apagar") { app.library.size == 1 }
+        node("Foz apagada")
+        tap("Desfazer")
+        wait("desfazer") { app.library.size == 2 }
+        node("Foz")
+    }
+
+    @Test
+    fun `volume e liga e desliga de cada camada`() {
+        tap("Camadas")
+        val slides = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+        compose.onAllNodes(hasContentDescription("Melodia", substring = true) and slides)[0]
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        settle()
+        assertEquals(-12f, app.song.gain(Layer.MELODY), 0.1f)
+        tap("Melodia")
+        assertTrue(Layer.MELODY in app.deck.state.value.silent)
+    }
+}

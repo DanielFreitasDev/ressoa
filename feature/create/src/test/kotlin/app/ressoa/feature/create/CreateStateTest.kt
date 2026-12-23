@@ -1,0 +1,307 @@
+package app.ressoa.feature.create
+
+import app.ressoa.data.Recipe
+import app.ressoa.data.SongOrigin
+import app.ressoa.playback.Layer
+import app.ressoa.theory.Pitch
+import app.ressoa.theory.Song
+import app.ressoa.theory.compose.ClubStyles
+import app.ressoa.theory.compose.Composer
+import app.ressoa.theory.compose.Mood
+import app.ressoa.theory.compose.NoMelody
+import app.ressoa.theory.compose.Styles
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
+import kotlin.random.Random
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class CreateStateTest {
+    private var app = App()
+    private val state get() = app.state
+
+    private fun restart() {
+        app.die()
+        app = App(seed = 8)
+    }
+
+    @After
+    fun fecha() = app.close()
+
+    private fun compose(style: String = "samba", mood: Mood = Mood.HAPPY, seconds: Int = 60): Song {
+        val before = state.song?.id
+        state.choose(Styles[style]!!, mood, seconds)
+        state.compose()
+        waitFor("a música nova") { state.song?.id != before }
+        app.ready()
+        return app.song
+    }
+
+    private fun Song.layer(layer: Layer) = tracks.filter { it.role in layer.roles }
+
+    @Test
+    fun `na primeira abertura ja ha uma musica pronta, parada e fora da lista`() {
+        app.enter()
+        assertFalse(app.deck.playing.value)
+        assertTrue(app.song.tracks.size >= 3)
+        assertTrue(app.library.isEmpty())
+        assertNotNull(state.recipe)
+        assertFalse(state.canUndo)
+    }
+
+    @Test
+    fun `compor nao segura a tela e ja toca, nos dois grupos de estilos`() {
+        app.enter()
+        for (style in listOf(Styles.songs.first(), ClubStyles.all.first())) {
+            val before = app.song
+            state.choose(style, Mood.CALM, 60)
+            state.compose()
+            // A chamada volta na hora, com o trabalho em outra thread.
+            assertEquals(Writing.SONG, state.writing)
+            assertEquals(before, state.song)
+            waitFor("compor ${style.id}") { state.song?.style == style.id }
+            app.ready()
+            assertTrue(app.deck.playing.value)
+            app.pass(0.5)
+            assertTrue(app.deck.position() > 0.2)
+        }
+    }
+
+    @Test
+    fun `o pedido guardado da a mesma musica`() {
+        app.enter()
+        val song = compose("samba", Mood.SAD)
+        val recipe = runBlocking { app.data.songs.recipe(song.id) }!!
+        assertEquals(song, Composer.compose(recipe.request()!!))
+    }
+
+    @Test
+    fun `refazer mantem identico o que esta travado, os volumes e o ponto da musica`() {
+        app.enter()
+        val before = compose("samba")
+        app.pass(4.0)
+        state.setGain(Layer.CHORDS, -20f)
+        state.gainDone(Layer.CHORDS)
+        state.lock(Layer.MELODY, true)
+        state.lock(Layer.BASS, true)
+        val at = app.deck.position()
+        state.recompose()
+        waitFor("refazer") { state.song?.id != before.id }
+        app.ready()
+        for (kept in listOf(Layer.MELODY, Layer.BASS)) assertEquals(before.layer(kept), app.song.layer(kept))
+        assertNotEquals(before.layer(Layer.CHORDS).map { it.notes }, app.song.layer(Layer.CHORDS).map { it.notes })
+        assertEquals(-20f, app.song.gain(Layer.CHORDS), 0.01f)
+        assertEquals(at, app.deck.position(), 0.5)
+        assertTrue(app.deck.playing.value)
+
+        state.undo()
+        waitFor("voltar") { state.song?.id == before.id }
+        assertEquals(before.layer(Layer.DRUMS), app.song.layer(Layer.DRUMS))
+        assertEquals(-20f, app.song.gain(Layer.CHORDS), 0.01f)
+        assertTrue(state.canRedo)
+    }
+
+    @Test
+    fun `quatro notas pelas teclas abrem a melodia`() {
+        app.enter()
+        app.deck.toggle()
+        state.openPicker()
+        assertFalse(app.deck.playing.value, "a música cala para a pessoa ouvir as notas")
+        val picker = state.picker!!
+        listOf(60, 67, 64, 72).forEachIndexed { i, midi ->
+            assertNull(picker.notes)
+            picker.press(i.toLong(), midi, 0.8f)
+            picker.release(i.toLong())
+        }
+        assertEquals(listOf(60, 67, 64, 72), picker.notes)
+        val before = app.song.id
+        state.composeFromPicked()
+        assertNull(state.picker)
+        waitFor("compor das notas") { state.song?.id != before }
+        assertEquals(listOf(60, 67, 64, 72), state.recipe?.notes)
+        assertNotNull(SeedMarks.find(app.song, listOf(60, 67, 64, 72)))
+    }
+
+    @Test
+    fun `quatro frequencias digitadas viram as notas mais proximas`() {
+        app.enter()
+        state.openPicker()
+        val picker = state.picker!!
+        picker.type(true)
+        for (text in listOf("60", "440", "261.63", "523.2")) {
+            text.forEach(picker::digit)
+            picker.next()
+        }
+        assertEquals(60.0, picker.picks[0]!!.hz)
+        assertEquals(listOf(35, 69, 60, 72), picker.notes)
+        // Abaixo do que se ouve como nota: não vale.
+        picker.digit('5')
+        assertNull(picker.value)
+        picker.erase()
+        picker.hear()
+        assertEquals(0, picker.sounding)
+        val notes = picker.notes!!
+        state.composeFromPicked()
+        waitFor("compor das frequências") { state.recipe?.notes == notes }
+    }
+
+    @Test
+    fun `quaisquer quatro notas aparecem na melodia, em todos os estilos`() {
+        val random = Random(3)
+        var slowest = 0L to ""
+        for (style in Styles.all) for (seed in 1L..4L) {
+            val notes = List(4) { 57 + random.nextInt(20) }
+            val request = Recipe(style.id, Mood.entries.random(random), if (seed % 2 == 0L) 90 else 300, seed, notes).request()!!
+            val start = System.nanoTime()
+            val song = try {
+                Composer.compose(request)
+            } catch (_: NoMelody) {
+                continue
+            }
+            slowest = maxOf(slowest, (System.nanoTime() - start) / 1_000_000 to style.id, compareBy { it.first })
+            assertNotNull(SeedMarks.find(song, notes), "${style.id} $seed: ${notes.map { Pitch.name(it) }}")
+        }
+        println("MEDIDA a composição mais lenta levou ${slowest.first} ms (${slowest.second})")
+    }
+
+    @Test
+    fun `parecidas se ouvem sem tirar a musica do lugar, e a escolhida tem volta`() {
+        app.enter()
+        val base = compose("samba")
+        app.pass(3.0)
+        val at = app.deck.position()
+        state.findSimilar()
+        val found = state.similar!!
+        waitFor("as quatro") { found.options.indices.all { found.options[it] != null || found.missing[it] } }
+        val options = found.options.filterNotNull()
+        assertTrue(options.size >= 3, "só ${options.size}")
+        assertEquals(options.size, options.map { it.id }.toSet().size)
+        assertTrue(options.none { it.tracks == base.tracks })
+
+        state.hear(options[0])
+        waitFor("ouvir a primeira") { app.state.preview.state.value.let { !it.loading && it.song != null } }
+        assertTrue(state.preview.playing.value)
+        assertFalse(app.deck.playing.value)
+        assertTrue(state.owns(app.hub.current.value))
+        app.pass(0.5)
+        state.closeSimilar()
+        assertTrue(app.deck.playing.value, "sem escolher, a música volta a tocar")
+        assertTrue(abs(app.deck.position() - at) < 1.0)
+
+        state.findSimilar()
+        waitFor("de novo") { state.similar?.options?.any { it != null } == true }
+        val chosen = state.similar!!.options.first { it != null }!!
+        state.take(chosen)
+        waitFor("a escolhida") { state.song?.id == chosen.id }
+        app.ready()
+        assertNull(state.similar)
+        assertNotNull(state.recipe)
+        state.undo()
+        waitFor("voltar") { state.song?.id == base.id }
+    }
+
+    @Test
+    fun `gostar guarda, e salvar, renomear, duplicar, apagar e desfazer valem no disco`() {
+        app.enter()
+        val song = app.song
+        state.like(true)
+        waitFor("gostei") { app.library.singleOrNull()?.liked == true }
+        state.save("Praia")
+        waitFor("nome novo") { app.library.single().title == "Praia" }
+        assertEquals("Praia", app.song.title)
+        assertEquals("Praia", app.deck.state.value.cue?.title)
+        assertEquals(SongOrigin.COMPOSED, app.library.single().origin)
+
+        state.duplicate(song.id, "Praia (cópia)")
+        waitFor("a cópia") { app.library.size == 2 }
+        val copy = app.library.first { it.id != song.id }
+        state.rename(copy.id, "Serra")
+        waitFor("renomear a cópia") { app.library.any { it.title == "Serra" } }
+
+        state.delete(app.library.first { it.id == copy.id })
+        waitFor("apagar") { app.library.size == 1 }
+        assertEquals("Serra", state.removed?.info?.title)
+        state.undoDelete()
+        waitFor("desfazer") { app.library.size == 2 }
+        assertNull(state.removed)
+
+        state.play(copy.id)
+        waitFor("tocar da lista") { state.song?.id == copy.id }
+        app.ready()
+        assertTrue(app.deck.playing.value)
+        // Apagar a que está tocando: o som para e outra ocupa o lugar.
+        state.delete(app.library.first { it.id == copy.id })
+        waitFor("outra no lugar") { state.song?.id != copy.id }
+        app.ready()
+        assertFalse(app.deck.playing.value)
+        state.leave()
+        restart()
+        app.enter()
+        waitFor("a lista") { state.library.value != null }
+        assertEquals(listOf("Praia"), app.library.map { it.title })
+        assertNull(runBlocking { app.data.songs.load(copy.id) })
+    }
+
+    @Test
+    fun `o app morre e tudo reaparece identico`() {
+        app.enter()
+        val first = compose("samba")
+        val second = compose(ClubStyles.all.first().id, Mood.RESTLESS, 120)
+        state.setGain(Layer.BASS, -11f)
+        state.gainDone(Layer.BASS)
+        state.setLayer(Layer.DRUMS, false)
+        state.lock(Layer.MELODY, true)
+        app.ready()
+        val open = app.song
+        val recipe = state.recipe
+        waitFor("a mesa no disco") {
+            runBlocking { app.data.preferences.settings.first() }.bench.let { it.locked.isNotEmpty() && it.silent.isNotEmpty() }
+        }
+        // O volume vai para o disco sozinho, meio segundo depois de o dedo sair.
+        app.settle()
+        restart()
+        app.enter()
+        assertEquals(second.id, app.song.id)
+        assertEquals(open, app.song)
+        waitFor("a receita") { state.recipe == recipe }
+        assertEquals(ClubStyles.all.first(), state.style)
+        assertEquals(Mood.RESTLESS to 120, state.mood to state.seconds)
+        assertEquals(setOf(Layer.DRUMS), app.deck.state.value.silent)
+        assertEquals(setOf(Layer.MELODY), state.locked)
+
+        // A bateria calada era daquela música: a próxima nasce inteira, e continua assim depois de reabrir.
+        val third = compose("samba")
+        waitFor("a mesa no disco") { runBlocking { app.data.preferences.settings.first() }.bench.silent.isEmpty() }
+        restart()
+        app.enter()
+        assertEquals(third.id, app.song.id)
+        assertTrue(app.deck.state.value.silent.isEmpty())
+        state.undo()
+        waitFor("a de antes") { state.song?.id == second.id }
+        assertFalse(app.deck.playing.value)
+        state.undo()
+        waitFor("voltar depois de reabrir") { state.song?.id == first.id }
+    }
+
+    @Test
+    fun `o que cai do caminho de volta sai do disco, menos o que foi salvo`() {
+        app.enter()
+        val opening = app.song.id
+        val saved = compose()
+        state.save("Fica")
+        waitFor("salvar") { app.library.isNotEmpty() }
+        repeat(CreateState.TRAIL + 1) { compose() }
+        waitFor("a primeira sair") { runBlocking { app.data.songs.load(opening) } == null }
+        assertNotNull(runBlocking { app.data.songs.load(saved.id) })
+    }
+}

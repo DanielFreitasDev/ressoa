@@ -1,0 +1,177 @@
+package app.ressoa.feature.create
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import app.ressoa.playback.Layer
+import app.ressoa.shots.Look
+import app.ressoa.shots.Shots
+import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.compose.Mood
+import app.ressoa.theory.compose.Styles
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class CreateShots {
+    @get:Rule
+    val shots = Shots()
+
+    private val app = App(seed = 3).enter()
+    private val state = app.state
+
+    @After
+    fun fecha() = app.close()
+
+    private fun compose(style: String, mood: Mood, notes: List<Int> = emptyList()) {
+        val before = state.song?.id
+        state.choose(Styles[style]!!, mood, 90)
+        state.compose(notes)
+        waitFor("a música nova") { state.song?.id != before }
+        app.ready()
+    }
+
+    private fun shoot(
+        name: String, looks: List<Look> = Look.main, settle: Long = 900, act: ComposeTestRule.() -> Unit = {},
+    ) = shots.take(name, looks, settle, act) { Screen() }
+
+    @Composable
+    private fun Screen() = CreateScreen(state, rememberDeckGlow(state.deck), {}, {}, {}, Modifier.fillMaxSize())
+
+    @Test
+    fun `compor, tocando`() {
+        compose("samba", Mood.HAPPY)
+        app.pass(9.0)
+        shoot("compor", Look.all)
+    }
+
+    @Test
+    fun `composta de quatro notas`() {
+        compose(Styles.songs[0].id, Mood.DREAMY, listOf(60, 67, 64, 72))
+        app.pass(3.0)
+        shoot("compor-das-notas")
+    }
+
+    @Test
+    fun `todos os estilos`() = shoot("estilos") {
+        // Na troca de aparência a gaveta já pode estar aberta.
+        if (onAll("Ver todos os estilos").fetchSemanticsNodes().isNotEmpty()) onAll("Ver todos os estilos")[0].performClick()
+    }
+
+    private fun ComposeTestRule.onAll(description: String) = onAllNodes(androidx.compose.ui.test.hasContentDescription(description))
+
+    @Test
+    fun `camadas travadas e uma calada`() {
+        compose("samba", Mood.HAPPY)
+        app.pass(5.0)
+        state.panel = CreatePanel.LAYERS
+        state.lock(Layer.MELODY, true)
+        state.setLayer(Layer.CHORDS, false)
+        shoot("camadas", Look.main + Look.ENGLISH)
+    }
+
+    @Test
+    fun `quatro notas no teclado`() {
+        // A escolha se fecha com a tela, então cada foto abre a sua.
+        shoot("notas-teclado") {
+            state.openPicker()
+            state.picker!!.run { listOf(60, 67, 64).forEach { press(1, it, 0.8f); release(1) } }
+        }
+    }
+
+    @Test
+    fun `quatro notas digitadas`() {
+        shoot("notas-digitadas") {
+            state.openPicker()
+            state.picker!!.run {
+                type(true)
+                "60".forEach(::digit)
+                next()
+                "261.63".forEach(::digit)
+                next()
+                "443".forEach(::digit)
+            }
+        }
+    }
+
+    @Test
+    fun parecidas() {
+        compose("samba", Mood.HAPPY)
+        shoot("parecidas") {
+            state.findSimilar()
+            waitFor("as parecidas") { state.similar!!.let { s -> s.options.indices.all { s.options[it] != null || s.missing[it] } } }
+            state.hear(state.similar!!.options.first { it != null }!!)
+            waitFor("ouvir") { state.preview.state.value.let { !it.loading && it.song != null } }
+            app.pass(3.0)
+        }
+    }
+
+    @Test
+    fun `lista vazia`() {
+        state.panel = CreatePanel.LIBRARY
+        shoot("lista-vazia")
+    }
+
+    private fun fill() {
+        val songs = listOf(
+            "samba" to Mood.HAPPY, Styles.songs[3].id to Mood.SAD, Styles.all[20].id to Mood.RESTLESS, Styles.songs[7].id to Mood.CALM,
+            Styles.songs[9].id to Mood.FUNNY, Styles.all[30].id to Mood.HEROIC,
+        )
+        for ((style, mood) in songs) {
+            compose(style, mood)
+            state.save(freeTitle(app.song.title, app.library.map { it.title }))
+            waitFor("salvar") { app.library.any { it.id == app.song.id } }
+        }
+        state.like(true)
+        waitFor("gostar") { app.library.any { it.liked } }
+        state.panel = CreatePanel.LIBRARY
+        app.pass(4.0)
+    }
+
+    @Test
+    fun `lista cheia`() {
+        fill()
+        shoot("lista", Look.main + Look.ENGLISH)
+    }
+
+    /** Sem toque: a ondulação dele é sorteada e mudaria a captura a cada vez. */
+    private fun ComposeTestRule.openActions(title: String) {
+        onNodeWithContentDescription("Mais ações para $title").performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    @Test
+    fun `acoes de uma musica da lista`() {
+        fill()
+        val title = app.library[1].title
+        shoot("lista-acoes") { openActions(title) }
+    }
+
+    @Test
+    fun `acoes de uma linha baixa sobem para a vista`() {
+        fill()
+        val title = app.library[2].title
+        shoot("lista-acoes-baixa") { openActions(title) }
+    }
+
+    @Test
+    fun `apagada com desfazer`() {
+        fill()
+        shoot("lista-apagada", settle = 1_800) {
+            state.removed ?: state.delete(app.library[1])
+            waitFor("apagar") { state.removed?.let { gone -> app.library.none { it.id == gone.info.id } } == true }
+            app.ready()
+        }
+    }
+
+    @Test
+    fun `dando nome`() = shoot("salvar") { onNodeWithText("Salvar").performClick() }
+}
