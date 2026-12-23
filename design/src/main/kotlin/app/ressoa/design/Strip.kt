@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -183,7 +185,14 @@ fun StripCell(
         modifier
             .widthIn(min = width)
             .fillMaxHeight()
-            .semantics { this.selected = selected }
+            .semantics {
+                when (role) {
+                    Role.Switch, Role.Checkbox -> toggleableState = ToggleableState(selected)
+                    // Uma ação, como "Nova onda", não é uma escolha.
+                    Role.Button -> Unit
+                    else -> this.selected = selected
+                }
+            }
             .combinedClickable(
                 remember { MutableInteractionSource() }, indication = null, role = role,
                 onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick,

@@ -42,14 +42,18 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -95,7 +99,8 @@ fun RepeatKey(
             .defaultMinSize(48.dp, 44.dp)
             .graphicsLayer { translationY = press * 1.5.dp.toPx() }
             .machined(m, pressed = { press })
-            .semantics {
+            // Uma peça só para o leitor de tela: sem isto, o nome dela e a letra desenhada seriam dois botões.
+            .clearAndSetSemantics {
                 role = Role.Button
                 contentDescription = description
                 onClick { step(); true }
@@ -127,7 +132,12 @@ fun RepeatKey(
     }
 }
 
-/** Tecla de uma ação só. Com [selected], ganha um risco na cor da nota, como as abas. */
+/**
+ * Tecla de uma ação só. Com [marked], ganha um risco na cor da nota, como as abas.
+ *
+ * @param selected para a tecla que é uma entre opções ou que liga e desliga: o leitor de tela diz se ela está escolhida. Nulo nas
+ * outras, para ele não chamar de "não selecionado" o que nunca se escolhe.
+ */
 @Composable
 fun PlateKey(
     label: String,
@@ -135,35 +145,56 @@ fun PlateKey(
     modifier: Modifier = Modifier,
     description: String = label,
     icon: ImageVector? = null,
-    selected: Boolean = false,
+    selected: Boolean? = null,
     enabled: Boolean = true,
     accent: () -> Color = { Color.Unspecified },
     style: TextStyle = RessoaType.material.labelLarge,
+    marked: Boolean = selected == true,
 ) {
     val m = Ressoa.material
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
     val press by animateFloatAsState(if (down) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 1400f), label = "tecla")
-    Row(
+    val measurer = rememberTextMeasurer()
+    val letters = style.upTo(KEY_LETTER)
+    val smallest = with(LocalDensity.current) { letters.copy(fontSize = 9.5.dp.toSp()) }
+    Layout(
+        {
+            if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = m.grain)
+            if (label.isNotEmpty()) FitText(label, letters, m.grain)
+        },
         modifier
             .defaultMinSize(48.dp, 44.dp)
             .graphicsLayer { translationY = press * 1.5.dp.toPx(); alpha = if (enabled) 1f else 0.4f }
             .machined(m, pressed = { press })
             .drawBehind {
-                if (!selected) return@drawBehind
+                if (!marked) return@drawBehind
                 val color = accent().let { if (it == Color.Unspecified) m.grain else it }
                 val y = size.height - 4.dp.toPx()
                 drawLine(color, Offset(size.width * 0.3f, y), Offset(size.width * 0.7f, y), 3.dp.toPx(), StrokeCap.Round)
             }
             .clickable(touch, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description; this.selected = selected }
+            .semantics {
+                contentDescription = description
+                if (selected != null) this.selected = selected
+            }
             .padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = m.grain)
-        if (icon != null && label.isNotEmpty()) Spacer(Modifier.width(6.dp))
-        if (label.isNotEmpty()) FitText(label, style.upTo(KEY_LETTER), m.grain)
+    ) { parts, room ->
+        val gap = 6.dp.roundToPx()
+        val loose = room.copy(minWidth = 0, minHeight = 0)
+        var drawing = if (icon != null) parts.first().measure(loose) else null
+        // Em uma tecla estreita, a palavra inteira vale mais que o desenho com metade dela.
+        if (drawing != null && label.isNotEmpty() && drawing.width + gap + measurer.measure(label, smallest, maxLines = 1).size.width > room.maxWidth) drawing = null
+        val taken = if (drawing != null && label.isNotEmpty()) drawing.width + gap else drawing?.width ?: 0
+        val word = if (label.isNotEmpty()) parts.last().measure(loose.copy(maxWidth = (room.maxWidth - taken).coerceAtLeast(0))) else null
+        val used = taken + (word?.width ?: 0)
+        val width = used.coerceIn(room.minWidth, room.maxWidth)
+        val height = maxOf(drawing?.height ?: 0, word?.height ?: 0).coerceIn(room.minHeight, room.maxHeight)
+        layout(width, height) {
+            val start = (width - used) / 2
+            drawing?.placeRelative(start, (height - drawing.height) / 2)
+            word?.placeRelative(start + taken, (height - word.height) / 2)
+        }
     }
 }
 
