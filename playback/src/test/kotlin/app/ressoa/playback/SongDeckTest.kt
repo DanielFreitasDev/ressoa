@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -305,5 +308,46 @@ class SongDeckTest {
         waitFor("trocar") { deck.state.value.let { !it.loading && it.song?.id == "nova" } }
         assertEquals("nova", deck.state.value.cue?.id)
         assertEquals("Música nova", deck.now.value?.title)
+    }
+
+    /** Segura as threads que preparam a música: sem isso, uma curta às vezes fica pronta antes de [act] mexer nela. */
+    private fun whilePreparing(act: () -> Unit) {
+        val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
+        val held = CountDownLatch(threads)
+        val go = CountDownLatch(1)
+        repeat(threads) {
+            CoroutineScope(Dispatchers.Default).launch {
+                held.countDown()
+                go.await(30, TimeUnit.SECONDS)
+            }
+        }
+        try {
+            assertTrue(held.await(30, TimeUnit.SECONDS), "as threads não ficaram ocupadas")
+            act()
+        } finally {
+            go.countDown()
+        }
+    }
+
+    @Test
+    fun `o volume mexido enquanto a musica prepara entra junto com ela`() {
+        deck.open(song("a", bars = 8))
+        ready("a")
+        pass(0.5)
+        loudness()
+        val full = loudness()
+        val quiet = song("a", bars = 8).let { it.copy(tracks = it.tracks.map { track -> track.copy(sound = track.sound.copy(gainDb = -40f)) }) }
+        whilePreparing {
+            deck.replace(song("a", bars = 8))
+            assertTrue(deck.state.value.loading)
+            deck.remix(quiet)
+        }
+        ready("a")
+        assertEquals(-40f, deck.state.value.song!!.tracks[0].sound.gainDb)
+        assertEquals(-40f, deck.state.value.original!!.tracks[0].sound.gainDb)
+        pass(0.5)
+        loudness()
+        val low = loudness()
+        assertTrue(low < full / 8, "tocou com o volume antigo: $low de $full")
     }
 }

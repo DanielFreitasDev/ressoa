@@ -168,6 +168,8 @@ class SongDeck(
         val now = _state.value
         if (now.song == null || now.skin != Skin.INSTRUMENTS || now.variation != null) return replace(song)
         renew(song)
+        // No meio de uma carga o motor ainda está com a música velha: os volumes novos entram junto com a nova, em [put].
+        if (loading?.isActive == true) return
         _state.update { it.copy(song = song) }
         if (holds) applyGains(song)
     }
@@ -333,15 +335,17 @@ class SongDeck(
         val now = _state.value
         val original = now.original ?: return
         _state.update { it.copy(loading = true) }
-        val (song, compiled) = withContext(Dispatchers.Default) {
+        val (dressed, compiled) = withContext(Dispatchers.Default) {
             val varied = now.variation?.let(original::vary) ?: original
-            val dressed = now.skin.dress(varied, SkinContext(sweetSpot()))
+            val song = now.skin.dress(varied, SkinContext(sweetSpot()))
             val measured = if (now.variation?.rewritesBacking == true) null else now.cue?.level?.invoke(now.skin)
-            val level = measured ?: dressed.master.gainDb
-            val leveled = dressed.copy(master = dressed.master.copy(gainDb = level))
+            val level = measured ?: song.master.gainDb
+            val leveled = song.copy(master = song.master.copy(gainDb = level))
             leveled to SongCompiler.compile(leveled)
         }
-        prepare(song)
+        prepare(dressed)
+        // O volume mexido durante a carga trocou a original por outra com as mesmas notas.
+        val song = _state.value.original?.takeIf { it !== original }?.copy(master = dressed.master) ?: dressed
         val held = holds
         if (held) look()
         val tick = if (keepPlace) _place.value.tick else 0.0
