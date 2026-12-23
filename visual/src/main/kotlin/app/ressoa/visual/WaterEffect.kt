@@ -21,6 +21,8 @@ import kotlin.math.sin
  * O shader soma as ondas circulares ponto a ponto e tira da soma a inclinação (que reflete a luz e leva o pó) e a
  * curvatura (que junta ou espalha a luz, como na sombra de uma piscina). Aqui ficam as fontes: onde estão, até onde os anéis já chegaram
  * e em que fase vão. A água não guarda memória entre quadros; as fontes guardam.
+ *
+ * Quando o som para, a água fica lisa, e o pó que boiava descansa em anéis, onde a última onda o largou.
  */
 class WaterEffect : ShaderEffect {
     private class Source {
@@ -67,6 +69,7 @@ class WaterEffect : ShaderEffect {
     private val waves = FloatArray(SOURCES * 4)
     private val shapes = FloatArray(SOURCES * 4)
     private val colors = FloatArray(SOURCES * 4)
+    private val rings = FloatArray(4)
     private var energy = 0f
     private var quiet = 0f
     private var dropsOwed = 0f
@@ -95,7 +98,14 @@ class WaterEffect : ShaderEffect {
     private var touchX = 0f
     private var touchY = 0f
 
-    override val resting: Boolean get() = quiet > 1.5f
+    /** Os anéis de pó da água parada: centro, número de onda, o que ele procura, e a frequência de repouso que já foi vista. */
+    private var ringsX = 0f
+    private var ringsY = 0f
+    private var ringsNumber = 0f
+    private var wantedRings = 0f
+    private var idleHz = 0.0
+
+    override val resting: Boolean get() = quiet > 3.5f
 
     override fun update(frame: SoundFrame, settings: StageSettings, space: StageSpace, uniforms: Uniforms) {
         val dt = frame.delta.coerceIn(0.001f, 0.05f)
@@ -116,6 +126,7 @@ class WaterEffect : ShaderEffect {
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         quiet = if (loud || settings.touchForce > 0f || sources.any { it.used }) 0f else quiet + dt
+        leaveRings(frame, loud, dt)
         send(uniforms, settings)
     }
 
@@ -467,6 +478,27 @@ class WaterEffect : ShaderEffect {
         }
     }
 
+    /** Os anéis ficam em volta da fonte mais forte do fim do som; em silêncio, seguem a frequência escolhida. */
+    private fun leaveRings(frame: SoundFrame, loud: Boolean, dt: Float) {
+        if (loud) {
+            var last: Source? = null
+            for (s in sources) if (s.used && s.fed && s.steep > (last?.steep ?: 0f)) last = s
+            if (last != null) {
+                ringsX = last.x
+                ringsY = last.y
+                wantedRings = min(FINEST_RINGS, last.waveNumber)
+                ringsNumber = wantedRings
+            }
+            idleHz = frame.idleHz
+        } else if (frame.idleHz != idleHz || wantedRings == 0f) {
+            idleHz = frame.idleHz
+            ringsX = 0f
+            ringsY = 0f
+            wantedRings = min(FINEST_RINGS, waveNumber(if (idleHz > 0) idleHz else 60.0))
+        }
+        ringsNumber += (wantedRings - ringsNumber) * if (ringsNumber == 0f) 1f else 1f - exp(-dt / 0.15f)
+    }
+
     private fun send(uniforms: Uniforms, settings: StageSettings) {
         var n = 0
         val calm = if (settings.reduced) 0.55f else 1f
@@ -486,6 +518,12 @@ class WaterEffect : ShaderEffect {
         uniforms.set("uEnergy", energy)
         uniforms.set("uOrder", order)
         uniforms.set("uRuffle", ruffle * calm, rufflePhase)
+        val rest = 1f - energy
+        rings[0] = ringsX
+        rings[1] = ringsY
+        rings[2] = ringsNumber
+        rings[3] = rest * rest
+        uniforms.set("uRings", 4, rings)
         // Com muitas fontes o brilho seco viraria placas brancas soltas.
         uniforms.set("uShine", if (lead.active || crowd > 2) 0.5f else 1f)
     }
@@ -515,6 +553,9 @@ class WaterEffect : ShaderEffect {
         /** O baixo mora embaixo do centro, e a melodia pinga em cima dele. */
         private const val BASS_Y = 0.24f
         private const val FRONT_SPEED = 1.5f
+
+        /** Anéis de pó mais juntos que isso virariam uma mancha. */
+        private const val FINEST_RINGS = 40f
         private const val REACH = 4.2f
 
         /**
@@ -534,6 +575,7 @@ uniform vec4 uShape[12];   // segundo e terceiro harmônicos, quanto da cor da n
 uniform vec4 uColor[12];
 uniform float uEnergy, uShine, uOrder;
 uniform vec2 uRuffle;      // quanto encrespa e até onde já andou
+uniform vec4 uRings;       // os anéis de pó da água parada: centro, número de onda, quanto aparecem
 
 // Uma camada de areia ou limalha boiando: cor e quanto cobre. Duas camadas giradas escondem a malha dos sorteios.
 vec4 bedLayer(vec2 px, float side, float amount, vec3 tint, float light) {
@@ -675,7 +717,15 @@ vec3 paint(vec2 px) {
   float valley = smoothstep(0.35, 1.15, -height / (force + 0.004));
   float moved = force / (0.05 + force) * still;
   float veil = 0.035 + 0.075 * noise2(toStage(below) * 3.0 + 27.0);
-  float amount = (veil * (1.0 - 0.85 * moved) + moved * valley * 0.75 * broad / (force * force + 1e-6) + pile) * free_;
+  float amount = veil * (1.0 - 0.85 * moved) + moved * valley * 0.75 * broad / (force * force + 1e-6) + pile;
+  if (uRings.w > 0.0) {
+    float away = length(at - uRings.xy);
+    float ring = 0.5 - 0.5 * cos(uRings.z * away);
+    ring *= ring;
+    ring *= ring;
+    amount += uRings.w * ring * ring * exp(-away * 0.40) * (0.55 + 0.45 * noise2(at * 2.3 + 40.0));
+  }
+  amount *= free_;
 
   // Reflexo: um céu largo no alto à esquerda. A face virada para ele clareia e a outra escurece; onde as ondas se somam, a face chega
   // à luminária e o brilho aparece inteiro, de borda seca. Onde se anulam, ele apaga.
