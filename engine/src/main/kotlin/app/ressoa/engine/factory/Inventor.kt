@@ -1,6 +1,5 @@
 package app.ressoa.engine.factory
 
-import app.ressoa.engine.Patch
 import app.ressoa.theory.TimbreFamily
 import app.ressoa.theory.compose.Rng
 import kotlin.math.abs
@@ -17,7 +16,7 @@ data class Invented(
 
 /**
  * Cria timbres sozinho. Sorteia por receitas musicais, toca o resultado fora do tempo real em três alturas e descarta o que sair
- * estridente, abafado, fraco, desafinado ou parecido demais com os últimos.
+ * estridente, abafado, fraco, desafinado ou parecido demais com o que já mostrou.
  *
  * A mesma [seed] dá a mesma sequência de respostas. Guarde um inventor por tela aberta, e não um por toque: é ele que se lembra
  * do que já mostrou. [invent] e [relatives] demoram (décimos de segundo): chame fora da thread da interface, uma de cada vez.
@@ -26,6 +25,9 @@ class Inventor(seed: Long) {
     private val rng = Rng(seed)
     private val naming = Naming()
     private val lately = ArrayDeque<Pair<Recipe, SoundCheck>>()
+
+    /** Tudo o que a sessão já mostrou, inventado ou parente. Cada medida ocupa poucos KB. */
+    private val shown = ArrayList<SoundCheck>()
 
     /** Quantos sorteios foram medidos e quantos descartados, por motivo. */
     internal var tried = 0
@@ -36,19 +38,39 @@ class Inventor(seed: Long) {
     @Synchronized
     fun invent(): Invented {
         val last = lately.takeLast(REST).map { it.first }
+        // Com muita coisa já mostrada, pode não haver lugar vago: aí vale o mais diferente dos que apareceram.
+        var spare: (() -> Invented)? = null
+        var farthest = Float.NEGATIVE_INFINITY
+        var repeats = 0
         while (true) {
             // Outra receita a cada tentativa: nenhuma família azarada prende o botão.
             val recipe = rng.pick(Recipe.entries.filter { it !in last })
             val design = recipe.build(rng)
-            val check = approve(design, recipe) ?: continue
+            val check = listen(design, recipe) ?: continue
             if (lately.any { (_, other) -> check.distance(other) < LEAST_NEW }) {
                 refuse(Refusal.ALIKE)
                 continue
             }
-            lately.addLast(recipe to check)
-            if (lately.size > MEMORY) lately.removeFirst()
-            return invented(design, recipe, check)
+            val near = shown.minOfOrNull(check::distance) ?: Float.MAX_VALUE
+            if (near >= LEAST_OLD) {
+                if (holds(design, recipe)) return show(design, recipe, check)
+                continue
+            }
+            refuse(Refusal.ALIKE)
+            if (near > farthest && holds(design, recipe)) {
+                farthest = near
+                spare = { show(design, recipe, check) }
+            }
+            // Quem quase não se distingue de um antigo só serve se a sessão já encheu mesmo.
+            if (++repeats >= (if (farthest >= LEAST_KIN) PATIENCE else 3 * PATIENCE) && spare != null) return spare()
         }
+    }
+
+    private fun show(design: TimbreDesign, recipe: Recipe, check: SoundCheck): Invented {
+        lately.addLast(recipe to check)
+        if (lately.size > REST) lately.removeFirst()
+        shown += check
+        return invented(design, recipe, check)
     }
 
     /**
@@ -81,6 +103,7 @@ class Inventor(seed: Long) {
             }
             found += best ?: (of.with(Knob.CUT, of[Knob.CUT] * 0.7f) to origin)
         }
+        shown += found.map { it.second }
         return found.map { (design, check) -> invented(design, recipe, check) }
     }
 
@@ -89,18 +112,22 @@ class Inventor(seed: Long) {
         return Invented(design, recipe.family, pt, en, recipe.middle.toInt())
     }
 
-    private fun measure(design: TimbreDesign, note: Float, patch: Patch = design.patch()) =
-        SoundCheck.of(patch, note, DesignSound.steady(design), DesignSound.holdSeconds(design))
+    private fun measure(design: TimbreDesign, note: Float) =
+        SoundCheck.of(design.patch(), note, DesignSound.steady(design), DesignSound.holdSeconds(design))
 
-    /** A medida na nota do meio, se o desenho passar nas três. */
-    private fun approve(design: TimbreDesign, recipe: Recipe): SoundCheck? {
+    /** A medida na nota do meio, se o desenho passar nela. É a que mais reprova, e por isso vem antes das outras duas. */
+    private fun listen(design: TimbreDesign, recipe: Recipe): SoundCheck? {
         tried++
-        val patch = design.patch()
-        // A do meio primeiro: é a que mais reprova, e poupa as outras duas.
-        val middle = measure(design, recipe.middle, patch)
-        (fault(middle) ?: taste(middle, recipe))?.let { return refuse(it) }
-        for (note in listOf(recipe.notes.first(), recipe.notes.last())) fault(measure(design, note, patch))?.let { return refuse(it) }
-        return middle
+        val middle = measure(design, recipe.middle)
+        val why = fault(middle) ?: taste(middle, recipe) ?: return middle
+        return refuse(why)
+    }
+
+    /** O desenho também soa bem na nota mais grave e na mais aguda da receita. */
+    private fun holds(design: TimbreDesign, recipe: Recipe) = listOf(recipe.notes.first(), recipe.notes.last()).all { note ->
+        val fault = fault(measure(design, note))
+        if (fault != null) refuse(fault)
+        fault == null
     }
 
     private fun refuse(why: Refusal): SoundCheck? {
@@ -121,6 +148,9 @@ class Inventor(seed: Long) {
         /** Distância mínima até os últimos inventados, em dB. */
         const val LEAST_NEW = 7f
 
+        /** Até o resto da sessão basta ser claramente outro som: a memória dele já esfriou, e exigir mais faz o botão demorar. */
+        const val LEAST_OLD = 5f
+
         /** Um parente difere do original o bastante para se ouvir, e menos do que dois sons de famílias diferentes. */
         const val LEAST_KIN = 3f
         const val MOST_KIN = 11f
@@ -128,7 +158,9 @@ class Inventor(seed: Long) {
 
         /** Quantos jeitos, dos 14, esperam a vez. Com menos, os mais recusados (o baixo) quase não aparecem. */
         private const val REST = 10
-        private const val MEMORY = REST
+
+        /** Quantos sorteios bons, mas parecidos com algo antigo, valem a espera de quem apertou o botão. */
+        private const val PATIENCE = 4
 
         /** Defeitos que valem para qualquer som. */
         fun fault(check: SoundCheck): Refusal? = when {

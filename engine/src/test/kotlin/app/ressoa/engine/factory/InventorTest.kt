@@ -80,6 +80,29 @@ class InventorTest {
     }
 
     @Test
+    fun `nada do que a sessao ja mostrou volta, e a sessao longa nao trava`() {
+        val inventor = Inventor(77)
+        val shown = ArrayList<SoundCheck>()
+        val near = ArrayList<Float>()
+        val cost = ArrayList<Double>()
+        repeat(200) { i ->
+            val from = clock.currentThreadCpuTime
+            val made = inventor.invent()
+            cost += (clock.currentThreadCpuTime - from) / 1e6
+            val check = measure(made.design, made.note.toFloat())
+            shown.minOfOrNull(check::distance)?.let(near::add)
+            shown += check
+            if (i % 20 == 0) shown += inventor.relatives(made.design).map { measure(it.design, it.note.toFloat()) }
+        }
+        val early = near.take(60)
+        println("distância ao que já apareceu: menor em 60 %.1f, em 200 %.1f; últimos 50: 95%% em %.0f ms"
+            .format(early.min(), near.min(), cost.takeLast(50).sorted()[47]))
+        assertTrue(early.min() >= Inventor.LEAST_OLD - 0.5f, "repetiu nos 60 primeiros: ${early.min()} dB")
+        assertTrue(near.min() >= Inventor.LEAST_KIN, "repetiu na sessão longa: ${near.min()} dB")
+        assertTrue(cost.takeLast(50).sorted()[47] < 600, "a sessão longa ficou lenta: ${cost.takeLast(50).sorted()}")
+    }
+
+    @Test
     fun `os quatro parentes diferem na medida certa`() {
         val near = ArrayList<Float>()
         val between = ArrayList<Float>()
