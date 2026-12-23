@@ -37,6 +37,9 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
     private val _tonePlaying = MutableStateFlow(false)
     val tonePlaying: StateFlow<Boolean> = _tonePlaying.asStateFlow()
 
+    /** Uma brincadeira está no lugar das ondas de [tone]. */
+    private var scene = false
+
     private var guard = SpeakerGuard()
     private val blank: FloatArray by lazy { NativeEngine.defaultLayer() }
 
@@ -57,6 +60,10 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
     /** Aplica só o que mudou, sempre com passagem suave. */
     fun setTone(settings: ToneSettings) {
         val before = _tone.value
+        if (scene) {
+            _tone.value = settings
+            return restoreTone()
+        }
         if (settings == before) return
         for (i in 0 until ToneSettings.MAX_VOICES) {
             val old = before.voices.getOrNull(i)
@@ -126,10 +133,18 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
             layer.forEach { (id, value) -> params[i * ToneParam.COUNT + id] = value }
         }
         NativeEngine.toneScene(handle, params, null)
+        scene = true
     }
 
-    /** Volta da brincadeira para as ondas do usuário, com uma passagem suave. */
+    /** Sobe ou desce a brincadeira sem recomeçar: um valor em semitons por camada, como em `Toy.transpose`. */
+    fun transposeScene(semitones: List<Float>) {
+        if (scene) semitones.forEachIndexed { i, value -> param(i, ToneParam.TRANSPOSE, value.toDouble()) }
+    }
+
+    /** Volta da brincadeira para as ondas do usuário, com uma passagem suave. Sem brincadeira, não faz nada. */
     fun restoreTone() {
+        if (!scene) return
+        scene = false
         val settings = _tone.value
         val params = FloatArray(ToneParam.LAYERS * ToneParam.COUNT)
         val drawn = arrayOfNulls<FloatArray>(ToneParam.LAYERS)

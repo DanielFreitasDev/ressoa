@@ -156,6 +156,28 @@ class AudioEngineTest {
         assertTrue(amplitude(back, 0, 100.0) < 1e-4)
     }
 
+    @Test
+    fun `mudar a onda com uma brincadeira carregada traz a onda inteira, sem resto da brincadeira`() = AudioEngine().use { engine ->
+        val tone = ToneSettings(listOf(ToneVoice(hz = 440.0)))
+        engine.setTone(tone)
+        engine.playTone(true)
+        engine.loadScene(listOf(mapOf(ToneParam.FREQ to 100f, ToneParam.TREM_RATE to 5f, ToneParam.TREM_DEPTH to 1f), mapOf(ToneParam.FREQ to 150f)))
+        engine.transposeScene(listOf(12f, 0f))
+        engine.render(48_000)
+        val raised = engine.render(48_000)
+        assertTrue(amplitude(raised, 0, 200.0) > 0.02, "a primeira camada subiu uma oitava")
+        assertTrue(amplitude(raised, 0, 150.0) > 0.05, "a segunda ficou onde estava")
+        // O mesmo ajuste de antes também conta: é assim que a Caixinha devolve a onda da pessoa.
+        engine.setTone(tone)
+        engine.render(24_000)
+        val back = engine.render(48_000)
+        assertTrue(amplitude(back, 0, 440.0) > 0.05)
+        for (hz in listOf(100.0, 150.0, 200.0, 435.0, 445.0)) assertTrue(amplitude(back, 0, hz) < 1e-4, "sobrou $hz Hz")
+        engine.transposeScene(listOf(12f))
+        engine.render(24_000)
+        assertTrue(amplitude(engine.render(48_000), 0, 440.0) > 0.05, "sem brincadeira, a altura dela não mexe na onda")
+    }
+
     private fun peak(sound: FloatArray): Float = sound.fold(0f) { m, v -> max(m, abs(v)) }
 
     private fun amplitude(sound: FloatArray, side: Int, hz: Double): Double {
