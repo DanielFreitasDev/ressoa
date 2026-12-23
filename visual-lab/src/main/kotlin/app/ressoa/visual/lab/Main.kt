@@ -24,8 +24,9 @@ import javax.imageio.ImageIO
  * `--effect auto` deixa a música escolher os efeitos, como o app faz, e diz no fim quando cada um entrou.
  *
  * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Para todos: effect (troca de efeito), touch
- * (x,y,força; 0,0,0 solta) e reduced (0 ou 1). Nas ondas: play, stop, hz, wave, gain, pan (com 2, 3 ou 4 no fim para as outras ondas,
- * como hz2). Nas músicas: play, pause, stop, seek (segundos), mute e unmute (número da faixa). Nos arquivos: play e pause.
+ * (x,y,força; 0,0,0 solta), focus e covered (como nas opções, para um painel que abre) e reduced (0 ou 1). Nas ondas: play, stop, hz,
+ * wave, gain, pan (com 2, 3 ou 4 no fim para as outras ondas, como hz2). Nas músicas: play, pause, stop, seek (segundos), mute e unmute
+ * (número da faixa). Nos arquivos: play e pause.
  *
  * Saídas em `--out`: um PNG por instante de `--at` (desligue com `--png 0`; `1..3/9` são 9 instantes de 1 a 3 s); `--sheet 5` junta
  * todos em uma folha de 5 colunas; `--video 1` grava um MP4 do começo até o último instante; `--skia 1` põe na folha, ao lado de cada
@@ -85,11 +86,15 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
         density = options["density"]?.toFloat() ?: (minOf(width, height) / 411f)
         quality = options["quality"]?.toFloat() ?: 1f
         reduced = options["reduced"] == "1"
-        options["focus"]?.split(",")?.forEachIndexed { i, v -> focus[i] = v.toFloat() }
-        options["covered"]?.split("/")?.forEachIndexed { i, r ->
-            r.split(",").forEachIndexed { k, v -> covered[i][k] = v.toFloat() }
-            coveredCount = i + 1
-        }
+        options["focus"]?.let { aim(it) }
+        options["covered"]?.let { cover(it) }
+    }
+
+    private fun StageSettings.aim(text: String) = text.split(",").forEachIndexed { i, v -> focus[i] = v.toFloat() }
+
+    private fun StageSettings.cover(text: String) = text.split("/").forEachIndexed { i, r ->
+        r.split(",").forEachIndexed { k, v -> covered[i][k] = v.toFloat() }
+        coveredCount = i + 1
     }
 
     fun run() {
@@ -154,6 +159,8 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
         when (action.what) {
             "effect" -> stage.show(effectId(action.value!!))
             "reduced" -> settings.reduced = action.value == "1"
+            "focus" -> settings.aim(action.value!!)
+            "covered" -> settings.cover(action.value!!)
             "touch" -> {
                 val (x, y, force) = action.value!!.split(",").map { it.toFloat() }
                 settings.touchX = x
