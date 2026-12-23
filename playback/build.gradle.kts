@@ -9,4 +9,7 @@ dependencies {
     api(project(":engine-android"))
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.junit4)
+    testImplementation(libs.serialization.json)
 }
