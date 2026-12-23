@@ -16,23 +16,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
@@ -61,13 +54,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -77,25 +65,24 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.FitText
 import app.ressoa.design.HzNumber
+import app.ressoa.design.PlateSizes
 import app.ressoa.design.PlateTabs
 import app.ressoa.design.PlayDisc
 import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.StageArea
+import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.playback.RouteHint
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.rememberStageIsland
-import app.ressoa.visual.android.StageEdge
-import app.ressoa.visual.android.stageClear
-import app.ressoa.visual.android.stageFocus
 import app.ressoa.visual.android.stageIsland
 
 /** Altura e cor do que se ouve agora na Frequência. A casca do app usa a mesma cor na barra de áreas. */
@@ -113,21 +100,6 @@ fun rememberFrequencyGlow(state: FrequencyState): FrequencyGlow {
 }
 
 /**
- * Alturas das peças. A placa fica com metade da tela ou mais: em tela baixa as peças encolhem juntas, e com letra grande só
- * crescem as que têm texto.
- */
-private class Sizes(room: Dp, font: Float) {
-    private val scale = (room / 660.dp).coerceIn(0.80f, 1.25f)
-    val number = 64.dp * scale
-    val note = 14.dp + 10.dp * font
-    val tabs = maxOf(36.dp * scale, 24.dp * font)
-    val strip = 36.dp * scale + 14.dp * font
-    val wheel = 56.dp * scale
-    val pads = 88.dp * scale
-    val gap = 6.dp * scale
-}
-
-/**
  * A tela que abre o app. Em cima, o palco; embaixo, o número de Hz e os controles ao alcance do polegar. Deitado, o palco fica à
  * esquerda e os controles à direita.
  */
@@ -141,8 +113,8 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
     LaunchedEffect(stage) { stage?.update { it.copy(idleHz = state.tone.main.hz) } }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    BoxWithConstraints(
-        modifier.fillMaxSize().onKeyEvent { event ->
+    StageFrame(
+        modifier.onKeyEvent { event ->
             // Teclado físico, no DeX ou com capa: setas andam 1 Hz ou uma oitava, espaço toca.
             if (typing || event.type != KeyEventType.KeyDown) return@onKeyEvent false
             when (event.key) {
@@ -155,92 +127,30 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
             }
             true
         }.focusRequester(focus).focusable(),
-    ) {
-        val wide = maxWidth > maxHeight && maxHeight < 560.dp || maxWidth >= 840.dp
-        val font = LocalDensity.current.fontScale
-        val controls: @Composable (Sizes, Modifier, Modifier) -> Unit = { sizes, all, panel ->
-            Controls(state, playing, glow, sizes, typing, { typing = it }, onToNote, all, panel)
-        }
-        val board: @Composable (Modifier) -> Unit = { m -> if (state.drawing) WaveBoard(state, accent, m) else StageArea(onFullScreen, m) }
-        if (wide) {
-            // No tablet sobra altura: a areia continua por cima dos controles, como em pé.
-            val tall = maxHeight >= 560.dp
-            Row(Modifier.fillMaxSize()) {
-                board(Modifier.weight(1f).fillMaxHeight())
-                controls(
-                    Sizes(maxOf(this@BoxWithConstraints.maxHeight * 1.9f, 520.dp), font),
-                    Modifier.width(minOf(this@BoxWithConstraints.maxWidth * 0.48f, 460.dp)).fillMaxHeight()
-                        .then(if (tall) Modifier else Modifier.stageClear(stage, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
-                    if (tall) Modifier.stageClear(stage, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
-                )
-            }
-        } else {
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                board(Modifier.weight(1f).fillMaxWidth())
-                // O número repousa na placa, com a areia correndo em volta; o painel limpo só começa na linha da nota.
-                controls(
-                    Sizes(this@BoxWithConstraints.maxHeight, font), Modifier.widthIn(max = 640.dp),
-                    Modifier.stageClear(stage, StageEdge.BOTTOM, StageEdge.START, StageEdge.END, margin = 12.dp),
-                )
-            }
-        }
+        stage = { place -> if (state.drawing) WaveBoard(state, accent, place) else StageArea(onFullScreen, place) },
+    ) { sizes, panel ->
+        // O número repousa na placa, com a areia correndo em volta; o painel limpo só começa na linha da nota.
+        Controls(state, playing, glow, sizes, typing, { typing = it }, onToNote, panel)
     }
-}
-
-/** A parte livre do palco: toque duplo abre a tela cheia, e o dedo empurra a areia. */
-@Composable
-private fun StageArea(onFullScreen: () -> Unit, modifier: Modifier) {
-    val stage = LocalStage.current
-    val description = stringResource(R.string.freq_stage)
-    Box(
-        modifier
-            .stageFocus(stage)
-            .semantics { contentDescription = description; role = Role.Button; onClick { onFullScreen(); true } }
-            .stageTouch()
-            .pointerInput(onFullScreen) { detectTapGestures(onDoubleTap = { onFullScreen() }) },
-    )
-}
-
-/** Leva a posição do dedo até o palco, sem consumir o gesto. */
-@Composable
-fun Modifier.stageTouch(): Modifier {
-    val stage = LocalStage.current ?: return this
-    val origin = remember { FloatArray(2) }
-    return onGloballyPositioned { val b = it.boundsInWindow(); origin[0] = b.left; origin[1] = b.top }
-        .pointerInput(stage) {
-            awaitEachGesture {
-                val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                stage.touch(first.position.x + origin[0], first.position.y + origin[1], first.pressure.coerceIn(0.3f, 1f))
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val point = event.changes.firstOrNull { it.id == first.id } ?: break
-                    if (!point.pressed) break
-                    stage.touch(point.position.x + origin[0], point.position.y + origin[1], point.pressure.coerceIn(0.3f, 1f))
-                }
-                stage.touch(0f, 0f, 0f)
-            }
-        }
 }
 
 @Composable
 private fun Controls(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes, typing: Boolean, onTyping: (Boolean) -> Unit, onToNote: () -> Unit,
-    modifier: Modifier, panel: Modifier,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit, onToNote: () -> Unit,
+    panel: Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
-        AnimatedContent(
-            typing,
-            transitionSpec = {
-                val move = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.85f, stiffness = 500f)
-                (slideInVertically(move) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutVertically(move) { it / 3 } + fadeOut(tween(90)))
-            },
-            label = "digitar",
-        ) { open ->
-            if (open) {
-                NumberPad(state.shownHz, glow.color, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
-            } else {
-                Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onToNote, panel)
-            }
+    AnimatedContent(
+        typing,
+        transitionSpec = {
+            val move = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.85f, stiffness = 500f)
+            (slideInVertically(move) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutVertically(move) { it / 3 } + fadeOut(tween(90)))
+        },
+        label = "digitar",
+    ) { open ->
+        if (open) {
+            NumberPad(state.shownHz, glow.color, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
+        } else {
+            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onToNote, panel)
         }
     }
 }
@@ -259,7 +169,7 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
 
 @Composable
 private fun Instrument(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes, onType: () -> Unit, onToNote: () -> Unit, panel: Modifier,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onToNote: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Readout(state, playing, glow, sizes, onType)
@@ -271,7 +181,7 @@ private fun Instrument(
 }
 
 @Composable
-private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes) {
+private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes) {
     val accent = glow.color
     val locale = LocalConfiguration.current.locales[0]
     val tabs = listOf(
@@ -317,7 +227,7 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
  * fica logo acima.
  */
 @Composable
-private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes, onType: () -> Unit) {
+private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
@@ -367,7 +277,7 @@ private fun soundWarning(state: FrequencyState): String? {
 
 /** Nome da nota mais próxima e, à direita, o que dá para fazer com a onda. */
 @Composable
-private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: Sizes, onToNote: () -> Unit) {
+private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSizes, onToNote: () -> Unit) {
     val english = Ressoa.english
     val note by remember(english) { derivedStateOf { Pitch.nearest(live() ?: state.shownHz).label(english) } }
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {

@@ -64,9 +64,10 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.RessoaType
 import app.ressoa.design.ThemeChoice
+import app.ressoa.design.isWide
+import app.ressoa.design.stageTouch
 import app.ressoa.feature.frequency.FrequencyScreen
 import app.ressoa.feature.frequency.rememberFrequencyGlow
-import app.ressoa.feature.frequency.stageTouch
 import app.ressoa.feature.settings.SettingsLinks
 import app.ressoa.feature.settings.SettingsScreen
 import app.ressoa.visual.android.LocalStage
@@ -133,7 +134,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
-            val vertical = maxWidth > maxHeight && maxHeight < 560.dp || maxWidth >= 840.dp
+            val vertical = isWide(maxWidth, maxHeight)
             val screen: @Composable (Modifier) -> Unit = { modifier ->
                 NavDisplay(
                     backStack = backStack,

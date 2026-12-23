@@ -42,7 +42,6 @@
     <string name="freq_type_title">Type from 1 to 22,000 Hz</string>
     <string name="freq_type_done">Done</string>
     <string name="freq_type_clear">Delete one digit</string>
-    <string name="freq_stage">Stage. Double tap to go full screen.</string>
     <string name="draw_board">Drawing board. Draw with a finger or pen to change the wave.</string>
     <string name="draw_hint">Draw with a finger or pen</string>
     <string name="draw_smooth">Smooth</string>

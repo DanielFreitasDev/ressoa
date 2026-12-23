@@ -1,0 +1,138 @@
+package app.ressoa.design
+
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.ressoa.visual.android.LocalStage
+import app.ressoa.visual.android.StageEdge
+import app.ressoa.visual.android.stageClear
+import app.ressoa.visual.android.stageFocus
+
+/**
+ * Alturas das faixas de controles. A placa fica com metade da tela ou mais: em tela baixa as peças encolhem juntas, e com letra
+ * grande só crescem as que têm texto.
+ */
+@Immutable
+class PlateSizes(room: Dp, font: Float) {
+    private val scale = (room / 660.dp).coerceIn(0.80f, 1.25f)
+
+    /** O assunto da tela, em letra grande. */
+    val number = 64.dp * scale
+
+    /** Linha de apoio, logo abaixo dele. */
+    val note = 14.dp + 10.dp * font
+    val tabs = maxOf(36.dp * scale, 24.dp * font)
+    val strip = 36.dp * scale + 14.dp * font
+    val wheel = 56.dp * scale
+
+    /** O disco e o que fica dos lados dele. */
+    val pads = 88.dp * scale
+    val gap = 6.dp * scale
+}
+
+/** Tela deitada e baixa, ou larga como a de um tablet: cabem duas colunas. */
+fun isWide(width: Dp, height: Dp): Boolean = width > height && height < 560.dp || width >= 840.dp
+
+/**
+ * A armação das áreas com palco: ele em cima e os controles embaixo, ao alcance do polegar; deitado, ele à esquerda e os controles
+ * à direita. [controls] recebe as alturas e o ajuste do painel de que a areia desvia.
+ */
+@Composable
+fun StageFrame(modifier: Modifier = Modifier, stage: @Composable (Modifier) -> Unit, controls: @Composable (PlateSizes, panel: Modifier) -> Unit) {
+    val sand = LocalStage.current
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val font = LocalDensity.current.fontScale
+        if (isWide(maxWidth, maxHeight)) {
+            // No tablet sobra altura: a areia continua por cima dos controles, como em pé.
+            val tall = maxHeight >= 560.dp
+            Row(Modifier.fillMaxSize()) {
+                stage(Modifier.weight(1f).fillMaxHeight())
+                Controls(
+                    Modifier.width(minOf(this@BoxWithConstraints.maxWidth * 0.48f, 460.dp)).fillMaxHeight()
+                        .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
+                ) {
+                    controls(
+                        PlateSizes(maxOf(this@BoxWithConstraints.maxHeight * 1.9f, 520.dp), font),
+                        if (tall) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
+                    )
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                stage(Modifier.weight(1f).fillMaxWidth())
+                Controls(Modifier.widthIn(max = 640.dp)) {
+                    controls(
+                        PlateSizes(this@BoxWithConstraints.maxHeight, font),
+                        Modifier.stageClear(sand, StageEdge.BOTTOM, StageEdge.START, StageEdge.END, margin = 12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Controls(modifier: Modifier, content: @Composable () -> Unit) =
+    Column(modifier, verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) { content() }
+
+/** A parte livre do palco: toque duplo abre a tela cheia, e o dedo empurra a areia. */
+@Composable
+fun StageArea(onFullScreen: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.stage_area)
+    Box(
+        modifier
+            .stageFocus(LocalStage.current)
+            .semantics { contentDescription = description; role = Role.Button; onClick { onFullScreen(); true } }
+            .stageTouch()
+            .pointerInput(onFullScreen) { detectTapGestures(onDoubleTap = { onFullScreen() }) },
+    )
+}
+
+/** Leva a posição do dedo até o palco, sem consumir o gesto. */
+@Composable
+fun Modifier.stageTouch(): Modifier {
+    val stage = LocalStage.current ?: return this
+    val origin = remember { FloatArray(2) }
+    return onGloballyPositioned { val b = it.boundsInWindow(); origin[0] = b.left; origin[1] = b.top }
+        .pointerInput(stage) {
+            awaitEachGesture {
+                val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                stage.touch(first.position.x + origin[0], first.position.y + origin[1], first.pressure.coerceIn(0.3f, 1f))
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val point = event.changes.firstOrNull { it.id == first.id } ?: break
+                    if (!point.pressed) break
+                    stage.touch(point.position.x + origin[0], point.position.y + origin[1], point.pressure.coerceIn(0.3f, 1f))
+                }
+                stage.touch(0f, 0f, 0f)
+            }
+        }
+}

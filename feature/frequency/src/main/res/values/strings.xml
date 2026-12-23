@@ -42,7 +42,6 @@
     <string name="freq_type_title">Digite de 1 a 22.000 Hz</string>
     <string name="freq_type_done">Pronto</string>
     <string name="freq_type_clear">Apagar um algarismo</string>
-    <string name="freq_stage">Palco. Toque duas vezes para ver em tela cheia.</string>
     <string name="draw_board">Prancheta. Risque com o dedo ou a caneta para mudar a onda.</string>
     <string name="draw_hint">Risque com o dedo ou a caneta</string>
     <string name="draw_smooth">Suavizar</string>
