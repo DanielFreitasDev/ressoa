@@ -24,7 +24,8 @@ import kotlin.math.roundToInt
  *
  * Cada véu é uma folha dobrada em três dimensões, com os grãos espalhados por igual nela. Onde a folha vira de lado para quem olha, os
  * grãos se juntam na tela: é daí que vêm as dobras claras, como na aurora de verdade, e não de um brilho desenhado. Acorde em repouso
- * deixa a folha lisa; a tensão a dobra e agita. Quando o som para, a areia que estava no ar termina de cair e fica no chão.
+ * deixa a folha lisa; a tensão a dobra e agita. Quando o som para, a areia que estava no ar termina de cair, e no chão ficam os quatro
+ * cordões de onde os véus voltam a subir.
  */
 class AuroraEffect : GlEffect {
     override val id = EffectId.AURORA
@@ -87,7 +88,7 @@ class AuroraEffect : GlEffect {
     private var swell = 0f
     private var beats = -1
     private var sections = -1
-    private var pile = 0.35f
+    private var pile = 0.7f
     private var seeded = false
 
     override val resting: Boolean get() = !fresh && quiet > 4f && (head <= 0f || tail >= 1f)
@@ -131,8 +132,8 @@ class AuroraEffect : GlEffect {
         gl.enable(Gl.BLEND)
         gl.blendFunc(Gl.ONE, Gl.ONE_MINUS_SRC_ALPHA)
         // Do fundo para a frente.
-        for (k in VEILS - 1 downTo 0) if (veils[k].amount > 0.01f) {
-            drawSheet(k, settings)
+        for (k in VEILS - 1 downTo 0) {
+            if (veils[k].amount > 0.01f) drawSheet(k, settings)
             drawGrains(k, settings)
         }
         gl.disable(Gl.BLEND)
@@ -141,8 +142,8 @@ class AuroraEffect : GlEffect {
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val loud = frame.level > 0.01f
         val calm = if (settings.reduced) 0.35f else 1f
-        if (loud && !seeded) {
-            // Cada música começa com as dobras dela. Antes do primeiro som não há véu, e ninguém vê a troca.
+        if (!seeded) {
+            // Cada música tem as dobras dela, e o cordão já nasce nelas: mudar depois seria um salto.
             seeded = true
             stir = ((frame.score?.song?.id?.hashCode() ?: (frame.leadMidi * 64).roundToInt()) * 0x9E3779B1.toInt() ushr 20) * 0.02f
         }
@@ -238,7 +239,8 @@ class AuroraEffect : GlEffect {
             return
         }
         chord = null
-        if (frame.level < 0.01f) return
+        // Em pausa o acorde some, e os véus continuam os mesmos: a areia deles só termina de cair.
+        if (frame.level < 0.01f || frame.voiceCount == 0 || frame.score != null && !frame.phase.sounds) return
         for (k in 0 until VEILS) {
             var best = -1
             for (c in 0 until 12) if (classes[c] > 0.05f && c !in tones && (best < 0 || classes[c] > classes[best])) best = c
@@ -349,7 +351,7 @@ class AuroraEffect : GlEffect {
         grains.set("uPile", pile)
         grains.set("uShadow", 0f)
         gl.bindVertexArray(grainArray)
-        gl.drawArrays(Gl.POINTS, 0, (GRAINS * max(0.3f, s.quality)).toInt())
+        gl.drawArrays(Gl.POINTS, 0, if (veils[k].amount > 0.01f) (GRAINS * max(0.3f, s.quality)).toInt() else SETTLED)
         gl.bindVertexArray(0)
     }
 
@@ -378,6 +380,9 @@ class AuroraEffect : GlEffect {
         const val ACROSS = 256
         const val DOWN = 14
         const val GRAINS = 75_000
+
+        /** Quantos deles formam o cordão no chão: são os primeiros, e o shader conta com este número. */
+        const val SETTLED = 7_500
 
         /** Folga para a dobra mais larga, no véu do fundo: menos que isso, com muita tensão, o véu acaba dentro da tela. */
         const val OUTSIDE = 1.2f
@@ -515,22 +520,21 @@ void hide() { gl_Position = vec4(3.0); gl_PointSize = 1.0; vColor = vec3(0.0); v
 void main() {
   uint s = pcg(uint(gl_VertexID) * 9781u + uint(uVeil) * 7717u);
   float along = rand(s) * 2.0 - 1.0, start = rand(s), haste = rand(s), r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s), r5 = rand(s);
-  if (r5 > uAmount) { hide(); return; }
-  bool settled = r4 < 0.10;
   vec2 facing;
-  if (settled) {
-    // A areia que já caiu fica no chão, em um cordão baixo embaixo do véu.
+  if (gl_VertexID < $SETTLED) {
+    // A areia que já caiu fica no chão, em um cordão baixo embaixo do véu, e continua ali quando ele se desfaz.
     if (r3 > uPile) { hide(); return; }
     vec3 at = sheetAt(along, 0.0, facing);
     float off = (r1 + r2 + start - 1.5);
     vec2 px = uStage.xy + (at.xy + vec2(off * 0.02, 0.006 + off * off * sign(off) * 0.045)) * uStage.z;
     float size = uGrain * mix(0.85, 1.7, haste * haste);
-    vec3 tint = mix(uResting, tintAt(along), uEnergy * 0.75);
+    vec3 tint = mix(uResting, tintAt(along), uEnergy * uAmount * 0.75);
     vColor = tint * mix(0.45, 1.0, start) * (uDark > 0.5 ? 0.85 : 1.0);
     vAlpha = 1.0;
     putGrain(px, uSize, size, uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(1.8, 4.0, r2), haste * 6.2831853, r2 * 6.2831853);
     return;
   }
+  if (r5 > uAmount) { hide(); return; }
   // Cada grão cai sempre pelo mesmo fio, e o ritmo da queda é o da gravidade: devagar no alto, depressa embaixo.
   float turn = start + uFall * mix(0.75, 1.25, haste);
   float t = fract(turn);
