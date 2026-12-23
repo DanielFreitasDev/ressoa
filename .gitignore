@@ -25,7 +25,7 @@ __pycache__/
 *.pyc
 
 # Material baixado para conferência (partituras e gravações originais)
-fontes/
+/fontes/
 
 # Skills instaladas pela Android CLI (reinstale com: android skills add)
 .claude/skills/
