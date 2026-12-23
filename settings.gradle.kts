@@ -30,6 +30,7 @@ dependencyResolutionManagement {
 rootProject.name = "Ressoa"
 
 include(":app")
+include(":benchmark")
 include(":theory")
 include(":engine")
 include(":engine-android")
