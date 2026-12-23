@@ -233,8 +233,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
     }
 
     val plate = Ressoa.material.plate
-    // A lista de músicas é texto do começo ao fim: a placa cobre o palco enquanto ela está aberta.
-    PlateCover(inSongs && !songs.open)
+    // Em uma tela de texto a placa cobre o palco inteiro, até atrás das barras do sistema, onde o conteúdo não chega.
+    PlateCover(hidden)
     FullScreenBars(full)
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
