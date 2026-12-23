@@ -1,0 +1,66 @@
+{
+ "fonte": "060-hark-the-herald",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "80",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "80",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 42240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "80",
+   "em": 72960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "80",
+   "em": 80640,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": []
+}
