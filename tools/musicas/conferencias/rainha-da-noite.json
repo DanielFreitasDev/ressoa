@@ -1,0 +1,25 @@
+{
+ "fonte": "012-rainha-da-noite",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    8
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "396",
+   "em": 0,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "Lá na primeira fonte; a segunda traz Dó, e a própria primeira traz Dó na repetição (compasso 42)",
+   "de": 57600,
+   "ate": 57601
+  }
+ ]
+}
