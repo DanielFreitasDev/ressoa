@@ -244,6 +244,36 @@
  ],
  "excecoes": [
   {
+   "tipo": "melodia",
+   "motivo": "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré",
+   "de": 255600,
+   "ate": 255601
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré",
+   "de": 257040,
+   "ate": 257041
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré",
+   "de": 258480,
+   "ate": 258481
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré",
+   "de": 259920,
+   "ate": 259921
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré",
+   "de": 261360,
+   "ate": 261361
+  },
+  {
    "tipo": "tom",
    "motivo": "a partitura passa para cinco sustenidos, e o tema traz o Ré e o Sol naturais do modo menor",
    "em": 105120
@@ -267,6 +297,10 @@
    "de": 254880
   },
   {
+   "em": 255480,
+   "de": 254880
+  },
+  {
    "em": 255720,
    "de": 255600
   },
@@ -280,6 +314,10 @@
   },
   {
    "em": 256080,
+   "de": 255600
+  },
+  {
+   "em": 256200,
    "de": 255600
   },
   {
@@ -299,6 +337,10 @@
    "de": 256320
   },
   {
+   "em": 256920,
+   "de": 256320
+  },
+  {
    "em": 257160,
    "de": 257040
   },
@@ -312,6 +354,10 @@
   },
   {
    "em": 257520,
+   "de": 257040
+  },
+  {
+   "em": 257640,
    "de": 257040
   },
   {
@@ -331,6 +377,10 @@
    "de": 257760
   },
   {
+   "em": 258360,
+   "de": 257760
+  },
+  {
    "em": 258600,
    "de": 258480
   },
@@ -344,6 +394,10 @@
   },
   {
    "em": 258960,
+   "de": 258480
+  },
+  {
+   "em": 259080,
    "de": 258480
   },
   {
@@ -363,6 +417,10 @@
    "de": 259200
   },
   {
+   "em": 259800,
+   "de": 259200
+  },
+  {
    "em": 260040,
    "de": 259920
   },
@@ -376,6 +434,10 @@
   },
   {
    "em": 260400,
+   "de": 259920
+  },
+  {
+   "em": 260520,
    "de": 259920
   },
   {
@@ -395,6 +457,10 @@
    "de": 260640
   },
   {
+   "em": 261240,
+   "de": 260640
+  },
+  {
    "em": 261480,
    "de": 261360
   },
@@ -408,6 +474,10 @@
   },
   {
    "em": 261840,
+   "de": 261360
+  },
+  {
+   "em": 261960,
    "de": 261360
   }
  ]

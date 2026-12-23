@@ -35,7 +35,7 @@ def monta() -> Arranjo:
     t = comeca.__getitem__  # do compasso da partitura para o tempo da música
     a.fim = F(3 * conta)
 
-    a.faixa("MELODY", "violin", "Violino solo", reverb=0.35)
+    mel = a.faixa("MELODY", "violin", "Violino solo", reverb=0.35)
     oboe = a.faixa("COUNTER", "oboe", "Oboé", nivel=-2, pan=-0.25, reverb=0.35)
     xilofone = a.faixa("COUNTER", "xylophone", "Xilofone", nivel=6, pan=0.3, reverb=0.3)
     trombone = a.faixa("COUNTER", "trombone", "Trombones", pan=0.2, reverb=0.35)
@@ -81,9 +81,14 @@ def monta() -> Arranjo:
     solo(c(455), c(468), SOLO, 455)
     solo(c(469), c(473) + 1, SOLO, 469)
     solo(c(473) + 1, c(478), VIOLINO1, 473)
-    for n in (467, 469, 470, 471, 472):  # "\repeat tremolo 6 {d16 ees}"
-        a.trinado(t(n), 1, F(1, 4))
-        a.trinado(t(n) + F(3, 2), -1, F(1, 4))
+    # o trêmulo da partitura, "\repeat tremolo 6 {d16 ees}": doze semicolcheias iguais, que o MIDI resume em duas notas longas
+    tique = lambda x: int(x * 480)
+    for n in (467, 469, 470, 471, 472):
+        a.corrige(t(n) + F(3, 2), 62, "a partitura escreve doze semicolcheias, Ré e Mi bemol alternados: a sétima é Ré")
+        mel.sons = [replace(s, duracao=F(1, 4)) if t(n) <= s.inicio < t(n) + 3 else s for s in mel.sons]
+        for k in (1, 2, 3, 4, 5, 7, 8, 9, 10, 11):
+            mel.poe([Som(t(n) + F(k, 4), F(1, 4), 62 + k % 2, -4)])
+            a.enfeites.append({"em": tique(t(n) + F(k, 4)), "de": tique(t(n) + (F(3, 2) if k > 6 else 0))})
 
     # madeiras
     oboe.poe(le(VIOLINO2, 41, 49), forca=4)
@@ -118,10 +123,11 @@ def monta() -> Arranjo:
     cordas.poe(le(VIOLA, 229, 237))
     cordas.poe(le(FAGOTE, 366, 370))
     cordas.poe(le(VIOLA, 370, 378) + le([VIOLINO1, VIOLA], 378, 387) + le(VIOLA, 387, 402) + le(VIOLA, 410, 438))
-    cordas.poe(le(TROMPA_SOL, 438, 443), transpoe=-5)
+    cordas.poe(le(TROMPA_SOL, 438, 443), transpoe=-9)  # afinadas em Mi bemol desde o c. 403 ("Changez en Mi b")
     cordas.poe(le(trio, 447, 449) + le(trio, 454, 456), forca=-4)
-    # o pedal das trompas em Ré debaixo do adeus; as trompas em Sol ficam de fora, porque a fonte não escreve os bemóis delas
+    # debaixo do adeus, o pedal das trompas em Ré e o acorde das outras duas, ainda em Mi bemol: Sol menor, depois Lá bemol
     cordas.poe([s for s in le(TROMPA_RE, 455, 467) if s.inicio >= t(455)], transpoe=-10, forca=-6)
+    cordas.poe(le(TROMPA_SOL, 455, 467), transpoe=-9, forca=-6)
     cordas.poe(le([*trio, FAGOTE], 476, 478), forca=8)
 
     # harpa: os arpejos dela e, no fim, os pizzicatos das cordas que lembram o tema
