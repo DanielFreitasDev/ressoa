@@ -24,7 +24,7 @@ import kotlin.system.exitProcess
  * `volumes [ids]` mede cada música nas seis roupagens e grava em `volumes.json` quanto somar para todas soarem iguais; `estimar` faz
  * o mesmo sem tocar nada, com erro perto de 1 dB.
  * `conferir [ids]` toca tudo com esses volumes e mede com o ffmpeg.
- * `pista [ids]` mede nas eletrônicas o andamento, o grave em mono e a força do drop.
+ * `pista [ids]` mede nas eletrônicas o andamento, o grave em mono e quanto cada drop fica acima da pausa.
  * `faixas [ids]` mostra o volume de cada faixa e o quanto a melodia fica à frente do resto.
  * `misturar [ids]` acerta esses volumes nas músicas do catálogo e grava a mudança em `tools/musicas/mistura.json`; `gera.py` a aplica.
  * `timbres` mede todos os sons do app e regrava a tabela com que ele estima o volume de cada faixa; `modelo [ids]` confere a estimativa.
@@ -107,9 +107,11 @@ private fun club(studio: Studio, wanted: List<String>) {
             }
         },
     )
-    println("musica,bpm declarado,bpm medido,lado abaixo de 120 Hz (dB),drop acima da pausa (LU)")
+    println("musica,bpm declarado,bpm medido,lado abaixo de 120 Hz (dB),pausas (LUFS),drops (LUFS),drops acima da pausa mais forte (LU)")
     all.forEach { (id, r) ->
-        println("%s,%.2f,%.2f,%.1f,%s".format(id, studio.song(id).let { TempoMap(it) }.bpm(0), r.bpm, r.sideDb, r.lift?.let { "%.1f".format(it) } ?: ""))
+        fun row(values: List<Double>) = values.joinToString(" ") { "%.1f".format(it) }
+        val levels = listOf(r.pauses, r.drops, r.lifts).joinToString(",") { row(it) }
+        println("%s,%.2f,%.2f,%.1f,%s".format(id, TempoMap(studio.song(id)).bpm(0), r.bpm, r.sideDb, levels))
     }
 }
 

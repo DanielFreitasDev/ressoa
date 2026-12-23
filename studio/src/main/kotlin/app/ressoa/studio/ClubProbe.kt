@@ -19,17 +19,30 @@ class ClubReport(
     val bpm: Double,
     /** A diferença entre os lados abaixo de 120 Hz, em dB sobre a parte igual. */
     val sideDb: Double,
-    /** Quantos LU o drop fica acima da pausa; nulo sem um dos dois. */
-    val lift: Double?,
-)
+    /** O volume de cada pausa e de cada drop, em LUFS, na ordem da música. Trechos vizinhos de mesma função contam como um. */
+    val pauses: List<Double>,
+    val drops: List<Double>,
+) {
+    /** Quantos LU cada drop fica acima da pausa mais forte. */
+    val lifts: List<Double> get() = pauses.maxOrNull()?.let { loudest -> drops.map { it - loudest } }.orEmpty()
+}
 
 /** Recebe a faixa em pedaços e mede enquanto ela passa: três minutos de áudio não precisam caber na memória. */
 class ClubProbe(private val song: Song) : AutoCloseable {
     private val map = TempoMap(song)
     private val sections = song.sections.sortedBy { it.tick }
     private val starts = sections.map { (map.seconds(it.tick) * AudioEngine.SAMPLE_RATE).toLong() }
-    private val drop = LoudnessMeter()
-    private val pause = LoudnessMeter()
+    /** Para cada trecho, o medidor do grupo de drops ou pausas a que ele pertence. */
+    private val meters: List<LoudnessMeter?> = buildList {
+        sections.forEachIndexed { i, s ->
+            add(
+                when (s.kind) {
+                    SectionKind.DROP, SectionKind.BREAK -> if (s.kind == sections.getOrNull(i - 1)?.kind) last() else LoudnessMeter()
+                    else -> null
+                },
+            )
+        }
+    }
 
     private val mid = LowPass()
     private val side = LowPass()
@@ -49,11 +62,7 @@ class ClubProbe(private val song: Song) : AutoCloseable {
             while (section < starts.lastIndex && frame >= starts[section + 1]) section++
             val left = if (section < starts.lastIndex) starts[section + 1] - frame else Long.MAX_VALUE
             val count = minOf(left, (offset + frames - from).toLong()).toInt()
-            when (sections.getOrNull(section)?.kind) {
-                SectionKind.DROP -> drop.add(sound, from, count)
-                SectionKind.BREAK -> pause.add(sound, from, count)
-                else -> Unit
-            }
+            meters.getOrNull(section)?.add(sound, from, count)
             for (i in from until from + count) listen(sound[i * 2].toDouble(), sound[i * 2 + 1].toDouble())
             from += count
         }
@@ -75,9 +84,10 @@ class ClubProbe(private val song: Song) : AutoCloseable {
     }
 
     fun report(): ClubReport {
-        val high = drop.read().integrated
-        val rest = pause.read().integrated
-        return ClubReport(bpm(), 10 * log10(sidePower / midPower + 1e-12), (high - rest).toDouble().takeIf { it.isFinite() })
+        fun levels(kind: SectionKind) =
+            sections.zip(meters).filter { it.first.kind == kind }.mapNotNull { it.second }.distinct()
+                .map { it.read().integrated.toDouble() }
+        return ClubReport(bpm(), 10 * log10(sidePower / midPower + 1e-12), levels(SectionKind.BREAK), levels(SectionKind.DROP))
     }
 
     /**
@@ -113,8 +123,7 @@ class ClubProbe(private val song: Song) : AutoCloseable {
     }
 
     override fun close() {
-        drop.close()
-        pause.close()
+        meters.filterNotNull().distinct().forEach { it.close() }
     }
 
     /** Butterworth de 8ª ordem em 120 Hz. */
