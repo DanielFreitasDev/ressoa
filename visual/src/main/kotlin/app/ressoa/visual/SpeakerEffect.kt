@@ -1,6 +1,7 @@
 package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
+import app.ressoa.theory.Role
 import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
@@ -66,7 +67,19 @@ class SpeakerEffect : GlEffect {
 
     /** Quanto o papel treme em anéis: o volume que o cone inteiro não consegue acompanhar. */
     private var shiver = 0f
-    private var rings = 1f
+    private val rings = FloatArray(GROUPS) { 1f }
+
+    /** A areia se divide entre as notas: cada parte tem a cor da sua e se junta nos círculos dela. Cor e soma das partes até ali. */
+    private val tints = FloatArray(GROUPS * 4) { 1f }
+    private val lead = MusicLead()
+    private var beats = 0
+    private var bassHz = 60.0
+
+    /** Até que velocidade o cone joga um grão para cima. */
+    private var toss = TOSS
+
+    /** Com que força a areia corre para os círculos: entre dois bumbos há menos de meio segundo para ela chegar. */
+    private var homing = HOMING
     private var energy = 0f
     private var quiet = 0f
     private var tint = LinearColor(1f, 1f, 1f)
@@ -172,6 +185,7 @@ class SpeakerEffect : GlEffect {
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         drive += (sqrt(frame.level) - drive) * (1f - exp(-dt / 0.08f))
+        lead.update(frame)
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
 
         var loudest = 0f
@@ -184,14 +198,97 @@ class SpeakerEffect : GlEffect {
             }
             lockHz = hz
         }
-        if (loud) {
+        if (loud && lead.active && lead.hz > 0) {
+            tint = if (tinted) tint.mix(settings.theme.note(lead.midi), 1f - exp(-dt / 0.12f)) else settings.theme.note(lead.midi)
+            tinted = true
+        } else if (loud) {
             // Ruído não tem altura, e por isso não tem cor.
             val wanted = if (loudest > 0.004f) settings.theme.note(frame.leadMidi) else settings.theme.grainColor
             tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
             tinted = true
         }
 
-        val x = heard(dt, settings)
+        if (loud) shareSand(frame, settings, dt)
+        if (lead.active) pump(frame, settings, dt) else followWave(frame, settings, dt)
+    }
+
+    /** Em que notas a areia se divide: as ondas que soam, ou, na música, a que manda e o baixo. */
+    private fun shareSand(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        var n = 0
+        if (lead.active) {
+            for (i in 0 until frame.voiceCount) {
+                val v = frame.voices[i]
+                if ((v.role == Role.BASS || v.role == Role.SUB) && !v.releasing && v.level > 0.05f) bassHz = v.hz
+            }
+            val hz = if (lead.hz > 0) lead.hz else bassHz
+            // A mesma nota, oitavas acima, até caber mais de um círculo no papel: um baixo sozinho não desenharia nenhum.
+            setGroup(n++, lifted(hz, 330.0), settings.theme.frequency(hz), 0.64f, dt)
+            setGroup(n++, lifted(bassHz, 165.0), settings.theme.frequency(bassHz), 1f, dt)
+        } else {
+            var total = 0f
+            for (i in 0 until frame.voiceCount) if (frame.voices[i].noise < 0.5f && n < GROUPS) {
+                total += frame.voices[i].level
+                n++
+            }
+            n = 0
+            var share = 0f
+            if (total > 0.01f) for (i in 0 until frame.voiceCount) {
+                val v = frame.voices[i]
+                if (v.noise >= 0.5f || n >= GROUPS) continue
+                share += v.level / total
+                setGroup(n++, v.hz, settings.theme.frequency(v.hz), share, dt)
+            }
+        }
+        while (n < GROUPS) setGroup(n++, lockHz, tint, 1f, dt)
+    }
+
+    private fun lifted(hz: Double, floor: Double): Double {
+        var up = hz.coerceAtLeast(10.0)
+        while (up < floor) up *= 2
+        return up
+    }
+
+    private fun setGroup(i: Int, hz: Double, color: LinearColor, share: Float, dt: Float) {
+        rings[i] += ((hz.coerceIn(60.0, 22_000.0) / 200.0).pow(0.5).toFloat() - rings[i]) * (1f - exp(-dt / 0.15f))
+        val k = 1f - exp(-dt / 0.12f)
+        tints[i * 4] += (color.r - tints[i * 4]) * k
+        tints[i * 4 + 1] += (color.g - tints[i * 4 + 1]) * k
+        tints[i * 4 + 2] += (color.b - tints[i * 4 + 2]) * k
+        tints[i * 4 + 3] = share
+    }
+
+    /**
+     * Na música, o que se vê é a batida: ela empurra o cone, que balança e para antes da próxima. Uma câmera lenta da onda andaria fora do
+     * ritmo. Entre uma batida e outra a areia tem tempo de voltar aos círculos da nota que manda.
+     */
+    private fun pump(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        val calm = if (settings.reduced) 0.35f else 1f
+        // Um piano não tem bumbo: ali a batida ouvida é uma nota mais forte, e um empurrão inteiro varreria a areia.
+        val kick = if (frame.fromFile || frame.score?.hasKicks == true) 2.1f else 1.1f
+        if (frame.beatCount != beats) speed += kick * frame.beat * calm
+        if (lead.dropped) speed = 3.4f * calm
+        beats = frame.beatCount
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            // Sem bumbo, cada nota ainda dá um toque no papel.
+            if (v.role != Role.DRUMS && v.noise < 0.5f && !v.releasing && v.age <= dt) speed += 0.16f * drive * calm
+        }
+        toss = if (lead.sinceDrop < 0.1f) TOSS else 0.30f
+        homing = HOMING * 2f
+        val finger = settings.touchForce * 0.030f
+        speed += (-(push + finger) * SPRING * SPRING - 2f * 0.34f * SPRING * speed) * dt
+        push += speed * dt
+        shiver += (drive * 0.75f - shiver) * (1f - exp(-dt / 0.08f))
+    }
+
+    /** Nas ondas, a câmera lenta percorre um ciclo do que se ouve. */
+    private fun followWave(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        toss = TOSS
+        homing = HOMING
+        beats = frame.beatCount
+        var tones = 0
+        for (i in 0 until frame.voiceCount) if (frame.voices[i].noise < 0.5f) tones++
+        val x = heard(dt, settings, tones > 1)
         val period = AudioEngine.SAMPLE_RATE / lockHz
         var top = 0f
         val span = (period * 1.1).coerceIn(1200.0, 9000.0).toInt()
@@ -207,18 +304,22 @@ class SpeakerEffect : GlEffect {
         speed = (push - before) / dt
         val follows = (1f / sqrt(1f + (lockHz / CUTOFF).pow(2).toFloat()))
         shiver += (drive * (1f - follows) - shiver) * (1f - exp(-dt / 0.08f))
-        rings += ((lockHz.coerceIn(60.0, 22_000.0) / 200.0).pow(0.5).toFloat() - rings) * (1f - exp(-dt / 0.15f))
     }
 
     /** Valor da onda filtrada no ponto do ciclo em que a câmera lenta está. */
-    private fun heard(dt: Float, settings: StageSettings): Float {
+    private fun heard(dt: Float, settings: StageSettings, chord: Boolean): Float {
         // Abaixo disso o próprio movimento já é lento o bastante para o olho.
         if (lockHz < SLOW_HZ) return low[WaveTrace.index(trace.end - 1)]
         val pace = (1.15 + 0.35 * min(1.0, lockHz / 120.0)) * if (settings.reduced) 0.6 else 1.0
         cycle = (cycle + dt * pace) % 1.0
         val period = AudioEngine.SAMPLE_RATE / lockHz
         val start = trace.cycleStart(low, lockHz, period + 16)
-        return trace.at(low, start + cycle * period, 1.0)
+        if (!chord) return trace.at(low, start + cycle * period, 1.0)
+        // Um acorde não se repete a cada ciclo da nota grave: pular de um para outro daria trancos no cone. A média de vários se repete.
+        val turns = ceil(0.05 * AudioEngine.SAMPLE_RATE / period).toInt().coerceIn(2, 24)
+        var sum = 0f
+        for (k in 0 until turns) sum += low[WaveTrace.index((start + (cycle - k) * period).toLong())]
+        return sum / turns
     }
 
     private fun step(s: StageSettings, dt: Float, reset: Boolean) {
@@ -229,7 +330,10 @@ class SpeakerEffect : GlEffect {
         simulate.set("uDt", dt)
         simulate.set("uPush", push, speed)
         simulate.set("uShiver", shiver * if (s.reduced) 0.5f else 1f)
-        simulate.set("uRings", rings)
+        simulate.set4("uTints", GROUPS, tints)
+        simulate.set("uRings", rings[0], rings[1], rings[2], rings[3])
+        simulate.set("uToss", toss)
+        simulate.set("uHoming", homing)
         simulate.set("uEnergy", energy)
         simulate.set("uTilt", cos(TILT), sin(TILT))
         simulate.set("uFit", FIT)
@@ -263,7 +367,7 @@ class SpeakerEffect : GlEffect {
         body.set("uTint", tint)
         body.set("uDrive", drive)
         body.set("uShiver", shiver)
-        body.set("uRings", rings)
+        body.set("uRings", rings[0])
         gl.bindVertexArray(meshArray)
         gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
         gl.bindVertexArray(0)
@@ -282,7 +386,7 @@ class SpeakerEffect : GlEffect {
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
-        grains.set("uTint", tint)
+        grains.set4("uTints", GROUPS, tints)
         grains.set("uEnergy", energy)
         grains.set("uFit", FIT)
         grains.set("uCoveredCount", space.coveredCount)
@@ -356,6 +460,12 @@ class SpeakerEffect : GlEffect {
         const val TILT = 0.60f
         const val THROW = 0.115f
         const val SLOW_HZ = 6.0
+        const val GROUPS = 4
+        const val TOSS = 0.62f
+        private const val HOMING = 26f
+
+        /** Balanço do cone depois da batida: quatro vezes e meia por segundo. */
+        const val SPRING = 28f
 
         /** Acima desta frequência o cone, pesado, já não acompanha a onda inteira. */
         const val CUTOFF = 95.0
@@ -414,7 +524,8 @@ layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, z, no ar há quanto tempo | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uCoveredCount;
-uniform float uDt, uShiver, uRings, uEnergy, uFit;
+uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming;
+uniform vec4 uRings, uTints[4];
 uniform vec2 uPush, uTilt;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
@@ -429,7 +540,8 @@ void main() {
   uint i = gl_GlobalInvocationID.x;
   uint s = pcg(i * 1973u + uint(uFrame) * 26699u);
   uint own = pcg(i * 7919u + 13u);
-  float nature = rand(own), nature2 = rand(own);
+  float nature = rand(own), nature2 = rand(own), pick = rand(own);
+  float circles = pick < uTints[0].w ? uRings.x : pick < uTints[1].w ? uRings.y : pick < uTints[2].w ? uRings.z : uRings.w;
   if (uReset == 1) {
     // Quase tudo dentro do cone; um pouco espalhado no aro e na placa em volta.
     vec2 at = somewhere(s, 0.80);
@@ -458,9 +570,9 @@ void main() {
       // O papel não é liso: parte do choque vira movimento de lado.
       float turn = rand(s) * 6.2831853;
       hit = min(hit, 1.2);
-      v.xy += vec2(cos(turn), sin(turn)) * hit * 0.20 * rand(s);
+      v.xy += vec2(cos(turn), sin(turn)) * hit * 0.32 * uToss * rand(s);
       // O grão não sai mais rápido que isto, senão uma onda quadrada esvaziaria o cone.
-      v.z = min(lift, 0.62) + hit * (0.04 + 0.20 * nature * rand(s));
+      v.z = min(lift, uToss) + hit * (0.04 + 0.20 * nature * rand(s));
     } else {
       v.z = lift;
     }
@@ -471,7 +583,7 @@ void main() {
 
     // Agudo: o papel treme em anéis e a areia corre para os círculos que não se movem.
     if (uShiver > 0.02 && r < ROLL) {
-      float k = 3.14159265 * uRings / (CONE - CAP);
+      float k = 3.14159265 * circles / (CONE - CAP);
       float u = cos((r - CAP) * k + 0.6);
       float shake = abs(u) * uShiver;
       float grip = mix(0.02, 0.09, nature * nature);
@@ -482,7 +594,7 @@ void main() {
       }
       float du = -sin((r - CAP) * k + 0.6) * k;
       float home = clamp(-u / (abs(du) + 0.3 * k) * sign(du), -1.0, 1.0);
-      if (shake > grip) v.xy += away * home * uDt * 26.0;
+      if (shake > grip) v.xy += away * home * uDt * uHoming;
     }
   }
   vec2 d = g.xy - uTouch.xy;
@@ -670,7 +782,8 @@ void main() {
 layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize, uCenter, uTilt;
-uniform vec3 uResting, uAwake, uTint;
+uniform vec3 uResting, uAwake;
+uniform vec4 uTints[4];
 uniform float uScale, uPush, uGrain, uDark, uEnergy, uFit;
 uniform int uCoveredCount;
 uniform vec4 uCovered[4];
@@ -694,7 +807,12 @@ void main() {
     size *= 1.0 + up * 5.0;
   } else {
     float shade = mix(1.0, 0.52, smoothstep(0.0, -0.25, ground - uPush) * step(r, CONE) * (1.0 - min(1.0, up * 6.0)));
-    vec3 awake = mix(uAwake, uTint, 0.64 + 0.32 * aSpeed.w);
+    uint own = pcg(uint(gl_VertexID) * 7919u + 13u);
+    rand(own); rand(own);
+    float pick = rand(own);
+    vec3 tint = pick < uTints[0].w ? uTints[0].rgb : pick < uTints[1].w ? uTints[1].rgb
+              : pick < uTints[2].w ? uTints[2].rgb : uTints[3].rgb;
+    vec3 awake = mix(uAwake, tint, 0.64 + 0.32 * aSpeed.w);
     vColor = mix(uResting, awake, uEnergy * (0.74 + 0.26 * aSpeed.w)) * mix(0.62, 1.16, r4) * mix(1.0, shade, uDark > 0.5 ? 1.0 : 0.3);
     vAlpha = 1.0;
   }
