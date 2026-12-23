@@ -33,7 +33,7 @@ object Effects {
         EffectEntry(EffectId.RIVER, withSongs, gl = ::RiverEffect),
         EffectEntry(EffectId.AURORA, withSongs, gl = ::AuroraEffect),
         EffectEntry(EffectId.DUNES, withSongs, gl = ::DunesEffect),
-        EffectEntry(EffectId.CONSTELLATION, withSongs),
+        EffectEntry(EffectId.CONSTELLATION, withSongs, gl = ::ConstellationEffect),
         EffectEntry(EffectId.FIREWORKS, withNotes, gl = ::FireworksEffect),
     )
 
