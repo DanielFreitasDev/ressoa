@@ -313,9 +313,10 @@ o nome da brincadeira e a frequência: a gravação é refeita ao abrir. A tecla
 
 ## D76. Onde uma gravação só serve a todas as forças, o toque leve escurece mais
 Sanfona, celesta, cravo, kalimba e ukulele livres só existem gravados com uma intensidade, e algumas regiões de outros instrumentos também.
-Nelas o filtro do toque leve fecha 1,75 vez mais oitavas do que onde há outra gravação: sem isso, tocar de leve seria só baixar o volume. No
-cravo de verdade a força não muda o som, mas quem toca na tela espera resposta. Procurei mais camadas em VCSL, FreePats, Musical Artifacts
-e coleções do SFZ e não achei com licença livre e sem cadastro.
+Nelas o filtro do toque leve fecha 1,75 vez mais oitavas do que onde há outra gravação: sem isso, tocar de leve seria só baixar o volume.
+Nas notas graves de som escuro, como as da flauta, isso não bastava, porque o filtro parava acima de tudo o que elas têm: ali ele desce até
+perto do terceiro harmônico da nota. No cravo de verdade a força não muda o som, mas quem toca na tela espera resposta. Procurei mais
+camadas em VCSL, FreePats, Musical Artifacts e coleções do SFZ e não achei com licença livre e sem cadastro.
 
 ## D77. Uma faixa calada some de todos os efeitos
 Os efeitos leem as vozes que soam no motor. Calar uma faixa deixava as notas dela acesas até a cauda acabar, e cada efeito teria de saber
