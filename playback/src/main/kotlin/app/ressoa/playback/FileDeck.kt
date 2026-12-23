@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 
@@ -19,15 +20,18 @@ import kotlin.math.abs
 data class PhoneCue(val uri: String, val title: String, val artist: String, val seconds: Double)
 
 data class FileDeckState(
-    val cue: PhoneCue? = null, val loading: Boolean = false, val seconds: Double = 0.0, val shuffle: Boolean = false,
+    val cue: PhoneCue? = null, val loading: Boolean = false, val seconds: Double = 0.0,
     /** O arquivo não abriu: sumiu do celular, ou não é um formato que o Android conheça. */
     val failed: Boolean = false,
 )
 
 /** Toca arquivos do celular pelo motor do app: os efeitos enxergam o som, e os controles ao vivo valem para ele. */
-class FileDeck(context: Context, private val hub: SoundHub, private val scope: CoroutineScope) : SoundSource {
+class FileDeck(context: Context, private val hub: SoundHub, private val scope: CoroutineScope, private val phone: PhoneAudio) : Deck {
     private val app = context.applicationContext
     private val queue = PlayQueue<PhoneCue>()
+
+    private val _order = MutableStateFlow(PlayOrder.LIST)
+    override val order: StateFlow<PlayOrder> = _order.asStateFlow()
     private var decoding: Job? = null
     private var decoder: FileDecoder? = null
     private var feed: PcmFeed? = null
@@ -55,16 +59,15 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
     }
 
     fun open(cues: List<PhoneCue>, index: Int, play: Boolean = true) {
-        queue.shuffle = _state.value.shuffle
         queue.open(cues, index)
         load(play)
     }
 
-    fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
+    override fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
 
-    fun setShuffle(on: Boolean) {
-        queue.shuffle = on
-        _state.update { it.copy(shuffle = on) }
+    override fun setOrder(order: PlayOrder) {
+        queue.shuffle = order == PlayOrder.SHUFFLE
+        _order.value = order
     }
 
     override fun next() {
@@ -100,15 +103,17 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         val before = decoding
         feed?.playing = false
         landing = null
-        _state.update { FileDeckState(cue, loading = true, shuffle = it.shuffle) }
+        _state.value = FileDeckState(cue, loading = true)
         _now.value = NowPlaying(cue.title, cue.artist, cue.seconds, canSkip = queue.size > 1)
         if (play) hub.play(this)
         decoding = scope.launch {
             before?.cancel()
             before?.join()
-            val next = FileDecoder(app, Uri.parse(cue.uri))
-            decoder = next
             try {
+                // O volume vem da medida do arquivo inteiro. Em um muito longo ela demora, e a música não espera por isso.
+                val sketch = withTimeoutOrNull(1_500) { phone.sketch(cue.uri) }
+                val next = FileDecoder(app, Uri.parse(cue.uri), sketch?.gain ?: FileSketch.UNKNOWN_GAIN)
+                decoder = next
                 next.run { ready ->
                     scope.launch { start(ready) }.join()
                 }
@@ -135,7 +140,11 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
     private fun refresh() {
         val feed = feed ?: return
         if (feed.ended && landing == null) {
-            if (queue.size > 1 && queue.step(1, around = false) != null) load(play = true) else hub.pause(this)
+            when {
+                _order.value == PlayOrder.SAME -> seek(0.0)
+                queue.size > 1 && queue.step(1, around = false) != null -> load(play = true)
+                else -> hub.pause(this)
+            }
             return
         }
         if (!hub.engine.songState(hub.audibleFrame(System.nanoTime()), heard)) return

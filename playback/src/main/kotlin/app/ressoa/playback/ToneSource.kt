@@ -12,8 +12,8 @@ class ToneSource internal constructor(private val hub: SoundHub) : SoundSource {
     private val _now = MutableStateFlow<NowPlaying?>(null)
     override val now: StateFlow<NowPlaying?> = _now.asStateFlow()
 
-    fun describe(title: String, detail: String) {
-        _now.value = NowPlaying(title, detail)
+    fun describe(title: String, detail: String, cover: ByteArray? = null) {
+        _now.value = NowPlaying(title, detail, cover = cover)
     }
 
     override fun onPlay() {

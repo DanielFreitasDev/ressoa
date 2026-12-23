@@ -2,6 +2,9 @@ package app.ressoa.playback
 
 import kotlin.random.Random
 
+/** O que vem quando a música acaba. */
+enum class PlayOrder { LIST, SHUFFLE, SAME }
+
 /** Ordem de tocar: a da lista ou embaralhada, sem repetir nenhuma antes de todas passarem. */
 class PlayQueue<T>(private val random: Random = Random.Default) {
     private var items: List<T> = emptyList()

@@ -160,7 +160,7 @@ class SongDeckTest {
     fun `o sono abaixa devagar, para e devolve o volume`() {
         deck.open(listOf(cue("a")), 0)
         ready("a")
-        deck.setRepeatOne(true)
+        deck.setOrder(PlayOrder.SAME)
         hub.sleepIn(1)
         assertNotNull(hub.sleepAt.value)
         idle(59_000)

@@ -49,9 +49,6 @@ data class DeckState(
     val skin: Skin = Skin.INSTRUMENTS,
     val variation: Variation? = null,
     val silent: Set<Layer> = emptySet(),
-    val shuffle: Boolean = false,
-    /** Ao acabar, toca a mesma de novo em vez de passar para a próxima. */
-    val repeatOne: Boolean = false,
     val failed: Boolean = false,
 )
 
@@ -67,9 +64,14 @@ class SongDeck(
     /** Abre os instrumentos da música. A primeira nota espera por eles. */
     private val prepare: suspend (Song) -> Unit,
     private val sweetSpot: () -> Double,
-) : SoundSource {
+    /** A capa que a tela bloqueada mostra. */
+    private val cover: (Song) -> ByteArray? = { null },
+) : Deck {
     private val player = hub.engine.song
     private val queue = PlayQueue<Cue>()
+
+    private val _order = MutableStateFlow(PlayOrder.LIST)
+    override val order: StateFlow<PlayOrder> = _order.asStateFlow()
 
     private val _state = MutableStateFlow(DeckState())
     val state: StateFlow<DeckState> = _state.asStateFlow()
@@ -84,6 +86,7 @@ class SongDeck(
     var onStarted: (Cue) -> Unit = {}
 
     private var loading: Job? = null
+    private var art: ByteArray? = null
 
     init {
         scope.launch {
@@ -98,7 +101,6 @@ class SongDeck(
 
     /** Põe [cues] na fila e abre a de número [index]. */
     fun open(cues: List<Cue>, index: Int, play: Boolean = true) {
-        queue.shuffle = _state.value.shuffle
         queue.open(cues, index)
         load(play)
     }
@@ -112,7 +114,7 @@ class SongDeck(
         dressAgain()
     }
 
-    fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
+    override fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
 
     fun setSkin(skin: Skin) {
         if (skin == _state.value.skin) return
@@ -131,12 +133,10 @@ class SongDeck(
         applyLayers()
     }
 
-    fun setShuffle(on: Boolean) {
-        queue.shuffle = on
-        _state.update { it.copy(shuffle = on) }
+    override fun setOrder(order: PlayOrder) {
+        queue.shuffle = order == PlayOrder.SHUFFLE
+        _order.value = order
     }
-
-    fun setRepeatOne(on: Boolean) = _state.update { it.copy(repeatOne = on) }
 
     override fun next() {
         if (queue.step(1, around = true) != null) load(_playing.value)
@@ -167,12 +167,13 @@ class SongDeck(
         loading?.cancel()
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
         player.stop()
-        _state.update { DeckState(cue, loading = true, skin = it.skin, shuffle = it.shuffle, repeatOne = it.repeatOne) }
+        _state.update { DeckState(cue, loading = true, skin = it.skin) }
         if (play) hub.play(this)
         loading = scope.launch {
             try {
                 val original = withContext(Dispatchers.IO) { cue.open() }
                 _state.update { it.copy(original = original) }
+                art = withContext(Dispatchers.Default) { cover(original) }
                 put(keepPlace = false)
                 if (_playing.value) onStarted(cue)
             } catch (e: CancellationException) {
@@ -205,7 +206,7 @@ class SongDeck(
         val loop = player.state.value.loop.takeIf { keepPlace && song.lengthTicks == now.song?.lengthTicks }
         player.load(song, compiled)
         _state.update { it.copy(song = song, loading = false, failed = false) }
-        _now.value = NowPlaying(now.cue?.title ?: song.title, now.cue?.artist ?: song.composer, song.seconds, canSkip = queue.size > 1)
+        _now.value = NowPlaying(now.cue?.title ?: song.title, now.cue?.artist ?: song.composer, song.seconds, canSkip = queue.size > 1, art)
         applyLayers()
         if (tick > 0) player.seek(tick)
         if (loop != null) player.setLoop(loop.first, loop.last + 1)
@@ -221,7 +222,7 @@ class SongDeck(
         player.refresh(hub.audibleFrame(System.nanoTime()))
         if (!player.state.value.ended || !_playing.value || loading?.isActive == true) return
         when {
-            _state.value.repeatOne -> player.play()
+            _order.value == PlayOrder.SAME -> player.play()
             queue.size > 1 && queue.step(1, around = false) != null -> load(play = true)
             else -> hub.pause(this)
         }
