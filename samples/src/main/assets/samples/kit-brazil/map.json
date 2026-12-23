@@ -296,7 +296,7 @@
      "files": [
       {
        "file": "45_1a.flac",
-       "frames": 26880,
+       "frames": 27573,
        "channels": 1
       },
       {
@@ -317,12 +317,12 @@
      "files": [
       {
        "file": "45_2a.flac",
-       "frames": 26400,
+       "frames": 26854,
        "channels": 1
       },
       {
        "file": "45_2b.flac",
-       "frames": 22080,
+       "frames": 22187,
        "channels": 1
       },
       {
@@ -338,7 +338,7 @@
      "files": [
       {
        "file": "45_3a.flac",
-       "frames": 24960,
+       "frames": 25312,
        "channels": 1
       },
       {
@@ -348,7 +348,7 @@
       },
       {
        "file": "45_3c.flac",
-       "frames": 24000,
+       "frames": 24480,
        "channels": 1
       }
      ]
@@ -367,7 +367,7 @@
      "files": [
       {
        "file": "50_1a.flac",
-       "frames": 19200,
+       "frames": 20201,
        "channels": 1
       },
       {
@@ -377,7 +377,7 @@
       },
       {
        "file": "50_1c.flac",
-       "frames": 20160,
+       "frames": 21142,
        "channels": 1
       }
      ]
@@ -398,7 +398,7 @@
       },
       {
        "file": "50_2c.flac",
-       "frames": 23520,
+       "frames": 24000,
        "channels": 1
       }
      ]
@@ -808,12 +808,12 @@
      "files": [
       {
        "file": "86_1a.flac",
-       "frames": 19200,
+       "frames": 19253,
        "channels": 1
       },
       {
        "file": "86_1b.flac",
-       "frames": 18720,
+       "frames": 19205,
        "channels": 1
       },
       {
@@ -834,7 +834,7 @@
       },
       {
        "file": "86_2b.flac",
-       "frames": 24000,
+       "frames": 23040,
        "channels": 1
       },
       {
@@ -855,7 +855,7 @@
       },
       {
        "file": "86_3b.flac",
-       "frames": 24000,
+       "frames": 22560,
        "channels": 1
       },
       {
@@ -879,7 +879,7 @@
      "files": [
       {
        "file": "87_1a.flac",
-       "frames": 47290,
+       "frames": 47291,
        "channels": 1
       },
       {
@@ -900,7 +900,7 @@
      "files": [
       {
        "file": "87_2a.flac",
-       "frames": 48654,
+       "frames": 48653,
        "channels": 1
       },
       {
@@ -926,7 +926,7 @@
       },
       {
        "file": "87_3b.flac",
-       "frames": 52800,
+       "frames": 52320,
        "channels": 1
       },
       {
@@ -950,7 +950,7 @@
      "files": [
       {
        "file": "88_1a.flac",
-       "frames": 9600,
+       "frames": 10488,
        "channels": 1
       },
       {
@@ -1073,7 +1073,7 @@
       },
       {
        "file": "39_3c.flac",
-       "frames": 16319,
+       "frames": 16800,
        "channels": 1
       }
      ]
@@ -1260,7 +1260,7 @@
       },
       {
        "file": "64_3c.flac",
-       "frames": 39360,
+       "frames": 39814,
        "channels": 1
       }
      ]
@@ -1355,7 +1355,7 @@
       },
       {
        "file": "75_2c.flac",
-       "frames": 18720,
+       "frames": 19200,
        "channels": 1
       }
      ]

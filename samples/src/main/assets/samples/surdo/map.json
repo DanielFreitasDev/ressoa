@@ -7,7 +7,7 @@
   {
    "file": "cs2_1.flac",
    "root": 37,
-   "cents": 11.9,
+   "cents": 9.7,
    "low": 36,
    "high": 60,
    "velLow": 1,
@@ -19,7 +19,7 @@
   {
    "file": "cs2_2.flac",
    "root": 37,
-   "cents": 9.4,
+   "cents": 10.3,
    "low": 36,
    "high": 60,
    "velLow": 51,
@@ -31,7 +31,7 @@
   {
    "file": "cs2_3.flac",
    "root": 37,
-   "cents": 17.6,
+   "cents": 16.7,
    "low": 36,
    "high": 60,
    "velLow": 96,
