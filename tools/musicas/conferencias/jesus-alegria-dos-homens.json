@@ -1,0 +1,30 @@
+{
+ "fonte": "015-jesus-alegria-dos-homens",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3",
+   "ate": "51",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "54",
+   "ate": "174",
+   "em": 23040,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
