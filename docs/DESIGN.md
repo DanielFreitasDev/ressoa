@@ -51,9 +51,9 @@ controles à direita. Letra a 200%: só crescem as faixas com texto, e o que nã
 | `RessoaIcons` | ícones de um traço, 24 dp. Falta um? Desenhe lá, no mesmo traço de 1,8 |
 | `Modifier.machined(...)` | peça em relevo na placa |
 | `RepeatKey`, `PlateKey` | tecla que repete ao segurar; tecla comum, que pode ficar marcada |
-| `QuietAction` | ação de texto e ícone, sem moldura |
-| `PlateTabs`, `StripCell` | abas gravadas; casa de uma faixa rolável, com desenho e nome |
-| `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom |
+| `QuietAction` | ação de texto e ícone, sem moldura; `bare` esconde a palavra quando a letra grande não deixa lugar |
+| `PlateTabs`, `StripCell` | abas gravadas, que se estreitam antes de rolar; casa de uma faixa rolável, com desenho e nome |
+| `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom, `large` para tocar sem olhar |
 | `PlayDisc` | o disco de tocar, na forma do timbre (`TimbreShape`) |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
@@ -61,6 +61,9 @@ controles à direita. Letra a 200%: só crescem as faixas com texto, e o que nã
 | `Ribbon` | a fita da música: seções, compassos e a agulha do agora |
 | `Contour` | o contorno da melodia, na cor das notas |
 | `Piano` | teclado de vários dedos, com teclas acesas e sugeridas |
+| `StageFrame`, `PlateSizes`, `StageArea` | o esqueleto da tela com palco, em pé e deitado, e as medidas de cada faixa |
+| `PlateHeader`, `PlateRow`, `PlateToggle`, `PlateField` | alto de uma tela sem palco; linha gravada; chave; campo de texto |
+| `SnugText`, `FitText`, `TextStyle.upTo` | texto que se estreita e depois quebra; que encolhe até caber; que cresce só até um tamanho |
 
 Os valores que mudam a cada quadro entram como função (`() -> Float`, `State<Color>`) e são lidos no desenho, não na
 composição. É isso que mantém 120 quadros por segundo.
@@ -142,14 +145,17 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 
 - Abas roláveis: Clássicos, Natal, Brasil, Mundo, Eletrônica, Do meu celular, Toques.
 - Linha da lista (60 dp): número em letra estreita, título, compositor e ano, o `Contour` do tema na cor das notas e a estrela.
-  Sem capa e sem cartão: o contorno é a capa.
+  Sem capa e sem cartão: o contorno é a capa. Título comprido se estreita antes de quebrar (`SnugText`).
+- A aba Favoritas só existe quando há favoritas.
 - Tocar uma linha abre o palco: a lista desce e a tela vira o tocador, com o título pousado na areia.
-- **Tocador:** título, compositor e ano, `Ribbon`, abas (Roupagem, Camadas, Andamento, Junto, Ficha), faixa da aba, disco com
+- **Tocador:** título, compositor e ano, `Ribbon`, abas (Roupagem, Variar, Camadas, Andamento, Junto, Ficha), faixa da aba, disco com
   anterior e próxima. Andamento tem velocidade, tom e trecho repetido (marcado na própria fita). Junto troca a faixa pelo
   `Piano`, com as teclas acendendo um pouco antes.
 - **Eletrônica:** as abas ganham "Ao vivo", com grave, agudo e filtro em `Fader`, repetir 1, 2 ou 4 compassos e a tecla larga
   "Soltar o drop", que se arma na subida.
-- **Do meu celular:** arquivos abertos pelo seletor do Android; no lugar do contorno, o desenho do volume da faixa.
+- **Do meu celular:** arquivos abertos pelo seletor do Android; no lugar do contorno, o desenho do volume da faixa. O tocador de
+  arquivo troca as abas pelos controles ao vivo e a tecla do Treme-caixa.
+- **Tela bloqueada:** a capa é uma placa com a areia parada, na figura e na cor da nota do som.
 - Tocador pequeno acima das áreas quando a música segue tocando e o usuário está em outra tela.
 
 ### Brincar

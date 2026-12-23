@@ -66,3 +66,55 @@ painel cobre a placa. Perde-se espaço para textos longos, que a tela não tem.
 ## D17. Reconhecer a caixinha pelo nome
 O Android só entrega o endereço Bluetooth com mais uma permissão. O nome mostrado já basta para achar o grave mínimo anunciado,
 e o medidor de tremor completa o que a lista não sabe. Fontes em `docs/fontes/caixinhas.json`.
+
+## D18. Um som de cada vez
+Frequência, músicas, arquivos do celular e notas ao vivo passam pelo mesmo ponto (`SoundHub`), que cuida de foco de áudio,
+saída, proteção e segundo plano. Quando uma área começa a tocar, a outra para. Perde-se misturar um tom com uma música.
+
+## D19. Efeitos de som na mesa, e não em cada instrumento
+Sala, eco e coro são da faixa. Só as peças de uma bateria têm envio próprio, porque a caixa pede sala e o bumbo não. Trocar o
+timbre de uma faixa não muda o espaço em que ela soa.
+
+## D20. Instrumentos do app ficam na memória
+Depois de aberto, um timbre do app não é liberado enquanto couber no limite de 192 MB. Trocar de música é imediato, e o motor
+nunca precisa esperar um arquivo.
+
+## D21. Gravações de volume igual, com limite para o estalo da baqueta
+No glockenspiel e no xilofone o clique da baqueta passava 20 dB do som da nota e puxava o limitador. O preparo das amostras
+baixa só esse clique, até a crista (distância entre o pico e o volume médio) ficar em 16,5 dB.
+
+## D22. Caixinha de música por síntese
+As gravações livres encontradas pedem cadastro, e o pedido proíbe cadastro em nome do usuário. O timbre é um modelo dos dentes
+de metal da caixinha, com os modos de vibração de uma lâmina presa em uma ponta.
+
+## D23. Desenho da melodia no lugar da capa
+Cada música do catálogo guarda o contorno dos primeiros oito compassos, escrito por um só programa
+(`tools/musicas/contorno.py`). A lista mostra a melodia de verdade, e nenhuma imagem precisa ser criada ou licenciada. Um teste
+acusa contorno velho.
+
+## D24. Widget sem Glance
+O Glance traria o WorkManager e quatro permissões que o app não usa. O widget tem um botão e um nome, e `RemoteViews`, a peça
+básica do Android, resolve.
+
+## D25. Arquivos do celular com o volume igualado
+O app mede cada arquivo uma vez, guarda o resultado e toca todos perto de −14 LUFS, sem subir mais de 6 dB nem passar do pico.
+Quem alterna entre as músicas do app e as do celular não leva susto.
+
+## D26. Treme-caixa nos arquivos do celular
+Uma música pronta não pode ter o baixo mudado de oitava. O app reforça em 8 dB a faixa estreita em volta do ponto da caixinha.
+
+## D27. Ajustes que ficam entre as músicas
+Roupagem, velocidade e tom valem para a próxima música, como em uma vitrola. Camadas caladas e trecho repetido, não: dependem
+de cada música.
+
+## D28. Letras que se estreitam
+Títulos compridos e abas usam cortes mais estreitos da mesma fonte antes de quebrar ou rolar. É a mesma ideia do número de Hz,
+que muda de largura com a frequência.
+
+## D29. Fontes das partituras
+Só entram as notas de obras em domínio público, com arranjo próprio. Os arquivos baixados ficam fora do repositório, porque
+algumas edições têm licença restrita. Fonte e licença de cada uma estão em `docs/CREDITOS.md`.
+
+## D30. Matriz de capturas
+A abertura de cada tela é fotografada em claro, escuro, em pé, deitado, tablet, inglês e letra de 200 %. Os outros estados, em
+claro, escuro, deitado e letra de 200 %. Mais que isso dobraria o tempo sem mostrar defeito novo.
