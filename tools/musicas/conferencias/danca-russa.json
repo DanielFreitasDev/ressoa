@@ -1,0 +1,222 @@
+{
+ "fonte": "102-danca-russa",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "2",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "2",
+   "ate": "4",
+   "em": 960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "18",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "2",
+   "ate": "4",
+   "em": 8640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "20",
+   "ate": "64",
+   "em": 9600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "66",
+   "em": 30720,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "66",
+   "ate": "68",
+   "em": 31680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "68",
+   "ate": "70",
+   "em": 32640,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "70",
+   "ate": "72",
+   "em": 33600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "76",
+   "em": 34560,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "76",
+   "ate": "80",
+   "em": 36480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "80",
+   "ate": "82",
+   "em": 38400,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "82",
+   "ate": "84",
+   "em": 39360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "84",
+   "ate": "86",
+   "em": 40320,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "86",
+   "ate": "88",
+   "em": 41280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "92",
+   "em": 42240,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "92",
+   "ate": "96",
+   "em": 44160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "96",
+   "ate": "168",
+   "em": 46080,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
