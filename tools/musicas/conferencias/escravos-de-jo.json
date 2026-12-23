@@ -1,0 +1,54 @@
+{
+ "fonte": "069-escravos-de-jo",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "85/2",
+   "em": 3360,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "85/2",
+   "em": 20640,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "53/2",
+   "ate": "85/2",
+   "em": 38160,
+   "transpoe": 10
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "39",
+   "ate": "85/2",
+   "em": 46080,
+   "transpoe": 10
+  }
+ ],
+ "excecoes": []
+}
