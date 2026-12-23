@@ -101,7 +101,10 @@ class SynthKitsTest {
     fun `a cauda do bumbo afinado soa na nota que ele declara`() = check {
         for (kit in Kit.entries) {
             val note = kit.kickNote ?: continue
-            val heard = 69 + 12 * log2(sounds.getValue(kit).getValue(Drum.KICK).strongestHz / 440)
+            // O ataque desce duas oitavas em 0,1 s: só depois dele existe uma nota para medir.
+            val whole = sounds.getValue(kit).getValue(Drum.KICK).sound
+            val tail = SoundProbe(whole.copyOfRange(AudioEngine.SAMPLE_RATE * 12 / 100 * 2, whole.size))
+            val heard = 69 + 12 * log2(tail.strongestHz / 440)
             if (abs(heard - note) > 0.5) add("$kit: a cauda soa na nota $heard, e não na $note")
         }
     }
