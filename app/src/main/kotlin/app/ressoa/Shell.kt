@@ -201,6 +201,11 @@ private fun Shell(container: AppContainer, settings: Settings) {
         backStack.removeLastOrNull()
     }
 
+    /** Abre por cima do que está à vista. Dois toques seguidos na mesma tecla abrem uma tela só. */
+    fun push(key: NavKey) {
+        if (backStack.last() != key) backStack.add(key)
+    }
+
     val appArea = appAreas[area]
     val locked = settings.effects[appArea]
     val hidden = !inArea || inSongs && !songs.open
@@ -208,7 +213,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
     var picking by rememberSaveable { mutableStateOf(false) }
     if (hidden) picking = false
     val top: @Composable () -> Unit = {
-        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }, onOpen = { backStack.add(it) })
+        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }, onOpen = ::push)
     }
     val mini: @Composable () -> Unit = {
         MiniSlot(inArea && songIsOn && !(inSongs && songs.open)) {
@@ -241,8 +246,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     entryProvider = entryProvider {
                         entry<FrequencyKey> {
                             val toNote = rememberToneToNote(container.factory) {
-                                // Dois toques seguidos abrem uma tela só.
-                                if (backStack.last() == FrequencyKey) backStack.add(FactoryKey(it))
+                                // Cada toque faz um som novo: aqui o segundo se reconhece pela tela, que já mudou.
+                                if (backStack.last() == FrequencyKey) push(FactoryKey(it))
                             }
                             FrequencyScreen(
                                 container.frequency, toneGlow, onFullScreen = { full = true },
@@ -256,12 +261,12 @@ private fun Shell(container: AppContainer, settings: Settings) {
                                     create.play(it)
                                     open(areas.indexOf(CreateKey))
                                 },
-                                onFactory = { backStack.add(FactoryKey()) },
+                                onFactory = { push(FactoryKey()) },
                             )
                         }
                         entry<CreateKey> {
                             CreateScreen(
-                                create, createGlow, onFullScreen = { full = true }, onEdit = { backStack.add(EditorKey(it)) },
+                                create, createGlow, onFullScreen = { full = true }, onEdit = { push(EditorKey(it)) },
                                 onShare = { shareLeveled(create.deck.heard(it)) },
                             )
                         }
@@ -271,7 +276,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                                 onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
                             )
                         }
-                        entry<SettingsKey> { SettingsEntry(container, settings, onOpen = { backStack.add(it) }, onBack = ::leave) }
+                        entry<SettingsKey> { SettingsEntry(container, settings, onOpen = ::push, onBack = ::leave) }
                         entry<CreditsKey> { CreditsScreen(::leave, Modifier.background(plate)) }
                         entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
                         entry<EditorKey> {
@@ -306,7 +311,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
         onDismiss = { picking = false },
     )
     ShareSheet(share, share.open, onDismiss = share::hide)
-    ArrivalSheet(share, onSong = { backStack.add(EditorKey(it)) })
+    ArrivalSheet(share, onSong = { push(EditorKey(it)) })
 }
 
 /** Diz ao palco quem deve estar em cena na área aberta e o deixa descansar quando outra tela o cobre. */
