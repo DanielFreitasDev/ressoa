@@ -1,0 +1,67 @@
+{
+ "fonte": "047-gymnopedie-1",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "117",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "36",
+   "ate": "93",
+   "em": 56160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "117",
+   "ate": "123",
+   "em": 83520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "123",
+   "ate": "126",
+   "em": 86400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "126",
+   "ate": "141",
+   "em": 87840,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
