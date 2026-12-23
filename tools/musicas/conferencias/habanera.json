@@ -1,0 +1,55 @@
+{
+ "fonte": "034-habanera",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "6",
+   "ate": "90",
+   "em": 2880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "6",
+   "ate": "84",
+   "em": 45120,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "o fecho da segunda estrofe foi lido da p. 142 da mesma edição; a transcrição da fonte para no c. 45",
+   "de": 82560,
+   "ate": 84000
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 37380,
+   "de": 37440
+  },
+  {
+   "em": 79620,
+   "de": 79680
+  },
+  {
+   "em": 40880,
+   "de": 40960
+  },
+  {
+   "em": 40920,
+   "de": 40960
+  }
+ ]
+}
