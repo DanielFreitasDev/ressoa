@@ -21,6 +21,8 @@ import javax.imageio.ImageIO
  * curtas e feitas para teste, `fur-elise` ou outro id é do catálogo, e um caminho abre um `.ressoa`. `--file` toca um arquivo de áudio
  * qualquer, como os do celular. `--from 60` pula para esse segundo da música antes de começar.
  *
+ * `--effect auto` deixa a música escolher os efeitos, como o app faz, e diz no fim quando cada um entrou.
+ *
  * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Para todos: effect (troca de efeito), touch
  * (x,y,força; 0,0,0 solta) e reduced (0 ou 1). Nas ondas: play, stop, hz, wave, gain, pan (com 2, 3 ou 4 no fim para as outras ondas,
  * como hz2). Nas músicas: play, pause, stop, seek (segundos), mute e unmute (número da faixa). Nos arquivos: play e pause.
@@ -75,8 +77,9 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
     private val out = File(options["out"] ?: error("informe --out")).also { it.mkdirs() }
     private val fps = (options["fps"] ?: "120").toInt()
     private val pending = script.toMutableList()
-    private val first = effectId(options["effect"] ?: "plate")
-    private val name = "${options["name"] ?: first.name.lowercase()}-${theme.name.lowercase()}"
+    private val auto = options["effect"] == "auto"
+    private val first = if (auto) EffectId.PLATE else effectId(options["effect"] ?: "plate")
+    private val name = "${options["name"] ?: options["effect"] ?: first.name.lowercase()}-${theme.name.lowercase()}"
     private val settings = StageSettings().apply {
         theme = this@Session.theme
         density = options["density"]?.toFloat() ?: (minOf(width, height) / 411f)
@@ -100,13 +103,16 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
         val video = if (options["video"] == "1") VideoWriter(gl, target, File(out, "$name.mp4"), fps, longest) else null
         val skia = if (options["skia"] == "1" && Effects.isShader(first)) SkiaRunner(Effects.createShader(first)) else null
         val clock = GpuClock()
+        val scenes = ArrayList<Pair<Double, EffectId>>()
         source().use { sound ->
             var frame = 0
             while (shots.isNotEmpty()) {
                 val time = frame.toDouble() / fps
                 while (pending.isNotEmpty() && pending.first().at <= time) act(stage, sound, pending.removeAt(0))
                 val heard = sound.next(AudioEngine.SAMPLE_RATE / fps)
-                clock.measure { stage.draw(heard, settings, frame * 1_000_000_000L / fps + 1, target.framebuffer) }
+                val nanos = frame * 1_000_000_000L / fps + 1
+                if (auto) stage.direct(heard, nanos)?.let { if (it != scenes.lastOrNull()?.second) scenes += time to it }
+                clock.measure { stage.draw(heard, settings, nanos, target.framebuffer) }
                 val error = gl.getError()
                 check(error == Gl.NO_ERROR) { "erro do OpenGL: 0x${error.toString(16)} em $time s" }
                 video?.add(sound.audio)
@@ -125,6 +131,7 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
         video?.close()
         skia?.close()
         println("$name: ${"%.1f".format(last)} s; ${clock.summary()}" + if (stage.resting) "; em repouso no fim" else "")
+        if (auto) println(scenes.joinToString("; ") { (at, effect) -> "${"%.1f".format(Locale.ROOT, at)} s ${effect.pt}" })
         clock.close()
         stage.destroy()
         target.delete()

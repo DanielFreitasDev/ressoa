@@ -123,6 +123,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         }
         sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
+        if (Effects.isShader(now.to)) controller.direct(sound, present)
         if (asleep()) {
             lastPresent = 0L
             watchLater()

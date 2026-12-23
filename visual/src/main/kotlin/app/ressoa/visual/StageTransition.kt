@@ -9,34 +9,42 @@ package app.ressoa.visual
  */
 class StageTransition(first: EffectId, private val durationNanos: Long = 800_000_000L) {
     /** Quem está em cena. [from] só existe durante a troca; [startNanos] vale zero enquanto o novo se prepara. */
-    class Scene(val from: EffectId?, val to: EffectId, val startNanos: Long) {
+    class Scene internal constructor(val from: EffectId?, val to: EffectId, val startNanos: Long, internal val order: Order?) {
         val changing: Boolean get() = from != null
     }
 
-    @Volatile
-    private var scene = Scene(null, first, 0L)
-    private var wanted = first
+    /** Um pedido de troca: não antes de [notBefore], em [duration] nanossegundos. */
+    internal class Order(val effect: EffectId, val notBefore: Long, val duration: Long)
 
-    /** Pede um efeito. No meio de uma troca, espera ela acabar; de vários pedidos, vale o último. */
+    private var scene = Scene(null, first, 0L, null)
+    private var wanted = Order(first, 0L, durationNanos)
+
+    /**
+     * Pede um efeito. No meio de uma troca, espera ela acabar; de vários pedidos, vale o último. Com [endNanos], a troca termina nesse
+     * instante, ou assim que der; um corte ([cut]) dura um quarto do tempo normal.
+     */
     @Synchronized
-    fun request(effect: EffectId) {
-        wanted = effect
-        if (!scene.changing && scene.to != effect) scene = Scene(scene.to, effect, 0L)
+    fun request(effect: EffectId, endNanos: Long = 0L, cut: Boolean = false) {
+        if (effect == wanted.effect) return
+        val duration = if (cut) durationNanos / 4 else durationNanos
+        val order = Order(effect, if (endNanos == 0L) 0L else endNanos - duration, duration)
+        wanted = order
+        if (!scene.changing && scene.to != effect) scene = Scene(scene.to, effect, 0L, order)
     }
 
     /** O efeito novo já desenhou pelo menos um quadro. */
     @Synchronized
     fun ready(effect: EffectId, nanos: Long) {
         val s = scene
-        if (s.changing && s.to == effect && s.startNanos == 0L) scene = Scene(s.from, s.to, nanos)
+        if (s.changing && s.to == effect && s.startNanos == 0L) scene = Scene(s.from, s.to, maxOf(nanos, s.order!!.notBefore), s.order)
     }
 
     /** A cena no instante [nanos]. */
     @Synchronized
     fun at(nanos: Long): Scene {
         val s = scene
-        if (s.changing && s.startNanos != 0L && nanos - s.startNanos >= durationNanos) {
-            scene = if (wanted == s.to) Scene(null, s.to, 0L) else Scene(s.to, wanted, 0L)
+        if (s.changing && s.startNanos != 0L && nanos - s.startNanos >= s.order!!.duration) {
+            scene = if (wanted.effect == s.to) Scene(null, s.to, 0L, null) else Scene(s.to, wanted.effect, 0L, wanted)
         }
         return scene
     }
@@ -45,7 +53,7 @@ class StageTransition(first: EffectId, private val durationNanos: Long = 800_000
     fun progress(scene: Scene, nanos: Long): Float {
         if (!scene.changing) return 1f
         if (scene.startNanos == 0L) return 0f
-        val t = ((nanos - scene.startNanos).toFloat() / durationNanos).coerceIn(0f, 1f)
+        val t = ((nanos - scene.startNanos).toFloat() / scene.order!!.duration).coerceIn(0f, 1f)
         return t * t * (3f - 2f * t)
     }
 }

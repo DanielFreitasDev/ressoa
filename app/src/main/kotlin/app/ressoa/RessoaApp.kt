@@ -101,7 +101,9 @@ class AppContainer(app: RessoaApp) {
     val play = PlayState(hub, data, scope)
     val speaker = SpeakerState(app, hub, data, scope)
 
-    val share = ShareState(app, scope, data.exchange, bank, SandPicture::cover, { stage.request.run { VideoLook(effect, theme, reduced) } })
+    val share = ShareState(
+        app, scope, data.exchange, bank, SandPicture::cover, { stage.request.run { VideoLook(stage.effect, theme, reduced) } },
+    )
 
     /** O que a tela bloqueada e os botões da caixinha comandam. */
     val sessionPlayer by lazy { SessionPlayer(hub, scope) }

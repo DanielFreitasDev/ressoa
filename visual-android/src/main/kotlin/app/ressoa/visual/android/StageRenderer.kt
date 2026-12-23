@@ -219,6 +219,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         lastPresent = present
         val sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
+        if (to != null) controller.direct(sound, present)
         val effect = effect(main)
         if (to != null && from != null) {
             val pass = dissolve ?: GlDissolve(gl).also { dissolve = it }

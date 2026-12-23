@@ -18,8 +18,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.engine.AudioEngine
+import app.ressoa.visual.EffectDirector
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
+import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StageTransition
@@ -28,7 +30,10 @@ import java.util.concurrent.CopyOnWriteArrayList
 /** O que a interface pede ao palco. Cada mudança publica um pedido novo inteiro, que a thread do desenho lê sem trava. */
 data class StageRequest(
     val theme: StageTheme = StageTheme.DARK,
-    val effect: EffectId = EffectId.PLATE,
+    /** Efeito travado pela pessoa. Nulo deixa o app escolher: pela música, se a área mostra uma ([followsSong]), ou [rest]. */
+    val locked: EffectId? = null,
+    val rest: EffectId = EffectId.PLATE,
+    val followsSong: Boolean = false,
     val reduced: Boolean = false,
     val density: Float = 3f,
     /** Parte livre da tela, onde o desenho se centraliza. */
@@ -81,9 +86,11 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     /** Quem está em cena, para as duas camadas trocarem de efeito juntas. */
     internal val transition = StageTransition(EffectId.PLATE)
 
-    /** Efeito escolhido, para a interface mostrar. */
+    /** O efeito em cena ou que está entrando, para a interface mostrar. */
     var effect by mutableStateOf(EffectId.PLATE)
         private set
+
+    private val director = EffectDirector()
 
     /** Medida do último segundo, para o painel de testes. */
     @Volatile
@@ -102,10 +109,27 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     internal fun wake() = listeners.forEach { it() }
 
-    fun show(effect: EffectId) {
-        this.effect = effect
-        transition.request(Effects.shown(effect))
-        update { it.copy(effect = effect) }
+    /** Trava [effect] ou, com nulo, deixa o app escolher: pela música que toca, se [followsSong], ou [rest]. */
+    fun choose(effect: EffectId?, rest: EffectId = EffectId.PLATE, followsSong: Boolean = false) {
+        update { it.copy(locked = effect, rest = rest, followsSong = followsSong) }
+        if (effect != null || !followsSong) show(effect ?: rest)
+    }
+
+    private fun show(effect: EffectId, endNanos: Long = 0L, cut: Boolean = false) {
+        val shown = Effects.shown(effect)
+        if (this.effect != shown) this.effect = shown
+        transition.request(shown, endNanos, cut)
+    }
+
+    /**
+     * No automático, a música troca a cena. A camada que desenha o efeito principal chama a cada quadro, com o som que vai ser ouvido em
+     * [present]; durante uma troca as duas desenham, e só uma pode contar o tempo.
+     */
+    internal fun direct(sound: SoundFrame, present: Long) = synchronized(director) {
+        val wanted = request
+        if (wanted.locked != null || !wanted.followsSong) return@synchronized
+        val effect = director.direct(sound) ?: wanted.rest
+        show(effect, present + (director.inSeconds * 1e9).toLong(), director.cut)
     }
 
     fun touch(x: Float, y: Float, force: Float) = update { it.copy(touchX = x, touchY = y, touchForce = force) }
