@@ -105,7 +105,7 @@ class ResizeTest {
     }
 
     @Test
-    fun `em qualquer janela ha quatro pecas de bateria`() {
+    fun `em qualquer janela ha tres pecas de bateria`() {
         start(FIRST_LIGHT)
         compose.runOnIdle { bench.show(Role.DRUMS) }
         for (window in SPLITS) {
