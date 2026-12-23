@@ -1,0 +1,78 @@
+{
+ "fonte": "046-clair-de-lune",
+ "trechos": [
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "63",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "225/2",
+   "ate": "144",
+   "em": 30240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": "1",
+   "linha": "superior",
+   "de": "144",
+   "ate": "297/2",
+   "em": 45360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "297/2",
+   "ate": "189",
+   "em": 47520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "225",
+   "ate": "261",
+   "em": 66960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "585/2",
+   "ate": "324",
+   "em": 84240,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
