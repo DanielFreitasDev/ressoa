@@ -11,13 +11,6 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
-// O Robolectric roda no computador, e a variante Android do SQLite empacotado só traz a biblioteca nativa do celular.
-configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
-    resolutionStrategy.dependencySubstitution {
-        substitute(module("androidx.sqlite:sqlite-bundled-android")).using(module("androidx.sqlite:sqlite-bundled-jvm:${libs.versions.sqlite.get()}"))
-    }
-}
-
 dependencies {
     api(project(":theory"))
     api(project(":engine"))
