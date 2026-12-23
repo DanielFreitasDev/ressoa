@@ -70,13 +70,15 @@ fun Fader(
 ) {
     val m = Ressoa.material
     val haptic = LocalHapticFeedback.current
+    // O gesto dura mais que uma composição: ele lê sempre o valor e as ações de agora.
+    val now by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
     val done by rememberUpdatedState(onDone)
     var held by remember { mutableStateOf(false) }
     val press by animateFloatAsState(if (held) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 900f), label = "aperto")
 
     fun move(to: Float) {
-        val before = value()
+        val before = now()
         var next = to.coerceIn(0f, 1f)
         if (center && abs(next - 0.5f) < 0.025f) next = 0.5f
         if (next == before) return

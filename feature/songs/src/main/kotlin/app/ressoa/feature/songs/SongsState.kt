@@ -68,7 +68,7 @@ class SongsState(
     /** Os toques têm um tocador só deles: ouvir um não veste a roupagem da música aberta nem a tira do lugar. */
     val toneDeck: SongDeck, private val toneCatalog: ToneCatalog,
     /** Onde a caixinha em uso mais treme, em Hz. */
-    private val shakeHz: () -> Double,
+    shakeHz: StateFlow<Double>,
 ) {
     /** Vazia até o catálogo ser lido, um instante depois de o app abrir. */
     var songs by mutableStateOf<List<CatalogSong>>(emptyList())
@@ -124,6 +124,7 @@ class SongsState(
                 source to if (source === files) file.cue?.uri else song.cue?.id
             }.distinctUntilChanged().collect { (source, id) -> onStage(source, id) }
         }
+        scope.launch { shakeHz.collect { hub.engine.setOutput(OutputParam.SHAKE_HZ, it.toFloat()) } }
         // Tirar um arquivo da lista o tira também da fila que está tocando.
         scope.launch { phone.collect { list -> files.renew(list.map { it.cue() }) } }
         deck.onStarted = { cue -> if (find(cue.id) != null) scope.launch { data.catalog.recordPlay(cue.id) } }
@@ -224,7 +225,6 @@ class SongsState(
 
     fun shake(on: Boolean) {
         shaking = on
-        hub.engine.setOutput(OutputParam.SHAKE_HZ, shakeHz().toFloat())
         hub.engine.setOutput(OutputParam.SHAKE_DB, if (on) SHAKE_DB else 0f)
     }
 

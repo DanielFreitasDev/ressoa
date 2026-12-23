@@ -41,6 +41,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -64,7 +65,7 @@ class SongsShots {
     private val audio = PhoneAudio(context, scope)
     private val state = SongsState(
         hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), SongCatalog(context.assets), data, audio, scope,
-        SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), { 60.0 },
+        SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), MutableStateFlow(60.0),
     ).also { state -> waitFor("o catálogo") { state.songs.isNotEmpty() && state.tones.isNotEmpty() } }
 
     private var shared: Song? = null

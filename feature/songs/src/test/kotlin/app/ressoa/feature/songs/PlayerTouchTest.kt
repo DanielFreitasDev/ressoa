@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -22,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.DpSize
@@ -50,6 +53,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -70,9 +74,10 @@ class PlayerTouchTest {
     private val hub = muteHub(context, scope)
     private val audio = PhoneAudio(context, scope)
     private val catalog = SongCatalog(context.assets)
+    private val shakeHz = MutableStateFlow(60.0)
     private val state = SongsState(
         hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), catalog, RessoaData(context, scope), audio, scope,
-        toneDeck = SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), shakeHz = { 60.0 },
+        toneDeck = SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), shakeHz,
     )
     private var size by mutableStateOf(DpSize(384.dp, 680.dp))
 
@@ -142,6 +147,40 @@ class PlayerTouchTest {
         assertEquals(-12f, state.live(OutputParam.BASS_DB))
         assertEquals(0f, state.live(OutputParam.DJ_FILTER))
         assertTrue(bass() < before - 8)
+    }
+
+    @Test
+    fun `o reforco do grave segue o ponto da caixinha em uso`() {
+        val plain = bass()
+        state.shake(true)
+        val shaken = bass()
+        assertTrue(shaken > plain + 4, "o reforço não chegou: $shaken contra $plain")
+        shakeHz.value = 160.0
+        ShadowLooper.idleMainLooper()
+        assertTrue(bass() < shaken - 3, "o reforço continuou no ponto da outra caixinha")
+    }
+
+    private fun drag(label: String, from: Float, to: Float) {
+        compose.onNodeWithContentDescription(label).performTouchInput {
+            swipe(Offset(width * from, height * 0.7f), Offset(width * to, height * 0.7f), 200)
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `o grave e o tom voltam ao meio arrastando`() {
+        openPlayer(PlayerPanel.LIVE, "ea05-subsolo")
+        drag("Grave", 0.5f, 0.9f)
+        assertTrue(state.live(OutputParam.BASS_DB) > 6f, "o grave ficou em ${state.live(OutputParam.BASS_DB)}")
+        drag("Grave", 0.9f, 0.5f)
+        assertEquals(0f, state.live(OutputParam.BASS_DB))
+        state.panel = PlayerPanel.TEMPO
+        compose.waitForIdle()
+        drag("Tom", 0.5f, 0.9f)
+        waitFor("o tom subir") { state.deck.transport.value.transpose > 6 }
+        compose.waitForIdle()
+        drag("Tom", 0.9f, 0.5f)
+        waitFor("o tom voltar") { state.deck.transport.value.transpose == 0 }
     }
 
     private fun SemanticsNode.selected() = config.getOrNull(SemanticsProperties.Selected)

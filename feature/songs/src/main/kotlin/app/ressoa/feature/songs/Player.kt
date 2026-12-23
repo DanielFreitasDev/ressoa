@@ -107,7 +107,7 @@ private fun PlayerFrame(
 ) {
     val focus = remember { FocusRequester() }
     var sleeping by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(sleeping) { if (!sleeping) focus.requestFocus() }
     Box(Modifier.fillMaxSize()) {
         StageFrame(
             Modifier.onKeyEvent { event ->

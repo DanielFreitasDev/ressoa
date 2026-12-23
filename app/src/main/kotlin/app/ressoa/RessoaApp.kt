@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -90,8 +91,11 @@ class AppContainer(app: RessoaApp) {
     val frequency = FrequencyState(hub, data, scope)
 
     /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
-    private var shakeHz = DEFAULT_SHAKE_HZ
-    private val songShakeHz = { if (settings.value?.songsUseSpot == false) DEFAULT_SHAKE_HZ else shakeHz }
+    private val shakeHz = MutableStateFlow(DEFAULT_SHAKE_HZ)
+
+    /** A que as músicas usam. Nos Ajustes, a pessoa pode deixá-las na frequência de sempre. */
+    private val songShakeHz = combine(shakeHz, settings) { hz, now -> if (now?.songsUseSpot == false) DEFAULT_SHAKE_HZ else hz }
+        .stateIn(scope, SharingStarted.Eagerly, DEFAULT_SHAKE_HZ)
     private val phone = PhoneAudio(app, scope)
     private val catalog = SongCatalog(app.assets)
     val songs = SongsState(
@@ -123,7 +127,7 @@ class AppContainer(app: RessoaApp) {
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)
             hub.route.map { it.key }.distinctUntilChanged().flatMapLatest(data.speakers::observe).collect { saved ->
-                shakeHz = saved?.shakeHz?.toDouble() ?: DEFAULT_SHAKE_HZ
+                shakeHz.value = saved?.shakeHz?.toDouble() ?: DEFAULT_SHAKE_HZ
                 hub.setKnownSpeaker(saved?.let { KnownSpeaker(it.deviceKey, it.bassLimitHz?.toDouble(), it.syncOffsetMs / 1000f) })
             }
         }
@@ -173,7 +177,7 @@ class AppContainer(app: RessoaApp) {
                 bank.prepare(it.song, it.transpose)
             }
         },
-        songShakeHz, SandPicture::cover,
+        songShakeHz::value, SandPicture::cover,
     )
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
