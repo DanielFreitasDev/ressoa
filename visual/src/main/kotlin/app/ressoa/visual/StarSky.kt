@@ -210,7 +210,8 @@ internal class StarSky(private val gl: Gl) {
             val b = stars.to[k]
             link(
                 stars.x[a], stars.y[a], stars.x[b], stars.y[b], stars.leaves[k], stars.arrives[k],
-                core(stars.light[a]), core(stars.light[b]), dp, a, b, theme.note((stars.pitch[a] + transpose).toDouble()), theme.note((stars.pitch[b] + transpose).toDouble()),
+                core(stars.light[a]), core(stars.light[b]), dp, a, b,
+                theme.note((stars.pitch[a] + transpose).toDouble()), theme.note((stars.pitch[b] + transpose).toDouble()),
             )
             tie(k, a, b, stars.arrives[k], hypot(stars.x[b] - stars.x[a], stars.y[b] - stars.y[a]))
         }
