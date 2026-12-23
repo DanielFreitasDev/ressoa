@@ -1,0 +1,30 @@
+{
+ "fonte": "079-brilha-brilha",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 1920,
+   "transpoe": 15
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 24960,
+   "transpoe": 15
+  }
+ ],
+ "excecoes": []
+}
