@@ -10,10 +10,12 @@ import kotlin.test.assertTrue
 /** Confere as receitas dos estilos: erro de digitação numa levada ou numa progressão aparece aqui. */
 class RecipesTest {
     @Test
-    fun `são 18 estilos com nomes e receitas próprias`() {
-        assertEquals(18, Styles.all.size)
-        assertEquals(18, Styles.all.map { it.id }.distinct().size)
-        assertEquals(18, Styles.all.map { it.feels }.distinct().size)
+    fun `são 48 estilos com nomes e receitas próprias`() {
+        assertEquals(18, Styles.songs.size)
+        assertEquals(30, ClubStyles.all.size)
+        assertEquals(48, Styles.all.size)
+        assertEquals(48, Styles.all.map { it.id }.distinct().size)
+        assertEquals(48, Styles.all.map { it.feels }.distinct().size)
         Styles.all.forEach { assertEquals(it, Styles[it.id]) }
     }
 
@@ -47,12 +49,14 @@ class RecipesTest {
             (book.motifs + book.links + book.half + book.full).forEach { assertTrue(Grid.parse(it, cell).isNotEmpty(), it) }
             book.motifs.forEach { assertTrue(Grid.parse(it, cell).size >= 3, "motivo curto demais em ${style.id}: $it") }
             style.feels.forEach { feel ->
-                feel.bass.forEach { Grid.parse(it, cell) }
-                feel.groove?.run { lines + light + fill }.orEmpty().forEach { (drum, text) ->
-                    assertTrue(Grid.parse(text, cell).isNotEmpty(), "$drum: $text")
+                feel.bass.flatMap { it.split('|') }.forEach { assertTrue(Grid.parse(it, cell).isNotEmpty(), "${style.id}: $it") }
+                feel.groove?.run { lines + light + fill + extra }.orEmpty().forEach { (drum, text) ->
+                    // Uma peça pode calar numa das células, mas não em todas.
+                    assertTrue(text.split('|').flatMap { Grid.parse(it, cell) }.isNotEmpty(), "$drum: $text")
                 }
             }
-            style.layers.map { it.part }.filterIsInstance<Part.Comp>().flatMap { it.patterns }.forEach { Grid.parse(it, cell) }
+            style.layers.map { it.part }.filterIsInstance<Part.Comp>().flatMap { it.patterns }
+                .forEach { text -> text.split('|').forEach { Grid.parse(it, cell) } }
         }
     }
 

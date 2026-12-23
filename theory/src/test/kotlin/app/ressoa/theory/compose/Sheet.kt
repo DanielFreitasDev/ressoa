@@ -68,10 +68,11 @@ fun main(args: Array<String>) {
         Critic.review(song, args[3].toInt()).forEach { println((if (it.passed) "ok  " else "NÃO ") + it.rule + ": " + it.detail) }
         return
     }
+    val styles = if (args.firstOrNull() == "club") ClubStyles.all else Styles.all
     val failures = sortedMapOf<String, Int>()
     val start = System.nanoTime()
     var count = 0
-    for (style in Styles.all) for (mood in Mood.entries) for (seconds in listOf(30, 60, 120)) {
+    for (style in styles) for (mood in Mood.entries) for (seconds in args.getOrNull(1)?.split(',')?.map { it.toInt() } ?: listOf(30, 60, 120)) {
         count++
         val song = try {
             Composer.compose(ComposeRequest(style, mood, seconds, count * 7L))

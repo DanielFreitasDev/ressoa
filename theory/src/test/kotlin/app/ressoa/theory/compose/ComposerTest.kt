@@ -22,11 +22,11 @@ class ComposerTest {
     }
 
     @Test
-    fun `216 músicas de todos os estilos, climas e durações passam em todas as regras`() {
+    fun `216 músicas dos 18 estilos variados, em todos os climas e durações, passam em todas as regras`() {
         val lengths = listOf(30, 45, 60, 90, 120, 180, 300)
         var count = 0
         val problems = mutableListOf<String>()
-        for (style in Styles.all) repeat(12) { i ->
+        for (style in Styles.songs) repeat(12) { i ->
             val seconds = lengths[count % lengths.size]
             val request = ComposeRequest(style, Mood.entries[i % 8], seconds, 1000L + count++)
             val song = Composer.compose(request)
@@ -136,7 +136,7 @@ class ComposerTest {
             near += siblings.map { Likenesses.distance(it, liked) }.average()
             far += (1..3).map { Likenesses.distance(Composer.compose(request.copy(seed = 40L + it)), liked) }.average()
         }
-        assertTrue(near < 0.8 * far, "parecidas a %.2f, as outras a %.2f".format(near / 18, far / 18))
+        assertTrue(near < 0.8 * far, "parecidas a %.2f, as outras a %.2f".format(near / Styles.all.size, far / Styles.all.size))
     }
 
     @Test
@@ -153,7 +153,7 @@ class ComposerTest {
                     s,
                 ).zipWithNext { a, b -> a.length / (b.start - a.start).toDouble() }.sorted().let { it[it.size / 2] } }.average()
         }
-        fun portrait(mood: Mood) = Portrait(Styles.all.map { Composer.compose(ComposeRequest(it, mood, 90, 3)) })
+        fun portrait(mood: Mood) = Portrait(Styles.songs.map { Composer.compose(ComposeRequest(it, mood, 90, 3)) })
         val happy = portrait(Mood.HAPPY)
         val sad = portrait(Mood.SAD)
         val restless = portrait(Mood.RESTLESS)

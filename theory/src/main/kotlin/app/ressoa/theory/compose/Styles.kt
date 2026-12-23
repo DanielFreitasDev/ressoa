@@ -6,7 +6,7 @@ import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.TrackSound
 
-/** Os 18 estilos do compositor. */
+/** Os estilos do compositor: 18 de gêneros variados e os 30 de pista, que moram em [ClubStyles]. */
 object Styles {
 
     private fun melody(vararg timbres: String, velocity: Int = 88, sound: TrackSound = TrackSound(reverb = 0.22f)) =
@@ -409,10 +409,13 @@ object Styles {
         ending = Ending.RITARDANDO, master = MasterSound(reverbSize = 0.4f, glue = 0.4f),
     )
 
-    /** Na ordem em que aparecem para a pessoa. */
-    val all: List<Style> = listOf(
+    /** Os 18 do pedido original. */
+    val songs: List<Style> = listOf(
         LULLABY, WALTZ, CIRANDA, BAIAO, XOTE, SAMBA, BOSSA, MARCH, ROCK, REGGAE, LOFI, HOUSE, TRAP, EPIC, SUSPENSE, CHIP, AMBIENT, BOOM,
     )
+
+    /** Na ordem em que aparecem para a pessoa. */
+    val all: List<Style> = songs + ClubStyles.all
     private val byId = all.associateBy { it.id }
 
     operator fun get(id: String): Style? = byId[id]
