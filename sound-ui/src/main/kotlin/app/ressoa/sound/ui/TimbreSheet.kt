@@ -124,8 +124,8 @@ fun TimbreSheet(
             )
         }
         val cell = 50.dp + 14.dp * LocalDensity.current.fontScale
-        // Com a letra grande, casas mais largas: o nome comprido não vira o menor da fileira.
-        val column = 84.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.34f)
+        // Com a letra grande, casas mais largas: o nome comprido não vira o menor da fileira. As baterias são poucas e de nome comprido.
+        val column = (if (kits) 112.dp else 84.dp) * LocalDensity.current.fontScale.coerceIn(1f, 1.34f)
         LazyVerticalGrid(
             GridCells.Adaptive(column), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid,
             contentPadding = PaddingValues(bottom = 12.dp),
