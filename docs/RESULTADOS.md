@@ -18,7 +18,7 @@ muda no aparelho é só a saída de som dele.
 | Pureza do seno | THD+N de −100 dB ou melhor | −146,6 a −153,7 dB, de 20 Hz a 18 kHz | sim |
 | Quadrada e serra limpas | 70 dB abaixo da fundamental | −141,8 dB na pior onda, em 5 kHz | sim |
 | Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
-| Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | a medir | |
+| Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,00 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz na versão de desenvolvimento; a medir na final | |
@@ -36,7 +36,7 @@ muda no aparelho é só a saída de som dele.
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM | sim |
 | Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −56 dB ou menos nas faixas | sim |
 | Drop | 3 LU acima da pausa | 3,9 LU no menor dos 50 | sim |
-| Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,05 dBTP, em 300 medidas | sim |
+| Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,15 dBTP, em 300 dessas medidas | sim |
 | Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | a medir no emulador | |
 
 ## Som
@@ -86,9 +86,12 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 | Brincadeiras | 103 | −24,5 a −17,8 LUFS | −1,3 dBTP |
 | Toques | 40 | −20,2 a −13,9 LUFS | −1,2 dBTP |
 
-`tools/estudio.sh volumes` toca cada música inteira nas seis roupagens e guarda o ganho que a leva a −16 LUFS.
+`tools/estudio.sh volumes` toca cada música inteira nas seis roupagens e guarda o ganho que a leva a −16 LUFS. 23/12/2026, 75 minutos.
 
-| Músicas | Medidas | Volume | Maior pico |
-|---|---|---|---|
-| 50 eletrônicas, 6 roupagens | 300 | −16,2 a −16,0 LUFS | −1,05 dBTP |
-| 112 do catálogo, 6 roupagens | a medir | | |
+| Músicas | Medidas | Volume | Maior pico | Maior corte do limitador |
+|---|---|---|---|---|
+| 112 do catálogo, 6 roupagens | 672 | −16,2 a −16,0 LUFS | −1,00 dBTP | 10,0 dB, em toques secos de xilofone |
+| 50 eletrônicas, 6 roupagens | 300 | −16,2 a −16,0 LUFS | −1,15 dBTP | 4,6 dB |
+
+O limitador segura os picos que passariam do teto. Em "Ponte de Londres" e "Pirulito que bate bate" ele trabalha mais, por instantes: nunca
+mais de 1,8% do tempo da música.
