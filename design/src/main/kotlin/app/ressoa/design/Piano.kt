@@ -299,7 +299,8 @@ private inline fun DrawScope.drawKeys(m: Material, state: PianoState, force: (In
         } else {
             drawRoundRect(lerp(base, Color.White, if (m.isDark) 0.20f else 0.26f), Offset(x, -corner.y), Size(w, tall + corner.y), corner, style = Stroke(1.dp.toPx()))
         }
-        if (midi in hints) drawCircle(m.note(midi), 4.5.dp.toPx(), Offset(x + w / 2, tall * 0.80f))
+        // As cores do tema claro são escuras, feitas para o fundo claro: na tecla preta elas sumiriam.
+        if (midi in hints) drawCircle(m.note(midi).let { if (m.isDark) it else lerp(it, Color.White, 0.5f) }, 4.5.dp.toPx(), Offset(x + w / 2, tall * 0.80f))
     }
 }
 

@@ -54,10 +54,30 @@ fun PlayDisc(
     /** Volta contínua, em graus, lida só na hora de desenhar. */
     turn: () -> Float = { 0f },
 ) {
+    val icon = remember { Path() }
+    ShapeDisc(playing, shape, noteColor, description, onToggle, modifier, size, turn) { lit, reach, ink -> drawPlayIcon(icon, lit, reach, ink) }
+}
+
+/**
+ * O disco de [PlayDisc] com outro desenho no meio. [mark] recebe o quanto ele está aceso, de 0 a 1, o alcance do desenho a partir do
+ * centro e a cor.
+ */
+@Composable
+fun ShapeDisc(
+    on: Boolean,
+    shape: RoundedPolygon,
+    noteColor: State<Color>,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 96.dp,
+    turn: () -> Float = { 0f },
+    mark: DrawScope.(lit: Float, reach: Float, ink: Color) -> Unit,
+) {
     val material = Ressoa.material
     val touch = remember { MutableInteractionSource() }
     val pressed by touch.collectIsPressedAsState()
-    val lit by animateFloatAsState(if (playing) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "aceso")
+    val lit by animateFloatAsState(if (on) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "aceso")
     val press by animateFloatAsState(if (pressed) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 900f), label = "aperto")
     var from by remember { mutableStateOf(shape) }
     var morph by remember { mutableStateOf(Morph(shape, shape)) }
@@ -71,11 +91,10 @@ fun PlayDisc(
     }
     val outline = remember { Path() }
     val matrix = remember { Matrix() }
-    val icon = remember { Path() }
     Spacer(
         modifier
             .size(size)
-            .clickable(touch, indication = null, role = Role.Button, onClick = onToggle)
+            .clickable(touch, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description }
             .drawBehind {
                 val radius = this.size.minDimension / 2 * 0.90f * press
@@ -85,7 +104,7 @@ fun PlayDisc(
                 matrix.postScale(radius, radius)
                 body.transform(matrix)
                 drawDisc(body.asComposePath(), radius, lit, noteColor.value, material)
-                drawPlayIcon(icon, lit, radius * 0.40f, lerp(material.grain, material.onNote, lit))
+                mark(lit, radius * 0.40f, lerp(material.grain, material.onNote, lit))
             },
     )
 }
