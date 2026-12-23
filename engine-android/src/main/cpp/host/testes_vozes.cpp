@@ -789,7 +789,8 @@ CASO("vozes: a vaga deixada por um timbre toca o próximo como se fosse nova") {
   const std::vector<std::pair<const char*, Ajustes>> timbres = {
       {"seno liso", {{osc(0, param::kOscWave), 0.0f}}},
       {"serra em uníssono", kSerra7},
-      {"serra com um filtro", {{osc(0, param::kOscWave), 3.0f}, {filtro(0, param::kFilterKind), 1.0f}, {filtro(0, param::kFilterCut), 900.0f}}},
+      {"serra com um filtro",
+       {{osc(0, param::kOscWave), 3.0f}, {filtro(0, param::kFilterKind), 1.0f}, {filtro(0, param::kFilterCut), 900.0f}}},
       {"serra com vogal", {{osc(0, param::kOscWave), 3.0f}, {param::kVowelMix, 1.0f}, {param::kVowel, 0.5f}}},
       {"seno distorcido", {{param::kDriveKind, 1.0f}, {param::kDriveDb, 12.0f}}},
       {"lâminas", {{osc(0, param::kOscLevel), 0.0f}, {param::kModalLevel, 1.0f}}},
@@ -811,7 +812,9 @@ CASO("vozes: a vaga deixada por um timbre toca o próximo como se fosse nova") {
   for (const auto& [nome, agora] : timbres) {
     const Som limpa = depoisDe(agora, agora), usada = depoisDe(cheio, agora);
     double maior = 0.0;
-    for (size_t i = 0; i < limpa.l.size(); ++i) maior = std::max(maior, std::abs(static_cast<double>(limpa.l[i]) - static_cast<double>(usada.l[i])));
+    for (size_t i = 0; i < limpa.l.size(); ++i) {
+      maior = std::max(maior, std::abs(static_cast<double>(limpa.l[i]) - static_cast<double>(usada.l[i])));
+    }
     CONFERE(maior == 0.0, "%s: difere %.1f dBFS", nome, db(maior));
   }
 }

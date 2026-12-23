@@ -95,7 +95,8 @@ ENGINE(void, idealWave)(JNIEnv* env, jobject, jint wave, jfloat width, jfloatArr
     for (auto& v : data) v /= peak;
   } else {
     for (jsize i = 0; i < n; ++i) {
-      data[static_cast<size_t>(i)] = static_cast<float>(idealWave(static_cast<Wave>(wave), static_cast<double>(i) / (n - 1) * 0.999999, static_cast<double>(width)));
+      data[static_cast<size_t>(i)] = static_cast<float>(
+          idealWave(static_cast<Wave>(wave), static_cast<double>(i) / (n - 1) * 0.999999, static_cast<double>(width)));
     }
   }
   env->SetFloatArrayRegion(out, 0, n, data.data());

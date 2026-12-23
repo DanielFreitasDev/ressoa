@@ -79,7 +79,11 @@ CASO("estalos: mexer em tudo com 60 Hz soando fica abaixo de -80 dBFS acima de 1
       {"harmônicos para caixinha", saida(OutputParam::BassHarmonics, 1, 0)},
       {"corte da caixinha", saida(OutputParam::SpeakerLowHz, 90, 0)},
       {"ganho da música", saida(OutputParam::MusicGainDb, -24, 0)},
-      {"ponto da caixinha", [](Palco& p, bool x) { p.saida(OutputParam::ShakeHz, x ? 60 : 120); p.saida(OutputParam::ShakeDb, x ? 8 : 0); }},
+      {"ponto da caixinha",
+       [](Palco& p, bool x) {
+         p.saida(OutputParam::ShakeHz, x ? 60 : 120);
+         p.saida(OutputParam::ShakeDb, x ? 8 : 0);
+       }},
       {"pausar e retomar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongPause : Cmd::SongPlay); }},
       {"parar e tocar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongStop : Cmd::SongPlay, 0, x ? 0.05 : 0.0); }},
       {"pular", [](Palco& p, bool x) { p.manda(Cmd::SongSeek, 0, x ? 9600 : 4800); }},

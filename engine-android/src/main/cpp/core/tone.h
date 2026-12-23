@@ -144,7 +144,8 @@ class ToneLayer {
   std::array<int64_t, 5> lfoAt_{};  // vibrato, segundo vibrato, tremolo, segundo tremolo e filtro
   float driveMean_ = 0.0f;
   enum class Env { Idle, Attack, Hold, Decay } stage_ = Env::Idle;
-  float env_ = 0.0f, velocity_ = 1.0f, velocityTo_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f, semisTo_ = 0.0f, slide_ = 0.0f;
+  float env_ = 0.0f, velocity_ = 1.0f, velocityTo_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f,
+        semisTo_ = 0.0f, slide_ = 0.0f;
   NoiseColor color_;
   Svf svf_;
   SvfCoefs coefs_;

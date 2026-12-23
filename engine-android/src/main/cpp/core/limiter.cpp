@@ -25,7 +25,9 @@ Limiter::Limiter() {
       h[static_cast<size_t>(k)] = (std::abs(x) < 1e-12 ? 1.0 : std::sin(kPi * x) / (kPi * x)) * w;
       sum += h[static_cast<size_t>(k)];
     }
-    for (int k = 0; k < kTaps; ++k) fir_[static_cast<size_t>(p - 1)][static_cast<size_t>(k)] = static_cast<float>(h[static_cast<size_t>(k)] / sum);
+    for (int k = 0; k < kTaps; ++k) {
+      fir_[static_cast<size_t>(p - 1)][static_cast<size_t>(k)] = static_cast<float>(h[static_cast<size_t>(k)] / sum);
+    }
   }
   release_ = onePoleCoef(0.120f);
 }

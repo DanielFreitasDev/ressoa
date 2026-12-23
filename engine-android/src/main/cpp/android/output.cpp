@@ -50,7 +50,8 @@ bool Output::open(bool live) {
   spent_.fill(0);
   markSeq_ = 0;
   LOGI("saída aberta: %d Hz, bloco %d, buffer %d de %d, %s, API %s", rate_.load(), burst_.load(), stream_->getBufferSizeInFrames(),
-       stream_->getBufferCapacityInFrames(), oboe::convertToText(stream_->getPerformanceMode()), oboe::convertToText(stream_->getAudioApi()));
+       stream_->getBufferCapacityInFrames(), oboe::convertToText(stream_->getPerformanceMode()),
+       oboe::convertToText(stream_->getAudioApi()));
   return true;
 }
 
@@ -157,7 +158,9 @@ int Output::xruns() const {
 using ressoa::Output;
 static Output* output(jlong h) { return reinterpret_cast<Output*>(h); }
 
-OUTPUT(jlong, create)(JNIEnv*, jobject, jlong engine) { return reinterpret_cast<jlong>(new Output(reinterpret_cast<ressoa::Engine*>(engine))); }
+OUTPUT(jlong, create)(JNIEnv*, jobject, jlong engine) {
+  return reinterpret_cast<jlong>(new Output(reinterpret_cast<ressoa::Engine*>(engine)));
+}
 OUTPUT(void, destroy)(JNIEnv*, jobject, jlong h) { delete output(h); }
 OUTPUT(jboolean, start)(JNIEnv*, jobject, jlong h, jboolean live) { return output(h)->start(live == JNI_TRUE) ? JNI_TRUE : JNI_FALSE; }
 OUTPUT(void, stop)(JNIEnv*, jobject, jlong h) { output(h)->stop(); }

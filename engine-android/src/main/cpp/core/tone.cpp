@@ -295,7 +295,9 @@ void ToneLayer::beginChunk(const Guard& guard) {
   if (steps > 0) amp *= env_ * velocity_;
   const float depth = static_cast<float>(glide(tremDepth_));
   if (depth > 0.0f) amp *= 1.0f - depth * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTremShape]), tremPos_, p_[kTremRate], lfoAt_[2]));
-  if (p_[kTrem2Depth] > 0.0f) amp *= 1.0f - p_[kTrem2Depth] * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTrem2Shape]), trem2Pos_, p_[kTrem2Rate], lfoAt_[3]));
+  if (p_[kTrem2Depth] > 0.0f) {
+    amp *= 1.0f - p_[kTrem2Depth] * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTrem2Shape]), trem2Pos_, p_[kTrem2Rate], lfoAt_[3]));
+  }
   const float pan = static_cast<float>(glide(pan_));
   stepL_ = (amp * std::min(1.0f, 1.0f - pan) - ampL_) / kChunk;
   stepR_ = (amp * std::min(1.0f, 1.0f + pan) - ampR_) / kChunk;
@@ -303,7 +305,9 @@ void ToneLayer::beginChunk(const Guard& guard) {
 
   if (static_cast<int>(p_[kFilterType]) != 0) {
     float cut = static_cast<float>(glide(filterLog_) + octaves);
-    if (p_[kFilterLfoDepth] != 0.0f) cut += p_[kFilterLfoDepth] * lfo(static_cast<int>(p_[kFilterLfoShape]), filterPos_, p_[kFilterLfoRate], lfoAt_[4]);
+    if (p_[kFilterLfoDepth] != 0.0f) {
+      cut += p_[kFilterLfoDepth] * lfo(static_cast<int>(p_[kFilterLfoShape]), filterPos_, p_[kFilterLfoRate], lfoAt_[4]);
+    }
     if (steps > 0) cut += p_[kFilterEnv] * filterEnv_;
     coefs_.set(std::exp2(cut), p_[kFilterQ]);
   }

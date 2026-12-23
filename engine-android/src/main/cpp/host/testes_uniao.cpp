@@ -139,11 +139,14 @@ CASO("união: instrumento aposentado no meio da nota termina de soar e só entã
 
 CASO("união: três faixas de verdade tocam até o fim, sem estourar e sem sobrar som") {
   Conjunto c;
-  c.sintese(0, {{palco::osc(0, param::kOscWave), 3.0f}, {palco::filtro(0, param::kFilterKind), 1.0f}, {palco::filtro(0, param::kFilterCut), 2000.0f}});
+  c.sintese(0, {{palco::osc(0, param::kOscWave), 3.0f},
+                {palco::filtro(0, param::kFilterKind), 1.0f},
+                {palco::filtro(0, param::kFilterCut), 2000.0f}});
   c.sintese(1, {{param::kMono, 2.0f}, {param::kGlide, 0.05f}});
   auto conjunto = Instrument::kit(palco::ajustesDe({}), 0);
   KitPiece bumbo;
-  bumbo.patch = palco::patchDe({{param::kDropSemis, 24.0f}, {param::kDropTime, 0.02f}, {param::kAmpDecay, 0.3f}, {param::kAmpSustain, 0.0f}});
+  bumbo.patch = palco::patchDe(
+      {{param::kDropSemis, 24.0f}, {param::kDropTime, 0.02f}, {param::kAmpDecay, 0.3f}, {param::kAmpSustain, 0.0f}});
   bumbo.note = 36.0f;
   conjunto->setPiece(36, std::move(bumbo));
   c.poe(2, std::move(conjunto));

@@ -119,7 +119,8 @@ CASO("a fundamental mantém o volume em todas as alturas e o limitador fica para
       const double a = medidas::amplitudeEm(s.l, hz, 36000, 72000);
       menor = std::min(menor, a);
       maior = std::max(maior, a);
-      CONFERE(e->limiterGain() == 1.0f, "onda %d em %.1f Hz: limitador em %.3f", static_cast<int>(w), hz, static_cast<double>(e->limiterGain()));
+      CONFERE(e->limiterGain() == 1.0f, "onda %d em %.1f Hz: limitador em %.3f", static_cast<int>(w), hz,
+              static_cast<double>(e->limiterGain()));
     }
     CONFERE(db(maior / menor) < 0.05, "onda %d varia %.2f dB", static_cast<int>(w), db(maior / menor));
   }
@@ -185,7 +186,8 @@ CASO("limitador: quatro ondas fortes juntas não passam de -1 dBTP") {
       p1 += 11025.3 / kSampleRate;
       p2 += 12000.0 / kSampleRate;
       p3 += 57.0 / kSampleRate;
-      const double x = 0.5 * std::sin(kTwoPi * p1) + 0.4 * std::sin(kTwoPi * p2 + 0.785) + 0.6 * std::sin(kTwoPi * p3) + 0.1 * static_cast<double>(rng.bipolar());
+      const double x = 0.5 * std::sin(kTwoPi * p1) + 0.4 * std::sin(kTwoPi * p2 + 0.785) + 0.6 * std::sin(kTwoPi * p3) +
+                       0.1 * static_cast<double>(rng.bipolar());
       a[i] = static_cast<float>(x) * forca;
       c[i] = static_cast<float>(-x * 0.7) * forca;
     }
@@ -344,7 +346,8 @@ CASO("passos: atraso, aceleração dentro da volta e sorteio de força") {
     menor = std::min(menor, pico);
     maior = std::max(maior, pico);
   }
-  CONFERE(maior > 0.4f && maior < 0.51f && menor > 0.09f && menor < 0.2f, "de %.3f a %.3f", static_cast<double>(menor), static_cast<double>(maior));
+  CONFERE(maior > 0.4f && maior < 0.51f && menor > 0.09f && menor < 0.2f, "de %.3f a %.3f", static_cast<double>(menor),
+          static_cast<double>(maior));
 }
 
 CASO("camadas com a mesma semente batem juntas, mesmo com ruído e passos pulados") {
@@ -433,7 +436,8 @@ CASO("movimentos sorteados: sementes diferentes andam diferente, iguais andam ju
       dif += std::pow(s.l[i] - s.r[i], 2.0);
       soma += std::pow(s.l[i], 2.0);
     }
-    CONFERE(semente == 11.0f ? dif < 1.0e-6 * soma : dif > 0.05 * soma, "semente %.0f: diferença de %.5f", static_cast<double>(semente), dif / soma);
+    CONFERE(semente == 11.0f ? dif < 1.0e-6 * soma : dif > 0.05 * soma, "semente %.0f: diferença de %.5f",
+            static_cast<double>(semente), dif / soma);
   }
 }
 
@@ -489,7 +493,8 @@ CASO("histórico e avisos dizem a mesma hora que a saída") {
   CONFERE(n == 1 && ev[0].type == static_cast<int32_t>(EventType::ToneOn), "%d avisos", n);
   size_t primeiro = 0;
   while (primeiro < s.l.size() && s.l[primeiro] == 0.0f) ++primeiro;
-  CONFERE(std::abs(static_cast<double>(ev[0].frame) - static_cast<double>(primeiro)) < 40, "aviso em %lld, som em %zu", static_cast<long long>(ev[0].frame), primeiro);
+  CONFERE(std::abs(static_cast<double>(ev[0].frame) - static_cast<double>(primeiro)) < 40, "aviso em %lld, som em %zu",
+          static_cast<long long>(ev[0].frame), primeiro);
 }
 
 CASO("a fotografia do instante diz a frequência que estava soando, inclusive no passado") {
@@ -509,7 +514,8 @@ CASO("a fotografia do instante diz a frequência que estava soando, inclusive no
   CONFERE(e->snapshotAt(antes, foto) && foto.count == 2, "%d itens", foto.count);
   CONFERE(std::abs(foto.items[0].hz - 100.0f) < 0.01f, "%.3f Hz", static_cast<double>(foto.items[0].hz));
   CONFERE(antes >= foto.frame && antes - foto.frame <= kSnapshotFrames, "atraso de %lld", static_cast<long long>(antes - foto.frame));
-  CONFERE(e->snapshotAt(e->frames(), foto) && std::abs(foto.items[0].hz - 400.0f) < 0.01f, "%.3f Hz", static_cast<double>(foto.items[0].hz));
+  CONFERE(e->snapshotAt(e->frames(), foto) && std::abs(foto.items[0].hz - 400.0f) < 0.01f, "%.3f Hz",
+          static_cast<double>(foto.items[0].hz));
   CONFERE(foto.items[1].shape == static_cast<int16_t>(Wave::Square), "forma %d", foto.items[1].shape);
 }
 

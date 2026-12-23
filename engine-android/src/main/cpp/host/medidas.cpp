@@ -71,7 +71,9 @@ std::vector<double> espectro(const std::vector<float>& x, size_t de, size_t n) {
   double peso = 0.0;
   for (size_t i = 0; i < n; ++i) {
     double w = 0.0;
-    for (int k = 0; k < 7; ++k) w += (k % 2 == 0 ? 1.0 : -1.0) * c[k] * std::cos(kTwoPi * k * static_cast<double>(i) / static_cast<double>(n));
+    for (int k = 0; k < 7; ++k) {
+      w += (k % 2 == 0 ? 1.0 : -1.0) * c[k] * std::cos(kTwoPi * k * static_cast<double>(i) / static_cast<double>(n));
+    }
     y[i] = static_cast<double>(x[de + i]) * w;
     peso += w;
   }

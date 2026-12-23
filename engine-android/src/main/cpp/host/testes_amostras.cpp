@@ -181,7 +181,9 @@ CASO("amostras: onde uma gravação só serve a todas as forças, o toque leve e
     Palco p;
     ZoneSpec zona;
     zona.velHigh = velHigh;
-    simples(p, 0, gravacao(96000, 1, [](double t, int) { return 0.2 * std::sin(kTwoPi * 200.0 * t) + 0.2 * std::sin(kTwoPi * 6000.0 * t); }),
+    simples(p, 0,
+            gravacao(96000, 1,
+                     [](double t, int) { return 0.2 * std::sin(kTwoPi * 200.0 * t) + 0.2 * std::sin(kTwoPi * 6000.0 * t); }),
             zona);
     p.toca(0, 1, 60.0f, forca);
     const auto s = p.grava(0.5);
@@ -198,7 +200,9 @@ CASO("amostras: o toque leve também escurece uma nota grave de som escuro") {
   auto decimo = [](float forca) {
     Palco p;
     const double hz = midiToHz(60.0);
-    simples(p, 0, gravacao(96000, 1, [=](double t, int) { return 0.2 * std::sin(kTwoPi * hz * t) + 0.05 * std::sin(kTwoPi * 10.0 * hz * t); }),
+    simples(p, 0,
+            gravacao(96000, 1,
+                     [=](double t, int) { return 0.2 * std::sin(kTwoPi * hz * t) + 0.05 * std::sin(kTwoPi * 10.0 * hz * t); }),
             {});
     p.toca(0, 1, 60.0f, forca);
     const auto s = p.grava(0.5);
