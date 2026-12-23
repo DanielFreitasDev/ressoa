@@ -6,6 +6,7 @@ android.namespace = "app.ressoa.design"
 
 dependencies {
     api(project(":theory"))
-    implementation(project(":visual"))
+    api(project(":visual"))
+    api(libs.graphics.shapes)
     implementation(libs.core.ktx)
 }
