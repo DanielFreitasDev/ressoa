@@ -1,6 +1,7 @@
 package app.ressoa.feature.create
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -40,8 +43,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +57,7 @@ import app.ressoa.design.PlateSizes
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
@@ -136,17 +142,40 @@ private fun StyleStrip(state: CreateState, accent: () -> Color, modifier: Modifi
 }
 
 @Composable
-private fun StyleCell(state: CreateState, style: Style, accent: () -> Color, modifier: Modifier = Modifier, onChosen: () -> Unit = {}) {
-    val m = Ressoa.material
+private fun StyleCell(state: CreateState, style: Style, accent: () -> Color, modifier: Modifier) {
     val on = style.id == state.style.id
+    StripCell(style.label(Ressoa.english), on, { state.choose(style = style) }, modifier, 80.dp) { StyleBeat(state, style, on, accent) }
+}
+
+/** A batida do estilo, que anda com a música quando ela é desse estilo. */
+@Composable
+private fun StyleBeat(state: CreateState, style: Style, on: Boolean, accent: () -> Color) {
+    val m = Ressoa.material
     val playing by state.deck.playing.collectAsStateWithLifecycle()
     val place = state.deck.place.collectAsStateWithLifecycle()
     val alive = playing && state.song?.style == style.id
-    StripCell(style.label(Ressoa.english), on, { state.choose(style = style); onChosen() }, modifier, 80.dp) {
-        BeatGlyph(
-            remember(style) { Beat.of(style) }, { if (on) accent() else m.resting }, Modifier.size(60.dp, 26.dp),
-            if (alive) ({ place.value.tick }) else null,
-        )
+    BeatGlyph(
+        remember(style) { Beat.of(style) }, { if (on) accent() else m.resting }, Modifier.size(60.dp, 26.dp),
+        if (alive) ({ place.value.tick }) else null,
+    )
+}
+
+/** A casa da gaveta. Na faixa ela se alarga; aqui a largura é a da coluna, e é o nome que se estreita ou quebra. */
+@Composable
+private fun StyleTile(
+    state: CreateState, style: Style, accent: () -> Color, names: List<TextStyle>, modifier: Modifier, onChosen: () -> Unit,
+) {
+    val m = Ressoa.material
+    val on = style.id == state.style.id
+    Column(
+        modifier.selectable(on, remember { MutableInteractionSource() }, null, role = Role.RadioButton) {
+            state.choose(style = style)
+            onChosen()
+        }.padding(horizontal = 4.dp),
+        Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        StyleBeat(state, style, on, accent)
+        SnugText(style.label(Ressoa.english), names, if (on) m.grain else m.resting)
     }
 }
 
@@ -181,14 +210,17 @@ private fun Divider() {
 /** Os 48 estilos de uma vez, nos dois grupos. */
 @Composable
 internal fun StylesSheet(state: CreateState, accent: State<Color>, visible: Boolean, onDismiss: () -> Unit) {
-    val cell = 48.dp + 14.dp * LocalDensity.current.fontScale
+    val names = RessoaType.detailCuts.map { it.copy(textAlign = TextAlign.Center).upTo(19.dp) }
+    val big = LocalDensity.current.fontScale > 1.4f
     PlateSheet(visible, stringResource(R.string.styles), onDismiss, share = 0.66f) {
         val grid = rememberLazyGridState()
-        LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid) {
+        LazyVerticalGrid(
+            GridCells.Adaptive(if (big) 108.dp else 84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid,
+        ) {
             fun group(title: Int, styles: List<Style>) {
                 heading(title)
                 items(styles, { it.id }, contentType = { "estilo" }) { style ->
-                    StyleCell(state, style, { accent.value }, Modifier.height(cell), onDismiss)
+                    StyleTile(state, style, { accent.value }, names, Modifier.heightIn(min = if (big) 92.dp else 62.dp), onDismiss)
                 }
             }
             group(R.string.styles_songs, Styles.songs)

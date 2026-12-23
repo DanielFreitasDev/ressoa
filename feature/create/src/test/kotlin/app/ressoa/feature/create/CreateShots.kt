@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 class CreateShots {
@@ -62,12 +64,15 @@ class CreateShots {
     }
 
     @Test
-    fun `todos os estilos`() = shoot("estilos") {
-        // Na troca de aparência a gaveta já pode estar aberta.
-        if (onAll("Ver todos os estilos").fetchSemanticsNodes().isNotEmpty()) onAll("Ver todos os estilos")[0].performClick()
+    fun `todos os estilos`() = shoot("estilos", Look.main + Look.TABLET + Look.LANDSCAPE_BIG_TEXT) {
+        // Na troca de aparência a gaveta continua aberta, e abrir de novo não muda nada.
+        onNodeWithContentDescription("Ver todos os estilos").performSemanticsAction(SemanticsActions.OnClick)
+        repeat(8) {
+            ShadowLooper.idleMainLooper()
+            mainClock.advanceTimeBy(120)
+        }
+        onNodeWithText("Para cantar e dançar").assertIsDisplayed()
     }
-
-    private fun ComposeTestRule.onAll(description: String) = onAllNodes(androidx.compose.ui.test.hasContentDescription(description))
 
     @Test
     fun `camadas travadas e uma calada`() {
