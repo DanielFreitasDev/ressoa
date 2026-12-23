@@ -352,3 +352,10 @@ parados. Agora só conta a faixa, ou a peça de bateria, que soa em mais de um q
 ## D84. O timbre da pessoa é medido na hora da troca
 Os timbres do app têm uma tabela de volume feita no computador. Um timbre que nasceu no celular não está nela: ao ser provado ou escolhido,
 o app o toca sem som por uns dezesseis segundos de áudio, bem mais rápido que o relógio, e a troca de timbre não muda o volume da faixa.
+
+## D85. O volume estimado conta os filtros da mesa
+O app mistura o que compõe sem tocar nada: estima o volume de cada faixa por uma tabela medida no computador. A conta ignorava os cortes de
+grave e de agudo, e os baixos de pista, que vivem atrás de um corte, pareciam até 7 dB mais altos do que soam e saíam fracos. Agora a tabela
+também guarda como a energia de cada timbre se reparte pelas frequências, e a estimativa desconta o que o corte tira. Em 76 faixas de dez
+composições, o desvio caiu de 1,55 para 0,94 dB e o pior baixo, de 7,0 para 2,6 dB. As 50 eletrônicas prontas não usam essa conta: o volume
+delas foi acertado com o motor, faixa a faixa.

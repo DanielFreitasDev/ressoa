@@ -3,6 +3,7 @@ package app.ressoa.sound.ui
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.Instrument
 import app.ressoa.engine.LoudnessMeter
+import app.ressoa.engine.factory.color
 import app.ressoa.theory.mix.TimbreLevel
 import kotlin.math.log10
 import kotlin.math.pow
@@ -30,6 +31,7 @@ internal fun Instrument.level(): TimbreLevel {
         },
         touch = 10 * log10(total.coerceAtLeast(1e-12) / soft.coerceAtLeast(1e-12)),
         release = release.coerceIn(0.0, 3.0),
+        color = Array(PITCHES.size) { color(PITCHES[it]) },
     )
 }
 

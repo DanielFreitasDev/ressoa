@@ -73,9 +73,12 @@ object AutoMix {
     /**
      * Mistura pelo volume estimado, sem tocar nada: leva poucos milissegundos. É o que o app usa no que nasce nele. As faixas de
      * [keep] ficam no volume em que estão, e a música inteira sai perto de [TARGET_LUFS].
+     *
+     * Sem [filters], os cortes de grave e de agudo não entram na conta. É assim que nascem as faixas eletrônicas prontas: o volume delas
+     * foi acertado depois, faixa a faixa, com o motor.
      */
-    fun mix(song: Song, places: Places = Places.SONG, keep: List<Track> = emptyList()): Song {
-        val powers = powers(song)
+    fun mix(song: Song, places: Places = Places.SONG, keep: List<Track> = emptyList(), filters: Boolean = true): Song {
+        val powers = powers(song, filters)
         val voices = song.tracks.mapIndexed { i, t -> Voice(t.role, t.timbre, LoudnessModel.moments(powers[i])) }
         val change = changes(voices, places).mapIndexed { i, c -> if (song.tracks[i] in keep) 0.0 else c }.toDoubleArray()
         return song.copy(
@@ -94,9 +97,9 @@ object AutoMix {
         return if (loudness > LoudnessModel.SILENCE) (TARGET_LUFS - loudness).toFloat().coerceIn(-24f, 12f) else 0f
     }
 
-    private fun powers(song: Song): List<DoubleArray> {
+    private fun powers(song: Song, filters: Boolean = true): List<DoubleArray> {
         val map = TempoMap(song)
-        return song.tracks.map { LoudnessModel.power(song, it, map) }
+        return song.tracks.map { LoudnessModel.power(song, it, map, filters) }
     }
 
     /** A potência de todas as faixas somadas, em cada passo. */

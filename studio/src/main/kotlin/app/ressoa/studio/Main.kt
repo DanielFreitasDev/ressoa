@@ -210,10 +210,12 @@ private fun mix(studio: Studio, wanted: List<String>) {
 /** Mede os timbres e regrava a tabela do modelo de volume. */
 private fun timbres(studio: Studio) {
     val file = File(studio.root, "theory/src/main/kotlin/app/ressoa/theory/mix/MeasuredLevels.kt")
+    val probe = TimbreProbe(studio.bank)
     file.writeText(
         "package app.ressoa.theory.mix\n\n" +
             "/** Escrito por `tools/estudio.sh timbres`: não edite à mão. O formato está em [TimbreLevels]. */\n" +
-            "internal const val LEVELS = \"\"\"\n${TimbreProbe(studio.bank).table()}\n\"\"\"\n",
+            "internal const val LEVELS = \"\"\"\n${probe.table()}\n\"\"\"\n\n" +
+            "internal const val COLORS = \"\"\"\n${probe.colors()}\n\"\"\"\n",
     )
 }
 

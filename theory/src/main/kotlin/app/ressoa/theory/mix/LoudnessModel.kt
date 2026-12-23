@@ -3,6 +3,7 @@ package app.ressoa.theory.mix
 import app.ressoa.theory.AutomationLane
 import app.ressoa.theory.AutomationTarget
 import app.ressoa.theory.Drum
+import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
@@ -28,15 +29,19 @@ object LoudnessModel {
         db(sum / WINDOW) ?: SILENCE
     }
 
-    /** A potência da faixa em cada passo de 100 ms, já com o ganho dela e o abaixamento a cada bumbo. */
-    internal fun power(song: Song, track: Track, map: TempoMap): DoubleArray {
+    /**
+     * A potência da faixa em cada passo de 100 ms, já com o ganho dela e o abaixamento a cada bumbo. Com [filters], também com o que os
+     * cortes de grave e de agudo tiram.
+     */
+    internal fun power(song: Song, track: Track, map: TempoMap, filters: Boolean = true): DoubleArray {
         val steps = DoubleArray((map.seconds(song.lengthTicks) / STEP).toInt() + TAIL)
         val drums = track.role == Role.DRUMS
         val level = TimbreLevels[track.timbre]
+        val filter = if (filters) ChannelFilter.of(track, level, map, steps.size) else null
         for (note in track.notes) {
             val from = map.seconds(note.start)
             val held = map.seconds(note.end) - from
-            level.spread(note.pitch, note.velocity / 127.0, held, from, drums, steps)
+            level.spread(note.pitch, note.velocity / 127.0, held, from, drums, steps) { filter?.passes(note.pitch, it) ?: 1.0 }
         }
         val curve = track.automation.firstOrNull { it.target == AutomationTarget.GAIN_DB && it.points.isNotEmpty() }
         val duck = if (track.sound.sidechain > 0f) duck(song, track, map, steps.size) else null
@@ -70,14 +75,6 @@ object LoudnessModel {
     internal fun peaks(power: DoubleArray): Double {
         val loud = db(power.sorted().getOrElse(power.size * 95 / 100) { 0.0 }) ?: return PEAKS
         return CREST + CREST_SLOPE * (loud - integrated(moments(power)))
-    }
-
-    /** A curva de volume vale no lugar do ganho da faixa. */
-    private fun AutomationLane.at(tick: Double): Double {
-        val next = points.indexOfFirst { it.tick > tick }
-        if (next <= 0) return (if (next == 0) points.first() else points.last()).value.toDouble()
-        val (a, b) = points[next - 1] to points[next]
-        return a.value + (b.value - a.value) * (tick - a.tick) / (b.tick - a.tick)
     }
 
     /** O volume integrado de uma lista de momentos, com os mesmos cortes de silêncio da norma. */
@@ -128,6 +125,17 @@ object LoudnessModel {
     private const val TAIL = 30
 }
 
+/** O valor de uma curva em um instante, como no motor: reta entre dois pontos, e em oitavas quando é frequência. */
+internal fun AutomationLane.at(tick: Double): Double {
+    val next = points.indexOfFirst { it.tick > tick }
+    if (next <= 0) return (if (next == 0) points.first() else points.last()).value.toDouble()
+    val (a, b) = points[next - 1] to points[next]
+    val part = (tick - a.tick) / (b.tick - a.tick)
+    val octaves = target == AutomationTarget.LOW_PASS_HZ || target == AutomationTarget.HIGH_PASS_HZ
+    if (octaves && a.value > 0 && b.value > 0) return a.value * (b.value / a.value).toDouble().pow(part)
+    return a.value + (b.value - a.value) * part
+}
+
 /** Como um timbre se comporta, medido em três alturas, da mais grave para a mais aguda. */
 class TimbreLevel(
     private val pitches: IntArray,
@@ -137,9 +145,32 @@ class TimbreLevel(
     private val touch: Double,
     /** Quanto tempo de som sobra depois de soltar, em segundos do volume que havia. */
     private val release: Double,
+    /** Que parte da energia de cada altura cai em cada faixa de meia oitava ([BANDS]). Nulo na bateria, que os filtros não descontam. */
+    private val color: Array<DoubleArray>? = null,
 ) {
-    /** Reparte a energia de uma nota pelos passos de tempo de [steps]. */
-    internal fun spread(pitch: Int, velocity: Double, held: Double, from: Double, drum: Boolean, steps: DoubleArray) {
+    /** Que parte da energia de uma nota sobra depois de um filtro que deixa passar [response] de cada frequência. */
+    internal fun passes(pitch: Int, response: (Double) -> Double): Double {
+        if (color == null) return 1.0
+        val at = place(pitch)
+        val low = min(at.toInt(), color.lastIndex)
+        val high = min(low + 1, color.lastIndex)
+        val base = Pitch.midiToHz(pitch.toDouble())
+        return (0 until BANDS).sumOf { band ->
+            val share = color[low][band] + (color[high][band] - color[low][band]) * (at - low)
+            if (share < 1e-6) 0.0 else share * response(base * 2.0.pow((band + FIRST_BAND) / 2.0))
+        }
+    }
+
+    /** Reparte a energia de uma nota pelos passos de tempo de [steps]. De cada passo sobra o que [passing] disser. */
+    internal fun spread(
+        pitch: Int,
+        velocity: Double,
+        held: Double,
+        from: Double,
+        drum: Boolean,
+        steps: DoubleArray,
+        passing: (Int) -> Double,
+    ) {
         val gain = 10.0.pow(touch * log2(max(velocity, 0.02) / 0.8) / 10)
         // Na bateria cada peça tem a sua medida, e o som não depende de quanto a nota dura.
         val at = if (drum) pitches.indexOf(pitch).let { if (it < 0) return else it.toDouble() } else place(pitch)
@@ -150,7 +181,7 @@ class TimbreLevel(
         while (step < steps.size && time < length) {
             time = min((step + 1) * LoudnessModel.STEP - from, length)
             val now = energy(at, time)
-            steps[step] += (now - before) * gain
+            steps[step] += (now - before) * gain * passing(step)
             before = now
             if (time < length) step++
         }
@@ -160,7 +191,8 @@ class TimbreLevel(
         // O rabo da nota cai pela metade a cada passo: a soma é a mesma, e o ouvido não percebe a forma dele.
         var left = tail
         while (step < steps.size && left > tail * 0.05) {
-            steps[step++] += left / 2
+            steps[step] += left / 2 * passing(step)
+            step++
             left /= 2
         }
     }
@@ -192,5 +224,9 @@ class TimbreLevel(
 
     companion object {
         val TIMES = doubleArrayOf(0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2)
+
+        /** Faixas de meia oitava, contadas da nota. A primeira fica uma oitava abaixo dela, onde alguns baixos têm o sub. */
+        const val BANDS = 20
+        const val FIRST_BAND = -2
     }
 }

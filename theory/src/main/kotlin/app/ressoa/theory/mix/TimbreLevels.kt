@@ -6,7 +6,10 @@ import kotlin.math.pow
 
 /** O comportamento medido de cada timbre e de cada peça de bateria. */
 object TimbreLevels {
-    private val all: Map<String, TimbreLevel> by lazy { LEVELS.trim().lines().associate(::read) }
+    private val all: Map<String, TimbreLevel> by lazy {
+        val colors = COLORS.trim().lines().associate { line -> line.split(" | ").let { it[0] to it.drop(1).map(::shares) } }
+        LEVELS.trim().lines().associate { read(it, colors) }
+    }
     private val heard = ConcurrentHashMap<String, TimbreLevel>()
 
     /**
@@ -22,7 +25,7 @@ object TimbreLevels {
     }
 
     /** Uma linha: id, dB por dobro de força, segundos de solta e, para cada altura, a energia acumulada em dB. */
-    private fun read(line: String): Pair<String, TimbreLevel> {
+    private fun read(line: String, colors: Map<String, List<DoubleArray>>): Pair<String, TimbreLevel> {
         val (head, curves) = line.split(" | ", limit = 2)
         val (id, touch, release) = head.split(' ')
         val byPitch = curves.split(" | ").map { it.split(' ') }
@@ -31,7 +34,14 @@ object TimbreLevels {
             energy = Array(byPitch.size) { k -> DoubleArray(TimbreLevel.TIMES.size) { 10.0.pow(byPitch[k][it + 1].toDouble() / 10) } },
             touch = touch.toDouble(),
             release = release.toDouble(),
+            color = colors[id]?.toTypedArray(),
         )
+    }
+
+    /** As partes da energia de uma nota em cada faixa, escritas em dB abaixo da nota inteira. As que faltam no fim não têm nada. */
+    private fun shares(text: String): DoubleArray {
+        val db = text.split(' ')
+        return DoubleArray(TimbreLevel.BANDS) { if (it < db.size) 10.0.pow(-db[it].toDouble() / 10) else 0.0 }
     }
 
     private const val NEUTRAL = "lead-soft"

@@ -34,7 +34,7 @@ object Finish {
         val dragged = if (score.drag) drag(plain) else plain
         val levels = LEVELS + score.levels
         val shaped = dragged.copy(tracks = dragged.tracks.map { level(it, dragged, levels) })
-        val mixed = AutoMix.mix(shaped, Places.CLUB)
+        val mixed = AutoMix.mix(shaped, Places.CLUB, filters = false)
         return mixed.copy(
             tracks = mixed.tracks.map { it.withGain(((it.sound.gainDb + Lifts.of(score.number, it)) * 10).roundToInt() / 10f) },
             master = plain.master,

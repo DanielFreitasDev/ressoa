@@ -91,7 +91,7 @@ class Version(
             composer = source.song.composer, year = source.song.year,
         )
         // A mistura sai da medida, como nas músicas do catálogo; o volume total mora em `volumes.json`.
-        return AutoMix.mix(shaped, Places.CLUB).copy(master = shaped.master)
+        return AutoMix.mix(shaped, Places.CLUB, filters = false).copy(master = shaped.master)
     }
 
     /** Pausa recolhida, primeiro drop um pouco contido, segundo com tudo: sem isso a mesa entrega os três no mesmo volume. */

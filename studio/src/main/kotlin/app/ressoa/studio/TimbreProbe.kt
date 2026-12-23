@@ -3,12 +3,14 @@ package app.ressoa.studio
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.Instrument
 import app.ressoa.engine.SoundBank
+import app.ressoa.engine.factory.color
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.TimbreInfo
 import app.ressoa.theory.Timbres
 import java.util.Locale
 import kotlin.math.log10
+import kotlin.math.roundToInt
 
 /** Mede, nota a nota, quanto cada timbre soa e por quanto tempo. O resultado é a tabela do modelo de volume do app. */
 class TimbreProbe(private val bank: SoundBank) {
@@ -21,9 +23,22 @@ class TimbreProbe(private val bank: SoundBank) {
         return lines.joinToString("\n")
     }
 
-    private fun timbre(info: TimbreInfo, sound: Instrument): String {
+    /** Como a energia de cada timbre se reparte pelas frequências, nas mesmas alturas de [table]. */
+    fun colors(): String = Timbres.all.together { info ->
+        bank.prepare(info.id)
+        val sound = bank.sound(info.id)
+        info.id + " | " + pitches(info).joinToString(" | ") { pitch ->
+            sound.color(pitch).map { (-db(it)).roundToInt().coerceAtMost(NOTHING) }.dropLastWhile { it == NOTHING }.joinToString(" ")
+        }
+    }.joinToString("\n")
+
+    private fun pitches(info: TimbreInfo): List<Int> {
         val margin = (info.high - info.low) / 8
-        val pitches = listOf(info.low + margin, (info.low + info.high) / 2, info.high - margin)
+        return listOf(info.low + margin, (info.low + info.high) / 2, info.high - margin)
+    }
+
+    private fun timbre(info: TimbreInfo, sound: Instrument): String {
+        val pitches = pitches(info)
         val middle = pitches[1]
         val touch = db(energy(sound, middle, 0.8f, 1f).total) - db(energy(sound, middle, 0.4f, 1f).total)
         val short = energy(sound, middle, 0.8f, 0.4f)
@@ -95,5 +110,8 @@ class TimbreProbe(private val bank: SoundBank) {
     private companion object {
         /** Os mesmos de `TimbreLevel.TIMES`. */
         val TIMES = doubleArrayOf(0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2)
+
+        /** Tão abaixo da nota, em dB, que não muda a conta. */
+        const val NOTHING = 50
     }
 }
