@@ -118,6 +118,8 @@ object Composer {
         )
         // O ralentando muda a duração; o andamento se ajusta para a música caber no tempo pedido.
         val bpm = (plan.form.bpm * TempoMap(song).seconds(song.lengthTicks) / request.seconds).coerceIn(style.bpm)
+            // Na pista, andamento inteiro: é como quem mistura músicas conta.
+            .let { if (style.club == null) it else Math.round(it).toDouble() }
         return song.copy(tempos = tempos(plan, bpm))
     }
 

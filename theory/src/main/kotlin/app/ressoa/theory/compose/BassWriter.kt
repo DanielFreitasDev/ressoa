@@ -11,6 +11,8 @@ class BassWriter(
     private val low: Int,
     private val high: Int,
     private val kind: ScaleKind,
+    /** A fundamental não passa daqui; o que sobra até [high] é para a oitava e a quinta. */
+    private val top: Int = high,
 ) {
     private var lastRoot = -1
 
@@ -20,10 +22,10 @@ class BassWriter(
             val root = root(chord.bass)
             lastRoot = root
             val pitch = when (hit.symbol) {
-                '5' -> fifth(chord, root)
+                '5' -> reachable(fifth(chord, root), root)
                 '8' -> if (root + 12 <= high) root + 12 else root
-                '3' -> within(root + chord.quality.intervals[1])
-                '7' -> within(root + (chord.quality.intervals.getOrNull(3)?.takeIf { it in 9..11 } ?: 12))
+                '3' -> reachable(within(root + chord.quality.intervals[1]), root)
+                '7' -> reachable(within(root + (chord.quality.intervals.getOrNull(3)?.takeIf { it in 9..11 } ?: 12)), root)
                 'a' -> approach(hit.start, hit.length, chord, tonic)
                 else -> root
             }
@@ -39,8 +41,8 @@ class BassWriter(
     }
 
     private fun root(pitchClass: Int): Int {
-        val options = (low..high).filter { it.mod(12) == pitchClass.mod(12) }
-        val center = low + (high - low) * 0.4
+        val options = (low..top).filter { it.mod(12) == pitchClass.mod(12) }
+        val center = low + (top - low) * 0.4
         return options.minBy { abs(it - center) + if (lastRoot >= 0) 0.6 * abs(it - lastRoot) else 0.0 }
     }
 
@@ -49,6 +51,9 @@ class BassWriter(
         val below = root + size - 12
         return if (below >= low) below else within(root + size)
     }
+
+    /** Faixa menor que uma oitava não tem todas as notas: na falta, repete a fundamental. */
+    private fun reachable(pitch: Int, root: Int): Int = if (pitch in low..high) pitch else root
 
     private fun within(pitch: Int): Int = if (pitch > high) pitch - 12 else if (pitch < low) pitch + 12 else pitch
 

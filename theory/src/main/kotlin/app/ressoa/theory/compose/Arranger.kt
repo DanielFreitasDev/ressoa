@@ -6,6 +6,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
+import app.ressoa.theory.Song
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.Track
 import kotlin.math.abs
@@ -32,18 +33,115 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
     fun arrange(melody: List<Note>, kept: List<Track>): List<Track> {
         val keepRoles = kept.map { it.role }.toSet()
         val feels = chooseFeels(kept)
-        return style.layers.filter { it.role !in keepRoles }.mapNotNull { layer ->
+        return style.layers.filter { it.role !in keepRoles }.map { layer ->
             val timbre = timbre(layer)
-            val notes = when (val part = layer.part) {
+            val part = layer.part
+            val written = when (part) {
                 Part.Melody -> performer.melody(melody, plan.sections, layer.velocity)
                 Part.Counter -> performer.melody(counter(layer, timbre, melody), plan.sections, layer.velocity)
-                is Part.Bass -> performer.backing(bass(layer, timbre, part, feels), plan.sections, 4.0)
+                is Part.Bass -> performer.backing(clear(bass(layer, timbre, part, feels), kept), plan.sections, 4.0)
+                Part.Sub -> emptyList()
+                is Part.Double -> performer.melody(double(layer, timbre, part, melody), plan.sections, layer.velocity)
+                is Part.Phrase -> performer.backing(phrase(layer, part), plan.sections, 4.0)
                 Part.Drums -> performer.backing(drums(layer, feels), plan.sections, 3.0)
-                Part.Transition -> transition(layer, timbre)
+                Part.Transition -> if (style.club != null) effects(layer, timbre) else transition(layer, timbre)
                 is Part.Comp -> performer.backing(comp(layer, timbre, part), plan.sections, 4.0)
                 is Part.Sustain -> performer.backing(sustain(layer, timbre, part), plan.sections, 1.0)
             }
-            if (notes.isEmpty()) null else Track(layer.role, timbre, notes, name = name(layer, timbre), sound = layer.sound)
+            layer to Track(layer.role, timbre, written, name(layer, timbre), layer.sound, layer.motions.map { motion.lane(it) })
+        }.let { drafts ->
+            val low = (drafts.map { it.second } + kept).firstOrNull { it.role == Role.BASS }?.notes.orEmpty()
+            drafts.map { (layer, track) -> if (layer.part == Part.Sub) track.copy(notes = sub(layer, low)) else track }
+        }.map { if (style.club == null) it else it.copy(notes = breathe(it)) }.filter { it.notes.isNotEmpty() }
+    }
+
+    // --- Pista ----------------------------------------------------------------------------------------------------
+
+    private val stages = ClubStage.letters(plan.sections)
+    private val motion = ClubMotion(plan.sections, cell, end)
+
+    private fun cued(cue: Cue): List<Spot> = plan.sections.flatMapIndexed { i, section ->
+        (0 until section.cells).mapNotNull { index ->
+            val start = section.start + index * cell
+            val mark = when (cue) {
+                is Blocks -> cue.marks.getOrElse(start / cell / BLOCK) { '.' }
+                is Stages -> if (stages[i] in cue.text || index >= section.cells / 2 && stages[i].lowercaseChar() in cue.text) '#' else '.'
+            }
+            if (mark == '.') null else Spot(section, index, start, stages[i], mark)
+        }
+    }
+
+    /** Silêncio antes de cada drop. A melodia pode atravessá-lo, e os efeitos vivem dele. */
+    private fun breathe(track: Track): List<Note> {
+        val gap = (style.club ?: return track.notes).gap * Song.PPQ
+        if (gap == 0 || track.role == Role.EFFECTS || track.role == Role.MELODY) return track.notes
+        val drops = plan.sections.zipWithNext().filter { (a, b) -> a.kind == SectionKind.BUILD && b.kind == SectionKind.DROP }
+            .map { it.second.start }
+        return track.notes.mapNotNull { n ->
+            val drop = drops.firstOrNull { n.start < it && n.end > it - gap } ?: return@mapNotNull n
+            if (n.start >= drop - gap) null else n.copy(length = drop - gap - n.start)
+        }
+    }
+
+    private fun sub(layer: Layer, bass: List<Note>): List<Note> {
+        val open = cells(layer).map { it.start / cell }.toSet()
+        val roots = if (plan.key.pitchClass in Blueprint.OUT_OF_REACH) SUB_WIDE else SUB
+        return bass.filter { it.start / cell in open }.map { n ->
+            fun low(pitch: Int) = roots.firstOrNull { it.mod(12) == pitch.mod(12) }
+            // Nota de passagem que não existe no grave vira a fundamental.
+            val pitch = low(n.pitch) ?: low(plan.line.at(n.start).bass) ?: roots.first
+            n.copy(pitch = pitch, velocity = (n.velocity + layer.velocity) / 2)
+        }.distinctBy { it.start }
+    }
+
+    /** Com o sub travado, o baixo novo não pode bater nele: a nota que embolaria copia a do sub, uma oitava acima. */
+    private fun clear(bass: List<Note>, kept: List<Track>): List<Note> {
+        val sub = kept.firstOrNull { it.role == Role.SUB }?.notes ?: return bass
+        return bass.map { n ->
+            val under = sub.firstOrNull { it.start < n.end && it.end > n.start && abs(it.pitch - n.pitch) in 1 until Voicing.MUD_GAP }
+            if (under == null) n else n.copy(pitch = under.pitch + if (under.pitch + 12 <= 48) 12 else 0)
+        }
+    }
+
+    private fun double(layer: Layer, timbre: String, part: Part.Double, melody: List<Note>): List<Note> {
+        val open = cells(layer).map { it.start }.toSet()
+        val info = Timbres[timbre]!!
+        return melody.filter { it.start / cell * cell in open }.map { n ->
+            var pitch = n.pitch + part.semitones
+            while (pitch > info.high) pitch -= 12
+            while (pitch < info.low) pitch += 12
+            n.copy(pitch = pitch)
+        }.let { cut(it) }
+    }
+
+    private fun phrase(layer: Layer, part: Part.Phrase): List<Note> {
+        val tunes = part.texts.map { Tune.parse(it, cell, layer.velocity) }
+        return cut(cells(layer).filter { it.start != finalCell }.flatMap { spot ->
+            val tune = tunes[if (spot.mark.isDigit()) spot.mark - '1' else 0]
+            val from = spot.index % tune.bars * cell
+            tune.notes.filter { it.start in from until from + cell }
+                .map { it.copy(start = spot.start + it.start - from, length = minOf(it.length, end - spot.start - it.start + from)) }
+        })
+    }
+
+    private fun effects(layer: Layer, timbre: String): List<Note> {
+        val pitch = Timbres[timbre]!!.run { (low + high) / 2 }
+        val open = cells(layer).map { it.start }.toSet()
+        fun note(start: Int, cells: Int) = Note(start, cells * cell, pitch, layer.velocity)
+        return plan.sections.indices.flatMap { i ->
+            val s = plan.sections[i]
+            val stop = s.start + s.cells * cell
+            val lands = s.kind == SectionKind.DROP && plan.sections.getOrNull(i - 1)?.kind != SectionKind.DROP
+            when {
+                "riser" in timbre || "siren" in timbre ->
+                    if (s.kind == SectionKind.BUILD) minOf(s.cells, 8).let { listOf(note(stop - it * cell, it)) } else emptyList()
+                "impact" in timbre -> if (lands || s.kind == SectionKind.BREAK) listOf(note(s.start, 1)) else emptyList()
+                "downlifter" in timbre ->
+                    if (s.kind == SectionKind.BREAK || s.kind == SectionKind.OUTRO) listOf(note(s.start, minOf(s.cells,
+                        4))) else emptyList()
+                // O vento sopra no fim de cada grupo de 8 compassos e anuncia o seguinte.
+                else -> (7 until s.cells step 8).map { note(s.start + (it - 1) * cell, 2) }.filter { it.start in open }
+            }
         }
     }
 
@@ -53,7 +151,7 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
     // --- Forma ---------------------------------------------------------------------------------------------------
 
     /** Células em que a camada toca, com o trecho a que pertencem. */
-    private fun cells(layer: Layer): List<Spot> = plan.sections.flatMap { section ->
+    private fun cells(layer: Layer): List<Spot> = layer.cue?.let { cued(it) } ?: plan.sections.flatMap { section ->
         val margin = section.energy - layer.from
         if (section.energy !in layer.from..layer.to) return@flatMap emptyList()
         // Quem mal alcança a energia do trecho entra só na segunda metade: o arranjo cresce por dentro. No primeiro
@@ -64,7 +162,11 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         (first until section.cells).map { Spot(section, it, section.start + it * cell) }
     }
 
-    private class Spot(val section: SectionPlan, val index: Int, val start: Int) {
+    private class Spot(
+        val section: SectionPlan, val index: Int, val start: Int,
+        /** Letra de [Stages] do trecho e sinal de [Blocks] da camada; só a música de pista usa. */
+        val stage: Char = 'A', val mark: Char = '#',
+    ) {
         val closesPhrase: Boolean get() = index % Style.PHRASE_CELLS == Style.PHRASE_CELLS - 1
     }
 
@@ -105,21 +207,29 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         val info = Timbres[timbre]!!
         val low = maxOf(part.low, info.low)
         // Tom pedido pela pessoa pode não caber numa faixa estreita: aí ela abre até completar a oitava.
-        val fits = plan.chords.all { (_, chord) -> (low..part.high).any { it.mod(12) == chord.bass.mod(12) } }
-        val writer = BassWriter(plan.line, low, minOf(info.high, if (fits) part.high else maxOf(part.high, low + 11)), plan.kind)
+        val fits = plan.chords.all { (_, chord) -> (low..part.top).any { it.mod(12) == chord.bass.mod(12) } }
+        val high = minOf(info.high, if (fits) part.high else maxOf(part.high, low + 11))
+        val writer = BassWriter(plan.line, low, high, plan.kind, minOf(high, if (fits) part.top else maxOf(part.top, low + 11)))
         val r = rng.fork("baixo-${layer.role}")
         val choice = "ABC".associateWith { r.pick(feels.getValue(it).bass) }
         return cut(cells(layer).flatMap { spot ->
             val tonic = plan.tonic + spot.section.transpose
-            val pattern = if (spot.start == finalCell) "R" else choice.getValue(spot.section.material ?: 'A')
+            val material = spot.section.material ?: 'A'
+            val text = if (spot.mark.isDigit()) feels.getValue(material).bass[spot.mark - '1'] else choice.getValue(material)
+            val pattern = if (spot.start == finalCell) "R" else Grid.cell(text, spot.index)
             writer.write(pattern, spot.start, cell, tonic, layer.velocity)
         })
     }
 
     private fun drums(layer: Layer, feels: Map<Char, Feel>): List<Note> {
         val out = mutableListOf<Note>()
+        val beat = style.club?.let { ClubBeat(style, finalCell) }
         cells(layer).forEach { spot ->
-            val groove = feels.getValue(spot.section.material ?: 'A').groove ?: return@forEach
+            val groove = layer.groove ?: feels.getValue(spot.section.material ?: 'A').groove ?: return@forEach
+            if (beat != null) {
+                out += beat.cell(groove, spot.section, spot.stage, spot.index, spot.start, spot.mark, layer.velocity)
+                return@forEach
+            }
             val light = spot.section.energy < LIGHT_BELOW && groove.light.isNotEmpty()
             val v = layer.velocity
             when {
@@ -161,7 +271,12 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         val first = r.pick(part.patterns)
         val second = if (r.chance(0.5)) r.pick(part.patterns) else first
         return cut(cells(layer).flatMap { spot ->
-            val pattern = if (spot.start == finalCell) "x" else if (spot.section.material == 'B') second else first
+            val text = when {
+                spot.mark.isDigit() -> part.patterns[spot.mark - '1']
+                spot.section.material == 'B' -> second
+                else -> first
+            }
+            val pattern = if (spot.start == finalCell) "x" else Grid.cell(text, spot.index)
             Grid.parse(pattern, cell).flatMap { hit ->
                 val at = spot.start + hit.start
                 val index = chordIndex(at)
@@ -265,5 +380,10 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
         const val OPENING = 0.1
         const val LIGHT_BELOW = 0.55
         const val MIN_COUNTER = 54
+
+        /** Compassos de cada sinal de [Blocks]. */
+        const val BLOCK = 4
+        val SUB = 28..36
+        val SUB_WIDE = 28..39
     }
 }

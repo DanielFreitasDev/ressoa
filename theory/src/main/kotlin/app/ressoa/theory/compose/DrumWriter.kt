@@ -5,9 +5,9 @@ import app.ressoa.theory.Note
 
 /** Escreve a levada. O tempo é exato: o balanço vem da força de cada golpe e do suingue da música, nunca de erro sorteado. */
 object DrumWriter {
-    fun write(lines: List<Pair<Drum, String>>, start: Int, cell: Int, velocity: Int): List<Note> =
+    fun write(lines: List<Pair<Drum, String>>, start: Int, cell: Int, velocity: Int, index: Int = 0): List<Note> =
         lines.flatMap { (drum, text) ->
-            Grid.parse(text, cell).map { hit ->
+            Grid.parse(Grid.cell(text, index), cell).map { hit ->
                 val force = when (hit.symbol) { 'X' -> 12; 'o' -> -24; ',' -> -40; else -> 0 }
                 Note(start + hit.start, minOf(hit.length, HIT), drum.midi, (velocity + force).coerceIn(12, 127))
             }

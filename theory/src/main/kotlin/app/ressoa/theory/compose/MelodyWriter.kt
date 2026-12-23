@@ -262,7 +262,9 @@ class MelodyWriter(
     private fun revisit(section: SectionPlan, theme: Theme): List<Note> {
         val r = rng.fork("volta-${section.label}-${section.start}")
         shiftNow = section.transpose
-        val drafts = theme.cells.mapIndexed { i, draft ->
+        // Na pista os trechos têm tamanhos diferentes: o tema se repete para encher e para onde o trecho acaba.
+        val drafts = List(section.cells) { i ->
+            val draft = theme.cells[i % theme.cells.size]
             val phrase = i / 4
             val at = section.start + i * cell
             val closing = section.cadences[minOf(phrase, section.cadences.lastIndex)]
@@ -321,6 +323,7 @@ class MelodyWriter(
         val options = List(6) {
             val link = Grid.parse(r.pick(style.rhythms.links), cell).map { DraftNote(it.start, it.length) }
             val drafts = buildList {
+                repeat(section.cells - 4) { add(emptyList()) }
                 if (section.cells >= 4) {
                     add(motifDraft(motif, anchor))
                     add(motifDraft(motif, anchor + transposition(motif, anchor, section.start + cell, 1, r)))

@@ -1,5 +1,6 @@
 package app.ressoa.theory.compose
 
+import app.ressoa.theory.AutomationTarget
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.MasterSound
@@ -36,6 +37,8 @@ class Style(
     val master: MasterSound = MasterSound(),
     /** Chance de a última volta subir um tom inteiro. */
     val lift: Double = 0.0,
+    /** Preenchido nos estilos de pista: muda a forma, a bateria e a mesa de som. */
+    val club: Club? = null,
 ) {
     val barTicks: Int get() = Song.PPQ * 4 * beats / unit
     val cellTicks: Int get() = barTicks * cellBars
@@ -82,7 +85,18 @@ class RhythmBook(
     val full: List<String>,
 )
 
-/** Levada: linhas de bateria de uma célula. `X` acentua, `x` é normal, `o` é leve e `,` é quase nada. */
+/** O que só a música de pista pede. */
+class Club(
+    /** Tempos de silêncio antes de cada drop. */
+    val gap: Int = 1,
+    /** Peça que rufa e acelera na subida. */
+    val roll: Drum = Drum.SNARE,
+)
+
+/**
+ * Levada: linhas de bateria de uma célula. `X` acentua, `x` é normal, `o` é leve e `,` é quase nada.
+ * Uma barra separa células diferentes: `X...|..X.` alterna entre as duas.
+ */
 class Groove(
     val lines: List<Pair<Drum, String>>,
     /** Versão leve, para o começo e as partes mais calmas. */
@@ -91,6 +105,8 @@ class Groove(
     val fill: List<Pair<Drum, String>> = lines,
     /** Prato de ataque na entrada dos trechos fortes. */
     val crash: Boolean = false,
+    /** Peças que só entram na segunda metade do primeiro drop e no drop final. */
+    val extra: List<Pair<Drum, String>> = emptyList(),
 )
 
 /**
@@ -111,9 +127,56 @@ class Layer(
     val to: Double = 1.0,
     val velocity: Int = 74,
     val sound: TrackSound = TrackSound(),
+    /** Entradas e saídas ditadas uma a uma; quando existe, vale no lugar de [from] e [to]. */
+    val cue: Cue? = null,
+    val motions: List<Motion> = emptyList(),
+    /** Levada própria da camada, para somar uma percussão à bateria principal. */
+    val groove: Groove? = null,
 ) {
     constructor(kit: Kit, from: Double = 0.0, velocity: Int = 84, sound: TrackSound = TrackSound(reverb = 0.08f)) :
         this(Role.DRUMS, listOf(kit.id), Part.Drums, from, 1.0, velocity, sound)
+}
+
+/** Em que trechos a camada toca. */
+sealed interface Cue
+
+/**
+ * Pela função do trecho: `I` introdução, `A` `B` `C` partes, `U` subida, `D` primeiro drop, `E` drops seguintes, `K` pausa e
+ * `O` final. A letra minúscula entra só na segunda metade do trecho.
+ */
+class Stages(val text: String) : Cue
+
+/**
+ * Mapa escrito à mão, um sinal para cada 4 compassos: `.` cala, `#` toca e um algarismo escolhe o desenho. Na bateria, `l` é a
+ * versão leve, `m` a normal, `x` a cheia e `t` a que não tem bumbo.
+ */
+class Blocks(text: String) : Cue {
+    val marks: String = text.filterNot { it.isWhitespace() }
+}
+
+/** Movimento de um controle da mesa ao longo da forma, entre [low] e [high]. */
+class Motion(
+    val target: AutomationTarget,
+    val shape: Shape,
+    val low: Float,
+    val high: Float,
+    /** Compassos de uma volta completa. */
+    val bars: Int = 8,
+    /** Só para [Shape.STEPS]: posição de cada degrau, de 0 a 1, dividindo a volta por igual. */
+    val steps: List<Float> = emptyList(),
+) {
+    enum class Shape {
+        /** Segue a forma: abre até o drop, respira nele, fecha na pausa e no fim. */
+        OPEN,
+        /** Vai e volta sem parar, com mais curso onde há mais energia. */
+        WAVE,
+        /** Parado em [low], menos na subida, que leva até [high]. */
+        RISE,
+        /** Abre da introdução até a primeira parte e fecha no final; no resto fica todo aberto. */
+        ENTER,
+        /** Degraus, como o balanço do dubstep. */
+        STEPS,
+    }
 }
 
 sealed interface Part {
@@ -127,7 +190,21 @@ sealed interface Part {
      * quem quer sentir o grave no corpo estreita para
      * 28 a 36 (41 a 65 Hz) e escolhe tônicas e acordes que caibam nela.
      */
-    class Bass(val low: Int = 28, val high: Int = 43) : Part
+    class Bass(
+        val low: Int = 28,
+        val high: Int = 43,
+        /** Até onde a fundamental sobe; acima dela, só oitava e quinta. */
+        val top: Int = high,
+    ) : Part
+
+    /** Dobra o baixo sempre entre 28 e 36 (41 a 65 Hz): é a parte que se sente no corpo. */
+    data object Sub : Part
+
+    /** Dobra a melodia, deslocada em semitons. */
+    class Double(val semitones: Int = 0) : Part
+
+    /** Frase escrita à mão (veja [Tune]), repetida enquanto a camada toca. */
+    class Phrase(val texts: List<String>) : Part
 
     data object Drums : Part
 

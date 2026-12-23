@@ -7,6 +7,9 @@ package app.ressoa.theory.compose
 data class Hit(val start: Int, val length: Int, val symbol: Char)
 
 object Grid {
+    /** O desenho da célula número [index], quando o texto alterna várias separadas por barra. */
+    fun cell(text: String, index: Int): String = if ('|' !in text) text else text.split('|').let { it[index % it.size] }
+
     fun parse(text: String, ticks: Int): List<Hit> {
         require(ticks % text.length == 0) { "grade de ${text.length} passos não cabe em $ticks tiques: $text" }
         val step = ticks / text.length

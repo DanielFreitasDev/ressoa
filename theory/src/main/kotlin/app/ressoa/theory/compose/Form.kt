@@ -56,6 +56,7 @@ object Forms {
 
     /** Escolhe forma, tamanho dos trechos e andamento para caber em [seconds]. */
     fun plan(style: Style, mood: Mood, seconds: Int, rng: Rng): FormPlan {
+        if (style.club != null) return ClubForms.plan(style, mood, seconds, rng)
         val wanted = style.bpm.start + (style.bpm.endInclusive - style.bpm.start) * mood.pace
         val jitter = 1 + (rng.nextDouble() - 0.5) * 0.04
         val target = (wanted * jitter).coerceIn(style.bpm)
@@ -84,7 +85,7 @@ object Forms {
             }
         }
         val best = requireNotNull(options.minByOrNull { it.cost }) { "sem forma para ${style.id} em $seconds s" }
-        return FormPlan(layOut(style, best.form, best.phrases, best.intro, best.outro, rng), best.bpm, 0)
+        return FormPlan(layOut(style, best.form, best.form.map { cellsOf(it, best.phrases, best.intro, best.outro) }, rng), best.bpm, 0)
             .let { it.copy(lengthTicks = it.sections.last().run { start + cells * style.cellTicks }) }
     }
 
@@ -96,7 +97,7 @@ object Forms {
         else -> Style.PHRASE_CELLS * phrases
     }
 
-    private fun layOut(style: Style, form: List<String>, phrases: Int, intro: Int, outro: Int, rng: Rng): List<SectionPlan> {
+    internal fun layOut(style: Style, form: List<String>, sizes: List<Int>, rng: Rng): List<SectionPlan> {
         val lastReturn = form.indexOfLast { it[0] in "AD" }
         val lifts = form.count { it[0] in "AD" } >= 3 && rng.chance(style.lift)
         val visits = mutableMapOf<Char, Int>()
@@ -105,7 +106,7 @@ object Forms {
         return form.mapIndexed { i, token ->
             val letter = token[0]
             val material = when (letter) { 'A', 'D' -> 'A'; 'B', 'E' -> 'B'; 'C' -> 'C'; else -> null }
-            val cells = cellsOf(token, phrases, intro, outro)
+            val cells = sizes[i]
             if (lifts && i == lastReturn) shift = 2
             val visit = material?.let { m -> (visits[m] ?: 0).also { visits[m] = it + 1 } } ?: 0
             val phraseCount = cells / Style.PHRASE_CELLS

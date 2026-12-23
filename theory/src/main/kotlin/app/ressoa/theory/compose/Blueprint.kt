@@ -112,12 +112,16 @@ class Blueprint(
             sections.forEach { s ->
                 val key = tonic + s.transpose
                 val cells: List<List<Chord>> = when (s.kind) {
-                    SectionKind.INTRO -> Roman.phrase(a.question, key).let { if (s.cells < 4) listOf(it.first(), it.last()) else it }
-                    SectionKind.OUTRO -> Roman.phrase(outro, key).takeLast(s.cells)
+                    SectionKind.INTRO -> Roman.phrase(a.question, key).let { p ->
+                        if (s.cells < 4) listOf(p.first(), p.last()) else List(s.cells / 4) { p }.flatten()
+                    }
+                    SectionKind.OUTRO -> (Roman.phrase(a.answer, key).takeIf { s.cells > 4 }.orEmpty() + Roman.phrase(outro,
+                        key)).takeLast(s.cells)
                     SectionKind.BREAK, SectionKind.BUILD ->
                         List(
-                            s.cells / 4,
+                            (s.cells + 3) / 4,
                         ) { i -> Roman.phrase((if (s.kind == SectionKind.BUILD || i % 2 == 1) b else a).question, key) }.flatten()
+                            .takeLast(s.cells)
                     else -> {
                         val period = when (s.material) { 'A' -> a; 'B' -> b; else -> c }
                         s.cadences.flatMap { Roman.phrase(if (it == Cadence.HALF) period.question else period.answer, key) }
@@ -130,7 +134,16 @@ class Blueprint(
                     }
                 }
             }
-            return out
+            return if (style.club == null || tonic in OUT_OF_REACH) out else grounded(out)
+        }
+
+        /** Classes de altura sem nenhuma nota entre 41 e 65 Hz: Dó♯, Ré e Ré♯. */
+        val OUT_OF_REACH = setOf(1, 2, 3)
+
+        /** Na pista, o acorde cuja fundamental fugiria da faixa do grave passa a terça para o baixo. */
+        fun grounded(chords: List<Pair<Int, Chord>>): List<Pair<Int, Chord>> = chords.map { (tick, chord) ->
+            val options = listOf(chord.bass, chord.root) + chord.quality.intervals.drop(1).map { (chord.root + it).mod(12) }
+            tick to chord.copy(bass = options.first { it !in OUT_OF_REACH })
         }
 
         private val MELODIC = setOf(SectionKind.A, SectionKind.B, SectionKind.C, SectionKind.DROP)
