@@ -4,6 +4,7 @@ Canto, harpa e baixo são os da partitura. A introdução junta o primeiro meio 
 para o canto chegar em 6 s. Cordas, coro e violino só seguram as notas que a harpa desenha.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, acordes_das_notas, menos, monta_trechos, move
@@ -44,9 +45,16 @@ def monta() -> Arranjo:
     baixo = a.faixa("BASS", "double-bass", "Contrabaixo", nivel=-2, reverb=0.3)
 
     a.melodia(c(3), c(14) + 1, estrofe)
-    canto_da_volta = a.melodia(c(9), c(14) + 1, volta)
-    a.apojatura(estrofe + c(4) - c(3) + 3, [74, 72], F(1, 8))  # as duas notinhas do c. 4
-    violino.poe(canto_da_volta, transpoe=12)
+    a.melodia(c(9), c(14) + 1, volta)
+    # as notinhas do canto (c. 4, 8, 11 e 12); a figura é curta onde a nota anterior, que cede o tempo, também é
+    a.apojatura(estrofe + c(4) - c(3) + 3, [74, 72], F(1, 8))
+    a.apojatura(estrofe + c(8) - c(3) + F(5, 3), [72, 70], F(1, 24))
+    for em in (estrofe - c(3), volta - c(9)):
+        a.apojatura(em + c(11) + 2, [77], F(1, 12))
+        a.apojatura(em + c(12), [74], F(1, 8))
+    dobra = sorted((s for s in mel.sons if s.inicio >= volta), key=lambda s: s.inicio)  # com as notinhas
+    dobra = [replace(s, duracao=min(s.duracao, p.inicio - s.inicio)) for s, p in zip(dobra, dobra[1:])] + dobra[-1:]
+    violino.poe(dobra, transpoe=12)
 
     # a harpa toca a mão direita do piano: na altura escrita quando está só, uma oitava abaixo quando há canto
     arpejo = monta_trechos(f, trechos, 1)
