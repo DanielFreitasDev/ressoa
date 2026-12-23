@@ -1,0 +1,78 @@
+{
+ "fonte": "085-pop-goes-the-weasel",
+ "trechos": [
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 2880,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "48",
+   "em": 14400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 25920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "24",
+   "ate": "48",
+   "em": 37440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "12",
+   "ate": "18",
+   "em": 48960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1854.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "18",
+   "ate": "24",
+   "em": 53280,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": []
+}

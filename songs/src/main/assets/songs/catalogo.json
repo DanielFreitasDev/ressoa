@@ -2085,6 +2085,36 @@
   "outline": [0,3,72,3,1,72,4,4,74,8,4,72,12,4,77,16,7,76,24,3,72,27,1,72,28,4,74,32,4,72,36,4,79,40,7,77,48,3,72,51,1,72,52,4,84,56,4,81,60,4,77,64,3,76,68,4,74,72,3,82,75,1,82,76,4,81,80,4,77,84,4,79,88,8,77,96,3,72,99,1,72,100,4,74,104,4,72,108,4,77,112,7,76,120,3,72,123,1,72,124,4,74]
  },
  {
+  "numero": 85,
+  "id": "pop-goes-the-weasel",
+  "title": {
+   "pt": "Pop Goes the Weasel",
+   "en": "Pop Goes the Weasel"
+  },
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "1852",
+  "country": {
+   "pt": "Inglaterra",
+   "en": "England"
+  },
+  "category": "mundo-infantil",
+  "curiosity": {
+   "pt": "Era dança de salão. Ninguém cantava: só gritavam o título quando um par passava por baixo dos braços dos outros.",
+   "en": "It began as a ballroom dance with no lyrics: people only shouted the title as a couple ducked under the others' arms."
+  },
+  "source": "Internet Archive (https://archive.org/details/b10252435); conferida com Library of Congress (https://archive.org/details/loc-american-sheet-mus-2023810951-pop-goes-the-weasel)",
+  "sourceLicense": "domínio público (edição de 1854)",
+  "seconds": 43,
+  "key": {
+   "tonic": 7,
+   "minor": false
+  },
+  "outline": [0,4,79,4,2,79,6,4,81,10,2,81,12,2,83,14,2,86,16,2,83,18,4,79,24,4,79,28,2,79,30,4,81,34,2,81,36,6,83,42,4,79,48,4,79,52,2,79,54,4,81,58,2,81,60,2,83,62,2,86,64,2,83,66,4,79,72,4,88,78,4,81,82,2,84,84,6,83,90,4,79]
+ },
+ {
   "numero": 86,
   "id": "o-guarani",
   "title": {

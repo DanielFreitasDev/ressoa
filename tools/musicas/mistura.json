@@ -747,6 +747,16 @@
     "Contrabaixo": [0.0, -5.5],
     "Martelos, caixa e bumbo": [0.0, -6.2]
   },
+  "pop-goes-the-weasel": {
+    "Flauta": [0.0, 0.0],
+    "Caixinha de música": [0.0, 0.0],
+    "Clarinete": [0.0, 0.0],
+    "Pizzicato": [0.0, 0.0],
+    "Sanfona": [0.0, 0.0],
+    "Xilofone": [0.0, 0.0],
+    "Tuba": [0.0, 0.0],
+    "Manivela, bumbo, caixa e prato": [0.0, 0.0]
+  },
   "preludio-em-do": {
     "Harpa, mão direita": [0.0, 0.0],
     "Harpa, mão esquerda": [0.0, -2.8],

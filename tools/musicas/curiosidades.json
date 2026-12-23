@@ -82,6 +82,7 @@
  "ponte-de-londres": [{"nome": "Wikipedia: London Bridge Is Falling Down", "endereco": "https://en.wikipedia.org/wiki/London_Bridge_Is_Falling_Down"}],
  "mary-had-a-little-lamb": [{"nome": "Wikipedia: Mary Had a Little Lamb", "endereco": "https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb"}, {"nome": "Wikipedia: Goodnight, Ladies", "endereco": "https://en.wikipedia.org/wiki/Goodnight,_Ladies"}],
  "parabens-a-voce": [{"nome": "Wikipedia: Happy Birthday to You", "endereco": "https://en.wikipedia.org/wiki/Happy_Birthday_to_You"}],
+ "pop-goes-the-weasel": [{"nome": "Wikipedia: Pop Goes the Weasel", "endereco": "https://en.wikipedia.org/wiki/Pop_Goes_the_Weasel"}],
  "o-guarani": [{"nome": "Wikipedia: A Voz do Brasil", "endereco": "https://pt.wikipedia.org/wiki/A_Voz_do_Brasil"}, {"nome": "Wikipedia: Il Guarany", "endereco": "https://pt.wikipedia.org/wiki/Il_Guarany"}],
  "odeon": [{"nome": "Wikipedia: Odeon (Ernesto Nazareth)", "endereco": "https://pt.wikipedia.org/wiki/Odeon_(Ernesto_Nazareth)"}, {"nome": "Wikipedia: Ernesto Nazareth", "endereco": "https://pt.wikipedia.org/wiki/Ernesto_Nazareth"}],
  "brejeiro": [{"nome": "Wikipedia: Ernesto Nazareth", "endereco": "https://pt.wikipedia.org/wiki/Ernesto_Nazareth"}],
