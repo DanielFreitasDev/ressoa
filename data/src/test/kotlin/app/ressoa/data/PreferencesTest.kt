@@ -50,6 +50,8 @@ class PreferencesTest {
             lastScale = Scale(7, ScaleKind.BLUES),
             kidsMaxVolume = 0.3f,
             speakerProtection = false,
+            songsUseSpot = false,
+            bassHarmonics = false,
             bassVibration = false,
             lastArea = AppArea.CREATE,
         )

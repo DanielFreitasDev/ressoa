@@ -169,4 +169,7 @@ internal interface SpeakerDao {
 
     @Upsert
     suspend fun put(speaker: Speaker)
+
+    @Query("DELETE FROM speakers WHERE deviceKey = :deviceKey")
+    suspend fun delete(deviceKey: String)
 }

@@ -28,4 +28,6 @@ class Speakers internal constructor(private val db: Db) {
     suspend fun get(deviceKey: String): Speaker? = db.io { speakers().find(deviceKey) }
 
     suspend fun save(speaker: Speaker) = db.io { speakers().put(speaker) }
+
+    suspend fun delete(deviceKey: String) = db.io { speakers().delete(deviceKey) }
 }

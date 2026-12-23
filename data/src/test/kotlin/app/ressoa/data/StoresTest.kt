@@ -95,6 +95,9 @@ class StoresTest {
         session.data.speakers.save(flip.copy(syncOffsetMs = 15))
         assertEquals(15, session.data.speakers.observe("aa:bb").first()?.syncOffsetMs)
         assertEquals(2, session.data.speakers.observe().first().size)
+
+        session.data.speakers.delete("aa:bb")
+        assertEquals(listOf("cc:dd"), session.data.speakers.observe().first().map { it.deviceKey })
         session.close()
     }
 }

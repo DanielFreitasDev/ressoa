@@ -42,6 +42,10 @@ data class Settings(
     val lastScale: Scale = Scale(0, ScaleKind.MAJOR),
     val kidsMaxVolume: Float = 0.5f,
     val speakerProtection: Boolean = true,
+    /** O Treme-caixa das músicas usa o ponto medido em cada caixinha. */
+    val songsUseSpot: Boolean = true,
+    /** O grave que a caixinha não alcança vira harmônicos que ela alcança. */
+    val bassHarmonics: Boolean = true,
     val bassVibration: Boolean = true,
     val lastArea: AppArea = AppArea.FREQUENCY,
 )
@@ -80,6 +84,8 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             lastScale = decode(LAST_SCALE, Scale.serializer())?.takeIf { it.tonic in 0..11 } ?: default.lastScale,
             kidsMaxVolume = (raw[KIDS_VOLUME.name] as? Float)?.takeIf { it in 0f..1f } ?: default.kidsMaxVolume,
             speakerProtection = flag(SPEAKER_PROTECTION, default.speakerProtection),
+            songsUseSpot = flag(SONGS_USE_SPOT, default.songsUseSpot),
+            bassHarmonics = flag(BASS_HARMONICS, default.bassHarmonics),
             bassVibration = flag(BASS_VIBRATION, default.bassVibration),
             lastArea = enumOrNull<AppArea>(text(LAST_AREA)) ?: default.lastArea,
         )
@@ -96,6 +102,8 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[LAST_SCALE] = json.encodeToString(Scale.serializer(), value.lastScale)
         out[KIDS_VOLUME] = value.kidsMaxVolume
         out[SPEAKER_PROTECTION] = value.speakerProtection
+        out[SONGS_USE_SPOT] = value.songsUseSpot
+        out[BASS_HARMONICS] = value.bassHarmonics
         out[BASS_VIBRATION] = value.bassVibration
         out[LAST_AREA] = value.lastArea.name
     }
@@ -118,6 +126,8 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val LAST_SCALE = stringPreferencesKey("last_scale")
         val KIDS_VOLUME = floatPreferencesKey("kids_max_volume")
         val SPEAKER_PROTECTION = booleanPreferencesKey("speaker_protection")
+        val SONGS_USE_SPOT = booleanPreferencesKey("songs_use_spot")
+        val BASS_HARMONICS = booleanPreferencesKey("bass_harmonics")
         val BASS_VIBRATION = booleanPreferencesKey("bass_vibration")
         val LAST_AREA = stringPreferencesKey("last_area")
     }
