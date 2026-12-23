@@ -35,3 +35,5 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Porcentagem de CPU não serve de limite](docs/learning/gotcha-custo-em-notas.md): meça em notas simples, na mesma execução.
 - [Teste de tela no módulo do app não acha a atividade do Compose](docs/learning/gotcha-atividade-de-teste-no-app.md): use `debugImplementation`.
 - [`runBlocking` em teste de tela trava para sempre](docs/learning/gotcha-espera-na-thread-da-tela.md): a resposta volta pela mesma thread.
+- [O `FileProvider` lembra as pastas do teste anterior](docs/learning/gotcha-fileprovider-no-robolectric.md): limpe o mapa dele antes de cada teste.
+- [O motor só abre em um carregador de classes por processo](docs/learning/gotcha-motor-em-dois-carregadores.md): use o Robolectric em todas as classes que o tocam.

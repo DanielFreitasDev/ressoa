@@ -270,3 +270,31 @@ tela com o motivo: pular daria a impressão de que o toque foi em outra.
 ## D66. O widget não apaga o que estava sendo montado
 Tocar a favorita pelo widget ou pelo botão rápido guarda a mistura que estava na tela. Ela volta quando a favorita para sem ser mexida, e
 também pode ser pedida de volta na própria tela.
+
+## D67. O app grava o próprio MP4
+O gravador do Android (`MediaMuxer`) não escreve nome, autor nem capa, e não deixa dizer quanto silêncio o codificador pôs no começo. O nosso
+(`Mp4Writer`) escreve, conta o tempo em amostras de som e põe o índice na frente, para o vídeo tocar na conversa antes de baixar inteiro.
+
+## D68. O vídeo sai em H.264, com 30 segundos por padrão
+H.264 abre em qualquer celular e em qualquer conversa; HEVC, não. Uma música de dois minutos passava de 300 MB, que nenhuma conversa aceita.
+O padrão é o trecho mais conhecido, a 16 Mb/s, e "inteiro" continua a um toque.
+
+## D69. Uma tabela diz o trecho famoso de 24 músicas
+Para a maioria, a parte mais cheia (o drop ou o tema) é a que todos conhecem. Em 24, como a Quinta Sinfonia e a Tocata e Fuga, não é, e
+`Famous.kt` diz qual é. O corte começa na primeira nota da frase, e não no compasso: em Parabéns, faltavam as duas primeiras.
+
+## D70. Preparar arquivo é um serviço do próprio app, sem WorkManager
+O pedido nasce de um toque e a pessoa espera por ele: não há o que agendar. O WorkManager traria quatro permissões que o app não usa.
+
+## D71. A licença de avisar só é pedida quando faz falta
+Sem ela o Android esconde o andamento do preparo. O app a oferece no primeiro vídeo ou WAV, com uma tecla "Avisar", e quem recusa recebe o
+arquivo do mesmo jeito. A música tocando não precisa dela.
+
+## D72. O app se oferece para abrir arquivos de tipo desconhecido
+WhatsApp e Drive entregam um `.ressoa` como "arquivo qualquer", sem o nome. O app aparece na lista para esse tipo, confere o conteúdo e
+recusa com um aviso o que não for dele. A leitura tem tetos (5 MB, 30 minutos, 16 faixas, 100 mil notas) e conta os valores antes de montar a
+árvore, para um arquivo malfeito não esgotar a memória.
+
+## D73. Os toques têm o próprio tocador
+Provar um toque na aba Toques não troca a música que estava aberta: ela para, e ao voltar está no mesmo ponto. O arquivo do toque é WAV de
+16 bits, que repete sem o silêncio que o AAC põe nas pontas.

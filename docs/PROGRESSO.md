@@ -32,7 +32,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 - [x] 1. Preparação
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`.
 - [ ] 3. Motor completo, timbres, fontes de músicas e sons (ver a tabela abaixo)
-- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Todas na main. Faltam a conferência de Notas, os acertos de Criar e de compartilhar e a
+- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Todas na main. Faltam a conferência de Notas, os acertos de Criar e a
   tela dividida em Editor, Fábrica e Caixinha. Cada tela mora em um módulo e é ligada no app em `Shell.kt`.
 - [ ] 5. Os 12 efeitos. Placa, Osciloscópio, Água e Alto-falante prontos. A ligação com a música, o modo automático e a escolha do efeito
   também. Faltam Lissajous, Cordas, Formas, Rio de notas, Aurora, Dunas, Constelação e Fogos.
@@ -60,7 +60,7 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | Polimento das 109 e auditoria das curiosidades | na main: 71 melhoras, 82 curiosidades reescritas com fonte |
 | 20 versões eletrônicas de clássicos | na main; falta a conferência de outro agente, junto com a segunda versão das 30 |
 | Editor, Caixinha, Criar e Brincar | na main e conferidos; Brincar, Caixinha, Frequência e Músicas já corrigidos; o resto em `acertos-criar` |
-| 40 toques, aba Toques, compartilhar em M4A, WAV, MIDI, vídeo e `.ressoa` | na main; conferidos; 15 acertos em `exportar` |
+| 40 toques, aba Toques, compartilhar em M4A, WAV, MIDI, vídeo e `.ressoa` | na main; conferidos por outro agente, defeitos corrigidos; falta provar no aparelho |
 | Dois tocadores sobre o mesmo motor e peças de tela comuns (`:playback`, `:sound-ui`) | na main |
 | Osciloscópio, Água, Alto-falante | na main |
 | Música e arquivo do celular movendo os efeitos, modo automático, escolha do efeito, vibração com o grave | na main |
@@ -81,7 +81,6 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 - Ao juntar os efeitos: o retrato da Constelação vira papel de parede.
 - Tela dividida: em 300 dp de largura, Editor e Fábrica perdem peças, e na Caixinha a seta cruza o texto. Usar `PlateSizes.low`, como
   Frequência e Músicas. Editor e Fábrica também trocam de arranjo por conta própria ao girar, e podem perder o que estava aberto.
-- Compartilhar só aparece na aba Ficha do tocador: levar para um lugar sempre à vista.
 - Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
   960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).
 - Músicas ainda tem cópias próprias do desenho das camadas e da fita: usar as de `:sound-ui` (`LayerGlyph`, `DeckTape`).
