@@ -71,12 +71,15 @@ object TechnoScores {
                 perc(Kit.TR909, ".... ..mm . ..mm .... .. mmmm mm m..", Drum.RIDE to "x.x.x.x.x.x.x.x.",
                     Drum.TOM_HIGH to "......x....x....|...x............", gain = -9f, pan = 0.25f),
                 use(Role.PAD, "synth-strings", ".... ..11 1 .... 1111 11 ..11 11 1.."),
-                riff("synth-strings", ".... .... . .... .... .. 1111 .. ...", "c#6:16 | r:16 | b5:16 | g#5:8 r:8", gain = -11f,
+                riff("synth-strings", ".... .... . .... .... .. 11.. 22 ...", "c#6:16 | r:16 | b5:16 | g#5:8 r:8",
+                    "b5:16 | g#5:16 | f#5:16 | e5:16 | g#5:16 | f#5:16 | e5:16 | c#5:16", gain = -11f,
                     pan = -0.25f, reverb = 0.5f),
                 double("lead-soft", ".... .... . .... .... .. 1111 11 ...", semitones = 0, gain = -5f),
                 // Resposta de metais no espaço que o sino deixa.
-                riff("synth-brass", ".... .... . .... .... .. 1111 .. ...",
-                    "r:12 c#5+f#5:1 r:3 | r:12 b4+d#5:2 r:2 | r:12 b4+e5:1 r:3 | r:14 b4+e5:1 r:1", gain = -5f, pan = 0.3f),
+                riff("synth-brass", ".... .... . .... .... .. ..11 22 ...",
+                    "r:12 c#5+f#5:1 r:3 | r:12 b4+d#5:2 r:2 | r:12 b4+e5:1 r:3 | r:14 b4+e5:1 r:1",
+                    "r:12 b4+e5:1 r:3 | r:12 b4+e5:2 r:2 | r:12 b4+d#5:1 r:3 | r:14 b4+e5:1 r:1 | r:12 b4+e5:1 r:3 | " +
+                        "r:12 b4+d#5:2 r:2 | r:12 b4+e5:1 r:3 | r:16", gain = -5f, pan = 0.3f),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -9f)
         },
         factPt = "O nome techno pegou no mundo com uma coletânea britânica de 1988 dedicada aos produtores de Detroit.",
@@ -85,13 +88,14 @@ object TechnoScores {
 
     private const val CELLAR = "e4:2 e4:1 r:1 f4:2 e4:2 g4:2 r:2 f4:2 e4:2 | e4:2 e4:1 r:1 f4:2 e4:2 b4:4 g4:4 | " +
         "e4:2 e4:1 r:1 f4:2 e4:2 g4:2 r:2 d4:2 e4:2 | f4:4 a4:4 c5:6 r:2 | e4:2 e4:1 r:1 f4:2 e4:2 g4:2 r:2 f4:2 e4:2 | " +
-        "g4:2 g4:1 r:1 g4:2 b4:2 e5:6 d5:2 | c5:4 a4:4 f4:8 | e4:12 r:4"
+        "g4:2 g4:1 r:1 f4:2 g4:2 b4:4 d5:4 | c5:4 a4:4 f4:8 | e4:12 r:4"
     private const val SMOKE = "b4:8 g4:8 | e5:16 | c5:8 a4:8 | f5:12 r:4 | g4:8 b4:8 | e5:8 g5:8 | f5:8 c5:8 | g4:4 e4:12"
 
-    private const val CELLAR_DROP = "e5:2 e5:1 r:1 d5:2 e5:2 b4:2 r:2 c5:2 d5:2 | f5:6 e5:2 c5:8 | " +
+    /** Martelo de um compasso: o ritmo não muda, só sobe e desce com o acorde. A quarta barra é a única que respira. */
+    private const val CELLAR_DROP = "e5:2 e5:1 r:1 d5:2 e5:2 b4:2 r:2 c5:2 d5:2 | f5:2 f5:1 r:1 e5:2 f5:2 c5:2 r:2 a4:2 c5:2 | " +
         "e5:2 e5:1 r:1 d5:2 e5:2 b4:2 r:2 c5:2 d5:2 | c5:4 a4:4 f4:6 r:2 | " +
-        "e5:2 e5:1 r:1 d5:2 e5:2 b4:2 r:2 c5:2 d5:2 | g5:6 d5:2 b4:4 d5:4 | f5:4 c5:4 a4:4 c5:4 | " +
-        "e5:12 r:4"
+        "e5:2 e5:1 r:1 d5:2 e5:2 b4:2 r:2 c5:2 d5:2 | g5:2 g5:1 r:1 d5:2 g5:2 b4:2 r:2 d5:2 e5:2 | " +
+        "f5:2 f5:1 r:1 e5:2 f5:2 c5:2 r:2 a4:2 c5:2 | e5:2 e5:1 r:1 d5:2 e5:2 b4:6 r:2"
 
     val HARD_TECHNO = Score(
         5, "ea05-subsolo", "Subsolo", "Basement", ClubStyles.HARD_TECHNO, 138, 4, ScaleKind.PHRYGIAN,
@@ -105,16 +109,22 @@ object TechnoScores {
             "tema2" to CELLAR.vary(2 to "e4:2 g4:1 r:1 g4:2 a4:2 b4:4 g4:4", 6 to "g4:2 b4:1 r:1 b4:2 e5:2 g5:6 e5:2"),
             "fumaça" to SMOKE,
             "gancho" to CELLAR_DROP,
-            "gancho2" to CELLAR_DROP.vary(2 to "f5:6 e5:2 c5:4 f5:4", 4 to "c5:4 a4:4 c5:6 r:2", 6 to "g5:4 b5:2 g5:2 d5:8"),
+            "gancho2" to CELLAR_DROP.vary(
+                2 to "f5:2 f5:1 r:1 e5:2 f5:2 c5:2 r:2 f5:2 a5:2", 4 to "c5:4 a4:4 c5:6 r:2",
+                6 to "g5:2 g5:1 r:1 b5:2 g5:2 d5:2 r:2 g5:2 d5:2", 8 to "e5:2 e5:1 r:1 f5:2 d5:2 e5:6 r:2",
+            ),
             "volta" to CELLAR_DROP.vary(
                 1 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 b4:2 b4:1 b4:1 d5:2 e5:2", 2 to "f5:1 f5:1 f5:1 r:1 e5:2 f5:2 c5:4 a4:2 c5:2",
                 3 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 g4:2 b4:1 b4:1 d5:2 e5:2", 4 to "c5:1 c5:1 c5:1 r:1 a4:2 c5:2 f4:6 r:2",
+                5 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 b4:2 b4:1 b4:1 d5:2 e5:2",
                 6 to "g5:1 g5:1 g5:1 r:1 d5:2 g5:2 b4:4 d5:4", 7 to "f5:2 f5:1 r:1 c5:2 f5:2 a4:4 c5:4",
             ),
             "volta2" to CELLAR_DROP.vary(
                 1 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 b4:2 b4:1 b4:1 d5:2 e5:2", 2 to "f5:1 f5:1 f5:1 r:1 e5:2 f5:2 a5:4 f5:2 c5:2",
                 3 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 g5:2 g5:1 g5:1 f5:2 e5:2", 4 to "c5:1 c5:1 c5:1 r:1 a4:2 c5:2 f5:6 r:2",
+                5 to "e5:1 e5:1 e5:1 r:1 d5:2 e5:2 g5:2 g5:1 g5:1 f5:2 e5:2",
                 6 to "g5:1 g5:1 g5:1 r:1 b5:2 g5:2 d5:4 g5:4", 7 to "f5:2 f5:1 r:1 c5:2 f5:2 a5:4 c5:4",
+                8 to "e5:1 e5:1 e5:1 r:1 f5:2 d5:2 e5:6 r:2",
             ),
             "fim" to "e4:2 e4:1 r:1 f4:2 e4:2 g4:2 r:2 f4:2 e4:2 | e4:2 e4:1 r:1 f4:2 e4:2 b4:4 g4:4 | f4:4 a4:4 f4:4 r:4 | e4:16",
         ),
@@ -134,7 +144,7 @@ object TechnoScores {
             listOf(
                 use(Role.MELODY, "lead-hoover", sound = { it.copy(gainDb = it.gainDb + 3) }),
                 use(
-                    Role.ARPEGGIO, "square", "..11 1111 22 2222 .. 22 3333 33 33 1.", "0.0.1.0.2.0.1.0.",
+                    Role.ARPEGGIO, "square", "..11 1111 22 2222 .. 22 33.. .. 33 1.", "0.0.1.0.2.0.1.0.",
                         "0..0..1.0..2..1.|0..0..1.0..3..2.", "0.01.0.20.01.3.2", sound = { it.copy(gainDb = it.gainDb + 5) },
                     motions = listOf(
                         Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.WAVE, 250f, 4500f, 16),
@@ -143,9 +153,9 @@ object TechnoScores {
                 ),
                 use(Role.BASS, "bass-reese", "1111 1111 .. 1111 .. .. 1111 11 11 11"),
                 use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmmm .. ## xxxx xx xx ml"),
-                perc(Kit.HARD, ".... ..ll .. ..mm .. .. mmmm mm mm ..", Drum.TOM_LOW to "..x..x....x..x..", Drum.RIM to ".x..x..x.x..x..x",
+                perc(Kit.HARD, ".... ..ll .. ..mm .. .. ..mm mm mm ..", Drum.TOM_LOW to "..x..x....x..x..", Drum.RIM to ".x..x..x.x..x..x",
                     gain = -10f, pan = -0.2f),
-                riff("chord-stab", ".... .... .. 1111 .. .. 2222 33 22 ..", 
+                riff("chord-stab", ".... .... .. 1111 .. .. ..22 33 22 ..",
                     "r:6 e4+b4:1 r:9 | r:6 f4+c5:1 r:5 f4+c5:1 r:3 | r:6 e4+b4:1 r:9 | r:6 f4+c5:1 r:5 f4+c5:1 r:3 | " +
                         "r:6 e4+b4:1 r:9 | r:6 g4+d5:1 r:5 g4+d5:1 r:3 | r:6 f4+c5:1 r:9 | r:6 e4+b4:1 r:9",
                     "r:3 e5+b5:1 r:2 e5+b5:1 r:9 | r:3 f5+c5:1 r:2 f5+c5:1 r:9 | r:3 e5+b5:1 r:2 e5+b5:1 r:9 | " +
@@ -153,7 +163,7 @@ object TechnoScores {
                         "r:3 f5+c5:1 r:2 f5+c5:1 r:9 | r:3 e5+b5:1 r:2 e5+b5:1 r:9",
                     "r:3 e5+b5:1 r:12 | r:16 | r:3 f5+c6:1 r:12 | r:16 | r:3 e5+b5:1 r:12 | r:16 | r:3 f5+c6:1 r:12 | r:16",
                     gain = -2f, drive = 0.3f, pan = 0.3f),
-                double("supersaw", ".... .... .. .... .. .. 1111 11 11 ..", gain = -6f),
+                double("supersaw", ".... .... .. .... .. .. 1111 .. 11 ..", gain = -6f),
                 use(Role.PAD, "pad-dark", "1111 .... 11 .... 11 11 .... 11 .. 11"),
                 riff("fx-siren", ".... .... .1 .... .1 .1 .... .. .. ..", "r:16 | r:16 | r:16 | e5:16", gain = -15f, reverb = 0.6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
@@ -166,7 +176,7 @@ object TechnoScores {
         "f5:6 d5:6 bb4:4 | c5:12 r:4"
 
     private const val BEACON_DROP = "g5:6 eb5:6 c5:4 | f5:6 c5:4 eb5:2 f5:4 | eb5:6 ab5:6 g5:4 | f5:12 r:4 | g5:6 eb5:6 c5:4 | " +
-        "f5:6 c6:6 ab5:4 | g5:6 d5:6 f5:4 | eb5:4 d5:4 c5:8"
+        "f5:6 c6:6 ab5:4 | g5:6 d5:6 f5:4 | eb5:8 d5:2 eb5:2 f5:4"
 
     val MELODIC_TECHNO = Score(
         6, "ea06-farol", "Farol", "Lighthouse", ClubStyles.MELODIC_TECHNO, 124, 0, ScaleKind.NATURAL_MINOR,
@@ -179,10 +189,11 @@ object TechnoScores {
             "tema" to BEACON,
             "tema2" to BEACON.vary(2 to "eb5:6 c5:4 d5:2 eb5:4", 6 to "eb5:6 c6:6 bb5:4"),
             "neblina" to "f4:2 ab4:2 c5:2 ab4:2 f5:4 eb5:4 | c5:12 r:4 | eb4:2 g4:2 c5:2 g4:2 eb5:4 d5:4 | bb4:12 r:4 | " +
-                "c5:2 eb5:2 ab5:2 eb5:2 c5:4 eb5:4 | ab5:6 bb5:2 c6:8 | bb5:6 f5:2 d5:8 | eb5:4 d5:4 c5:8",
+                "c5:2 eb5:2 ab5:2 eb5:2 c5:4 eb5:4 | ab5:6 bb5:2 c6:8 | bb5:6 f5:2 d5:8 | d5:4 eb5:4 g5:8",
             "gancho" to BEACON_DROP,
             "gancho2" to BEACON_DROP.vary(
                 2 to "f5:6 ab5:4 g5:2 f5:4", 4 to "f5:6 d5:2 bb4:4 d5:4", 6 to "f5:4 c6:2 f6:6 c6:4", 7 to "bb5:6 g5:6 d5:4",
+                8 to "eb5:4 d5:4 c5:8",
             ),
             "volta" to BEACON_DROP.vary(
                 1 to "g5:2 g5:2 g5:2 eb5:2 eb5:2 eb5:2 c5:2 d5:2", 2 to "f5:2 f5:2 f5:2 c5:4 eb5:2 f5:2 g5:2",
@@ -191,7 +202,7 @@ object TechnoScores {
             "volta2" to BEACON_DROP.vary(
                 1 to "g5:2 g5:2 g5:2 eb5:2 eb5:2 eb5:2 c5:2 d5:2", 2 to "f5:2 f5:2 f5:2 ab5:4 c6:2 ab5:2 f5:2",
                 3 to "eb5:2 ab5:2 c6:2 ab5:4 ab5:2 g5:2 eb5:2", 4 to "f5:6 d5:2 f5:4 bb5:4", 6 to "f5:2 ab5:2 c6:2 f6:6 c6:2 ab5:2",
-                7 to "bb5:2 bb5:2 bb5:2 g5:4 g5:2 f5:2 d5:2",
+                7 to "bb5:2 bb5:2 bb5:2 g5:4 g5:2 f5:2 d5:2", 8 to "g5:4 d5:4 c5:8",
             ),
             "fim" to "g4:6 c5:6 d5:4 | eb5:10 d5:2 c5:4 | bb4:6 g4:6 r:4 | c5:16",
         ),
@@ -220,12 +231,14 @@ object TechnoScores {
                 use(Role.BASS, "bass-reese", "..11 1111 11 .. 2222 ... .. 1122 111"),
                 use(Role.SUB, "sub", "...1 1111 11 .. 1111 ... .. 1111 111"),
                 use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm tt ## mmmm ... ## xxxx mll"),
-                perc(Kit.TECHNO, ".... ..mm mm .. ..mm ... .. mmmm m..", Drum.RIDE to "..x...x...x...x.",
+                perc(Kit.TECHNO, ".... ..mm mm .. ..mm ... .. ..mm m..", Drum.RIDE to "..x...x...x...x.",
                     Drum.CONGA_LOW to "...x......x..x..", gain = -11f),
                 use(Role.HARMONY, "synth-brass", ".... .... .. .. ..11 ... .. 2222 ...", "x---------......", "x-------..x-x---"),
-                use(Role.PAD, "pad-dark", "..11 .... 11 11 .... 111 11 1111 11."),
-                riff("synth-choir", ".... .... .. .. .... .11 11 2222 ...", "g5:16 | ab5:16 | g5:16 | f5:12 r:4",
-                    "eb5:16 | ab4:8 c5:8 | c5:16 | d5:16 | eb5:16 | f5:16 | d5:8 g5:8 | g5:16", gain = -8f,
+                use(Role.PAD, "pad-dark", "..11 .... 11 11 .... 111 11 ..11 11."),
+                riff("synth-choir", ".... .... .. .. .... .33 11 ..22 ...",
+                    "g5:16 | ab5:16 | g5:16 | f5:12 r:4 | g5:16 | ab5:16 | f5:16 | g5:12 r:4",
+                    "eb5:16 | ab4:8 c5:8 | c5:16 | d5:16 | eb5:16 | f5:16 | d5:8 g5:8 | g5:16",
+                    "ab5:16 | f5:16 | g5:16 | f5:12 r:4 | ab5:16 | eb5:16 | f5:16 | g5:12 r:4", gain = -8f,
                     reverb = 0.6f, pan = 0f),
                 double("lead-sharp", ".... .... .. .. .... ... .. 1111 ...", semitones = 0, gain = -6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep", gain = -10f)
@@ -242,8 +255,8 @@ object TechnoScores {
         "r:4 f#5:4 c#5:8 | r:4 d#5:4 g#4:8"
 
     /** O mesmo ciclo de cinco em cinco, agora de cima para baixo e com um vazio no meio: a graça é onde a nota não cai. */
-    private const val GRAIN_DROP = "g#5:1 r:4 d#5:1 r:4 g#5:1 r:5 | r:3 e5:1 r:6 b4:2 r:4 | g#5:1 r:4 d#5:1 r:4 b4:1 r:5 | " +
-        "r:2 a#4:2 r:2 c#5:6 r:4 | g#5:1 r:4 d#5:1 r:4 g#5:1 r:5 | r:3 g#5:1 r:6 b5:2 r:4 | " +
+    private const val GRAIN_DROP = "g#5:1 r:4 d#5:1 r:4 g#5:1 r:5 | r:3 e5:1 r:6 b4:2 r:4 | g#5:1 r:4 d#5:1 r:4 g#5:1 r:5 | " +
+        "r:2 a#4:2 r:2 c#5:6 r:4 | g#5:1 r:4 d#5:1 r:4 g#5:1 r:5 | r:3 e5:1 r:6 b4:2 r:4 | " +
         "a#5:1 r:4 f#5:1 r:4 c#5:1 r:5 | r:2 b4:2 r:2 g#4:6 r:4"
 
     val MINIMAL = Score(
@@ -264,7 +277,7 @@ object TechnoScores {
             ),
             "volta" to GRAIN_DROP.vary(
                 1 to "g#5:1 r:1 g#5:1 r:2 d#5:1 r:2 d#5:1 r:1 g#5:1 r:5", 2 to "r:3 e5:1 r:1 e5:1 r:4 b4:2 r:1 e5:1 r:2",
-                3 to "g#5:1 r:1 g#5:1 r:2 d#5:1 r:2 d#5:1 r:1 b4:1 r:5", 4 to "r:2 a#4:2 r:1 a#4:1 c#5:6 r:4",
+                3 to "g#5:1 r:1 g#5:1 r:2 d#5:1 r:2 d#5:1 r:1 g#5:1 r:5", 4 to "r:2 a#4:2 r:1 c#5:1 c#5:6 r:4",
                 6 to "r:3 g#5:1 r:1 g#5:1 r:4 b5:2 r:1 g#5:1 r:2", 7 to "a#5:1 r:1 a#5:1 r:2 f#5:1 r:2 f#5:1 r:1 c#5:1 r:5",
             ),
             "volta2" to GRAIN_DROP.vary(
@@ -288,22 +301,22 @@ object TechnoScores {
         layers = with(ClubStyles.MINIMAL) {
             listOf(
                 use(Role.MELODY, "mallet"),
-                use(Role.ARPEGGIO, "pluck", ".... ..11 1 2222 11 . 2233 3333 1.", "0.....1.........", "..0..0.....2....|..0..0.......2..",
+                use(Role.ARPEGGIO, "pluck", ".... ..11 1 2222 .1 . 22.. 3333 1.", "0.....1.........", "..0..0.....2....|..0..0.......2..",
                     "0......2..1.....|0......2..1..3..", asRole = Role.COUNTER),
                 use(Role.BASS, "bass-round", ".111 1111 . 1122 .. . 2222 3333 11"),
                 use(Role.DRUMS, Kit.TECHNO.id, "lllm mmmm # mmmm .. # xxxx xxxx ml"),
                 // O detalhe é a música: cada percussão tem um ciclo diferente e quase nunca caem juntas.
-                perc(Kit.TR808, "..mm mmmm . mmmm .. . mmmm mmmm mm",
+                perc(Kit.TR808, "..mm mmmm . mmmm .. . mmmm ..mm mm",
                     Drum.CLAVES to "...x.....x......|......x.........|...x.......x....|.............x..", gain = -11f, pan = -0.5f),
-                perc(Kit.ACOUSTIC, ".... ..mm . ..mm .. . mmmm mmmm m.",
+                perc(Kit.ACOUSTIC, ".... ..mm . ..mm .. . ..mm ..mm m.",
                     Drum.WOODBLOCK to ".x......x.......|....x......x....|..............x.", gain = -13f, pan = 0.5f),
-                perc(Kit.TR909, ".... .... . .... .. . mmmm mmmm ..", Drum.SHAKER to "o.,o.,o.o.,o.,o.",
+                perc(Kit.TR909, ".... .... . .... .. . mm.. mmmm ..", Drum.SHAKER to "o.,o.,o.o.,o.,o.",
                     Drum.CONGA_MUTE to ".......x........|..........x..x..", gain = -11f, pan = 0.2f),
-                riff("glass", ".... .... . .... .1 . 2222 1111 ..", "r:16 | r:5 b6:1 r:10 | r:16 | r:13 g#6:1 r:2",
+                riff("glass", ".... .... . .... .1 . ..22 ..11 ..", "r:16 | r:5 b6:1 r:10 | r:16 | r:13 g#6:1 r:2",
                     "r:7 b6:1 g#6:1 r:7 | r:12 e6:1 r:1 g#6:1 r:1 | r:7 d#6:1 g#6:1 r:7 | r:12 c#6:1 r:1 a#6:1 r:1 | " +
                         "r:7 b6:1 g#6:1 r:7 | r:12 e6:1 r:1 g#6:1 r:1 | r:7 c#6:1 f#6:1 r:7 | r:12 d#6:1 r:1 g#6:1 r:1", gain = -9f,
                     pan = -0.3f, delay = 0.55f),
-                use(Role.PAD, "pad-air", "11.. .... 1 .... 11 1 .... ..11 1."),
+                use(Role.PAD, "pad-air", "11.. .... 1 .... 1. 1 .... 1111 1."),
             ) + fx("fx-sweep", gain = -13f)
         },
         bass = listOf("R.....r.R..r....|R.....r.R..r..5.", "R..r....R.....5.|R..r....R..r..a.", "R.....r.R..r..R.|R..r..r.R....r5."),
@@ -328,7 +341,8 @@ object TechnoScores {
         tunes = mapOf(
             "tema" to SKY,
             "tema2" to SKY.vary(4 to "e5:6 a4:2 c#5:4 e5:4", 6 to "d5:3 g5:3 b5:2 d6:6 c#6:2"),
-            "asa" to "b4:8 d5:8 | c#5:8 e5:8 | d5:8 f#5:8 | c#5:12 r:4 | b4:8 d5:8 | e5:8 a5:8 | c#6:8 a5:4 e5:4 | d5:4 b4:12",
+            "asa" to "d5:6 b4:2 g5:8 | e5:6 c#5:2 a5:8 | f#5:6 d5:2 b5:8 | a5:6 f#5:2 c#5:8 | g5:6 d5:2 b5:8 | " +
+                "c#5:4 e5:4 a5:8 | e5:4 a5:4 c#6:6 a5:2 | f#5:6 d5:2 b4:8",
             "asa2" to "d5:4 b4:4 g4:8 | e5:4 c#5:4 a4:8 | f#5:4 d5:4 b4:8 | a4:4 c#5:4 f#5:8 | g5:4 d5:4 b4:8 | " +
                 "a5:4 e5:4 c#5:8 | e5:8 a5:4 c#6:4 | b5:12 r:4",
             "gancho" to SKY_DROP,
@@ -360,22 +374,22 @@ object TechnoScores {
         layers = with(ClubStyles.TRANCE) {
             listOf(
                 use(Role.MELODY, "supersaw"),
-                use(Role.ARPEGGIO, "pluck", "1111 11 22 2222 ..11 22 3333 3333 1.", "0123012301230123",
+                use(Role.ARPEGGIO, "pluck", "1111 11 22 2222 ..11 22 33.. 3333 1.", "0123012301230123",
                     "0121012301210123|0121012301230321", "0213021302130213|0213021303210213"),
                 use(Role.HARMONY, "synth-choir", ".... .. .1 .... 1111 11 .... 2222 ..", "x---------------", "x-------x-------"),
                 use(Role.BASS, "bass-gallop", "..11 .. .. 1111 .... .. 1111 1111 22"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm .. ## mmmm .... ## xxxx xxxx ml"),
-                perc(Kit.TR909, ".... .. .. ..mm .... .. mmmm mmmm ..", Drum.RIDE to "..x...x...x...x.",
+                perc(Kit.TR909, ".... .. .. ..mm .... .. ..mm ..mm ..", Drum.RIDE to "..x...x...x...x.",
                     Drum.SNARE to "............o..o|.......o........", gain = -10f),
-                use(Role.PAD, "synth-strings", ".... 11 11 1111 1111 11 1111 1111 11"),
-                double("lead-sharp", ".... .. .. .... .... .. 1111 1111 ..", semitones = 0, gain = -7f),
+                use(Role.PAD, "synth-strings", ".... 11 11 1111 1111 11 1111 ..11 11"),
+                double("lead-sharp", ".... .. .. .... .... .. 1111 ..11 ..", semitones = 0, gain = -7f),
                 riff(
                     "bell", "..11 .. .. .... 11.. .. .... ..11 .1",
                     "f#6:3 r:3 d6:3 r:7 | r:16 | a5:3 r:3 d6:3 r:7 | r:16 | e6:3 r:3 b5:3 r:7 | r:16 | a5:3 r:3 c#6:3 r:7 | r:16",
                     gain = -11f, pan = -0.4f, delay = 0.45f,
                 ),
                 // A resposta que o primeiro drop não tinha: sobe quando o tema desce.
-                riff("synth-brass", ".... .. .. .... .... .. 1111 .... ..",
+                riff("synth-brass", ".... .. .. .... .... .. ..11 .... ..",
                     "r:8 d5:4 g5:4 | r:8 e5:4 a5:4 | r:8 f#5:4 b5:4 | a5:8 e5:8 | r:8 d5:4 g5:4 | r:8 g5:4 b5:4 | r:8 e5:4 a5:4 | f#5:16",
                     gain = -5f, pan = 0.3f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep")
@@ -440,27 +454,29 @@ object TechnoScores {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
                 use(
-                    Role.ARPEGGIO, "square", "..11 ..11 11 2222 ..11 22 2222 3333 33 1.", "0.12.01.2.10.213",
-                        "01.2.0.1302.1.0.|01.2.0.1302.1.23", "0.0.3.1.0.2.1.3.|0.0.3.1.2.0.3.21",
+                    Role.ARPEGGIO, "square", "..11 ..11 11 2222 ..11 22 22.. 3333 33 1.", "0.12.01.2.10.213",
+                        "01.2.0.1302.1.0.|01.2.0.1302.1.23", "0.0231.01203.213|0.0231.0120321.3",
                     motions = listOf(
                         Motion(AutomationTarget.LOW_PASS_HZ, Motion.Shape.WAVE, 350f, 9000f, 8),
                         Motion(AutomationTarget.PAN, Motion.Shape.WAVE, -0.6f, 0.6f, 4),
                     ),
                 ),
                 use(Role.BASS, "bass-gallop", ".111 1111 .. 1111 .... .. 1111 2222 11 11"),
-                use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmmm .... ## xxxx xxxx xx ml"),
-                perc(Kit.BRAZIL, ".... ..mm .. ..mm .... .. mmmm mmmm mm m.", Drum.CONGA_MUTE to "...x..x....x..x.",
+                use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmmm .... ## xxxx mmxx xx ml"),
+                perc(Kit.BRAZIL, ".... ..mm .. ..mm .... .. ..mm mmmm mm m.", Drum.CONGA_MUTE to "...x..x....x..x.",
                     Drum.CONGA_OPEN to "x.....x...x.....|.......x......x.", gain = -10f, pan = -0.3f),
-                riff("theremin", ".... .... .. .... 1111 11 .... ..11 .. ..", "r:12 c#6:4 | b5:16 | r:16 | r:12 f#5:4", gain = -13f,
+                riff("theremin", ".... .... .. .... 1111 22 .... ..11 .. ..",
+                    "r:12 d6:4 | b5:16 | r:16 | r:12 g5:4 | r:12 f#5:4 | b5:16 | r:12 d6:4 | c#6:16",
+                    "r:12 c#6:4 | f#5:16 | r:16 | r:12 d6:4 | r:12 c#6:4 | a5:16 | r:12 g5:4 | f#5:16", gain = -13f,
                     reverb = 0.6f, delay = 0.5f, pan = 0.35f),
-                riff("bass-acid", ".... .... .. ..11 .... .. 1111 3333 22 ..", 
+                riff("bass-acid", ".... .... .. ..11 .... .. ..11 ..33 22 ..",
                     "r:8 f#3:1 r:1 a3:1 f#3:1 r:2 c#4:1 r:1 | r:16 | r:8 b3:1 r:1 d4:1 b3:1 r:2 f#3:1 r:1 | r:16 | " +
                         "r:8 f#3:1 r:1 a3:1 f#3:1 r:2 c#4:1 r:1 | r:16 | r:8 g3:1 r:1 b3:1 g3:1 r:2 d4:1 r:1 | r:16",
                     "f#3:1 r:2 f#3:1 r:2 g3:1 r:2 a3:1 r:6 | r:10 g3:1 e3:1 g3:2 r:2",
                     "g3:1 r:2 g3:1 r:2 b3:1 r:2 d4:1 r:6 | r:16 | f#3:1 r:2 f#3:1 r:2 a3:1 r:2 c#4:1 r:6 | r:16 | " +
                         "b3:1 r:2 b3:1 r:2 d4:1 r:2 b3:1 r:6 | r:16 | g3:1 r:2 g3:1 r:2 b3:1 r:2 d4:1 r:6 | r:16",
                     gain = -9f, drive = 0.3f, pan = 0.15f),
-                double("lead-hoover", ".... .... .. .... .... .. 1111 .... .. ..", semitones = 0, gain = -7f),
+                double("lead-hoover", ".... .... .. .... .... .. ..11 .... 11 ..", semitones = 0, gain = -7f),
                 use(Role.PAD, "synth-choir", "11.. .... 11 .... 1111 11 .... 1111 .. 11"),
             ) + fx("fx-riser", "fx-siren", "fx-impact", "fx-sweep", gain = -10f)
         },
