@@ -6,6 +6,7 @@ import app.ressoa.engine.LoudnessMeter
 import app.ressoa.engine.SongRenderer
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
+import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import kotlin.math.PI
@@ -25,20 +26,58 @@ data class Excerpt(val from: Int, val to: Int) {
         private val BEST = listOf(SectionKind.DROP, SectionKind.A, SectionKind.C, SectionKind.B)
 
         /**
-         * O trecho de até [max] segundos que melhor representa a música, em compassos inteiros. Uma música curta vai toda. Entre
-         * trechos do mesmo tipo, vale o de mais notas e, no empate, o primeiro.
+         * O trecho de até [max] segundos que melhor representa a música, com um número inteiro de compassos. Uma música curta vai toda.
+         * Entre trechos do mesmo tipo, vale o de mais notas e, no empate, o primeiro. Se a frase começa antes do compasso, como o
+         * "Pa-ra" de Parabéns, o trecho começa com ela e acaba o mesmo tanto antes, para a volta emendar.
          */
         fun best(song: Song, max: Double = MAX_SECONDS): Excerpt {
             val whole = Excerpt(0, song.lengthTicks)
             if (song.seconds <= max) return whole
             val tempo = TempoMap(song)
             val bars = tempo.barStarts(song.lengthTicks) + song.lengthTicks
-            val places = BEST.firstNotNullOfOrNull { kind ->
-                song.sections.filter { it.kind == kind }.map { mark -> bars.last { it <= mark.tick } }.distinct()
-                    .mapNotNull { window(it, bars, tempo, max) }.ifEmpty { null }
-            } ?: bars.filterIndexed { i, _ -> i % 4 == 0 }.mapNotNull { window(it, bars, tempo, max) }
-            return places.maxByOrNull { song.density(it) } ?: Excerpt(0, tempo.tick(max).toInt())
+            fun windows(marks: List<SectionMark>) =
+                marks.mapNotNull { mark -> bars.lastOrNull { it <= mark.tick } }.distinct().mapNotNull { window(it, bars, tempo, max) }
+            val places = FAMOUS[song.id]?.let { name -> windows(song.sections.filter { it.label == name }.take(1)) }?.ifEmpty { null }
+                ?: BEST.firstNotNullOfOrNull { kind -> windows(song.sections.filter { it.kind == kind }).ifEmpty { null } }
+                ?: bars.filterIndexed { i, _ -> i % 4 == 0 }.mapNotNull { window(it, bars, tempo, max) }
+            val best = places.maxByOrNull { song.density(it) } ?: return Excerpt(0, tempo.tick(max).toInt())
+            val early = song.upbeat(best.from, tempo)
+            return Excerpt(best.from - early, best.to - early)
         }
+
+        /**
+         * Quantos tiques antes do compasso em [bar] começa a frase que entra nele. Ela se separa da anterior por uma respiração, maior
+         * que qualquer uma dentro dela, ou por uma nota final bem mais longa que as suas. Sem essa separação, a melodia só está passando.
+         */
+        private fun Song.upbeat(bar: Int, tempo: TempoMap): Int {
+            if (bar == 0) return 0
+            val length = tempo.meter(bar - 1).barTicks
+            // Quando a melodia descansa, quem entra no compasso é a segunda voz.
+            val voice = listOf(Role.MELODY, Role.COUNTER).flatMap { role -> tracks.filter { it.role == role } }
+                .firstOrNull { track -> track.notes.any { it.start in bar until bar + length } } ?: return 0
+            val before = voice.notes.filter { it.start < bar }.groupBy({ it.start }, { it.end }).toSortedMap()
+            val starts = before.keys.toList() + bar
+            val ends = before.values.map { it.max() }
+            fun rest(i: Int) = (starts[i + 1] - ends[i]).coerceAtLeast(0)
+            fun step(i: Int) = starts[i + 1] - starts[i]
+            var breath = 0
+            var longest = 0
+            for (i in ends.indices.reversed()) {
+                val early = bar - starts[i]
+                if (early > length * MOST_UPBEAT) return 0
+                breath = maxOf(breath, rest(i))
+                longest = maxOf(longest, step(i))
+                if (i == 0 || rest(i - 1) >= BREATH && rest(i - 1) > breath) return early
+                if (step(i - 1) >= maxOf(Song.PPQ.toDouble(), longest * 1.5)) return early
+            }
+            return 0
+        }
+
+        /** Mais que isto antes do compasso já é outra frase, e não a entrada desta. */
+        private const val MOST_UPBEAT = 0.8
+
+        /** Meia semicolcheia de silêncio: menos que isso é só o jeito de tocar. */
+        private const val BREATH = Song.PPQ / 8
 
         /** De [from] até onde couber em [max] segundos, de preferência em grupos de quatro compassos, que é como as frases andam. */
         private fun window(from: Int, bars: List<Int>, tempo: TempoMap, max: Double): Excerpt? {
@@ -76,23 +115,43 @@ internal fun loopOf(song: Song, excerpt: Excerpt, bank: InstrumentBank, progress
     return sound.copyOf(length * 2)
 }
 
+/**
+ * O som de um toque, já no volume certo. Um aviso de um terço de segundo, repetido sem pausa em uma chamada, vira uma metralhadora: ele
+ * toca com a cauda e espera em silêncio até completar [SHORTEST].
+ */
+internal fun ringtoneOf(song: Song, kind: RingtoneKind, bank: InstrumentBank, progress: (Float) -> Unit = {}): FloatArray {
+    val excerpt = Excerpt.best(song, if (kind.loops) Excerpt.MAX_SECONDS else Excerpt.SHORT_SECONDS)
+    val brief = excerpt.frames(song) < SHORTEST
+    val loops = kind.loops && !brief
+    val sound = if (loops) loopOf(song, excerpt, bank, progress) else onceOf(song, excerpt, bank, progress)
+    raise(sound, loops)
+    if (!brief || sound.size >= SHORTEST * 2 && !kind.loops) return sound
+    // Na chamada, a volta tem o tamanho certo mesmo que a cauda seja mais longa.
+    return sound.copyOf(SHORTEST * 2).also { if (sound.size > it.size) fadeOut(it, FADE) }
+}
+
 /** O som de [excerpt] para tocar uma vez só. A música inteira acaba sozinha, com a cauda; um pedaço some aos poucos no fim. */
 internal fun onceOf(song: Song, excerpt: Excerpt, bank: InstrumentBank, progress: (Float) -> Unit = {}): FloatArray {
     val whole = excerpt == Excerpt(0, song.lengthTicks)
     val length = excerpt.frames(song)
     val room = if (whole) length + TAIL else length
     val sound = record(song, bank, 0, room, progress) { it.song.seek(excerpt.from.toDouble()) }
-    if (whole) return sound
-    val frames = sound.size / 2
-    val fade = minOf(FADE, frames)
+    if (!whole) fadeOut(sound, FADE)
+    return sound
+}
+
+private fun fadeOut(sound: FloatArray, frames: Int) {
+    val fade = minOf(frames, sound.size / 2)
     for (i in 0 until fade) {
-        val gain = (0.5 - 0.5 * cos(PI * i / fade)).toFloat()
-        val at = (frames - 1 - i) * 2
+        val gain = ramp(i.toDouble() / fade)
+        val at = sound.size - 2 - i * 2
         sound[at] *= gain
         sound[at + 1] *= gain
     }
-    return sound
 }
+
+/** De 0 a 1 sem quina nas pontas. */
+internal fun ramp(at: Double): Float = if (at >= 1) 1f else (0.5 - 0.5 * cos(PI * at.coerceAtLeast(0.0))).toFloat()
 
 /**
  * Sobe [sound] até o volume dos toques que vêm no app, ou até onde o pico deixar: um trecho calmo de música, no bolso, não se ouviria.
@@ -123,8 +182,9 @@ private const val ALERT_LUFS = -15f
 private const val TOP_DB = -1f
 private const val SILENCE = -70f
 
-private fun Excerpt.frames(song: Song): Int =
-    TempoMap(song).let { ((it.seconds(to) - it.seconds(from)) * AudioEngine.SAMPLE_RATE).roundToInt() }
+internal fun Excerpt.seconds(song: Song): Double = TempoMap(song).let { it.seconds(to) - it.seconds(from) }
+
+internal fun Excerpt.frames(song: Song): Int = (seconds(song) * AudioEngine.SAMPLE_RATE).roundToInt()
 
 /** Guarda até [count] quadros da música, depois de deixar passar [skip]. Devolve menos se ela acabar antes. */
 private fun record(
@@ -147,7 +207,7 @@ private fun record(
 }
 
 /** Encerra o motor quando já há som bastante: em laço, a música nunca acabaria sozinha. */
-private class Enough : RuntimeException() {
+internal class Enough : RuntimeException() {
     override fun fillInStackTrace(): Throwable = this
 }
 
@@ -155,3 +215,6 @@ private class Enough : RuntimeException() {
 private const val LEAD = 960
 private const val FADE = AudioEngine.SAMPLE_RATE * 4 / 10
 private const val TAIL = AudioEngine.SAMPLE_RATE * 4
+
+/** A volta mais curta de um toque, em quadros. */
+internal const val SHORTEST = AudioEngine.SAMPLE_RATE * 3 / 2

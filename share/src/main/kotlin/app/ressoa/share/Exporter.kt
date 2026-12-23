@@ -27,12 +27,7 @@ class Exporter(
     /** O toque vai em WAV: é o único formato que o Android repete sem nenhum silêncio entre uma volta e outra. */
     fun writeRingtone(song: Song, kind: RingtoneKind, file: File, progress: (Float) -> Unit) {
         bank.prepare(song)
-        val sound = if (kind.loops) {
-            loopOf(song, Excerpt.best(song), bank, progress)
-        } else {
-            onceOf(song, Excerpt.best(song, Excerpt.SHORT_SECONDS), bank, progress)
-        }
-        raise(sound, kind.loops)
+        val sound = ringtoneOf(song, kind, bank, progress)
         WavWriter(file, bits = 16).use { it.add(sound, 0, sound.size / 2) }
     }
 

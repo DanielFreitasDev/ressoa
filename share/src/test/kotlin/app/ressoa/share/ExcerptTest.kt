@@ -5,6 +5,7 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.samples.Recordings
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
+import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
@@ -66,6 +67,75 @@ class ExcerptTest {
         val best = Excerpt.best(tune(50))
         assertTrue(best.from % bar == 0 && best.to % bar == 0)
         assertEquals(12 * bar, best.to - best.from)
+    }
+
+    /** Duas notas antes do compasso 9, depois de um descanso: a frase começa nelas. */
+    @Test
+    fun `a frase que comeca antes do compasso entra inteira, e a volta continua certa`() {
+        val plain = tune(60, sections = listOf(section(0, SectionKind.INTRO), section(8, SectionKind.A), section(40, SectionKind.OUTRO)))
+        val start = 8 * bar
+        fun with(rest: IntRange) = plain.copy(
+            tracks = plain.tracks.map { t -> if (t.role == Role.MELODY) t.copy(notes = t.notes.filter { it.start - start !in rest }) else t },
+        )
+        assertEquals(Excerpt(start - 480, start + 12 * bar - 480), Excerpt.best(with(-960..-481)))
+        assertEquals(Excerpt(start, start + 12 * bar), Excerpt.best(plain), "sem respiro, a melodia só está passando")
+        assertEquals(Excerpt(start, start + 12 * bar), Excerpt.best(with(-1920..-1900)), "longe demais para ser a entrada")
+    }
+
+    @Test
+    fun `nas musicas de verdade, a entrada vem junto`() = runBlocking {
+        val songs = SongCatalog(context.assets)
+        val upbeats = mapOf(
+            "parabens-a-voce" to 480, "adeste-fideles" to 480, "danubio-azul" to 480, "o-tannenbaum" to 240, "amazing-grace" to 480,
+            "when-the-saints" to 1440, "ciranda-cirandinha" to 480, "verao" to 0, "jingle-bells" to 0, "ode-a-alegria" to 0,
+        )
+        val found = upbeats.keys.associateWith { id ->
+            val song = songs.load(id)
+            val tempo = TempoMap(song)
+            val from = Excerpt.best(song).from
+            val next = generateSequence(0) { it + tempo.meter(it).barTicks }.first { it >= from }
+            next - from
+        }
+        assertEquals(upbeats, found)
+    }
+
+    @Test
+    fun `a tabela dos trechos conhecidos aponta para secoes que existem e cabem na musica`() = runBlocking {
+        val songs = SongCatalog(context.assets)
+        val known = songs.songs().map { it.id }
+        val faults = FAMOUS.mapNotNull { (id, label) ->
+            if (id !in known) return@mapNotNull "$id: não está no catálogo"
+            val song = songs.load(id)
+            val mark = song.sections.firstOrNull { it.label == label } ?: return@mapNotNull "$id: não tem a seção \"$label\""
+            val best = Excerpt.best(song)
+            val bar = TempoMap(song).meter(mark.tick).barTicks
+            when {
+                best.from < 0 || best.to > song.lengthTicks -> "$id: $best sai da música"
+                mark.tick !in best.from..best.from + bar -> "$id: começa em ${best.from}, e não em ${mark.tick}"
+                best.seconds(song) !in 8.0..30.001 -> "$id: dura ${best.seconds(song)} s"
+                else -> null
+            }
+        }
+        assertTrue(faults.isEmpty(), faults.joinToString("\n"))
+    }
+
+    @Test
+    fun `um aviso curto, posto como chamada, respira entre uma volta e outra`() = runBlocking {
+        val tones = ToneCatalog(context.assets)
+        val bank = SoundBank(Recordings.source(context.assets))
+        val brief = tones.tones().filter { it.seconds < 1.2 }
+        assertTrue(brief.size >= 5)
+        for (tone in brief) {
+            val song = tones.load(tone.id)
+            check(bank.prepare(song).complete)
+            for (kind in RingtoneKind.entries) {
+                val sound = ringtoneOf(song, kind, bank)
+                if (kind.loops) assertEquals(SHORTEST, sound.size / 2, "${tone.id} como $kind") else assertTrue(sound.size / 2 >= SHORTEST)
+                assertTrue((sound.size - 960 until sound.size).all { abs(sound[it]) < 1e-3f }, "${tone.id} como $kind não acaba em silêncio")
+            }
+        }
+        val long = ringtoneOf(tune(2), RingtoneKind.CALL, synthBank())
+        assertEquals(4 * 48_000, long.size / 2, "o que já dura bastante continua sem pausa")
     }
 
     @Test
