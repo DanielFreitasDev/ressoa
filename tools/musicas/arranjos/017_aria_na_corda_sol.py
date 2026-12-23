@@ -6,13 +6,18 @@ repetição, e o oboé dobra o violino na subida do fim.
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, acordes_das_notas, monta_trechos, toca
+from arranjo import Arranjo, Fonte, acordes_das_notas, cifra, monta_trechos, toca
 from levadas import camada, sem_choques
 
 # A fonte escreve as casas 1 (c. 6) e 2 (c. 7) em seguida: cada volta pula a que não é dela.
 #             de, até, onde começa na música
 TRECHOS = [(F(0), F(24), F(0)), (F(0), F(20), F(24)), (F(24), F(76), F(44))]
 VOLTA, PARTE_2, CLIMAX, FIM = F(24), F(48), F(76), F(96)
+
+# Onde a leitura automática, de tempo em tempo, tomou nota presa ou de passagem por nota do acorde. Conferido nas quatro vozes.
+# Os da primeira parte valem nas duas voltas. No c. 3, o Mi preso das violas desce para Ré# no meio do primeiro tempo.
+ACORDES_PARTE_1 = {F(1): "D/C#", F(4): "G", F(17, 2): "D#dim/F#", F(17): "D/C#", F(35, 2): "A/C#", F(20): "A", F(41, 2): "D"}
+ACORDES_SUBIDA = {F(69): "Bm7/D", F(139, 2): "E7", F(73): "G", F(82): "D", F(87): "G/F#", F(91): "D", F(183, 2): "G", F(92): "D/A"}
 
 
 def monta() -> Arranjo:
@@ -41,9 +46,14 @@ def monta() -> Arranjo:
     fundo.poe([s for s in vozes[3] if s.inicio == FIM - 2])  # o último Ré já é grave: aqui o contrabaixo toca em uníssono, com arco
     oboe.poe([s for s in violino if s.inicio >= CLIMAX])
 
-    harmonia = a.acordes(acordes_das_notas([s for v in vozes for s in v], F(0), FIM, F(1)))
-    orgao.poe(sem_choques(camada(harmonia, VOLTA, PARTE_2, (50, 66)), vozes[0] + vozes[1]))
-    orgao.poe(sem_choques(camada(harmonia, F(64), FIM, (50, 66)), vozes[0] + vozes[1]))
+    obra = [s for v in vozes for s in v]
+    lidos = dict(acordes_das_notas(obra, F(0), FIM, F(1)))
+    for t, nome in [*ACORDES_PARTE_1.items(), *((t + VOLTA, c) for t, c in ACORDES_PARTE_1.items()), *ACORDES_SUBIDA.items()]:
+        lidos[t] = cifra(nome)
+    harmonia = a.acordes(sorted(lidos.items(), key=lambda x: x[0]))
+    # o órgão desvia das quatro vozes, não só dos violinos
+    orgao.poe(sem_choques(camada(harmonia, VOLTA, PARTE_2, (50, 66)), obra))
+    orgao.poe(sem_choques(camada(harmonia, F(64), FIM, (50, 66)), obra))
 
     a.excecao("tom", "a partitura está em Ré maior e termina em Ré, mas as quatro vozes de Bach passam tanto tempo na dominante "
                      "que, sozinhas, já dão Lá maior ao detector", em=0)
