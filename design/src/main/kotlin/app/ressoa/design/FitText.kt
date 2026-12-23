@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -40,18 +41,27 @@ fun FitText(text: String, style: TextStyle, color: Color, modifier: Modifier = M
 
 /**
  * Texto que se estreita antes de quebrar: usa o corte mais largo de [cuts] que couber em uma linha e, se nem o mais estreito couber,
- * passa para duas. A altura das letras não muda, então uma lista de nomes curtos e compridos continua alinhada.
+ * passa para duas. A altura das letras não muda, então uma lista de nomes curtos e compridos continua alinhada. Com [single], fica em uma
+ * linha: o corte mais estreito encolhe até caber.
  */
 @Composable
-fun SnugText(text: String, cuts: List<TextStyle>, color: Color, modifier: Modifier = Modifier) {
+fun SnugText(text: String, cuts: List<TextStyle>, color: Color, modifier: Modifier = Modifier, single: Boolean = false) {
     val measurer = rememberTextMeasurer(cuts.size + 1)
     var shown by remember { mutableStateOf<TextLayoutResult?>(null) }
     Layout({}, modifier.semantics { this.text = AnnotatedString(text) }.drawBehind { shown?.let { drawText(it, color) } }) { _, room ->
         val best = cuts.firstNotNullOfOrNull { cut -> measurer.measure(text, cut, maxLines = 1, softWrap = false).takeIf { it.size.width <= room.maxWidth } }
-            ?: measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = room.maxWidth))
+            ?: if (single) measurer.squeeze(text, cuts.last(), room.maxWidth)
+            else measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(maxWidth = room.maxWidth))
         shown = best
         layout(best.size.width.coerceAtLeast(room.minWidth), best.size.height.coerceAtLeast(room.minHeight)) {}
     }
+}
+
+/** Uma linha de [room] pixels: a letra encolhe até pouco mais da metade e, se ainda assim sobrar texto, ele é cortado com reticências. */
+private fun TextMeasurer.squeeze(text: String, cut: TextStyle, room: Int): TextLayoutResult {
+    val full = measure(text, cut, maxLines = 1, softWrap = false).size.width
+    val scale = (0.985f * room / full).coerceAtLeast(0.6f)
+    return measure(text, cut.copy(fontSize = cut.fontSize * scale), TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = room))
 }
 
 /** A letra cresce com a do sistema só até [largest]: em peças de tamanho fixo e iguais, mantém todas com o mesmo corpo. */

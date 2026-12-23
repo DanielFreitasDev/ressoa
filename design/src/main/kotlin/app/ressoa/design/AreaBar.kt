@@ -5,9 +5,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,8 +31,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 data class AreaTab(val label: String, val icon: ImageVector)
@@ -42,7 +47,7 @@ data class AreaTab(val label: String, val icon: ImageVector)
 fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent: State<Color>, modifier: Modifier = Modifier, vertical: Boolean = false) {
     val m = Ressoa.material
     val at by animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "marcador")
-    val content: @Composable (Modifier) -> Unit = { cell ->
+    val content: @Composable (Modifier, TextStyle) -> Unit = { cell, letter ->
         tabs.forEachIndexed { i, tab ->
             val on = i == selected
             Column(
@@ -51,13 +56,11 @@ fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent:
                 verticalArrangement = Arrangement.Center,
             ) {
                 Icon(tab.icon, null, Modifier.size(24.dp), tint = if (on) m.grain else m.resting)
-                Text(
-                    tab.label, style = RessoaType.material.labelSmall, color = if (on) m.grain else m.resting,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp),
-                )
+                Text(tab.label, Modifier.padding(top = 3.dp), if (on) m.grain else m.resting, style = letter, maxLines = 1, softWrap = false)
             }
         }
     }
+    val labels = tabs.map { it.label }
     if (vertical) {
         Column(
             modifier.width(84.dp).fillMaxHeight().selectableGroup().drawBehind {
@@ -65,16 +68,33 @@ fun AreaBar(tabs: List<AreaTab>, selected: Int, onSelect: (Int) -> Unit, accent:
                 val y = step * (at + 0.5f)
                 drawLine(accent.value, Offset(2.dp.toPx(), y - 14.dp.toPx()), Offset(2.dp.toPx(), y + 14.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
             },
-        ) { content(Modifier.weight(1f).fillMaxWidth()) }
+        ) { content(Modifier.weight(1f).fillMaxWidth(), letterFor(labels, 84.dp - SIDE * 2)) }
     } else {
-        Row(
-            modifier.fillMaxWidth().height(58.dp).selectableGroup().drawBehind {
-                engravedLine(m, 0f)
-                val step = size.width / tabs.size
-                val x = step * (at + 0.5f)
-                drawLine(accent.value, Offset(x - 16.dp.toPx(), 1.5.dp.toPx()), Offset(x + 16.dp.toPx(), 1.5.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
-            },
-            verticalAlignment = Alignment.CenterVertically,
-        ) { content(Modifier.weight(1f).fillMaxHeight()) }
+        BoxWithConstraints(modifier.fillMaxWidth().height(58.dp)) {
+            val letter = letterFor(labels, maxWidth / tabs.size - SIDE * 2)
+            Row(
+                Modifier.fillMaxSize().selectableGroup().drawBehind {
+                    engravedLine(m, 0f)
+                    val step = size.width / tabs.size
+                    val x = step * (at + 0.5f)
+                    drawLine(accent.value, Offset(x - 16.dp.toPx(), 1.5.dp.toPx()), Offset(x + 16.dp.toPx(), 1.5.dp.toPx()), 3.dp.toPx(), StrokeCap.Round)
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) { content(Modifier.weight(1f).fillMaxHeight(), letter) }
+        }
+    }
+}
+
+private val SIDE = 3.dp
+
+/** A mesma letra para todos os nomes: a mais larga em que o maior deles cabe em [room]. Só encolhe se nem a mais estreita couber. */
+@Composable
+private fun letterFor(labels: List<String>, room: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(labels, room, density, measurer) {
+        val most = with(density) { room.toPx() }
+        fun widest(cut: TextStyle) = labels.maxOf { measurer.measure(it, cut, maxLines = 1, softWrap = false).size.width }
+        RessoaType.labelCuts.firstOrNull { widest(it) <= most } ?: RessoaType.labelCuts.last().let { it.copy(fontSize = it.fontSize * (most / widest(it))) }
     }
 }

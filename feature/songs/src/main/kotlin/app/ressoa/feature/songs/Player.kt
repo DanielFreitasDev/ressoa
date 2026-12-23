@@ -72,6 +72,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.Ribbon
+import app.ressoa.design.SnugText
 import app.ressoa.design.SongShape
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
@@ -138,9 +139,10 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
     }
     val panel = state.panel.takeIf { it in panels } ?: PlayerPanel.SKIN
     PlayerFrame(state, state.deck, onFullScreen) { sizes, clear, onSleep ->
-        Plate(state, state.deck, title, playing, deck.skin.shape, glow, sizes, clear, onFullScreen, onSleep) {
+        val share = { state.heard(title)?.let(onShare) ?: Unit }
+        Plate(state, state.deck, title, playing, deck.skin.shape, glow, sizes, clear, onFullScreen, onSleep, share) {
             val tall = panel == PlayerPanel.LIVE || panel == PlayerPanel.ALONG || panel == PlayerPanel.ABOUT
-            SupportLine(state, deck, song, title, panel, sizes, onShare)
+            SupportLine(state, deck, song, title, panel, sizes, share)
             // Deitado, o piano e a ficha precisam da altura da fita.
             if (!(sizes.short && tall)) SongTape(state, deck, glow)
             PlateTabs(panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs)
@@ -218,10 +220,14 @@ private fun <T : Any> briefly(value: T?): T? = produceState(value, value) {
 @Composable
 private fun ColumnScope.Plate(
     state: SongsState, deck: Deck, title: String, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, clear: Modifier,
-    onFullScreen: () -> Unit, onSleep: () -> Unit, content: @Composable ColumnScope.() -> Unit,
+    onFullScreen: () -> Unit, onSleep: () -> Unit, onShare: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) {
+    val aside = onShare?.takeIf { sizes.crowded() }
     if (!sizes.low) {
-        Title(title, sizes)
+        if (aside == null) Title(title, sizes) else Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.Bottom) {
+            Title(title, sizes, Modifier.weight(1f), beside = 60.dp)
+            ShareKey(aside)
+        }
         Column(clear, horizontalAlignment = Alignment.CenterHorizontally) {
             content()
             Transport(state, deck, playing, wave, glow, sizes, onSleep)
@@ -230,6 +236,7 @@ private fun ColumnScope.Plate(
     }
     Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Title(title, sizes, Modifier.weight(1f))
+        if (aside != null) ShareKey(aside)
         IconButton(onFullScreen) {
             Icon(RessoaIcons.FullScreen, stringResource(R.string.player_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
         }
@@ -248,6 +255,14 @@ private fun ColumnScope.Plate(
     }
 }
 
+/** Com a letra grande ou em uma tira de tela dividida, a linha de quem compôs não divide lugar com Compartilhar, que sobe até o título. */
+@Composable
+private fun PlateSizes.crowded(): Boolean = low || LocalDensity.current.fontScale > 1.4f
+
+@Composable
+private fun ShareKey(onShare: () -> Unit, modifier: Modifier = Modifier) =
+    QuietAction(stringResource(R.string.player_share), RessoaIcons.Share, onShare, modifier, bare = true)
+
 /** Uma barra a cada 4 dp, mais ou menos, na largura de um celular em pé. */
 private const val TAPE_BARS = 80
 
@@ -256,19 +271,23 @@ private fun tapeBars(volume: FloatArray?): FloatArray {
     return FloatArray(TAPE_BARS) { i -> (full[i * full.size / TAPE_BARS] + full[(i * full.size + full.size / 2) / TAPE_BARS]) / 2 }
 }
 
-/** Uma ou duas linhas, encolhendo só se não couber. A areia corre rente às letras. */
+/** Uma ou duas linhas, encolhendo só se não couber. A areia corre rente às letras ou, se há uma tecla ao lado, passa por cima das duas. */
 @Composable
-private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier) {
+private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier, beside: Dp = 0.dp) {
     val style = RessoaType.material.headlineLarge
     val island = rememberStageIsland()
     val smallest = with(LocalDensity.current) { 17.dp.toSp() }
+    val key = with(LocalDensity.current) { beside.toPx() }
     val room = if (sizes.low) Modifier.height(48.dp) else Modifier.heightIn(max = sizes.number * 1.25f)
     Box(modifier.fillMaxWidth().then(room).padding(start = 20.dp, end = if (sizes.low) 4.dp else 20.dp, bottom = 2.dp), Alignment.BottomStart) {
         Text(
             text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
             color = Ressoa.material.grain, style = style, autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
             maxLines = 2, overflow = TextOverflow.Ellipsis,
-            onTextLayout = { layout -> island.resize((0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f) },
+            onTextLayout = { layout ->
+                val edge = (0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f
+                island.resize(if (key > 0f) layout.size.width + key else edge)
+            },
         )
     }
 }
@@ -276,7 +295,7 @@ private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier
 /** De quem é a música, a estrela e, à direita, o que dá para fazer na aba aberta. */
 @Composable
 private fun SupportLine(
-    state: SongsState, deck: DeckState, song: CatalogSong?, title: String, panel: PlayerPanel, sizes: PlateSizes, onShare: (Song) -> Unit,
+    state: SongsState, deck: DeckState, song: CatalogSong?, title: String, panel: PlayerPanel, sizes: PlateSizes, onShare: () -> Unit,
 ) {
     val m = Ressoa.material
     val favorites by state.favorites.collectAsStateWithLifecycle()
@@ -298,9 +317,9 @@ private fun SupportLine(
     }
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            FitText(
-                text, RessoaType.readout, if (deck.failed || skipped != null) m.warning else m.resting,
-                Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite },
+            SnugText(
+                text, RessoaType.readoutCuts, if (deck.failed || skipped != null) m.warning else m.resting,
+                Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite }, single = true,
             )
             if (song != null) FavoriteStar(song.id in favorites, { state.toggleFavorite(song.id) }, Modifier.wrapContentHeight(unbounded = true))
         }
@@ -316,9 +335,10 @@ private fun SupportLine(
                     { state.deck.setLayer(Layer.MELODY, off) }, action, bare,
                 )
             }
-            panel == PlayerPanel.ABOUT ->
-                QuietAction(stringResource(R.string.player_share), RessoaIcons.Share, { state.heard(title)?.let(onShare) }, action, bare)
-            else -> QuietAction(stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, action, bare)
+            else -> {
+                if (!sizes.crowded()) ShareKey(onShare, action)
+                QuietAction(stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, action, bare = true)
+            }
         }
     }
 }

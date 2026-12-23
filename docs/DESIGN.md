@@ -69,7 +69,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `PlateHeader`, `PlateRow`, `PlateToggle`, `PlateField` | alto de uma tela sem palco; linha gravada; chave; campo de texto |
 | `TimbreGlyph` (em `:sound-ui`) | a forma do timbre em miniatura, a mesma do disco |
 | `TimbreSheet`, `SoundPrint` (em `:sound-ui`) | a gaveta de timbres: o primeiro toque deixa ouvir, o segundo escolhe; o risco de cada timbre, tirado do próprio som |
-| `SnugText`, `FitText`, `TextStyle.upTo` | texto que se estreita e depois quebra; que encolhe até caber; que cresce só até um tamanho |
+| `SnugText`, `FitText`, `TextStyle.upTo` | texto que se estreita e depois quebra (com `single`, encolhe em vez de quebrar); que encolhe até caber; que cresce só até um tamanho |
 
 Os valores que mudam a cada quadro entram como função (`() -> Float`, `State<Color>`) e são lidos no desenho, não na
 composição. É isso que mantém 120 quadros por segundo.
@@ -182,7 +182,8 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 - Tocar uma linha abre o palco: a lista desce e a tela vira o tocador, com o título pousado na areia.
 - **Tocador:** título, compositor e ano, `Ribbon`, abas (Roupagem, Variar, Camadas, Andamento, Junto, Ficha), faixa da aba, disco com
   anterior e próxima. Andamento tem velocidade, tom e trecho repetido (marcado na própria fita). Junto troca a faixa pelo
-  `Piano`, com as teclas acendendo um pouco antes.
+  `Piano`, com as teclas acendendo um pouco antes. À direita de quem compôs ficam Compartilhar e a lista, em qualquer aba; com letra
+  grande ou em uma tira, Compartilhar sobe para o lado do título.
 - **Eletrônica:** as abas ganham "Ao vivo", com grave, agudo e filtro em `Fader`, repetir 1, 2 ou 4 compassos e a tecla larga
   "Soltar o drop", que se arma na subida.
 - **Do meu celular:** arquivos abertos pelo seletor do Android; no lugar do contorno, o desenho do volume da faixa. O tocador de

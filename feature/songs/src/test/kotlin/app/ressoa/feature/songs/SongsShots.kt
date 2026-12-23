@@ -215,7 +215,7 @@ class SongsShots {
         state.deck.setSkin(Skin.CHIPTUNE)
         ready()
         state.deck.setLayer(Layer.BASS, false)
-        shots.take("ficha-enviada", listOf(Look.DARK), act = { onNodeWithText("Compartilhar").performClick() }) { Screen() }
+        shots.take("ficha-enviada", listOf(Look.DARK), act = { onNodeWithContentDescription("Compartilhar").performClick() }) { Screen() }
         val heard = state.deck.state.value.song!!
         val sent = shared!!
         assertEquals("Für Elise", sent.title)
