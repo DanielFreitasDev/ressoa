@@ -1,0 +1,114 @@
+package app.ressoa.theory.tracks
+
+import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Kit
+import app.ressoa.theory.Note
+import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
+import app.ressoa.theory.Song
+import app.ressoa.theory.Timbres
+import app.ressoa.theory.compose.ClubStyles
+import app.ressoa.theory.compose.Critic
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** As 30 faixas eletrônicas do catálogo, lidas dos arquivos que vão para o app. */
+class TracksTest {
+    private val folder = File("..", Tracks.FOLDER)
+    private val songs: List<Pair<Score, Song>> = Tracks.all.map { it to Song.decode(File(folder, "${it.id}.json").readText()) }
+
+    private fun melody(song: Song): List<Note> = song.track(Role.MELODY)!!.notes
+
+    @Test
+    fun `são 30, uma por estilo, na ordem do pedido`() {
+        assertEquals((1..30).toList(), Tracks.all.map { it.number })
+        assertEquals(ClubStyles.all.map { it.id }, Tracks.all.map { it.style.id })
+        Tracks.all.forEach { assertTrue(it.id.startsWith("ea%02d-".format(it.number)), it.id) }
+        listOf(Tracks.all.map { it.id }, Tracks.all.map { it.pt }, Tracks.all.map { it.en }).forEach { assertEquals(30,
+            it.distinct().size) }
+    }
+
+    @Test
+    fun `os arquivos são os que o gerador escreve`() {
+        Tracks.files().forEach { (name, text) ->
+            assertTrue(File(folder, name).readText() == text, "$name está desatualizado: rode o `gravar` de Tracks.kt")
+        }
+    }
+
+    @Test
+    fun `passam em todas as regras`() {
+        val problems = songs.flatMap { (score, song) -> Critic.failures(song).map { "${score.id}: ${it.rule} (${it.detail})" } }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    @Test
+    fun `têm a duração, o andamento e o tamanho combinados`() {
+        val bpm = listOf(
+            122, 120, 125, 130, 138, 124, 126, 138, 145, 126, 128, 128, 124, 140, 150, 175, 174, 165, 132, 132, 140, 145, 150, 128, 120,
+                100,
+            130, 122, 112, 85,
+        )
+        songs.zip(bpm).forEach { (pair, wanted) ->
+            val (score, song) = pair
+            assertEquals(wanted.toDouble(), song.tempos.single().bpm, score.id)
+            assertTrue(Tracks.seconds(song) in 120.0..240.0, "${score.id}: ${Tracks.seconds(song)} s")
+            assertTrue(song.tracks.size in 6..16, "${score.id}: ${song.tracks.size} faixas")
+            assertTrue(File(folder, "${score.id}.json").length() < 300_000, score.id)
+        }
+    }
+
+    @Test
+    fun `usam timbres que existem, dentro da faixa de cada um`() {
+        songs.forEach { (score, song) ->
+            song.tracks.forEach { t ->
+                val where = "${score.id}, ${t.timbre}"
+                if (t.role == Role.DRUMS) {
+                    assertNotNull(Kit.byId(t.timbre), where)
+                    assertTrue(t.notes.all { Drum.byMidi(it.pitch) != null }, where)
+                } else {
+                    val info = assertNotNull(Timbres[t.timbre], where)
+                    assertTrue(!info.sampled || t.timbre == "piano", "$where: a faixa eletrônica é de síntese")
+                    assertTrue(t.notes.all { it.pitch in info.low..info.high }, "$where sai da faixa")
+                }
+                assertTrue(t.notes.all { it.velocity in 1..127 && it.length > 0 && it.start >= 0 && it.end <= song.lengthTicks }, where)
+            }
+        }
+    }
+
+    @Test
+    fun `nenhum tema se repete, nem transposto`() {
+        val openings = songs.map { (_, song) ->
+            // Ritmo e intervalos das 8 primeiras notas: é o que se assobia.
+            melody(song).take(8).zipWithNext { a, b -> (b.start - a.start) to (b.pitch - a.pitch) }
+        }
+        assertEquals(30, openings.distinct().size)
+        assertEquals(30, songs.map { (_, s) -> melody(s).map { it.start to it.pitch } }.distinct().size)
+    }
+
+    @Test
+    fun `têm harmonia e forma próprias`() {
+        val shapes = songs.map { (_, s) -> s.sections.map { it.kind to it.tick } to s.key }
+        assertEquals(30, shapes.distinct().size)
+        val harmonies = songs.map { (_, s) -> s.key to s.chords.take(12).map { it.chord } }
+        assertEquals(30, harmonies.distinct().size)
+    }
+
+    @Test
+    fun `a mesa se move em todas elas e o último drop tem mais notas que o primeiro`() {
+        songs.forEach { (score, song) ->
+            val moving = song.tracks.flatMap { t -> t.automation.filter { lane -> lane.points.map { it.value }.distinct().size > 2 } }
+            assertTrue(moving.any { it.target == AutomationTarget.LOW_PASS_HZ }, "${score.id} sem filtro em movimento")
+            fun density(index: Int): Double {
+                val from = song.sections[index].tick
+                val to = song.sections.getOrNull(index + 1)?.tick ?: song.lengthTicks
+                return song.tracks.sumOf { t -> t.notes.count { it.start in from until to } } / (to - from).toDouble()
+            }
+            val drops = song.sections.indices.filter { song.sections[it].kind == SectionKind.DROP }
+            assertTrue(drops.maxOf { density(it) } > density(drops.first()), "${score.id}: o drop não cresce")
+        }
+    }
+}
