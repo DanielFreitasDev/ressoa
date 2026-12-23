@@ -209,6 +209,7 @@ void PluckedString::render(float* out, int n) {
 // ---- filtros ----
 
 void RampedFilter::reset() {
+  kind_ = VoiceFilter::Off;  // a voz é reaproveitada, e o próximo timbre pode não ter filtro
   memory_ = {};
   logCut_ = resonance_ = -1.0f;
   gStep_ = kStep_ = 0.0f;

@@ -757,6 +757,44 @@ CASO("vozes: 200 conjuntos de parâmetros sorteados, com absurdos no meio, dão 
   CONFERE(mudos < 20, "%d", mudos);
 }
 
+CASO("vozes: a vaga deixada por um timbre toca o próximo como se fosse nova") {
+  const auto kFaixa = static_cast<float>(VoiceFilter::BandPass), kEscada = static_cast<float>(VoiceFilter::Ladder);
+  const Ajustes cheio = {{osc(0, param::kOscWave), 3.0f}, {osc(1, param::kOscLevel), 0.7f}, {osc(1, param::kOscWave), 2.0f},
+                         {filtro(0, param::kFilterKind), kFaixa}, {filtro(0, param::kFilterCut), 6000.0f},
+                         {filtro(1, param::kFilterKind), kEscada}, {filtro(1, param::kFilterCut), 300.0f},
+                         {filtro(1, param::kFilterRes), 0.7f}, {param::kVowelMix, 1.0f}, {param::kVowel, 2.0f},
+                         {param::kDriveKind, 1.0f}, {param::kDriveDb, 24.0f}, {param::kModalLevel, 0.8f},
+                         {param::kStringLevel, 0.8f}, {fm(1, 0), 3.0f}, {param::kAmpSustain, 1.0f}};
+  const std::vector<std::pair<const char*, Ajustes>> timbres = {
+      {"seno liso", {{osc(0, param::kOscWave), 0.0f}}},
+      {"serra em uníssono", kSerra7},
+      {"serra com um filtro", {{osc(0, param::kOscWave), 3.0f}, {filtro(0, param::kFilterKind), 1.0f}, {filtro(0, param::kFilterCut), 900.0f}}},
+      {"serra com vogal", {{osc(0, param::kOscWave), 3.0f}, {param::kVowelMix, 1.0f}, {param::kVowel, 0.5f}}},
+      {"seno distorcido", {{param::kDriveKind, 1.0f}, {param::kDriveDb, 12.0f}}},
+      {"lâminas", {{osc(0, param::kOscLevel), 0.0f}, {param::kModalLevel, 1.0f}}},
+      {"corda", {{osc(0, param::kOscLevel), 0.0f}, {param::kStringLevel, 1.0f}}},
+      {"FM", {{osc(1, param::kOscWave), 0.0f}, {fm(1, 0), 2.0f}}},
+  };
+  // As duas mesas gastam os mesmos sorteios e o mesmo tempo: só muda quem ocupou as vagas antes.
+  auto depoisDe = [](const Ajustes& antes, const Ajustes& agora) {
+    Palco p;
+    p.sintese(0, antes);
+    for (int i = 0; i < VoicePool::kVoices; ++i) p.toca(0, i, static_cast<float>(40 + i % 40));
+    p.grava(0.05);
+    p.cala(0);
+    p.grava(0.3);
+    p.sintese(0, agora);
+    p.toca(0, 1000, 57.0f);
+    return p.grava(0.4);
+  };
+  for (const auto& [nome, agora] : timbres) {
+    const Som limpa = depoisDe(agora, agora), usada = depoisDe(cheio, agora);
+    double maior = 0.0;
+    for (size_t i = 0; i < limpa.l.size(); ++i) maior = std::max(maior, std::abs(static_cast<double>(limpa.l[i]) - static_cast<double>(usada.l[i])));
+    CONFERE(maior == 0.0, "%s: difere %.1f dBFS", nome, db(maior));
+  }
+}
+
 CASO("vozes: troca de instrumento deixa a nota antiga terminar e avisa quando ninguém o usa") {
   Palco p;
   const auto* antigo = p.sintese(0, parado({{param::kAmpRelease, 0.1f}}));
