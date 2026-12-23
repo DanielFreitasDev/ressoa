@@ -116,11 +116,12 @@ oboe::DataCallbackResult Output::onAudioReady(oboe::AudioStream* stream, void* d
   return oboe::DataCallbackResult::Continue;
 }
 
-void Output::onErrorAfterClose(oboe::AudioStream*, oboe::Result error) {
+void Output::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result error) {
   // A caixinha saiu ou entrou, ou o fone foi puxado: abre de novo na saída atual e continua de onde estava.
   LOGW("saída interrompida: %s", oboe::convertToText(error));
   std::lock_guard<std::mutex> guard(lock_);
-  if (!running_) return;
+  // O aviso de uma saída que o app já trocou não pode abrir mais uma por cima da atual.
+  if (!running_ || stream != stream_.get()) return;
   stream_.reset();
   running_ = open(live_) && stream_->requestStart() == oboe::Result::OK;
 }
