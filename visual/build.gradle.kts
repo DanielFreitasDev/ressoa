@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":theory"))
+    api(project(":engine"))
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit4)
 }

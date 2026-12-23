@@ -1,0 +1,61 @@
+package app.ressoa.visual
+
+import app.ressoa.visual.gl.Gl
+
+/** Os 12 efeitos, com o nome que aparece na tela. */
+enum class EffectId(val pt: String, val en: String) {
+    PLATE("Placa", "Plate"),
+    SCOPE("Osciloscópio", "Oscilloscope"),
+    WATER("Água", "Water"),
+    SPEAKER("Alto-falante", "Speaker"),
+    LISSAJOUS("Lissajous", "Lissajous"),
+    STRINGS("Cordas", "Strings"),
+    SHAPES("Formas", "Shapes"),
+    RIVER("Rio de notas", "Note river"),
+    AURORA("Aurora", "Aurora"),
+    DUNES("Dunas", "Dunes"),
+    CONSTELLATION("Constelação", "Constellation"),
+    FIREWORKS("Fogos", "Fireworks"),
+}
+
+/** Condições do palco que não vêm do som. */
+class StageSettings {
+    var theme: StageTheme = StageTheme.DARK
+
+    /** De 0 (mais leve) a 1. O palco baixa sozinho quando os quadros atrasam. */
+    var quality: Float = 1f
+
+    /** Opção "Reduzir efeitos": menos movimento, nenhum clarão. */
+    var reduced: Boolean = false
+
+    /** Pontos por dp, para traço e grão terem o mesmo tamanho em qualquer tela. */
+    var density: Float = 3f
+
+    /** Parte da tela livre de controles, em pixels: é nela que o desenho se centraliza. Zerada, vale a tela toda. */
+    val focus = FloatArray(4)
+
+    /** Áreas cobertas por texto, em pixels (esquerda, topo, direita, base): a matéria desvia delas. */
+    val covered = Array(4) { FloatArray(4) }
+    var coveredCount: Int = 0
+
+    /** Toque no palco: posição em pixels e força. Força zero é ninguém tocando. */
+    var touchX: Float = 0f
+    var touchY: Float = 0f
+    var touchForce: Float = 0f
+}
+
+/** Efeito desenhado em OpenGL ES. Todos os métodos rodam na mesma thread, dona do contexto. */
+interface GlEffect {
+    val id: EffectId
+
+    fun create(gl: Gl)
+    fun resize(width: Int, height: Int)
+
+    /** Nada mais se move: o palco pode parar de desenhar até o som voltar ou a tela mudar. */
+    val resting: Boolean
+
+    /** Avança a simulação até o som de [frame] e desenha em [framebuffer], cobrindo tudo. */
+    fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int)
+
+    fun destroy()
+}
