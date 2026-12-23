@@ -15,6 +15,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.SizeF
 import android.widget.RemoteViews
+import app.ressoa.design.inEnglish
 import app.ressoa.engine.ToneSettings
 import app.ressoa.feature.frequency.shortHz
 import app.ressoa.theory.Pitch
@@ -29,7 +30,7 @@ import kotlin.math.ceil
 private class Favorite(val tone: ToneSettings, val playing: Boolean, context: Context) {
     private val locale = context.resources.configuration.locales[0]
     val hz = "${shortHz(tone.main.hz, locale)} Hz"
-    val note = Pitch.nearest(tone.main.hz).label(locale.language == "en")
+    val note = Pitch.nearest(tone.main.hz).label(context.inEnglish)
 
     companion object {
         /** A última frequência usada faz as vezes de favorita enquanto não há uma. */

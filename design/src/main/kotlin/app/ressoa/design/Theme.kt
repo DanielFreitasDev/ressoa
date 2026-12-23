@@ -1,6 +1,7 @@
 package app.ressoa.design
 
 import android.app.Activity
+import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -17,8 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import app.ressoa.visual.LinearColor
@@ -73,9 +74,14 @@ object Ressoa {
     val material: Material @Composable get() = LocalMaterial.current
     val reduced: Boolean @Composable get() = LocalReducedEffects.current
 
-    /** Inglês quando o celular está em inglês; português em qualquer outro caso. */
-    val english: Boolean @Composable get() = LocalConfiguration.current.locales[0].language == "en"
+    /** Os textos da tela estão em inglês. */
+    val english: Boolean @Composable get() = stringResource(R.string.text_language) == ENGLISH
 }
+
+/** O mesmo fora da tela. Vale a língua que o Android escolheu para os textos: num celular em francês e inglês, ela é o inglês. */
+val Context.inEnglish: Boolean get() = getString(R.string.text_language) == ENGLISH
+
+private const val ENGLISH = "en"
 
 @Composable
 fun RessoaTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, reduced: Boolean = false, content: @Composable () -> Unit) {

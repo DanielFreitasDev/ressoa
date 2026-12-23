@@ -8,6 +8,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
+import app.ressoa.design.inEnglish
 import app.ressoa.engine.SoundBank
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
@@ -134,7 +135,7 @@ class AppContainer(app: RessoaApp) {
                 if (!on) return@collectLatest
                 val (tone, toy, hz) = heard
                 val locale = app.resources.configuration.locales[0]
-                val english = locale.language == "en"
+                val english = app.inEnglish
                 val height = "${shortHz(if (toy == null) tone.main.hz else hz, locale)} Hz"
                 val title = if (toy == null) height else if (english) toy.en else toy.pt
                 val detail = if (toy == null) Pitch.nearest(tone.main.hz).label(english) else height

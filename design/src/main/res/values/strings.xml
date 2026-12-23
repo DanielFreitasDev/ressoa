@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- A língua dos textos deste arquivo. O catálogo de músicas e os nomes das notas seguem a mesma. -->
+    <string name="text_language">pt</string>
     <string name="sheet_close">Fechar</string>
     <string name="go_back">Voltar</string>
     <string name="stage_area">Palco. Toque duas vezes para ver em tela cheia.</string>
