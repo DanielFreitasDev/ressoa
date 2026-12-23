@@ -1,0 +1,116 @@
+{
+ "id": "pandeiro",
+ "kind": "decay",
+ "gainDb": 0.0,
+ "releaseSeconds": 0.2,
+ "zones": [
+  {
+   "file": "ds3_1.flac",
+   "root": 51,
+   "cents": 0.0,
+   "low": 48,
+   "high": 55,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 12524,
+   "channels": 1
+  },
+  {
+   "file": "b3_1.flac",
+   "root": 59,
+   "cents": 0.0,
+   "low": 56,
+   "high": 63,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 22080,
+   "channels": 1
+  },
+  {
+   "file": "g4_1.flac",
+   "root": 67,
+   "cents": 0.0,
+   "low": 64,
+   "high": 72,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 10297,
+   "channels": 1
+  },
+  {
+   "file": "ds3_2.flac",
+   "root": 51,
+   "cents": 0.0,
+   "low": 48,
+   "high": 55,
+   "velLow": 51,
+   "velHigh": 95,
+   "gainDb": 6.0,
+   "frames": 13122,
+   "channels": 1
+  },
+  {
+   "file": "b3_2.flac",
+   "root": 59,
+   "cents": 0.0,
+   "low": 56,
+   "high": 63,
+   "velLow": 51,
+   "velHigh": 95,
+   "gainDb": 6.0,
+   "frames": 21600,
+   "channels": 1
+  },
+  {
+   "file": "g4_2.flac",
+   "root": 67,
+   "cents": 0.0,
+   "low": 64,
+   "high": 72,
+   "velLow": 51,
+   "velHigh": 95,
+   "gainDb": 6.0,
+   "frames": 11777,
+   "channels": 1
+  },
+  {
+   "file": "ds3_3.flac",
+   "root": 51,
+   "cents": 0.0,
+   "low": 48,
+   "high": 55,
+   "velLow": 96,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 21288,
+   "channels": 1
+  },
+  {
+   "file": "b3_3.flac",
+   "root": 59,
+   "cents": 0.0,
+   "low": 56,
+   "high": 63,
+   "velLow": 96,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 21240,
+   "channels": 1
+  },
+  {
+   "file": "g4_3.flac",
+   "root": 67,
+   "cents": 0.0,
+   "low": 64,
+   "high": 72,
+   "velLow": 96,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 15968,
+   "channels": 1
+  }
+ ]
+}
