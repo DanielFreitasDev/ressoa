@@ -1,0 +1,39 @@
+package app.ressoa.playback
+
+import kotlin.random.Random
+
+/** Ordem de tocar: a da lista ou embaralhada, sem repetir nenhuma antes de todas passarem. */
+class PlayQueue<T>(private val random: Random = Random.Default) {
+    private var items: List<T> = emptyList()
+    private var order: List<Int> = emptyList()
+    private var at = -1
+
+    val size: Int get() = items.size
+    val current: T? get() = order.getOrNull(at)?.let(items::get)
+
+    var shuffle: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            arrange(order.getOrNull(at) ?: return)
+        }
+
+    fun open(list: List<T>, index: Int) {
+        items = list
+        arrange(index.coerceIn(list.indices))
+    }
+
+    /** Anda na fila e devolve a nova atual. Com [around], do fim volta para o começo; sem, devolve nulo e fica onde está. */
+    fun step(by: Int, around: Boolean): T? {
+        if (items.isEmpty()) return null
+        val next = at + by
+        if (next !in items.indices && !around) return null
+        at = next.mod(items.size)
+        return current
+    }
+
+    private fun arrange(first: Int) {
+        order = if (shuffle) listOf(first) + (items.indices - first).shuffled(random) else items.indices.toList()
+        at = order.indexOf(first)
+    }
+}

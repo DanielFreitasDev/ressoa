@@ -82,6 +82,10 @@ enum class SongPhase {
     /** A última nota passou e a cauda dos efeitos ainda soa. */
     ENDING,
     ENDED,
+    ;
+
+    /** Ainda sai som, mesmo que já tenham mandado parar. */
+    val sounds: Boolean get() = this != STOPPED && this != PAUSED && this != ENDED
 }
 
 /** Tipos de aviso de [EventReader], com os números de `EventType` em `events.h`, onde está o que vem em a, b e c. */

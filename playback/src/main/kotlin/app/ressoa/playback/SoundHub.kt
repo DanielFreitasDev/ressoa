@@ -7,9 +7,13 @@ import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.EngineOutput
+import app.ressoa.engine.LiveNotes
+import app.ressoa.engine.OutputParam
+import app.ressoa.engine.SoundBank
 import app.ressoa.engine.SpeakerGuard
 import app.ressoa.engine.android.AudioOutput
 import kotlinx.coroutines.CoroutineScope
@@ -24,22 +28,36 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.log10
 
 /**
- * Dono do motor no celular. Abre a saída quando algo vai soar, fecha quando nada soa há alguns segundos e se comporta como um bom
- * player: pausa quando outro app toma o som ou quando o fone é puxado, e volta quando a interrupção acaba.
+ * Dono do motor no celular. Abre a saída quando algo vai soar, fecha quando nada soa há alguns segundos, deixa só um [SoundSource]
+ * tocar por vez e se comporta como um bom player: pausa quando outro app toma o som ou quando o fone é puxado, e volta quando a
+ * interrupção acaba.
  *
  * As funções são chamadas da thread principal, e [scope] precisa ser dela.
  */
-class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: (AudioEngine) -> EngineOutput = ::AudioOutput) {
+class SoundHub(
+    context: Context,
+    private val scope: CoroutineScope,
+    /** Todos os sons do app. */
+    val bank: SoundBank,
+    openOutput: (AudioEngine) -> EngineOutput = ::AudioOutput,
+) {
     private val app = context.applicationContext
     private val audio = app.getSystemService(AudioManager::class.java)
 
-    val engine = AudioEngine()
+    val engine = AudioEngine(bank)
     val output: EngineOutput = openOutput(engine)
 
-    private val _tonePlaying = MutableStateFlow(false)
-    val tonePlaying: StateFlow<Boolean> = _tonePlaying.asStateFlow()
+    private val _current = MutableStateFlow<SoundSource?>(null)
+
+    /** O que está tocando ou tocou por último. */
+    val current: StateFlow<SoundSource?> = _current.asStateFlow()
+
+    /** A área Frequência como algo que toca. */
+    val tone = ToneSource(this)
+    val tonePlaying: StateFlow<Boolean> get() = tone.playing
 
     /** Abrir e fechar a saída conversa com o sistema e pode levar dezenas de milissegundos: na thread da tela, ela engasgaria. */
     private val door = Dispatchers.IO.limitedParallelism(1)
@@ -47,6 +65,16 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
     private var closing: Job? = null
     private var resumeAfterLoss = false
     private var hasFocus = false
+
+    /** Telas de tocar com o dedo que estão abertas. */
+    private var instruments = 0
+
+    /** App fora da tela: o motor para de guardar o que só o visual usa, e as contas ficam mais espaçadas. */
+    var eco = false
+        set(value) {
+            field = value
+            engine.setEco(value)
+        }
 
     private val attributes: AudioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -78,17 +106,84 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
             protect(route.value)
         }
 
+    private val _sleepAt = MutableStateFlow<Long?>(null)
+
+    /** Quando o som vai sumir sozinho, no relógio de `SystemClock.elapsedRealtime`. */
+    val sleepAt: StateFlow<Long?> = _sleepAt.asStateFlow()
+    private var sleeping: Job? = null
+
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // O fone saiu ou a caixinha desligou: sem esta pausa, o som pularia para o alto-falante do celular.
             resumeAfterLoss = false
-            stopEverything()
+            silence()
         }
     }
 
     init {
         ContextCompat.registerReceiver(app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         scope.launch { route.collect(::protect) }
+    }
+
+    /** Amostra do motor que está sendo ouvida em [nanos]; o visual desenha a partir dela. */
+    fun audibleFrame(nanos: Long): Long = if (output.running) output.audibleFrame(nanos) else engine.frames
+
+    fun play(source: SoundSource) {
+        if (!acquire()) return
+        _current.value?.let { if (it !== source) it.onPause() }
+        _current.value = source
+        source.onPlay()
+    }
+
+    fun pause(source: SoundSource) {
+        resumeAfterLoss = false
+        source.onPause()
+        closeWhenQuiet()
+    }
+
+    fun playTone(on: Boolean) = if (on) play(tone) else pause(tone)
+
+    /** Toca uma nota de teclado, por cima do que estiver tocando. Devolve o número dela para `engine.live`. */
+    fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL): Int {
+        if (!hasFocus || !output.running) acquire()
+        if (instruments == 0) closeWhenQuiet()
+        return engine.live.start(pitch, velocity, channel)
+    }
+
+    /** Uma tela de tocar com o dedo abriu: a saída fica pronta, para a primeira nota não atrasar. Combine com [coolDown]. */
+    fun warmUp() {
+        instruments++
+        closing?.cancel()
+        open()
+    }
+
+    fun coolDown() {
+        instruments = (instruments - 1).coerceAtLeast(0)
+        if (instruments == 0) closeWhenQuiet()
+    }
+
+    /** Daqui a [minutes] minutos o som some devagar e para. Nulo desiste. */
+    fun sleepIn(minutes: Int?) {
+        sleeping?.cancel()
+        _sleepAt.value = minutes?.let { SystemClock.elapsedRealtime() + it * 60_000L }
+        if (minutes == null) return
+        sleeping = scope.launch {
+            try {
+                delay(minutes * 60_000L)
+                for (step in FADE_STEPS downTo 0) {
+                    val left = step / FADE_STEPS.toFloat()
+                    engine.setToneLevel(left * left)
+                    engine.setOutput(OutputParam.MUSIC_GAIN_DB, if (step == 0) -90f else 40f * log10(left))
+                    delay(FADE_MILLIS / FADE_STEPS)
+                }
+                _current.value?.let(::pause)
+                delay(400)
+            } finally {
+                engine.setToneLevel(1f)
+                engine.setOutput(OutputParam.MUSIC_GAIN_DB, 0f)
+                _sleepAt.value = null
+            }
+        }
     }
 
     /** Ajustes salvos de uma caixinha. Valem enquanto o som sair por ela. */
@@ -101,44 +196,9 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
         // O alto-falante do celular já se protege sozinho: baixar o volume dele só esconderia o som.
         val low = if (route.kind == OutputKind.PHONE) 0.0 else (route.lowHz ?: 0.0) * GUARD_MARGIN
         engine.setGuard(SpeakerGuard(protection, low, OutputRoute.HIGH_HZ))
-    }
-
-    /** Amostra do motor que está sendo ouvida em [nanos]; o visual desenha a partir dela. */
-    fun audibleFrame(nanos: Long): Long = if (output.running) output.audibleFrame(nanos) else engine.frames
-
-    fun playTone(on: Boolean) {
-        if (on) {
-            if (!acquire()) return
-            engine.setToneRamp(rampSeconds())
-            engine.playTone(true)
-            _tonePlaying.value = true
-        } else {
-            resumeAfterLoss = false
-            silenceTone()
-        }
-    }
-
-    /** Em caixa, o grave começa baixo e sobe devagar: dá tempo de baixar o volume antes de ela sofrer. */
-    private fun rampSeconds(): Float = when {
-        !protection || route.value.kind != OutputKind.SPEAKER -> 0.05f
-        engine.tone.value.voices.minOf { it.hz } < GENTLE_BELOW_HZ -> 1.2f
-        else -> 0.3f
-    }
-
-    private fun silenceTone() {
-        engine.playTone(false)
-        _tonePlaying.value = false
-        closeWhenQuiet()
-    }
-
-    /** Abre a saída sem tocar nada, para a primeira nota de um teclado não atrasar. */
-    fun warmUp() {
-        closing?.cancel()
-        open()
-    }
-
-    fun coolDown() {
-        if (!_tonePlaying.value) closeWhenQuiet()
+        // Em caixa pequena, o grave das músicas que ela não alcança ganha harmônicos que ela alcança.
+        engine.setOutput(OutputParam.SPEAKER_LOW_HZ, (route.lowHz ?: 0.0).toFloat())
+        engine.setOutput(OutputParam.BASS_HARMONICS, if (route.lowHz == null) 0f else HARMONICS)
     }
 
     private fun acquire(): Boolean {
@@ -153,14 +213,14 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
 
     /** O motor já está pronto para soar: o som começa quando a saída pedir as primeiras amostras. */
     private fun open() {
-        scope.launch { if (!withContext(door) { output.start(live = true) }) stopEverything() }
+        scope.launch { if (!withContext(door) { output.start(live = !eco) }) silence() }
     }
 
     private fun closeWhenQuiet() {
         closing?.cancel()
         closing = scope.launch {
             delay(1_500)
-            while (!engine.idle) delay(250)
+            while (!engine.idle || instruments > 0 && !eco) delay(250)
             delay(2_500)
             withContext(door) { output.stop() }
             if (hasFocus) audio.abandonAudioFocusRequest(focusRequest)
@@ -168,31 +228,38 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
         }
     }
 
-    private fun stopEverything() = silenceTone()
+    private fun silence() {
+        _current.value?.onPause()
+        repeat(LiveNotes.CHANNELS) { engine.live.releaseAll(LiveNotes.FIRST_CHANNEL + it) }
+        closeWhenQuiet()
+    }
 
     private fun onFocus(change: Int) {
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 hasFocus = false
                 resumeAfterLoss = false
-                stopEverything()
+                silence()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                resumeAfterLoss = _tonePlaying.value
-                stopEverything()
+                val wasPlaying = _current.value?.playing?.value == true
+                silence()
+                resumeAfterLoss = wasPlaying
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 hasFocus = true
-                if (resumeAfterLoss) playTone(true)
+                if (resumeAfterLoss) _current.value?.let(::play)
                 resumeAfterLoss = false
             }
         }
     }
 
-    private companion object {
+    internal companion object {
         /** O grave anunciado é otimista, então a redução começa um pouco acima dele. */
         const val GUARD_MARGIN = 1.15
-        const val GENTLE_BELOW_HZ = 200.0
+        const val HARMONICS = 0.6f
+        const val FADE_STEPS = 100
+        const val FADE_MILLIS = 12_000L
     }
 }
 
