@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -78,8 +79,11 @@ class CreateUiTest {
         // O que tem descrição se acha por ela: a casa vazia de número 4 também mostra "4".
         val all = listOf(hasContentDescription(name), hasText(name)).map { compose.onAllNodes(it) }
             .firstOrNull { it.fetchSemanticsNodes().isNotEmpty() }
-        return assertNotNull(all, "não está na tela: $name").onLast()
+        return assertNotNull(all, "não está na tela: $name. Há ${words()}").onLast()
     }
+
+    private fun words() = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+        .flatMap { it.config[SemanticsProperties.Text] }
 
     private fun tap(name: String) {
         node(name).performClick()
