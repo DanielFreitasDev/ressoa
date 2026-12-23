@@ -29,12 +29,15 @@ class DirectorTest {
     private val bar = Song.PPQ * 4
 
     /** A 120 batidas por minuto, um compasso dura 2 s. */
-    private fun score(id: String, vararg sections: Pair<SectionKind, Int>): SongScore {
+    private fun score(id: String, vararg sections: Pair<SectionKind, Int>, kicks: Boolean = true): SongScore {
         var at = 0
         val marks = sections.map { (kind, bars) -> SectionMark(at, kind).also { at += bars * bar } }
         val song = Song(
             id = id, title = id, lengthTicks = at, tempos = listOf(TempoMark(0, 120.0)), sections = marks,
-            tracks = listOf(Track(Role.MELODY, "sine", List(at / bar) { Note(it * bar, bar / 2, 72, 90) })),
+            tracks = listOfNotNull(
+                Track(Role.MELODY, "sine", List(at / bar) { Note(it * bar, bar / 2, 72, 90) }),
+                if (kicks) Track(Role.DRUMS, "kit-909", List(at / Song.PPQ) { Note(it * Song.PPQ, 120, 36, 100) }) else null,
+            ),
         )
         return SongCompiler.compile(song).score
     }
@@ -51,6 +54,14 @@ class DirectorTest {
         assertEquals(0, scenes.first().tick)
         scenes.zipWithNext { a, b -> assertTrue(a.effect != b.effect && b.tick - a.tick >= 4 * bar, "${a.effect} e ${b.effect}") }
         assertTrue(scenes.map { it.effect }.toSet().size >= 5, "${scenes.map { it.effect }}")
+    }
+
+    @Test
+    fun `sem bumbo o apice cresce devagar e nao chama o alto-falante`() {
+        for (id in listOf("valsa", "noturno", "coral", "sonata", "estudo", "ária")) {
+            val scenes = EffectDirector.plan(score(id, *club, kicks = false))
+            assertTrue(scenes.none { it.cut || it.effect in setOf(EffectId.SPEAKER, EffectId.FIREWORKS) }, "$id: ${scenes.map { it.effect }}")
+        }
     }
 
     @Test
@@ -83,6 +94,9 @@ class DirectorTest {
             val lengths = starts.zipWithNext { a, b -> b - a }
             assertTrue(scenes.size >= 2 && lengths.all { it in 5.9..62.0 }, "${song.id}: ${lengths.map { it.roundToInt() }}")
             assertTrue(lengths.last() >= 7.9, "${song.id}: o retrato só tem ${lengths.last()} s")
+            // Nas de pista, o último drop é o momento mais forte: o retrato só entra depois dele.
+            val peak = (0 until score.sectionCount).last().let { i -> (0..i).last { score.sectionStart(it) <= scenes.last().tick } }
+            if (song.id.matches(Regex("e[ab]\\d\\d-.*"))) assertTrue(score.sectionKind(peak) != DROP, "${song.id}: retrato em cima do drop")
             scenes.zip(lengths) { scene, seconds -> seen.merge(scene.effect, seconds, Double::plus) }
         }
         val total = seen.values.sum()

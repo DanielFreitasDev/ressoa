@@ -103,10 +103,16 @@ class EffectDirector {
         private val RISE = listOf(EffectId.SCOPE, EffectId.DUNES, EffectId.LISSAJOUS)
         private val PEAK = listOf(EffectId.SPEAKER, EffectId.SHAPES, EffectId.FIREWORKS, EffectId.PLATE)
 
-        private fun pool(kind: SectionKind) = when (kind) {
+        /** O ápice de uma música sem bumbo cresce, não bate: um alto-falante de grave não combina com um piano. */
+        private val SWELL = listOf(EffectId.DUNES, EffectId.SHAPES, EffectId.PLATE, EffectId.RIVER)
+
+        /** O retrato leva este tempo para se completar, em segundos. */
+        private const val PORTRAIT = 8f
+
+        private fun pool(kind: SectionKind, kicks: Boolean) = when (kind) {
             SectionKind.INTRO, SectionKind.BREAK, SectionKind.OUTRO -> CALM
             SectionKind.BUILD -> RISE
-            SectionKind.DROP -> PEAK
+            SectionKind.DROP -> if (kicks) PEAK else SWELL
             else -> FLOW
         }
 
@@ -128,10 +134,7 @@ class EffectDirector {
                 }
             }
             if (spots.first().first > 0) spots.add(0, 0 to SectionKind.INTRO)
-            // O retrato precisa de tempo para se completar: pelo menos um quinto da música, ou 12 s, e no máximo 40 s.
-            val portrait = max(end - 40.0, min(end * 0.8, end - SHORT))
-            val finale = spots.map { it.first }.filter { map.seconds(it) in portrait..end - 8.0 }.minOrNull()
-                ?: bars.minByOrNull { abs(map.seconds(it) - end * 0.75) } ?: 0
+            val finale = finale(spots, bars, map, end)
 
             val used = HashMap<EffectId, Int>()
             val seed = score.song.id.hashCode() and 0xFFFF
@@ -139,6 +142,7 @@ class EffectDirector {
             for ((i, spot) in spots.withIndex()) {
                 val (tick, kind) = spot
                 if (tick >= finale) break
+                // O corte seco é da pista. Em uma valsa ou em um piano, a cena do ápice chega aos poucos, na mesma hora.
                 val drop = kind == SectionKind.DROP
                 val previous = scenes.lastOrNull()
                 val now = map.seconds(tick)
@@ -147,17 +151,31 @@ class EffectDirector {
                 val next = spots.getOrNull(i + 1)
                 val brief = next != null && next.second == SectionKind.DROP && map.seconds(next.first) - now < SHORT / 2
                 if (previous != null && !drop && (soon || brief)) continue
-                val pool = pool(kind)
+                val pool = pool(kind, score.hasKicks)
                 val order = pool.indices.map { pool[(it + seed) % pool.size] }
                 val effect = order.filter { it != previous?.effect }.minBy { used[it] ?: 0 }
                 used[effect] = (used[effect] ?: 0) + 1
-                scenes += Scene(tick, effect, drop)
+                scenes += Scene(tick, effect, drop && score.hasKicks)
             }
             // Sem tempo de se mostrar antes do retrato, a última cena cede o lugar à anterior.
             while (scenes.size > 1 && map.seconds(finale) - map.seconds(scenes.last().tick) < SHORT / 2) scenes.removeLast()
             if (scenes.isEmpty() && finale > 0) scenes += Scene(0, EffectId.RIVER, false)
             scenes += Scene(finale, EffectId.CONSTELLATION, false)
             return scenes
+        }
+
+        /**
+         * Onde o retrato começa: na primeira virada do último quinto da música, com no máximo 40 s, e nunca em um drop, que é a hora da
+         * cena mais forte.
+         */
+        private fun finale(spots: List<Pair<Int, SectionKind>>, bars: List<Int>, map: TempoMap, end: Double): Int {
+            val range = max(end - 40.0, min(end * 0.8, end - SHORT))..end - PORTRAIT
+            val (peaks, calm) = spots.filter { map.seconds(it.first) in range }.partition { it.second == SectionKind.DROP }
+            calm.firstOrNull()?.let { return it.first }
+            // O último ápice vai quase até o fim: o retrato espera o quanto pode.
+            val last = spots.last { map.seconds(it.first) <= end - PORTRAIT }
+            if (peaks.isNotEmpty() || last.second == SectionKind.DROP) return bars.last { map.seconds(it) <= end - PORTRAIT }
+            return bars.minByOrNull { abs(map.seconds(it) - end * 0.75) } ?: 0
         }
     }
 }
