@@ -125,6 +125,37 @@ class SongDeckTest {
     }
 
     @Test
+    fun `a musica sai do tocador como se ouve`() {
+        val drums = Track(Role.DRUMS, "drums-acoustic", List(16) { Note(it * 480, 100, 36, 90) })
+        val song = song("a", bars = 4).let { it.copy(tracks = it.tracks + drums) }
+        deck.open(listOf(Cue(song.id, song.title, song.composer) { song }), 0)
+        ready("a")
+        assertEquals(Changes(), deck.heard(song).changes)
+        assertEquals(song, deck.heard(song).song)
+
+        deck.setSpeed(0.8)
+        deck.setTranspose(2)
+        deck.setLayer(Layer.BASS, false)
+        pass(0.1)
+        val shown = song.copy(title = "Outro nome", tracks = song.tracks.filter { it.role != Role.BASS })
+        val heard = deck.heard(shown)
+        assertEquals(Changes(speed = 0.8, semitones = 2, silent = setOf(Layer.BASS)), heard.changes)
+        assertEquals("Outro nome", heard.song.title)
+        assertEquals(song.seconds / 0.8, heard.song.seconds, 0.01)
+        assertEquals(song.tracks[0].notes.map { it.pitch + 2 }, heard.song.track(Role.MELODY)!!.notes.map { it.pitch })
+        assertEquals(drums.notes, heard.song.track(Role.DRUMS)!!.notes, "a bateria não tem tom")
+        val alone = Heard(song.copy(tracks = song.tracks.filter { it.role == Role.MELODY }), Changes()).leveled().song
+        assertTrue(alone.master.gainDb > Heard(song, Changes()).leveled().song.master.gainDb + 1, "a melodia sozinha saiu fraca")
+
+        deck.setSkin(Skin.CHIPTUNE)
+        waitFor("a roupagem") { deck.state.value.let { !it.loading && it.song?.tracks != it.original?.tracks } }
+        assertEquals(Skin.CHIPTUNE, deck.heard(deck.state.value.song!!).changes.skin)
+        // A lista compartilha a original, e outra música não tem nada com o que está tocando.
+        assertEquals(Changes(), deck.heard(song).changes)
+        assertEquals(Changes(), deck.heard(song("b")).changes)
+    }
+
+    @Test
     fun `trocar a roupagem, variar ou editar continua do mesmo ponto, com o mesmo trecho e as mesmas camadas`() {
         deck.open(listOf(song("a", bars = 8)).map { s -> Cue(s.id, s.title, s.composer) { s } }, 0)
         ready("a")
