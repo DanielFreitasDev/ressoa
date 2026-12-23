@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +51,7 @@ import app.ressoa.design.StripCell
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.design.upTo
 import app.ressoa.sound.ui.SoundPrintGlyph
 import app.ressoa.sound.ui.rememberSoundPrint
@@ -236,7 +236,7 @@ internal fun KitStrip(state: NotesState, accent: () -> Color) {
     val group = stringResource(R.string.notes_kits)
     val strip = rememberStripScroll(state.kit)
     Row(
-        Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }
+        Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
             .padding(horizontal = 12.dp),
     ) {
         Kit.entries.forEach { kit ->

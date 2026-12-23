@@ -1,6 +1,5 @@
 package app.ressoa.feature.editor
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +35,7 @@ import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Song
 import kotlin.math.ln
@@ -106,7 +106,7 @@ private fun Key(state: EditorState, song: Song, glow: State<Color>) {
         val modes = listOf(stringResource(R.string.key_major), stringResource(R.string.key_minor))
         PlateTabs(modes, if (key.minor) 1 else 0, { state.setKey(key.copy(minor = it == 1)) }, { glow.value })
         Row(
-            Modifier.fillMaxWidth().height(34.dp + 18.dp * font).horizontalScroll(strip.state).selectableGroup()
+            Modifier.fillMaxWidth().height(34.dp + 18.dp * font).stripScroll(strip).selectableGroup()
                 .semantics { contentDescription = group }.padding(horizontal = 12.dp),
         ) {
             for (note in 0..11) {

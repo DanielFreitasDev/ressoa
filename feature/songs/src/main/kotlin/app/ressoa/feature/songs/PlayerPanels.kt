@@ -1,6 +1,5 @@
 package app.ressoa.feature.songs
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +44,7 @@ import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.engine.OutputParam
 import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
@@ -70,7 +70,7 @@ internal fun SkinPanel(state: SongsState, deck: DeckState, accent: State<Color>)
     val english = Ressoa.english
     val group = stringResource(R.string.panel_skin)
     val strip = rememberStripScroll(deck.skin)
-    Row(Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         Skin.entries.forEach { skin ->
             val on = skin == deck.skin
             StripCell(if (english) skin.en else skin.pt, on, { state.deck.setSkin(skin) }, Modifier.stripPlace(strip, skin), 80.dp) {
@@ -91,7 +91,7 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
 
     fun apply(next: Variation) = state.deck.setVariation(next.takeIf { it.copy(seed = 0) != Variation() })
 
-    Row(Modifier.fillMaxSize().horizontalScroll(strip.state).semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().stripScroll(strip).semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         StripCell(stringResource(R.string.vary_random), false, { apply(randomVariation(now, minor)) }, role = Role.Button) {
             Icon(RessoaIcons.Dice, null, Modifier.size(26.dp), tint = m.resting)
         }

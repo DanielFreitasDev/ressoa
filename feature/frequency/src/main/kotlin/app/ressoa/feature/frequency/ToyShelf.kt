@@ -46,6 +46,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.sideEdges
 import app.ressoa.design.softEdges
 import app.ressoa.engine.toys.Toy
 import app.ressoa.engine.toys.ToyGroup
@@ -82,7 +83,9 @@ internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> 
         val place = state.toy?.let(::placeOf) ?: return@LaunchedEffect
         if (list.layoutInfo.visibleItemsInfo.none { it.index == place + 1 }) list.animateScrollToItem(place)
     }
-    LazyRow(Modifier.fillMaxSize().selectableGroup().semantics { contentDescription = group }, list, PaddingValues(horizontal = 8.dp)) {
+    LazyRow(
+        Modifier.fillMaxSize().sideEdges(list).selectableGroup().semantics { contentDescription = group }, list, PaddingValues(horizontal = 8.dp),
+    ) {
         item("todas") {
             StripCell(stringResource(R.string.toys_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button) {
                 Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)

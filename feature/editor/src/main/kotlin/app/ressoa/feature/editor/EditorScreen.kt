@@ -2,7 +2,6 @@ package app.ressoa.feature.editor
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -71,6 +70,7 @@ import app.ressoa.design.TimbreShape
 import app.ressoa.design.isWide
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.sound.ui.TimbreGlyph
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.sound.ui.rememberDeckProgress
@@ -258,7 +258,7 @@ private fun TrackStrip(state: EditorState, song: Song, glow: State<Color>, modif
     val group = stringResource(R.string.tracks)
     val strip = rememberStripScroll(state.track)
     Row(
-        modifier.fillMaxWidth().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }
+        modifier.fillMaxWidth().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
             .padding(horizontal = 12.dp),
     ) {
         song.tracks.forEachIndexed { i, track ->

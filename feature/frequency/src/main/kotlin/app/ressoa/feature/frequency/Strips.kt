@@ -1,6 +1,5 @@
 package app.ressoa.feature.frequency
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +34,7 @@ import app.ressoa.design.StripCell
 import app.ressoa.design.WaveGlyph
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.engine.Motion
 import app.ressoa.engine.SweepMode
 import app.ressoa.engine.ToneSettings
@@ -58,7 +58,7 @@ internal fun WaveStrip(state: FrequencyState, accent: State<Color>) {
     // O desenho que ainda não tem nome ganha uma casa só dele, para não se perder ao provar outra onda.
     val unsaved = voice.drawing != null && saved.none { it.points == voice.drawing }
     val strip = rememberStripScroll(sounding?.id ?: voice.wave)
-    Row(Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         WaveKind.entries.filter { it != WaveKind.DRAWN || unsaved }.forEach { wave ->
             val on = wave == voice.wave && sounding == null && state.toy == null
             StripCell(if (english) wave.en else wave.pt, on, { state.setWave(wave) }, Modifier.stripPlace(strip, wave), CELL) {

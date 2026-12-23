@@ -1,6 +1,5 @@
 package app.ressoa.feature.create
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,10 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
@@ -63,6 +59,7 @@ import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.softEdges
 import app.ressoa.design.stripPlace
+import app.ressoa.design.stripScroll
 import app.ressoa.design.upTo
 import app.ressoa.sound.ui.clock
 import app.ressoa.theory.Pitch
@@ -125,15 +122,7 @@ private fun StyleStrip(state: CreateState, accent: () -> Color, modifier: Modifi
             Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
         }
         Divider()
-        Row(
-            Modifier.weight(1f).drawWithContent {
-                drawContent()
-                // Junto do risco, um nome cortado ao meio parece defeito: ele some aos poucos.
-                val fade = minOf(32.dp.toPx(), strip.state.value.toFloat())
-                val veil = listOf(m.plate, m.plate.copy(alpha = 0f))
-                if (fade > 0) drawRect(Brush.horizontalGradient(veil, endX = fade), size = Size(fade, size.height))
-            }.horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(end = 8.dp),
-        ) {
+        Row(Modifier.weight(1f).stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(end = 8.dp)) {
             for (style in Styles.songs) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
             Divider()
             for (style in ClubStyles.all) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
@@ -186,7 +175,7 @@ private fun MoodStrip(state: CreateState, accent: () -> Color, modifier: Modifie
     val group = stringResource(R.string.moods)
     val strip = rememberStripScroll(state.mood)
     Row(
-        modifier.fillMaxWidth().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }
+        modifier.fillMaxWidth().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
             .padding(horizontal = 8.dp),
     ) {
         for (mood in Mood.entries) {

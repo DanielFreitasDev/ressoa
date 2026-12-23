@@ -75,6 +75,10 @@ fun rememberStripScroll(selected: Any?): StripScroll {
     return strip
 }
 
+/** A faixa rola de lado e some aos poucos na beirada em que continua. */
+@Composable
+fun Modifier.stripScroll(strip: StripScroll): Modifier = sideEdges(strip.state).horizontalScroll(strip.state)
+
 /** Diz à faixa onde fica a casa [key], a mesma chave que ela recebe como escolhida. */
 fun Modifier.stripPlace(strip: StripScroll, key: Any): Modifier = onGloballyPositioned { strip.place(key, it.boundsInParent()) }
 
