@@ -17,8 +17,8 @@ def c(k: int) -> F:
 CORTE, CODA = 374, 124  # o compasso 374 da grade é o 124 da música
 FL, OB, CL, FG, TPA, TPT, TIMP, V1, V2, VLA, VC, CB = range(12)
 SALTO = CODA - CORTE
-# notas do acompanhamento que destoam do acorde na grade em MIDI; a redução para piano traz a certa. (parte, semínima): altura
-ERRATA = {(VLA, 162): 63, (FL, 185): 93, (CL, 220): 75, (CL, 228): 75}
+# notas do acompanhamento que destoam do acorde na grade em MIDI; a redução para piano traz a certa. (parte, semínima, altura): a certa
+ERRATA = {(V1, 38, 57): 56, (V2, 38, 57): 56, (VLA, 162, 62): 63, (FL, 185, 92): 93, (CL, 220, 74): 75, (CL, 228, 74): 75}
 
 
 def aqui(k: int) -> int:
@@ -48,7 +48,7 @@ def monta() -> Arranjo:
     def le(parte: int) -> list[Som]:
         """As notas da parte, já nos compassos da música. A coda entra depois do primeiro tempo, que ainda é da reexposição."""
         coda = [s for s in g.le(c(CORTE), c(508), parte) if s.inicio >= F(1, 2)]
-        inicio = [replace(s, altura=ERRATA.get((parte, s.inicio), s.altura)) for s in g.le(F(0), c(CODA), parte)]
+        inicio = [replace(s, altura=ERRATA.get((parte, s.inicio, s.altura), s.altura)) for s in g.le(F(0), c(CODA), parte)]
         return inicio + [replace(s, inicio=s.inicio + c(CODA)) for s in coda]
 
     # a melodia passa de mão em mão: (início, o que já não entra, partes da grade, linha)
