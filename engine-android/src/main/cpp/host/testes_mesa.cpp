@@ -135,6 +135,38 @@ CASO("estalos: automação com degraus e filtro que abre não chia") {
   }
 }
 
+CASO("automação: substitui o valor fixo e anda em linha reta, em dB no volume e em oitavas no filtro") {
+  // Um compasso dura 2 s. Volume de cada instante, medido em 20 ms de um seno de 800 Hz.
+  const auto toca = [](const ScoreSource::Lane& faixa, Control fixo, float valor) {
+    auto s = partitura(1, 1920 * 4);
+    s.notes.push_back({0, 1920 * 4, 0, 79, 0.5f});
+    s.tracks[0].fixed[static_cast<size_t>(Control::Bend)] = static_cast<float>(grauHz(800.0) - 79.0);
+    s.tracks[0].fixed[static_cast<size_t>(fixo)] = valor;
+    s.lanes.push_back(faixa);
+    Palco p;
+    p.motor->loadSong(Score::build(s));
+    p.manda(Cmd::SongPlay);
+    p.controle(0, fixo, valor);  // nem o ajuste ao vivo passa por cima
+    return p.grava(7.5);
+  };
+  const auto volume = [](const Gravacao& g, double segundos) {
+    const auto meio = static_cast<size_t>(segundos * kSampleRate) + Limiter::kLatency;
+    return db(medidas::amplitudeEm(g.l, 800.0, meio - 480, meio + 480) / 0.5);
+  };
+  const auto ganho = toca({0, Control::GainDb, {{960, -24.0f}, {4800, 0.0f}}}, Control::GainDb, -40.0f);
+  std::printf("  volume:");
+  for (const double t : {0.5, 1.0, 2.0, 3.0, 4.0, 6.0}) {
+    const double certo = std::clamp(-24.0 + (t - 1.0) * 6.0, -24.0, 0.0), medido = volume(ganho, t);
+    std::printf("  %.1f s %.2f (%.2f)", t, medido, certo);
+    CONFERE(std::abs(medido - certo) < 0.15, "%.1f s: %.2f dB, pedido %.2f", t, medido, certo);
+  }
+  // De 200 a 3200 Hz são quatro oitavas: no meio do caminho o corte está em 800 Hz, e ali ele tira 3 dB.
+  const auto filtro = toca({0, Control::LowPassHz, {{0, 200.0f}, {3840, 3200.0f}}}, Control::LowPassHz, 100.0f);
+  std::printf("\n  corta-agudo no meio de quatro oitavas: %.2f dB em 800 Hz\n", volume(filtro, 2.0));
+  CONFERE(std::abs(volume(filtro, 2.0) + 3.0) < 0.3 && volume(filtro, 1.0) < -23.0 && std::abs(volume(filtro, 3.5)) < 0.1, "%.2f dB",
+          volume(filtro, 2.0));
+}
+
 CASO("mesa neutra: a nota sai bit a bit como a voz a fez") {
   auto s = partitura(1, 1920 * 4);
   s.notes.push_back({0, 1920 * 4, 0, 64, 0.5f});
