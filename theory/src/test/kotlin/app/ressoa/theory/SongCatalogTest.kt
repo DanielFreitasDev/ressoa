@@ -10,13 +10,13 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-/** As músicas prontas são geradas por tools/musicas; aqui o app prova que consegue ler cada uma. */
+/** As músicas prontas vêm de tools/musicas, e as eletrônicas, do compositor; aqui o app prova que consegue ler cada uma. */
 class SongCatalogTest {
     private val folder = File("../songs/src/main/assets/songs")
-    private val songs = folder.listFiles { file -> file.extension == "json" && file.name != CATALOG }.orEmpty()
+    private val songs = folder.listFiles { file -> file.extension == "json" && file.name !in CATALOGS }.orEmpty()
         .sortedBy { it.name }
         .associate { it.nameWithoutExtension to Song.decode(it.readText()) }
-    private val catalog = Song.json.parseToJsonElement(File(folder, CATALOG).readText()).jsonArray.map { it.jsonObject }
+    private val catalog = CATALOGS.flatMap { Song.json.parseToJsonElement(File(folder, it).readText()).jsonArray }.map { it.jsonObject }
 
     @Test
     fun `o catálogo e os arquivos falam das mesmas músicas`() {
@@ -58,6 +58,6 @@ class SongCatalogTest {
     }
 
     private companion object {
-        const val CATALOG = "catalogo.json"
+        val CATALOGS = listOf("catalogo.json", "eletronica.json")
     }
 }

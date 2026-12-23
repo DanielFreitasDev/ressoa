@@ -71,6 +71,6 @@ class SongCatalog(private val open: (path: String) -> InputStream) {
 
     private companion object {
         const val FOLDER = "songs"
-        val LISTS = listOf("catalogo")
+        val LISTS = listOf("catalogo", "eletronica")
     }
 }
