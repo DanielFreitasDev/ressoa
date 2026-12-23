@@ -49,6 +49,8 @@ import app.ressoa.engine.OutputParam
 import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
 import app.ressoa.songs.CatalogSong
+import app.ressoa.sound.ui.LayerGlyph
+import app.ressoa.sound.ui.layerMarks
 import app.ressoa.sound.ui.rememberMelody
 import app.ressoa.sound.ui.ticksIn
 import app.ressoa.theory.SectionKind
@@ -261,8 +263,8 @@ internal fun LivePanel(state: SongsState, accent: State<Color>) {
             for (bars in listOf(1, 2, 4)) {
                 val on = transport.repeatBars == bars
                 PlateKey(
-                    "$bars", { state.deck.repeat(if (on) 0 else bars) }, Modifier.width(48.dp).fillMaxHeight(), pluralStringResource(R.plurals.live_repeat, bars, bars),
-                    selected = on, accent = color, style = RessoaType.key,
+                    "$bars", { state.deck.repeat(if (on) 0 else bars) }, Modifier.width(58.dp).fillMaxHeight(),
+                    pluralStringResource(R.plurals.live_repeat, bars, bars), RessoaIcons.Repeat, on, accent = color, style = RessoaType.key,
                 )
             }
             val rising = transport.sectionKind == SectionKind.BUILD || transport.sectionKind == SectionKind.BREAK

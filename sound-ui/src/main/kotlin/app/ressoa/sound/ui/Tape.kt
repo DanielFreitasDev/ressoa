@@ -32,13 +32,22 @@ fun DeckTape(deck: SongDeck, glow: State<Color>, modifier: Modifier = Modifier) 
     }
     val total = remember(state.compiled) { state.song?.seconds ?: 0.0 }
     val place = deck.place.collectAsStateWithLifecycle()
-    val second = { place.value.seconds.coerceIn(0.0, total).toInt() }
+    Tape(shape, { place.value.seconds }, total, deck::seek, glow, modifier)
+}
+
+/** A fita de [shape] com o tempo dos dois lados. Quem chama passa [seconds] como função: só o relógio recompõe enquanto ela anda. */
+@Composable
+fun Tape(
+    shape: SongShape, seconds: () -> Double, total: Double, onSeek: (seconds: Double) -> Unit, glow: State<Color>, modifier: Modifier = Modifier,
+    loop: ClosedFloatingPointRange<Float>? = null, onLoop: ((ClosedFloatingPointRange<Float>) -> Unit)? = null,
+) {
+    val second = { seconds().coerceIn(0.0, total).toInt() }
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Clock(second)
         Ribbon(
-            shape, { if (total > 0) (place.value.seconds / total).toFloat() else 0f }, { deck.seek(it * total) }, { glow.value },
-            stringResource(R.string.tape_ribbon), stringResource(R.string.tape_time, clock(second()), clock(total.toInt())),
-            Modifier.weight(1f),
+            shape, { if (total > 0) (seconds() / total).toFloat() else 0f }, { onSeek(it * total) }, { glow.value },
+            stringResource(R.string.tape_ribbon), stringResource(R.string.tape_time, clock(second()), clock(total.toInt())), Modifier.weight(1f),
+            loop = loop, onLoop = onLoop,
         )
         Text(clock(total.toInt()), style = RessoaType.narrow, color = Ressoa.material.resting, maxLines = 1)
     }

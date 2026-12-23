@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.wavePath
-import app.ressoa.theory.Song
 import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.Ornament
 import app.ressoa.theory.vary.RhythmChange
@@ -96,39 +95,3 @@ internal val Ornament.dots: Dots
 
 /** Tríade: a nota do meio, mais alta no modo maior e mais baixa no menor, é a que muda a cor da música. */
 internal fun modeDots(minor: Boolean) = Dots(dot(0.5f, 0f, 0.9f), dot(0.5f, if (minor) 0.36f else 0.64f, 1.1f), dot(0.5f, 1f, 0.9f))
-
-/** As notas de uma camada em um trecho curto da música: começo, fim e altura, tudo de 0 a 1. */
-@Immutable
-internal class LayerMarks(val from: FloatArray, val to: FloatArray, val height: FloatArray, val midi: IntArray)
-
-internal fun layerMarks(song: Song, tracks: List<Int>, bars: Int = 2): LayerMarks {
-    val notes = tracks.flatMap { song.tracks[it].notes }.sortedBy { it.start }
-    val bar = song.meters.last().barTicks
-    val first = (notes.firstOrNull()?.start ?: 0) / bar * bar
-    val span = bar * bars
-    val shown = notes.takeWhile { it.start < first + span }
-    val low = shown.minOfOrNull { it.pitch } ?: 60
-    val spread = maxOf((shown.maxOfOrNull { it.pitch } ?: 72) - low, 7)
-    return LayerMarks(
-        FloatArray(shown.size) { (shown[it].start - first).toFloat() / span },
-        FloatArray(shown.size) { ((shown[it].end - first).toFloat() / span).coerceAtMost(1f) },
-        FloatArray(shown.size) { (shown[it].pitch - low).toFloat() / spread },
-        IntArray(shown.size) { shown[it].pitch },
-    )
-}
-
-/** Uma camada da música, pelas notas dela. Desligada, um risco corta o desenho. */
-@Composable
-internal fun LayerGlyph(marks: LayerMarks, on: Boolean, percussion: Boolean, color: (midi: Int) -> Color, off: Color, modifier: Modifier = Modifier) = Spacer(
-    modifier.drawBehind {
-        val line = 2.2.dp.toPx()
-        val room = size.height - line
-        for (i in marks.midi.indices) {
-            val x = line / 2 + marks.from[i] * (size.width - line)
-            val y = line / 2 + (1 - marks.height[i]) * room
-            val until = if (percussion) x + 0.1f else maxOf(x + 0.1f, line / 2 + marks.to[i] * (size.width - line) - line * 1.2f)
-            drawLine(if (on) color(marks.midi[i]) else off.copy(alpha = 0.45f), Offset(x, y), Offset(until, y), line, StrokeCap.Round)
-        }
-        if (!on) drawLine(off, Offset(size.width * 0.12f, size.height * 0.94f), Offset(size.width * 0.88f, size.height * 0.06f), 1.6.dp.toPx(), StrokeCap.Round)
-    },
-)

@@ -90,7 +90,7 @@ class PlayerTouchTest {
         compose.setContent {
             RessoaTheme(ThemeChoice.DARK) {
                 Box(Modifier.requiredSize(size.width, size.height)) {
-                    SongsScreen(state, rememberSongGlow(state), onFullScreen = {}, onShare = {}, onRingtone = { _, _ -> })
+                    SongsScreen(state, rememberSongGlow(state) { null }, onFullScreen = {}, onShare = {}, onRingtone = { _, _ -> })
                 }
             }
         }

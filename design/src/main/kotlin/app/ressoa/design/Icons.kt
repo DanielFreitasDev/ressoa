@@ -76,6 +76,7 @@ object RessoaIcons {
     val Previous by icon("Anterior", fill("M18.4 5.6v12.8L9 12z"), line("M6 6v12"))
     val InOrder by icon("Na ordem", line("M4 6.6h9.6 M4 12h9.6 M4 17.4h6 M18.4 5.8v12 M15.4 15l3 3 3-3"))
     val Shuffle by icon("Aleatória", line("M3.4 7.2h3.2c5 0 5.2 9.6 10.2 9.6h3.4 M3.4 16.8h3.2c1.8 0 3-1.2 3.9-2.9 M13 10.1c.9-1.7 2-2.9 3.8-2.9h3.4 M17.8 4.6l2.6 2.6-2.6 2.6 M17.8 14.2l2.6 2.6-2.6 2.6"))
+    val Repeat by icon("Repetir", line("M17 7H7.4a3.4 3.4 0 0 0-3.4 3.4V12 M14.6 4.4L17.2 7l-2.6 2.6 M7 17h9.6a3.4 3.4 0 0 0 3.4-3.4V12 M9.4 19.6L6.8 17l2.6-2.6"))
     val RepeatOne by icon("Repetir esta", line("M17 7H7.4a3.4 3.4 0 0 0-3.4 3.4V12 M14.6 4.4L17.2 7l-2.6 2.6 M7 17h9.6a3.4 3.4 0 0 0 3.4-3.4V12 M9.4 19.6L6.8 17l2.6-2.6 M11.4 10.7l1.1-.8v4.4"))
     val Moon by icon("Dormir", line("M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"))
     val Dice by icon("Sortear", line("M5 5h14v14H5z"), fill("M8.8 7.5a1.3 1.3 0 1 0 .01 0z M15.2 7.5a1.3 1.3 0 1 0 .01 0z M12 10.7a1.3 1.3 0 1 0 .01 0z M8.8 13.9a1.3 1.3 0 1 0 .01 0z M15.2 13.9a1.3 1.3 0 1 0 .01 0z"))

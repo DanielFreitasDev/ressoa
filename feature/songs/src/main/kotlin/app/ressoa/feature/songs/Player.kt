@@ -71,7 +71,6 @@ import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
-import app.ressoa.design.Ribbon
 import app.ressoa.design.SnugText
 import app.ressoa.design.SongShape
 import app.ressoa.design.StageArea
@@ -84,6 +83,7 @@ import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
 import app.ressoa.playback.PlayOrder
 import app.ressoa.songs.CatalogSong
+import app.ressoa.sound.ui.Tape
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.skins.Skin
@@ -198,7 +198,7 @@ private fun FilePlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
             val total = deck.cue?.seconds ?: 0.0
             val shape = remember(volume) { SongShape(FloatArray(TAPE_BARS) { it / TAPE_BARS.toFloat() }, tapeBars(volume), emptyList()) }
             val now = state.files.state.collectAsStateWithLifecycle()
-            Tape(shape, { now.value.seconds }, total, state.files, glow)
+            Tape(shape, { now.value.seconds }, total, state.files::seek, glow)
             FilePanel(state, glow, Modifier.fillMaxWidth().height(sizes.strip * 2.2f))
         }
     }
@@ -365,34 +365,10 @@ private fun SongTape(state: SongsState, deck: DeckState, glow: State<Color>) {
     val position = state.deck.place.collectAsStateWithLifecycle()
     val transport by state.deck.transport.collectAsStateWithLifecycle()
     val loop = remember(song, transport.loop) { song?.let { s -> transport.loop?.let { LoopScale(s).fraction(it) } } }
-    Tape(shape, { position.value.seconds }, song?.seconds ?: 0.0, state.deck, glow, loop) { range ->
+    Tape(shape, { position.value.seconds }, song?.seconds ?: 0.0, state.deck::seek, glow, loop = loop) { range ->
         song?.let { LoopScale(it).ticks(range) }?.let { state.deck.setLoop(it.first, it.last + 1) }
     }
 }
-
-/** A fita com o tempo dos dois lados. */
-@Composable
-private fun Tape(
-    shape: SongShape, seconds: () -> Double, total: Double, deck: Deck, glow: State<Color>, loop: ClosedFloatingPointRange<Float>? = null,
-    onLoop: ((ClosedFloatingPointRange<Float>) -> Unit)? = null,
-) {
-    val second = { seconds().coerceIn(0.0, total).toInt() }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        Clock(second, RessoaType.narrow)
-        Ribbon(
-            shape, { if (total > 0) (seconds() / total).toFloat() else 0f }, { deck.seek(it * total) }, { glow.value },
-            stringResource(R.string.player_ribbon), stringResource(R.string.player_time, clock(second()), clock(total.toInt())), Modifier.weight(1f),
-            loop = loop, onLoop = onLoop,
-        )
-        Text(clock(total.toInt()), style = RessoaType.narrow, color = Ressoa.material.resting, maxLines = 1)
-    }
-}
-
-/** Só este texto recompõe a cada segundo. */
-@Composable
-private fun Clock(seconds: () -> Int, style: androidx.compose.ui.text.TextStyle) = Text(clock(seconds()), style = style, color = Ressoa.material.grain, maxLines = 1)
-
-internal fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
 /** Vai e volta entre tiques e lugares da fita, sempre em começo de compasso. */
 private class LoopScale(song: Song) {

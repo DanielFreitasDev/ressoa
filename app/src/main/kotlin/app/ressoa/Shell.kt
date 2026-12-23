@@ -171,7 +171,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
     val toneGlow = rememberFrequencyGlow(container.frequency)
     val notesGlow = rememberNotesGlow(container.notes)
     val createGlow = rememberDeckGlow(create.deck)
-    val songGlow = rememberSongGlow(songs)
+    val songGlow = rememberSongGlow(songs) { container.stage.fileNote }
     val source by container.hub.current.collectAsStateWithLifecycle()
     val songIsOn = songs.owns(source)
     val createIsOn = create.owns(source)

@@ -75,8 +75,6 @@
     <string name="player_previous">Previous song</string>
     <string name="player_list">List</string>
     <string name="player_share">Share</string>
-    <string name="player_ribbon">Song tape. Drag to move.</string>
-    <string name="player_time">%1$s of %2$s</string>
     <string name="player_failed">This song did not open</string>
     <string name="player_skipped">%1$s did not open</string>
     <string name="player_full">Full screen</string>

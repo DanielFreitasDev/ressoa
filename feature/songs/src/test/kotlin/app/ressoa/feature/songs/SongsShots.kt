@@ -1,6 +1,8 @@
 package app.ressoa.feature.songs
 
 import android.app.Application
+import android.media.MediaFormat
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.PhoneFile
 import app.ressoa.data.RessoaData
 import app.ressoa.playback.FileDeck
 import app.ressoa.playback.Layer
@@ -35,6 +38,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowMediaCodec
+import org.robolectric.shadows.ShadowMediaExtractor
+import org.robolectric.shadows.util.DataSource
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -82,7 +94,7 @@ class SongsShots {
 
     @Composable
     private fun Screen() = SongsScreen(
-        state, rememberSongGlow(state), onFullScreen = {}, onShare = { shared = it }, onRingtone = { song, kind -> used = song to kind },
+        state, rememberSongGlow(state) { 64 }, onFullScreen = {}, onShare = { shared = it }, onRingtone = { song, kind -> used = song to kind },
         Modifier.fillMaxSize(),
     )
 
@@ -173,7 +185,7 @@ class SongsShots {
     @Test
     fun `tocador pequeno`() {
         play(ELISE, 24.0)
-        shots.take("pequeno") { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { MiniPlayer(state, rememberSongGlow(state), onOpen = {}) } }
+        shots.take("pequeno") { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { MiniPlayer(state, rememberSongGlow(state) { 64 }, onOpen = {}) } }
     }
 
     @Test
@@ -229,6 +241,47 @@ class SongsShots {
         shoot("celular-vazio")
     }
 
+    @Test
+    fun `mesa ao vivo de uma eletronica`() {
+        play("ea05-subsolo", 66.0, PlayerPanel.LIVE)
+        shoot("ao-vivo", Look.main + Look.ENGLISH)
+    }
+
+    /** Um arquivo de áudio que não existe no computador: o Android de mentira entrega estas amostras no lugar dele. */
+    private fun phoneFile(name: String, title: String, artist: String, seconds: Int, force: (part: Double) -> Double): PhoneFile {
+        val uri = Uri.parse("content://capturas/$name")
+        val rate = 8_000
+        val bytes = ByteBuffer.allocate(rate * seconds * 4).order(ByteOrder.nativeOrder())
+        repeat(rate * seconds) { i ->
+            val t = i.toDouble() / rate
+            // Uma batida por meio segundo sobre um tom, para o desenho ter o serrilhado de uma música.
+            val beat = 0.55 + 0.45 * exp(-5 * (t % 0.5))
+            bytes.putFloat((0.5 * force(t / seconds) * beat * sin(2 * PI * 330 * t)).toFloat())
+        }
+        val format = MediaFormat.createAudioFormat(PCM, rate, 1).apply { setLong(MediaFormat.KEY_DURATION, seconds * 1_000_000L) }
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(context, uri, null), format, bytes.array())
+        ShadowMediaCodec.addDecoder(PCM, ShadowMediaCodec.CodecConfig(8192, 8192) { input, output -> output.put(input) })
+        runBlocking { data.phoneFiles.add(uri.toString(), title, artist, seconds * 1000L) }
+        waitFor("o arquivo na lista") { state.phone.value.any { it.uri == uri.toString() } }
+        return state.phone.value.first { it.uri == uri.toString() }
+    }
+
+    @Test
+    fun `arquivos do celular, na lista e no tocador`() {
+        state.shelf = Shelf.PHONE
+        phoneFile("sanfona", "Forró da Serra", "Trio Pé de Moleque", 187) { 0.5 + 0.5 * abs(sin(it * 9)) }
+        phoneFile("calmo", "Chuva no Telhado", "", 242) { 0.15 + 0.85 * it }
+        val club = phoneFile("festa", "Noite na Laje", "DJ Vizinho", 214) { if ((it * 6).toInt() % 3 == 1) 0.25 else 0.95 }
+        shoot("celular-lista", Look.all)
+        state.play(club)
+        waitFor("o arquivo tocar") { state.files.state.value.let { !it.loading && !it.failed && it.cue != null } }
+        state.files.seek(78.0)
+        waitFor("o ponto do arquivo") { hub.engine.render(2_400); state.files.state.value.seconds > 77 }
+        shoot("celular-tocador", Look.all)
+        state.open = false
+        shoot("celular-lista-tocando")
+    }
+
     /** O título e o disco inteiros, e o resto rolando, com o app em metade da tela ou menos. */
     @Test
     fun `tocador com a tela dividida`() {
@@ -241,6 +294,7 @@ class SongsShots {
     }
 
     private companion object {
+        const val PCM = "audio/capturas"
         const val ELISE = "fur-elise"
     }
 }

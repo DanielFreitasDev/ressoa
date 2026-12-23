@@ -26,6 +26,7 @@ import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StageTransition
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.roundToInt
 
 /** O que a interface pede ao palco. Cada mudança publica um pedido novo inteiro, que a thread do desenho lê sem trava. */
 data class StageRequest(
@@ -90,6 +91,10 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var effect by mutableStateOf(EffectId.PLATE)
         private set
 
+    /** A nota que se ouve em um arquivo do celular, para a interface ter a cor do palco. Nula sem arquivo, em silêncio ou com o palco parado. */
+    var fileNote by mutableStateOf<Int?>(null)
+        private set
+
     private val director = EffectDirector()
 
     /** Medida do último segundo, para o painel de testes. */
@@ -104,6 +109,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         val next = change(request)
         if (next == request) return
         request = next
+        if (next.paused) fileNote = null
         wake()
     }
 
@@ -126,6 +132,8 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
      * [present]; durante uma troca as duas desenham, e só uma pode contar o tempo.
      */
     internal fun direct(sound: SoundFrame, present: Long) = synchronized(director) {
+        val note = if (sound.fromFile && sound.playing) sound.leadMidi.roundToInt() else null
+        if (note != fileNote) fileNote = note
         val wanted = request
         if (wanted.locked != null || !wanted.followsSong) return@synchronized
         val effect = director.direct(sound) ?: wanted.rest
