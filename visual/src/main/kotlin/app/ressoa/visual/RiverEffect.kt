@@ -10,6 +10,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.SandSkin
@@ -771,7 +772,6 @@ class RiverEffect : GlEffect {
         const val ROPE = 128
         const val CORD_POINTS = 256
         const val CONTACTS = 16
-        const val GROUP = 256
         const val GRAINS = 20_480
         const val GRAIN_BYTES = 48
         const val TENSION = 26_000f
@@ -945,14 +945,15 @@ void main() {
     float loose = worn * 1.25;
     float spread = half_ * (1.0 + 1.6 * worn);
     float edge2 = length(q) - spread;
-    float full = smoothstep(1.6 * dot_, -1.8 * dot_, edge2) * (1.0 - smoothstep(0.05, 1.0, loose + 0.30 * noise2(vAt / dot_ / 5.0)));
+    float full = 1.0 - smoothstep(-1.8 * dot_, 1.6 * dot_, edge2);
+    full *= 1.0 - smoothstep(0.05, 1.0, loose + 0.30 * noise2(vAt / dot_ / 5.0));
     vec2 cells = vAt / (dot_ * 1.06);
     vec3 g = sandSkin(cells + vKind.w * 7.0, full, uDark > 0.5 ? 1.12 : 1.65, uLayers);
     float lean = clamp(across / spread, -1.0, 1.0);
     vec3 n = normalize(vec3(beyond / half_, lean, 0.35 + sqrt(max(0.0, 1.0 - lean * lean))));
     // A normal está nos eixos da nota: ao longo sobe na tela, através vai para a direita.
     float light = max(dot(vec3(n.y, -n.x, n.z), up), 0.0);
-    float thick = smoothstep(0.8 * dot_, -1.2 * dot_, edge) * (1.0 - smoothstep(0.0, 0.22, worn));
+    float thick = (1.0 - smoothstep(-1.2 * dot_, 0.8 * dot_, edge)) * (1.0 - smoothstep(0.0, 0.22, worn));
     vec3 base = mix(uResting * (uDark > 0.5 ? 0.62 : 0.95), mix(uGrain, vTint, 0.92), glow);
     float bead = 0.58 + 0.50 * g.y + 0.38 * g.z;
     float shine = uDark > 0.5 ? 0.24 + 1.05 * light : 0.50 + 0.75 * light;
@@ -963,7 +964,7 @@ void main() {
     // Cabo de aço: três fios torcidos, com o brilho correndo na torção.
     float w = max(half_ * (1.0 - 0.75 * worn), 1.1 * dot_);
     float inside = length(vec2(beyond, across)) - w;
-    a = smoothstep(pixel, -pixel, inside) * (1.0 - smoothstep(0.55, 1.0, worn));
+    a = (1.0 - smoothstep(-pixel, pixel, inside)) * (1.0 - smoothstep(0.55, 1.0, worn));
     float lean = clamp(across / w, -1.0, 1.0);
     float turn = asin(lean) / 3.14159265;
     float lay = fract((along / w) * 0.19 + turn + vKind.w * 0.1);
@@ -992,7 +993,7 @@ void main() {
     // Ao ir embora a água se parte em gotas miúdas, cada vez mais ralas.
     float drops = 0.65 * noise2(vAt / (dot_ * 1.7) + vKind.w) + 0.35 * noise2(vAt / (dot_ * 4.3));
     float thin = smoothstep(0.22, 0.98, worn) * 1.08;
-    a = smoothstep(pixel, -pixel, inside) * smoothstep(thin - 0.10, thin + 0.02, drops + 0.12);
+    a = (1.0 - smoothstep(-pixel, pixel, inside)) * smoothstep(thin - 0.10, thin + 0.02, drops + 0.12);
     float lean = clamp(length(q) / w, 0.0, 1.0);
     float rim = pow(lean, 3.0);
     vec2 way = q / max(length(q), 1e-5);
@@ -1032,12 +1033,12 @@ void main() {
     float gone = smoothstep(0.10, 0.75, struck);
     float w = half_ * (1.0 - 0.10 * exp(-struck / 0.05) * step(1e-4, struck)) * (1.0 - 0.35 * gone);
     float inside = r - w;
-    a = smoothstep(pixel, -pixel, inside) * (1.0 - gone);
+    a = (1.0 - smoothstep(-pixel, pixel, inside)) * (1.0 - gone);
     float dome = clamp(r / w, 0.0, 1.0);
     float lip = smoothstep(0.80, 0.90, dome);
     vec3 n = normalize(vec3(at / max(w, 1e-4) * (0.75 + 1.3 * lip), 0.95));
     float light = max(dot(n, up), 0.0);
-    float turn = atan(at.y, at.x);
+    float turn = heading(at);
     float groove = 0.5 + 0.5 * sin(r / dot_ * 2.6);
     // Metal torneado: o brilho forma dois leques, como no fundo de uma panela.
     float fan = pow(abs(cos(turn - 2.1)), 10.0) * smoothstep(0.05, 0.4, dome) * (1.0 - lip);
@@ -1062,7 +1063,7 @@ void main() {
   vec2 lifted = vec2(beyond, across) + vec2(fall.y, -fall.x) * (material > 1.5 && material < 2.5 ? 0.6 : 1.0);
   float shadow = 0.0;
   if (material > 2.5) lifted = vec2(along, across) + vec2(fall.y, -fall.x) * 1.4;
-  float dark_ = smoothstep(3.5 * dot_, -1.5 * dot_, length(lifted) - below_ * (1.0 - 0.6 * worn));
+  float dark_ = 1.0 - smoothstep(-1.5 * dot_, 3.5 * dot_, length(lifted) - below_ * (1.0 - 0.6 * worn));
   shadow = dark_ * (uDark > 0.5 ? 0.62 : 0.30) * (1.0 - smoothstep(0.0, 0.5, worn)) * (1.0 - a);
   if (material > 2.5) shadow *= 1.0 - smoothstep(0.0, 0.5, max(-vSize.z, 0.0));
   a *= room;
@@ -1102,20 +1103,19 @@ void main() {
   float d = vSide * 7.0;
   float w = 0.95 + 0.55 * vTint.a;
   float pixel = 1.0 / uDensity;
-  float a = smoothstep(w + pixel * 0.6, w - pixel * 0.6, abs(d));
+  float a = 1.0 - smoothstep(w - pixel * 0.6, w + pixel * 0.6, abs(d));
   float n = clamp(d / w, -1.0, 1.0);
   float light = clamp(0.62 - 0.75 * n, 0.0, 1.0);
   vec3 steel = uDark > 0.5 ? vec3(0.42, 0.42, 0.40) : vec3(0.16, 0.17, 0.18);
   vec3 c = steel * (0.25 + light) + pow(clamp(1.0 - abs(n + 0.35), 0.0, 1.0), 4.0) * (uDark > 0.5 ? 0.30 : 0.55);
   vec3 hot = vTint.rgb * (0.55 + 0.8 * light) + 0.10 * light;
   c = mix(c, hot, vTint.a * uEnergy);
-  float shadow = smoothstep(3.6, 0.4, abs(d - 2.0)) * (uDark > 0.5 ? 0.65 : 0.28) * (1.0 - a);
+  float shadow = (1.0 - smoothstep(0.4, 3.6, abs(d - 2.0))) * (uDark > 0.5 ? 0.65 : 0.28) * (1.0 - a);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a + shadow);
 }
 """
 
         const val SPRAY = """
-layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; vec4 tint; };  // x, y, altura, idade | velocidade, duração | cor, tamanho
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uContactCount;

@@ -359,3 +359,8 @@ grave e de agudo, e os baixos de pista, que vivem atrás de um corte, pareciam a
 também guarda como a energia de cada timbre se reparte pelas frequências, e a estimativa desconta o que o corte tira. Em 76 faixas de dez
 composições, o desvio caiu de 1,55 para 0,94 dB e o pior baixo, de 7,0 para 2,6 dB. As 50 eletrônicas prontas não usam essa conta: o volume
 delas foi acertado com o motor, faixa a faixa.
+
+## D86. Os efeitos são conferidos em duas marcas de placa
+O computador desenha com uma placa da NVIDIA, que perdoa contas sem resultado definido pela norma, e o celular tem uma da Qualcomm. Um
+compilador de referência lê os 49 programas de vídeo em cada teste, e os 12 efeitos também foram desenhados na placa da AMD do próprio
+computador, quadro a quadro ao lado dos da NVIDIA. Os grupos de cálculo têm 128 pontos, o mínimo que a norma garante a qualquer aparelho.

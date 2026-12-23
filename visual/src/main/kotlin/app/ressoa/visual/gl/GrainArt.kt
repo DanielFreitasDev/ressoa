@@ -42,7 +42,7 @@ void main() {
   float c = cos(vShape.x), s = sin(vShape.x);
   q = vec2(c * q.x + s * q.y, -s * q.x + c * q.y);
   q.x /= vShape.y;
-  float turn = atan(q.y, q.x);
+  float turn = heading(q);
   // Contorno irregular: nenhum grão de areia é uma bola.
   float edge = 1.0 + 0.07 * sin(turn * 3.0 + vShape.w) + 0.06 * sin(turn * 5.0 - vShape.w * 2.0);
   float r = length(q) / edge;

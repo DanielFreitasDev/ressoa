@@ -7,6 +7,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.floatBuffer
@@ -678,7 +679,6 @@ class ShapesEffect : GlEffect {
         /** Divide por 3 e por 4, e as lâminas são medidas nela: pontas e cantos caem em cima de um meridiano. */
         const val SPOKES = 144
         const val GRAINS = 2048
-        const val GROUP = 256
         const val GRAIN_BYTES = 32
 
         /** As quatro formas do timbre, com volume: a silhueta é a das teclas e do disco. */
@@ -737,7 +737,6 @@ float leaving(vec3 side, vec3 at, float chance) {
 """
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 // x, y, altura, luz (negativa: do outro lado do sólido)
 // velocidade e onde está: na bola da subida (2), preso ao sólido (1), no ar (0) ou no chão (-1)
 struct Grain { vec4 place; vec4 speed; };
@@ -869,7 +868,7 @@ void main() {
   mat3 t = turned();
   // A silhueta girada, achatada pela inclinação do sólido.
   vec2 q = vec2(dot(vAt, t[0].xy), dot(vAt, t[1].xy));
-  float a = atan(q.y, q.x);
+  float a = heading(q);
   // Longe da placa, a penumbra arredonda as pontas da sombra.
   float edge = 0.40 + 0.56 * (uForm.x + uForm.y * three(a) * 1.12 + uForm.z * four(a) + uForm.w * 0.90);
   float d = length(vAt) / edge;
@@ -1007,10 +1006,10 @@ void main() {
     // Limalha em ímã: em pé na superfície, ela aponta para fora na beirada.
     vec2 away = (aPlace.xy - uSpot.xy) / max(uSpot.w, 0.02);
     float edge = smoothstep(0.55, 0.95, length(away));
-    angle = mix(angle, atan(away.y, away.x) + (r3 - 0.5) * 1.2, step(0.5, edge));
+    angle = mix(angle, heading(away) + (r3 - 0.5) * 1.2, step(0.5, edge));
   }
   if (!rides && fast > 0.3) {
-    angle = atan(aSpeed.y, aSpeed.x);
+    angle = heading(aSpeed.xy);
     stretch = min(stretch + fast * 0.5, 5.0);
   }
   vec2 px = uStage.xy + aPlace.xy * uStage.z;

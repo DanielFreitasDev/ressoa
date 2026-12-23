@@ -567,7 +567,7 @@ vec2 groove(float d) {
 vec2 circle(vec2 at, float radius) { return groove((length(at) - radius) * uStage.z); }
 // Marcas para dentro do círculo, de `every` em `every` graus.
 vec2 marks(vec2 at, float radius, float every, float size) {
-  float r = length(at), turn = atan(at.y, at.x) / radians(every);
+  float r = length(at), turn = heading(at) / radians(every);
   float d = (turn - round(turn)) * radians(every) * r * uStage.z;
   return groove(d) * step(radius - size, r) * step(r, radius);
 }
@@ -707,7 +707,7 @@ void main() {
     } else {
       // O fio é uma corda: vibra quando uma das pontas soa, e a cor passa de uma nota para a outra.
       float side = length(off) - 4.0, near = mix(glowOf(a), glowOf(b), t);
-      vec2 across = normalize(off);
+      vec2 across = normalize(off + 1e-4);
       lit = near * come * 0.85;
       float shake = sin(t * 3.1415927) * sin(uClock * 43.0 + float(index)) * min(near * near * 3.2 + beat * 1.6, 3.2);
       off = across * (side * (1.0 + 2.6 * beat + 0.8 * lit) + shake);

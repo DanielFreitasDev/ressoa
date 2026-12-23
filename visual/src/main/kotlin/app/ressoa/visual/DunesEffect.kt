@@ -7,6 +7,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
@@ -498,7 +499,6 @@ class DunesEffect : GlEffect {
         const val REACH = 13f
         const val ACROSS = 240
         const val DEEP = 520
-        const val GROUP = 256
         const val GRAINS = 16_384
         const val GRAIN_BYTES = 48
         const val LN2 = 0.6931471805599453
@@ -533,7 +533,7 @@ vec2 groundToUv(vec2 g) { return (project(vec3(g, 0.0)) * uStage.z + uStage.xy) 
         /** Onde passa a crista de cada duna. */
         const val CREST = """
 const int DUNES = 14;
-uniform sampler2D uProfile;
+uniform highp sampler2D uProfile;
 uniform vec4 uDunes[14];  // nascimento, caminho andado, sorteio, quanto já cresceu
 uniform float uTop;
 uniform vec2 uPitch;
@@ -580,7 +580,7 @@ void main() {
     if (d < -foot || d * REPOSE > tall) continue;
     float t = 1.0 + d / foot;
     float here = d < 0.0 ? tall * mix(t * t * (3.0 - 2.0 * t), t * t, 0.45) : tall - d * REPOSE;
-    float w = pow(here / 0.4, 3.0) + 1e-5;
+    float share = here / 0.4, w = share * share * share + 1e-5;
     // A cor segue a areia que o vento empurrou de lado, e não uma régua.
     float strayed = (noise2(vec2(d * 2.3 + uDunes[k].z, g.x * 0.9)) - 0.5) * 0.42;
     strayed += (noise2(vec2(d * 6.0, g.x * 3.0 + uDunes[k].z)) - 0.5) * 0.12;
@@ -605,7 +605,7 @@ void main() {
         const val LIGHT_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
-uniform sampler2D uRelief;
+uniform highp sampler2D uRelief;
 uniform vec3 uMarch;  // passos, quanto cada um cresce, e o mínimo que ele soma
 float high(vec2 g) { return textureLod(uRelief, groundToUv(g), 0.0).r; }
 void main() {
@@ -632,7 +632,7 @@ void main() {
 
         const val SAND_VERTEX = """
 layout(location = 0) in vec2 aAt;
-uniform sampler2D uRelief;
+uniform highp sampler2D uRelief;
 out vec2 vUv;
 out vec2 vGround;
 void main() {
@@ -648,7 +648,7 @@ void main() {
 in vec2 vUv;
 in vec2 vGround;
 out vec4 oColor;
-uniform sampler2D uRelief, uLit;
+uniform highp sampler2D uRelief, uLit;
 uniform float uDark, uDensity, uTravel;
 uniform int uLayers;
 
@@ -666,7 +666,7 @@ void main() {
   vec2 r = vec2(vGround.x, vGround.y - uTravel);
   float wavy = noise2(r * vec2(2.1, 2.6) + 40.0) * 1.7 + noise2(r * vec2(5.0, 4.0)) * 0.5;
   float comb = sin(r.y * 128.0 + wavy * 17.0);
-  float swept = smoothstep(0.10, -0.02, slope.y * -1.0) * smoothstep(0.02, 0.10, h) * (1.0 - smoothstep(0.5, 0.75, abs(slope.y)));
+  float swept = (1.0 - smoothstep(-0.02, 0.10, -slope.y)) * smoothstep(0.02, 0.10, h) * (1.0 - smoothstep(0.5, 0.75, abs(slope.y)));
   slope.y += comb * 0.15 * swept * smoothstep(0.30, 0.75, noise2(r * vec2(1.7, 2.3) + 11.0));
   // Do outro lado a areia desce em línguas.
   float fallen = smoothstep(0.35, 0.60, -slope.y) * smoothstep(0.01, 0.05, h);
@@ -706,10 +706,9 @@ void main() {
 """
 
         const val BLOW = """
-layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; vec4 tint; };  // x, y, z, vida | velocidade, tamanho | cor
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
-uniform sampler2D uRelief;
+uniform highp sampler2D uRelief;
 uniform int uFrame, uReset, uNewest;
 uniform float uDt, uWind, uGust;
 void main() {
@@ -757,7 +756,7 @@ void main() {
 layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 layout(location = 2) in vec4 aTint;
-uniform sampler2D uLit;
+uniform highp sampler2D uLit;
 uniform float uGrain, uDark;
 out vec3 vColor;
 out float vAlpha;

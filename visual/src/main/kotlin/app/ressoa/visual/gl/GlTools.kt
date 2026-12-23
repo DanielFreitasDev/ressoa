@@ -22,12 +22,24 @@ class GlProgram private constructor(private val gl: Gl, val id: Int) {
     fun delete() = gl.deleteProgram(id)
 
     companion object {
-        private const val HEADER = "#version 310 es\nprecision highp float;\nprecision highp int;\n"
+        /** Pontos calculados juntos. É o máximo que a norma garante; a contagem de cada efeito é múltipla dele. */
+        const val GROUP = 128
+
+        /**
+         * O começo de todo programa. A norma não diz quanto vale o ângulo de um vetor nulo, e há placa que responde "não é número": o meio
+         * exato de um grão viraria um ponto estragado.
+         */
+        private const val HEADER = """#version 310 es
+precision highp float;
+precision highp int;
+float heading(vec2 v) { return v == vec2(0.0) ? 0.0 : atan(v.y, v.x); }
+"""
 
         fun draw(gl: Gl, vertex: String, fragment: String) =
             link(gl, listOf(Gl.VERTEX_SHADER to HEADER + vertex, Gl.FRAGMENT_SHADER to HEADER + fragment))
 
-        fun compute(gl: Gl, source: String) = link(gl, listOf(Gl.COMPUTE_SHADER to HEADER + source))
+        fun compute(gl: Gl, source: String) =
+            link(gl, listOf(Gl.COMPUTE_SHADER to HEADER + "layout(local_size_x = $GROUP) in;\n" + source))
 
         private fun link(gl: Gl, parts: List<Pair<Int, String>>): GlProgram {
             val program = gl.createProgram()
@@ -50,7 +62,14 @@ class GlProgram private constructor(private val gl: Gl, val id: Int) {
 }
 
 /** Textura que recebe desenho. */
-class RenderTexture(private val gl: Gl, val width: Int, val height: Int, format: Int, filter: Int = Gl.LINEAR, wrap: Int = Gl.CLAMP_TO_EDGE) {
+class RenderTexture(
+    private val gl: Gl,
+    val width: Int,
+    val height: Int,
+    format: Int,
+    filter: Int = Gl.LINEAR,
+    wrap: Int = Gl.CLAMP_TO_EDGE,
+) {
     val texture = gl.genTexture()
     val framebuffer = gl.genFramebuffer()
 
@@ -121,6 +140,15 @@ float noise2(vec2 p) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + 1.0), f.x), f.y);
 }
+"""
+
+    /**
+     * Dois números de -1 a 1 dentro de um só, como um inteiro. Nos bits de um decimal, certos pares virariam "não é número" ou pequenos
+     * demais, e há placa que troca os dois por zero.
+     */
+    const val PAIR = """
+float pair(vec2 v) { vec2 q = floor(clamp(v, -1.0, 1.0) * 2047.0 + 0.5); return q.x + q.y * 4096.0; }
+vec2 unpair(float p) { float y = floor(p / 4096.0 + 0.5); return vec2(p - y * 4096.0, y) / 2047.0; }
 """
 
     /** Luz linear para a curva da tela, com um ruído mínimo que apaga as faixas dos degradês escuros. */

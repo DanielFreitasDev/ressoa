@@ -431,7 +431,7 @@ vec3 sheetAt(float along, float up, out vec2 facing) {
   vec2 at = vec2(x * near, y);
   // O dedo abre a cortina: a folha estica no meio da abertura, e a mesma areia fica rala ali.
   float aside = at.x - uTouch.x, bend = sqrt(aside * aside + 0.0006);
-  float part = exp(-pow(aside / 0.22, 2.0)) * uTouch.z * smoothstep(-0.6, 0.1, at.y - uTouch.y + 0.3) * 0.16;
+  float part = exp(-aside * aside / 0.0484) * uTouch.z * smoothstep(-0.6, 0.1, at.y - uTouch.y + 0.3) * 0.16;
   at.x += aside / bend * part;
   facing.y /= 1.0 + part * 0.0006 / (bend * bend * bend);
   return vec3(at, z);
@@ -494,7 +494,7 @@ void main() {
   float streak = 0.45 * noise2(vec2(s * 26.0 + seed, vUp * 0.7 + uFall * 0.9));
   streak += 0.35 * noise2(vec2(s * 84.0 + seed, vUp * 1.3 + uFall * 2.0));
   streak += 0.30 * noise2(vec2(s * 210.0 - seed, vUp * 2.0 + uFall * 3.0));
-  float shape = exp(-vUp * 2.4) * smoothstep(0.0, 0.012, vUp) * smoothstep(1.0, 0.55, vUp);
+  float shape = exp(-vUp * 2.4) * smoothstep(0.0, 0.012, vUp) * (1.0 - smoothstep(0.55, 1.0, vUp));
   float light = body * shape * uAmount * uEnergy * (0.35 + 0.65 * vLit) * vFacing.y * (0.35 + 1.5 * streak * streak);
   if (uDark > 0.5) {
     float a = clamp(light * 0.95, 0.0, 0.93);

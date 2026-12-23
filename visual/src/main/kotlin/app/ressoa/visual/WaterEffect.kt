@@ -613,15 +613,17 @@ vec3 paint(vec2 px) {
     force += fall * fall;
     height += fall * s;
     // Entre anéis finos quase não cabe pó: ali ele só sujaria as linhas.
-    broad += fall * fall * (0.12 + 0.88 * smoothstep(75.0, 28.0, k));
+    broad += fall * fall * (0.12 + 0.88 * (1.0 - smoothstep(28.0, 75.0, k)));
     // O grave é onda larga: além do fio de luz na crista, o dorso inteiro dela pega luz.
-    swell += fall * smoothstep(50.0, 14.0, k) * pow(0.5 + 0.5 * s, 2.0);
+    float crest = 0.5 + 0.5 * s;
+    crest *= crest;
+    swell += fall * (1.0 - smoothstep(14.0, 50.0, k)) * crest;
     stir += fall;
     // A frente do primeiro anel varre o pó e o leva amontoado na borda.
     float edge = (r - wave.y) / 0.035;
     pile += 0.6 * exp(-edge * edge) * min(wave.x * exp(-r * wave.w) * 1.6, 0.8) * step(wave.y, 3.0);
     // Cada crista tem a cor da fonte dela. Misturadas por igual, duas notas distantes dariam cinza.
-    own *= 0.06 + pow(0.5 + 0.5 * s, 2.0);
+    own *= 0.06 + crest;
     tint += mix(uGrain, uColor[i].rgb, shape.z) * own;
     mixed += own;
   }

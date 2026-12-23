@@ -7,6 +7,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import kotlin.math.PI
@@ -372,7 +373,6 @@ class LissajousEffect : GlEffect {
     private companion object {
         const val MEMORY = 16
         const val SLICES = 6
-        const val GROUP = 256
         const val GRAINS = 49_152
         const val GRAIN_BYTES = 48
 
@@ -387,7 +387,6 @@ class LissajousEffect : GlEffect {
         val ROUGH = floatArrayOf(0f, 1f, 0.55f, 0.14f, 0.10f, 0.05f, 0.80f, 0f, 0.18f, 0.12f, 0.45f, 0.85f)
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 // lugar e sombreado | velocidade e estado (-1 no cordão, -2 caindo, 0 ou mais solto há tantos segundos) | cor e ângulo na tela
 struct Grain { vec4 place; vec4 speed; vec4 look; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
@@ -513,7 +512,7 @@ void main() {
     if (v.w > mix(0.9, 3.4, c)) v = vec4(0.0, 0.0, 0.0, -1.0);
   }
   g.w = light;
-  look = vec4(share, atan(way.y, way.x));
+  look = vec4(share, heading(way.xy));
   grains[i].place = g;
   grains[i].speed = v;
   grains[i].look = look;

@@ -6,6 +6,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
@@ -79,8 +80,8 @@ class ScopeEffect : GlEffect {
         this.gl = gl
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
-        simulate = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + SIMULATE)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        simulate = GlProgram.compute(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + SIMULATE)
+        grains = GlProgram.draw(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         ribbon = GlProgram.draw(gl, RIBBON_VERTEX, RIBBON_FRAGMENT)
         fade = GlProgram.draw(gl, FullScreen.VERTEX, FADE_FRAGMENT)
         dust = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DUST_FRAGMENT)
@@ -466,7 +467,6 @@ class ScopeEffect : GlEffect {
 
         /** Força do cordão no instante do drop; o volume mais alto dá 1,25. */
         const val SLAM = 1.8f
-        const val GROUP = 256
         const val GRAIN_BYTES = 32
 
         /** Os primeiros formam o cordão; os outros são a poeira, que sai dele e volta. */
@@ -474,7 +474,6 @@ class ScopeEffect : GlEffect {
         const val GRAINS = CORD + 30_720
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, idade (negativa: no cordão)
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 layout(std430, binding = 1) readonly buffer Path { vec4 path[]; };  // x, y, desvio de -1 a 1, raio do cordão
@@ -528,7 +527,7 @@ void main() {
     g.z = 0.0;
     v.xy = (g.xy - before) / uDt;
     shade = dot(side, normalize(vec2(-0.42, -0.72))) * off * 1.5;
-    lean = atan(way.y, way.x) / 3.14159265;
+    lean = heading(way) / 3.14159265;
     if (loose && uEnergy > 0.2) {
       // Nas cristas o cordão freia e volta: é ali que ele arremessa os grãos.
       float crest = p.z * p.z;
@@ -570,7 +569,7 @@ void main() {
       g.xy = home;
     }
   }
-  g.w = uintBitsToFloat(packSnorm2x16(vec2(clamp(shade, -1.0, 1.0), lean)));
+  g.w = pair(vec2(clamp(shade, -1.0, 1.0), lean));
   grains[i].place = g;
   grains[i].speed = v;
 }
@@ -589,7 +588,7 @@ out vec3 vColor;
 out float vAlpha;
 
 void main() {
-  vec2 look = unpackSnorm2x16(floatBitsToUint(aPlace.w));
+  vec2 look = unpair(aPlace.w);
   uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s), r5 = rand(s);
   bool rides = aSpeed.w < 0.0;
@@ -664,7 +663,7 @@ void main() { oColor = vec4(0.0, 0.0, 0.0, uKeep); }
         const val DUST_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
-uniform sampler2D uWake;
+uniform highp sampler2D uWake;
 uniform vec2 uSize;
 uniform vec3 uResting, uTint;
 uniform float uDensity, uDark, uEnergy;

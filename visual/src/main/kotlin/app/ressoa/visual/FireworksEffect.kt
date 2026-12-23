@@ -912,7 +912,7 @@ void main() {
   float fast = length(speed.xy);
   float rest_ = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(1.8, 4.2, r2 * r2);
   float stretch = min(rest_ + fast * 1.5, uDark > 0.5 ? 4.0 : 6.5);
-  float angle = fast > 0.02 ? atan(speed.y, speed.x) + (r3 - 0.5) * 1.6 * exp(-fast * 3.0) : r3 * TAU;
+  float angle = fast > 0.02 ? heading(speed.xy) + (r3 - 0.5) * 1.6 * exp(-fast * 3.0) : r3 * TAU;
   vec2 px = uStage.xy + at.xy * uStage.z;
   float lift = 0.20 + at.z;
   if (uShadow > 0.5) {

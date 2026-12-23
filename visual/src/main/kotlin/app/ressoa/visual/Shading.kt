@@ -39,7 +39,7 @@ vec3 plateSurface(vec3 plate, vec3 tint, float dark, float drive, vec2 at, float
   // Uma luz larga vem de cima e um pouco da esquerda, e escorre pela escovação.
   vec2 lamp = at - vec2(-0.25, -1.25);
   float sheen = exp(-dot(lamp * vec2(0.55, 0.85), lamp * vec2(0.55, 0.85)));
-  float edge = smoothstep(2.6, 0.4, length(at * vec2(0.9, 0.75)));
+  float edge = 1.0 - smoothstep(0.4, 2.6, length(at * vec2(0.9, 0.75)));
   vec3 c = plate;
   if (dark > 0.5) {
     c *= 0.78 + 0.34 * edge;

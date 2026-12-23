@@ -7,6 +7,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import kotlin.math.PI
@@ -417,7 +418,6 @@ class StringsEffect : GlEffect {
         const val OVERTONES = 8
         const val SEGMENTS = 256
         const val GRAINS = 1024
-        const val GROUP = 256
         const val GRAIN_BYTES = 32
 
         /** Onde a corda é dedilhada, da ponta: perto dela, como em um violão. */
@@ -547,8 +547,8 @@ void main() {
   // O fio enrolado: degraus inclinados, cada um com a sua luz.
   float lean = vAt.x + across * 0.55;
   float coil = uWound > 0.5 ? 0.5 + 0.5 * cos(lean * 6.2831853 / max(3.0, g * 1.05)) : 1.0;
-  float shine = exp(-pow((v + 0.42) / 0.26, 2.0));
-  float back = exp(-pow((v - 0.72) / 0.22, 2.0));
+  float lit = (v + 0.42) / 0.26, far = (v - 0.72) / 0.22;
+  float shine = exp(-lit * lit), back = exp(-far * far);
   float body = sqrt(max(0.0, 1.0 - v * v));
   vec3 metal = uDark > 0.5 ? vec3(0.060, 0.061, 0.064) : vec3(0.20, 0.205, 0.215);
   vec3 c = metal * (0.35 + 0.65 * body) * mix(0.45, 1.0, coil);
@@ -607,7 +607,6 @@ void main() {
 """
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 // Montado na corda: lugar nela (0 a 1), desvio, 0, 0. Solto: x, y, altura, 1. | velocidade e idade
 struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };

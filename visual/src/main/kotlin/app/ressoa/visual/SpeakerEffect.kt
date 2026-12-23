@@ -6,6 +6,7 @@ import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
@@ -470,7 +471,6 @@ class SpeakerEffect : GlEffect {
     private companion object {
         const val RINGS = 150
         const val SPOKES = 180
-        const val GROUP = 256
         const val GRAINS = 28_672
         const val GRAIN_BYTES = 32
 
@@ -514,7 +514,7 @@ float profile(float r) {
   }
   if (r < ROLL) {
     float t = (r - CONE) / (ROLL - CONE) * 2.0 - 1.0;
-    float flat_ = smoothstep(1.0, 0.86, abs(t));
+    float flat_ = 1.0 - smoothstep(0.86, 1.0, abs(t));
     return -0.012 + 0.062 * sqrt(max(0.0, 1.0 - t * t / 0.74)) * flat_;
   }
   if (r < RIM) {
@@ -540,7 +540,6 @@ vec3 project(vec3 p, vec2 tilt) {
 """
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, z, no ar há quanto tempo | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uCoveredCount;
@@ -692,7 +691,7 @@ float softbox(vec3 d) {
 // Metal torneado: os riscos em círculo espalham o brilho em raios.
 float turned(vec3 n, vec3 view, vec2 round_, float power) {
   vec3 h = normalize(LAMP + view);
-  vec3 t = normalize(vec3(round_, 0.0));
+  vec3 t = normalize(vec3(round_, 1e-5));
   float across = dot(t, h);
   return pow(sqrt(max(0.0, 1.0 - across * across)), power) * smoothstep(-0.1, 0.5, dot(n, LAMP));
 }
@@ -713,7 +712,7 @@ void main() {
   if (r > CAP) lit *= mix(1.0, smoothstep(0.285, 0.365, wide), step(0.0, ahead));
   float sun = max(dot(n, LAMP), 0.0);
   // Quanto do céu o ponto enxerga: menos no fundo do cone e nas dobras.
-  float open_ = mix(1.0, 0.42, smoothstep(0.02, -0.27, vAt.z - uPush * 0.6));
+  float open_ = mix(0.42, 1.0, smoothstep(-0.27, 0.02, vAt.z - uPush * 0.6));
   open_ *= 1.0 - 0.55 * exp(-abs(r - CAP) / 0.018) - 0.45 * exp(-abs(r - CONE) / 0.012) - 0.50 * exp(-abs(r - ROLL) / 0.010);
 
   vec3 c;
@@ -739,10 +738,10 @@ void main() {
     paper += (dark ? 0.020 : -0.10) * speck;
     c = paper * (sun * lit * 1.55 + open_ * 0.50);
     c += paper * uTint * uDrive * (dark ? 0.75 : 0.22) * open_;
-    float graze = pow(1.0 - max(dot(m, view), 0.0), 3.0);
-    c += graze * (dark ? 0.018 : 0.06) * lit;
+    float graze = 1.0 - max(dot(m, view), 0.0);
+    c += graze * graze * graze * (dark ? 0.018 : 0.06) * lit;
     // Cola escura onde o papel encontra a calota e a borracha.
-    c *= 1.0 - 0.55 * smoothstep(CAP + 0.020, CAP + 0.004, r) - 0.35 * smoothstep(CONE - 0.014, CONE - 0.003, r);
+    c *= 1.0 - 0.55 * (1.0 - smoothstep(CAP + 0.004, CAP + 0.020, r)) - 0.35 * smoothstep(CONE - 0.014, CONE - 0.003, r);
   } else if (r < ROLL) {
     float skin = noise2(vAt.xy * 260.0) - 0.5;
     vec3 m = normalize(n + vec3(skin * 0.05, -skin * 0.05, 0.0));
@@ -760,7 +759,7 @@ void main() {
         + (dark ? 0.060 : 0.18) * softbox(mirror)) * mix(0.55, 1.0, open_);
     // Oito parafusos sextavados.
     float slice = 6.2831853 / 8.0;
-    float turn = atan(vAt.y, vAt.x) + slice * 0.5;
+    float turn = heading(vAt.xy) + slice * 0.5;
     float which = floor(turn / slice);
     float mid = (which + 0.5) * slice - slice * 0.5;
     vec2 q = vAt.xy - vec2(cos(mid), sin(mid)) * (ROLL + RIM) * 0.5;
@@ -826,7 +825,7 @@ void main() {
     vAlpha = (uDark > 0.5 ? 0.65 : 0.30) / (1.0 + up * 22.0);
     size *= 1.0 + up * 5.0;
   } else {
-    float shade = mix(1.0, 0.52, smoothstep(0.0, -0.25, ground - uPush) * step(r, CONE) * (1.0 - min(1.0, up * 6.0)));
+    float shade = mix(1.0, 0.52, (1.0 - smoothstep(-0.25, 0.0, ground - uPush)) * step(r, CONE) * (1.0 - min(1.0, up * 6.0)));
     uint own = pcg(uint(gl_VertexID) * 7919u + 13u);
     rand(own); rand(own);
     float pick = rand(own);
@@ -843,7 +842,7 @@ void main() {
     px += vec2(0.35, 0.75) * uGrain * 0.55;
     for (int n = 0; n < uCoveredCount; ++n) {
       vec2 outward;
-      vAlpha *= smoothstep(0.02, -0.03, buried(q.xy * uFit, uCovered[n], outward));
+      vAlpha *= 1.0 - smoothstep(-0.03, 0.02, buried(q.xy * uFit, uCovered[n], outward));
     }
   }
   putGrain(px, uSize, size, stretch, r3 * 6.2831853, r2 * 6.2831853);

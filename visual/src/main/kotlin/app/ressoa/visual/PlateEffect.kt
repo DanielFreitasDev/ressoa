@@ -5,6 +5,7 @@ import app.ressoa.visual.gl.BrushedMetal
 import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlProgram
+import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
@@ -75,8 +76,8 @@ class PlateEffect : GlEffect {
 
     override fun create(gl: Gl) {
         this.gl = gl
-        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + GrainArt.BURIED + SIMULATE)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + SIMULATE)
+        grains = GlProgram.draw(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         plate = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + Shading.PLATE + PLATE_FRAGMENT)
         fieldPass = GlProgram.draw(gl, FullScreen.VERTEX, FIELD + FIELD_FRAGMENT)
         screen = FullScreen(gl)
@@ -318,7 +319,6 @@ class PlateEffect : GlEffect {
     }
 
     private companion object {
-        const val GROUP = 256
         const val GRAIN_BYTES = 32
         const val MIN_GRAINS = 32_768
         const val MAX_GRAINS = 196_608
@@ -347,7 +347,6 @@ float field(vec2 p, out vec2 slope) {
 """
 
         const val SIMULATE = """
-layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uCount, uFrame, uLay, uCoveredCount;
@@ -512,9 +511,9 @@ void main() {
   if (real > 0.05) {
     float side = clamp(u / real * uUnit / (uGrain * 9.0), -1.0, 1.0);
     look.x = dot(slope / real, normalize(vec2(-0.42, -0.72))) * side * (1.0 - abs(side) * 0.35) * max(0.0, 1.0 - g.z * 8.0);
-    look.y = atan(slope.x, -slope.y) / PI;
+    look.y = heading(vec2(-slope.y, slope.x)) / PI;
   }
-  g.w = uintBitsToFloat(packSnorm2x16(look));
+  g.w = pair(look);
   grains[i].place = g;
   grains[i].speed = v;
 }
@@ -535,7 +534,8 @@ void main() {
         const val PLATE_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
-uniform sampler2D uField, uBrushed;
+uniform highp sampler2D uField;
+uniform sampler2D uBrushed;
 uniform vec2 uSize, uCenter;
 uniform vec3 uPlate, uTint;
 uniform vec4 uCalm;
@@ -566,7 +566,7 @@ out vec3 vColor;
 out float vAlpha;
 
 void main() {
-  vec2 look = unpackSnorm2x16(floatBitsToUint(aPlace.w));
+  vec2 look = unpair(aPlace.w);
   uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s);
   if (aPlace.z < 0.0) {  // sem lugar na área livre: fora da tela
