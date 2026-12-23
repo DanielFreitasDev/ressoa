@@ -147,6 +147,28 @@ class SongDeckTest {
     }
 
     @Test
+    fun `calar faixas uma a uma vale ate abrir outra musica, e a copia editada toma o lugar da original`() {
+        deck.open(song("a", bars = 8))
+        ready("a")
+        pass(3.0)
+        deck.setSilentTracks(setOf(1, 2))
+        assertEquals(setOf(1, 2), hub.engine.song.state.value.mutedTracks)
+        val before = deck.position()
+        deck.replace(song("copia", bars = 8))
+        ready("copia")
+        assertEquals(before, deck.position(), 0.3)
+        assertTrue(deck.playing.value)
+        assertEquals(setOf(1, 2), hub.engine.song.state.value.mutedTracks)
+        assertEquals("Música copia", deck.now.value?.title)
+        deck.setSilentTracks(emptySet())
+        assertEquals(emptySet(), hub.engine.song.state.value.mutedTracks)
+        deck.setSilentTracks(setOf(0))
+        deck.open(song("b"))
+        ready("b")
+        assertEquals(emptySet(), hub.engine.song.state.value.mutedTracks)
+    }
+
+    @Test
     fun `so um som por vez, e a ligacao pausa e devolve`() {
         val audio = shadowOf(app.getSystemService(AudioManager::class.java))
         deck.open(listOf(cue("a")), 0)

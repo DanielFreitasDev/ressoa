@@ -1,5 +1,6 @@
 package app.ressoa.playback
 
+import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.CompiledSong
 import app.ressoa.engine.SongCompiler
 import app.ressoa.engine.SongPlayer
@@ -66,6 +67,8 @@ data class DeckState(
     val skin: Skin = Skin.INSTRUMENTS,
     val variation: Variation? = null,
     val silent: Set<Layer> = emptySet(),
+    /** Faixas caladas uma a uma, pela posição em [original]. Só valem sem roupagem, porque ela troca as faixas. */
+    val silentTracks: Set<Int> = emptySet(),
     val failed: Boolean = false,
 )
 
@@ -142,8 +145,16 @@ class SongDeck(
     /** Toca uma música que já está na memória, como a que acabou de ser composta. */
     fun open(song: Song, play: Boolean = true) = open(listOf(Cue(song.id, song.title, song.composer) { song }), 0, play)
 
-    /** A mesma música, mudada: a camada refeita, a nota movida no editor. Continua do ponto em que estava. */
+    /**
+     * A mesma música, mudada: a camada refeita, a nota movida no editor. Continua do ponto em que estava. Se o id for outro, é uma
+     * cópia, e ela toma o lugar da primeira também na fila.
+     */
     fun replace(song: Song) {
+        if (_state.value.cue?.id != song.id) {
+            val cue = Cue(song.id, song.title, song.composer) { song }
+            queue.open(listOf(cue), 0)
+            _state.update { it.copy(cue = cue) }
+        }
         _state.update { it.copy(original = song) }
         dressAgain()
     }
@@ -165,6 +176,17 @@ class SongDeck(
     fun setLayer(layer: Layer, on: Boolean) {
         _state.update { it.copy(silent = if (on) it.silent - layer else it.silent + layer) }
         if (holds) applyLayers()
+    }
+
+    /** Cala as faixas [tracks] e nenhuma outra, para ouvir melhor as que ficam. */
+    fun setSilentTracks(tracks: Set<Int>) {
+        _state.update { it.copy(silentTracks = tracks) }
+        if (holds) applyLayers()
+    }
+
+    /** Ouve um ajuste de faixa enquanto o dedo o arrasta, sem recomeçar as notas. Vale até o próximo [replace], que traz o definitivo. */
+    fun tryTrack(track: Int, control: ChannelControl, value: Float) {
+        if (holds && _state.value.skin == Skin.INSTRUMENTS) player.setTrack(track, control, value)
     }
 
     /** De 0,5 a 2, sem mudar o tom. */
@@ -326,7 +348,8 @@ class SongDeck(
 
     private fun applyLayers() {
         val state = _state.value
-        state.song?.tracks?.forEachIndexed { i, track -> player.setTrackOn(i, Layer.of(track.role) !in state.silent) }
+        val alone = if (state.skin == Skin.INSTRUMENTS) state.silentTracks else emptySet()
+        state.song?.tracks?.forEachIndexed { i, track -> player.setTrackOn(i, i !in alone && Layer.of(track.role) !in state.silent) }
     }
 
     private fun refresh() {
