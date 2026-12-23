@@ -1,0 +1,42 @@
+{
+ "fonte": "104-pompa-e-circunstancia",
+ "trechos": [
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "154",
+   "ate": "234",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "436",
+   "ate": "442",
+   "em": 40320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "442",
+   "ate": "550",
+   "em": 43200,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
