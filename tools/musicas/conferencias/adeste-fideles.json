@@ -1,0 +1,42 @@
+{
+ "fonte": "055-adeste-fideles",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3",
+   "ate": "83",
+   "em": 1440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3",
+   "ate": "83",
+   "em": 39840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "51",
+   "ate": "83",
+   "em": 78240,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
