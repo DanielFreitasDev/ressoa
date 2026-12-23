@@ -17,10 +17,10 @@ internal object Voices {
     private val happy = Scale(0, ScaleKind.MAJOR_PENTATONIC)
 
     /** Um som por silhueta: a forma que abre na tela é a da onda que soa. */
-    private fun round(gain: Float) = Voice(pluck(OscWave.SINE, 4_000f, 0.05f), gain, reverb = 0.16f)
-    private fun pointed(gain: Float) = Voice(pluck(OscWave.TRIANGLE, 3_000f, 0.05f), gain, reverb = 0.16f)
-    private val square = Voice(pluck(OscWave.SQUARE, 1_100f, 0.02f), gain = 8f, reverb = 0.14f, lowPass = 4_000f)
-    private val blade = Voice(pluck(OscWave.SAW, 1_300f, 0.02f), gain = 9f, reverb = 0.14f, lowPass = 4_000f)
+    private val round = Voice(pluck(OscWave.SINE, 4_000f), gain = 10f, reverb = 0.16f)
+    private fun pointed(gain: Float) = Voice(pluck(OscWave.TRIANGLE, 3_000f), gain, reverb = 0.16f)
+    private val square = Voice(pluck(OscWave.SQUARE, 1_100f), gain = 9f, reverb = 0.14f, lowPass = 4_000f)
+    private val blade = Voice(pluck(OscWave.SAW, 1_300f), gain = 13f, reverb = 0.14f, lowPass = 4_000f)
 
     /** O assobio do foguete: chega à nota de baixo para cima. */
     private val whistle = Voice(
@@ -30,10 +30,10 @@ internal object Voices {
             amp { attack = 0.05f; decay = 0.42f; sustain = 0f; release = 0.1f }
             oneShot = true
         },
-        gain = 3f, reverb = 0.1f,
+        gain = 9f, reverb = 0.1f,
     )
 
-    val fireworks = VoiceSet(happy, round(18f), pointed(18f), square, blade, whistle)
+    val fireworks = VoiceSet(happy, round, pointed(11f), square, blade, whistle)
 
     /** Redondo, com cauda presa enquanto o dedo fica, e muito eco. */
     val sea = VoiceSet(
@@ -47,7 +47,7 @@ internal object Voices {
                 link(ModSource.LFO0, ModDest.PITCH, 0.10f)
                 amp { attack = 0.018f; decay = 1.1f; sustain = 0.3f; release = 0.9f }
             },
-            gain = 13f, delay = 0.42f, reverb = 0.34f, lowPass = 3_400f,
+            gain = 10f, delay = 0.42f, reverb = 0.34f, lowPass = 3_400f,
         ),
     )
 
@@ -61,7 +61,7 @@ internal object Voices {
                 osc(2) { wave = OscWave.SINE; semis = 24f; level = 0.14f; decay = 0.2f; sustain = 0f }
                 amp { attack = 0.003f; decay = 1.6f; sustain = 0f; release = 0.8f }
             },
-            gain = 8f, delay = 0.25f, reverb = 0.4f, lowPass = 4_600f,
+            gain = 11.5f, delay = 0.25f, reverb = 0.4f, lowPass = 4_600f,
         ),
         Voice(
             patch {
@@ -84,7 +84,7 @@ internal object Voices {
                 drop(-4f, 0.05f)
                 amp { attack = 0.01f; decay = 0.6f; sustain = 0f; release = 0.3f }
             },
-            gain = 7f, delay = 0.2f, reverb = 0.25f, lowPass = 3_000f,
+            gain = 16f, delay = 0.2f, reverb = 0.25f, lowPass = 3_000f,
         ),
     )
 
@@ -93,7 +93,7 @@ internal object Voices {
 
     val bubbles = VoiceSet(
         Scale(7, ScaleKind.MAJOR_PENTATONIC),
-        Voice(bubble(), gain = 19f, reverb = 0.16f, lowPass = 4_200f),
+        Voice(bubble(), gain = 16f, reverb = 0.16f, lowPass = 4_200f),
         // O sopro que enche a bolha.
         Voice(
             patch {
@@ -105,7 +105,7 @@ internal object Voices {
                 link(ModSource.LFO0, ModDest.PITCH, 0.12f)
                 amp { attack = 0.06f; release = 0.7f }
             },
-            gain = 13f, reverb = 0.2f, lowPass = 3_000f,
+            gain = 8f, reverb = 0.2f, lowPass = 3_000f,
         ),
     )
 
@@ -115,23 +115,26 @@ internal object Voices {
      */
     val drums = VoiceSet(
         happy,
-        Voice(skin(brush = 0.35f, 0 to 0.42f, 3 to 0.13f, 8 to 0.06f), gain = 4f, reverb = 0.1f, lowPass = 3_600f),
-        Voice(skin(brush = 0.8f, 1 to 0.34f, 2 to 0.42f, 4 to 0.36f, 6 to 0.3f, base = 0.22f), gain = 4f, reverb = 0.14f,
+        Voice(skin(brush = 0.35f, 0 to 0.42f, 3 to 0.13f, 8 to 0.06f), gain = 9f, reverb = 0.1f, lowPass = 3_600f),
+        Voice(skin(brush = 0.8f, 1 to 0.34f, 2 to 0.42f, 4 to 0.36f, 6 to 0.3f, base = 0.22f), gain = 12f, reverb = 0.14f,
             lowPass = 4_400f),
     )
 
     /** Os três jogos usam os sons das formas: quem já conhece os fogos reconhece aqui. */
-    // Nos jogos as notas são mais graves que as dos fogos, e o grave bate mais forte no teto.
-    val games = VoiceSet(happy, round(12f), pointed(12f), square, blade, Voice(mallet(), gain = 7f, reverb = 0.14f, lowPass = 4_000f))
+    private val chime = Voice(mallet(), gain = 14f, reverb = 0.14f, lowPass = 4_000f)
+    val games = VoiceSet(happy, round, pointed(11f), square, blade, chime)
 
-    private fun pluck(shape: OscWave, cut: Float, body: Float): Patch = patch {
+    /** Aqui o jogo repete a pergunta e a voz do bicho soa por cima dela, então precisa de mais força. */
+    val highLow = VoiceSet(happy, round, pointed(15f), square, blade, chime)
+
+    private fun pluck(shape: OscWave, cut: Float): Patch = patch {
         osc(0) { wave = shape }
         osc(1) { wave = OscWave.SINE; level = 0.3f }
         osc(2) { wave = OscWave.SINE; semis = 12f; level = 0.2f; decay = 0.3f; sustain = 0f }
         filter(0) { kind = VoiceFilter.LOW_PASS24; this.cut = cut; key = 0.4f }
         env { decay = 0.25f; sustain = 0f }
         link(ModSource.ENV, ModDest.CUT0, 0.8f)
-        amp { attack = 0.005f; decay = 1.3f; sustain = body; release = 0.6f; curve = 0.5f }
+        amp { attack = 0.005f; decay = 1.3f; sustain = 0f; release = 0.6f; curve = 0.5f }
     }
 
     /** Uma bolha de ar na água: a nota chega de baixo em poucos centésimos, porque a bolha encolhe ao se fechar. */

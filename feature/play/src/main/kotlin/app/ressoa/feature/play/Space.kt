@@ -169,7 +169,7 @@ internal class Space(sound: KidSound) : World(sound, Voices.space, seed = 12) {
         star.birth = 0f
         star.turn = dice.signed() * 0.3f
         star.arms = if (dice.next() < 0.6f) 4 else 5
-        sound.start(PING, star.midi, 0.75f)
+        sound.strike(PING, star.midi, 0.75f)
         val tint = ink.note(star.midi)
         repeat(some(34)) {
             val a = dice.next() * 2 * PI.toFloat()
@@ -200,7 +200,7 @@ internal class Space(sound: KidSound) : World(sound, Voices.space, seed = 12) {
         p.heat = 0.7f
         p.age = 0f
         p.free = 0f
-        p.note = sound.start(HUM, midi, 0.8f)
+        p.note = sound.hold(HUM, midi, 0.8f)
         return p
     }
 
@@ -230,7 +230,7 @@ internal class Space(sound: KidSound) : World(sound, Voices.space, seed = 12) {
                 if (midi != rocket.midi) {
                     rocket.midi = midi
                     sound.release(rocket.note)
-                    rocket.note = sound.start(ENGINE, midi, 0.75f)
+                    rocket.note = sound.hold(ENGINE, midi, 0.75f)
                 }
                 rocket.heat = 1f
             }
@@ -257,7 +257,7 @@ internal class Space(sound: KidSound) : World(sound, Voices.space, seed = 12) {
         r.midi = pitch(y)
         r.heat = 1f
         r.smoke = 0f
-        r.note = sound.start(ENGINE, r.midi, 0.8f)
+        r.note = sound.hold(ENGINE, r.midi, 0.8f)
         t.rocket = r
     }
 
@@ -272,7 +272,7 @@ internal class Space(sound: KidSound) : World(sound, Voices.space, seed = 12) {
             it.finger = -1
             sound.release(it.note)
             // Solto, ele acelera para onde estava apontado e some no alto.
-            sound.start(ENGINE, notes[(notes.indexOf(it.midi) + 3).coerceAtMost(notes.lastIndex)], 0.6f)
+            sound.strike(ENGINE, notes[(notes.indexOf(it.midi) + 3).coerceAtMost(notes.lastIndex)], 0.6f)
         }
         t.planet = null
         t.rocket = null

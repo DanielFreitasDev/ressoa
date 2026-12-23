@@ -235,7 +235,7 @@ internal class Sea(sound: KidSound) : World(sound, Voices.sea, seed = 77) {
         c.phase = dice.next() * 6f
         c.heat = 1f
         c.midi = notes.rung(1 - deep)
-        c.note = sound.start(SONG, c.midi, 0.8f)
+        c.note = sound.hold(SONG, c.midi, 0.8f)
         c.appear()
         swell = 1f
         breathe(c.x, c.y - c.scale * 0.3f, 5, c.midi)
@@ -272,7 +272,7 @@ internal class Sea(sound: KidSound) : World(sound, Voices.sea, seed = 77) {
             c.midi = midi
             c.heat = 1f
             sound.release(c.note)
-            c.note = sound.start(SONG, midi, 0.65f)
+            c.note = sound.hold(SONG, midi, 0.65f)
         }
         targetX[finger] = x
         targetY[finger] = y

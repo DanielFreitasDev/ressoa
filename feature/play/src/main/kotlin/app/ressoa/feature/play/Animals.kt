@@ -169,7 +169,7 @@ internal class Animals(sound: KidSound) : World(sound, Voices.animals, seed = 5)
         r.midi = r.ladder[r.turn++ % r.ladder.size]
         r.critter.call(r.seconds, r.beats, if (reduced) 0.5f else 1f)
         sound.speak(r.toy, r.midi, r.seconds)
-        sound.start(0, bar(r.midi), 0.7f)
+        sound.strike(0, bar(r.midi), 0.7f)
         val c = r.critter
         repeat(some(46)) {
             val side = dice.signed()

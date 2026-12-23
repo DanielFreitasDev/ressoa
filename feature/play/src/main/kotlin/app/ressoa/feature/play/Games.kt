@@ -68,7 +68,7 @@ internal class SequenceGame(sound: KidSound) : Game(sound, seed = 61) {
 
     private fun say(stone: Stone) {
         stone.ring()
-        sound.start(voiceOf(stone.shape), stone.midi, 0.8f)
+        sound.strike(voiceOf(stone.shape), stone.midi, 0.8f)
     }
 
     override fun hint() {
@@ -122,7 +122,7 @@ internal class SequenceGame(sound: KidSound) : Game(sound, seed = 61) {
  * Grave ou agudo: os dois bichos se apresentam, cada um com a sua nota; depois soa uma delas e a criança mostra de quem é. As notas
  * vão ficando mais perto uma da outra.
  */
-internal class HighLowGame(sound: KidSound) : Game(sound, seed = 62) {
+internal class HighLowGame(sound: KidSound) : Game(sound, seed = 62, Voices.highLow) {
     private val big = Critter(Faces.elephant, 401, jawTop = -0.06f, closed = 0.94f)
     private val small = Critter(Faces.bird, 402, jawTop = -0.26f, closed = 0.45f)
     private var pebbleX = 0f
@@ -175,12 +175,12 @@ internal class HighLowGame(sound: KidSound) : Game(sound, seed = 62) {
 
     private fun sing(critter: Critter, note: Int) {
         critter.call(0.55f, 1, if (critter === big) 0.35f else 1.2f)
-        sound.start(VOICE, note, 0.85f)
+        sound.strike(VOICE, note, 0.85f)
     }
 
     private fun ask() {
         pebble = 0f
-        sound.start(VOICE, midi, 0.85f)
+        sound.strike(VOICE, midi, 0.85f)
     }
 
     override fun hint() {
@@ -340,7 +340,7 @@ internal class FindGame(sound: KidSound) : Game(sound, seed = 63) {
 
     private fun say(stone: Stone) {
         stone.ring()
-        sound.start(voiceOf(stone.shape), stone.midi, 0.8f)
+        sound.strike(voiceOf(stone.shape), stone.midi, 0.8f)
     }
 
     override fun hint() {

@@ -122,7 +122,7 @@ internal class Bubbles(sound: KidSound) : World(sound, Voices.bubbles, seed = 7)
         b.age = 0f
         b.life = dice.between(3.5f, 7f)
         b.midi = pitch(b.radius)
-        b.breath = if (finger >= 0) sound.start(BLOW, b.midi, 0.7f) else 0
+        b.breath = if (finger >= 0) sound.hold(BLOW, b.midi, 0.7f) else 0
         b.heat = 1f
         b.oval = 0.10f
         b.ovalSpeed = 0f
@@ -134,7 +134,7 @@ internal class Bubbles(sound: KidSound) : World(sound, Voices.bubbles, seed = 7)
     private fun letGo(b: Bubble) {
         sound.release(b.breath)
         // A bolha se fecha com um pingo: mesmo o toque mais rápido tem o seu som.
-        sound.start(POP, b.midi, 0.5f)
+        sound.strike(POP, b.midi, 0.5f)
         b.finger = -1
         b.age = 0f
         b.vy -= 40 * dp
@@ -144,7 +144,7 @@ internal class Bubbles(sound: KidSound) : World(sound, Voices.bubbles, seed = 7)
     private fun pop(b: Bubble) {
         b.alive = false
         sound.release(b.breath)
-        sound.start(POP, b.midi, 0.85f)
+        sound.strike(POP, b.midi, 0.85f)
         val tint = ink.note(b.midi)
         val total = some((b.radius / dp * 3.2f).toInt() + 24)
         for (i in 0 until total) {

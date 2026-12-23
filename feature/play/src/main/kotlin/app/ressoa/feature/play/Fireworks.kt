@@ -62,7 +62,7 @@ internal class Fireworks(sound: KidSound) : World(sound, Voices.fireworks, seed 
         rocket.sway = dice.signed()
         rocket.midi = notes.rung((height - y) / (height - ceiling))
         rocket.shape = shape
-        sound.start(WHISTLE, rocket.midi, 0.5f)
+        sound.strike(WHISTLE, rocket.midi, 0.5f)
         dune.drop(x, -5 * dp)
         repeat(some(16)) {
             grains.add(
@@ -73,7 +73,7 @@ internal class Fireworks(sound: KidSound) : World(sound, Voices.fireworks, seed 
     }
 
     private fun burst(r: Rocket) {
-        sound.start(r.shape.ordinal, r.midi, 0.8f)
+        sound.strike(r.shape.ordinal, r.midi, 0.8f)
         val tint = ink.note(r.midi)
         // Grave é grande e lento; agudo é pequeno e rápido.
         val low = 1 - (r.midi - notes.first()) / (notes.last() - notes.first()).toFloat()

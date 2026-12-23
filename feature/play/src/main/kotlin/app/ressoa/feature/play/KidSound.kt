@@ -25,7 +25,7 @@ internal class VoiceSet(val scale: Scale, vararg val voices: Voice)
 
 /**
  * Tudo o que soa em Brincar passa por aqui. Usa os últimos canais ao vivo, para não trocar os timbres das outras telas, e segura
- * o volume: quanto mais dedos ao mesmo tempo, mais baixo fica cada um, e a soma nunca passa do teto.
+ * o volume: quanto mais dedos ao mesmo tempo, mais baixo fica cada um.
  */
 internal class KidSound(private val hub: SoundHub) {
     private val engine = hub.engine
@@ -65,13 +65,16 @@ internal class KidSound(private val hub: SoundHub) {
         level()
     }
 
-    /** Começa uma nota com o som número [voice] da cena. O número devolvido serve a [release] e [slide]. */
-    fun start(voice: Int, midi: Int, force: Float = 0.8f): Int {
+    /** Bate uma nota que termina sozinha. Só serve a sons que morrem sem ninguém soltar. */
+    fun strike(voice: Int, midi: Int, force: Float = 0.8f): Int {
         crowd += force
         shine(midi)
         level()
-        return hub.note(midi.toFloat(), force, FIRST + voice).also { held += it }
+        return hub.note(midi.toFloat(), force, FIRST + voice)
     }
+
+    /** Começa uma nota que soa até [release]. O número devolvido serve também a [slide]. */
+    fun hold(voice: Int, midi: Int, force: Float = 0.8f): Int = strike(voice, midi, force).also { held += it }
 
     fun release(note: Int) {
         if (held.remove(note)) engine.live.release(note)
@@ -183,8 +186,8 @@ internal class KidSound(private val hub: SoundHub) {
         private const val FADE = 0.7f
 
         /**
-         * Com 1, dez notas iguais batendo em fase somam no máximo o dobro de uma: o teto do modo infantil é um ganho, e não um corte,
-         * então é esta conta que o garante.
+         * Com 1, dez notas iguais batendo em fase somam no máximo o dobro de uma. Quem garante o teto é o limitador do motor; esta
+         * conta evita que ele trabalhe o tempo todo e o som fique bombeando.
          */
         private const val CROWDING = 1f
 

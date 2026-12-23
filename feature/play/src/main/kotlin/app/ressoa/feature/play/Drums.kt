@@ -51,8 +51,8 @@ internal class Drums(sound: KidSound) : World(sound, Voices.drums, seed = 23) {
             val r = min(hypot(hx, hy), 0.97f)
             val rim = smooth(0.3f, 0.8f, r)
             // As duas batidas soam juntas, e o lugar decide quanto de cada uma: a passagem do meio à borda não tem degrau.
-            if (rim < 0.85f) sound.start(MIDDLE, midi, 0.9f * sqrt(1 - rim))
-            if (rim > 0.15f) sound.start(RIM, midi, 0.85f * sqrt(rim))
+            if (rim < 0.85f) sound.strike(MIDDLE, midi, 0.9f * sqrt(1 - rim))
+            if (rim > 0.15f) sound.strike(RIM, midi, 0.85f * sqrt(rim))
             val towards = atan2(hy, hx)
             val picked = modes(r)
             field.shape { u, v ->

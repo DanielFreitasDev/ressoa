@@ -195,7 +195,7 @@ internal class Hand {
  * O que os três jogos têm em comum: uma fila de coisas marcadas para acontecer, a festa da placa e a mão que ensina. Não há placar
  * nem castigo; [wins] só decide quando ficar um pouco mais difícil.
  */
-internal abstract class Game(sound: KidSound, seed: Int) : World(sound, Voices.games, seed) {
+internal abstract class Game(sound: KidSound, seed: Int, voices: VoiceSet = Voices.games) : World(sound, voices, seed) {
     private class Cue(var wait: Float, val run: () -> Unit)
 
     var wins = 0
@@ -254,7 +254,7 @@ internal abstract class Game(sound: KidSound, seed: Int) : World(sound, Voices.g
         // Três notas que sobem, sempre da escala.
         val ladder = voices.scale.notesBetween(64, 88)
         val from = ladder.indexOfFirst { it > midi }.coerceIn(0, ladder.size - 4)
-        for (k in 0 until 3) after(0.34f + 0.13f * k) { sound.start(CHIME, ladder[from + k], 0.6f) }
+        for (k in 0 until 3) after(0.34f + 0.13f * k) { sound.strike(CHIME, ladder[from + k], 0.6f) }
         after(PARTY) { round() }
     }
 

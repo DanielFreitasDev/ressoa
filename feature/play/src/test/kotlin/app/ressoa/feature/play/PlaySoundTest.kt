@@ -1,5 +1,6 @@
 package app.ressoa.feature.play
 
+import app.ressoa.engine.LoudnessMeter
 import app.ressoa.theory.Pitch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,6 +51,70 @@ class PlaySoundTest {
         }
         println(report)
         assertTrue("passou do teto de $CAP:\n$report", worst <= CAP)
+    }
+
+    /** O volume que o ouvido percebe em um toque de dois décimos, em LUFS: a janela de 0,4 s mais forte dos segundos seguintes. */
+    private fun Rig.loudness(x: Float, y: Float): Float {
+        val meter = LoudnessMeter()
+        state.down(99, x, y)
+        var loudest = -100f
+        for (tenth in 0 until 16) {
+            if (tenth == 2) state.up(99)
+            val sound = run(0.1f)
+            meter.add(sound, 0, sound.size / 2)
+            loudest = maxOf(loudest, meter.read().momentary)
+        }
+        return loudest
+    }
+
+    @Test
+    fun `trocar de cena nao muda o volume de um toque`() {
+        val levels = Place.entries.associateWith { place ->
+            val rig = Rig()
+            rig.open(place)
+            rig.run(2f)
+            val top = rig.state.arc.bottom + 10
+            val spots = rig.state.world.spots.map { it.x to it.y }
+            val places = spots.ifEmpty { List(8) { rig.width * (0.12f + 0.76f * (it * 0.37f % 1f)) to top + (rig.height - top) * (0.08f + 0.12f * it) } }
+            places.map { (x, y) -> rig.loudness(x, y).also { rig.run(1.5f) } }.sorted()
+        }
+        val report = levels.entries.joinToString("\n") { (place, all) ->
+            "$place: mediana ${"%.1f".format(all[all.size / 2])}, de ${"%.1f".format(all.first())} a ${"%.1f".format(all.last())} LUFS"
+        }
+        println(report)
+        val middles = levels.values.map { it[it.size / 2] }
+        assertTrue(report, middles.max() - middles.min() <= 4)
+        assertTrue(report, levels.values.all { it.last() - it.first() <= 8 })
+    }
+
+    @Test
+    fun `brincar por muito tempo nao abaixa o som`() {
+        for (place in listOf(Place.FIREWORKS, Place.SEA, Place.SPACE, Place.ANIMALS, Place.BUBBLES, Place.DRUMS)) {
+            val rig = Rig()
+            rig.open(place)
+            rig.run(2.5f)
+            val first = rig.loudness(rig.width * 0.45f, 560f)
+            val dice = Dice(4)
+            repeat(40) { rig.tap(rig.width * dice.between(0.1f, 0.9f), dice.between(260f, 800f)) }
+            rig.run(4f)
+            val last = rig.loudness(rig.width * 0.45f, 560f)
+            // O mesmo lugar pode escolher outro bicho, outra forma ou outra estrela; o que não pode é ir sumindo.
+            assertTrue("$place foi de $first para $last LUFS", last > first - 6)
+        }
+    }
+
+    @Test
+    fun `solto o dedo, o som termina`() {
+        for (place in Place.entries) {
+            val rig = Rig()
+            rig.open(place)
+            rig.tenFingers(3f)
+            for (f in 0 until FINGERS) rig.state.up(f.toLong())
+            var seconds = 0
+            while (!rig.engine.idle && seconds++ < 30) rig.run(1f)
+            println("$place sossegou em $seconds s")
+            assertTrue("$place deixou som preso", rig.engine.idle)
+        }
     }
 
     @Test
