@@ -1,0 +1,66 @@
+{
+ "fonte": "090-o-abre-alas",
+ "trechos": [
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "64",
+   "em": 19200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 38400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "64",
+   "em": 57600,
+   "transpoe": 3
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "56",
+   "ate": "64",
+   "em": 72960,
+   "transpoe": 3
+  }
+ ],
+ "excecoes": []
+}
