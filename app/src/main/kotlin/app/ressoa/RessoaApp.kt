@@ -79,12 +79,13 @@ class AppContainer(app: RessoaApp) {
     private var shakeHz = DEFAULT_SHAKE_HZ
     private val songShakeHz = { if (settings.value?.songsUseSpot == false) DEFAULT_SHAKE_HZ else shakeHz }
     private val phone = PhoneAudio(app, scope)
-    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, songShakeHz)
+    private val catalog = SongCatalog(app.assets)
+    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), catalog, data, phone, scope, songShakeHz)
 
     /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
     private val workbench = songDeck()
     val create = CreateState(hub, workbench, data, scope)
-    val editor = EditorState(hub, workbench, data, scope)
+    val editor = EditorState(hub, workbench, data, scope, catalog::load)
     val notes = NotesState(hub, data, scope)
     val factory = FactoryState(hub, data, scope)
     val play = PlayState(hub, data, scope)

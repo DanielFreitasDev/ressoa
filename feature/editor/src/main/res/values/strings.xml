@@ -1,4 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="editor_title">Editor</string>
+    <string name="failed">Não deu para abrir esta música.</string>
+    <string name="copy_title">%1$s (cópia)</string>
+    <string name="undo">Desfazer</string>
+    <string name="redo">Refazer</string>
+    <string name="play">Tocar</string>
+    <string name="pause">Pausar</string>
+    <string name="tape">Música inteira</string>
+    <string name="tape_place">Compasso %1$d de %2$d</string>
+
+    <string name="tracks">Faixas</string>
+    <string name="track_new">Nova</string>
+    <string name="track_new_title">Nova faixa</string>
+    <string name="track_open">Ajustar %1$s</string>
+    <string name="track_alone">Só %1$s</string>
+    <string name="track_silent">Calar %1$s</string>
+    <string name="track_name">Nome da faixa</string>
+    <string name="track_name_ok">Guardar nome</string>
+    <string name="track_rename">Renomear</string>
+    <string name="track_remove">Apagar faixa</string>
+    <string name="sheet_up">Página anterior</string>
+    <string name="timbre">Timbre</string>
+    <string name="timbre_mine">Seu timbre</string>
+    <string name="volume">Volume</string>
+    <string name="side">Lado</string>
+    <string name="side_middle">Meio</string>
+    <string name="side_left">%1$d%% esq.</string>
+    <string name="side_right">%1$d%% dir.</string>
+
+    <string name="role_melody">Melodia</string>
+    <string name="role_counter">Segunda voz</string>
+    <string name="role_harmony">Acordes</string>
+    <string name="role_pad">Fundo</string>
+    <string name="role_arpeggio">Dedilhado</string>
+    <string name="role_bass">Baixo</string>
+    <string name="role_sub">Grave fundo</string>
+    <string name="role_drums">Bateria</string>
+    <string name="role_effects">Efeitos</string>
+
+    <string name="song">Música</string>
+    <string name="song_spoken">Andamento, tom e suingue</string>
+    <string name="song_title">Música inteira</string>
+    <string name="tempo">Andamento</string>
+    <string name="tempo_value">%1$d BPM</string>
+    <string name="tempo_slower">Mais lento</string>
+    <string name="tempo_faster">Mais rápido</string>
+    <string name="key">Tom</string>
+    <string name="key_major">Tom maior</string>
+    <string name="key_minor">Tom menor</string>
+    <string name="swing">Suingue</string>
+
+    <string name="grid">Encaixe das notas</string>
+    <string name="grid_triplet">Tercina</string>
+    <string name="drums">Peças</string>
+    <string name="drums_all">Mostrar todas as peças</string>
+    <string name="drums_less">Mostrar só as peças em uso</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="duplicate_spoken">Duplicar o compasso da agulha</string>
+    <string name="paste">Colar</string>
+    <string name="paste_spoken">Colar onde a agulha está</string>
+    <string name="copy">Copiar</string>
+    <string name="erase">Apagar</string>
+    <string name="release">Soltar a seleção</string>
+    <string name="force">Força</string>
+    <string name="force_value">Força %1$s</string>
+    <plurals name="notes">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notas</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+
+    <string name="notice_copied">Você está mudando uma cópia. Ela fica em Minhas músicas.</string>
+    <string name="notice_joined">Esta é uma cópia sua, com as faixas parecidas unidas em 8.</string>
+    <string name="notice_ok">Entendi</string>
+
+    <string name="reader_board">%1$s, compasso %2$d de %3$d.</string>
+    <string name="reader_empty">Vazio.</string>
+    <plurals name="reader_notes">
+        <item quantity="one">%1$d nota: %2$s.</item>
+        <item quantity="many">%1$d notas: %2$s.</item>
+        <item quantity="other">%1$d notas: %2$s.</item>
+    </plurals>
+    <string name="reader_note">%1$s, no tempo %2$s, dura %3$s</string>
+    <string name="reader_step">%1$s, passo %2$d</string>
+    <string name="reader_step_on">com batida</string>
+    <string name="reader_step_off">vazio</string>
+    <string name="reader_next_bar">Próximo compasso</string>
+    <string name="reader_previous_bar">Compasso anterior</string>
+    <string name="reader_up">Subir meio tom</string>
+    <string name="reader_down">Descer meio tom</string>
 </resources>

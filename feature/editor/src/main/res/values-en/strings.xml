@@ -1,4 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="editor_title">Editor</string>
+    <string name="failed">This song could not be opened.</string>
+    <string name="copy_title">%1$s (copy)</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="tape">Whole song</string>
+    <string name="tape_place">Bar %1$d of %2$d</string>
+
+    <string name="tracks">Tracks</string>
+    <string name="track_new">New</string>
+    <string name="track_new_title">New track</string>
+    <string name="track_open">Adjust %1$s</string>
+    <string name="track_alone">Only %1$s</string>
+    <string name="track_silent">Mute %1$s</string>
+    <string name="track_name">Track name</string>
+    <string name="track_name_ok">Keep name</string>
+    <string name="track_rename">Rename</string>
+    <string name="track_remove">Delete track</string>
+    <string name="sheet_up">Previous page</string>
+    <string name="timbre">Sound</string>
+    <string name="timbre_mine">Your sound</string>
+    <string name="volume">Volume</string>
+    <string name="side">Side</string>
+    <string name="side_middle">Middle</string>
+    <string name="side_left">%1$d%% left</string>
+    <string name="side_right">%1$d%% right</string>
+
+    <string name="role_melody">Melody</string>
+    <string name="role_counter">Second voice</string>
+    <string name="role_harmony">Chords</string>
+    <string name="role_pad">Backdrop</string>
+    <string name="role_arpeggio">Plucks</string>
+    <string name="role_bass">Bass</string>
+    <string name="role_sub">Deep bass</string>
+    <string name="role_drums">Drums</string>
+    <string name="role_effects">Effects</string>
+
+    <string name="song">Song</string>
+    <string name="song_spoken">Tempo, key and swing</string>
+    <string name="song_title">Whole song</string>
+    <string name="tempo">Tempo</string>
+    <string name="tempo_value">%1$d BPM</string>
+    <string name="tempo_slower">Slower</string>
+    <string name="tempo_faster">Faster</string>
+    <string name="key">Key</string>
+    <string name="key_major">Major key</string>
+    <string name="key_minor">Minor key</string>
+    <string name="swing">Swing</string>
+
+    <string name="grid">Note grid</string>
+    <string name="grid_triplet">Triplet</string>
+    <string name="drums">Pieces</string>
+    <string name="drums_all">Show all pieces</string>
+    <string name="drums_less">Show only the pieces in use</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="duplicate_spoken">Duplicate the bar at the needle</string>
+    <string name="paste">Paste</string>
+    <string name="paste_spoken">Paste at the needle</string>
+    <string name="copy">Copy</string>
+    <string name="erase">Delete</string>
+    <string name="release">Clear selection</string>
+    <string name="force">Force</string>
+    <string name="force_value">Force %1$s</string>
+    <plurals name="notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+
+    <string name="notice_copied">You are changing a copy. It is in My songs.</string>
+    <string name="notice_joined">This is your copy, with similar tracks joined into 8.</string>
+    <string name="notice_ok">Got it</string>
+
+    <string name="reader_board">%1$s, bar %2$d of %3$d.</string>
+    <string name="reader_empty">Empty.</string>
+    <plurals name="reader_notes">
+        <item quantity="one">%1$d note: %2$s.</item>
+        <item quantity="other">%1$d notes: %2$s.</item>
+    </plurals>
+    <string name="reader_note">%1$s, on beat %2$s, lasts %3$s</string>
+    <string name="reader_step">%1$s, step %2$d</string>
+    <string name="reader_step_on">hit</string>
+    <string name="reader_step_off">empty</string>
+    <string name="reader_next_bar">Next bar</string>
+    <string name="reader_previous_bar">Previous bar</string>
+    <string name="reader_up">Up a semitone</string>
+    <string name="reader_down">Down a semitone</string>
 </resources>
