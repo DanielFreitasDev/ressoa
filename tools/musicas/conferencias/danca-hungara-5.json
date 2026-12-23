@@ -1,0 +1,85 @@
+{
+ "fonte": "044-danca-hungara-5",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "136",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "120",
+   "ate": "136",
+   "em": 65280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "136",
+   "ate": "200",
+   "em": 72960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "168",
+   "ate": "200",
+   "em": 103680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "200",
+   "ate": "204",
+   "em": 119040,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 44100,
+   "de": 44160
+  },
+  {
+   "em": 101700,
+   "de": 101760
+  },
+  {
+   "em": 117060,
+   "de": 117120
+  }
+ ]
+}
