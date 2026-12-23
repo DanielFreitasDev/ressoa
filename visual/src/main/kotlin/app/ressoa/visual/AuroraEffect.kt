@@ -300,10 +300,12 @@ class AuroraEffect : GlEffect {
         p.set("uStage", space.centerX, space.centerY, space.unit)
         p.set("uVeil", k)
         // A folha passa das beiras da tela na medida em que as dobras a puxam para dentro.
-        val left = space.x(0f) - OUTSIDE
-        val right = space.x(width.toFloat()) + OUTSIDE
+        val seenLeft = space.x(0f)
+        val seenRight = space.x(width.toFloat())
+        val left = seenLeft - outside(seenLeft)
+        val right = seenRight + outside(seenRight)
         p.set("uEdges", rise, floor, right, left)
-        p.set("uSpan", 0f, 1f - 2f * OUTSIDE / (right - left))
+        p.set("uSpan", (seenLeft + seenRight - left - right) / (right - left), (seenRight - seenLeft) / (right - left))
         p.set4("uTall", tall.size / 4, tall)
         p.set("uStir", stir)
         p.set("uFold", 0.135f + 0.17f * tension * (if (s.reduced) 0.5f else 1f) + 0.05f * lift, tension, v.sway)
@@ -320,6 +322,9 @@ class AuroraEffect : GlEffect {
         p.set4("uRayTints", RAYS, rayTints)
         p.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
     }
+
+    /** Quanto a folha passa da beira. A distância encolhe os véus de trás para o meio, e a falta cresce em uma tela larga. */
+    private fun outside(edge: Float) = OUTSIDE + 0.45f * max(0f, abs(edge) - 1f)
 
     private fun drawSheet(k: Int, s: StageSettings) {
         sheet.use()
@@ -406,9 +411,11 @@ vec3 sheetAt(float along, float up, out vec2 facing) {
   float near = 1.0 / (1.0 + z * 0.22);
   float y = uEdges.y - up * uEdges.x * (0.30 + 0.70 * tallAt(along)) - (z - k * 0.34) * 0.36;
   vec2 at = vec2(x * near, y);
-  // O dedo abre a cortina.
-  float part = exp(-pow((at.x - uTouch.x) / 0.22, 2.0)) * uTouch.z * smoothstep(-0.6, 0.1, at.y - uTouch.y + 0.3);
-  at.x += sign(at.x - uTouch.x) * part * 0.16;
+  // O dedo abre a cortina: a folha estica no meio da abertura, e a mesma areia fica rala ali.
+  float aside = at.x - uTouch.x, bend = sqrt(aside * aside + 0.0006);
+  float part = exp(-pow(aside / 0.22, 2.0)) * uTouch.z * smoothstep(-0.6, 0.1, at.y - uTouch.y + 0.3) * 0.16;
+  at.x += aside / bend * part;
+  facing.y /= 1.0 + part * 0.0006 / (bend * bend * bend);
   return vec3(at, z);
 }
 // A cor nova corre pela folha a partir do ponto em que o acorde mudou.
