@@ -293,25 +293,27 @@ object FolkVersions {
             "refrao2" to listOf(bars(27, 34, 0.5)),
             "refraoLargo" to listOf(bars(11, 18)),
             "conversa" to listOf(bars(3, 10)),
+            // Pergunta sozinha: a resposta de cada frase vem de outra voz, como numa roda.
+            "chamada" to listOf(bars(19, 20, 0.5), bars(23, 24, 0.5, 32.0), bars(11, 12, 0.5, 64.0), bars(15, 16, 0.5, 96.0)),
             "fim" to listOf(Cut(7, 0.0, 10, 1.0, 0.5, 24.0, hold = 64.0)),
         ),
         form = """
             I 16 a: _ _ _ verso
-            A 16 aav: verso refrao volta refrao
+            A 16 aav: verso refrao chamada
             U 8 au
-            D/A 16 ava: verso volta refrao refrao
-            K 16 la: conversa verso refrao
+            D/A 16 avw: verso volta refrao2 refrao2
+            K 16 l: conversa refraoLargo
             U 8 au
-            D/A 16 wawv: refrao2 verso refrao2 volta
-            D/B 8 l: refraoLargo
+            D/A 16 wvl: refrao2 volta refraoLargo
+            D/B 8 vw: volta refrao2
             O 8 af: _ fim
         """,
         layers = with(ClubStyles.CHICAGO_HOUSE) {
             listOf(
                 use(Role.MELODY, "house-organ", sound = { it.copy(reverb = 0.2f) }),
-                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..11 .. 22.. 33 1.", "x..x..x...x.x...", "x..x..x..x..x-..",
+                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..33 .. 22.. 22 1.", "x..x..x...x.x...", "x..x..x..x..x-..",
                     "..x..x...x..x..."),
-                use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .... .. 2222 33 11"),
+                use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .... .. 2233 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
                 perc(Kit.BRAZIL, "mmmm ..mm mm mmmm .... mm mmmm mm mm", Drum.TAMBORIM to "x,x,xx,x,x,x,xx,",
@@ -321,13 +323,19 @@ object FolkVersions {
                     Drum.AGOGO_LOW to "....x......x.x..",
                     Drum.CUICA_HIGH to "......x.......x.", gain = -10f, pan = -0.3f),
                 use(Role.PAD, "synth-strings", "11.. .... 11 ..11 11.. 11 ..11 11 11"),
-                double("synth-brass", ".... .... .. .... .... .. 11.. 11 ..", semitones = 0, gain = -6f),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -10f)
         },
         voices = listOf(
-            // Verso e refrão têm a mesma harmonia: no fim, um soa por cima do outro, os dois no passo da roda.
-            quote("string-pluck", ". | . | . | . | . | . | . | conversa | .", octave = 1, gain = -5f, pan = 0.3f),
-            motif("pluck", ".... ..11 11 1111 .... 11 ..11 11 1.", Cell("refrao", 0, 16), center = 74, gain = -10f, gate = 1.0,
+            // Verso e refrão têm a mesma harmonia. A pausa canta um, depois o outro; no segundo drop os dois soam juntos.
+            quote("string-pluck", ". | _ _ resposta | . | . | . | . | _ _ conversa | . | .", octave = 1, gain = -1.5f, pan = 0.3f,
+                own = mapOf("resposta" to listOf(bars(21, 22, 0.5, 16.0), bars(25, 26, 0.5, 48.0), bars(13, 14, 0.5, 80.0),
+                    bars(17, 18, 0.5, 112.0)))),
+            // A segunda voz do trombone e as respostas da flauta, como no original.
+            quote("synth-brass", ". | . | . | . | . | . | longa terca | terca longa | .", gain = -5f, pan = -0.15f,
+                own = mapOf("terca" to listOf(bars(19, 26, 0.5)), "longa" to listOf(bars(27, 34, 0.5))), track = 1),
+            quote("synth-flute", ". | . | . | _ _ flauta flauta | . | . | flauta | _ flauta | .", gain = -6f, pan = 0.25f,
+                own = mapOf("flauta" to listOf(bars(27, 34, 0.5))), track = 2),
+            motif("pluck", ".... .... 11 1111 .... 11 ..11 11 1.", Cell("refrao", 0, 16), center = 74, gain = -10f, gate = 1.0,
                 pan = -0.35f),
         ),
         factPt = "O samba virou gênero de disco em 1917, com Pelo Telefone. O house só surgiria décadas depois, em Chicago.",
@@ -344,6 +352,7 @@ object FolkVersions {
             'g' to "I | I VI7 | ii7 V7 | I I7 | IV #iv°7 | I VI7 | ii V7 | I",
             'h' to "I | iii7 VI7 | ii7 V7 | vi7 I7 | IV #iv°7 | I VI7 | ii7 V7 | I",
             'l' to "I | I | I | VI7 | ii7 | V7 | I | I7",
+            'm' to "IV | #iv°7 | I | VI7 | ii | V7 | I | I",
             'p' to "I | I VI7 | ii7 V7 | I I7 | IV #iv°7 | I VI7 | ii V7 | I VI7",
             'n' to "II | II VII7 | iii7 VI7 | II II7 | V #v°7 | II VII7 | iii VI7 | II V",
             'u' to "I | I VI7 | ii7 V7 | I | IV | IV | V7 | V7",
@@ -355,13 +364,16 @@ object FolkVersions {
             // A terceira volta sobe um tom, e o último acorde dela já é a dominante da volta para casa.
             "gatoSol" to listOf(bars(35, 49)),
             "miado" to listOf(bars(3, 10, 2.0)),
+            "chica" to listOf(bars(11, 18, 2.0, upbeat = 4.0)),
+            // Metade das frases: a outra metade fica para a voz que responde.
+            "pergunta" to listOf(Cut(3, 0.0, 6, 4.0, 1.0, 0.0), Cut(8, 4.0, 10, 4.0, 1.0, 40.0), Cut(12, 4.0, 14, 4.0, 1.0, 72.0)),
             "fim" to listOf(Cut(13, 0.0, 17, 1.0, 1.0, 16.0, hold = 64.0)),
         ),
         form = """
             I 16 g: _ _ gato
-            A 16 gh: gato gato2
+            A 16 gm: gato chica
             U 8 u
-            D/A 16 gh: gato gato2
+            D/A 16 gh: gato pergunta
             K 8 l: miado
             U 8 u
             D/A 16 pn: gato gatoSol
@@ -383,6 +395,14 @@ object FolkVersions {
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
+            quote("lead-hoover", ". | . | . | _ _ resposta | . | . | . | . | .", octave = -1, gain = -0.5f, pan = -0.2f,
+                own = mapOf("resposta" to listOf(Cut(6, 4.0, 8, 4.0, 1.0, 24.0), Cut(10, 4.0, 12, 4.0, 1.0, 56.0),
+                    Cut(14, 4.0, 18, 0.0, 1.0, 88.0)))),
+            // A segunda voz do trompete e os arpejos do xilofone, como no original.
+            quote("supersaw", ". | . | . | . | . | . | _ _ segunda | . | .", gain = -6f, pan = 0.25f,
+                own = mapOf("segunda" to listOf(bars(35, 49))), track = 1),
+            quote("glass", ". | . | . | . | . | . | . | xilofone | .", octave = -1, gain = -5f, pan = -0.3f,
+                own = mapOf("xilofone" to listOf(bars(19, 33))), track = 2),
             // Vozeirão que repete a cabeça do tema como resposta de baile.
             motif("synth-brass", ".... .... .1 1111 .. .1 11.. 11 ..", Cell("gato", 0, 16), center = 60, gain = -8f, gate = 1.2,
                 pan = 0.2f),
