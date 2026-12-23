@@ -293,7 +293,7 @@ class FactoryStateTest {
         val id = assertNotNull(state.bench.id)
 
         // Como em outra abertura do app: outro estado, o mesmo disco.
-        val again = FactoryState(bench.hub, bench.data, bench.scope)
+        val again = FactoryState(bench.hub, bench.data, bench.scope, bench.sounds)
         again.open(id)
         bench.waitFor("abrir") { again.bench.id == id && again.saved }
         assertEquals(design, again.design)

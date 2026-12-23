@@ -102,8 +102,8 @@ class AppContainer(app: RessoaApp) {
     private val workbench = songDeck()
     val create = CreateState(hub, workbench, songDeck(), data, scope, userSounds, english = { app.inEnglish })
     val editor = EditorState(hub, workbench, data, scope, userSounds, catalog::load)
-    val notes = NotesState(hub, songDeck(), data, scope)
-    val factory = FactoryState(hub, data, scope)
+    val notes = NotesState(hub, songDeck(), data, scope, userSounds)
+    val factory = FactoryState(hub, data, scope, userSounds)
     val play = PlayState(hub, data, scope)
     val speaker = SpeakerState(app, hub, data, scope)
 

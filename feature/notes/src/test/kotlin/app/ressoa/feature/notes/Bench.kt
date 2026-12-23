@@ -16,6 +16,7 @@ import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.shots.MuteOutput
 import app.ressoa.shots.muteHub
+import app.ressoa.sound.ui.UserSounds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,8 +40,9 @@ internal class Bench(recorded: Boolean = false) {
     val scope = CoroutineScope(Dispatchers.Main + Job())
     val data = RessoaData(context, scope)
     val hub = if (recorded) SoundHub(context, scope, SoundBank(samples), ::MuteOutput) else muteHub(context, scope)
-    val deck = SongDeck(hub, scope, prepare = { hub.bank.prepare(it) }, sweetSpot = { 60.0 })
-    val state = NotesState(hub, deck, data, scope)
+    val deck = SongDeck(hub, scope, prepare = { hub.bank.prepare(it.song, it.transpose) }, sweetSpot = { 60.0 })
+    val sounds = UserSounds(data.timbres, hub.bank)
+    val state = NotesState(hub, deck, data, scope, sounds)
 
     init {
         waitFor("ler as escolhas") { state.restored }

@@ -1,10 +1,10 @@
 package app.ressoa.sound.ui
 
+import android.util.Log
 import app.ressoa.data.UserTimbre
 import app.ressoa.data.UserTimbres
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
-import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.playback.SoundHub
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Role
@@ -16,29 +16,42 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Leva os timbres da pessoa do disco para o banco de sons. Uma música escolhe os instrumentos quando entra no motor: se o timbre dela
- * ainda não chegou ao banco, porque o app acabou de abrir ou a música veio de um arquivo, ela tocaria inteira com o som neutro.
+ * Leva os timbres da pessoa do disco para o banco de sons, e só ele faz isso. Uma música escolhe os instrumentos quando entra no motor: se
+ * o timbre dela ainda não chegou ao banco, porque o app acabou de abrir ou a música veio de um arquivo, ela tocaria inteira com o som
+ * neutro.
  */
 class UserSounds(private val timbres: UserTimbres, private val bank: SoundBank) {
     /** O que já foi para o banco: trocar um som igual jogaria fora o que está pronto. */
     private val known = ConcurrentHashMap<String, UserTimbre>()
     private val measured = ConcurrentHashMap<String, UserTimbre>()
+    private val teaching = Mutex()
 
     /** Chame antes de preparar [song] para tocar. Pode ser de qualquer thread. */
     suspend fun bring(song: Song) = song.tracks.mapTo(HashSet()) { it.timbre }.forEach { bring(it) }
 
     /** O mesmo para um timbre só. Um que vem com o app, ou que foi apagado, não muda nada. */
     suspend fun bring(id: String) {
-        if (!id.startsWith(UserTimbre.ID_PREFIX)) return
-        val saved = timbres.get(id) ?: return
-        val before = known[id]
-        if (before?.json == saved.json && before.kind == saved.kind) return
-        withContext(Dispatchers.Default) { SavedTimbre.patch(saved.kind, saved.json) }?.let { bank.put(id, it) }
-        known[id] = saved
+        if (id.startsWith(UserTimbre.ID_PREFIX)) timbres.get(id)?.let { bring(it) }
+    }
+
+    /** O mesmo para um timbre que acabou de ser lido. Um estragado fica de fora, sem levar os outros junto, e toca com o som neutro. */
+    suspend fun bring(saved: UserTimbre) = teaching.withLock {
+        val before = known[saved.id]
+        if (before?.json == saved.json && before.kind == saved.kind) return@withLock
+        withContext(Dispatchers.Default) {
+            try {
+                bank.put(saved.id, saved.kind, saved.json)
+            } catch (e: RuntimeException) {
+                Log.w("UserSounds", "timbre ${saved.id} não abriu", e)
+            }
+        }
+        known[saved.id] = saved
     }
 
     /**

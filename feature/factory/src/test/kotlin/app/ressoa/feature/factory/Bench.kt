@@ -6,6 +6,7 @@ import app.ressoa.data.RessoaData
 import app.ressoa.engine.OutputParam
 import app.ressoa.engine.SpeakerGuard
 import app.ressoa.shots.muteHub
+import app.ressoa.sound.ui.UserSounds
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,8 @@ internal class TestBench {
     val scope = CoroutineScope(Dispatchers.Main + Job())
     val data = RessoaData(context, scope)
     val hub = muteHub(context, scope)
-    val state = FactoryState(hub, data, scope, seed = 11)
+    val sounds = UserSounds(data.timbres, hub.bank)
+    val state = FactoryState(hub, data, scope, sounds, seed = 11)
 
     init {
         ShadowLooper.idleMainLooper()

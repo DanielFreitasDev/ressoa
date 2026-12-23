@@ -1,7 +1,6 @@
 package app.ressoa.feature.editor
 
 import app.ressoa.data.SongOrigin
-import app.ressoa.engine.Patch
 import app.ressoa.engine.SongRenderer
 import app.ressoa.engine.SoundBank
 import app.ressoa.engine.ToneSettings
@@ -11,6 +10,7 @@ import app.ressoa.engine.factory.Inventor
 import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.engine.factory.ToneTimbre
+import app.ressoa.engine.factory.ToyNote
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Role
@@ -52,7 +52,7 @@ class UserTimbreTest {
         bench.waitFor("o tocador receber") { bench.deck.state.value.let { !it.loading && it.song == bench.song } }
     }
 
-    private fun follow(id: String, patch: Patch) {
+    private fun follow(id: String, teach: SoundBank.() -> Unit) {
         bench.open(ELISE)
         val original = bench.song.tracks[0].timbre
         setTimbre(0, id)
@@ -60,7 +60,7 @@ class UserTimbreTest {
 
         // O banco que o tocador usa tem o som da pessoa, e não o neutro.
         val part = changed.solo(changed.tracks[0], seconds = 4)
-        val right = freshBank().apply { put(id, patch) }.audio(part)
+        val right = freshBank().apply(teach).audio(part)
         assertContentEquals(right, bench.hub.bank.audio(part))
         assertFalse(right.contentEquals(freshBank().audio(part)), "o timbre soa igual ao neutro")
 
@@ -85,13 +85,22 @@ class UserTimbreTest {
     @Test
     fun `um timbre da Fabrica soa, salva, reabre e desfaz`() {
         val design = TimbreDesign().with(Knob.SUSTAIN, 0f).with(Knob.DECAY, 3f)
-        follow(bench.design("Sino da varanda", design), design.patch())
+        val id = bench.design("Sino da varanda", design)
+        follow(id) { put(id, design.patch()) }
     }
 
     @Test
     fun `um som que virou nota soa, salva, reabre e desfaz`() {
         val tone = ToneSettings(listOf(ToneVoice(hz = 110.0), ToneVoice(wave = WaveKind.SQUARE, hz = 165.0, gain = 0.5f)))
-        follow(bench.tone("Zumbido", tone), ToneTimbre.patch(tone))
+        val id = bench.tone("Zumbido", tone)
+        follow(id) { put(id, ToneTimbre.patch(tone)) }
+    }
+
+    @Test
+    fun `uma brincadeira que virou nota soa, salva, reabre e desfaz`() {
+        val toy = ToyNote("laser", 700.0)
+        val id = bench.toy("Laser", toy)
+        follow(id) { put(id, toy) }
     }
 
     @Test
@@ -108,6 +117,8 @@ class UserTimbreTest {
             mapOf(
                 "seno" to bench.tone("seno", ToneSettings(listOf(ToneVoice(hz = 60.0)))),
                 "quadrada" to bench.tone("quadrada", ToneSettings(listOf(ToneVoice(wave = WaveKind.SQUARE, hz = 220.0)))),
+                "laser" to bench.toy("laser", ToyNote("laser", 700.0)),
+                "sirene" to bench.toy("sirene", ToyNote("sirene", 600.0)),
             )
         val renderer = SongRenderer(bench.hub.bank)
         val far = mutableListOf<String>()

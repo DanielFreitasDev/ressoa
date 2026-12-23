@@ -10,6 +10,8 @@ import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.engine.factory.ToneTimbre
+import app.ressoa.engine.factory.ToyNote
+import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
@@ -67,6 +69,9 @@ internal class Bench(extra: Song? = null) {
 
     /** Um som da Frequência que "Virar nota" guardou. */
     fun tone(name: String, tone: ToneSettings): String = own(name, SavedTimbre.TONE, ToneTimbre.toJson(tone))
+
+    /** O mesmo com uma brincadeira. */
+    fun toy(name: String, toy: ToyNote): String = own(name, SavedTimbre.TOY, ToyTimbre.toJson(toy))
 
     private fun own(name: String, kind: String, json: String): String {
         val id = await { data.timbres.save(name, kind, json) }

@@ -17,6 +17,7 @@ import app.ressoa.engine.factory.SwayStyle
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
+import app.ressoa.sound.ui.UserSounds
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,8 @@ internal class Erased(val timbre: UserTimbre, val songs: Int)
 /** O timbre que está na bancada e os que a pessoa guardou. */
 @Stable
 class FactoryState(
-    private val hub: SoundHub, private val data: RessoaData, private val scope: CoroutineScope, private val seed: Long = System.nanoTime(),
+    private val hub: SoundHub, private val data: RessoaData, private val scope: CoroutineScope, private val sounds: UserSounds,
+    private val seed: Long = System.nanoTime(),
 ) {
     internal var bench by mutableStateOf(Bench(Craft.Drawn(TimbreDesign())))
         private set
@@ -169,14 +171,15 @@ class FactoryState(
      * Abre um timbre guardado e o ensina ao banco, para ele tocar no app inteiro. Roda na abertura do app: um timbre estragado fica de
      * fora, sem levar os outros junto.
      */
-    private fun shelve(timbre: UserTimbre): ShelfItem? = try {
-        val craft = Craft.read(timbre.kind, timbre.json)
-        val wave = craft?.wave(SHELF_POINTS) ?: FloatArray(SHELF_POINTS)
-        hub.bank.put(timbre.id, timbre.kind, timbre.json)
-        ShelfItem(timbre, craft, wave)
-    } catch (e: RuntimeException) {
-        Log.w("FactoryState", "timbre ${timbre.id} não abriu", e)
-        null
+    private suspend fun shelve(timbre: UserTimbre): ShelfItem? {
+        sounds.bring(timbre)
+        return try {
+            val craft = Craft.read(timbre.kind, timbre.json)
+            ShelfItem(timbre, craft, craft?.wave(SHELF_POINTS) ?: FloatArray(SHELF_POINTS))
+        } catch (e: RuntimeException) {
+            Log.w("FactoryState", "timbre ${timbre.id} não abriu", e)
+            null
+        }
     }
 
     // ---- a tela ----
@@ -487,10 +490,8 @@ class FactoryState(
                 val same = data.timbres.observe().first().firstOrNull { it.kind == craft.kind && it.json == craft.json }
                 same?.id ?: data.timbres.save(free(name), craft.kind, craft.json)
             }
-            withContext(Dispatchers.Default) {
-                hub.bank.put(id, craft.kind, craft.json)
-                hub.bank.prepare(id)
-            }
+            sounds.bring(id)
+            withContext(Dispatchers.Default) { hub.bank.prepare(id) }
             // O som contínuo dá lugar às notas dele.
             hub.playTone(false)
             onReady(id)

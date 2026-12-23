@@ -13,9 +13,9 @@ import app.ressoa.data.SongOrigin
 import app.ressoa.data.UserTimbre
 import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.LiveNotes
-import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
+import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
@@ -48,6 +48,7 @@ class NotesState(
     internal val deck: SongDeck,
     private val data: RessoaData,
     private val scope: CoroutineScope,
+    private val sounds: UserSounds,
 ) {
     var tab by mutableStateOf(NotesTab.KEYS)
         private set
@@ -167,9 +168,7 @@ class NotesState(
         scope.launch {
             data.timbres.observe().collect { list ->
                 val changed = list.filter { it !in mine }
-                withContext(Dispatchers.Default) {
-                    changed.forEach { t -> SavedTimbre.patch(t.kind, t.json)?.let { hub.bank.put(t.id, it) } }
-                }
+                changed.forEach { sounds.bring(it) }
                 mine = list
                 changed.forEach { t -> voiced.entries.removeAll { it.value == t.id }; evenness.remove(t.id) }
                 if (shown) voiceAll()

@@ -264,7 +264,7 @@ class PlayingTest {
         state.snapTo(0.8f)
         state.settle()
         bench.waitFor("gravar as escolhas") { bench.settings().noteStand.snap == 0.8f }
-        val again = NotesState(bench.hub, bench.deck, bench.data, bench.scope)
+        val again = NotesState(bench.hub, bench.deck, bench.data, bench.scope, bench.sounds)
         bench.waitFor("ler as escolhas") { again.tab == NotesTab.THEREMIN }
         assertEquals("harp", again.timbre)
         assertEquals("violin", again.thereminTimbre)
