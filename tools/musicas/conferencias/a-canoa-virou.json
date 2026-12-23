@@ -1,0 +1,54 @@
+{
+ "fonte": "072-a-canoa-virou",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 1440,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 16800,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "14",
+   "ate": "32",
+   "em": 32160,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "27",
+   "ate": "32",
+   "em": 41280,
+   "transpoe": 7
+  }
+ ],
+ "excecoes": []
+}
