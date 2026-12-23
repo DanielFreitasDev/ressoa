@@ -16,7 +16,7 @@ import kotlin.math.sin
 /**
  * Água: uma lâmina de água sobre a placa. Cada onda do som é uma fonte de anéis; onde eles se cruzam, as alturas se somam.
  *
- * O shader soma as ondas circulares ponto a ponto e tira da soma a inclinação (que reflete a luz e entorta a areia do fundo) e a
+ * O shader soma as ondas circulares ponto a ponto e tira da soma a inclinação (que reflete a luz e leva o pó) e a
  * curvatura (que junta ou espalha a luz, como na sombra de uma piscina). Aqui ficam as fontes: onde estão, até onde os anéis já chegaram
  * e em que fase vão. A água não guarda memória entre quadros; as fontes guardam.
  */
@@ -43,6 +43,9 @@ class WaterEffect : ShaderEffect {
         var third = 0f
         var color = LinearColor(1f, 1f, 1f)
         var tinted = 1f
+
+        /** Quanto a mais os anéis se apagam com a distância. */
+        var loss = 0f
     }
 
     override val id = EffectId.WATER
@@ -58,6 +61,12 @@ class WaterEffect : ShaderEffect {
     private var quiet = 0f
     private var dropsOwed = 0f
     private var luck = 1
+    private var beats = 0
+    private var crowd = 0
+
+    /** A nota mais forte dos últimos segundos: a música tem trechos baixinhos, e a água os mostra também. */
+    private var loudest = 0.05f
+    private val lead = MusicLead()
     private var touching = false
     private var touchX = 0f
     private var touchY = 0f
@@ -69,6 +78,109 @@ class WaterEffect : ShaderEffect {
         var tones = 0
         for (i in 0 until frame.voiceCount) if (frame.voices[i].tone) tones++
         for (s in sources) s.fed = false
+        crowd = 0
+        lead.update(frame)
+        if (lead.active) followMusic(frame, dt, settings, space) else followVoices(frame, tones, dt, settings, space)
+        touch(settings, space)
+        move(dt, settings)
+
+        val loud = frame.level > 0.01f
+        energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
+        quiet = if (loud || settings.touchForce > 0f || sources.any { it.used }) 0f else quiet + dt
+        send(uniforms, settings)
+    }
+
+    /**
+     * A música inteira não cabe na água: vinte notas dariam um mar picado. Fica o que o ouvido separa: o baixo é uma fonte só, no centro,
+     * que nunca para de soltar anéis largos; cada nota da melodia cai como uma pedra no lugar da altura dela; o bumbo é um anel que
+     * atravessa a tela.
+     */
+    private fun followMusic(frame: SoundFrame, dt: Float, settings: StageSettings, space: StageSpace) {
+        var top = 0f
+        var bass: SoundVoice? = null
+        var melody = false
+        var hiss = 0f
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.noise > 0.5f || v.role == Role.DRUMS) {
+                if (v.noise > 0.5f) hiss = max(hiss, v.level)
+                continue
+            }
+            top = max(top, v.level)
+            if (v.role == Role.MELODY) melody = true
+            if (v.hz < DEEP_HZ && (bass == null || v.level > bass.level)) bass = v
+        }
+        loudest = max(max(top, 0.02f), loudest * exp(-dt / 3f))
+        // De um arquivo, a nota que manda pode ser a própria nota grave: ela já tem a fonte dela.
+        bass?.let { if (!frame.fromFile || !it.hz.approx(lead.hz)) feedBass(it, frame, settings) }
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.noise > 0.5f || v.role == Role.DRUMS || v === bass) continue
+            val sings = v.role == Role.MELODY || v.role == Role.COUNTER
+            // Sem melodia, o acompanhamento aparece, com a nota que manda na frente.
+            if (frame.fromFile || melody && !sings) continue
+            val share = if (sings || v.hz.approx(lead.hz)) 1f else 0.4f
+            feedNote(v, settings, v.level / loudest * share, 0.62f)
+        }
+        if (frame.fromFile && lead.hz > 0 && top > 0f) feedLead(settings, (top / loudest).pow(0.5f))
+        if (frame.beatCount != beats) thump(frame.beat)
+        beats = frame.beatCount
+        rain(hiss * 0.2f, 1.5f, dt, space)
+    }
+
+    private fun Double.approx(other: Double) = other > 0 && abs(this / other - 1) < 0.03
+
+    private fun feedBass(v: SoundVoice, frame: SoundFrame, settings: StageSettings) {
+        val number = waveNumber(v.hz)
+        val s = find(BASS) ?: start(BASS, number) ?: return
+        s.wantedX = 0f
+        s.wantedY = 0f
+        describe(s, v, number, settings, 1f)
+        s.wantedSteep = 0.46f * (v.level / loudest).pow(0.5f) * (0.75f + 0.45f * frame.beat)
+        s.loss = 0f
+    }
+
+    /** De um arquivo só se conhecem as notas ouvidas, que piscam: em vez de uma pedra por nota, a que manda pinga sem parar. */
+    private fun feedLead(settings: StageSettings, strength: Float) {
+        val number = waveNumber(lead.hz)
+        var s = find(LEAD)
+        if (s != null && abs(ln(number / s.wantedNumber)) > 0.015f) {
+            s.key = 0L
+            s = null
+        }
+        if (s == null) {
+            s = start(LEAD, number) ?: return
+            val height = ((lead.midi - 60.0) / 36.0).toFloat().coerceIn(-1f, 1f)
+            val deep = lead.hz < DEEP_HZ
+            s.wantedX = if (deep) 0f else 0.95f * height
+            s.wantedY = if (deep) 0f else -0.25f - 0.55f * abs(height) + 0.5f * (random() - 0.5f)
+        }
+        s.fed = true
+        s.wantedNumber = number
+        s.wantedSteep = 0.60f * strength
+        s.second = lead.saw * 0.36f
+        s.third = lead.saw * 0.20f + lead.square * 0.33f - lead.triangle * 0.11f
+        s.color = settings.theme.frequency(lead.hz)
+        s.tinted = 1f
+        s.loss = 0.22f
+    }
+
+    private fun thump(force: Float) {
+        val s = start(DROP, 13f) ?: return
+        s.key = 0L
+        s.x = 0f
+        s.y = 0f
+        s.wantedX = 0f
+        s.wantedY = 0f
+        s.steep = (if (lead.dropped) 1.1f else 0.55f) * force
+        s.wantedSteep = s.steep
+        s.second = 0f
+        s.third = 0f
+        s.tinted = 0f
+        s.loss = 0f
+    }
+
+    private fun followVoices(frame: SoundFrame, tones: Int, dt: Float, settings: StageSettings, space: StageSpace) {
         var noise = 0f
         var tone = 0
         for (i in 0 until frame.voiceCount) {
@@ -77,16 +189,9 @@ class WaterEffect : ShaderEffect {
                 noise = max(noise, v.level)
                 continue
             }
-            if (v.tone) feedTone(v, tone++, tones, settings) else feedNote(v, settings)
+            if (v.tone) feedTone(v, tone++, tones, settings) else feedNote(v, settings, v.level, null)
         }
-        rain(noise, dt, space)
-        touch(settings, space)
-        move(dt, settings)
-
-        val loud = frame.level > 0.01f
-        energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
-        quiet = if (loud || settings.touchForce > 0f || sources.any { it.used }) 0f else quiet + dt
-        send(uniforms, settings)
+        rain(noise, 4f + 9f * noise, dt, space)
     }
 
     private fun feedTone(v: SoundVoice, index: Int, count: Int, settings: StageSettings) {
@@ -112,10 +217,14 @@ class WaterEffect : ShaderEffect {
         }
         s.wantedX = (spread * cos(turn)).toFloat() + v.pan * 0.35f
         s.wantedY = (spread * sin(turn)).toFloat() * if (count == 2) 0f else 1f
-        describe(s, v, number, settings, 0.62f / max(1f, count.toFloat()).pow(0.6f))
+        describe(s, v, number, settings, if (count < 3) 0.62f / max(1f, count.toFloat()).pow(0.6f) else 0.55f)
+        // Cada onda manda perto dela, e o encontro fica no meio: três do mesmo tamanho em toda parte dariam só manchas.
+        s.loss = if (count < 3) 0f else 1.5f
+        crowd = count
     }
 
-    private fun feedNote(v: SoundVoice, settings: StageSettings) {
+    /** [level] é o volume da nota, medido por quem chama; [strength], a altura das ondas dela, ou nulo para seguir o papel. */
+    private fun feedNote(v: SoundVoice, settings: StageSettings, level: Float, strength: Float?) {
         val key = 1000L + v.id
         var s = find(key)
         if (s == null) {
@@ -132,12 +241,14 @@ class WaterEffect : ShaderEffect {
             s.wantedY = s.y
         }
         if (v.releasing) return
-        val weight = when (v.role) {
+        val weight = strength ?: when (v.role) {
             Role.DRUMS -> 0.75f
             Role.MELODY, Role.BASS -> 0.45f
             else -> 0.24f
         }
         describe(s, v, waveNumber(v.hz), settings, weight)
+        s.wantedSteep = weight * level.coerceIn(0f, 1f).pow(0.6f)
+        s.loss = 0.22f
     }
 
     private fun describe(s: Source, v: SoundVoice, number: Float, settings: StageSettings, weight: Float) {
@@ -174,6 +285,7 @@ class WaterEffect : ShaderEffect {
         s.tail = 0f
         s.age = 0f
         s.fed = true
+        s.loss = 0f
         if (key < 1000L) {
             s.x = Float.NaN
         }
@@ -181,9 +293,9 @@ class WaterEffect : ShaderEffect {
     }
 
     /** Ruído não tem altura nem centro: cai como chuva. */
-    private fun rain(level: Float, dt: Float, space: StageSpace) {
+    private fun rain(level: Float, perSecond: Float, dt: Float, space: StageSpace) {
         if (level < 0.02f) return
-        dropsOwed = min(2f, dropsOwed + dt * (4f + 9f * level))
+        dropsOwed = min(2f, dropsOwed + dt * perSecond)
         while (dropsOwed >= 1f) {
             dropsOwed -= 1f
             val s = start(DROP, 34f + 40f * random()) ?: return
@@ -257,7 +369,7 @@ class WaterEffect : ShaderEffect {
         for (s in sources) {
             if (!s.used) continue
             put(places, n, s.x, s.y, s.waveNumber, s.phase)
-            put(waves, n, s.steep * calm, s.front, s.tail, 0.08f + 0.0024f * s.waveNumber)
+            put(waves, n, s.steep * calm, s.front, s.tail, 0.08f + 0.0024f * s.waveNumber + s.loss)
             put(shapes, n, s.second, s.third, s.tinted, 0f)
             put(colors, n, s.color.r, s.color.g, s.color.b, 0f)
             n++
@@ -268,6 +380,8 @@ class WaterEffect : ShaderEffect {
         uniforms.set("uShape", 4, shapes)
         uniforms.set("uColor", 4, colors)
         uniforms.set("uEnergy", energy)
+        // Com muitas fontes o brilho seco viraria placas brancas soltas.
+        uniforms.set("uShine", if (lead.active || crowd > 2) 0.5f else 1f)
     }
 
     private fun put(to: FloatArray, i: Int, a: Float, b: Float, c: Float, d: Float) {
@@ -285,6 +399,9 @@ class WaterEffect : ShaderEffect {
     companion object {
         private const val SOURCES = 12
         private const val DROP = 999L
+        private const val BASS = 998L
+        private const val LEAD = 997L
+        private const val DEEP_HZ = 170.0
         private const val FRONT_SPEED = 1.5f
         private const val REACH = 4.2f
 
@@ -303,9 +420,9 @@ uniform vec4 uPlace[12];   // x, y, número de onda, fase
 uniform vec4 uWave[12];    // inclinação, primeiro anel, último anel, perda por distância
 uniform vec4 uShape[12];   // segundo e terceiro harmônicos, quanto da cor da nota aparece
 uniform vec4 uColor[12];
-uniform float uEnergy;
+uniform float uEnergy, uShine;
 
-// Uma camada de areia ou limalha no fundo: cor e quanto cobre. Duas camadas giradas escondem a malha dos sorteios.
+// Uma camada de areia ou limalha boiando: cor e quanto cobre. Duas camadas giradas escondem a malha dos sorteios.
 vec4 bedLayer(vec2 px, float side, float amount, vec3 tint, float light) {
   vec2 q = px / side;
   vec2 cell = floor(q);
@@ -313,7 +430,8 @@ vec4 bedLayer(vec2 px, float side, float amount, vec3 tint, float light) {
   if (a > amount) return vec4(0.0);
   float b = hash21(cell + 31.0);
   float c = hash21(cell + 77.0);
-  float size = mix(0.17, 0.34, c * c);
+  // O grão entra e sai crescendo, e não piscando.
+  float size = mix(0.17, 0.34, c * c) * smoothstep(0.0, 0.10, amount - a) + 1e-3;
   vec2 d = q - cell - mix(vec2(0.32), vec2(0.68), vec2(b, fract(b * 17.0 + c * 9.0)));
   float turn = 6.2831853 * fract(b * 91.0 + c * 7.0);
   if (uDark < 0.5) {
@@ -323,7 +441,7 @@ vec4 bedLayer(vec2 px, float side, float amount, vec3 tint, float light) {
   float soft = uPixel / (size * side);
   float cover = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r);
   float lit = 0.72 + 0.60 * clamp(dot(d / size, vec2(-0.50, -0.80)), -0.6, 0.8);
-  vec3 col = mix(uGrainResting, mix(uGrain, tint, 0.72), uEnergy) * lit * mix(0.62, 1.15, fract(b * 5.0));
+  vec3 col = mix(uGrainResting, mix(uGrain, tint, 0.86), uEnergy) * lit * mix(0.62, 1.15, fract(b * 5.0));
   return vec4(col * light, cover);
 }
 
@@ -336,6 +454,10 @@ vec3 paint(vec2 px) {
   vec3 tint = vec3(0.0);
   float stir = 1e-4;
   float mixed = 1e-6;
+  float height = 0.0;
+  float swell = 0.0;
+  float pile = 0.0;
+  float broad = 0.0;
   // Perto do texto a água acalma: sobra só um resto da onda.
   float still = mix(0.10, 1.0, smoothstep(-0.10, 0.34, freeSpace(at)));
   for (int i = 0; i < SOURCES; ++i) {
@@ -368,7 +490,15 @@ vec3 paint(vec2 px) {
     vec2 n = d / r;
     bend += fall * (s + 2.0 * two * s2 + 3.0 * three * s3) * vec3(n.x * n.x, n.x * n.y, n.y * n.y);
     force += fall * fall;
+    height += fall * s;
+    // Entre anéis finos quase não cabe pó: ali ele só sujaria as linhas.
+    broad += fall * fall * (0.12 + 0.88 * smoothstep(75.0, 28.0, k));
+    // O grave é onda larga: além do fio de luz na crista, o dorso inteiro dela pega luz.
+    swell += fall * smoothstep(34.0, 12.0, k) * pow(0.5 + 0.5 * s, 2.0);
     stir += fall;
+    // A frente do primeiro anel varre o pó e o leva amontoado na borda.
+    float edge = (r - wave.y) / 0.035;
+    pile += 0.9 * exp(-edge * edge) * min(wave.x * exp(-r * wave.w) * 1.6, 0.8) * step(wave.y, 3.0);
     // Cada crista tem a cor da fonte dela. Misturadas por igual, duas notas distantes dariam cinza.
     float own = fall * fall * (0.06 + pow(0.5 + 0.5 * s, 2.0));
     tint += mix(uGrain, uColor[i].rgb, shape.z) * own;
@@ -399,12 +529,11 @@ vec3 paint(vec2 px) {
   vec3 c = plateSurface(uPlate, hue, uDark, 0.0, toStage(below), brushed, 0.0);
 
   float free_ = smoothstep(0.0, 0.16, freeSpace(at) + 0.10 * (noise2(at * 4.0) - 0.5));
-  // O leito guarda as marcas que a água deixa na areia rasa: cordões tortos, quase paralelos.
-  vec2 bed = toStage(below);
-  float bent = noise2(bed * 1.7 + 11.0) * 1.0 + noise2(bed * 4.6 + 5.0) * 0.22;
-  float ridge = 0.5 + 0.5 * sin((bed.y * 0.94 + bed.x * 0.30) * 25.0 + bent * 13.0);
-  float crowd = pow(ridge, 6.0) * smoothstep(0.22, 0.62, noise2(bed * 1.3 + 27.0) + 0.12);
-  float amount = (0.030 + 0.97 * crowd) * free_;
+  // O pó boia: a água o leva das cristas para os vales e o larga onde as ondas se anulam. Quem o empurra dá a cor.
+  float valley = smoothstep(0.35, 1.15, -height / (force + 0.004));
+  float moved = force / (0.05 + force) * still;
+  float veil = 0.035 + 0.075 * noise2(toStage(below) * 3.0 + 27.0);
+  float amount = (veil * (1.0 - 0.85 * moved) + moved * valley * 0.75 * broad / (force * force + 1e-6) + pile) * free_;
 
   // Reflexo: um céu largo no alto à esquerda. A face virada para ele clareia e a outra escurece; onde as ondas se somam, a face chega
   // à luminária e o brilho aparece inteiro, de borda seca. Onde se anulam, ele apaga.
@@ -414,7 +543,7 @@ vec3 paint(vec2 px) {
   float back = max(-tilt, 0.0);
   float full = up / (force * still + 0.015);
   float power = force / (0.06 + force) * still;
-  float glint = smoothstep(0.84, 0.92, full) * power * (0.35 + 0.65 * smoothstep(0.86, 1.10, full));
+  float glint = smoothstep(0.84, 0.92, full) * power * (0.35 + 0.65 * smoothstep(0.86, 1.10, full)) * uShine;
 
   if (uDark > 0.5) {
     vec3 light = mix(uGrainResting, mix(uGrain, hue, 0.86), painted);
@@ -422,6 +551,7 @@ vec3 paint(vec2 px) {
     // O fio de luz bate no metal: os riscos da placa aparecem dentro dele, e longe do foco quase não há halo.
     float metal = clamp(0.75 + 2.6 * brushed, 0.25, 1.5);
     float core = thread * thread * thread;
+    c += light * 0.42 * min(swell, 0.5) * still * (0.7 + 0.6 * brushed);
     c += light * (0.090 * face * face + 0.120 * thread * metal) + mix(light, uGrain, 0.60) * 0.30 * core * metal;
     float glow = 0.52 + 0.75 * thread - 0.30 * shade_ * power;
     vec4 grains = bedLayer(below, uStage.w * 2.3, amount, hue, glow);
