@@ -15,6 +15,8 @@ def c(k: int) -> F:
 
 SALTO = 255  # o compasso 321 da partitura é o 66 da música
 FL, OB, CL, FG, TBN, V1, V2, VLA, VC, CB, TPA_A, TPA_B, TPT, TIMP = range(14)
+# um Ré que sobra nos trombones, no acorde de Mi menor do c.55; os c.45 e 48, iguais, só têm Mi e Sol. (parte, semínima, altura)
+SOBRA = {(TBN, 216, 50)}
 
 
 def aqui(k: int) -> int:
@@ -46,7 +48,8 @@ def monta() -> Arranjo:
     def le(*partes: int) -> list[Som]:
         """As notas das partes, já nos compassos da música. Nenhuma atravessa a emenda."""
         return [replace(s, inicio=s.inicio + c(aqui(de)), duracao=min(s.duracao, c(ate) - c(de) - s.inicio))
-                for de, ate in [(1, 66), (321, 349)] for p in partes for s in f.le(c(de), c(ate), p)]
+                for de, ate in [(1, 66), (321, 349)] for p in partes for s in f.le(c(de), c(ate), p)
+                if (p, s.inicio + c(de), s.altura) not in SOBRA]
 
     # quando o tema é dos metais, as cordas que o dobram recuam
     tema.automatiza("vol", [(F(0), 0.0), (c(10), 0.0), (c(10), -5.0), (c(26), -5.0), (c(26), 0.0), (c(aqui(321)), 0.0), (c(aqui(321)), -7.0), (c(aqui(325)), -7.0),
