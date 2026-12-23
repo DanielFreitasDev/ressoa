@@ -1,0 +1,270 @@
+{
+ "fonte": "119-hava-nagila",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "16",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "32",
+   "em": 11520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 19200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "64",
+   "em": 26880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "72",
+   "em": 34560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "80",
+   "em": 38400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "80",
+   "ate": "88",
+   "em": 42240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "100",
+   "em": 46080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "16",
+   "em": 51840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "32",
+   "em": 59520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 67200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "64",
+   "em": 74880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "72",
+   "em": 82560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "80",
+   "em": 86400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "80",
+   "ate": "88",
+   "em": 90240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "100",
+   "em": 94080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "16",
+   "em": 99840,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "48",
+   "em": 107520,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "64",
+   "ate": "72",
+   "em": 115200,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "80",
+   "em": 119040,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "80",
+   "ate": "88",
+   "em": 122880,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "100",
+   "em": 126720,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": []
+}
