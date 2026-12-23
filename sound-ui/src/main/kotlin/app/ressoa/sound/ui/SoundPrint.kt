@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import app.ressoa.data.UserTimbre
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.TimbreDesign
+import java.io.InputStream
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -46,16 +48,20 @@ class SoundPrint(val wave: FloatArray, val envelope: FloatArray) {
         private var all: Map<String, SoundPrint>? = null
 
         /** Os de todos os timbres e baterias do app, pelo id. Lê do disco na primeira vez. */
-        fun all(context: Context): Map<String, SoundPrint> = all ?: context.resources.openRawResource(R.raw.sound_prints).bufferedReader().useLines { lines ->
-            lines.filter { it.isNotBlank() }.associate { line -> line.split(' ').let { (id, wave, envelope) -> id to decode(wave, envelope) } }
-        }.also { all = it }
+        fun all(context: Context): Map<String, SoundPrint> =
+            all ?: read(context.resources.openRawResource(R.raw.sound_prints)).also { all = it }
+
+        private fun read(file: InputStream) = file.bufferedReader().useLines { lines ->
+            lines.filter { it.isNotBlank() }
+                .associate { line -> line.split(' ').let { (id, wave, envelope) -> id to decode(wave, envelope) } }
+        }
 
         /** O de um timbre da pessoa, tirado dos ajustes dele. Nulo se ele veio de uma versão mais nova do app. */
         fun of(timbre: UserTimbre): SoundPrint? {
             if (timbre.kind != SavedTimbre.DESIGN) return null
             val design = TimbreDesign.fromJson(timbre.json) ?: return null
             val wave = design.wave(WAVE_POINTS)
-            val top = wave.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-4f)
+            val top = wave.maxOf { abs(it) }.coerceAtLeast(1e-4f)
             return SoundPrint(FloatArray(wave.size) { wave[it] / top }, FloatArray(ENVELOPE_POINTS) { i -> minOf(1f, (i + 1) / 4f) })
         }
     }

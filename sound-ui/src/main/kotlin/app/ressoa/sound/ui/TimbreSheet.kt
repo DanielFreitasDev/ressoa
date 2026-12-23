@@ -83,7 +83,8 @@ fun TimbreSheet(
             tried?.takeIf { it != current }?.let { id ->
                 PlateKey(
                     stringResource(R.string.timbres_use), { pick(id) }, Modifier.height(40.dp),
-                    description = stringResource(R.string.timbres_use_this, timbreName(id, mine, english)), accent = accent, selected = true,
+                    description = stringResource(R.string.timbres_use_this, timbreName(id, mine, english)),
+                    accent = accent, selected = true,
                 )
             }
         },
@@ -110,17 +111,22 @@ fun TimbreSheet(
         if (!kits) {
             var asked by remember(shelves) { mutableStateOf<Int?>(null) }
             val seen by remember(starts) {
-                derivedStateOf { if (grid.canScrollForward) starts.indexOfLast { it <= grid.firstVisibleItemIndex }.coerceAtLeast(0) else null }
+                derivedStateOf {
+                    if (grid.canScrollForward) starts.indexOfLast { it <= grid.firstVisibleItemIndex }.coerceAtLeast(0) else null
+                }
             }
             // As últimas famílias cabem juntas na tela: ali vale a que foi pedida, e não a primeira à vista.
             PlateTabs(
-                shelves.map { it.name }, seen ?: asked ?: starts.lastIndex, { asked = it; scope.launch { grid.animateScrollToItem(starts[it]) } }, accent,
-                height = 40.dp,
+                shelves.map { it.name }, seen ?: asked ?: starts.lastIndex,
+                { asked = it; scope.launch { grid.animateScrollToItem(starts[it]) } },
+                accent, height = 40.dp,
             )
         }
         val cell = 50.dp + 14.dp * LocalDensity.current.fontScale
+        // Com a letra grande, casas mais largas: o nome comprido não vira o menor da fileira.
+        val column = 84.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.34f)
         LazyVerticalGrid(
-            GridCells.Adaptive(84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid,
+            GridCells.Adaptive(column), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid,
             contentPadding = PaddingValues(bottom = 12.dp),
         ) {
             shelves.forEachIndexed { i, shelf ->
@@ -156,6 +162,10 @@ private fun TimbreCell(id: String, mine: List<UserTimbre>, on: Boolean, accent: 
     ) {
         val color = { if (on) accent() else m.resting }
         // Um timbre feito na Frequência não traz um ciclo só: fica a forma dele.
-        if (own != null && print == null) TimbreGlyph(id, color, Modifier.size(28.dp)) else SoundPrintGlyph(print, color, Modifier.size(64.dp, 28.dp), on)
+        if (own != null && print == null) {
+            TimbreGlyph(id, color, Modifier.size(28.dp))
+        } else {
+            SoundPrintGlyph(print, color, Modifier.size(64.dp, 28.dp), on)
+        }
     }
 }
