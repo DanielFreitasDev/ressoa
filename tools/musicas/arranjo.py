@@ -172,6 +172,12 @@ def _linha(sons: list[Som], qual: str) -> list[Som]:
     return [Som(n.inicio, n.duracao, n.altura) for n in linha([Nota(s.inicio, s.duracao, s.altura, 0) for s in sons], qual)]
 
 
+def uma_voz(sons: list[Som]) -> list[Som]:
+    """Uma nota por vez, para copiar a melodia já enfeitada: a nota acaba onde a próxima começa."""
+    sons = sorted(sons, key=lambda s: s.inicio)
+    return [replace(s, duracao=min(s.duracao, p.inicio - s.inicio)) for s, p in zip(sons, sons[1:])] + sons[-1:]
+
+
 def menos(sons: list[Som], tirar: list[Som]) -> list[Som]:
     fora = {(s.inicio, s.altura) for s in tirar}
     return [s for s in sons if (s.inicio, s.altura) not in fora]
@@ -354,7 +360,7 @@ class Arranjo:
         fonte = fonte or self.fonte
         sons = _linha(fonte.le(F(de), F(ate), partes_, voz), qual)
         # uma nota por vez, também para quem copiar daqui as dobras
-        sons = [replace(s, duracao=min(s.duracao, p.inicio - s.inicio)) for s, p in zip(sons, sons[1:])] + sons[-1:]
+        sons = uma_voz(sons)
         faixa = next(f for f in self.faixas if f.papel == "MELODY")
         faixa.poe(sons, em, transpoe, forca)
         self.trechos.append({"arquivo": fonte.arquivo, "partes": [partes_] if isinstance(partes_, int) else partes_,
@@ -366,6 +372,29 @@ class Arranjo:
         faixa = next(f for f in self.faixas if f.papel == "MELODY")
         k = max(range(len(faixa.sons)), key=lambda i: faixa.sons[i].inicio)
         faixa.sons[k] = replace(faixa.sons[k], duracao=F(duracao))
+
+    def acorde_final(self, segundos: float = 2.4, de: F | None = None) -> None:
+        """Faz o último acorde soar `segundos` em todas as faixas, contados de `de` (sem ele, do último ataque do baixo).
+
+        Prende o que é curto, corta o que se arrasta e fecha a música na barra seguinte. Chame no fim de `monta()`: a conta usa
+        o andamento já pronto. A percussão não muda, só perde o que viria depois.
+        """
+        de = max(s.inicio for f in self.faixas if f.papel == "BASS" for s in f.sons if s.inicio < self.fim) if de is None else F(de)
+        ultimo = max(min(s.fim, self.fim) for f in self.faixas if f.papel != "DRUMS" for s in f.sons if s.inicio < self.fim)
+        passo, ate, soma = F(1, 8), de, 0.0
+        while soma < segundos:
+            soma += float(passo) * 60 / self._base(ate)
+            ate += passo
+        for f in self.faixas:
+            f.sons = [s for s in f.sons if s.inicio < min(ate, self.fim)]
+            if f.papel == "DRUMS":
+                continue
+            ataque = max(s.inicio for s in f.sons)
+            f.sons = [replace(s, duracao=ate - s.inicio) if s.fim > ate or s.fim >= ultimo or (s.inicio == ataque and s.fim > de) else s
+                      for s in f.sons]
+        inicio, (tempos, figura) = max(self.formulas, key=lambda x: x[0])
+        compasso = F(4 * tempos, figura)
+        self.fim = inicio + math.ceil((ate - inicio) / compasso) * compasso
 
     def corrige(self, t: F, altura: int, motivo: str, inicio: F | None = None, duracao: F | None = None) -> None:
         """Conserta uma nota errada da fonte (altura ou lugar) e declara a exceção ao validador."""

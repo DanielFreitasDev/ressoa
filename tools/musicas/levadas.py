@@ -6,7 +6,7 @@ O tempo está em semínimas desde o começo do compasso.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
 from itertools import product
 
@@ -224,6 +224,15 @@ def sem_choques(sons: list[Som], melodia: list[Som]) -> list[Som]:
     return saida
 
 
+def sem_borrao(sons: list[Som]) -> list[Som]:
+    """Na harpa e no piano com pedal: solta a nota que ainda soa quando entra outra a um semitom dela."""
+    saida = []
+    for s in sons:
+        fim = min([o.inicio for o in sons if s.inicio < o.inicio < s.fim and abs(o.altura - s.altura) == 1], default=s.fim)
+        saida.append(Som(s.inicio, fim - s.inicio, s.altura, s.forca))
+    return saida
+
+
 def camada(harmonia: list, de: F, ate: F, faixa: tuple[int, int] = (52, 72), vozes: int = 3) -> list[Som]:
     """Acordes longos, ligados: cordas, coro ou camada de fundo. Nota comum entre dois acordes continua presa."""
     trocas = sorted({F(de), *[q for q, _ in harmonia if de < q < ate]})
@@ -289,3 +298,19 @@ def contracanto(harmonia: list, de: F, ate: F, faixa: tuple[int, int], melodia: 
 
 
 __all__ = ["LEVADAS", "QUALIDADES", "abre_acorde", "acordes", "baixo", "camada", "contracanto", "dedilhado", "percussao", "segunda_voz", "sem_choques"]
+
+
+def segue_acorde(sons: list[Som], harmonia: list, firmes: tuple = ()) -> list[Som]:
+    """O baixo que ainda soa quando o acorde troca vai para a fundamental do novo, se a nota não for dele.
+
+    Em `firmes` vão as trocas em que ele muda mesmo que a nota caiba no acorde, para a cadência ficar clara.
+    """
+    saida = []
+    for s in sons:
+        for t, acorde in harmonia:
+            if s.inicio < t < s.fim and (t in firmes or s.altura % 12 not in (acorde.grave, *acorde.classes)):
+                perto = min((n for n in range(s.altura - 6, s.altura + 6) if n % 12 == acorde.grave), key=lambda n: abs(n - s.altura))
+                saida.append(replace(s, duracao=t - s.inicio))
+                s = Som(t, s.fim - t, perto)
+        saida.append(s)
+    return saida

@@ -13,8 +13,8 @@ from fractions import Fraction as F
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import valida  # noqa: E402
-from arranjo import Acorde, Arranjo, Som, cifra, pedal, progressao, separa_baixo  # noqa: E402
-from levadas import LEVADAS, acordes, baixo, camada, contracanto, dedilhado, percussao, sem_choques  # noqa: E402
+from arranjo import Acorde, Arranjo, Som, cifra, pedal, progressao, separa_baixo, uma_voz  # noqa: E402
+from levadas import LEVADAS, acordes, baixo, camada, contracanto, dedilhado, percussao, segue_acorde, sem_choques  # noqa: E402
 
 
 class Cifras(unittest.TestCase):
@@ -71,6 +71,30 @@ class Piano(unittest.TestCase):
         graves, resto = separa_baixo([Som(F(0), F(1), 45), Som(F(1), F(1), 52), Som(F(2), F(1), 40)], F(2))
         self.assertEqual([s.altura for s in graves], [45, 40])
         self.assertEqual([s.altura for s in resto], [52])
+
+
+class AcordeFinal(unittest.TestCase):
+    def arranjo(self, dura: F) -> Arranjo:
+        class Fonte:
+            ficha = {"compositor": "", "ano": "", "curiosidade": ""}
+        a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 60, "", Fonte())
+        a.fim = F(4) + max(F(4), dura)
+        for papel, altura in (("MELODY", 72), ("BASS", 36)):
+            a.faixa(papel, "piano", papel).poe([Som(F(0), F(4), altura), Som(F(4), dura, altura)])
+        a.faixa("ARPEGGIO", "harp", "harpa").poe([Som(F(4) + k, F(1), 60 + k) for k in range(int(dura))] or [Som(F(3), F(1), 60)])
+        return a
+
+    def test_prende_o_acorde_curto_ate_o_tempo_pedido(self):
+        a = self.arranjo(F(1, 2))
+        a.acorde_final(2.5)
+        self.assertEqual([f.sons[-1].fim for f in a.faixas[:2]], [F(13, 2)] * 2)
+        self.assertEqual((a.faixas[2].sons[-1].fim, a.fim), (F(4), F(8)))
+
+    def test_corta_o_acorde_que_se_arrasta(self):
+        a = self.arranjo(F(8))
+        a.acorde_final(4)
+        self.assertEqual({f.sons[-1].fim for f in a.faixas}, {F(8)})
+        self.assertEqual((len(a.faixas[2].sons), a.fim), (4, F(8)))
 
 
 class Enfeites(unittest.TestCase):
@@ -195,6 +219,22 @@ class Validador(unittest.TestCase):
 
     def test_falta_de_final(self):
         self.assertIn("OUTRO", self.erros(lambda d: d["sections"].pop()))
+
+
+class Vozes(unittest.TestCase):
+    def test_uma_voz_corta_a_nota_onde_a_proxima_entra(self):
+        sons = uma_voz([Som(F(2), F(1), 62), Som(F(0), F(5), 60)])
+        self.assertEqual([(s.inicio, s.duracao) for s in sons], [(0, 2), (2, 1)])
+
+    def test_o_baixo_vai_para_a_fundamental_quando_o_acorde_troca(self):
+        harmonia = [(F(0), cifra("Em7")), (F(1), cifra("A7"))]
+        sons = segue_acorde([Som(F(0), F(2), 35)], harmonia)
+        self.assertEqual([(s.inicio, s.duracao, s.altura) for s in sons], [(0, 1, 35), (1, 1, 33)])
+
+    def test_a_nota_que_cabe_no_acorde_so_muda_na_cadencia_firme(self):
+        harmonia = [(F(0), cifra("Bm7b5")), (F(1), cifra("E7"))]
+        self.assertEqual(len(segue_acorde([Som(F(0), F(2), 35)], harmonia)), 1)
+        self.assertEqual([s.altura for s in segue_acorde([Som(F(0), F(2), 35)], harmonia, firmes=(F(1),))], [35, 40])
 
 
 if __name__ == "__main__":
