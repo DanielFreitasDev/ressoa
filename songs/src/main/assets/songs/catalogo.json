@@ -1849,6 +1849,36 @@
   "outline": [0,1,76,1,1,77,2,1,79,3,2,79,5,1,79,6,2,77,8,2,76,10,2,81,12,4,81,16,1,74,17,1,76,18,1,77,19,2,77,21,1,77,22,2,76,24,2,74,26,5,79,32,2,76,34,1,79,35,2,79,37,1,79,38,2,77,40,2,76,42,2,81,44,2,84,46,2,83,48,2,81,50,2,79,52,2,77,54,2,76,56,2,74,58,4,72]
  },
  {
+  "numero": 76,
+  "id": "fui-no-tororo",
+  "title": {
+   "pt": "Fui no Tororó",
+   "en": "Fui no Tororó (Brazilian ring song)"
+  },
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
+  "category": "brasil-infantil",
+  "curiosity": {
+   "pt": "Villa-Lobos usou a cantiga em várias obras. Numa delas, de 1921, ela aparece na peça \"A Baratinha de Papel\".",
+   "en": "Villa-Lobos used this song in several works. In one from 1921, it appears in \"A Baratinha de Papel\" (The Little Paper Cockroach)."
+  },
+  "source": "PUC Goiás (https://tede2.pucgoias.edu.br/bitstream/tede/2320/1/Cleonice%20Abreu%20Fialho.pdf); conferida com UNIRIO (https://seer.unirio.br/coloquio/article/download/83/48/230)",
+  "sourceLicense": "melodia tradicional em domínio público; licença da edição de 1953 não declarada",
+  "seconds": 57,
+  "key": {
+   "tonic": 0,
+   "minor": false
+  },
+  "outline": [0,2,79,2,2,79,4,2,79,6,2,77,8,4,76,12,2,84,14,2,83,16,2,81,18,2,81,20,2,81,22,2,79,24,6,81,30,1,77,31,1,77,32,2,77,34,2,77,36,2,77,38,2,76,40,2,74,42,2,74,44,2,83,46,2,81,48,2,79,50,2,79,52,2,79,54,2,77,56,3,79,60,2,72,62,2,76]
+ },
+ {
   "numero": 77,
   "id": "boi-da-cara-preta",
   "title": {

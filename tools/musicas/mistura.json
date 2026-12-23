@@ -316,6 +316,15 @@
     "Harpa": [0.0, -12.0],
     "Contrabaixo": [0.0, -5.0]
   },
+  "fui-no-tororo": {
+    "Flauta": [0.0, 0.0],
+    "Clarinete": [0.0, 0.0],
+    "Marimba": [0.0, 0.0],
+    "Violão": [0.0, 0.0],
+    "Cavaquinho": [0.0, 0.0],
+    "Contrabaixo": [0.0, 0.0],
+    "Surdo, ganzá, pandeiro e triângulo": [0.0, 0.0]
+  },
   "fur-elise": {
     "Melodia": [0.0, 0.0],
     "Vozes internas": [0.0, -4.2],

@@ -1,0 +1,66 @@
+{
+ "fonte": "076-fui-no-tororo",
+ "trechos": [
+  {
+   "arquivo": "a-1953.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "15",
+   "em": 1920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1953.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "80",
+   "em": 9120,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1953.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "15",
+   "em": 24960,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1953.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "48",
+   "ate": "80",
+   "em": 32160,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a-1953.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "77",
+   "ate": "80",
+   "em": 48960,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": []
+}
