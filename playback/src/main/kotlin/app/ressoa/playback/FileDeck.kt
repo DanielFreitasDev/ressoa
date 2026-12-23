@@ -113,6 +113,8 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         _playing.value = true
         // Depois de uma falha, tocar é tentar outra vez: o arquivo pode ter voltado, como o de um cartão recolocado.
         if (_state.value.failed) return load(play = false)
+        // Com outro arquivo abrindo, o que está no motor ainda é o anterior. O novo toca sozinho quando chegar.
+        if (_state.value.loading) return
         val ready = feed ?: return
         if (ready.ended) seek(0.0)
         ready.playing = true

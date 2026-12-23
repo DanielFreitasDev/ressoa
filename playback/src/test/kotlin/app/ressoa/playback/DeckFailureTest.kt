@@ -180,6 +180,19 @@ class DeckFailureTest {
     }
 
     @Test
+    fun `ao trocar de arquivo o anterior se cala na hora`() {
+        codec("audio/bom")
+        files.open(listOf(file("a", 20.0, "audio/bom"), file("b", 20.0, "audio/bom")), 0)
+        waitFor("o primeiro soando") { !files.state.value.loading && loudness() > 0.01 }
+        files.next()
+        // O relógio da tela está parado: vale só o que mudou no próprio toque.
+        hub.engine.render(4_800)
+        val left = loudness()
+        assertTrue(left < 0.001, "o anterior ainda soa: $left")
+        waitFor("o segundo soando") { files.state.value.cue?.title == "b" && !files.state.value.loading && loudness() > 0.01 }
+    }
+
+    @Test
     fun `tocar depois da falha abre o arquivo outra vez`() {
         val lost = PhoneCue("content://teste/volta", "volta", "", 3.0)
         files.open(listOf(lost), 0)
