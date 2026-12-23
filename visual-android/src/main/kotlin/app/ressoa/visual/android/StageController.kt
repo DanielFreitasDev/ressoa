@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import app.ressoa.engine.AudioEngine
 import app.ressoa.visual.EffectDirector
 import app.ressoa.visual.EffectId
-import app.ressoa.visual.Effects
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
@@ -122,9 +121,8 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     }
 
     private fun show(effect: EffectId, endNanos: Long = 0L, cut: Boolean = false) {
-        val shown = Effects.shown(effect)
-        if (this.effect != shown) this.effect = shown
-        transition.request(shown, endNanos, cut)
+        if (this.effect != effect) this.effect = effect
+        transition.request(effect, endNanos, cut)
     }
 
     /**

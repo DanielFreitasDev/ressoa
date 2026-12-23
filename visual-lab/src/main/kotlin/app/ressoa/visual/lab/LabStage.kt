@@ -12,7 +12,7 @@ import app.ressoa.visual.gl.GlDissolve
 
 /** O palco do celular, com as mesmas duas camadas e as mesmas trocas: OpenGL embaixo, AGSL por cima. */
 class LabStage(private val gl: Gl, first: EffectId, private val width: Int, private val height: Int) {
-    private val transition = StageTransition(Effects.shown(first))
+    private val transition = StageTransition(first)
     private val director = EffectDirector()
     private val glEffects = HashMap<EffectId, GlEffect>()
     private val shaders = HashMap<EffectId, ShaderRunner>()
@@ -21,12 +21,12 @@ class LabStage(private val gl: Gl, first: EffectId, private val width: Int, priv
     var resting = false
         private set
 
-    fun show(effect: EffectId) = transition.request(Effects.shown(effect))
+    fun show(effect: EffectId) = transition.request(effect)
 
     /** No automático, a música escolhe. Devolve o efeito pedido agora, ou nulo se ela ainda não pediu nenhum. */
     fun direct(frame: SoundFrame, nanos: Long): EffectId? {
         val effect = director.direct(frame) ?: return null
-        transition.request(Effects.shown(effect), nanos + (director.inSeconds * 1e9).toLong(), director.cut)
+        transition.request(effect, nanos + (director.inSeconds * 1e9).toLong(), director.cut)
         return effect
     }
 

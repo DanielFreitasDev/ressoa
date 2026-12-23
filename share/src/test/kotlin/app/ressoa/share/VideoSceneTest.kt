@@ -31,7 +31,7 @@ class VideoSceneTest {
 
     /** Quanto do efeito novo a mistura mostra no quadro, e quantos quadros durou cada troca. */
     private var amount = 0f
-    private val changes = mutableListOf(0)
+    private val changes = mutableListOf<Int>()
 
     private inner class Note(override val id: EffectId) : GlEffect {
         override val resting = false
@@ -59,16 +59,14 @@ class VideoSceneTest {
     } as Gl
 
     private fun film(song: Song, look: VideoLook = VideoLook(), clip: Boolean = false) {
-        val codecs = object : Codecs {
-            private val slow = SlowCodecs()
-            override fun audio() = slow.audio()
-
+        changes.clear()
+        changes += 0
+        val codecs = object : Codecs by SlowCodecs() {
             override fun video(engine: AudioEngine, song: Song, look: VideoLook) = object : VideoCodec {
                 private val probe = SoundProbe(engine)
                 private val settings = StageSettings()
 
-                // Sem trocar pela Placa os efeitos que ainda não existem: vale quem a música pediu.
-                private val scene = VideoScene(gl, look.effect, 90, 160, shown = { it }) { Note(it) }
+                private val scene = VideoScene(gl, look.effect, 90, 160) { Note(it) }
                 override val config = byteArrayOf(0, 0, 1, 0x67, 0x42, 1, 0x1F, 0, 0, 1, 0x68, 1)
 
                 override fun draw(index: Int, heard: Long, out: (ByteArray, Boolean) -> Unit) {

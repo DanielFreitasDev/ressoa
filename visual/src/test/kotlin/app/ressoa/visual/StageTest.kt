@@ -16,7 +16,6 @@ import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -211,12 +210,11 @@ class StageTest {
     }
 
     @Test
-    fun `todo efeito aparece uma vez e o que falta cai na placa`() {
+    fun `todo efeito aparece uma vez e nasce de um jeito so`() {
         assertEquals(EffectId.entries, Effects.all.map { it.id })
         for (entry in Effects.all) {
-            assertFalse(entry.gl != null && entry.shader != null)
+            assertTrue((entry.gl == null) != (entry.shader == null), "${entry.id}")
             assertTrue(entry.areas.isNotEmpty())
-            assertEquals(if (entry.exists) entry.id else EffectId.PLATE, Effects.shown(entry.id))
             if (Effects.isShader(entry.id)) assertEquals(entry.id, Effects.createShader(entry.id).id) else Effects.createGl(entry.id)
         }
         assertEquals(listOf(EffectId.PLATE, EffectId.SCOPE, EffectId.WATER, EffectId.SPEAKER), Effects.forArea(StageArea.FREQUENCY))

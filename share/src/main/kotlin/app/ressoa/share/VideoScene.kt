@@ -2,7 +2,6 @@ package app.ressoa.share
 
 import app.ressoa.visual.EffectDirector
 import app.ressoa.visual.EffectId
-import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
@@ -19,11 +18,10 @@ internal class VideoScene(
     private val locked: EffectId?,
     private val width: Int,
     private val height: Int,
-    private val shown: (EffectId) -> EffectId = Effects::shown,
     private val create: (EffectId) -> GlEffect = ::videoEffect,
 ) {
     private val director = EffectDirector()
-    private var transition = locked?.let { StageTransition(shown(it)) }
+    private var transition = locked?.let(::StageTransition)
     private val live = LinkedHashMap<EffectId, GlEffect>()
     private val dissolve = lazy { GlDissolve(gl) }
     private var waited = 0
@@ -50,7 +48,7 @@ internal class VideoScene(
         // Nos primeiros quadros o som ainda não começou, e a música não disse em que ponto está: em um trecho do meio, o efeito seria o
         // do começo dela.
         if (transition == null && !frame.phase.sounds && waited++ < LONGEST_WAIT) return null
-        val wanted = shown(director.direct(frame) ?: EffectId.PLATE)
+        val wanted = director.direct(frame) ?: EffectId.PLATE
         return transition?.also { it.request(wanted, nanos + (director.inSeconds * 1e9).toLong(), director.cut) }
             ?: StageTransition(wanted).also { transition = it }
     }
