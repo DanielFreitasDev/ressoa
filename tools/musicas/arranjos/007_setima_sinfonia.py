@@ -16,9 +16,10 @@ def c(k: int) -> F:
 # (primeiro compasso da partitura, o que já não entra, compasso da música)
 TRECHOS = [(1, 19, 1), (27, 99, 19), (263, 278, 91)]
 VOLTA2, VOLTA3, TUTTI, CODA, FIM = 19, 43, 67, 91, 106
-# notas do acompanhamento erradas no arquivo da fonte, sempre em acordes de Lá menor: outra edição em MIDI, do mfiles,
-# e as outras vozes do mesmo tempo trazem Lá. (parte, semínima da partitura, altura): a certa
-ERRATA = {(10, 175, 44): 45, (10, 191, 44): 45, (9, 194, 59): 57, (11, F(255, 2), 56): 45, (11, F(287, 2), 56): 45}
+# notas do acompanhamento erradas no arquivo da fonte. Em acordes de Lá menor, outra edição em MIDI, do mfiles, e as outras vozes do
+# mesmo tempo trazem Lá; no compasso 8, a segunda fonte (b.ly) e os compassos iguais 24, 48 e 72 trazem Sol no baixo.
+# (parte, semínima da partitura, altura): a certa
+ERRATA = {(10, 175, 44): 45, (10, 191, 44): 45, (9, 194, 59): 57, (11, F(255, 2), 56): 45, (11, F(287, 2), 56): 45, (11, 14, 45): 43, (11, 15, 45): 43}
 
 
 def uma_por_vez(sons: list[Som]) -> list[Som]:

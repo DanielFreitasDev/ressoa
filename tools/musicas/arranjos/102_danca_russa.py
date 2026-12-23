@@ -144,7 +144,7 @@ def monta() -> Arranjo:
     a.tom(c(33), 2, False)
     a.tom(c(49), 7, False)
     for k, tipo, rotulo in [(1, "A", "Trepak"), (17, "A", "Orquestra cheia"), (33, "B", "O tema nos graves"), (41, "B", "Com as trompas"),
-                            (49, "BUILD", "Golpes"), (57, "CHORUS", "Trepak de volta"), (73, "OUTRO", "Cada vez mais rápido")]:
+                            (49, "BUILD", "Golpes"), (57, "DROP", "Trepak de volta"), (73, "OUTRO", "Cada vez mais rápido")]:
         a.secao(c(k), tipo, rotulo)
     a.dinamica((0, 92), (c(5), 76), (c(8), 82), (c(9), 94), (c(13), 80), (c(16), 90), (c(17), 102), (c(21), 94), (c(24), 98), (c(25), 104), (c(29), 96),
                (c(33), 98), (c(33), 84), (c(40), 86), (c(41), 92), (c(48), 96), (c(49), 104), (c(52), 100), (c(56), 110), (c(57), 108), (c(65), 108),

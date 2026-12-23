@@ -106,8 +106,9 @@ def monta() -> Arranjo:
     # cordas: trêmulo do primeiro ao último compasso
     cordas.poe(tremulo(p[2], janelas(1, 9)))
     cordas.poe([Som(c(9), F(2), n) for n in (59, 62, 66)] + [Som(c(9, 2), F(2), n) for n in (59, 62, 66)])
-    cordas.poe(tremulo(p[1] + p[2], janelas(10, 20), 76))
-    cordas.poe(tremulo(p[1] + [Som(s.inicio, s.duracao, s.altura - 12) for s in p[0]], janelas(20, 26), 76))
+    cordas.poe(tremulo(p[1] + p[2], janelas(10, 19), 76))
+    # do 19 em diante a segunda voz já traz o tema, que não entra no trêmulo
+    cordas.poe(tremulo(p[1] + [Som(s.inicio, s.duracao, s.altura - 12) for s in p[0]], janelas(19, 26), 76))
     for de, ate in janelas(26, 38):
         cordas.poe([Som(de, ate - de, n) for n in sorted({s.altura - 24 for s in p[0] + p[1] if de <= s.inicio < ate}) if n >= 52])
     firmes = [s for s in p[1] if (s.inicio % 4) != F(10, 3)]  # sem a nota de passagem do fim do compasso

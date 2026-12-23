@@ -48,6 +48,9 @@ def monta() -> Arranjo:
     def le(parte: int) -> list[Som]:
         """As notas da parte, já nos compassos da música. A coda entra depois do primeiro tempo, que ainda é da reexposição."""
         coda = [s for s in g.le(c(CORTE), c(508), parte) if s.inicio >= F(1, 2)]
+        if parte == VC:  # na partitura o Dó e o Sol graves do sussurro vão ligados até o golpe; a grade os ataca de novo no c. 496
+            golpe = c(496) - c(CORTE)
+            coda = [replace(s, duracao=s.duracao + F(1, 2)) if s.inicio + s.duracao == golpe else s for s in coda if s.inicio != golpe]
         inicio = [replace(s, altura=ERRATA.get((parte, s.inicio, s.altura), s.altura)) for s in g.le(F(0), c(CODA), parte)]
         return inicio + [replace(s, inicio=s.inicio + c(CODA)) for s in coda]
 
@@ -107,11 +110,12 @@ def monta() -> Arranjo:
                             (374, "BRIDGE", "A coda explode"), (403, "C", "Um canto novo no grave"), (428, "C", "A marcha"), (464, "BUILD", "Cordas contra sopros"),
                             (480, "DROP", "O motivo volta inteiro"), (488, "OUTRO", "Um sussurro e o golpe final")]:
         a.secao(c(aqui(k)), tipo, rotulo)
+    golpe = F(1, 2)  # o ff começa depois da pausa de colcheia
     nivel = [(1, 108), (5, 106), (6, 106), (6, 60), (14, 62), (18, 92), (21, 98), (22, 98), (22, 108), (25, 104), (25, 60), (33, 64), (38, 72), (44, 102), (52, 104),
              (58, 100), (59, 98), (63, 92), (63, 62), (71, 66), (75, 64), (83, 70), (90, 88), (94, 108), (101, 102), (109, 106), (123, 108),
              (374, 108), (391, 112), (392, 108), (392, 64), (394, 66), (395, 110), (403, 108), (403, 88), (412, 92), (420, 96), (428, 106), (436, 100), (444, 104),
-             (447, 98), (460, 96), (463, 104), (466, 94), (471, 104), (474, 108), (480, 112), (487, 112), (488, 110), (488, 52), (495, 54), (496, 54), (496, 112), (507, 116)]
-    a.dinamica(*[(c(aqui(k)), v) for k, v in nivel])
+             (447, 98), (460, 96), (463, 104), (466, 94), (471, 104), (474, 108), (480, 112), (487, 112), (488, 110), (488, 52), (495, 54)]
+    a.dinamica(*[(c(aqui(k)), v) for k, v in nivel], (c(aqui(496)) + golpe, 54), (c(aqui(496)) + golpe, 112), (c(aqui(507)), 116))
     for x, y in [(6, 10), (10, 14), (14, 18), (25, 29), (29, 33), (33, 44), (44, 48), (48, 52), (52, 56), (63, 67), (67, 71), (71, 75), (75, 79), (79, 83), (83, 94),
                  (94, 101), (101, 110), (403, 412), (412, 420), (420, 428), (428, 432), (432, 436), (436, 440), (440, 444), (444, 451), (451, 457), (457, 461),
                  (466, 469), (488, 492), (492, 496)]:

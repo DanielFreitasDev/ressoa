@@ -121,7 +121,7 @@ def monta() -> Arranjo:
         cordas.poe(sem_choques(camada(harmonia, x, y, faixa), tema))
 
     for t, tipo, rotulo in [(F(0), "A", "A viola canta"), (c(7), "A", "O contrabaixo acompanha"), (c(13), "B", "As cordas chegam"),
-                            (c(23), "BREAK", "A voz fica só"), (c(48), "BUILD", "Um passo antes"), (c(51), "CHORUS", "O auge, com os violinos"),
+                            (c(23), "BREAK", "A voz fica só"), (c(48), "BUILD", "Um passo antes"), (c(51), "DROP", "O auge, com os violinos"),
                             (c(62), "BRIDGE", "Cadência da harpa"), (c(64), "A", "O tema volta mais alto"), (c(70), "A", "Tudo mais macio"),
                             (c(84), "OUTRO", "Adormece")]:
         a.secao(t, tipo, rotulo)

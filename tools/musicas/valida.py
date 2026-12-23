@@ -71,6 +71,11 @@ def timbres() -> dict[str, tuple[int, int]]:
     return {i: (int(a), int(b)) for i, a, b in achados}
 
 
+def tipos_de_secao() -> set[str]:
+    texto = (TEORIA / "Song.kt").read_text(encoding="utf-8")
+    return set(re.search(r"enum class SectionKind \{ ([A-Z, ]+) \}", texto)[1].split(", "))
+
+
 def conjuntos() -> tuple[set[str], set[int]]:
     texto = (TEORIA / "Timbres.kt").read_text(encoding="utf-8")
     pecas = texto[texto.index("enum class Drum"):]
@@ -126,6 +131,7 @@ def confere_estrutura(m: Musica, laudo: Laudo) -> None:
     barras = m.barras()
     laudo.exige(all(t in barras for t, _ in secoes), f"seção fora da barra de compasso: {[t for t, _ in secoes if t not in barras]}")
     laudo.exige(bool(secoes) and secoes[-1][1] == "OUTRO", "a última seção precisa ser OUTRO (o final)")
+    laudo.exige({k for _, k in secoes} <= tipos_de_secao(), f"tipo de seção que o app não tem: {sorted({k for _, k in secoes} - tipos_de_secao())}")
     laudo.exige(len(m.d.get("chords", [])) >= 4, "faltam os acordes da música")
     ultimo = max(n.fim for _, ns in m.faixas for n in ns)
     laudo.exige(m.segundos(m.fim) - m.segundos(ultimo) <= 2, "sobra mais de 2 s de silêncio no fim")
@@ -258,11 +264,15 @@ def confere_enfeites(m: Musica, laudo: Laudo, prova: dict) -> None:
 
 def confere_melodia(m: Musica, laudo: Laudo, prova: dict) -> None:
     pasta = FONTES / "musicas" / prova["fonte"]
-    placares, esperadas, donos = {}, {}, []
+    placares, lidas_de, esperadas, donos = {}, {}, {}, []  # guardar as leituras poupa minutos em uma grade de orquestra
     for t in prova["trechos"]:
-        placar = placares.setdefault(t["arquivo"], carrega(pasta / t["arquivo"]))
+        if t["arquivo"] not in placares:
+            placares[t["arquivo"]] = carrega(pasta / t["arquivo"])
+        for p in t["partes"]:
+            if (t["arquivo"], p, t["voz"]) not in lidas_de:
+                lidas_de[t["arquivo"], p, t["voz"]] = notas(placares[t["arquivo"]], p, None, t["voz"], absoluto=True)
         de, ate = F(t["de"]), F(t["ate"])
-        lidas = [n for p in t["partes"] for n in notas(placar, p, None, t["voz"], absoluto=True) if de <= n.inicio < ate]
+        lidas = [n for p in t["partes"] for n in lidas_de[t["arquivo"], p, t["voz"]] if de <= n.inicio < ate]
         for n in linha(lidas, t["linha"]):
             esperadas[t["em"] + round((n.inicio - de) * PPQ)] = (n.altura + t["transpoe"], n)
         donos.append((t["em"], t["em"] + round((ate - de) * PPQ)))
