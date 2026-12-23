@@ -1,5 +1,6 @@
 package app.ressoa.studio
 
+import app.ressoa.engine.OutputParam
 import app.ressoa.engine.SongRenderer
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.mix.AutoMix
@@ -30,7 +31,7 @@ import kotlin.system.exitProcess
  * `faixas [ids]` mostra o volume de cada faixa e o quanto a melodia fica à frente do resto.
  * `misturar [ids]` acerta esses volumes nas músicas do catálogo e grava a mudança em `tools/musicas/mistura.json`; `gera.py` a aplica.
  * `timbres` mede todos os sons do app e regrava a tabela com que ele estima o volume de cada faixa; `modelo [ids]` confere a estimativa.
- * `wav id roupagem arquivo` grava a música como o app a toca.
+ * `wav id roupagem arquivo [hz]` grava a música como o app a toca; com `hz`, como sai em um alto-falante que só responde dali para cima.
  */
 fun main(args: Array<String>) {
     Locale.setDefault(Locale.US)
@@ -226,7 +227,13 @@ private val json = Json { prettyPrint = true }
 
 private fun wav(studio: Studio, args: List<String>) {
     val (id, skin, path) = args
+    val low = args.getOrNull(3)?.toFloat()
     val song = Skin.valueOf(skin).dress(studio.song(id))
     studio.bank.prepare(song)
-    SongRenderer(studio.bank).writeWav(song, File(path))
+    val renderer = SongRenderer(studio.bank) { engine ->
+        if (low == null) return@SongRenderer
+        engine.setOutput(OutputParam.SPEAKER_LOW_HZ, low)
+        engine.setOutput(OutputParam.BASS_HARMONICS, 0.6f) // a dose do app, em `SoundHub`
+    }
+    renderer.writeWav(song, File(path))
 }
