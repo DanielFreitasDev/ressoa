@@ -12,6 +12,7 @@ import app.ressoa.visual.gl.GlPlate
 import app.ressoa.visual.gl.GlProgram
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -106,6 +107,7 @@ class FireworksEffect : GlEffect {
     /** Areia que a subida mantém no ar, e o estouro dela no drop. */
     private var veil = 0f
     private var blastAge = 9f
+    private var clock = 0f
     private var blast = 0f
 
     private val guard = FlashGuard()
@@ -216,6 +218,8 @@ class FireworksEffect : GlEffect {
         kicks[0] += dt
         kicks[2] += dt
         blastAge += dt
+        // Uma volta inteira das duas ondas do véu: o relógio recomeça sem salto.
+        clock = (clock + dt) % (40f * PI.toFloat())
         if (beats >= 0 && frame.beatCount != beats) shake(0.35f + 0.65f * frame.beat, settings)
         beats = frame.beatCount
 
@@ -346,7 +350,7 @@ class FireworksEffect : GlEffect {
 
     private fun skyAt(height: Float): Float {
         val low = floor - 0.62f * scale
-        val high = ceiling + 0.42f * scale
+        val high = ceiling + 0.36f * scale
         return low + (high - low) * height
     }
 
@@ -427,7 +431,7 @@ class FireworksEffect : GlEffect {
                 hear(v, frame, settings)
                 hz = max(hz, v.hz)
             }
-            toneClock = (1.5f - 0.10f * (Pitch.hzToMidi(hz.coerceAtLeast(20.0)) - 24).toFloat() / 12f).coerceIn(0.5f, 1.6f)
+            if (hz > 0.0) toneClock = (1.15f - 0.10f * (Pitch.hzToMidi(hz.coerceAtLeast(20.0)) - 24).toFloat() / 12f).coerceIn(0.4f, 1.2f)
         }
     }
 
@@ -438,7 +442,8 @@ class FireworksEffect : GlEffect {
             if (v.hz < 130.0) return
             val b = take() ?: return
             val x = left + (right - left) * random()
-            start(b, if (v.tone) Kind.SHELL else Kind.PUFF, x * 0.8f, if (v.tone) skyAt(0.5f) else groundAt(x), 0.12f + 0.2f * v.level, 16, settings)
+            val y = if (v.tone) skyAt(0.5f) else groundAt(x)
+            start(b, if (v.tone) Kind.SHELL else Kind.PUFF, x * 0.8f, y, 0.12f + 0.2f * v.level, 16, settings)
             b.tinted = 0f
             b.tint = settings.theme.grainColor
             b.shape[0] = 1f
@@ -453,8 +458,10 @@ class FireworksEffect : GlEffect {
             b.tint = settings.theme.frequency(v.hz)
         } else {
             val size = if (v.role == Role.MELODY || v.tone) 1f else 0.6f
-            val y = skyAt((0.25f + 0.55f * v.velocity + 0.25f * signed()).coerceIn(0f, 1f))
-            note(b, across * 0.78f + v.pan * 0.15f, y, midi.toInt(), v.velocity, 0.45f, size, settings)
+            val y = skyAt((0.25f + 0.55f * v.velocity + (if (v.tone) 0.45f else 0.25f) * signed()).coerceIn(0f, 1f))
+            // As ondas repetem a mesma altura sem parar: espalhadas, uma flor não nasce em cima da outra.
+            val x = if (v.tone) across * 0.35f + 0.42f * signed() else across * 0.78f
+            note(b, x + v.pan * 0.15f, y, midi.toInt(), v.velocity, 0.45f, size, settings)
             b.tint = settings.theme.frequency(v.hz)
             // O rastro da subida já está caindo quando a nota abre: ela não esperou por ele.
             b.flight = 0.22f
@@ -569,6 +576,9 @@ class FireworksEffect : GlEffect {
         val forget = exp(-dt / if (energy > 0.5f) 5f else 1.2f)
         for (i in 0 until COLUMNS) dune[i] += (shapeOf(i) - dune[i]) * home
         for (i in 0 until STAINS) stain[i * 4 + 3] *= forget
+        // Do lado dos controles a ladeira termina na placa: a areia que passaria dali sai de cena.
+        if (space.left > 2f) dune[0] = 0f
+        if (space.right < width - 2f) dune[COLUMNS - 1] = 0f
         repeat(4) {
             for (i in 0 until COLUMNS - 1) {
                 val over = abs(dune[i + 1] - dune[i]) - STEEPEST * step
@@ -667,7 +677,7 @@ class FireworksEffect : GlEffect {
         loose.set("uKicks", kicks[0], kicks[1], kicks[2], kicks[3])
         loose.set("uLift", veil, blastAge, blast, tremble * if (s.reduced) 0.3f else 1f)
         loose.set("uRoom", floor - ceiling)
-        loose.set("uClock", (blastAge % 100f))
+        loose.set("uClock", clock)
         loose.set("uShadow", 0f)
         gl.drawArrays(Gl.POINTS, 0, (LOOSE * (0.35f + 0.65f * s.quality)).toInt())
     }
@@ -863,11 +873,13 @@ void main() {
   if (uShadow > 0.5) {
     px += vec2(0.30, 0.62) * max(lift, 0.02) * uStage.z * 0.42;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.38 : 0.085) * (0.45 + 0.55 * warm);
+    // Ainda juntos, os grãos somariam uma mancha preta.
+    vAlpha = (uDark > 0.5 ? 0.38 : 0.085) * (0.45 + 0.55 * warm) * (uLook.x > 2.5 ? 0.5 : mix(0.30, 1.0, smoothstep(0.0, 0.5, age)));
     grain *= 1.5;
   } else {
     vec3 body = mix(uAwake, uTint.rgb, uTint.a * (1.0 - pale) * 0.94);
-    vec3 cold = uResting * (uDark > 0.5 ? 0.62 : 1.0);
+    // A brasa apagada guarda um resto da cor: no claro, sem isso, ela viraria só pó cinza.
+    vec3 cold = mix(uResting * (uDark > 0.5 ? 0.62 : 1.0), uTint.rgb, uTint.a * (uDark > 0.5 ? 0.12 : 0.40));
     vColor = mix(cold, body, clamp(warm * (0.80 + 0.35 * hot), 0.0, 1.0));
     vColor *= mix(0.62, 1.14, r6) * (1.0 + 0.45 * clamp(at.z, -0.8, 0.8)) * (1.0 - 0.30 * uLook.w * uDark);
     vAlpha = 1.0;
@@ -900,7 +912,9 @@ void main() {
     rush = leap - 3.8 * kick.x;
   }
   up += uLift.w * r4 * r4 * 0.012;
-  float hang = r5 * r5 * uRoom * 0.62;
+  // A subida ergue a areia em colunas que ondulam, cheias embaixo e ralas no alto.
+  float wave = 0.5 + 0.5 * sin(x * 7.0 + 2.2 * sin(x * 2.7 + uClock * 0.5) + uClock * 0.9);
+  float hang = -log(1.0 - 0.96 * r5) * uRoom * (0.05 + 0.20 * wave * wave) * smoothstep(0.0, 0.05, pile);
   if (r6 < 0.62) up += uLift.x * uLift.x * hang;
   float t = uLift.y;
   if (r6 < 0.62 && t < 2.5) {
@@ -915,6 +929,11 @@ void main() {
   float deep = r3 * r3 * min(pile, 0.030);
   vec2 at = vec2(x + side, uSpan.z - pileAt(x + side) + deep - up);
   float grain = uGrain * mix(0.75, 1.9, r4 * r4 * r4) * smoothstep(0.002, 0.012, pile);
+  if (grain < 0.12) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 1.0;
+    return;
+  }
   int c = clamp(int((x - uSpan.x) / (uSpan.y - uSpan.x) * 64.0), 0, 63);
   vec3 dyed = mix(uAwake, uStain[c].rgb, 0.75 * uStain[c].a);
   float stir = clamp(up * 5.0, 0.0, 1.0);
@@ -974,7 +993,8 @@ void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   float side = uGrain * 2.9;
   // A ladeira virada para a luz clareia; o miolo, embaixo de tanta areia, escurece.
-  float lit = mix(0.74, clamp(0.80 - vSlope * 0.7, 0.52, 1.12), exp(-max(vAt.z, 0.0) * 9.0)) * mix(1.0, uDark > 0.5 ? 0.42 : 0.80, smoothstep(0.0, 0.10, vAt.z));
+  float lit = mix(0.74, clamp(0.80 - vSlope * 0.7, 0.52, 1.12), exp(-max(vAt.z, 0.0) * 9.0));
+  lit *= mix(1.0, uDark > 0.5 ? 0.42 : 0.80, smoothstep(0.0, 0.10, vAt.z));
   vec4 under = layer(px, side, 0.0), over = layer(mat2(0.82, 0.57, -0.57, 0.82) * px, side * 1.25, 400.0);
   int c = clamp(int((vAt.x - uSpan.x) / (uSpan.y - uSpan.x) * 64.0), 0, 63);
   vec3 dyed = mix(uAwake, uStain[c].rgb, 0.75 * uStain[c].a * exp(-vAt.z * 22.0));
