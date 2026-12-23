@@ -215,6 +215,19 @@ class SkinTest {
     }
 
     @Test
+    fun `nenhuma roupagem passa das 16 faixas que o motor toca`() {
+        val song = songs.first { s -> s.tracks.any { it.role == Role.BASS } && s.tracks.any { it.role == Role.HARMONY } }
+        val chords = song.track(Role.HARMONY)!!
+        val roles = listOf(Role.EFFECTS, Role.PAD, Role.ARPEGGIO, Role.COUNTER)
+        val full = song.copy(tracks = song.tracks + List(16 - song.tracks.size) { chords.copy(role = roles[it % roles.size], name = "$it") })
+        Skin.entries.forEach { skin ->
+            val out = skin.dress(full)
+            assertTrue(out.tracks.size <= 16, "$skin: ${out.tracks.size} faixas")
+            assertTrue(out.track(Role.MELODY) != null, "$skin perdeu a melodia")
+        }
+    }
+
+    @Test
     fun `música vazia não derruba nenhuma roupagem`() {
         val empty = Song("v", "v", emptyList(), 0)
         val drumsOnly = Song("b", "b", listOf(app.ressoa.theory.Track(Role.DRUMS, "kit-808", listOf(Note(0, 60, 36, 100)))), 1920)

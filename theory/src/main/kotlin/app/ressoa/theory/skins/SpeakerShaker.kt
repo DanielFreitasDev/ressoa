@@ -41,7 +41,15 @@ internal class SpeakerShaker(private val layers: Layers, context: SkinContext) {
             ),
             Track(Role.BASS, timbre(tuned, "bass-808", "sine"), tuned, "Bumbo afinado", TrackSound(gainDb = 1f, reverb = 0f, mono = true)),
         ) + percussion()
-        return song.copy(tracks = tracks.filter { it.notes.isNotEmpty() })
+        return song.copy(tracks = fitEngine(tracks.filter { it.notes.isNotEmpty() }))
+    }
+
+    /** As faixas que a roupagem soma podem passar do que o motor toca. Sai primeiro o que menos se nota na caixinha: o enfeite agudo. */
+    private fun fitEngine(tracks: List<Track>): List<Track> {
+        val over = tracks.size - MAX_TRACKS
+        if (over <= 0) return tracks
+        val spare = tracks.filter { it.role in SPARE }.asReversed().sortedBy { SPARE.indexOf(it.role) }.take(over).toSet()
+        return tracks.filter { it !in spare }
     }
 
     /** A oitava da nota mais próxima do ponto da caixinha. */
@@ -102,6 +110,9 @@ internal class SpeakerShaker(private val layers: Layers, context: SkinContext) {
     }
 
     private companion object {
+        /** O teto do motor, que este módulo não enxerga. */
+        const val MAX_TRACKS = 16
+        val SPARE = listOf(Role.EFFECTS, Role.PAD, Role.ARPEGGIO, Role.COUNTER, Role.HARMONY)
         val KICKS = setOf(Drum.KICK.midi, Drum.KICK_SOFT.midi, Drum.SURDO.midi)
     }
 }

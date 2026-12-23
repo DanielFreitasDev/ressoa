@@ -96,6 +96,16 @@ class SongCatalogTest {
         assertEquals(catalog.level("fur-elise", Skin.INSTRUMENTS), catalog.load("fur-elise").master.gainDb)
     }
 
+    /** O motor recusa a música com mais de 16 faixas, e o tocador cairia ao trocar de roupagem. */
+    @Test
+    fun `toda musica cabe no motor nas seis roupagens`() = runTest {
+        val heavy = catalog.songs().flatMap { entry ->
+            val song = catalog.load(entry.id)
+            Skin.entries.map { it to it.dress(song).tracks.size }.filter { it.second !in 1..16 }.map { "${entry.id} $it" }
+        }
+        assertTrue(heavy.isEmpty(), "$heavy")
+    }
+
     private companion object {
         /** "1808", "c. 1700" ou "1788–1790": sem palavra para traduzir. */
         val YEAR = Regex("""(c\. )?\d{4}(–\d{4})?""")
