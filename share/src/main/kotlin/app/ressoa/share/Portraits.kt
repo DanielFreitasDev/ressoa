@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -34,19 +32,8 @@ import app.ressoa.design.Material
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.upTo
-import app.ressoa.engine.SongCompiler
-import app.ressoa.theory.Song
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StarMap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-
-/** O céu de [song], que leva alguns milésimos para se arrumar. Nulo enquanto isso. */
-@Composable
-internal fun rememberStars(song: Song): State<StarMap?> = produceState<StarMap?>(null, song) {
-    value = null
-    value = withContext(Dispatchers.Default) { StarMap(SongCompiler.compile(song).score) }
-}
 
 /** Já se sabe que a música não tem melodia para desenhar. */
 internal val StarMap?.isBare: Boolean get() = this != null && size < 2

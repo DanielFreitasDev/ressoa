@@ -38,6 +38,7 @@ import app.ressoa.playback.Heard
 import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
 import app.ressoa.theory.skins.Skin
 import app.ressoa.visual.StageTheme
@@ -83,7 +84,8 @@ class ShareSheetShots {
     val shots = Shots()
 
     private val gate = CountDownLatch(1)
-    private val scene = Scene(SlowCodecs(gate))
+    private val codecs = SlowCodecs(gate)
+    private val scene = Scene(codecs)
     private val state = scene.state
     private val elise = runBlocking { SongCatalog(context.assets).load("fur-elise") }
 
@@ -93,7 +95,10 @@ class ShareSheetShots {
         scene.scope.cancel()
     }
 
-    private fun shoot(name: String, looks: List<Look> = Look.main) = shots.take(name, looks) { ShareSheet(state, elise, onDismiss = {}) }
+    /** As estrelas do Retrato se arrumam em outra thread: a foto espera por elas. */
+    private fun shoot(name: String, looks: List<Look> = Look.main) = shots.take(
+        name, looks, act = { waitFor("as estrelas") { mainClock.pass(50); state.starsOf(elise) != null } },
+    ) { ShareSheet(state, elise, onDismiss = {}) }
 
     @Test
     fun `abertura`() = shoot("folha", Look.all)
@@ -107,8 +112,7 @@ class ShareSheetShots {
     @Test
     fun `retrato escolhido`() {
         state.format = ShareFormat.PICTURE
-        // As estrelas se arrumam fora da tela: a foto espera por elas.
-        shots.take("folha-retrato", Look.main + Look.ENGLISH, act = { Thread.sleep(400) }) { ShareSheet(state, elise, onDismiss = {}) }
+        shoot("folha-retrato", Look.main + Look.ENGLISH)
     }
 
     @Test
@@ -121,7 +125,7 @@ class ShareSheetShots {
     @Test
     fun `video em preparo`() {
         val job = state.start(elise, ShareFormat.VIDEO, Goal.Send)
-        waitFor("começar") { job.phase == Phase.Working }
+        waitFor("o codificador") { codecs.reached.count == 0L }
         job.progress = 0.42f
         shoot("folha-preparo", Look.main + Look.ENGLISH)
     }

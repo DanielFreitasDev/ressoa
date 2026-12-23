@@ -94,7 +94,8 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
         AfterPermission(state, shown)
         Column(Modifier.plateScroll().padding(horizontal = 20.dp)) {
             val shapes = remember(shown) { SongShapes(shown) }
-            val stars by rememberStars(shown)
+            val stars = state.starsOf(shown)
+            LaunchedEffect(shown) { state.arrange(shown) }
             val working = job?.active == true
             if (state.format == ShareFormat.PICTURE && !working) {
                 Portraits(stars, state.portrait ?: Ressoa.material.stage, if (short) 84.dp else 112.dp) { state.portrait = it }

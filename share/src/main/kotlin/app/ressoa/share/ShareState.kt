@@ -16,11 +16,13 @@ import app.ressoa.data.RessoaFile
 import app.ressoa.data.RessoaFileError
 import app.ressoa.data.RessoaFileException
 import app.ressoa.data.SongExchange
+import app.ressoa.engine.SongCompiler
 import app.ressoa.engine.SoundBank
 import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
 import app.ressoa.theory.Song
 import app.ressoa.visual.StageTheme
+import app.ressoa.visual.StarMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -159,6 +161,8 @@ class ShareState(
     /** O tema escolhido para o retrato. Nulo: o do app. */
     var portrait by mutableStateOf<StageTheme?>(null)
 
+    private var sky by mutableStateOf<Pair<Song, StarMap>?>(null)
+
     /** O toque que espera a pessoa liberar a permissão do Android. */
     var asking by mutableStateOf<RingtoneKind?>(null)
 
@@ -186,6 +190,14 @@ class ShareState(
     /** O arquivo de [arrival] já foi anunciado. */
     fun announced() {
         arrivals.removeFirstOrNull()
+    }
+
+    /** O céu de [song], para o retrato. Nulo enquanto [arrange] não termina. */
+    internal fun starsOf(song: Song): StarMap? = sky?.takeIf { it.first === song }?.second
+
+    /** Leva alguns milésimos, fora da tela. */
+    internal suspend fun arrange(song: Song) {
+        if (starsOf(song) == null) sky = song to withContext(Dispatchers.Default) { StarMap(SongCompiler.compile(song).score) }
     }
 
     /** O pedido mais novo desta música. */

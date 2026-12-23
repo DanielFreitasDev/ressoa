@@ -44,13 +44,20 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Codificador que só entrega bytes e espera [gate] antes do primeiro: dá para olhar a fila com um arquivo no meio. */
+/**
+ * Codificador que só entrega bytes e espera [gate] antes do primeiro: dá para olhar a fila com um arquivo no meio. O limite da espera é
+ * longo porque, com o computador ocupado, as fotos de um teste passam de 20 segundos.
+ */
 internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), private val error: Exception? = null) : Codecs {
+    /** Zera quando o trabalho para na porta: daí em diante, ele não mexe mais no andamento. */
+    val reached = CountDownLatch(1)
+
     override fun audio() = object : AudioCodec {
         override val priming = 0
         override val config = byteArrayOf(0x11, 0x90.toByte())
         override fun encode(sound: FloatArray, offset: Int, frames: Int, out: (ByteArray) -> Unit) {
-            gate.await(20, TimeUnit.SECONDS)
+            reached.countDown()
+            gate.await(5, TimeUnit.MINUTES)
             error?.let { throw it }
             out(ByteArray(8))
         }
@@ -67,7 +74,7 @@ internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), 
     }
 
     override fun picture(song: Song, theme: StageTheme, file: File) {
-        gate.await(20, TimeUnit.SECONDS)
+        gate.await(5, TimeUnit.MINUTES)
         error?.let { throw it }
         file.writeText("${song.title} em $theme")
     }

@@ -144,6 +144,9 @@ class NotesShots {
     @Test
     fun gravando() = shoot("gravando", listOf(Look.DARK, Look.LIGHT)) {
         if (!state.recording) onNodeWithContentDescription("Gravar").performClick()
+        // No meio de um segundo, para um quadro a mais ou a menos não mudar o contador da foto.
+        val passed = state.seconds() - state.recordedFrom!!
+        pass((((8.5 - passed) % 4 + 4) % 4 * 1000).toLong())
     }
 
     @Test
