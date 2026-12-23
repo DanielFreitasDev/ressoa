@@ -1,6 +1,7 @@
 package app.ressoa.feature.notes
 
 import android.view.MotionEvent
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
@@ -8,7 +9,6 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.foundation.gestures.awaitEachGesture
 
 /** Quem recebe os dedos de [fingers]. */
 internal interface Touched {

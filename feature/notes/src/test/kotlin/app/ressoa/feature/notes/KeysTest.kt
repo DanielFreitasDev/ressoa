@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -26,14 +27,14 @@ import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.Timbres
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Teclado e Grade, com os dedos do Compose e o som do motor. */
 @RunWith(RobolectricTestRunner::class)
@@ -53,7 +54,8 @@ class KeysTest {
     fun abre() {
         bench.state.choose("organ")
         compose.setContent {
-            RessoaTheme { Box(if (turned) Modifier.requiredSize(832.dp, 384.dp) else Modifier.requiredSize(384.dp, 832.dp)) { bench.Screen(onFactory = { factory = true }) } }
+            val size = if (turned) Modifier.requiredSize(832.dp, 384.dp) else Modifier.requiredSize(384.dp, 832.dp)
+            RessoaTheme { Box(size) { bench.Screen(onFactory = { factory = true }) } }
         }
         compose.waitForIdle()
         bench.waitFor("o timbre") { !state.loading }
@@ -62,9 +64,10 @@ class KeysTest {
 
     /** O meio da parte de baixo da tecla, onde só há a branca. */
     private fun key(name: String): Offset =
-        compose.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot.let { Offset(it.center.x, it.bottom - it.height * 0.15f) }
+        compose.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot
+            .let { Offset(it.center.x, it.bottom - it.height * 0.15f) }
 
-    private fun touch(block: androidx.compose.ui.test.TouchInjectionScope.() -> Unit) {
+    private fun touch(block: TouchInjectionScope.() -> Unit) {
         compose.onNodeWithContentDescription("Dó4").performTouchInput(block)
         compose.waitForIdle()
     }
@@ -121,7 +124,8 @@ class KeysTest {
     @Test
     fun `mais embaixo na tecla soa mais forte`() {
         state.choose("saw")
-        val low = compose.onNodeWithContentDescription("Dó4").fetchSemanticsNode().boundsInRoot.let { Offset(it.width / 4, it.height * 0.97f) }
+        val low = compose.onNodeWithContentDescription("Dó4").fetchSemanticsNode().boundsInRoot
+            .let { Offset(it.width / 4, it.height * 0.97f) }
         val high = Offset(low.x, low.y * 0.66f)
         fun loud(spot: Offset): Double {
             bench.quiet()

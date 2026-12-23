@@ -84,7 +84,8 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
         Spacer(
             Modifier.fillMaxSize().fingers(span, touched).drawWithCache {
                 val names = notes.map { measurer.measure(Pitch.className(it, english), style, maxLines = 1) }
-                val step = notes.zipWithNext { a, b -> span.place(b.toFloat(), size.width) - span.place(a.toFloat(), size.width) }.minOrNull() ?: size.width
+                val step = notes.zipWithNext { a, b -> span.place(b.toFloat(), size.width) - span.place(a.toFloat(), size.width) }
+                    .minOrNull() ?: size.width
                 val all = names.maxOfOrNull { it.size.width } ?: 0
                 val foot = (names.firstOrNull()?.size?.height ?: 0) + 8.dp.toPx()
                 onDrawBehind {
@@ -96,11 +97,13 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
                         // O trecho em que a nota fica parada: quanto mais encaixe, mais largo.
                         val hold = step * snap * 0.42f
                         if (hold > 1f) drawRect(m.outline.copy(alpha = 0.22f), Offset(x - hold, 0f), Size(hold * 2, size.height - foot))
-                        drawLine(if (tonic) m.resting else m.outline, Offset(x, 0f), Offset(x, size.height - foot), (if (tonic) 2.4.dp else 1.dp).toPx())
+                        val thick = (if (tonic) 2.4.dp else 1.dp).toPx()
+                        drawLine(if (tonic) m.resting else m.outline, Offset(x, 0f), Offset(x, size.height - foot), thick)
                         // Com nomes demais para a largura, ficam os da tônica e os da quinta.
                         val fits = all + 3.dp.toPx() < step || tonic || (midi - state.scale.tonic).mod(12) == 7
                         val left = (x - names[i].size.width / 2f).coerceIn(0f, size.width - names[i].size.width)
-                        if (fits) drawText(names[i], if (tonic) m.grain else m.resting, Offset(left, size.height - names[i].size.height - 2.dp.toPx()))
+                        val top = size.height - names[i].size.height - 2.dp.toPx()
+                        if (fits) drawText(names[i], if (tonic) m.grain else m.resting, Offset(left, top))
                     }
                     marks.values.forEach { at ->
                         val color = m.note(span.pitch(at.x, size.width).toDouble())
@@ -159,7 +162,9 @@ private class ThereminTouch(
     override fun move(finger: Long, at: Offset, size: IntSize, pen: Float?, event: PointerEvent) {
         val pitch = pitch(at, size)
         state.theremin.move(finger, pitch, bright(at, size), time(event))
-        if (pen != null) penSamples(event, pen) { pressure, seconds, last -> state.theremin.press(finger, pressure.coerceIn(0f, 1f), seconds, last) }
+        if (pen != null) penSamples(event, pen) { pressure, seconds, last ->
+            state.theremin.press(finger, pressure.coerceIn(0f, 1f), seconds, last)
+        }
         mark(finger, pitch, at, size)
     }
 

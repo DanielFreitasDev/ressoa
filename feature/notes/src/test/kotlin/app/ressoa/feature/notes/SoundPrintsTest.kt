@@ -7,9 +7,6 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Timbres
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.pow
@@ -17,6 +14,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** Os desenhos da gaveta de timbres vêm do som. Com `-Pcapturas=gravar`, mede tudo de novo e grava o arquivo que o app lê. */
 @RunWith(RobolectricTestRunner::class)
@@ -43,7 +43,9 @@ class SoundPrintsTest {
     /** Volume em 24 pedaços de um segundo e meio. A raiz aproxima do que o ouvido sente. */
     private fun envelope(mono: FloatArray): FloatArray {
         val size = mono.size / SoundPrint.ENVELOPE_POINTS
-        val loud = FloatArray(SoundPrint.ENVELOPE_POINTS) { i -> sqrt((0 until size).sumOf { mono[i * size + it].toDouble().pow(2) } / size).toFloat() }
+        val loud = FloatArray(SoundPrint.ENVELOPE_POINTS) { i ->
+            sqrt((0 until size).sumOf { mono[i * size + it].toDouble().pow(2) } / size).toFloat()
+        }
         val top = loud.max().coerceAtLeast(1e-6f)
         return FloatArray(loud.size) { sqrt(loud[it] / top) }
     }
@@ -63,7 +65,9 @@ class SoundPrintsTest {
     }
 
     private fun spread(mono: FloatArray, start: Int, length: Double): FloatArray {
-        val points = FloatArray(SoundPrint.WAVE_POINTS) { mono[(start + it * length / SoundPrint.WAVE_POINTS).roundToInt().coerceAtMost(mono.size - 1)] }
+        val points = FloatArray(SoundPrint.WAVE_POINTS) {
+            mono[(start + it * length / SoundPrint.WAVE_POINTS).roundToInt().coerceAtMost(mono.size - 1)]
+        }
         val middle = points.average().toFloat()
         val top = points.maxOf { abs(it - middle) }.coerceAtLeast(1e-6f)
         return FloatArray(points.size) { (points[it] - middle) / top }
@@ -75,7 +79,9 @@ class SoundPrintsTest {
         if (System.getProperty("roborazzi.test.record") == "true") {
             saved.writeText(ids.joinToString("") { "$it ${measure(it).encode()}\n" })
         }
-        val stored = saved.readLines().associate { line -> line.split(' ').let { (id, wave, envelope) -> id to SoundPrint.decode(wave, envelope) } }
+        val stored = saved.readLines().associate { line ->
+            line.split(' ').let { (id, wave, envelope) -> id to SoundPrint.decode(wave, envelope) }
+        }
         assertEquals(ids.toSet(), stored.keys)
         assertEquals(ids.size, stored.values.map { it.encode() }.toSet().size, "nenhum desenho se repete")
         // Uma amostra de cada tipo confere com o som de agora.

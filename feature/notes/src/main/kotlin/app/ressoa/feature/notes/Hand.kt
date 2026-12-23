@@ -20,7 +20,8 @@ internal fun glideReach(timbre: TimbreInfo?): Int = when {
  * [onStart] e [onEnd] contam as teclas, e não os dedos: dois dedos na mesma tecla são uma nota só, que acaba com o último.
  */
 internal class Hand(
-    private val hub: SoundHub, private val channel: Int, private val onStart: (midi: Int, force: Float) -> Unit, private val onEnd: (midi: Int) -> Unit,
+    private val hub: SoundHub, private val channel: Int,
+    private val onStart: (midi: Int, force: Float) -> Unit, private val onEnd: (midi: Int) -> Unit,
 ) {
     /** [anchor] é a nota em que o som atacou. */
     private class Held(var id: Int, var anchor: Int, var midi: Int)

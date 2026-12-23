@@ -87,7 +87,8 @@ internal fun CompleteCell(state: NotesState, modifier: Modifier = Modifier) {
     val spoken = stringResource(R.string.notes_complete_spoken)
     val on = state.coach.ready && !state.recording && !state.completing
     StripCell(
-        stringResource(if (state.completing) R.string.notes_completing else R.string.notes_complete), false, { if (on) state.complete(title) },
+        stringResource(if (state.completing) R.string.notes_completing else R.string.notes_complete), false,
+        { if (on) state.complete(title) },
         modifier.alpha(if (on) 1f else 0.45f).semantics { contentDescription = spoken }, role = Role.Button,
     ) { Icon(RessoaIcons.Next, null, Modifier.size(24.dp), tint = m.grain) }
 }
@@ -180,8 +181,13 @@ internal fun ScaleKey(state: NotesState, onOpen: () -> Unit, modifier: Modifier 
 }
 
 @Composable
-internal fun scaleTitle(scale: Scale): String = if (scale.kind == ScaleKind.CHROMATIC) scaleName(scale.kind) else
-    stringResource(R.string.notes_scale_title, Pitch.className(scale.tonic, Ressoa.english), scaleName(scale.kind).lowercase())
+internal fun scaleTitle(scale: Scale): String {
+    val name = scaleName(scale.kind)
+    if (scale.kind == ScaleKind.CHROMATIC) return name
+    val english = Ressoa.english
+    // Em inglês, "Japanese" e "Brazil" levam maiúscula também no meio da frase.
+    return stringResource(R.string.notes_scale_title, Pitch.className(scale.tonic, english), if (english) name else name.lowercase())
+}
 
 /** As notas da escala em roda, com a tônica no alto e maior. */
 @Composable
@@ -194,7 +200,8 @@ private fun ScaleGlyph(scale: Scale, color: Color, modifier: Modifier) {
                 val a = 2 * PI * step / 12 - PI / 2
                 val at = center + Offset((radius * cos(a)).toFloat(), (radius * sin(a)).toFloat())
                 val inside = step in scale.kind.steps
-                drawCircle(if (step == 0) color else if (inside) m.grain else m.outline, (if (step == 0) 4.dp else if (inside) 2.6.dp else 1.1.dp).toPx(), at)
+                val dot = if (step == 0) 4.dp else if (inside) 2.6.dp else 1.1.dp
+                drawCircle(if (step == 0) color else if (inside) m.grain else m.outline, dot.toPx(), at)
             }
         },
     )
@@ -215,7 +222,9 @@ internal fun ThereminStrip(state: NotesState, accent: () -> Color, onScale: () -
 }
 
 @Composable
-internal fun GridStrip(state: NotesState, onScale: () -> Unit) = Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun GridStrip(state: NotesState, onScale: () -> Unit) = Row(
+    Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically,
+) {
     ScaleKey(state, onScale, Modifier.weight(1f))
     CompleteCell(state, Modifier.width(96.dp))
 }
@@ -226,7 +235,10 @@ internal fun KitStrip(state: NotesState, accent: () -> Color) {
     val m = Ressoa.material
     val group = stringResource(R.string.notes_kits)
     val strip = rememberStripScroll(state.kit)
-    Row(Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(
+        Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }
+            .padding(horizontal = 12.dp),
+    ) {
         Kit.entries.forEach { kit ->
             val on = kit == state.kit
             StripCell(if (english) kit.en else kit.pt, on, { state.choose(kit.id) }, Modifier.stripPlace(strip, kit), 80.dp) {
@@ -249,9 +261,11 @@ internal fun ScaleSheet(state: NotesState, visible: Boolean, accent: () -> Color
                     for (tonic in row * 6 until row * 6 + 6) {
                         val on = tonic == state.scale.tonic
                         StripCell(
-                            Pitch.className(tonic, english), on, { state.tune(state.scale.copy(tonic = tonic)) }, Modifier.weight(1f).height(52.dp), 48.dp,
+                            Pitch.className(tonic, english), on, { state.tune(state.scale.copy(tonic = tonic)) },
+                            Modifier.weight(1f).height(52.dp), 48.dp,
                         ) {
-                            Spacer(Modifier.size(24.dp, 14.dp).drawBehind { drawCircle(m.note(tonic + 60), (if (on) 6.dp else 4.dp).toPx()) })
+                            val dot = if (on) 6.dp else 4.dp
+                            Spacer(Modifier.size(24.dp, 14.dp).drawBehind { drawCircle(m.note(tonic + 60), dot.toPx()) })
                         }
                     }
                 }

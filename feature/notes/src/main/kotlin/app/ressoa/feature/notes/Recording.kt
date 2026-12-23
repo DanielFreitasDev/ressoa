@@ -41,7 +41,8 @@ internal class Recorder(private val start: Double) {
 internal class Recording(private val parts: List<Pair<PartKey, Take>>) {
     /** Tudo junto, para a bateria e a melodia terem um andamento só. O número da faixa vai por cima da altura. */
     private val whole = Take(
-        parts.flatMapIndexed { i, (_, take) -> take.notes.map { it.copy(pitch = it.pitch + i * PART) } }.sortedWith(compareBy({ it.start }, { it.pitch })),
+        parts.flatMapIndexed { i, (_, take) -> take.notes.map { it.copy(pitch = it.pitch + i * PART) } }
+            .sortedWith(compareBy({ it.start }, { it.pitch })),
     )
 
     val noteCount: Int get() = whole.notes.size

@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 
 /** Os dedos sobre as peças da bateria. Um dedo que fica repete a batida no andamento. */
 internal class Beats(
-    private val hub: SoundHub, private val scope: CoroutineScope, private val onHit: (Drum, Float) -> Unit, private val onEnd: (Drum) -> Unit,
+    private val hub: SoundHub, private val scope: CoroutineScope,
+    private val onHit: (Drum, Float) -> Unit, private val onEnd: (Drum) -> Unit,
 ) {
     private class Held(val drum: Drum, var id: Int, var roll: Job? = null)
 

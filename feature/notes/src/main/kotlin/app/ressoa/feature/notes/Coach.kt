@@ -15,13 +15,13 @@ import app.ressoa.theory.record.PlayedNote
 import app.ressoa.theory.record.Take
 import app.ressoa.theory.suggest.ChordSuggestion
 import app.ressoa.theory.suggest.Suggester
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 /** Escuta a frase que está sendo tocada e diz o que combina depois. Pensa fora da thread da tela. */
 @Stable
@@ -79,7 +79,8 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
 
     private fun phrase(): List<PlayedNote> {
         val at = now()
-        return (done + held.map { (midi, on) -> PlayedNote(midi, on.velocity, on.start, maxOf(at, on.start + 0.03)) }).sortedWith(compareBy({ it.start }, { it.pitch }))
+        return (done + held.map { (midi, on) -> PlayedNote(midi, on.velocity, on.start, maxOf(at, on.start + 0.03)) })
+            .sortedWith(compareBy({ it.start }, { it.pitch }))
     }
 
     /** Só o pedido mais novo interessa: quem toca depressa não espera pelas respostas das notas que já passaram. */
@@ -89,7 +90,9 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
         val suggester = Suggester(scale = scale)
         val current = chord
         thinking = scope.launch {
-            val notes = played.map { Note((it.start * TICKS).toInt(), ((it.end - it.start) * TICKS).toInt().coerceAtLeast(1), it.pitch, it.velocity) }
+            val notes = played.map {
+                Note((it.start * TICKS).toInt(), ((it.end - it.start) * TICKS).toInt().coerceAtLeast(1), it.pitch, it.velocity)
+            }
             if (notes.isNotEmpty()) {
                 hints = withContext(Dispatchers.Default) { suggester.nextNotes(notes, limit = 5).mapTo(LinkedHashSet()) { it.pitch } }
                 // Os acordes trocados a cada nota piscariam: eles esperam a mão respirar.
@@ -113,16 +116,19 @@ internal class Coach(private val scope: CoroutineScope, private val now: () -> D
                 close(mark.chord).map { Note(mark.tick, end - mark.tick, it, 64) }
             }
             // Notas ainda presas não passam por cima da continuação.
-            val before = played.filter { it.start < more.start }.map { if (it.end > more.start) it.copy(length = more.start - it.start) else it }
+            val before = played.filter { it.start < more.start }
+                .map { if (it.end > more.start) it.copy(length = more.start - it.start) else it }
             songOf(
                 id, title, groove,
-                listOf(Track(Role.MELODY, timbre, before + more.notes), Track(Role.HARMONY, timbre, chords, sound = TrackSound(gainDb = -8f))),
+                listOf(Track(Role.MELODY, timbre, before + more.notes),
+                    Track(Role.HARMONY, timbre, chords, sound = TrackSound(gainDb = -8f))),
             ) to more.start
         }
     }
 
     /** O baixo e, por cima, as notas do acorde dentro de uma oitava só: de um para o outro, a mão quase não anda. */
-    private fun close(chord: Chord): List<Int> = listOf(36 + chord.bass.mod(12)) + chord.pitchClasses.map { 52 + (it - 52).mod(12) }.sorted()
+    private fun close(chord: Chord): List<Int> =
+        listOf(36 + chord.bass.mod(12)) + chord.pitchClasses.map { 52 + (it - 52).mod(12) }.sorted()
 
     private companion object {
         /** Depois de tanto silêncio, a próxima nota começa outra frase. */

@@ -1,8 +1,8 @@
 package app.ressoa.feature.notes
 
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.Composer
+import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,11 +12,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import app.ressoa.data.SongOrigin
 import app.ressoa.design.RessoaTheme
+import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import kotlin.math.abs
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import org.junit.Before
 import org.junit.Rule
@@ -25,12 +31,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
-import java.time.Duration
-import kotlin.math.abs
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Bateria, sugestões, gravação e o que a tela lembra. */
 @RunWith(RobolectricTestRunner::class)
@@ -68,7 +68,7 @@ class PlayingTest {
     fun `todo conjunto tem doze pecas diferentes e todas soam`() {
         for (kit in Kit.entries) assertEquals(12, pieces(kit).toSet().size, kit.id)
         state.show(NotesTab.DRUMS)
-        for (kit in Kit.entries - app.ressoa.engine.SoundBank.RECORDED) {
+        for (kit in Kit.entries - SoundBank.RECORDED) {
             state.choose(kit.id)
             pieces(kit).forEachIndexed { i, drum ->
                 bench.quiet()
@@ -160,7 +160,8 @@ class PlayingTest {
         val played = song.tracks.first { it.role == Role.MELODY }.notes
         assertEquals(listOf(60, 62, 64, 65, 67, 67, 69, 67), played.take(8).map { it.pitch }, "o que foi tocado continua lá")
         val from = played[7].end
-        assertTrue(song.lengthTicks - from >= 3 * bar && played.any { it.start >= song.lengthTicks - bar }, "a melodia anda pelos compassos novos")
+        val reaches = song.lengthTicks - from >= 3 * bar && played.any { it.start >= song.lengthTicks - bar }
+        assertTrue(reaches, "a melodia anda pelos compassos novos")
         assertTrue(state.deck.place.value.tick >= from - bar / 2, "começa a ouvir pela parte nova")
         assertNotNull(song.track(Role.HARMONY))
         state.discard()

@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,14 +18,14 @@ import androidx.compose.ui.test.performTouchInput
 import app.ressoa.design.RessoaTheme
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** O Teremim, com dedos e caneta, medido no som. */
 @RunWith(RobolectricTestRunner::class)
@@ -55,7 +56,7 @@ class ThereminTest {
         return Offset((low.width / 2 + (midi - 60) * step).toFloat(), low.height * y)
     }
 
-    private fun touch(block: androidx.compose.ui.test.TouchInjectionScope.() -> Unit) {
+    private fun touch(block: TouchInjectionScope.() -> Unit) {
         compose.onNodeWithContentDescription("Dó4").performTouchInput(block)
         compose.waitForIdle()
     }
@@ -161,7 +162,8 @@ class ThereminTest {
         val tool = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_STYLUS })
         fun sample(pressure: Float) = arrayOf(MotionEvent.PointerCoords().apply { x = at.x; y = at.y; this.pressure = pressure; size = 1f })
         val event = MotionEvent.obtain(
-            penDown, end - (pressures.size - 1) * 4L, action, 1, tool, sample(pressures[0]), 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS, 0,
+            penDown, end - (pressures.size - 1) * 4L, action, 1, tool, sample(pressures[0]), 0, 0, 1f, 1f, 0, 0,
+            InputDevice.SOURCE_STYLUS, 0,
         )
         for (i in 1 until pressures.size) event.addBatch(end - (pressures.size - 1 - i) * 4L, sample(pressures[i]), 0)
         compose.runOnUiThread { view.dispatchTouchEvent(event) }

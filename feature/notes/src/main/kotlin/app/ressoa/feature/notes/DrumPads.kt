@@ -27,23 +27,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.stageTouch
 import app.ressoa.design.upTo
-import app.ressoa.theory.Drum
+import kotlin.math.hypot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlin.math.hypot
 
 private const val COLUMNS = 4
 private const val ROWS = 3
@@ -108,16 +107,19 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
                         val color = m.note(drum.midi)
                         val glow = swing[i]
                         val body = lerp(m.raised, color, glow * 0.7f)
-                        drawDrum(drum, middle, reach * (1 - glow * 0.05f), lerp(m.resting, if (m.isDark) lerp(color, m.grain, 0.3f) else color, glow), body, glow)
+                        val ink = lerp(m.resting, if (m.isDark) lerp(color, m.grain, 0.3f) else color, glow)
+                        drawDrum(drum, middle, reach * (1 - glow * 0.05f), ink, body, glow)
                         val name = names[i]
-                        drawText(name, lerp(m.resting, m.grain, glow), Offset(middle.x - name.size.width / 2f, (i / COLUMNS + 1) * tall - foot))
+                        val corner = Offset(middle.x - name.size.width / 2f, (i / COLUMNS + 1) * tall - foot)
+                        drawText(name, lerp(m.resting, m.grain, glow), corner)
                     }
                 }
             },
         )
         drums.forEachIndexed { i, drum ->
             Box(
-                Modifier.offset(maxWidth / COLUMNS * (i % COLUMNS), maxHeight / ROWS * (i / COLUMNS)).size(maxWidth / COLUMNS, maxHeight / ROWS).semantics {
+                Modifier.offset(maxWidth / COLUMNS * (i % COLUMNS), maxHeight / ROWS * (i / COLUMNS))
+                    .size(maxWidth / COLUMNS, maxHeight / ROWS).semantics {
                     contentDescription = if (english) drum.en else drum.pt
                     role = Role.Button
                     onClick {
@@ -137,9 +139,11 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
     }
 }
 
-/** O nome em uma linha, estreitando a letra até caber. */
-private fun TextMeasurer.fit(text: String, style: TextStyle, width: Int) =
-    (listOf(style) + RessoaType.detailCuts.drop(1).map { it.copy(fontSize = style.fontSize, lineHeight = style.lineHeight) }).let { cuts ->
-        val best = cuts.firstOrNull { measure(text, it, maxLines = 1).size.width <= width } ?: cuts.last()
-        measure(text, best, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = width))
-    }
+/** O nome inteiro em uma linha: a letra se estreita e, se ainda não couber, diminui. Nome cortado não diz qual é a peça. */
+private fun TextMeasurer.fit(text: String, style: TextStyle, width: Int): TextLayoutResult {
+    val cuts = listOf(style) + RessoaType.detailCuts.drop(1).map { it.copy(fontSize = style.fontSize, lineHeight = style.lineHeight) }
+    val tries = cuts.map { measure(text, it, maxLines = 1) }
+    tries.firstOrNull { it.size.width <= width }?.let { return it }
+    val shrink = width.toFloat() / tries.last().size.width * 0.98f
+    return measure(text, cuts.last().copy(fontSize = style.fontSize * shrink), overflow = TextOverflow.Ellipsis, maxLines = 1)
+}

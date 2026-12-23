@@ -1,11 +1,11 @@
 package app.ressoa.feature.notes
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasContentDescription
@@ -25,12 +25,12 @@ import app.ressoa.theory.Kit
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import java.util.concurrent.TimeUnit
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class NotesShots {
@@ -90,8 +90,9 @@ class NotesShots {
     @Test
     fun `teclado com sugestoes`() {
         play(60, 62, 64, 67)
+        bench.waitFor("as próximas notas") { state.coach.hints.isNotEmpty() }
         pass(400)
-        bench.waitFor("as sugestões") { state.coach.hints.isNotEmpty() && state.coach.chords.size == 4 }
+        bench.waitFor("os acordes") { state.coach.chords.size == 4 }
         shoot("sugestoes", Look.main + Look.ENGLISH) { hold(60) }
     }
 
@@ -132,7 +133,7 @@ class NotesShots {
     @Test
     fun timbres() = shoot("timbres") {
         onNodeWithContentDescription("Timbre", substring = true).performClick()
-        mainClock.advanceTimeBy(700)
+        repeat(8) { ShadowLooper.idleMainLooper(); mainClock.advanceTimeBy(100) }
         onNodeWithText("Cravo").performClick()
     }
 

@@ -25,6 +25,7 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.record.Groove
 import app.ressoa.theory.suggest.ChordSuggestion
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,7 +33,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 enum class NotesTab { KEYS, GRID, THEREMIN, DRUMS }
 
@@ -153,7 +153,9 @@ class NotesState(
         scope.launch {
             data.timbres.observe().collect { list ->
                 val changed = list.filter { it !in mine }
-                withContext(Dispatchers.Default) { changed.forEach { t -> SavedTimbre.patch(t.kind, t.json)?.let { hub.bank.put(t.id, it) } } }
+                withContext(Dispatchers.Default) {
+                    changed.forEach { t -> SavedTimbre.patch(t.kind, t.json)?.let { hub.bank.put(t.id, it) } }
+                }
                 mine = list
                 changed.forEach { t -> voiced.entries.removeAll { it.value == t.id } }
                 if (shown) voiceAll()
@@ -261,7 +263,9 @@ class NotesState(
     /** Três notas de um acorde maior, na região em que o timbre soa melhor. */
     private fun sampleNotes(id: String): List<Int> {
         val info = Timbres[id]
-        val middle = if (info == null) 60 else ((info.low + info.high) / 2).coerceIn(info.low, info.high - 7).let { minOf(it, maxOf(60, info.low)) }
+        val middle = if (info == null) 60 else {
+            ((info.low + info.high) / 2).coerceIn(info.low, info.high - 7).let { minOf(it, maxOf(60, info.low)) }
+        }
         val base = middle - middle.mod(12) + if (middle.mod(12) > 6 && (info == null || middle + 12 <= info.high)) 12 else 0
         val start = if (info != null && base < info.low) base + 12 else base
         return listOf(start, start + 4, start + 7)

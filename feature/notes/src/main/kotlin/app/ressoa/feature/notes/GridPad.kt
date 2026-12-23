@@ -42,10 +42,10 @@ import app.ressoa.theory.TimbreInfo
 import app.ressoa.theory.Timbres
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.stageFocus
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Que nota mora em cada célula. As linhas contam de baixo para cima, e cada uma começa uma quarta acima da anterior. */
 @Immutable
@@ -54,7 +54,8 @@ internal class GridMap(val scale: Scale, val columns: Int, val rows: Int, middle
     val shift: Int = (scale.size * 5 / 12f).roundToInt()
 
     /** O canto de baixo é sempre uma tônica, a que deixa a nota do meio da grade mais perto do meio do timbre. */
-    private val first: Int = (-6..6).map { it * scale.size }.minBy { abs(scale.pitch(it + ((rows - 1) * shift + columns - 1) / 2) - middle) }
+    private val first: Int = (-6..6).map { it * scale.size }
+        .minBy { abs(scale.pitch(it + ((rows - 1) * shift + columns - 1) / 2) - middle) }
 
     /** Nulo fora do piano. */
     fun midi(column: Int, row: Int): Int? = scale.pitch(first + row * shift + column).takeIf { it in 21..108 }
@@ -166,7 +167,10 @@ internal fun GridPad(state: NotesState, modifier: Modifier = Modifier) {
                             val color = if (on > 0.3f) m.onNote else if (tonic) m.grain else m.resting
                             drawText(it, color, at + Offset(7.dp.toPx(), body.height - it.size.height - 5.dp.toPx()))
                         }
-                        if (midi in hints) drawCircle(if (on > 0.3f) m.onNote else m.note(midi), 4.5.dp.toPx(), at + Offset(body.width - 12.dp.toPx(), body.height - 12.dp.toPx()))
+                        if (midi in hints) {
+                            val corner = at + Offset(body.width - 12.dp.toPx(), 12.dp.toPx())
+                            drawCircle(if (on > 0.3f) m.onNote else m.note(midi), 4.5.dp.toPx(), corner)
+                        }
                     }
                 }
             },

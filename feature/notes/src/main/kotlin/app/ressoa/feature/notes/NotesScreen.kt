@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -78,15 +79,16 @@ import app.ressoa.visual.android.rememberStageIsland
 import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
 import app.ressoa.visual.android.stageIsland
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /** Teclado, Grade, Teremim e Bateria. [onToCreate] recebe o id da gravação que vai para a área Criar. */
 @Composable
 fun NotesScreen(
-    state: NotesState, glow: State<Color>, onFullScreen: () -> Unit, onToCreate: (String) -> Unit, onFactory: () -> Unit, modifier: Modifier = Modifier,
+    state: NotesState, glow: State<Color>, onFullScreen: () -> Unit, onToCreate: (String) -> Unit, onFactory: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     DisposableEffect(state) {
         state.enter()
@@ -97,17 +99,20 @@ fun NotesScreen(
     var scales by rememberSaveable { mutableStateOf(false) }
     val accent = { glow.value }
     BoxWithConstraints(modifier.fillMaxSize()) {
+        val wide = isWide(maxWidth, maxHeight)
         // Celular deitado: não há altura para tudo empilhado.
-        val low = maxHeight < 560.dp && isWide(maxWidth, maxHeight)
-        if (low && state.tab == NotesTab.KEYS && state.draft == null) {
-            LongKeyboard(state, glow, PlateSizes(maxHeight * 1.9f, LocalDensity.current.fontScale, short = true), onFullScreen) { timbres = true }
+        val low = wide && maxHeight < 560.dp
+        if (wide && state.tab == NotesTab.KEYS && state.draft == null) {
+            val sizes = PlateSizes(if (low) maxHeight * 1.9f else maxHeight, LocalDensity.current.fontScale, short = low)
+            LongKeyboard(state, glow, sizes, if (low) 152.dp else 240.dp, onFullScreen) { timbres = true }
         } else {
             StageFrame(
                 stage = { place ->
                     when {
                         state.tab == NotesTab.GRID -> GridPad(state, place.padding(horizontal = 6.dp))
                         state.tab == NotesTab.THEREMIN -> ThereminPad(state, place)
-                        state.tab == NotesTab.DRUMS && low -> DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp))
+                        state.tab == NotesTab.DRUMS && low ->
+                            DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp))
                         else -> StageArea(onFullScreen, place)
                     }
                 },
@@ -130,14 +135,17 @@ fun NotesScreen(
 @Composable
 private fun Tabs(state: NotesState, accent: () -> Color, sizes: PlateSizes, modifier: Modifier = Modifier) {
     val labels = listOf(
-        stringResource(R.string.notes_keys), stringResource(R.string.notes_grid), stringResource(R.string.notes_theremin), stringResource(R.string.notes_drums),
+        stringResource(R.string.notes_keys), stringResource(R.string.notes_grid),
+        stringResource(R.string.notes_theremin), stringResource(R.string.notes_drums),
     )
     PlateTabs(labels, state.tab.ordinal, { state.show(NotesTab.entries[it]) }, accent, modifier, sizes.tabs)
 }
 
 /** A faixa da aba e o que se toca ou se ajusta embaixo dela; depois de gravar, a fita no lugar dos dois. */
 @Composable
-private fun Instrument(state: NotesState, glow: State<Color>, sizes: PlateSizes, low: Boolean, onScale: () -> Unit, onToCreate: (String) -> Unit) {
+private fun Instrument(
+    state: NotesState, glow: State<Color>, sizes: PlateSizes, low: Boolean, onScale: () -> Unit, onToCreate: (String) -> Unit,
+) {
     val accent = { glow.value }
     val surface = if (low) 132.dp else sizes.pads * 2 + sizes.wheel
     state.draft?.let { draft ->
@@ -164,7 +172,9 @@ private fun Instrument(state: NotesState, glow: State<Color>, sizes: PlateSizes,
 
 /** Deitado, o teclado vai de ponta a ponta da tela, e os controles se juntam em duas linhas por cima dele. */
 @Composable
-private fun LongKeyboard(state: NotesState, glow: State<Color>, sizes: PlateSizes, onFullScreen: () -> Unit, onTimbres: () -> Unit) {
+private fun LongKeyboard(
+    state: NotesState, glow: State<Color>, sizes: PlateSizes, keys: Dp, onFullScreen: () -> Unit, onTimbres: () -> Unit,
+) {
     val accent = { glow.value }
     val piano = rememberPianoState(3)
     RevealTimbre(state, piano)
@@ -179,7 +189,7 @@ private fun LongKeyboard(state: NotesState, glow: State<Color>, sizes: PlateSize
                 Box(Modifier.weight(1f)) { ChordStrip(state) }
                 Map(state, piano, accent, Modifier.weight(1f))
             }
-            Keys(state, piano, Modifier.height(152.dp))
+            Keys(state, piano, Modifier.height(keys))
         }
     }
 }
@@ -207,11 +217,13 @@ private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, m
             }
         }
         if (state.recording) RecordClock()
-        val title = stringResource(R.string.notes_recording_title, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date()))
+        val now = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())
+        val title = stringResource(R.string.notes_recording_title, now)
         val red = m.warning
         ShapeDisc(
             state.recording, TimbreShape.of(timbreWave(state.current)), glow,
-            stringResource(if (state.recording) R.string.notes_record_stop else R.string.notes_record), { state.toggleRecording(title) }, size = sizes.number,
+            stringResource(if (state.recording) R.string.notes_record_stop else R.string.notes_record),
+            { state.toggleRecording(title) }, size = sizes.number,
         ) { lit, reach, ink ->
             // O ponto de gravar vira o quadrado de parar.
             val half = reach * (0.62f - 0.08f * lit)
@@ -255,13 +267,15 @@ private fun RevealTimbre(state: NotesState, piano: PianoState) = LaunchedEffect(
 
 @Composable
 private fun Map(state: NotesState, piano: PianoState, accent: () -> Color, modifier: Modifier = Modifier) = PianoMap(
-    piano, accent, stringResource(R.string.notes_map), modifier.padding(horizontal = 16.dp, vertical = 4.dp), lit = { if (it in state.lit) 1f else 0f },
+    piano, accent, stringResource(R.string.notes_map), modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    lit = { if (it in state.lit) 1f else 0f },
 )
 
 /** Só isto recompõe quando as sugestões mudam. */
 @Composable
 private fun Keys(state: NotesState, piano: PianoState, modifier: Modifier) = Piano(
-    piano, state.hand::press, { finger, _ -> state.hand.lift(finger) }, modifier, { finger, _, to, force -> state.hand.slide(finger, to, force) },
+    piano, state.hand::press, { finger, _ -> state.hand.lift(finger) }, modifier,
+    { finger, _, to, force -> state.hand.slide(finger, to, force) },
     lit = { if (it in state.lit) 0.6f else 0f }, hints = state.coach.hints,
 )
 
@@ -270,7 +284,8 @@ private fun Keys(state: NotesState, piano: PianoState, modifier: Modifier) = Pia
 private fun RollControls(state: NotesState, accent: () -> Color, sizes: PlateSizes) {
     val span = (NotesState.FASTEST - NotesState.SLOWEST).toFloat()
     val next = NotesState.ROLLS[(NotesState.ROLLS.indexOf(state.roll) + 1) % NotesState.ROLLS.size]
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = sizes.gap), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    val place = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = sizes.gap)
+    Row(place, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Fader(
             { (state.bpm - NotesState.SLOWEST) / span }, { state.pace((NotesState.SLOWEST + it * span + 0.5f).toInt()) },
             stringResource(R.string.notes_tempo), state.bpm.toString(), accent, Modifier.weight(1f), onDone = state::settle,

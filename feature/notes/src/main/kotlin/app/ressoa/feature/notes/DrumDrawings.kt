@@ -20,19 +20,23 @@ import kotlin.math.sin
 /** As doze peças de cada conjunto, de cima para baixo: as que se batem mais ficam embaixo, perto dos polegares. */
 internal fun pieces(kit: Kit): List<Drum> = when (kit) {
     Kit.BRAZIL -> listOf(
-        Drum.AGOGO_HIGH, Drum.AGOGO_LOW, Drum.TRIANGLE_OPEN, Drum.GUIRO, Drum.CUICA_HIGH, Drum.CUICA_LOW, Drum.CONGA_OPEN, Drum.CONGA_LOW, Drum.SURDO,
+        Drum.AGOGO_HIGH, Drum.AGOGO_LOW, Drum.TRIANGLE_OPEN, Drum.GUIRO, Drum.CUICA_HIGH, Drum.CUICA_LOW,
+        Drum.CONGA_OPEN, Drum.CONGA_LOW, Drum.SURDO,
         Drum.TAMBORIM, Drum.TAMBOURINE, Drum.SHAKER,
     )
     Kit.ORCHESTRA -> listOf(
-        Drum.CRASH, Drum.RIDE, Drum.TRIANGLE_OPEN, Drum.TAMBOURINE, Drum.TOM_HIGH, Drum.TOM_LOW, Drum.WOODBLOCK, Drum.GUIRO, Drum.KICK, Drum.SNARE,
+        Drum.CRASH, Drum.RIDE, Drum.TRIANGLE_OPEN, Drum.TAMBOURINE, Drum.TOM_HIGH, Drum.TOM_LOW, Drum.WOODBLOCK, Drum.GUIRO,
+        Drum.KICK, Drum.SNARE,
         Drum.RIM, Drum.CLAVES,
     )
     Kit.TAMBORZAO -> listOf(
-        Drum.SURDO, Drum.COWBELL, Drum.SHAKER, Drum.HAT_OPEN, Drum.CONGA_OPEN, Drum.CONGA_LOW, Drum.CONGA_MUTE, Drum.TAMBOURINE, Drum.KICK, Drum.SNARE,
+        Drum.SURDO, Drum.COWBELL, Drum.SHAKER, Drum.HAT_OPEN, Drum.CONGA_OPEN, Drum.CONGA_LOW, Drum.CONGA_MUTE, Drum.TAMBOURINE,
+        Drum.KICK, Drum.SNARE,
         Drum.CLAP, Drum.HAT_CLOSED,
     )
     else -> listOf(
-        Drum.CRASH, Drum.RIDE, Drum.COWBELL, Drum.HAT_OPEN, Drum.TOM_HIGH, Drum.TOM_MID, Drum.TOM_LOW, Drum.CLAP, Drum.KICK, Drum.SNARE, Drum.RIM,
+        Drum.CRASH, Drum.RIDE, Drum.COWBELL, Drum.HAT_OPEN, Drum.TOM_HIGH, Drum.TOM_MID, Drum.TOM_LOW, Drum.CLAP,
+        Drum.KICK, Drum.SNARE, Drum.RIM,
         Drum.HAT_CLOSED,
     )
 }
@@ -98,7 +102,8 @@ internal fun DrawScope.drawDrum(drum: Drum, center: Offset, reach: Float, ink: C
         }
         Drum.RIM -> {
             skin(0.80f, 8)
-            drawLine(ink, center + Offset(-reach * 0.95f, reach * 0.35f), center + Offset(reach * 0.55f, -reach * 0.75f), 4.dp.toPx(), StrokeCap.Round)
+            val tip = center + Offset(reach * 0.55f, -reach * 0.75f)
+            drawLine(ink, center + Offset(-reach * 0.95f, reach * 0.35f), tip, 4.dp.toPx(), StrokeCap.Round)
         }
         Drum.TOM_HIGH -> skin(0.66f, 6)
         Drum.TOM_MID -> skin(0.78f, 6)
@@ -141,7 +146,8 @@ internal fun DrawScope.drawDrum(drum: Drum, center: Offset, reach: Float, ink: C
                 bar(0.24f, 0.34f, palm, 0.16f)
                 for (i in 0..3) {
                     val x = palm.x + (i - 1.5f) * reach * 0.125f
-                    drawLine(ink, Offset(x, palm.y - reach * 0.36f), Offset(x, palm.y - reach * (0.72f - 0.06f * if (i == 0 || i == 3) 2 else 0)), 3.dp.toPx(), StrokeCap.Round)
+                    val long = if (i == 0 || i == 3) 0.60f else 0.72f
+                    drawLine(ink, Offset(x, palm.y - reach * 0.36f), Offset(x, palm.y - reach * long), 3.dp.toPx(), StrokeCap.Round)
                 }
             }
         }
@@ -177,7 +183,9 @@ internal fun DrawScope.drawDrum(drum: Drum, center: Offset, reach: Float, ink: C
         Drum.SHAKER -> {
             rotate(-24f + glow * 18f, center) {
                 bar(0.86f, 0.32f, round = 0.32f)
-                for (i in -3..3) drawCircle(soft, reach * 0.05f, center + Offset(i * reach * 0.21f, reach * if (i % 2 == 0) 0.10f else -0.10f))
+                for (i in -3..3) {
+                    drawCircle(soft, reach * 0.05f, center + Offset(i * reach * 0.21f, reach * if (i % 2 == 0) 0.10f else -0.10f))
+                }
             }
         }
         Drum.GUIRO -> {
