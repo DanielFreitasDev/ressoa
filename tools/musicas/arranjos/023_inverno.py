@@ -7,7 +7,7 @@ trechos de notas repetidas e o órgão segura os acordes onde a harmonia anda em
 from dataclasses import replace
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, corta, progressao, toca
+from arranjo import Arranjo, Fonte, Som, corta, progressao, toca
 from levadas import acordes, camada
 
 
@@ -47,6 +47,12 @@ def monta() -> Arranjo:
     # o tremor do gelo: as colcheias dos primeiros compassos têm trinado escrito; a vizinha é a da armadura
     for s in [x for x in mel.sons if c(4) <= x.inicio < c(12)]:
         a.trinado(s.inicio, 1 if s.altura == 74 else 2)
+    # c. 48-55: a fonte a escreve as fusas só no c. 47 e abrevia o resto com notas longas; a segunda fonte as escreve todas
+    fusa = F(1, 8)
+    for k, s in [(k, x) for k, x in enumerate(mel.sons) if c(48) <= x.inicio < c(56)]:
+        mel.sons[k] = replace(s, duracao=fusa)
+        for i in range(1, int(s.duracao / fusa)):
+            a._enfeita(mel, Som(s.inicio + i * fusa, fusa, s.altura, s.forca), s.inicio)
 
     vozes = [f.le(F(0), a.fim, p) for p in range(5)]
     vozes[2] = [replace(s, altura=74) if c(48) <= s.inicio < c(48) + 2 and s.altura == 73 else s for s in vozes[2]]
