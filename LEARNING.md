@@ -16,6 +16,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Volume de faixa escrito sem ouvir encobre a melodia](docs/learning/gotcha-volume-das-faixas.md): a mistura é medida, não chutada.
 - [FM desafinada em poucos cents apaga a nota ou cria corrente contínua](docs/learning/gotcha-fm-desafinada.md): deixe o movimento para o chorus.
 - [Batida não se acha pelo espectro](docs/learning/gotcha-batida-pelo-espectro.md): a janela de 85 ms borra o ataque; siga o volume do grave.
+- [Instrumento gravado com uma força só fica igual tocado de leve](docs/learning/gotcha-gravacao-unica.md): o filtro do toque segue a altura da nota.
 
 ## Telas
 
@@ -38,3 +39,5 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O `FileProvider` lembra as pastas do teste anterior](docs/learning/gotcha-fileprovider-no-robolectric.md): limpe o mapa dele antes de cada teste.
 - [O motor só abre em um carregador de classes por processo](docs/learning/gotcha-motor-em-dois-carregadores.md): use o Robolectric em todas as classes que o tocam.
 - [Captura que muda sozinha espera algo de fora do relógio do teste](docs/learning/gotcha-captura-que-varia.md): não aumente a tolerância.
+- [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
+- [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.
