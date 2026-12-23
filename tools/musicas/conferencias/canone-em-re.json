@@ -1,0 +1,30 @@
+{
+ "fonte": "024-canone-em-re",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "120",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "208",
+   "ate": "228",
+   "em": 57600,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
