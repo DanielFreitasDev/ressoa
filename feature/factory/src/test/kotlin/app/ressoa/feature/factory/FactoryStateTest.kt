@@ -64,6 +64,17 @@ class FactoryStateTest {
     private fun Pair<Double, Double>.grows(times: Double, what: String) = assertTrue(second > first * times, "$what: de $first a $second")
 
     @Test
+    fun `timbre estragado no banco fica de fora e os outros abrem`() {
+        runBlocking {
+            bench.data.timbres.save("Bom", SavedTimbre.DESIGN, TimbreDesign().toJson())
+            bench.data.timbres.save("Sem onda", SavedTimbre.TONE, """{"voices":[]}""")
+            bench.data.timbres.save("Outro bom", SavedTimbre.TONE, """{"voices":[{"wave":"SQUARE"}]}""")
+        }
+        bench.waitFor("os timbres abrirem") { state.shelf.size == 2 }
+        assertEquals(setOf("Bom", "Outro bom"), state.shelf.map { it.timbre.name }.toSet())
+    }
+
+    @Test
     fun `cada barra muda o proprio harmonico`() {
         plain(sine)
         val before = bench.hear().tone(c4 * 5, 0.3, 0.9)

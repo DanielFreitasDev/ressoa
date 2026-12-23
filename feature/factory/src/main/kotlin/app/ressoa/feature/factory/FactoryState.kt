@@ -1,5 +1,6 @@
 package app.ressoa.feature.factory
 
+import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -145,21 +146,28 @@ class FactoryState(private val hub: SoundHub, private val data: RessoaData, priv
             val ready = HashMap<String, ShelfItem>()
             data.timbres.observe().collect { list ->
                 shelf = withContext(Dispatchers.Default) {
-                    list.map { timbre ->
+                    list.mapNotNull { timbre ->
                         val known = ready[timbre.id]?.takeIf { it.timbre.kind == timbre.kind && it.timbre.json == timbre.json }
                         // Um nome novo não refaz o som.
-                        (known?.let { ShelfItem(timbre, it.craft, it.wave) } ?: shelve(timbre)).also { ready[timbre.id] = it }
+                        (known?.let { ShelfItem(timbre, it.craft, it.wave) } ?: shelve(timbre))?.also { ready[timbre.id] = it }
                     }
                 }
             }
         }
     }
 
-    /** Abre um timbre guardado e o ensina ao banco, para ele tocar no app inteiro. */
-    private fun shelve(timbre: UserTimbre): ShelfItem {
+    /**
+     * Abre um timbre guardado e o ensina ao banco, para ele tocar no app inteiro. Roda na abertura do app: um timbre estragado fica de
+     * fora, sem levar os outros junto.
+     */
+    private fun shelve(timbre: UserTimbre): ShelfItem? = try {
         val craft = Craft.read(timbre.kind, timbre.json)
+        val wave = craft?.wave(SHELF_POINTS) ?: FloatArray(SHELF_POINTS)
         craft?.let { hub.bank.put(timbre.id, it.patch()) }
-        return ShelfItem(timbre, craft, craft?.wave(SHELF_POINTS) ?: FloatArray(SHELF_POINTS))
+        ShelfItem(timbre, craft, wave)
+    } catch (e: RuntimeException) {
+        Log.w("FactoryState", "timbre ${timbre.id} não abriu", e)
+        null
     }
 
     // ---- a tela ----
