@@ -1,0 +1,102 @@
+package app.ressoa.shots
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaTheme
+import app.ressoa.design.ThemeChoice
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.rules.TestRule
+import org.junit.runner.Description
+import org.junit.runners.model.Statement
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowLooper
+
+/** Um jeito de ver a tela: tamanho em dp, tema, letra e idioma. */
+enum class Look(val label: String, val width: Int, val height: Int, val dark: Boolean, val font: Float = 1f, val english: Boolean = false) {
+    DARK("escuro", 384, 832, true),
+    LIGHT("claro", 384, 832, false),
+    BIG_TEXT("letra-200", 384, 832, true, font = 2f),
+    BIG_TEXT_LIGHT("letra-200-claro", 384, 832, false, font = 2f),
+    LANDSCAPE("deitado", 832, 384, true),
+    LANDSCAPE_LIGHT("deitado-claro", 832, 384, false),
+    LANDSCAPE_BIG_TEXT("deitado-letra-200", 832, 384, true, font = 2f),
+    LANDSCAPE_BIG_TEXT_LIGHT("deitado-letra-200-claro", 832, 384, false, font = 2f),
+    TABLET("tablet", 1280, 800, false),
+    ENGLISH("ingles", 384, 832, false, english = true),
+    ;
+
+    internal val qualifiers: String
+        get() = listOf(
+            if (english) "en-rUS" else "pt-rBR", "w${width}dp", "h${height}dp", if (width > height) "land" else "port",
+            if (dark) "night" else "notnight", "hdpi",
+        ).joinToString("-")
+
+    companion object {
+        /** Todas as combinações de tema, posição e letra que a seção 12 do pedido cobra, mais tablet e inglês. Para a abertura da tela. */
+        val all = entries.toList()
+
+        /** Os jeitos em que mais aparece defeito. Para os outros estados da tela. */
+        val main = listOf(DARK, LIGHT, BIG_TEXT, LANDSCAPE)
+    }
+}
+
+/**
+ * Regra de teste que abre um pedaço de interface em vários jeitos de ver e guarda um PNG de cada, em `src/test/capturas`.
+ *
+ * Sem opções, compara com o PNG guardado e falha se mudou. Com `-Pcapturas=gravar`, grava por cima.
+ */
+class Shots : TestRule {
+    private val compose = createEmptyComposeRule()
+
+    override fun apply(base: Statement, description: Description): Statement = compose.apply(base, description)
+
+    /**
+     * [act] mexe na tela antes da foto (toques, texto). O relógio das animações é parado e avança [settle] milissegundos, porque
+     * uma tela com som tocando nunca fica ociosa.
+     */
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun take(
+        name: String, looks: List<Look> = Look.main, settle: Long = 900, act: ComposeTestRule.() -> Unit = {}, content: @Composable () -> Unit,
+    ) {
+        for (look in looks) {
+            RuntimeEnvironment.setQualifiers("+" + look.qualifiers)
+            RuntimeEnvironment.setFontScale(look.font)
+            compose.mainClock.autoAdvance = false
+            ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+                scenario.onActivity { activity ->
+                    activity.setContent {
+                        RessoaTheme(if (look.dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
+                            Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
+                        }
+                    }
+                }
+                settle(settle)
+                compose.act()
+                settle(settle)
+                captureScreenRoboImage("src/test/capturas/$name-${look.label}.png", RoborazziOptions(compareOptions = tolerant))
+            }
+        }
+    }
+
+    /** Medidas novas só viram animação depois que a fila da tela roda: por isso o relógio anda aos poucos. */
+    private fun settle(millis: Long) = repeat(6) {
+        ShadowLooper.idleMainLooper()
+        compose.mainClock.advanceTimeBy(millis / 6)
+    }
+
+    private companion object {
+        /** Tolera o serrilhado de uma letra; não tolera um botão fora do lugar. */
+        val tolerant = RoborazziOptions.CompareOptions(changeThreshold = 0.004f)
+    }
+}
