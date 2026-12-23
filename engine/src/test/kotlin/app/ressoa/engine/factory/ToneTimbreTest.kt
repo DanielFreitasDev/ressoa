@@ -32,8 +32,6 @@ class ToneTimbreTest {
     private fun tone(s: ToneSettings, seconds: Double): FloatArray = AudioEngine().use { engine ->
         engine.setGuard(SpeakerGuard(enabled = false))
         engine.setToneLevel(AREA_LEVEL)  // longe do limitador da saída
-        // Em dois passos: em um só, setTone calcula a varredura com a frequência anterior da onda.
-        engine.setTone(s.copy(motion = Motion()))
         engine.setTone(s)
         engine.playTone(true)
         engine.render((seconds * RATE).toInt())

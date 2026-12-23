@@ -72,7 +72,10 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
             if (new.pan != old?.pan) param(i, ToneParam.PAN, new.pan.toDouble())
             if (new.width != old?.width) param(i, ToneParam.WIDTH, new.width.toDouble())
             if (new.on != old?.on) param(i, ToneParam.ON, if (new.on) 1.0 else 0.0)
-            if (settings.motion != before.motion || old == null) applyMotion(i, settings.motion, new.hz)
+            // A varredura é medida a partir da onda principal: ela muda também quando só a distância entre as ondas muda.
+            val ratio = new.hz / settings.main.hz
+            val moved = old == null || settings.motion.sweep != null && ratio != old.hz / before.main.hz
+            if (moved || settings.motion != before.motion) applyMotion(i, settings.motion, ratio)
         }
         _tone.value = settings
     }
@@ -81,11 +84,10 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
 
     private fun param(layer: Int, id: Int, value: Double) = send(Cmd.TONE_PARAM, layer, id, x = value)
 
-    private fun applyMotion(i: Int, m: Motion, hz: Double) {
+    /** [ratio] é a altura da onda dividida pela da principal: todas varrem juntas, guardando a distância musical entre elas. */
+    private fun applyMotion(i: Int, m: Motion, ratio: Double) {
         val sweep = m.sweep
         if (sweep != null) {
-            // As outras ondas varrem juntas, guardando a distância musical entre elas.
-            val ratio = hz / (tone.value.voices.firstOrNull()?.hz ?: hz)
             param(i, ToneParam.SWEEP_FROM, sweep.fromHz * ratio)
             param(i, ToneParam.SWEEP_TO, sweep.toHz * ratio)
             param(i, ToneParam.SWEEP_TIME, sweep.seconds.toDouble())
@@ -146,7 +148,7 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
         NativeEngine.toneScene(handle, params, drawn)
         settings.voices.forEachIndexed { i, v ->
             param(i, ToneParam.FREQ, v.hz)
-            applyMotion(i, settings.motion, v.hz)
+            applyMotion(i, settings.motion, v.hz / settings.main.hz)
         }
     }
 

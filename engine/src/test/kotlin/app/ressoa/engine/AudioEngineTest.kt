@@ -69,8 +69,28 @@ class AudioEngineTest {
         engine.setTone(ToneSettings(listOf(ToneVoice(hz = 60.0))))
         engine.playTone(true)
         engine.render(48_000)
-        val sound = engine.render(96_000)
-        // Conta os cruzamentos por zero subindo e mede o tempo entre o primeiro e o último, com a posição interpolada.
+        assertEquals(60.0, measureHz(engine.render(96_000)), 1e-4)
+    }
+
+    @Test
+    fun `trocar a nota e a varredura ao mesmo tempo varre na faixa pedida`() = AudioEngine().use { engine ->
+        val sweep = Motion(sweep = Motion.Sweep(fromHz = 110.0, toHz = 880.0, seconds = 1f, mode = SweepMode.ONCE))
+        engine.setTone(ToneSettings(listOf(ToneVoice(hz = 440.0)), sweep))
+        engine.playTone(true)
+        engine.render(96_000)
+        assertEquals(880.0, measureHz(engine.render(48_000)), 0.1)
+        // Uma segunda onda uma quinta acima, sozinha no som, termina uma quinta acima; se a distância mudar, o fim muda junto.
+        fun pair(ratio: Double) = ToneSettings(listOf(ToneVoice(hz = 200.0, on = false), ToneVoice(hz = 200.0 * ratio)), sweep)
+        engine.setTone(pair(1.5))
+        engine.render(96_000)
+        assertEquals(1320.0, measureHz(engine.render(48_000)), 0.1)
+        engine.setTone(pair(1.25))
+        engine.render(96_000)
+        assertEquals(1100.0, measureHz(engine.render(48_000)), 0.1)
+    }
+
+    /** Conta os cruzamentos por zero subindo e mede o tempo entre o primeiro e o último, com a posição interpolada. */
+    private fun measureHz(sound: FloatArray): Double {
         var first = -1.0
         var last = -1.0
         var cycles = -1
@@ -84,7 +104,7 @@ class AudioEngineTest {
                 cycles++
             }
         }
-        assertEquals(60.0, cycles * 48_000.0 / (last - first), 1e-4)
+        return cycles * 48_000.0 / (last - first)
     }
 
     @Test
