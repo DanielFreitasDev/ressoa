@@ -36,7 +36,9 @@ def monta() -> Arranjo:
     def le(partes: int | list[int], de: F = F(0), ate: F = f.fim) -> list[Som]:
         """As notas da fonte já no tempo da música, sem o trecho cortado."""
         antes, depois = f.le(de, min(ate, CORTE), partes), f.le(max(de, VOLTA), ate, partes) if ate > VOLTA else []
-        return move(antes, de) + move(depois, max(de, VOLTA) - (VOLTA - CORTE))
+        sons = move(antes, de) + move(depois, max(de, VOLTA) - (VOLTA - CORTE))
+        # c. 21, tempo 3: o segundo trompete tem Fá sustenido contra o acorde de Sol. É erro da fonte a; a segunda fonte tem Ré
+        return [replace(s, altura=62) if s.inicio == b(21) + 2 and s.altura == 66 else s for s in sons]
 
     # a melodia é o soprano; onde ele descansa e a frase continua, quem canta é o contralto. Nos c. 17 a 19 o soprano cala,
     # como na partitura, e a frase fica com as outras três vozes em uníssono
@@ -65,7 +67,7 @@ def monta() -> Arranjo:
     fundo.poe(toca([s for s in continuo if 40 <= s.altura <= 57], 0.9), transpoe=-12)
     fundo.poe([s for s in continuo if s.altura < 40])
 
-    tudo = [s for p in range(10) for s in le(p)]
+    tudo = [s for p in range(10) if p != 1 for s in le(p)]  # o tímpano só tem Ré e Lá, e não diz qual é o baixo do acorde
     # nas frases em uníssono não há acorde para ler das notas; ali vale a harmonia que elas sugerem
     escrita = progressao("A | D D D A/C# | G A", F(4), b(12)) + progressao("D D A7 D/F# | G G G D/F# | A7 D", F(4), b(17))
     lida = [x for x in acordes_das_notas(tudo, F(0), a.fim, F(1, 2)) if not (b(12) <= x[0] < b(14) + 3 or b(17) <= x[0] < b(19) + 3)]
