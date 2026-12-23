@@ -166,7 +166,8 @@ class InstrumentsTest {
             burst(count = 4, gap = 0.011f, decay = 0.004f)
             gain = 8f
         }
-        for ((name, patch) in mapOf("ácido" to acid, "supersaw" to supersaw, "wobble" to wobble, "bumbo" to kick, "sino" to bell, "palma" to clap)) {
+        val patches = mapOf("ácido" to acid, "supersaw" to supersaw, "wobble" to wobble, "bumbo" to kick, "sino" to bell, "palma" to clap)
+        for ((name, patch) in patches) {
             assertEquals(emptyList(), patch.outOfRange(), name)
             val instrument = Instrument.synth(patch)
             val peak = instrument.play(pitch = 45f, total = 1.2f).maxOf { abs(it) }
@@ -196,7 +197,8 @@ class InstrumentsTest {
         "drums/map.json" to """{"id":"drums","gainDb":0.0,"pieces":[
             {"drum":36,"choke":0,"gainDb":0.0,"pan":0.0,"layers":[
               {"velLow":1,"velHigh":80,"files":[{"file":"k1.flac","frames":300,"channels":2}]},
-              {"velLow":81,"velHigh":127,"files":[{"file":"k2a.flac","frames":300,"channels":2},{"file":"k2b.flac","frames":300,"channels":2}]}]},
+              {"velLow":81,"velHigh":127,"files":[{"file":"k2a.flac","frames":300,"channels":2},
+                {"file":"k2b.flac","frames":300,"channels":2}]}]},
             {"drum":38,"choke":0,"gainDb":0.0,"pan":0.0,"layers":[
               {"velLow":1,"velHigh":127,"files":[{"file":"s.flac","frames":300,"channels":2}]}]}]}""".encodeToByteArray(),
         "flute/broken.flac" to ByteArray(40),

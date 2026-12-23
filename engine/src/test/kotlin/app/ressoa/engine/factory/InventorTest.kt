@@ -75,7 +75,9 @@ class InventorTest {
             assertEquals(11, near.map { Recipe.closest(it.design) }.toSet().size, near.map { it.pt }.toString())
         }
         made.windowed(20).forEach { near -> assertEquals(20, near.map { it.pt }.toSet().size, near.map { it.pt }.toString()) }
-        assertEquals(Recipe.entries.toSet(), made.take(40).map { Recipe.closest(it.design) }.toSet(), "em 40 toques, todos os jeitos aparecem")
+        assertEquals(
+            Recipe.entries.toSet(), made.take(40).map { Recipe.closest(it.design) }.toSet(), "em 40 toques, todos os jeitos aparecem",
+        )
         made.zipWithNext { a, b -> assertNotEquals(a.pt, b.pt); assertNotEquals(a.en, b.en) }
     }
 

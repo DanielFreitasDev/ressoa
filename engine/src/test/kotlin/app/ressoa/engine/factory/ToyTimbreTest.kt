@@ -76,7 +76,8 @@ class ToyTimbreTest {
         val loop = Loop.of(sound)
         loop.join(sound)
         // Dá a volta duas vezes, como a voz do motor faz.
-        val turn = sound.copyOfRange((loop.end - RATE / 5) * 2, loop.end * 2) + sound.copyOfRange(loop.start * 2, (loop.start + RATE / 5) * 2)
+        val turn = sound.copyOfRange((loop.end - RATE / 5) * 2, loop.end * 2) +
+            sound.copyOfRange(loop.start * 2, (loop.start + RATE / 5) * 2)
         val seam = RATE / 5
         val here = bend(turn, seam - 3, seam + 3)
         val around = max(bend(turn, seam - RATE / 10, seam - 3), bend(turn, seam + 3, seam + RATE / 10))
@@ -92,7 +93,8 @@ class ToyTimbreTest {
     fun `quem tem batida continua no compasso depois da volta`() {
         val sound = play(checkNotNull(Toys["coracao"]), seconds = 24f)
         val beats = beats(sound)
-        val gaps = beats.zipWithNext { a, b -> b - a }.let { all -> all.filterIndexed { i, _ -> i % 2 == 0 } to all.filterIndexed { i, _ -> i % 2 == 1 } }
+        val gaps = beats.zipWithNext { a, b -> b - a }
+            .let { all -> all.filterIndexed { i, _ -> i % 2 == 0 } to all.filterIndexed { i, _ -> i % 2 == 1 } }
         assertTrue(beats.size > 30, "só ${beats.size} batidas")
         for (kind in listOf(gaps.first, gaps.second)) {
             val usual = kind.sorted()[kind.size / 2]
@@ -104,7 +106,8 @@ class ToyTimbreTest {
     fun `a oitava de cima toca o dobro da altura`() {
         val glass = checkNotNull(Toys["taca"])
         fun cents(keys: Int): Double = Listening.centsOff(
-            Listening.mono(play(glass, keys = keys.toFloat(), seconds = 2f)), glass.baseHz * 2.0.pow(keys / 12), RATE / 2, RATE * 2, periods = 60,
+            Listening.mono(play(glass, keys = keys.toFloat(), seconds = 2f)),
+            glass.baseHz * 2.0.pow(keys / 12), RATE / 2, RATE * 2, periods = 60,
         )
         val same = cents(0)
         assertEquals(same, cents(12), 5.0, "uma oitava acima")
@@ -133,7 +136,8 @@ class ToyTimbreTest {
     fun `vai para o disco e volta, e um texto estranho nao vira som`() {
         val note = ToyNote("laser", 700.0)
         assertEquals(note, ToyTimbre.fromJson(ToyTimbre.toJson(note)))
-        listOf("", "{}", """{"toy":"nao-existe","hz":100}""", """{"toy":"laser","hz":"x"}""").forEach { assertNull(ToyTimbre.fromJson(it), it) }
+        listOf("", "{}", """{"toy":"nao-existe","hz":100}""", """{"toy":"laser","hz":"x"}""")
+            .forEach { assertNull(ToyTimbre.fromJson(it), it) }
         // Uma frequência fora do alcance da roda não quebra nada.
         ToyTimbre.instrument(ToyNote("laser", 1e9)).retire()
     }
@@ -152,7 +156,8 @@ class ToyTimbreTest {
                 // A tela liga o último ponto ao primeiro. Se eles não se encontram, aparece um risco em pé.
                 abs(drawing.first() - drawing.last()) > maxOf(steepest, 0.1f) -> "termina longe de onde começou"
                 // O mesmo desenho em um timbre guardado, que é o que as listas pedem.
-                SavedTimbre.wave(SavedTimbre.TOY, ToyTimbre.toJson(toy.note()), points)?.contentEquals(drawing) != true -> "muda de um pedido para outro"
+                SavedTimbre.wave(SavedTimbre.TOY, ToyTimbre.toJson(toy.note()), points)?.contentEquals(drawing) != true ->
+                    "muda de um pedido para outro"
                 else -> null
             }
         }
@@ -206,7 +211,9 @@ class ToyTimbreTest {
     /** Segundos em que o volume sobe de repente. */
     private fun beats(sound: FloatArray): List<Double> {
         val step = RATE / 100
-        val power = List(sound.size / 2 / step) { c -> (c * step until (c + 1) * step).sumOf { (sound[it * 2] * sound[it * 2]).toDouble() } }
+        val power = List(sound.size / 2 / step) { c ->
+            (c * step until (c + 1) * step).sumOf { (sound[it * 2] * sound[it * 2]).toDouble() }
+        }
         val high = power.max()
         val out = mutableListOf<Double>()
         for (c in 3 until power.size) {

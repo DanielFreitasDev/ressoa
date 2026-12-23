@@ -74,7 +74,9 @@ object ToyTimbre {
         val top = (0 until sound.size - span.toInt() - 2).maxBy { abs(sound[it]) }
         // Começa em um zero antes do pico, de preferência subindo, como as ondas da área Frequência.
         val before = top downTo max(1, top - span.toInt())
-        val start = listOf(1f, -1f).firstNotNullOfOrNull { sign -> before.firstNotNullOfOrNull { cross(sound, it, sign) } } ?: top.toDouble()
+        val start = listOf(1f, -1f)
+            .firstNotNullOfOrNull { sign -> before.firstNotNullOfOrNull { cross(sound, it, sign) } }
+            ?: top.toDouble()
         val drawing = FloatArray(points) { at(sound, start + span * it / points) }
         // O tom de muitas brincadeiras anda, e chuva e mar nem tom têm: um ciclo depois a onda não está na mesma altura. A diferença se
         // espalha pelo desenho inteiro, e o fim encontra o começo.
@@ -176,7 +178,9 @@ internal class Loop(val start: Int, val end: Int) {
                     var cost = 0.12 * (last - (end - start)) / last + 0.02 * looks[start * BANDS].coerceAtLeast(looks[end * BANDS])
                     var k = -BEFORE
                     while (k < AFTER && cost < least) {
-                        for (b in 0 until BANDS) cost += abs(looks[(start + k) * BANDS + b] - looks[(end + k) * BANDS + b]) / (BEFORE + AFTER)
+                        for (b in 0 until BANDS) {
+                            cost += abs(looks[(start + k) * BANDS + b] - looks[(end + k) * BANDS + b]) / (BEFORE + AFTER)
+                        }
                         k++
                     }
                     if (cost < least) {

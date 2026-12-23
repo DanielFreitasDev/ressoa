@@ -31,8 +31,8 @@ class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : Ins
     }
 
     /**
-     * [sound] responde na hora. Falso para uma brincadeira que virou nota e ainda não foi gravada: isso não cabe em um quadro da tela, então
-     * chame antes [prepare] em outra thread.
+     * [sound] responde na hora. Falso para uma brincadeira que virou nota e ainda não foi gravada: isso não cabe em um quadro da tela,
+     * então chame antes [prepare] em outra thread.
      */
     fun ready(id: String): Boolean = synchronized(sounds) { id in sounds || id !in toys }
 

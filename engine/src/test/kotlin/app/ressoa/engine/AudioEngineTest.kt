@@ -29,7 +29,9 @@ class AudioEngineTest {
     }
 
     private fun constants(type: Class<*>): Map<String, Int> =
-        type.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.name to it.getInt(null) }
+        type.declaredFields
+            .filter { it.type == Int::class.javaPrimitiveType }
+            .associate { it.isAccessible = true; it.name to it.getInt(null) }
 
     private fun snake(camel: String) = camel.replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), "_").uppercase()
 
@@ -109,7 +111,9 @@ class AudioEngineTest {
 
     @Test
     fun `mudar uma onda nao mexe nas outras e desligar silencia`() = AudioEngine().use { engine ->
-        val voices = listOf(ToneVoice(hz = 200.0, gain = 0.5f), ToneVoice(hz = 300.0, gain = 0.5f, pan = -1f), ToneVoice(hz = 500.0, gain = 0.5f, pan = 1f))
+        val voices = listOf(
+            ToneVoice(hz = 200.0, gain = 0.5f), ToneVoice(hz = 300.0, gain = 0.5f, pan = -1f), ToneVoice(hz = 500.0, gain = 0.5f, pan = 1f),
+        )
         engine.setTone(ToneSettings(voices))
         engine.playTone(true)
         engine.render(24_000)
@@ -161,7 +165,9 @@ class AudioEngineTest {
         val tone = ToneSettings(listOf(ToneVoice(hz = 440.0)))
         engine.setTone(tone)
         engine.playTone(true)
-        engine.loadScene(listOf(mapOf(ToneParam.FREQ to 100f, ToneParam.TREM_RATE to 5f, ToneParam.TREM_DEPTH to 1f), mapOf(ToneParam.FREQ to 150f)))
+        engine.loadScene(
+            listOf(mapOf(ToneParam.FREQ to 100f, ToneParam.TREM_RATE to 5f, ToneParam.TREM_DEPTH to 1f), mapOf(ToneParam.FREQ to 150f)),
+        )
         engine.transposeScene(listOf(12f, 0f))
         engine.render(48_000)
         val raised = engine.render(48_000)

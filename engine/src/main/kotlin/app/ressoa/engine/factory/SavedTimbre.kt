@@ -13,14 +13,16 @@ object SavedTimbre {
     /** Uma [ToyNote], de Virar nota com uma brincadeira. */
     const val TOY = "toy"
 
-    /** Os ajustes de síntese. Nulo se o tipo é de uma versão mais nova do app, se o texto não é um timbre ou se ele é uma gravação ([TOY]). */
+    /** Os ajustes de síntese. Nulo se o tipo é de uma versão mais nova do app, se o texto não é um timbre ou é uma gravação ([TOY]). */
     fun patch(kind: String, json: String): Patch? = when (kind) {
         DESIGN -> TimbreDesign.fromJson(json)?.patch()
         TONE -> ToneTimbre.fromJson(json)?.let(ToneTimbre::patch)
         else -> null
     }
 
-    /** Um ciclo do som, de -1 a 1, que é o desenho dele nas listas. Nulo se este app não conhece o timbre. Demora: fora da thread da interface. */
+    /**
+     * Um ciclo do som, de -1 a 1, que é o desenho dele nas listas. Nulo se este app não conhece o timbre. Demora: fora da thread da tela.
+     */
     fun wave(kind: String, json: String, points: Int): FloatArray? = when (kind) {
         DESIGN -> TimbreDesign.fromJson(json)?.wave(points)
         TONE -> ToneTimbre.fromJson(json)?.let { ToneTimbre.wave(it, points) }
