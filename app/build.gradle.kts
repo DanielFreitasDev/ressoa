@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,6 +8,12 @@ plugins {
     id("ressoa.unit-tests")
     id("ressoa.captures")
 }
+
+// A chave que assina o APK e a senha dela moram fora do repositório. Sem elas, a versão final sai sem assinatura.
+val signature = File(
+    providers.environmentVariable("RESSOA_ASSINATURA").orNull
+        ?: "${System.getProperty("user.home")}/.config/ressoa/assinatura/assinatura.properties",
+).let { providers.fileContents(layout.projectDirectory.file(it.path)).asText.orNull }?.let { Properties().apply { load(it.reader()) } }
 
 android {
     namespace = "app.ressoa"
@@ -20,9 +27,22 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // O motor só existe para 64 bits. Sem isto, as bibliotecas de terceiros ofereceriam o app a aparelhos em que ele não abre.
+        ndk.abiFilters += listOf("arm64-v8a", "x86_64")
+    }
+    signingConfigs {
+        if (signature != null) create("release") {
+            storeFile = File(signature.getProperty("arquivo"))
+            storePassword = signature.getProperty("senha")
+            keyAlias = signature.getProperty("nome")
+            keyPassword = signature.getProperty("senha")
+            // Deixa trocar de chave um dia sem que ninguém precise reinstalar.
+            enableV3Signing = true
+        }
     }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -35,6 +55,8 @@ android {
     buildFeatures.compose = true
     buildFeatures.buildConfig = true
     androidResources.generateLocaleConfig = true
+    // As bibliotecas trazem textos em 80 línguas; o app fala duas.
+    androidResources.localeFilters += listOf("pt", "pt-rBR", "en")
     // FLAC já é comprimido: guardado como está, abre mais depressa.
     androidResources.noCompress += "flac"
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
