@@ -1,0 +1,258 @@
+{
+ "fonte": "086-o-guarani",
+ "trechos": [
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 0,
+   "transpoe": -3
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "128",
+   "ate": "132",
+   "em": 5760,
+   "transpoe": -3
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "16",
+   "ate": "28",
+   "em": 7680,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "28",
+   "ate": "31",
+   "em": 13440,
+   "transpoe": 9
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "31",
+   "ate": "32",
+   "em": 14880,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "84",
+   "em": 15360,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "90",
+   "em": 40320,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "90",
+   "ate": "92",
+   "em": 41280,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "96",
+   "ate": "100",
+   "em": 42240,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "28",
+   "ate": "32",
+   "em": 44160,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "88",
+   "em": 46080,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "88",
+   "ate": "90",
+   "em": 72960,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "90",
+   "ate": "92",
+   "em": 73920,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "96",
+   "ate": "100",
+   "em": 74880,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "96",
+   "ate": "104",
+   "em": 76800,
+   "transpoe": -8
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "104",
+   "ate": "116",
+   "em": 80640,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "120",
+   "ate": "124",
+   "em": 86400,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "120",
+   "ate": "132",
+   "em": 88320,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "132",
+   "ate": "140",
+   "em": 94080,
+   "transpoe": 16
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "140",
+   "ate": "168",
+   "em": 97920,
+   "transpoe": 4
+  },
+  {
+   "arquivo": "c.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "168",
+   "ate": "172",
+   "em": 111360,
+   "transpoe": 4
+  }
+ ],
+ "excecoes": []
+}
