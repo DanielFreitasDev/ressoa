@@ -54,20 +54,22 @@ class SoundService : MediaSessionService() {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
                 )
             }
-            if (!fromBox) container.toggleFavorite { playing -> if (!playing) leave() }
+            if (!fromBox) container.toggleFavorite { playing -> if (!playing) leaveIfSilent(startId, FADE_MILLIS) }
         }
-        return super.onStartCommand(intent, flags, startId).also { if (fromBox) leaveIfSilent() }
+        // O botão da caixinha pode pedir para tocar quando o Android nega o som, como durante uma ligação.
+        return super.onStartCommand(intent, flags, startId).also { if (fromBox) leaveIfSilent(startId, 2_000) }
     }
 
-    /** O botão da caixinha pediu para tocar e o Android negou o som, como durante uma ligação. */
-    private fun leaveIfSilent() {
-        handler.postDelayed({ if (session != null && container.hub.current.value?.playing?.value != true) leave() }, 2_000)
-    }
-
-    /** Nada ficou tocando, como quando uma ligação está com o som. */
-    private fun leave() {
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf()
+    /**
+     * Daqui a [millis], se nada ficou tocando, o serviço sai. Antes disso o Android cortaria o fim do som. Ele continua se chegou outro
+     * pedido depois do [startId], ou se a música só espera uma ligação acabar.
+     */
+    private fun leaveIfSilent(startId: Int, millis: Long) {
+        handler.postDelayed({
+            val hub = container.hub
+            if (session == null || hub.current.value?.playing?.value == true || hub.waiting.value) return@postDelayed
+            if (stopSelfResult(startId)) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        }, millis)
     }
 
     override fun onDestroy() {
@@ -80,6 +82,9 @@ class SoundService : MediaSessionService() {
     companion object {
         /** Toca ou para a frequência favorita, a pedido do widget ou do botão das Configurações rápidas. */
         const val ACTION_FAVORITE = "app.ressoa.FAVORITE"
+
+        /** O tom leva menos que isto para sumir. */
+        private const val FADE_MILLIS = 700L
         private const val CHANNEL = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
     }
 }
@@ -94,6 +99,6 @@ class SoundService : MediaSessionService() {
 class BoxButtonReceiver : MediaButtonReceiver() {
     override fun shouldStartForegroundService(context: Context, intent: Intent): Boolean {
         val app = context.applicationContext as RessoaApp
-        return app.running && app.container.hub.current.value != null
+        return app.running && app.container.hub.current.value?.canPlay == true
     }
 }
