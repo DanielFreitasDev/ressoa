@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -70,6 +68,7 @@ import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.isWide
 import app.ressoa.design.machined
+import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.OutputRoute
@@ -194,7 +193,7 @@ private fun ColumnScope.SpotControls(state: SpeakerState, here: Speaker?, sizes:
         }
     }
     Column(
-        Modifier.weight(1f, fill = false).heightIn(min = sizes.number + sizes.note + 84.dp).verticalScroll(rememberScrollState()),
+        Modifier.weight(1f, fill = false).heightIn(min = sizes.number + sizes.note + 84.dp).plateScroll(),
         verticalArrangement = Arrangement.Center,
     ) {
         if (measuring) {
@@ -300,7 +299,7 @@ private fun ColumnScope.ShakeControls(state: SpeakerState, here: Speaker?, sound
         if (moved) QuietAction(stringResource(R.string.shake_back), RessoaIcons.Undo, state::backToSpot, action)
         if (moved || here?.shakeHz == null) QuietAction(stringResource(R.string.shake_keep), RessoaIcons.Save, state::keepSpot, action)
     }
-    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+    Column(Modifier.weight(1f, fill = false).plateScroll()) {
         PlateToggle(
             stringResource(R.string.shake_songs), settings.songsUseSpot, state::setSongsUseSpot,
             detail = stringResource(R.string.shake_songs_detail),
@@ -354,7 +353,7 @@ private fun ColumnScope.GuardControls(state: SpeakerState, route: OutputRoute, s
             Modifier.padding(bottom = 10.dp).widthIn(min = 220.dp).heightIn(min = 52.dp),
         )
     }
-    Column(Modifier.weight(1f, fill = false).heightIn(min = 132.dp).verticalScroll(rememberScrollState())) {
+    Column(Modifier.weight(1f, fill = false).heightIn(min = 132.dp).plateScroll()) {
         if (state.askingToUnprotect) {
             Text(
                 stringResource(R.string.guard_ask),

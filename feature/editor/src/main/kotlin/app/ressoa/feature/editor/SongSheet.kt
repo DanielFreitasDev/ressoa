@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -32,6 +30,7 @@ import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
 import app.ressoa.theory.Pitch
@@ -45,7 +44,7 @@ import kotlin.math.roundToInt
 internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>, onDismiss: () -> Unit) {
     val song = state.song ?: return
     PlateSheet(visible, stringResource(R.string.song_title), onDismiss, share = 0.66f) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+        Column(Modifier.fillMaxWidth().plateScroll().padding(bottom = 12.dp)) {
             Tempo(state, song, glow)
             Key(state, song, glow)
             Fader(

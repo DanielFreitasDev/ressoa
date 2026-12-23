@@ -20,10 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -58,6 +56,8 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
+import app.ressoa.design.softEdges
 import app.ressoa.sound.ui.TimbreGlyph
 import app.ressoa.theory.Kit
 import app.ressoa.theory.TimbreFamily
@@ -158,7 +158,7 @@ internal fun Desk(
     val m = Ressoa.material
     // Com letra muito grande não cabe tudo na linha: o volume fica só na página da faixa.
     val roomy = LocalDensity.current.fontScale < BIG_TEXT
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    Column(modifier.fillMaxWidth().plateScroll()) {
         tracks.forEachIndexed { i, track ->
             val name = trackName(track)
             val silent = i in state.silent
@@ -235,7 +235,7 @@ private fun TrackPage(
     onRemove: () -> Unit,
 ) {
     val m = Ressoa.material
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxWidth().plateScroll()) {
         if (naming) TrackName(trackName(track)) { name ->
             state.renameTrack(index, name)
             onNamed()
@@ -294,7 +294,7 @@ private fun sideName(pan: Float): String {
 
 /** Uma faixa nova começa pelo que ela vai fazer; o timbre já vem escolhido e se troca depois. */
 @Composable
-private fun NewTrack(onRole: (TrackRole) -> Unit) = Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+private fun NewTrack(onRole: (TrackRole) -> Unit) = Column(Modifier.fillMaxWidth().plateScroll()) {
     val m = Ressoa.material
     for (role in TrackRole.entries) {
         Row(
@@ -323,7 +323,7 @@ private fun TimbreList(track: Track, glow: State<Color>, onPick: (String) -> Uni
         }
     }
     val list = rememberLazyListState((rows.indexOfFirst { it.first == track.timbre } - 2).coerceAtLeast(0))
-    LazyColumn(Modifier.fillMaxWidth(), list) {
+    LazyColumn(Modifier.fillMaxWidth().softEdges(list), list) {
         items(rows, contentType = { it.first == null }) { (id, name) ->
             if (id == null) {
                 Text(

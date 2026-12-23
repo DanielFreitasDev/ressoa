@@ -38,6 +38,7 @@ import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.softEdges
 
 /** Os arquivos de áudio que a pessoa escolheu no celular. No lugar do contorno da melodia, o desenho do volume. */
 @Composable
@@ -48,7 +49,8 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) state.add(it) }
     // O tipo do OGG não começa por "audio" em todos os celulares.
     val choose = { picker.launch(arrayOf("audio/*", "application/ogg")) }
-    LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), state.scroll.getValue(Shelf.PHONE)) {
+    val scroll = state.scroll.getValue(Shelf.PHONE)
+    LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
         item("escolher", { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
                 if (files.isEmpty()) Text(stringResource(R.string.phone_empty), style = RessoaType.material.bodyMedium, color = m.resting)

@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,8 +52,9 @@ import kotlinx.coroutines.launch
  * Gaveta que sobe da borda de baixo para uma escolha longa. Não escurece a tela nem tapa o palco: dá para ver e ouvir o efeito de cada
  * escolha antes de fechar.
  *
- * Fecha com o botão, puxando para baixo ou com o gesto de voltar, que ela acompanha. [panel] recebe os ajustes de quem chama, como a
- * área de onde a areia desvia.
+ * Fecha com o botão, puxando para baixo ou com o gesto de voltar, que ela acompanha. Em tela larga fica do lado dos controles e toma o
+ * lugar deles: no meio, deixaria botões aparecendo pela metade. [panel] recebe os ajustes de quem chama, como a área de onde a areia
+ * desvia.
  */
 @Composable
 fun PlateSheet(
@@ -88,12 +91,16 @@ fun PlateSheet(
         }
     }
     val m = Ressoa.material
-    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val room = when {
+            !isWide(maxWidth, maxHeight) -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxHeight * share)
+            // No celular deitado a altura é pouca: só o cabeçalho da tela continua à vista.
+            maxHeight < 560.dp -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).height(maxHeight - 56.dp)
+            else -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).heightIn(max = maxHeight * 0.8f)
+        }
         Column(
             panel
-                .widthIn(max = 640.dp)
-                .fillMaxWidth()
-                .heightIn(max = maxHeight * share)
+                .then(room)
                 .onSizeChanged { height = it.height }
                 .graphicsLayer { translationY = away.value * height + pull }
                 .drawBehind {

@@ -50,6 +50,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
+import app.ressoa.design.softEdges
 import app.ressoa.songs.CatalogSong
 import app.ressoa.songs.SongCategory
 import app.ressoa.sound.ui.rememberDeckProgress
@@ -75,7 +76,8 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
         if (shelf == Shelf.PHONE) return@Column PhoneShelf(state, glow)
         val list = remember(state.songs, favorites, shelf) { state.on(shelf, favorites) }
         key(shelf) {
-            LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), state.scroll.getValue(shelf)) {
+            val scroll = state.scroll.getValue(shelf)
+            LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
                 var category: SongCategory? = null
                 list.forEachIndexed { i, song ->
                     if (shelf.categories.size > 1 && song.category != category) {

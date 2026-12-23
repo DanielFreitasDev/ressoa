@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +32,7 @@ import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.plateScroll
 
 /** O que uma caixinha pode dizer que alcança. */
 private val LIMITS = 20.0..300.0
@@ -65,7 +64,7 @@ internal fun ColumnScope.HzPad(
         color = if (typed.length < 2 || valid) m.resting else m.warning,
     )
     Column(
-        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).widthIn(max = 460.dp)
+        Modifier.weight(1f, fill = false).plateScroll().widthIn(max = 460.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

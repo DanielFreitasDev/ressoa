@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +40,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
@@ -234,7 +233,7 @@ private fun PianoState.center(range: IntRange) = reveal((range.first + range.las
 internal fun AboutPanel(song: CatalogSong) {
     val m = Ressoa.material
     val english = Ressoa.english
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().plateScroll().padding(horizontal = 20.dp, vertical = 8.dp)) {
         Text(song.curiosity.get(english), style = RessoaType.material.bodyLarge, color = m.grain)
         val small = Modifier.padding(top = 6.dp)
         Text(stringResource(R.string.about_key, song.key.label(english)), small, style = RessoaType.material.bodyMedium, color = m.resting)

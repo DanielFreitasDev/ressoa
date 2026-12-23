@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +36,7 @@ import app.ressoa.design.PlateTabs
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.plateScroll
 import app.ressoa.playback.OutputRoute
 import app.ressoa.visual.android.LocalStage
 import java.util.Locale
@@ -73,7 +72,7 @@ fun SpeakerScreen(state: SpeakerState, onBack: () -> Unit, modifier: Modifier = 
                 SpeakerTab.SPOT, SpeakerTab.SHAKE, SpeakerTab.GUARD -> Bench(state, route, here, sounding)
                 SpeakerTab.SYNC -> SyncBench(state, here)
                 SpeakerTab.SAVED -> Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
+                    Modifier.fillMaxWidth().plateScroll(), horizontalAlignment = Alignment.CenterHorizontally,
                 ) { SavedSpeakers(state, route.key) }
             }
         }
@@ -94,7 +93,7 @@ private fun KeepAwake(on: Boolean) {
 @Composable
 private fun NoSpeaker(state: SpeakerState, route: OutputRoute) {
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().plateScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Deitado, um desenho menor deixa ver que há mais coisa embaixo.
         val tall = LocalConfiguration.current.screenHeightDp >= 500
         PhoneOnSpeaker(Modifier.fillMaxWidth().height(if (tall) 190.dp else 104.dp), phone = false)

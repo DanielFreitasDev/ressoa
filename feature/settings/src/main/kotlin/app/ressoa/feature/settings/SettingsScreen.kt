@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +36,7 @@ import app.ressoa.design.PlateToggle
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
 import kotlin.math.roundToInt
 
@@ -51,7 +50,7 @@ fun SettingsScreen(
     val m = Ressoa.material
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         PlateHeader(stringResource(R.string.settings_title), links.back)
-        Column(Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
+        Column(Modifier.widthIn(max = 640.dp).plateScroll().navigationBarsPadding().padding(bottom = 24.dp)) {
             Themes(settings.theme) { theme -> change { it.copy(theme = theme) } }
             PlateToggle(
                 stringResource(R.string.settings_reduce), settings.reduceEffects, { on -> change { it.copy(reduceEffects = on) } },

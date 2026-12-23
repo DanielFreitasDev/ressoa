@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -47,6 +45,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StageFrame
+import app.ressoa.design.plateScroll
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -83,7 +82,7 @@ private fun SyncControls(state: SpeakerState, here: Speaker?, sizes: PlateSizes)
                 QuietAction(stringResource(R.string.sync_blind), RessoaIcons.Volume, state::startBlind)
             }
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f, fill = false).plateScroll()) {
             Text(
                 when {
                     state.blindFailed -> stringResource(R.string.sync_blind_failed)

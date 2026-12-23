@@ -65,6 +65,9 @@ class PlateSizes(
 /** Tela deitada e baixa, ou larga como a de um tablet: cabem duas colunas. */
 fun isWide(width: Dp, height: Dp): Boolean = width > height && height < 560.dp || width >= 840.dp
 
+/** A coluna dos controles quando há duas, e também a da gaveta que os cobre. */
+internal fun sideWidth(width: Dp): Dp = minOf(width * 0.48f, 460.dp)
+
 /**
  * A armação das áreas com palco: ele em cima e os controles embaixo, ao alcance do polegar; deitado, ele à esquerda e os controles
  * à direita. [controls] recebe as alturas e o ajuste do painel de que a areia desvia.
@@ -80,7 +83,7 @@ fun StageFrame(modifier: Modifier = Modifier, stage: @Composable (Modifier) -> U
             Row(Modifier.fillMaxSize()) {
                 stage(Modifier.weight(1f).fillMaxHeight())
                 Controls(
-                    Modifier.width(minOf(this@BoxWithConstraints.maxWidth * 0.48f, 460.dp)).fillMaxHeight()
+                    Modifier.width(sideWidth(this@BoxWithConstraints.maxWidth)).fillMaxHeight()
                         .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
                 ) {
                     controls(

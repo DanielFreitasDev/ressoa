@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +68,7 @@ import app.ressoa.design.SongShape
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.plateScroll
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Deck
 import app.ressoa.playback.DeckState
@@ -385,7 +384,7 @@ private fun sleepMinutes(state: SongsState): Int? {
 private fun SleepSheet(state: SongsState, visible: Boolean, onDismiss: () -> Unit) {
     val at by state.sleepAt.collectAsStateWithLifecycle()
     PlateSheet(visible, stringResource(R.string.sleep_title), onDismiss) {
-        Column(Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState())) {
+        Column(Modifier.widthIn(max = 640.dp).plateScroll()) {
             if (at != null) PlateRow(stringResource(R.string.sleep_off), onClick = { state.sleepIn(null); onDismiss() }, end = {})
             for (minutes in SLEEP_MINUTES) {
                 PlateRow(
