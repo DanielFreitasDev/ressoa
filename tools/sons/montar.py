@@ -30,6 +30,7 @@ from instrumentos import LISTA, POR_ID, Instrumento, Tomada
 NIVEL_ARQUIVO = -24.0
 NIVEL_BATIDA = -20.0   # o mesmo, para as peças de bateria (janela de 100 ms)
 PICO_MAXIMO = -1.2
+CRISTA_MAXIMA = 16.5   # dB do pico acima do volume, em cada lado; além disso, um golpe forte faz o limitador do app baixar a música toda
 ATAQUE_LENTO = 0.12     # segundos até 6 dB abaixo do volume pleno
 RUIDO_ACEITO = -40.5   # golpes sem altura: acima disso, procura outra repetição
 RUIDO_ALVO = -58.0     # dB em relação à nota
@@ -307,8 +308,22 @@ def monta_camada(ins: Instrumento, por_camada: dict[int, dict[int, list[Tomada]]
     return zonas
 
 
+def doma_estalo(x: np.ndarray, janela: float) -> np.ndarray:
+    """Baixa só o estalo da baqueta que passa da crista máxima. O ganho desce e volta em 3 ms, e o resto da nota não muda."""
+    lado = 0.0 if x.shape[1] == 2 else 3.0  # o motor toca o mono 3 dB mais baixo em cada lado
+    teto = 10 ** ((comum.lufs_janela(x, janela) + CRISTA_MAXIMA + lado) / 20)
+    nivel = np.abs(signal.resample_poly(x, 4, 1, axis=0)).reshape(len(x), -1).max(axis=1)
+    if nivel.max() <= teto:
+        return x
+    n = int(0.0015 * TAXA)
+    ganho = ndimage.minimum_filter1d(np.minimum(1.0, teto / np.maximum(nivel, 1e-9)), 2 * n + 1)
+    pesos = np.hanning(2 * n + 3)[1:-1]
+    return x * np.convolve(np.pad(ganho, n, mode="edge"), pesos / pesos.sum(), mode="valid")[:, None]
+
+
 def grava(caminho, x: np.ndarray, janela: float) -> float:
     """Escreve o FLAC no nível de arquivo e devolve o gainDb que leva ao alvo."""
+    x = doma_estalo(x, janela)
     ganho = NIVEL_ARQUIVO - comum.lufs_janela(x, janela)
     ganho = min(ganho, PICO_MAXIMO - comum.pico_verdadeiro(x))
     y = x * 10 ** (ganho / 20)

@@ -156,7 +156,7 @@
    "high": 96,
    "velLow": 76,
    "velHigh": 127,
-   "gainDb": 8.15,
+   "gainDb": 6.0,
    "frames": 90265,
    "channels": 1
   },
