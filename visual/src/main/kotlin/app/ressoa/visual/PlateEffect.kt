@@ -48,6 +48,11 @@ class PlateEffect : GlEffect {
     private var color = LinearColor(1f, 1f, 1f)
     private var colorReady = false
     private var quietSeconds = 0f
+    private var beats = 0
+
+    /** Parte dos grãos que a batida joga para o alto neste quadro. */
+    private var jolt = 0f
+    private var sinceBeat = 9f
 
     // Depois que a chapa para, os grãos ainda levam um instante para cair e perder a cor.
     override val resting: Boolean get() = !needsSettling && quietSeconds > 5f
@@ -109,7 +114,10 @@ class PlateEffect : GlEffect {
             repeat(40) { step(settings, unit, cx, cy, 1f / 60f, count, reset = false, drive = 0f) }
         }
         val steps = if (dt > 0.012f) 2 else 1
-        repeat(steps) { step(settings, unit, cx, cy, dt / steps, used, reset = false, drive = drive) }
+        repeat(steps) {
+            step(settings, unit, cx, cy, dt / steps, used, reset = false, drive = drive)
+            jolt = 0f
+        }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
         brushed.bake(width, height, settings.density)
@@ -120,9 +128,23 @@ class PlateEffect : GlEffect {
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val loud = sqrt(frame.level.coerceIn(0f, 1f))
+        val music = modes.lead.active
+        // Na música quem treme a chapa é a batida: entre uma e outra ela quase para, e a areia assenta na linha.
+        // Figura recém-trocada treme mais, para os grãos chegarem logo ao lugar novo.
+        val hurry = 0.9f * exp(-modes.figureAge / 0.22f)
+        sinceBeat = if (frame.beatCount != beats) 0f else sinceBeat + dt
+        // Sem batida por perto não há o que esperar: a nota sozinha treme a chapa.
+        val still = if (sinceBeat < 0.9f) 0.05f else 0.42f
+        val shake = if (music) min(1f, loud * (still + 0.80f * frame.beat * frame.beat + 0.30f * frame.build + hurry)) else loud
+        jolt = when {
+            !music || frame.beatCount == beats -> 0f
+            else -> 0.10f + 0.22f * frame.beat
+        }
+        if (modes.lead.dropped) jolt = 0.9f
+        beats = frame.beatCount
         val rise = 1f - exp(-dt / 0.05f)
-        val fall = 1f - exp(-dt / 0.22f)
-        drive += (loud - drive) * if (loud > drive) rise else fall
+        val fall = 1f - exp(-dt / if (music) 0.05f else 0.22f)
+        drive += (shake - drive) * if (shake > drive) rise else fall
         energy += ((if (loud > 0.01f) 1f else 0f) - energy) * (1f - exp(-dt / if (loud > 0.01f) 0.18f else 0.9f))
         var noisy = 0f
         var total = 1e-6f
@@ -130,10 +152,12 @@ class PlateEffect : GlEffect {
             noisy += frame.voices[i].noise * frame.voices[i].level
             total += frame.voices[i].level
         }
+        // O chiado dos pratos não pode apagar a figura da música.
+        if (music) noisy = 0f
         noise += ((noisy / total).coerceIn(0f, 1f) - noise) * rise
         quietSeconds = if (loud > 0.01f || settings.touchForce > 0f) 0f else quietSeconds + dt
         if (frame.voiceCount > 0 && loud > 0.01f) {
-            val wanted = settings.theme.note(frame.leadMidi)
+            val wanted = settings.theme.note(if (music && modes.lead.hz > 0) modes.lead.midi else frame.leadMidi)
             color = if (colorReady) color.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
             colorReady = true
         } else if (!colorReady) {
@@ -160,6 +184,7 @@ class PlateEffect : GlEffect {
         simulate.set("uDt", dt)
         simulate.set("uDrive", drive * if (s.reduced) 0.6f else 1f)
         simulate.set("uNoise", noise)
+        simulate.set("uJolt", jolt * if (s.reduced) 0.3f else 1f)
         simulate.set("uHalfWave", modes.halfWave)
         simulate.set("uUnit", unit)
         simulate.set("uGrain", grainSize(s))
@@ -275,7 +300,7 @@ layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uCount, uFrame, uReset, uCoveredCount;
-uniform float uDt, uDrive, uNoise, uHalfWave, uUnit, uGrain;
+uniform float uDt, uDrive, uJolt, uNoise, uHalfWave, uUnit, uGrain;
 uniform vec2 uMin, uMax;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
@@ -331,6 +356,12 @@ void main() {
       v.xy += home * away * uDt * 40.0 * (0.4 + uDrive) * (1.0 - uNoise);
     }
     v.xy *= exp(-uDt * (shake > grip ? 6.5 : 26.0));
+    // A batida bate na chapa por baixo: parte da areia salta quase reto e volta para a mesma linha.
+    if (uJolt > 0.0 && rand(s) < uJolt) {
+      float turn = rand(s) * 2.0 * PI;
+      v.xy += vec2(cos(turn), sin(turn)) * rand(s) * 0.16 * min(1.0, 3.0 * uHalfWave);
+      v.z = max(v.z, (0.25 + 0.75 * rand(s)) * (0.30 + 0.45 * uJolt));
+    }
   } else {
     v.z -= 5.2 * uDt;
     v.xy *= exp(-uDt * 1.2);

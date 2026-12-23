@@ -43,8 +43,71 @@ class PlateModes {
     /** Ordem da placa para uma frequência. Cresce menos que na física, para 22 kHz ainda caber em linhas visíveis. */
     fun order(hz: Double): Double = ORDER_AT_60 * (hz.coerceAtLeast(0.5) / 60.0).pow(EXPONENT)
 
+    /** Quem escolhe a figura na música. Ela leva quase meio segundo para se formar: trocada logo, só se veria poeira. */
+    val lead = MusicLead(hold = 1.2f)
+
+    /** Frequência da figura que a música desenha agora, ou 0 fora dela. */
+    var figureHz = 0.0
+        private set
+    private var lastBuild = 0f
+
+    /** Segundos desde que ela mudou. */
+    var figureAge = 0f
+        private set
+
     fun update(frame: SoundFrame) {
         target.fill(0f)
+        lead.update(frame)
+        val energy = if (lead.active) followMusic(frame) else followVoices(frame)
+        if (energy > 0f) for (i in target.indices) target[i] = target[i] / energy
+        if (energy == 0f && count == 0) {
+            excite(frame.idleHz, 1f)
+            target.copyInto(weight)
+        }
+        // A placa tem inércia: o desenho antigo some enquanto o novo cresce. Em silêncio o último desenho fica.
+        if (energy > 0.001f) {
+            // No drop não há passagem: a figura nova já está lá quando a areia cai.
+            val k = if (lead.active && lead.sinceDrop < 0.4f && figureAge == 0f) 1f else 1f - exp(-frame.delta / 0.09f)
+            for (i in weight.indices) weight[i] += (target[i] - weight[i]) * k
+        }
+        select()
+    }
+
+    /**
+     * Com a música inteira soando, uma nota só faz a figura: dez vozes disputando os modos dariam uma mancha. Na subida antes do drop as
+     * linhas vão ficando mais finas, um degrau de cada vez, e no drop a figura abre de novo.
+     */
+    private fun followMusic(frame: SoundFrame): Float {
+        figureAge += frame.delta
+        val climb = (frame.build * CLIMB_STEPS).toInt().toDouble() / CLIMB_STEPS
+        val wanted = lead.hz * 2.0.pow(climb * CLIMB_OCTAVES)
+        // As notas do drop chegam uns milésimos depois dele: vale esperar por elas para trocar uma vez só.
+        val ready = figureAge >= SHORTEST && lead.sinceDrop > 0.03f && !dropIsNear(frame)
+        lastBuild = frame.build
+        if (wanted > 0.0 && wanted != figureHz && (figureHz == 0.0 || ready)) {
+            figureHz = wanted
+            figureAge = 0f
+        }
+        if (figureHz == 0.0) return 0f
+        excite(figureHz, 1f)
+        val timbre = 0.5f
+        if (lead.square > 0f || lead.triangle > 0f) excite(figureHz * 3, timbre * (lead.square * 0.42f + lead.triangle * 0.16f))
+        if (lead.saw > 0f) {
+            excite(figureHz * 2, timbre * lead.saw * 0.5f)
+            excite(figureHz * 3, timbre * lead.saw * 0.3f)
+        }
+        return 1f
+    }
+
+    /** Nos últimos instantes da subida a figura espera: trocada agora, ela seguraria a do drop. */
+    private fun dropIsNear(frame: SoundFrame): Boolean {
+        val climbed = frame.build - lastBuild
+        return frame.build > 0.5f && climbed > 0f && (1f - frame.build) / climbed * frame.delta < SHORTEST
+    }
+
+    /** Ondas e notas ao vivo: tudo que soa entra no desenho. */
+    private fun followVoices(frame: SoundFrame): Float {
+        figureHz = 0.0
         var energy = 0f
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
@@ -62,17 +125,7 @@ class PlateModes {
                 excite(v.hz * 3, v.level * v.saw * 0.3f)
             }
         }
-        if (energy > 0f) for (i in target.indices) target[i] = target[i] / energy
-        if (energy == 0f && count == 0) {
-            excite(frame.idleHz, 1f)
-            target.copyInto(weight)
-        }
-        // A placa tem inércia: o desenho antigo some enquanto o novo cresce. Em silêncio o último desenho fica.
-        if (energy > 0.001f) {
-            val k = 1f - exp(-frame.delta / 0.09f)
-            for (i in weight.indices) weight[i] += (target[i] - weight[i]) * k
-        }
-        select()
+        return energy
     }
 
     private fun excite(hz: Double, level: Float) {
@@ -159,5 +212,10 @@ class PlateModes {
         private const val ORDER_AT_60 = 5.0
         private const val EXPONENT = 0.818
         private const val MIN_SHARPNESS = 9.0
+
+        /** Na música, o menor tempo de uma figura, em segundos. */
+        const val SHORTEST = 0.55f
+        private const val CLIMB_STEPS = 8
+        private const val CLIMB_OCTAVES = 1.6
     }
 }
