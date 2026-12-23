@@ -1,0 +1,42 @@
+{
+ "fonte": "070-peixe-vivo",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "51",
+   "em": 1440,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "18",
+   "ate": "51",
+   "em": 26400,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "46",
+   "ate": "51",
+   "em": 42720,
+   "transpoe": 7
+  }
+ ],
+ "excecoes": []
+}
