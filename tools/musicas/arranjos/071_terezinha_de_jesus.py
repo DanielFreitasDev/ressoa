@@ -8,7 +8,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
-from levadas import baixo, camada, contracanto, dedilhado, segunda_voz, sem_choques
+from levadas import baixo, camada, contracanto, dedilhado, segue_acorde, segunda_voz, sem_choques
 
 BARRA = F(3)
 ESTROFE = 8 * BARRA
@@ -30,19 +30,6 @@ def em_fila(t: F, notas: list[tuple], transpoe: int) -> list[Som]:
         if altura is not None:
             saida.append(Som(t, F(dura), altura + transpoe))
         t += F(dura)
-    return saida
-
-
-def segue_acorde(sons: list[Som], harmonia: list) -> list[Som]:
-    """A levada de valsa dá um baixo por compasso. Se o acorde troca no meio e a nota não é dele, o baixo vai para o novo."""
-    saida = []
-    for s in sons:
-        for t, acorde in harmonia:
-            if s.inicio < t < s.fim and s.altura % 12 not in (acorde.grave, *acorde.classes):
-                perto = min((n for n in range(s.altura - 6, s.altura + 6) if n % 12 == acorde.grave), key=lambda n: abs(n - s.altura))
-                saida.append(replace(s, duracao=t - s.inicio))
-                s = Som(t, s.fim - t, perto)
-        saida.append(s)
     return saida
 
 
@@ -86,7 +73,8 @@ def monta() -> Arranjo:
     harpa.poe(sem_choques(dedilhado("valsa", harmonia, maos_dadas, ultimo, (50, 67), tudo, ondas), tudo))
     # três notas soltas lá em cima abrem a história
     harpa.poe([Som(F(t), F(3), n, -4) for t, n in ((1, 76), (4, 77), (7, 74))])
-    grave.poe(segue_acorde(baixo("valsa", harmonia, um, ultimo, (33, 48)), harmonia))
+    # nas duas cadências o baixo vai para o Mi mesmo com o Si cabendo no acorde: a chegada ao Lá fica mais firme
+    grave.poe(segue_acorde(baixo("valsa", harmonia, um, ultimo, (33, 48)), harmonia, firmes=(dois + 6 * BARRA + 1, maos_dadas + 1)))
 
     # segunda estrofe: "o primeiro foi seu pai, o segundo seu irmão, o terceiro foi aquele..."
     fagote.poe(sem_choques(em_fila(dois, PAI, TOM - 12), tudo), forca=5)
@@ -130,4 +118,5 @@ def monta() -> Arranjo:
     a.respira(maos_dadas - 1, 0.85, F(2))
     a.andamento(maos_dadas - 1, 96)
     a.desliza(maos_dadas - 1, ultimo, 66)
+    a.acorde_final(4.7)
     return a

@@ -138,4 +138,5 @@ def monta() -> Arranjo:
     a.andamento(REFRAO_2 + BARRA, 136)
     a.andamento(REFRAO_3 + BARRA, 134)
     a.desliza(CODA - em(2), CODA, 92)
+    a.acorde_final(4.8)
     return a

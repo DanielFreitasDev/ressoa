@@ -94,11 +94,14 @@ def monta() -> Arranjo:
         fagote.poe(toca(corta(baixo, de, ate), 0.85), onde - de)
         violao.poe(toca(corta(acordes, de, ate), 0.9), onde - de)
 
+    # na entrada do canto grave o acompanhamento deixa o Fá sustenido agudo, que soaria por cima da melodia no mesmo timbre
+    violao.sons = [s for s in violao.sons if not (c(13) <= s.inicio < c(14) and s.altura == 66)]
     canta = lambda de, ate: [s for s in solo if de <= s.inicio < ate]
     sobe = lambda sons: [Som(s.inicio, s.duracao, s.altura + (12 if s.altura + 12 <= 88 else 0), s.forca) for s in sons]
     # oboé: segunda frase do canto, o coro inteiro e a volta
     oboe.poe(sobe(canta(c(17), c(20) + F(1, 4))), forca=-2)
-    oboe.poe(sobe(coro_1 + coro_2))
+    # a nota que não cabe uma oitava acima fica só com o violão: descer sozinha furava a frase
+    oboe.poe(sobe([s for s in coro_1 + coro_2 if s.altura + 12 <= 88]))
     oboe.poe(sobe(canta(VOLTA + c(13), VOLTA + c(20) + F(1, 4))))
     # viola: por baixo do canto; no ritornelo e na casa 2, a segunda voz da mão direita
     viola.poe(contracanto(harmonia, c(13), c(20), (55, 67), solo, F(2)))

@@ -83,6 +83,8 @@ def monta() -> Arranjo:
     a.melodia(c(23), c(23) + 2, em(38), transpoe=EM_MI)
     a.melodia(c(23) + 2, c(24), em(38) + 2, transpoe=EM_MI - 12)
     toca_barras([(25, 26, EM_MI - 12), (25, 27, EM_MI - 12), (27, 30, EM_MI)], em(39))
+    # o quarto compasso da volta fecha em Si natural, como em c.abc: na Ricordi (página 15) o Si sustenido leva a mais desenvolvimento,
+    # e aqui a música vai direto para a coda em Mi
     toca_barras([(31, 32, EM_MI), (31, 34, EM_MI)], VOLTA)
     toca_barras([(34, 36, EM_MI + 12), (36, 43, EM_MI)], CODA)
     a.melodia(c(43), f.fim, em(58), transpoe=EM_MI)

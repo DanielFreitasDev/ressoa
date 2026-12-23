@@ -6,7 +6,7 @@ A melodia vem da fonte; a harmonia da primeira volta é a de costume. O refrão 
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
-from levadas import TRIANGULO, TRIANGULO_MUDO, acordes, baixo, contracanto, dedilhado, segunda_voz, sem_choques
+from levadas import TRIANGULO, TRIANGULO_MUDO, acordes, baixo, contracanto, dedilhado, segue_acorde, segunda_voz, sem_choques
 
 BARRA = F(2)
 VOLTA = 8 * BARRA
@@ -72,10 +72,15 @@ def monta() -> Arranjo:
     harmonia += a.acordes(em_re(SIMPLES), um) + a.acordes(em_re(CHEIA), dois) + a.acordes(em_re("C7 | C7 | F G7 | C"), refrao)
     harmonia += a.acordes(em_re(NO_CEU), tres) + a.acordes(em_re(CHEIA), quatro) + a.acordes(em_re("C | G7 | C | C"), cai)
 
+    def cadencia(de: F, ate: F) -> list[Som]:
+        """O baixo do refrão, que no compasso de dois acordes vai para o Lá do segundo."""
+        sons = segue_acorde(baixo("baiao", harmonia, de, ate, (38, 52)), harmonia)
+        return [Som(s.inicio, s.duracao, s.altura + 12 if s.altura < 38 else s.altura, s.forca) for s in sons]
+
     # abertura: a rabeca puxa o refrão e a zabumba entra atrás
     rabeca.poe(em_fila(F(0), REFRAO), forca=-2)
     festa.poe(baiao(F(0), 2, zabumba=False) + baiao(2 * BARRA, 2))
-    grave.poe(baixo("baiao", harmonia, 2 * BARRA, um, (38, 52)))
+    grave.poe(cadencia(2 * BARRA, um))
 
     for t in (um, dois):
         festa.poe(baiao(t, 8))
@@ -87,7 +92,7 @@ def monta() -> Arranjo:
     rabeca.poe(em_fila(refrao, REFRAO), forca=4)
     pife.poe(em_fila(refrao, REFRAO, 12))
     violao.poe(acordes("baiao", harmonia, refrao, tres, (54, 71)))
-    grave.poe(baixo("baiao", harmonia, refrao, tres, (38, 52)))
+    grave.poe(cadencia(refrao, tres))
     festa.poe(baiao(refrao, 4, forca=2) + [Som(refrao + k * BARRA + q, F(1, 4), PALMA, -2) for k in range(4) for q in (F(3, 4), F(3, 2))])
 
     # terceira volta: o balão lá no alto, só o triângulo por baixo
@@ -138,4 +143,5 @@ def monta() -> Arranjo:
     a.andamento(cai + 1, 90)
     a.desliza(cai + 1, cai + 4, 66)
     a.andamento(tombo, 96)
+    a.acorde_final(2.2)
     return a

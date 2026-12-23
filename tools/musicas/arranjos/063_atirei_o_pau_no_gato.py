@@ -125,4 +125,5 @@ def monta() -> Arranjo:
     a.andamento(fim_das_voltas - 1, 104)
     a.desliza(fim_das_voltas, fim_das_voltas + 4, 74)
     a.andamento(fim_das_voltas + 6, 104)
+    a.andamento(a.fim - 1, 29)  # segura o golpe final
     return a

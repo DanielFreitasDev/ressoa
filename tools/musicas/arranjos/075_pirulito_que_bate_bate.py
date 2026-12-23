@@ -3,6 +3,7 @@
 A melodia e a cifra vêm das fontes. Quatro voltas: as palmas, o conjunto, a estrofe triste em sinos e a corrida, um tom acima.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
@@ -63,7 +64,9 @@ def monta() -> Arranjo:
     cavaco.poe(sem_choques(acordes("marcha", harmonia, dois, triste, (60, 76), canto), canto))
     cavaco.poe(sem_choques(acordes("samba", harmonia, corre, eco, (60, 76), canto), canto))
     clarinete.poe(segunda_voz(voltas[1], harmonia, MAIOR))
-    clarinete.poe(segunda_voz(voltas[3], harmonia, [(n + 2) % 12 for n in MAIOR]))
+    corrida = segunda_voz(voltas[3], harmonia, [(n + 2) % 12 for n in MAIOR])
+    # a anacruse cai no Lá com sétima: Dó sustenido, e não Ré
+    clarinete.poe([replace(s, altura=s.altura - 1) if s.inicio == corre - meia and s.altura % 12 == 2 else s for s in corrida])
     # a estrofe triste: o vibrafone segura os acordes e a celesta pinga por cima
     vibra.poe(sem_choques(camada(harmonia, triste, corre, (53, 70)), canto))
     gotas = [(F(1, 2), F(1), 1, 0), (F(1), F(1), 2, -2), (F(3, 2), F(1), 3, -4)]

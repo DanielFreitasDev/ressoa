@@ -61,7 +61,7 @@ def monta() -> Arranjo:
 
     estrofe = "Bb | F7 | F7 | Bb"
     roda = "Bb | F7 | F7 | Bb"
-    estrofe2 = "Bb G7 | Cm7 F7 | Cm7 F7 | Bb"
+    estrofe2 = "Bb Gm7 | Cm7 F7 | Cm7 F7 | Bb"
     roda2 = "Bb Bb7 | Eb F7 | Cm7 F7 | Bb"
     texto = f"Bb | F7 | {estrofe} | {estrofe} | {roda} | {roda} | {estrofe2} | {estrofe2} | {roda2} | {roda2} | {roda2} | Bb"
     curta = progressao(texto, MEIA)

@@ -47,7 +47,7 @@ def ziguezague(t: F, forca: int = 0) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("069-escravos-de-jo")
     a = Arranjo(69, "escravos-de-jo", "Escravos de Jó", "Escravos de Jó (Job's Slaves, a stone-passing game)", "brasil-infantil",
-                tom=(10, False), formula=(2, 4), bpm=100, fonte=f,
+                tom=(10, False), formula=(2, 4), bpm=101, fonte=f,
                 curiosidade_en="Villa-Lobos harmonized this song in his Guia Prático (Practical Guide), in the 1930s.")
     um = 4 * BARRA
     dois = um + RODADA
@@ -167,4 +167,6 @@ def monta() -> Arranjo:
     a.andamento(zas, 112)
     a.desliza(zas, ultimo, 72)
     a.andamento(ultimo + 1, 104)
+    a.andamento(a.fim - 1, 29)  # segura o golpe final
+    a.acorde_final(2)
     return a

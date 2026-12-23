@@ -76,6 +76,9 @@ def monta() -> Arranjo:
     for de, ate, chao in ((alto, trio, 62), (trio, inicio_volta, 59), (inicio_volta, volta, 60), (volta, volta_alta, 58), (volta_alta, coda, 62)):
         cavaco.poe(sem_choques(acordes("maxixe", harmonia, de, ate, (chao, chao + 14), canto, ritmo=maxixe), canto))
 
+    # c. 39 e 47: o violão passa por Sol natural no fim do compasso, e o cavaquinho larga o Sol sustenido
+    passa = [trio + k * BARRA + F(3, 2) for k in (2, 10)]
+    cavaco.sons = [s for s in cavaco.sons if not (s.inicio in passa and s.altura % 12 == 8)]
     # flauta: no trio, a oitava escrita no piano, menos onde passaria do agudo dela; na volta, dobra o tema grave
     agudos = {trio + 5 * BARRA, inicio_volta - BARRA}
     for s in meio:

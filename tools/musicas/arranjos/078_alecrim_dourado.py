@@ -7,7 +7,7 @@ com viola em segunda voz e outra harmonia.
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
-from levadas import CAIXA, GANZA, TRIANGULO, TRIANGULO_MUDO, _passos, acordes, baixo, dedilhado, segunda_voz, sem_choques
+from levadas import CAIXA, GANZA, TRIANGULO, TRIANGULO_MUDO, _passos, acordes, baixo, dedilhado, segue_acorde, segunda_voz, sem_choques
 
 BARRA = F(2)
 TOM = 2  # de Dó para Ré, o tom das cordas soltas do violino
@@ -55,7 +55,7 @@ def monta() -> Arranjo:
 
     violao.poe(sem_choques(dedilhado("ciranda", harmonia, F(0), ultimo, (50, 69), canto), canto))
     grave.poe(baixo("ciranda", harmonia, um + 10, flor, (33, 50)))
-    grave.poe(baixo("baiao", harmonia, flor, ultimo, (33, 50)))
+    grave.poe(segue_acorde(baixo("baiao", harmonia, flor, ultimo, (33, 50)), harmonia))
     chique = [(F(1, 2), F(1, 4), 2), (F(3, 4), F(1, 4), -6), (F(3, 2), F(1, 4), 0)]
     cavaco.poe(sem_choques(acordes("baiao", harmonia, flor, dois, (62, 77), canto, ritmo=chique), canto))
     cavaco.poe(sem_choques(acordes("baiao", harmonia, flor2 - 2, ultimo, (62, 77), canto, ritmo=chique), canto))
@@ -107,4 +107,5 @@ def monta() -> Arranjo:
     a.respira(eco, 0.85, F(3, 2))
     a.andamento(eco, 88)
     a.desliza(eco, ultimo, 64)
+    a.acorde_final(4.7)
     return a

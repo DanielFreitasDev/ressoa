@@ -46,7 +46,7 @@ def monta() -> Arranjo:
     a.fermata(F(5, 2))
 
     simples = "F | F | F | F | F | C7 | Bb | F | F | F | F | F | Dm | C7 | C7 | F"
-    colorida = "F | Dm | F | F7 | Dm | C7 | Bb | F C7 | F | Dm | F | F7 | Dm | Gm7 C7 | C7 | F"
+    colorida = "F | Dm | F | F7 | Dm | C7 | Bb | F | F | Dm | F | F7 | Dm | Gm7 C7 | C7 | F"
     harmonia = a.acordes(progressao("F | F", BARRA))
     harmonia += a.acordes(progressao(simples, BARRA), um)
     harmonia += a.acordes(progressao(colorida, BARRA), dois)
@@ -119,4 +119,5 @@ def monta() -> Arranjo:
     a.respira(eco, 0.85, F(3, 2))
     a.andamento(eco, 80)
     a.desliza(eco, eco + 2 * BARRA, 62)
+    a.acorde_final(2.4)
     return a

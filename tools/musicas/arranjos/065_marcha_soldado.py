@@ -131,8 +131,8 @@ def monta() -> Arranjo:
     ultimo = longe + 4 * BARRA
     tuba.poe(toca(baixo("marcha", harmonia, longe, ultimo, (33, 48)), 0.7))
     tuba.poe([Som(ultimo, F(3), 41, -4)])
-    trompa.poe([Som(ultimo, F(3), n, -4) for n in (57, 60, 65)])
-    lira.poe([Som(ultimo + 2, F(2), 89, 0), Som(ultimo + 2, F(2), 93, -4)])
+    trompa.poe([Som(ultimo, F(3), n, 8) for n in (57, 60, 65)])
+    lira.poe([Som(ultimo + 2, F(2), 89, 14), Som(ultimo + 2, F(2), 93, 11)])
 
     a.secao(0, "INTRO", "Os tambores chamam")
     a.secao(um, "A", "O pife na frente")

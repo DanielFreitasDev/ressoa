@@ -1,6 +1,7 @@
 """Se Essa Rua Fosse Minha, para caixinha de música, harpa, celesta, violoncelo, cordas e coro. Duas estrofes e uma lembrança.
 
 Melodia e cifras da primeira estrofe vêm da fonte. Na segunda o violoncelo canta junto, uma oitava abaixo, e a harmonia vira modinha.
+Nos compassos 2 e 10 as partituras se dividem: umas repetem o Fá# na sexta nota, outras sobem. Aqui vale a da fonte, que repete.
 """
 
 from fractions import Fraction as F
@@ -94,4 +95,5 @@ def monta() -> Arranjo:
     a.andamento(longe - 1, 80)
     a.desliza(longe, ultimo, 60)
     a.andamento(ultimo + 2, 76)
+    a.acorde_final(4.7)
     return a

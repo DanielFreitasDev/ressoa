@@ -3,6 +3,7 @@
 A melodia e a cifra vêm da fonte. Na segunda volta mudam a harmonia e a segunda voz; o refrão volta uma terceira vez, com todos.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, progressao
@@ -54,6 +55,9 @@ def monta() -> Arranjo:
 
     violao.poe(sem_choques(dedilhado("ciranda", harmonia, F(0), ultimo, (50, 69), canto), canto))
     grave.poe(baixo("ciranda", harmonia, um, ultimo, (33, 50)))
+    # no Mi menor com sétima a quinta da levada bate com o Dó da sanfona: ali o baixo repete o Mi
+    mi_menor = [t + 1 for t, acorde in harmonia if acorde.grave == 4]
+    grave.sons = [replace(s, altura=40) if s.inicio in mi_menor and s.altura % 12 == 11 else s for s in grave.sons]
     # a marimba só toca quando a canoa vira
     molejo = [(F(1, 4), F(1, 4), 0), (F(3, 4), F(1, 4), 2), (F(5, 4), F(1, 4), -2), (F(3, 2), F(1, 4), 2)]
     for de, ate in ((um + refrao, dois - BARRA), (dois + refrao, tres - BARRA), (tres, eco - BARRA)):

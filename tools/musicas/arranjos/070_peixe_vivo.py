@@ -76,7 +76,10 @@ def monta() -> Arranjo:
 
     # violão: polegar no baixo e os outros dedos respondendo
     ponta = [(F(0), F(1), 0, 2), (F(1, 2), F(1, 2), 2, -3), (F(3, 4), F(1, 2), 3, -5), (F(1), F(1), 1, 0), (F(3, 2), F(1, 2), 3, -3), (F(7, 4), F(1, 4), 2, -6)]
-    violao.poe(sem_choques(dedilhado("ciranda", harmonia, um, ultimo, (50, 66), tudo, ponta), tudo))
+    # nos refrões ele abre o acorde devagar, e o desenho miúdo volta com a estrofe
+    aberto = [(F(0), F(2), 0, 2), (F(1, 2), F(3, 2), 1, -4), (F(1), F(1), 2, -1), (F(1), F(1), 3, -3)]
+    for x, y, desenho in ((um, refrao, ponta), (refrao, dois, aberto), (dois, refrao_2, ponta), (refrao_2, tres, aberto), (tres, ultimo, ponta)):
+        violao.poe(sem_choques(dedilhado("ciranda", harmonia, x, y, (50, 66), tudo, desenho), tudo))
     grave.poe(baixo("ciranda", harmonia, refrao, dois, (33, 48), so_tonica=True))
     grave.poe(baixo("ciranda", harmonia, dois, ultimo, (33, 48)))
 

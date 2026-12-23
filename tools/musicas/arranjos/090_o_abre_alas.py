@@ -78,6 +78,8 @@ def monta() -> Arranjo:
     cavaquinho.poe(acordes("marcha", harmonia, V1, PONTE_1, (62, 74), canto, 3, batida))
     cavaquinho.poe(acordes("marcha", harmonia, V3, PONTE_2, (62, 74), canto, 3, batida))
     cavaquinho.poe(acordes("marcha", harmonia, V4, em(80), (62, 76), canto, 3, batida), forca=2)
+    # na anacruse das voltas em Lá menor o trompete já canta Si: o cavaquinho deixa o Dó de fora
+    cavaquinho.sons = [s for s in cavaquinho.sons if not (s.inicio in [v + F(3, 2) for v in (V1, V2, V3)] and s.altura == 72)]
     trompas.poe(acordes("marcha", harmonia, V2, PONTE_1, (52, 66), canto))
     trompas.poe(acordes("marcha", harmonia, V4, em(80), (53, 67), canto), forca=3)
 
