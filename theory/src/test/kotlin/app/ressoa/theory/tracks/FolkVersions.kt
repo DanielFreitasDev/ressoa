@@ -67,7 +67,7 @@ object FolkVersions {
         },
         voices = listOf(
             // Metais abafados respondem com a síncope do tema.
-            motif("synth-brass", ".. ..11 .1 ..11 .. .1 1111 .... ..", Cell("rag", 0, 16), center = 64, gain = -9f, gate = 1.0, pan = 0.3f),
+            motif("synth-brass", ".. ..11 .1 ..11 .. .1 1111 ..11 ..", Cell("rag", 0, 16), center = 64, gain = -9f, gate = 1.0, pan = 0.3f),
         ),
         factPt = "Joplin dedicou a peça a James Brown e seu Clube de Bandolins: não é o James Brown do funk.",
         factEn = "Joplin dedicated the piece to “James Brown and his Mandolin Club”: not the James Brown of funk.",
@@ -98,6 +98,9 @@ object FolkVersions {
         themes = mapOf(
             "passaro" to listOf(bars(5, 12, upbeat = 4.0, trim = 4.0)),
             "passaro2" to listOf(bars(13, 19, upbeat = 4.0), Cut(20, 0.0, 20, 1.0, 1.0, 56.0, hold = 60.0)),
+            "passaro2Alto" to listOf(bars(13, 19, upbeat = 4.0, octave = 1), Cut(20, 0.0, 20, 1.0, 1.0, 56.0, octave = 1, hold = 60.0)),
+            // O último refrão, com a escapada até o Dó♯ agudo antes do fim.
+            "refraoFinal" to listOf(bars(72, 87)),
             "nu" to listOf(bars(5, 12, 2.0, trim = 4.0)),
             "amor" to listOf(bars(20, 27, trim = 4.0)),
             "refrao" to listOf(bars(28, 43)),
@@ -110,25 +113,25 @@ object FolkVersions {
             D/A 16 aar: passaro passaro2 refrao
             K 8 l: nu
             U 8 au: _ amor
-            D/A 16 aar: passaro passaro2 refrao
-            D/B 8 r: refrao
+            D/A 16 aar: passaro passaro2Alto refrao
+            D/B 8 r: refraoFinal
             O 8 af: _ fim
         """,
         layers = with(ClubStyles.ELECTRO_HOUSE) {
             listOf(
                 use(Role.MELODY, "lead-sharp", sound = { it.copy(delay = 0.2f, drive = 0.05f) }),
-                use(Role.HARMONY, "chord-stab", ".. .1 .. 1122 .. .. 2222 22 1.", "...x..x....x..x.", "x..x..x.x..x..x."),
+                use(Role.HARMONY, "chord-stab", ".. .1 .. 1122 .. .. 22.. 22 1.", "...x..x....x..x.", "x..x..x.x..x..x."),
                 use(Role.BASS, "bass-growl", ".1 11 .. 1111 .. .. 2222 22 11", sound = { it.copy(drive = 0.25f) }),
                 use(Role.SUB, "sub", ".1 11 .. 1111 .. .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "lm mm ## mmxx .. ## xxxx xx ml"),
-                use(Role.PAD, "synth-strings", "11 .. 11 ..11 11 11 1111 11 11"),
-                double("synth-brass", ".. .. .. ..11 .. .. 1111 11 ..", semitones = -12, gain = -5f),
+                use(Role.PAD, "synth-strings", "11 .. 11 ..11 11 11 ..11 11 11"),
+                double("synth-brass", ".. .. .. ..11 .. .. 11.. 11 ..", semitones = -12, gain = -5f),
                 double("theremin", ".. .. .. .... 11 .. ..11 11 ..", semitones = 0, gain = -9f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
             // A descida cromática, cortada em pedaços, é o grito agudo do moombahton.
-            motif("square", ".. .. .1 1111 .. .1 1111 11 ..", Cell("passaro", 0, 8), center = 81, gain = -12f, gate = 0.8, pan = 0.35f,
+            motif("square", ".. .. .1 1111 .. .1 11.. 11 ..", Cell("passaro", 0, 8), center = 81, gain = -12f, gate = 0.8, pan = 0.35f,
                 delay = 0.3f),
         ),
         factPt = "O moombahton nasceu em 2009, quando Dave Nada baixou um remix de house de 128 para 108 batidas por minuto.",
@@ -146,6 +149,7 @@ object FolkVersions {
             'c' to "i | bIII | i7 | i7 | bVI | i | iv7 | i",
             'e' to "V | V7 | V | V7",
             'u' to "V | V7 | V | V7",
+            'w' to "i7/7 | iv7/3 | i7/5 | iv7",
             'f' to "i | iv7 i | iv7 V | i",
         ),
         themes = mapOf(
@@ -153,35 +157,38 @@ object FolkVersions {
             "sino2" to barByBar(9, 16),
             "ceu" to barByBar(17, 24),
             "escada" to barByBar(25, 28),
+            "sinoAlto" to barByBar(9, 16, octave = 1),
+            // O mesmo motivo sobre o baixo que desce.
+            "descida" to barByBar(29, 32),
             "fim" to barByBar(14, 15, at = 8.0) + Cut(16, 0.0, 16, 12.0, 1.0, 40.0, hold = 64.0),
         ),
         form = """
-            I 16 o: _ _ sino
+            I 16 o: sino sino
             A 16 sc: sino2 ceu
             U 8 eu: escada escada
             D/A 16 sc: sino2 ceu
             K 16 os: sino sino2
             U 8 eu: escada escada
-            D/A 16 sc: sino2 ceu
+            D/A 16 sew: sinoAlto escada descida
             D/B 8 c: ceu
             O 8 of: _ fim
         """,
         layers = with(ClubStyles.FUTURE_BASS) {
             listOf(
                 use(Role.MELODY, "bell"),
-                use(Role.HARMONY, "supersaw", ".... ..22 .. 1111 .... .. 1111 22 2.", "X.x.x.X.x.x.X.x.", "X-..x.x.X-..x.x."),
-                use(Role.ARPEGGIO, "pluck", ".... 1111 11 .... ..11 11 2222 22 1.", "0-1-2-3-2-1-2-3-", "0.12.3.20.12.3.1"),
+                use(Role.HARMONY, "supersaw", ".... ..22 .. 1111 .... .. 11.. 22 2.", "X.x.x.X.x.x.X.x.", "X-..x.x.X-..x.x."),
+                use(Role.ARPEGGIO, "pluck", ".... 1111 11 .... ..11 11 ..22 22 1.", "0-1-2-3-2-1-2-3-", "0.12.3.20.12.3.1"),
                 use(Role.BASS, "bass-reese", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TRAP.id, "..ll mmmm ## mmxx .... ## xxxx xx ml"),
                 use(Role.PAD, "pad-warm", "1111 ..11 11 .... 1111 11 ..11 11 11"),
                 double("lead-soft", ".... .... .1 1111 .... .1 1111 11 ..", semitones = 0, gain = -5f),
-                double("glass", ".... .... .. .... 1111 .. 1111 11 1.", semitones = 12, gain = -12f),
+                double("glass", ".... .... .. .... 1111 .. .... 11 1.", semitones = 12, gain = -12f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
             // O motivo em três tempos, sem a pausa: dá a volta no 4/4 e só reencontra o compasso a cada três.
-            motif("synth-choir", ".... 1111 .. 1111 .... .. 1111 11 ..", Cell("sino", 0, 12), center = 67, gain = -10f, pan = -0.3f),
+            motif("synth-choir", ".... 1111 .. 1111 .... .. ..11 11 ..", Cell("sino", 0, 12), center = 67, gain = -10f, pan = -0.3f),
         ),
         factPt = "A letra original não fala de sinos nem de Natal: uma andorinha anuncia um ano de fartura.",
         factEn = "The original lyrics have no bells or Christmas: a swallow announces a year of plenty.",
@@ -211,7 +218,10 @@ object FolkVersions {
         themes = mapOf(
             "feira" to listOf(bars(3, 10)),
             "canto" to listOf(bars(19, 26)),
+            "feiraAlta" to listOf(bars(3, 10, octave = 1)),
+            "cantoAlto" to listOf(bars(19, 26, octave = 1)),
             "correria" to listOf(bars(3, 10, 0.5)),
+            "correriaAlta" to listOf(bars(3, 10, 0.5, octave = 1)),
             "fim" to listOf(Cut(9, 0.0, 10, 5.0, 1.0, 28.0, hold = 64.0)),
         ),
         form = """
@@ -221,27 +231,27 @@ object FolkVersions {
             D/A 16 ab: feira canto
             K 16 ba: canto feira
             U 8 au
-            D/A 16 ab: feira canto
-            D/B 16 rrb: correria correria canto
+            D/A 16 ab: feira cantoAlto
+            D/B 16 rra: correria correriaAlta feiraAlta
             O 8 af: _ fim
         """,
         layers = with(ClubStyles.HARDSTYLE) {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
                 use(
-                    Role.ARPEGGIO, "donk", "..11 1111 .. 1122 .... .. 2222 2222 11", "..0...1...0...2.", "..0..01...0..12.",
+                    Role.ARPEGGIO, "donk", "..11 1111 .. 1122 .... .. 22.. 2222 11", "..0...1...0...2.", "..0..01...0..12.",
                     sound = { it.copy(gainDb = 0f, reverb = 0.05f, delay = 0f, drive = 0.3f, pan = 0f) }, velocity = 100,
                 ),
                 use(Role.BASS, "bass-reese", "..11 1111 .. 1111 .... .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.HARD.id, "llmm mmmm ## mmxx .... ## xxxx xxxx ml"),
-                use(Role.PAD, "synth-choir", "11.. ..11 11 ..11 1111 11 ..11 1111 11"),
+                use(Role.PAD, "synth-choir", "11.. ..11 11 ..11 1111 11 ..11 ..11 11"),
                 double("supersaw", ".... .... .. 1111 .... .. 1111 1111 ..", semitones = 0, gain = -6f),
-                double("lead-hoover", ".... .... .. .... .... .. 1111 1111 ..", semitones = -12, gain = -6f),
+                double("lead-hoover", ".... .... .. .... .... .. 11.. 1111 ..", semitones = -12, gain = -6f),
             ) + fx("fx-siren", "fx-impact", "fx-downlifter", gain = -11f)
         },
         voices = listOf(
             // Sanfoninha de teclado: o começo do tema repetido no acorde.
-            motif("square", ".... 1111 11 .... ..11 11 1111 .... ..", Cell("feira", 0, 16), center = 64, gain = -11f, gate = 1.0,
+            motif("square", ".... 1111 11 .... ..11 11 ..11 ..11 ..", Cell("feira", 0, 16), center = 64, gain = -11f, gate = 1.0,
                 pan = 0.35f),
         ),
         factPt = "O hardbass nasceu em São Petersburgo no fim dos anos 1990, na mesma Rússia desta canção de mascates.",
@@ -267,6 +277,7 @@ object FolkVersions {
             'a' to "I V7 | V7 I | I V7 | V7 I",
             'v' to "I VI7 ii7 V7 | ii7 V7 I I | I VI7 ii7 V7 | ii7 V7 I I",
             'l' to "I | V7 | V7 | I | I | V7 | V7 | I",
+            'w' to "I I7 IV V7 | ii7 V7 I I | I I7 IV V7 | ii7 V7 I I",
             'u' to "I V7 | V7 I | V7 | V7",
             'f' to "I | I | V7 | I",
         ),
@@ -274,6 +285,8 @@ object FolkVersions {
             "verso" to listOf(bars(3, 10, 0.5)),
             "refrao" to listOf(bars(11, 18, 0.5)),
             "volta" to listOf(bars(19, 26, 0.5)),
+            "refrao2" to listOf(bars(27, 34, 0.5)),
+            "refraoLargo" to listOf(bars(11, 18)),
             "conversa" to listOf(bars(3, 10)),
             "fim" to listOf(Cut(7, 0.0, 10, 1.0, 0.5, 24.0, hold = 64.0)),
         ),
@@ -284,14 +297,14 @@ object FolkVersions {
             D/A 16 ava: verso volta refrao refrao
             K 16 la: conversa verso refrao
             U 8 au
-            D/A 16 ava: verso volta refrao refrao
-            D/B 8 a: refrao refrao
+            D/A 16 wawv: refrao2 verso refrao2 volta
+            D/B 8 l: refraoLargo
             O 8 af: _ fim
         """,
         layers = with(ClubStyles.CHICAGO_HOUSE) {
             listOf(
                 use(Role.MELODY, "house-organ", sound = { it.copy(reverb = 0.2f) }),
-                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..11 .. 2222 33 1.", "x..x..x...x.x...", "x..x..x..x..x-..",
+                use(Role.HARMONY, "piano", ".... 1111 .. 1122 ..11 .. 22.. 33 1.", "x..x..x...x.x...", "x..x..x..x..x-..",
                     "..x..x...x..x..."),
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .... .. 2222 33 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
@@ -299,15 +312,17 @@ object FolkVersions {
                 perc(Kit.BRAZIL, "mmmm ..mm mm mmmm .... mm mmmm mm mm", Drum.TAMBORIM to "x,x,xx,x,x,x,xx,",
                     Drum.TAMBOURINE to "xooxxooxxooxxoox",
                     gain = -7f, pan = 0.2f),
-                perc(Kit.BRAZIL, ".... .... .. ..mm .... .m mmmm mm ..", Drum.AGOGO_HIGH to "x.x...x..x......",
+                perc(Kit.BRAZIL, ".... .... .. ..mm .... .m ..mm mm ..", Drum.AGOGO_HIGH to "x.x...x..x......",
                     Drum.AGOGO_LOW to "....x......x.x..",
                     Drum.CUICA_HIGH to "......x.......x.", gain = -10f, pan = -0.3f),
-                use(Role.PAD, "synth-strings", "11.. .... 11 ..11 11.. 11 1111 11 11"),
-                double("synth-brass", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -6f),
+                use(Role.PAD, "synth-strings", "11.. .... 11 ..11 11.. 11 ..11 11 11"),
+                double("synth-brass", ".... .... .. .... .... .. 11.. 11 ..", semitones = 0, gain = -6f),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -10f)
         },
         voices = listOf(
-            motif("pluck", ".... ..11 11 1111 .... 11 1111 11 1.", Cell("refrao", 0, 16), center = 74, gain = -10f, gate = 1.0,
+            // Verso e refrão têm a mesma harmonia: no fim, um soa por cima do outro, os dois no passo da roda.
+            quote("string-pluck", ". | . | . | . | . | . | . | conversa | .", octave = 1, gain = -5f, pan = 0.3f),
+            motif("pluck", ".... ..11 11 1111 .... 11 ..11 11 1.", Cell("refrao", 0, 16), center = 74, gain = -10f, gate = 1.0,
                 pan = -0.35f),
         ),
         factPt = "O samba virou gênero de disco em 1917, com Pelo Telefone. O house só surgiria décadas depois, em Chicago.",
@@ -323,12 +338,16 @@ object FolkVersions {
             'g' to "I | I VI7 | ii7 V7 | I I7 | IV #iv°7 | I VI7 | ii V7 | I",
             'h' to "I | iii7 VI7 | ii7 V7 | vi7 I7 | IV #iv°7 | I VI7 | ii7 V7 | I",
             'l' to "I | I | I | VI7 | ii7 | V7 | I | I7",
+            'p' to "I | I VI7 | ii7 V7 | I I7 | IV #iv°7 | I VI7 | ii V7 | I VI7",
+            'n' to "II | II VII7 | iii7 VI7 | II II7 | V #v°7 | II VII7 | iii VI7 | II V",
             'u' to "I | I VI7 | ii7 V7 | I | IV | IV | V7 | V7",
             'f' to "I | I VI7 | ii V7 | I",
         ),
         themes = mapOf(
             "gato" to listOf(bars(3, 18)),
             "gato2" to listOf(bars(19, 33)),
+            // A terceira volta sobe um tom, e o último acorde dela já é a dominante da volta para casa.
+            "gatoSol" to listOf(bars(35, 49)),
             "miado" to listOf(bars(3, 10, 2.0)),
             "fim" to listOf(Cut(13, 0.0, 17, 1.0, 1.0, 16.0, hold = 64.0)),
         ),
@@ -339,27 +358,27 @@ object FolkVersions {
             D/A 16 gh: gato gato2
             K 8 l: miado
             U 8 u
-            D/A 16 gh: gato gato2
+            D/A 16 pn: gato gatoSol
             D/B 8 h: gato2
             O 8 gf: _ fim
         """,
         layers = with(ClubStyles.FUNK_CARIOCA) {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
-                use(Role.HARMONY, "synth-brass", ".... ..11 .. 1122 .. .. 2222 22 1.", "x..x..x.........", "...x..x.....x..."),
+                use(Role.HARMONY, "synth-brass", ".... ..11 .. 1122 .. .. ..22 22 1.", "x..x..x.........", "...x..x.....x..."),
                 use(Role.BASS, "bass-808", "..11 1111 .. 1111 .. .. 2222 22 11", sound = { it.copy(legato = false) }),
                 use(Role.DRUMS, Kit.TAMBORZAO.id, "llmm mmmm ## mmxx .. ## xxxx xx ml"),
-                use(Role.ARPEGGIO, "mallet", "11.. 11.. 11 .... 11 11 1111 22 1.", "0..1..2...1.0...", "...0..1.....2.1."),
-                use(Role.PAD, "synth-choir", ".... .... 11 ..11 .1 11 1111 11 11"),
+                use(Role.ARPEGGIO, "mallet", "11.. 11.. 11 .... 11 11 11.. 11 1.", "0..1..2...1.0...", "...0..1.....2.1."),
+                use(Role.PAD, "synth-choir", ".... .... 11 ..11 .1 11 ..11 11 11"),
                 double("chip-lead", ".... ..11 .. ..11 .. .. 1111 11 ..", semitones = 0, gain = -7f),
-                perc(Kit.BRAZIL, ".... .... .. ..mm .. .. mmmm mm ..", Drum.AGOGO_HIGH to "x..x..x.........",
+                perc(Kit.BRAZIL, ".... .... .. ..mm .. .. mm.. mm ..", Drum.AGOGO_HIGH to "x..x..x.........",
                     Drum.AGOGO_LOW to "..........x.x...",
                     Drum.CUICA_LOW to "..............x.", gain = -9f, pan = -0.25f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
             // Vozeirão que repete a cabeça do tema como resposta de baile.
-            motif("synth-brass", ".... .... .1 1111 .. .1 1111 11 ..", Cell("gato", 0, 16), center = 60, gain = -8f, gate = 1.2,
+            motif("synth-brass", ".... .... .1 1111 .. .1 11.. 11 ..", Cell("gato", 0, 16), center = 60, gain = -8f, gate = 1.2,
                 pan = 0.2f),
         ),
         factPt = "Antes do tamborzão, a base mais comum dos bailes era um trecho de 808 Volt, do DJ Battery Brain.",
