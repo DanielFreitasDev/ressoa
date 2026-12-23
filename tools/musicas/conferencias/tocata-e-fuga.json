@@ -1,0 +1,186 @@
+{
+ "fonte": "014-tocata-e-fuga",
+ "trechos": [
+  {
+   "arquivo": "b.krn",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.krn",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "147/2",
+   "em": 34560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "12",
+   "ate": "60",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "60",
+   "ate": "68",
+   "em": 28800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "68",
+   "ate": "72",
+   "em": 32640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "147/2",
+   "ate": "118",
+   "em": 35280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "118",
+   "ate": "126",
+   "em": 56640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "490",
+   "ate": "506",
+   "em": 60480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "506",
+   "ate": "516",
+   "em": 68160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "516",
+   "ate": "536",
+   "em": 72960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "536",
+   "ate": "560",
+   "em": 82560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "560",
+   "ate": "572",
+   "em": 94080,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "a fonte a escreve Si bemol; a figura do compasso, a mão esquerda e a fonte b pedem Mi",
+   "de": 44080,
+   "ate": 44081
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 15,
+   "de": 0
+  },
+  {
+   "em": 30,
+   "de": 0
+  },
+  {
+   "em": 975,
+   "de": 960
+  },
+  {
+   "em": 990,
+   "de": 960
+  },
+  {
+   "em": 1935,
+   "de": 1920
+  },
+  {
+   "em": 1950,
+   "de": 1920
+  }
+ ]
+}
