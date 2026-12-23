@@ -198,7 +198,7 @@ class CodecsTest {
     @Test
     fun ringtone() {
         val file = File(folder, "Toque.wav")
-        exporter.writeRingtone(elise(), file) {}
+        exporter.writeRingtone(elise(), RingtoneKind.CALL, file) {}
         val uri = Delivery(context).ringtone(file, elise(), RingtoneKind.CALL, use = false).also(stored::add)
         val columns = arrayOf(MediaStore.Audio.Media.IS_RINGTONE, MediaStore.MediaColumns.RELATIVE_PATH)
         context.contentResolver.query(uri, columns, null, null).use { row ->

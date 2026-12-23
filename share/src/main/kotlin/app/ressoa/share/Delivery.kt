@@ -19,6 +19,10 @@ enum class RingtoneKind(internal val type: Int, internal val folder: String, int
     CALL(RingtoneManager.TYPE_RINGTONE, Environment.DIRECTORY_RINGTONES, MediaStore.Audio.Media.IS_RINGTONE),
     NOTIFICATION(RingtoneManager.TYPE_NOTIFICATION, Environment.DIRECTORY_NOTIFICATIONS, MediaStore.Audio.Media.IS_NOTIFICATION),
     ALARM(RingtoneManager.TYPE_ALARM, Environment.DIRECTORY_ALARMS, MediaStore.Audio.Media.IS_ALARM),
+    ;
+
+    /** Repete até alguém atender. A notificação soa uma vez. */
+    internal val loops: Boolean get() = this != NOTIFICATION
 }
 
 /** Entrega um arquivo pronto ao Android: a outro aplicativo, às pastas da pessoa ou aos toques. */

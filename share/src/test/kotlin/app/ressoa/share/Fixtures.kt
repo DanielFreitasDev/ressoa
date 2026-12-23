@@ -25,6 +25,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.concurrent.thread
 import kotlin.math.abs
+import kotlin.math.log10
 import kotlin.math.roundToInt
 import kotlin.test.assertTrue
 
@@ -94,6 +95,18 @@ internal fun decode(file: File): FloatArray {
     val bytes = run("ffmpeg", "-v", "error", "-i", file.path, "-map", "0:a:0", "-f", "f32le", "-c:a", "pcm_f32le", "-")
     val floats = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
     return FloatArray(floats.remaining()).also(floats::get)
+}
+
+/**
+ * Quanto a emenda de um som que se repete salta, em dBFS: o erro de prever o quadro seguinte pelos três últimos, descontado o maior
+ * erro dos 5 ms vizinhos, que é o próprio som. É a mesma régua dos testes de `:songs`.
+ */
+internal fun jump(sound: FloatArray): Double = (0..1).maxOf { side ->
+    fun at(i: Int) = sound[i.mod(sound.size / 2) * 2 + side].toDouble()
+    fun miss(i: Int) = abs(at(i) - 3 * at(i - 1) + 3 * at(i - 2) - at(i - 3))
+    val seam = (0..2).maxOf(::miss)
+    val around = ((-240 until 0) + (3 until 240)).maxOf(::miss)
+    20 * log10(maxOf(seam - around, 1e-7))
 }
 
 /**
