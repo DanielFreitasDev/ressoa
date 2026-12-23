@@ -9,20 +9,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -39,12 +47,15 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Girar o celular ou dividir a tela não pode apagar o que a pessoa fazia. */
+/** O que a pessoa faz com o dedo, e que girar o celular ou dividir a tela não pode apagar. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "pt-rBR-w1300dp-h900dp-mdpi")
-class ResizeTest {
+class FrequencyScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -86,6 +97,85 @@ class ResizeTest {
     }
 
     @Test
+    fun `digitar com o dedo e tocar em Pronto escolhe a frequencia`() {
+        compose.onNodeWithContentDescription("60", substring = true).performClick()
+        for (name in listOf("4", "4", "0", "Pronto")) key(name).performTouchInput { click() }
+        compose.runOnIdle { assertEquals(440.0, state.tone.main.hz) }
+    }
+
+    @Test
+    fun `uma tecla tocada durante o embalo da roda vale mais que o embalo`() {
+        compose.mainClock.autoAdvance = false
+        key(context.getString(R.string.freq_wheel)).performTouchInput { swipeLeft(durationMillis = 60) }
+        compose.mainClock.advanceTimeBy(50)
+        val rolling = state.tone.main.hz
+        compose.mainClock.advanceTimeBy(50)
+        assertNotEquals(rolling, state.tone.main.hz, "a roda não pegou embalo")
+        key(context.getString(R.string.freq_octave_up)).performTouchInput { click() }
+        val chosen = state.tone.main.hz
+        compose.mainClock.advanceTimeBy(4_000)
+        assertEquals(chosen, state.tone.main.hz)
+    }
+
+    @Test
+    fun `dois dedos mexem nos dois controles do movimento ao mesmo tempo`() {
+        compose.runOnIdle {
+            state.panel = Panel.MOTION
+            state.tapMotion(MotionKind.PULSE)
+        }
+        compose.waitForIdle()
+        val places = listOf(R.string.motion_speed, R.string.motion_amount)
+            .map { key(context.getString(it)).fetchSemanticsNode().boundsInRoot }
+        compose.onAllNodes(isRoot())[0].performTouchInput {
+            places.forEachIndexed { finger, at -> down(finger, at.center) }
+            for (step in listOf(-30f, -300f)) {
+                places.indices.forEach { updatePointerBy(it, Offset(step, 0f)) }
+                move()
+            }
+            places.indices.forEach(::up)
+        }
+        compose.runOnIdle {
+            val pulse = assertNotNull(state.tone.motion.pulse)
+            assertEquals(0.2f, pulse.rate, 0.01f, "a velocidade parou no meio do caminho")
+            assertEquals(0f, pulse.depth, "a força parou no meio do caminho")
+        }
+    }
+
+    @Test
+    fun `a prancheta parte do desenho guardado que a pessoa acabou de escolher`() {
+        val step = List(FrequencyState.DRAWN_POINTS) { if (it < FrequencyState.DRAWN_POINTS / 2) 1f else -1f }
+        compose.runOnIdle { state.startDrawing() }
+        compose.waitForIdle()
+        compose.runOnIdle { state.draw(step) }
+        compose.onNodeWithContentDescription(context.getString(R.string.draw_board)).performTouchInput { click() }
+        compose.runOnIdle {
+            val drawn = assertNotNull(state.voice.drawing)
+            val changed = drawn.indices.filter { drawn[it] != step[it] }
+            assertTrue(changed.size <= 2, "um toque mudou ${changed.size} pontos: a prancheta riscou por cima do desenho anterior")
+        }
+        compose.runOnIdle { state.draw(step) }
+        compose.onNodeWithText(context.getString(R.string.draw_smooth)).performClick()
+        compose.runOnIdle { assertEquals(smooth(step.toFloatArray()).toList(), state.voice.drawing) }
+    }
+
+    @Test
+    fun `os atalhos do teclado voltam a valer depois de digitar e de fechar a gaveta`() {
+        compose.onNodeWithContentDescription("60", substring = true).performClick()
+        for (name in listOf("4", "4", "0", "Pronto")) key(name).performTouchInput { click() }
+        fun up() {
+            compose.waitForIdle()
+            compose.onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.DirectionUp) }
+        }
+        up()
+        compose.runOnIdle { assertEquals(880.0, state.tone.main.hz) }
+        compose.runOnIdle { state.panel = Panel.TOYS }
+        compose.onNodeWithContentDescription("Ver todas as brincadeiras").performClick()
+        compose.onNodeWithContentDescription("Fechar").performClick()
+        up()
+        compose.runOnIdle { assertEquals(1_760.0, state.tone.main.hz) }
+    }
+
+    @Test
     fun `o numero que se digita continua ao girar e ao dividir a tela`() {
         compose.onNodeWithContentDescription("60", substring = true).performClick()
         for (digit in listOf("4", "3", "2")) key(digit).performSemanticsAction(SemanticsActions.OnClick)
@@ -95,7 +185,7 @@ class ResizeTest {
             key("432 Hz").assertExists("sumiu em $next")
         }
         key("Pronto").performSemanticsAction(SemanticsActions.OnClick)
-        compose.runOnIdle { kotlin.test.assertEquals(432.0, state.tone.main.hz) }
+        compose.runOnIdle { assertEquals(432.0, state.tone.main.hz) }
     }
 
     @Test
@@ -109,11 +199,11 @@ class ResizeTest {
         // O banco responde de outra linha de execução: é preciso deixar o relógio do Android andar enquanto se espera.
         val limit = System.nanoTime() + 20_000_000_000
         while (state.drawings.value.isEmpty()) {
-            kotlin.test.assertTrue(System.nanoTime() < limit, "não guardou; ainda pede o nome: ${compose.onAllNodesWithText("Serra da vovó").fetchSemanticsNodes().size}")
+            assertTrue(System.nanoTime() < limit, "não guardou; ainda pede o nome: ${compose.onAllNodesWithText("Serra da vovó").fetchSemanticsNodes().size}")
             Thread.sleep(2)
             ShadowLooper.idleMainLooper()
         }
-        kotlin.test.assertEquals("Serra da vovó", state.drawings.value.single().name)
+        assertEquals("Serra da vovó", state.drawings.value.single().name)
     }
 
     @Test

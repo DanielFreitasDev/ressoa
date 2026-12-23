@@ -58,17 +58,13 @@ import kotlin.math.roundToInt
 internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Modifier) {
     val m = Ressoa.material
     val board = stringResource(R.string.draw_board)
-    var points by remember { mutableStateOf(state.voice.drawing?.toFloatArray() ?: WaveKind.SINE.cycle(FrequencyState.DRAWN_POINTS)) }
-
-    fun put(next: FloatArray) {
-        points = next
-        state.draw(next.toList())
-    }
-
+    // A prancheta mostra a onda que soa: um desenho guardado ou outra onda da mistura, escolhidos embaixo, trocam o que está nela.
+    val drawing = state.voice.drawing
+    val points = remember(drawing) { state.sketch() }
     var touched by remember { mutableStateOf(false) }
     BackHandler(onBack = state::stopDrawing)
     Column(modifier.stageClear(LocalStage.current, StageEdge.START, StageEdge.END, StageEdge.TOP)) {
-        BoardKeys(state, points, onSmooth = { put(smooth(points)) })
+        BoardKeys(state, points, onSmooth = { state.draw(smooth(state.sketch()).toList()) })
         val path = remember { Path() }
         Box(
             Modifier
@@ -84,17 +80,17 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
                         first.consume()
                         touched = true
                         var last = first.position
-                        put(scratch(points, x(last), y(last), x(last), y(last)))
+                        state.draw(scratch(state.sketch(), x(last), y(last), x(last), y(last)).toList())
                         while (true) {
                             val change = awaitPointerEvent().changes.firstOrNull { it.id == first.id } ?: break
-                            var next = points
+                            var next = state.sketch()
                             // Os pontos que o sistema juntou entre dois quadros também contam: a caneta manda 240 por segundo.
                             for (at in change.historical.map { it.position } + change.position) {
                                 next = scratch(next, x(last), y(last), x(at), y(at))
                                 last = at
                             }
                             change.consume()
-                            put(next)
+                            state.draw(next.toList())
                             if (!change.pressed) break
                         }
                     }
@@ -107,6 +103,9 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
         }
     }
 }
+
+/** Os pontos da onda desenhada. Quem ainda não desenhou parte de uma senoide. */
+private fun FrequencyState.sketch(): FloatArray = voice.drawing?.toFloatArray() ?: WaveKind.SINE.cycle(FrequencyState.DRAWN_POINTS)
 
 /** Teclas da prancheta. Ao salvar, o nome é escrito no lugar delas: nada cobre o desenho. */
 @Composable

@@ -86,10 +86,13 @@ fun FrequencyWheel(
     val top = log2(ToneSettings.MAX_HZ)
     val octavePixels = with(LocalDensity.current) { octaveWidth.toPx() }
 
-    // Mudança vinda dos botões, do teclado ou de uma brincadeira: a roda gira até lá.
+    // O último número que a roda pôs ou alcançou. Qualquer outro veio dos botões, do teclado ou de uma brincadeira, e ela gira até lá.
+    val known = remember { doubleArrayOf(hz()) }
     val outside = hz()
     LaunchedEffect(outside) {
-        if (held || motion?.isActive == true) return@LaunchedEffect
+        if (held || outside == known[0]) return@LaunchedEffect
+        known[0] = outside
+        motion?.cancel()
         val target = log2(outside)
         if (abs(target - position) < 1e-4) return@LaunchedEffect
         AnimationState(position.toFloat()).animateTo(target.toFloat(), spring(dampingRatio = 0.75f, stiffness = 260f)) { position = this.value.toDouble() }
@@ -99,8 +102,11 @@ fun FrequencyWheel(
     fun turn(to: Double) {
         val next = to.coerceIn(0.0, top)
         if (tickBetween(position, next)) haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-        position = next
-        change(roundForWheel(octavesToHz(next)).coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ))
+        val asked = roundForWheel(octavesToHz(next)).coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ)
+        change(asked)
+        known[0] = hz()
+        // Uma brincadeira alcança menos que a roda: ela para onde o som para.
+        position = if (abs(known[0] - asked) < 0.01) next else log2(known[0])
     }
 
     Spacer(
@@ -123,6 +129,8 @@ fun FrequencyWheel(
                     motion = scope.launch {
                         val perSecond = -velocity / octavePixels
                         AnimationState(position.toFloat(), perSecond).animateDecay(exponentialDecay(frictionMultiplier = 1.5f, absVelocityThreshold = 0.02f)) {
+                            // Outro número escolhido durante o impulso manda: a roda larga o embalo.
+                            if (hz() != known[0]) return@animateDecay cancelAnimation()
                             turn(this.value.toDouble())
                             if (this.value <= 0f || this.value >= top) cancelAnimation()
                         }

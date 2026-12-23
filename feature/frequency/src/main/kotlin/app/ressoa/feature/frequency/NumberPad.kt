@@ -55,8 +55,10 @@ internal fun NumberPad(current: Double, accent: State<Color>, sizes: PlateSizes,
     val locale = LocalConfiguration.current.locales[0]
     val comma = remember(locale) { DecimalFormatSymbols.getInstance(locale).decimalSeparator }
     var typed by rememberSaveable { mutableStateOf("") }
-    val value = typed.replace(comma, '.').toDoubleOrNull()
-    val valid = value != null && value in ToneSettings.MIN_HZ..ToneSettings.MAX_HZ
+    val heard = ToneSettings.MIN_HZ..ToneSettings.MAX_HZ
+    fun read() = typed.replace(comma, '.').toDoubleOrNull()
+    val value = read()
+    val valid = value != null && value in heard
     val focus = remember { FocusRequester() }
 
     fun press(c: Char) {
@@ -69,8 +71,10 @@ internal fun NumberPad(current: Double, accent: State<Color>, sizes: PlateSizes,
         if ((next.replace(comma, '.').toDoubleOrNull() ?: 0.0) <= ToneSettings.MAX_HZ) typed = next
     }
 
+    // Lê de novo o que foi digitado: para o Compose, `::done` nunca muda, e a tecla fica com a de quando a tela abriu.
     fun done() {
-        if (valid) onDone(value) else if (typed.isEmpty()) onCancel()
+        val hz = read()
+        if (hz != null && hz in heard) onDone(hz) else if (typed.isEmpty()) onCancel()
     }
 
     BackHandler(onBack = onCancel)

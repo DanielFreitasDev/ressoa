@@ -118,7 +118,9 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
     var typing by rememberSaveable { mutableStateOf(false) }
     var allToys by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(stage) { stage?.update { it.copy(idleHz = state.tone.main.hz) } }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // Um campo e uma gaveta tomam o foco e o levam embora ao fechar: sem ele, os atalhos do teclado físico não valem.
+    val free = !typing && !allToys && !state.drawing
+    LaunchedEffect(free) { if (free) focus.requestFocus() }
 
     Box(modifier.fillMaxSize()) {
         StageFrame(
@@ -343,10 +345,10 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSiz
         }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
-        val alone = when {
-            state.toy != null -> {
         // Com letra grande, duas ações por extenso deixavam o nome da nota menor que tudo em volta.
         val signs = LocalDensity.current.fontScale > 1.4f
+        val alone = when {
+            state.toy != null -> {
                 QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action, bare = signs)
                 false
             }

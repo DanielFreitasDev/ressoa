@@ -127,7 +127,10 @@ private fun MotionFader(state: FrequencyState, motion: Motion, accent: State<Col
         MotionKind.SWEEP -> {
             val sweep = motion.sweep ?: return
             if (left) {
-                Fader({ SWEEP_TIME.of(sweep.seconds) }, { state.retune(motion.copy(sweep = sweep.copy(seconds = SWEEP_TIME.at(it)))) }, time, seconds(sweep.seconds, locale), color, row)
+                Fader(
+                    { SWEEP_TIME.of(sweep.seconds) }, { at -> state.tune { it.copy(sweep = it.sweep?.copy(seconds = SWEEP_TIME.at(at))) } },
+                    time, seconds(sweep.seconds, locale), color, row,
+                )
             } else {
                 val mode = stringResource(
                     when (sweep.mode) {
@@ -141,22 +144,44 @@ private fun MotionFader(state: FrequencyState, motion: Motion, accent: State<Col
         }
         MotionKind.PULSE -> {
             val pulse = motion.pulse ?: return
-            if (left) Fader({ PULSE_RATE.of(pulse.rate) }, { state.retune(motion.copy(pulse = pulse.copy(rate = PULSE_RATE.at(it)))) }, speed, rate(pulse.rate, locale), color, row)
-            else Fader({ pulse.depth }, { state.retune(motion.copy(pulse = pulse.copy(depth = it))) }, amount, "${(pulse.depth * 100).roundToInt()}%", color, row)
+            if (left) Fader(
+                { PULSE_RATE.of(pulse.rate) }, { at -> state.tune { it.copy(pulse = it.pulse?.copy(rate = PULSE_RATE.at(at))) } },
+                speed, rate(pulse.rate, locale), color, row,
+            )
+            else Fader(
+                { pulse.depth }, { at -> state.tune { it.copy(pulse = it.pulse?.copy(depth = at)) } },
+                amount, "${(pulse.depth * 100).roundToInt()}%", color, row,
+            )
         }
         MotionKind.VIBRATO -> {
             val vibrato = motion.vibrato ?: return
-            if (left) Fader({ VIBRATO_RATE.of(vibrato.rate) }, { state.retune(motion.copy(vibrato = vibrato.copy(rate = VIBRATO_RATE.at(it)))) }, speed, rate(vibrato.rate, locale), color, row)
-            else Fader({ VIBRATO_WIDTH.of(vibrato.semitones) }, { state.retune(motion.copy(vibrato = vibrato.copy(semitones = VIBRATO_WIDTH.at(it)))) }, amount, semitones(vibrato.semitones, locale), color, row)
+            if (left) Fader(
+                { VIBRATO_RATE.of(vibrato.rate) }, { at -> state.tune { it.copy(vibrato = it.vibrato?.copy(rate = VIBRATO_RATE.at(at))) } },
+                speed, rate(vibrato.rate, locale), color, row,
+            )
+            else Fader(
+                { VIBRATO_WIDTH.of(vibrato.semitones) },
+                { at -> state.tune { it.copy(vibrato = it.vibrato?.copy(semitones = VIBRATO_WIDTH.at(at))) } },
+                amount, semitones(vibrato.semitones, locale), color, row,
+            )
         }
         MotionKind.SWING -> {
             val swing = motion.swing ?: return
-            if (left) Fader({ SWING_TIME.of(swing.seconds) }, { state.retune(motion.copy(swing = swing.copy(seconds = SWING_TIME.at(it)))) }, time, seconds(swing.seconds, locale), color, row)
-            else Fader({ SWING_WIDTH.of(swing.semitones) }, { state.retune(motion.copy(swing = swing.copy(semitones = SWING_WIDTH.at(it)))) }, amount, semitones(swing.semitones, locale), color, row)
+            if (left) Fader(
+                { SWING_TIME.of(swing.seconds) }, { at -> state.tune { it.copy(swing = it.swing?.copy(seconds = SWING_TIME.at(at))) } },
+                time, seconds(swing.seconds, locale), color, row,
+            )
+            else Fader(
+                { SWING_WIDTH.of(swing.semitones) }, { at -> state.tune { it.copy(swing = it.swing?.copy(semitones = SWING_WIDTH.at(at))) } },
+                amount, semitones(swing.semitones, locale), color, row,
+            )
         }
         null -> Unit
     }
 }
+
+/** Parte do movimento que vale agora, e não do que a tela mostrava: dois polegares podem mexer nos dois controles ao mesmo tempo. */
+private fun FrequencyState.tune(edit: (Motion) -> Motion) = retune(edit(tone.motion))
 
 /** Escolhe a ponta da varredura que a roda muda. */
 @Composable
