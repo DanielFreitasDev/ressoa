@@ -1,0 +1,37 @@
+{
+ "fonte": "013-lacrimosa",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "102",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "114",
+   "ate": "168",
+   "em": 54720,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "Fá na primeira fonte; a segunda traz Sol, que é do acorde e segue o desenho dos dois compassos seguintes",
+   "de": 29760,
+   "ate": 29761
+  }
+ ]
+}
