@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freq_play">Tocar</string>
+    <string name="freq_stop">Parar</string>
+    <string name="freq_hertz_spoken">%1$s hertz. %2$s. Toque para digitar outra frequência.</string>
+    <string name="freq_minus">Diminuir %1$s hertz</string>
+    <string name="freq_plus">Aumentar %1$s hertz</string>
+    <string name="freq_octave_down">Uma oitava abaixo</string>
+    <string name="freq_octave_up">Uma oitava acima</string>
+    <string name="freq_octave_down_short">−8ª</string>
+    <string name="freq_octave_up_short">+8ª</string>
+    <string name="freq_wheel">Roda de frequência</string>
+    <string name="freq_waves">Forma da onda</string>
+    <string name="freq_toys">Brincadeiras</string>
+    <string name="freq_layers">Ondas</string>
+    <string name="freq_motion">Movimento</string>
+    <string name="freq_to_note">Virar nota</string>
+    <string name="freq_type_title">Digite de 1 a 22.000 Hz</string>
+    <string name="freq_type_done">Pronto</string>
+    <string name="freq_type_clear">Apagar um algarismo</string>
+    <string name="freq_stage">Palco. Toque duas vezes para ver em tela cheia.</string>
+</resources>

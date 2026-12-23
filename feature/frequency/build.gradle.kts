@@ -3,3 +3,7 @@ plugins {
 }
 
 android.namespace = "app.ressoa.feature.frequency"
+
+dependencies {
+    implementation(libs.activity.compose)
+}

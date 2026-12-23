@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freq_play">Play</string>
+    <string name="freq_stop">Stop</string>
+    <string name="freq_hertz_spoken">%1$s hertz. %2$s. Tap to type another frequency.</string>
+    <string name="freq_minus">Down %1$s hertz</string>
+    <string name="freq_plus">Up %1$s hertz</string>
+    <string name="freq_octave_down">One octave down</string>
+    <string name="freq_octave_up">One octave up</string>
+    <string name="freq_octave_down_short">−8ve</string>
+    <string name="freq_octave_up_short">+8ve</string>
+    <string name="freq_wheel">Frequency wheel</string>
+    <string name="freq_waves">Wave shape</string>
+    <string name="freq_toys">Sound toys</string>
+    <string name="freq_layers">Waves</string>
+    <string name="freq_motion">Motion</string>
+    <string name="freq_to_note">Make a note</string>
+    <string name="freq_type_title">Type from 1 to 22,000 Hz</string>
+    <string name="freq_type_done">Done</string>
+    <string name="freq_type_clear">Delete one digit</string>
+    <string name="freq_stage">Stage. Double tap for full screen.</string>
+</resources>
