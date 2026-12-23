@@ -51,18 +51,21 @@ data class Take(val notes: List<PlayedNote>) {
     /** O andamento e a grade mais prováveis. */
     fun groove(): Groove = GrooveFinder.find(this)
 
+    /** A grade para quem corrigiu o andamento: [tapped] quando ele veio do dedo batendo, e então [bpm] só diz a região. */
+    fun groove(bpm: Double, tapped: Boolean = false): Groove = if (tapped) GrooveFinder.near(this, bpm) else GrooveFinder.at(this, bpm)
+
     /**
      * Passa para tiques. [strength] vai de 0 (como foi tocado) a 1 (tudo na grade). O que vem antes do primeiro tempo forte
      * entra no fim de um compasso inicial.
      */
-    fun toNotes(groove: Groove, barTicks: Int = Song.PPQ * 4, strength: Float = 0f): List<Note> {
+    fun toNotes(groove: Groove, barTicks: Int = groove.meter.barTicks, strength: Float = 0f): List<Note> {
         if (notes.isEmpty()) return emptyList()
         val ticksPerSecond = groove.bpm / 60 * Song.PPQ
-        val steps = groove.steps(this)
+        val steps = groove.ticks(this)
         val pull = strength.coerceIn(0f, 1f)
         val placed = notes.mapIndexed { i, n ->
             val played = (n.start - groove.downbeat) * ticksPerSecond
-            val start = played + (steps[i] * groove.grid - played) * pull
+            val start = played + (steps[i] - played) * pull
             val length = (n.end - n.start) * ticksPerSecond
             val even = maxOf((length / groove.grid).roundToInt(), 1) * groove.grid
             Triple(n, start, length + (even - length) * pull)
@@ -75,12 +78,12 @@ data class Take(val notes: List<PlayedNote>) {
         }.sortedWith(compareBy({ it.start }, { it.pitch }))
     }
 
-    fun toTrack(role: Role, timbre: String, groove: Groove, barTicks: Int = Song.PPQ * 4, strength: Float = 0f): Track =
+    fun toTrack(role: Role, timbre: String, groove: Groove, barTicks: Int = groove.meter.barTicks, strength: Float = 0f): Track =
         Track(role, timbre, toNotes(groove, barTicks, strength))
 
     /** Música nova com a gravação, já com tom, cifra e compassos fechados, pronta para o editor. */
     fun toSong(
-        title: String, timbre: String, role: Role = Role.MELODY, meter: MeterMark = MeterMark(0, 4, 4), groove: Groove = groove(),
+        title: String, timbre: String, role: Role = Role.MELODY, groove: Groove = groove(), meter: MeterMark = groove.meter,
         strength: Float = 0f,
     ): Song {
         val track = toTrack(role, timbre, groove, meter.barTicks, strength)

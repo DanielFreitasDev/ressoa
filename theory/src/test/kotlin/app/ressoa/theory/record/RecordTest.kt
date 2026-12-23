@@ -116,6 +116,76 @@ class RecordTest {
         assertEquals(16 * 1440, waltz.lengthTicks)
     }
 
+    /** Um ritmo, em semínimas, tocado com a mão tremendo até [hand] segundos. */
+    private fun tap(beats: List<Double>, bpm: Int, seed: Int, hand: Double = 0.012): Take {
+        val random = kotlin.random.Random(seed * 31 + bpm)
+        var at = 1.0
+        return Take(beats.mapIndexed { i, d ->
+            val start = at + (random.nextDouble() * 2 - 1) * hand
+            at += d * 60 / bpm
+            PlayedNote(60 + i % 5, 100, start, start + d * 54 / bpm)
+        })
+    }
+
+    private val inFour = mapOf(
+        "samba" to listOf(.25, .5, .25, .5, .5, .25, .5, .25, 1.0),
+        "baião" to listOf(.75, .25, .5, .5, .5, .5, .5, .5),
+        "bossa" to listOf(1.5, .5, 1.0, .5, 1.5, .5, 1.0, 1.5),
+        "rock" to List(8) { .5 },
+        "marcha" to listOf(1.0, .5, .5, 1.0, .5, .5, 1.0, .5),
+    )
+
+    @Test
+    fun `quem começa no tempo não vira anacruse, e ritmo de quatro não vira valsa`() {
+        inFour.forEach { (name, beats) ->
+            val takes = (72..144 step 4).flatMap { bpm -> (1..8).map { tap(beats, bpm, it) } }
+            val pickups = takes.count { abs(it.groove().downbeat - it.notes[0].start) > 0.06 }
+            assertTrue(pickups <= takes.size / 50, "$name: anacruse em $pickups de ${takes.size}")
+            assertEquals(0, takes.count { it.groove().beats == 3 }, name)
+        }
+    }
+
+    @Test
+    fun `reconhece a valsa`() {
+        val waltzes = listOf(
+            theme(0).map { it.length / 480.0 }, listOf(2.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 3.0), listOf(1.5, .5, 1.0, 1.5, .5, 1.0, 3.0),
+            listOf(1.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0),
+        )
+        val takes = waltzes.flatMap { beats -> (84..180 step 8).flatMap { bpm -> (1..4).map { tap(beats, bpm, it) } } }
+        val right = takes.count { it.groove().beats == 3 }
+        assertTrue(right >= takes.size * 0.9, "$right de ${takes.size}")
+    }
+
+    @Test
+    fun `mudar o começo do compasso, o andamento e a conta não muda o que se ouve`() {
+        val take = perform(theme(1), 104.0, 0.012, 4)
+        val groove = take.groove()
+        fun starts(g: Groove, strength: Float) = take.toNotes(g, strength = strength).map { it.start }
+        val whole = starts(groove, 1f)
+        val later = starts(groove.shifted(1), 1f)
+        assertEquals(whole.map { it - groove.grid }, later.map { it - groove.meter.barTicks })
+        assertEquals(whole.map { it + groove.grid }, starts(groove.shifted(-1), 1f))
+        assertEquals(whole, starts(groove.shifted(3).shifted(-3), 1f))
+        assertEquals(whole, starts((1..groove.meter.barTicks / groove.grid).fold(groove) { g, _ -> g.shifted(1) }, 1f))
+        for (other in listOf(groove.shifted(5), groove.counted(3), groove.halved().shifted(-1), take.groove(111.0), take.groove(140.0))) {
+            val played = take.notes.map { it.start - take.notes[0].start }
+            val heard = take.toNotes(other).let { notes -> notes.map { (it.start - notes[0].start) * 60 / other.bpm / 480 } }
+            played.zip(heard).forEach { (a, b) -> assertEquals(a, b, 0.003) }
+        }
+        assertEquals(111.0, take.groove(111.0).bpm)
+    }
+
+    @Test
+    fun `bater no ritmo conserta o samba em que a máquina errou o andamento`() {
+        for (bpm in 72..144 step 4) for (seed in 1..8) {
+            val take = tap(inFour.getValue("samba"), bpm, seed)
+            val groove = take.groove(bpm * 1.025, tapped = true)
+            assertEquals(1.0, groove.bpm / bpm, 0.025, "$bpm, semente $seed")
+            val wanted = inFour.getValue("samba").runningFold(0.0) { at, d -> at + d }.dropLast(1).map { (it * 480).toInt() }
+            assertEquals(wanted, take.toNotes(groove, strength = 1f).map { it.start }, "$bpm, semente $seed")
+        }
+    }
+
     @Test
     fun `eventos estranhos não perdem nem prendem nota`() {
         val r = LiveRecorder()
