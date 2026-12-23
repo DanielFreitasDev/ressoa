@@ -139,6 +139,11 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     private fun schedule() {
         if (scheduled || window == EGL14.EGL_NO_SURFACE || width == 0) return
+        if (controller.request.paused) {
+            // Sem isto, a volta contaria a pausa inteira como um quadro lento e baixaria a qualidade.
+            lastPresent = 0L
+            return
+        }
         scheduled = true
         handler.removeCallbacks(watch)
         choreographer.postVsyncCallback(::onVsync)

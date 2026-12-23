@@ -35,6 +35,8 @@ data class StageRequest(
     val touchX: Float = 0f,
     val touchY: Float = 0f,
     val touchForce: Float = 0f,
+    /** Outra tela cobre o palco inteiro: ele para de desenhar até ela sair. */
+    val paused: Boolean = false,
 )
 
 /**
