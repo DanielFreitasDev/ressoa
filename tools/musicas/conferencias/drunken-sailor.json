@@ -1,0 +1,90 @@
+{
+ "fonte": "124-drunken-sailor",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 19200,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 34560,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 49920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 65280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "32",
+   "em": 80640,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "28",
+   "ate": "32",
+   "em": 96000,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
