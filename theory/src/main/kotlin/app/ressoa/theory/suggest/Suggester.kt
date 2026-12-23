@@ -32,21 +32,26 @@ class Suggester(private val key: Key? = null, private val scale: Scale? = null, 
 
     fun keyOf(played: List<Note>): Key {
         key?.let { return it }
-        if (scale != null) return Key(scale.tonic, scale.kind.minorish)
+        if (scale != null) return Key(scale.tonic, ScaleChords.chosen(scale, played).kind.minorish)
         return KeyFinder.find(played)
     }
+
+    /** Os acordes da escala escolhida ou, sem ela, os do modo que as notas tocadas pedem. Nulo quando o tom comum serve. */
+    private fun palette(played: List<Note>, key: Key): ScaleChords? =
+        (scale?.let { ScaleChords.chosen(it, played) } ?: ScaleChords.mode(played, key))?.let(::ScaleChords)
 
     /** As próximas notas, da que mais combina para a que menos combina. O maior peso é sempre 1. */
     fun nextNotes(played: List<Note>, range: IntRange = 36..96, limit: Int = 8): List<NextNote> {
         val key = keyOf(played)
-        val home = scale ?: key.scale
+        val palette = palette(played, key)
+        val home = scale ?: palette?.scale ?: key.scale
         val line = topLine(played).takeLast(12)
         if (line.isEmpty()) {
-            val tonic = Degrees.chord(key, 0)
+            val tonic = palette?.home ?: Degrees.chord(key, 0)
             return range.filter { it in tonic && it in 60..76 && it in home }
                 .map { NextNote(it, if (it.mod(12) == key.tonic) 1f else 0.7f, rest = true) }.sortedByDescending { it.weight }.take(limit)
         }
-        val chord = Harmony.implied(played, key) ?: Degrees.chord(key, 0)
+        val chord = now(played, key, palette)
         val motion = Motion(line.map { it.pitch }, key)
         val scored = (motion.last - 12..motion.last + 12).filter { it in range && (it in home || usesLeadingTone(it, key, chord)) }
             .map { p -> NextNote(p, motion.weight(p, inChord = p in chord), rest = p in chord || p.mod(12) == key.tonic) }
@@ -101,14 +106,22 @@ class Suggester(private val key: Key? = null, private val scale: Scale? = null, 
         }
     }
 
-    /** Quatro caminhos diferentes a partir do acorde atual: um de cada [ChordMood], com fundamentais que não se repetem. */
+    private fun now(played: List<Note>, key: Key, palette: ScaleChords?): Chord =
+        Harmony.implied(played, key, palette?.all ?: Harmony.candidates) ?: palette?.home ?: Degrees.chord(key, 0)
+
+    /**
+     * Quatro caminhos diferentes a partir do acorde atual: um de cada [ChordMood], com fundamentais que não se repetem. Com uma escala
+     * escolhida, todos saem das notas dela.
+     */
     fun chords(played: List<Note>, current: Chord? = null): List<ChordSuggestion> {
         val key = keyOf(played)
-        val now = current ?: Harmony.implied(played, key) ?: Degrees.chord(key, 0)
+        val palette = palette(played, key)
+        val now = current ?: now(played, key, palette)
         val melody = topLine(played).lastOrNull()?.pitch
         val before = Voicing.lead(now)
         val random = Random(seed)
         val taken = mutableSetOf(now.root)
+        if (palette != null) return fromScale(palette, now, melody, before, random)
         return ChordMood.entries.map { mood ->
             val options = when (mood) {
                 ChordMood.SAFE -> safe(key, now).map { it to 0.5f * fit(it, melody) }
@@ -122,6 +135,39 @@ class Suggester(private val key: Key? = null, private val scale: Scale? = null, 
             taken += chord.root
             ChordSuggestion(mood, chord, Voicing.lead(chord, before))
         }
+    }
+
+    private fun fromScale(palette: ScaleChords, now: Chord, melody: Int?, before: List<Int>, random: Random): List<ChordSuggestion> {
+        val chosen = mutableListOf(now)
+        // Há escala com menos de cinco fundamentais que formem acorde: aí os mesmos acordes voltam com outra nota no baixo.
+        val turned = palette.all.flatMap { chord -> chord.pitchClasses.filter { it != chord.root }.map { chord.copy(bass = it) } }
+        return ChordMood.entries.map { mood ->
+            fun worth(c: Chord): Float = when (mood) {
+                ChordMood.SAFE -> motion((c.root - now.root).mod(12)) + (if (c.root == palette.home.root) 0.3f else 0f) -
+                    c.quality.tension - (if (c.pitchClasses.size > 3) 0.2f else 0f)
+                ChordMood.SMOOTH -> common(c, now) - 0.5f * c.quality.tension
+                ChordMood.PREPARING -> palette.pull(c)
+                ChordMood.SURPRISING -> 0.1f * c.pitchClasses.size - common(c, now)
+            }
+            // As três inversões de um acorde aumentado têm nomes diferentes e o mesmo som.
+            val fresh = palette.all.filter { c -> chosen.none { it.root == c.root || it.pitchClasses.toSet() == c.pitchClasses.toSet() } }
+            val free = fresh.ifEmpty { turned - chosen.toSet() }
+            val chord = free.maxBy { worth(it) - strange(it) + 0.5f * fit(it, melody) + random.nextFloat() * 0.3f }
+            chosen += chord
+            ChordSuggestion(mood, chord, Voicing.lead(chord, before))
+        }
+    }
+
+    /** O aumentado não aponta para lugar nenhum: só entra quando a escala não tem outro. */
+    private fun strange(chord: Chord): Float = if (chord.quality == ChordQuality.AUGMENTED) 0.7f else 0f
+
+    /** O costume das fundamentais: descer uma quinta é o caminho mais batido, e depois vêm a quarta, a terça e o passo. */
+    private fun motion(step: Int): Float = when (step) {
+        5 -> 1f
+        7 -> 0.8f
+        8, 9 -> 0.6f
+        2, 10 -> 0.5f
+        else -> 0.2f
     }
 
     /** Para onde a harmonia costuma ir depois de cada grau. */
@@ -173,8 +219,9 @@ class Suggester(private val key: Key? = null, private val scale: Scale? = null, 
      */
     fun complete(played: List<Note>, meter: MeterMark = MeterMark(0, 4, 4), bars: Int = 4): Completion {
         val key = keyOf(played)
-        val completer = MelodyCompleter(key, scale, meter, Random(seed))
-        return completer.complete(topLine(played), Harmony.implied(played, key), bars.coerceIn(2, 16))
+        val palette = palette(played, key)
+        val completer = MelodyCompleter(key, palette, meter, Random(seed))
+        return completer.complete(topLine(played), now(played, key, palette), bars.coerceIn(2, 16))
     }
 }
 

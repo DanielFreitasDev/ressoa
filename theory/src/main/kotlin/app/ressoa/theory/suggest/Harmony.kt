@@ -14,7 +14,7 @@ object Harmony {
         ChordQuality.MAJOR, ChordQuality.MINOR, ChordQuality.DOMINANT7, ChordQuality.MINOR7, ChordQuality.MAJOR7,
         ChordQuality.DIMINISHED, ChordQuality.HALF_DIMINISHED, ChordQuality.DIMINISHED7,
     )
-    private val candidates = (0..11).flatMap { root -> qualities.map { Chord(root, it) } }
+    internal val candidates = (0..11).flatMap { root -> qualities.map { Chord(root, it) } }
 
     // Falta de cada nota do acorde: sem a fundamental ou a terça ele quase não se define; a quinta pode faltar.
     private val missing = floatArrayOf(0.3f, 0.2f, 0.05f, 0.3f)
@@ -41,15 +41,15 @@ object Harmony {
         }
     }
 
-    /** O acorde que um punhado de notas sugere, com mais peso para as mais novas. */
-    fun implied(notes: List<Note>, key: Key): Chord? {
+    /** O acorde de [among] que um punhado de notas sugere, com mais peso para as mais novas. */
+    fun implied(notes: List<Note>, key: Key, among: List<Chord> = candidates): Chord? {
         if (notes.isEmpty()) return null
         val end = notes.maxOf { it.end }
         val recent = notes.filter { it.end > end - Song.PPQ * 4 }
         val beat = Beat(end - Song.PPQ * 4, end, 0f)
         recent.forEach { beat.add(it, it.length * (1f - 0.6f * (end - it.end) / (Song.PPQ * 4))) }
         // Poucas notas cabem em muitos acordes: aqui o tom pesa mais do que numa música inteira.
-        return candidates.maxBy { score(it, beat, key) + if (it.isDiatonic(key)) 0.3f else 0f }
+        return among.maxBy { score(it, beat, key) + if (it.isDiatonic(key)) 0.3f else 0f }
     }
 
     private fun changeCost(strength: Int) = when (strength) {

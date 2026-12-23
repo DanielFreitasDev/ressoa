@@ -13,6 +13,8 @@ import app.ressoa.theory.TempoMap
 import app.ressoa.theory.ToolSongs
 import app.ressoa.theory.ToolSongs.line
 import app.ressoa.theory.Track
+import app.ressoa.theory.record.PlayedNote
+import app.ressoa.theory.record.Take
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -187,5 +189,84 @@ class SuggestTest {
         val notes = listOf(Note(0, 960, 76, 90), Note(0, 960, 60, 60), Note(480, 480, 55, 60), Note(960, 480, 77, 90))
         assertEquals(listOf(76, 77), topLine(notes).map { it.pitch })
         assertTrue(Harmony.infer(ToolSongs.march().copy(tracks = ToolSongs.march().tracks.filter { it.role == Role.DRUMS })).isEmpty())
+    }
+
+    private val degrees = listOf(
+        listOf(0, 2, 4, 3, 2, 1, 2, 0) to listOf(1.0, 1.0, .5, .5, 1.0, 1.0, 1.0, 2.0),
+        listOf(0, 1, 2, 3, 4, 3, 2, 1) to listOf(.5, .5, .5, .5, .5, .5, .5, .5),
+        listOf(4, 3, 1, 0, 1, 2) to listOf(1.5, .5, 2.0, 1.0, 1.0, 2.0),
+    )
+
+    private fun inScale(scale: Scale) = degrees.map { (steps, beats) ->
+        line(*steps.map { scale.pitch(it, 62) }.zip(beats).toTypedArray())
+    }
+
+    @Test
+    fun `com a escala escolhida, os quatro acordes e os da continuação só têm notas dela`() {
+        for (kind in ScaleKind.entries) for (tonic in 0..11) for (seed in 0L..2L) {
+            val scale = Scale(tonic, kind)
+            inScale(scale).forEach { played ->
+                val suggester = Suggester(scale = scale, seed = seed)
+                val four = suggester.chords(played)
+                assertEquals(4, four.map { it.chord }.toSet().size, "$scale: $four")
+                // Com seis notas a um tom uma da outra, os acordes que existem se repetem com outro baixo.
+                val augmented = four.count { it.chord.quality == ChordQuality.AUGMENTED }
+                assertTrue(augmented <= 1 || kind == ScaleKind.WHOLE_TONE, "$scale: $four")
+                val all = four.map { it.chord } + suggester.complete(played).chords.map { it.chord }
+                all.forEach { chord -> assertTrue(chord.pitchClasses.all { it in scale.pitchClasses }, "$scale: ${chord.label()}") }
+                four.forEach { s -> assertEquals(s.chord.pitchClasses.toSet(), s.voicing.map { it.mod(12) }.toSet()) }
+            }
+        }
+    }
+
+    /** Fração do tempo em que a melodia, fora do acorde, fica a meio tom de uma nota dele. */
+    private fun rubbing(c: Completion): Double {
+        val rubbing = c.notes.filter { n ->
+            val chord = c.chords.last { it.tick <= n.start }.chord
+            n.pitch !in chord && chord.pitchClasses.any { (n.pitch - it).mod(12) in listOf(1, 11) }
+        }
+        return rubbing.sumOf { it.length } / c.notes.sumOf { it.length }.toDouble()
+    }
+
+    @Test
+    fun `em nenhuma escala a continuação arranha o acorde mais de um décimo do tempo`() {
+        for (kind in ScaleKind.entries) {
+            val worst = (0..11).flatMap { tonic -> inScale(Scale(tonic, kind)).map { Scale(tonic, kind) to it } }
+                .flatMap { (scale, played) -> (0L..3L).map { rubbing(Suggester(scale = scale, seed = it).complete(played)) } }.max()
+            assertTrue(worst <= 0.1, "$kind: %.0f%%".format(100 * worst))
+        }
+        phrases.forEach { played -> (0L..9L).forEach { assertTrue(rubbing(Suggester(seed = it).complete(played)) <= 0.1) } }
+    }
+
+    @Test
+    fun `sem escala escolhida, os acordes seguem as notas tocadas`() {
+        // Dó maior com Si bemol e Fá sustenido, o modo do baião: Fá maior e Sol com sétima brigariam com a melodia.
+        val played = line(60 to 1.0, 64 to .5, 67 to .5, 70 to 1.0, 69 to .5, 66 to .5, 67 to .5, 64 to .5, 60 to 2.0)
+        val northeastern = Scale(0, ScaleKind.NORTHEASTERN).pitchClasses
+        val suggester = Suggester(key = Key(0, false))
+        (suggester.chords(played).map { it.chord } + suggester.complete(played).chords.map { it.chord })
+            .forEach { chord -> assertTrue(chord.pitchClasses.all { it in northeastern }, chord.label()) }
+    }
+
+    @Test
+    fun `mão torta não tira a nota do primeiro tempo da continuação`() {
+        val rhythms = listOf(
+            List(8) { 1.0 }, listOf(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0), listOf(1.0, .5, .5, 1.0, 1.0, 1.0, .5, .5, 1.0, 1.0),
+        )
+        val pitches = listOf(60, 62, 64, 67, 69, 67, 64, 62, 60, 64)
+        for (rhythm in rhythms) for (hand in listOf(0.0, 0.01, 0.02)) for (bpm in 70..150 step 4) for (seed in 1..10) {
+            val random = kotlin.random.Random(seed * 997 + bpm)
+            var at = 1.0
+            val take = Take(rhythm.mapIndexed { i, d ->
+                val start = at + (random.nextDouble() * 2 - 1) * hand
+                at += d * 60 / bpm
+                PlayedNote(pitches[i], 100, start, start + d * 54 / bpm)
+            })
+            val groove = take.groove()
+            val c = Suggester().complete(take.toNotes(groove, strength = 1f), groove.meter)
+            val where = "$rhythm, mão $hand, $bpm, semente $seed"
+            assertTrue(c.notes.all { it.length >= 60 }, where)
+            c.chords.forEach { bar -> assertTrue(c.notes.any { it.start == bar.tick }, where) }
+        }
     }
 }
