@@ -5,7 +5,10 @@ import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
 import kotlinx.serialization.Serializable
 
-/** O pedido que deu origem a uma música. Fica guardado com ela: a mesma receita dá a mesma música, e dela saem as parecidas. */
+/**
+ * O pedido que deu origem a uma música, guardado com ela. Em uma recém-composta, a mesma receita dá a mesma música; em uma refeita ou
+ * parecida, que dependem também da música de onde partiram, diz com que estilo e clima seguir mexendo.
+ */
 @Serializable
 data class Recipe(
     val style: String,
