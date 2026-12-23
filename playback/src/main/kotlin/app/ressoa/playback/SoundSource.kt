@@ -23,6 +23,9 @@ interface SoundSource {
     val playing: StateFlow<Boolean>
     val now: StateFlow<NowPlaying?>
 
+    /** Falso quando a tela que cuida deste som fechou: um botão de fora do app não pode religá-lo. */
+    val canPlay: Boolean get() = true
+
     /** Quantos segundos da música passam em cada segundo do relógio. A barra da tela bloqueada anda sozinha neste passo. */
     val speed: StateFlow<Double> get() = STEADY
 

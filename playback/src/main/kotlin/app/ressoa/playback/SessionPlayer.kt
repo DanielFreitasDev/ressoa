@@ -25,7 +25,7 @@ class SessionPlayer(private val hub: SoundHub, scope: CoroutineScope) : SimpleBa
         scope.launch {
             @kotlin.OptIn(ExperimentalCoroutinesApi::class)
             hub.current.flatMapLatest { source ->
-                if (source == null) flowOf(Unit) else combine(source.playing, source.now, source.speed) { _, _, _ -> }
+                if (source == null) flowOf(Unit) else combine(source.playing, source.now, source.speed, hub.waiting) { _, _, _, _ -> }
             }.collect { invalidateState() }
         }
     }
@@ -33,7 +33,9 @@ class SessionPlayer(private val hub: SoundHub, scope: CoroutineScope) : SimpleBa
     override fun getState(): State {
         val source = hub.current.value
         val now = source?.now?.value ?: return State.Builder().setAvailableCommands(BASE).setPlaybackState(STATE_IDLE).build()
-        val playing = source.playing.value
+        // Em uma ligação o som só está suspenso. Contar como pausa faria o Android tirar o serviço do ar depois de dez minutos, e a volta
+        // sairia muda.
+        val waiting = hub.waiting.value
         val seconds = now.seconds
         val metadata = MediaMetadata.Builder().setTitle(now.title).setArtist(now.artist)
         now.cover?.let { metadata.setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
@@ -52,7 +54,10 @@ class SessionPlayer(private val hub: SoundHub, scope: CoroutineScope) : SimpleBa
             .setPlaylist(listOf(item))
             .setCurrentMediaItemIndex(0)
             .setPlaybackState(STATE_READY)
-            .setPlayWhenReady(playing, PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            .setPlayWhenReady(source.playing.value || waiting, PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            .setPlaybackSuppressionReason(
+                if (waiting) PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS else PLAYBACK_SUPPRESSION_REASON_NONE,
+            )
             .setPlaybackParameters(PlaybackParameters(source.speed.value.toFloat()))
             .setContentPositionMs { (source.position() * 1000).toLong() }
             .build()

@@ -67,7 +67,10 @@ class SoundHub(
     private val door = Dispatchers.IO.limitedParallelism(1)
 
     private var closing: Job? = null
-    private var resumeAfterLoss = false
+    private val _waiting = MutableStateFlow(false)
+
+    /** Uma ligação ou um aviso tomou a vez do som, e ele volta sozinho no fim. Pausar enquanto isso desiste da volta. */
+    val waiting: StateFlow<Boolean> = _waiting.asStateFlow()
     private var hasFocus = false
 
     /** Telas de tocar com o dedo que estão abertas. */
@@ -151,7 +154,7 @@ class SoundHub(
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // O fone saiu ou a caixinha desligou: sem esta pausa, o som pularia para o alto-falante do celular.
-            resumeAfterLoss = false
+            _waiting.value = false
             silence()
         }
     }
@@ -201,14 +204,16 @@ class SoundHub(
     fun audibleFrame(nanos: Long): Long = if (output.running) output.audibleFrame(nanos) else engine.frames
 
     fun play(source: SoundSource) {
-        if (!acquire()) return
+        // Pegar a vez para não tocar nada calaria o outro app à toa.
+        if (!source.canPlay || !acquire()) return
+        _waiting.value = false
         _current.value?.let { if (it !== source) it.onPause() }
         _current.value = source
         source.onPlay()
     }
 
     fun pause(source: SoundSource) {
-        resumeAfterLoss = false
+        _waiting.value = false
         source.onPause()
         closeWhenQuiet()
     }
@@ -318,20 +323,21 @@ class SoundHub(
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 hasFocus = false
-                resumeAfterLoss = false
+                _waiting.value = false
                 silence()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 // O pedido continua na fila do Android, que devolve a vez no fim da ligação, dure ela o quanto durar.
                 hasFocus = false
-                val wasPlaying = _current.value?.playing?.value == true
+                // Antes do silêncio: quem mostra o som lá fora precisa saber, já na pausa, que ela não veio da pessoa.
+                _current.value?.let { if (it.playing.value) _waiting.value = it.canPlay }
                 silence()
-                resumeAfterLoss = wasPlaying
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 hasFocus = true
-                if (resumeAfterLoss) _current.value?.let(::play) else closeWhenQuiet()
-                resumeAfterLoss = false
+                val source = _current.value
+                if (_waiting.value && source?.canPlay == true) play(source) else closeWhenQuiet()
+                _waiting.value = false
             }
         }
     }

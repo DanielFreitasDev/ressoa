@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -111,6 +112,56 @@ class SoundHubTest {
         hub.playTone(false)
         focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
         assertFalse(hub.tonePlaying.value)
+        quiet(12)
+        assertNotNull(audio.lastAbandonedAudioFocusRequest)
+    }
+
+    @Test
+    fun `na ligacao o som espera, e deixa de esperar quando a pessoa pausa`() {
+        hub.playTone(true)
+        assertFalse(hub.waiting.value)
+        val focus = assertNotNull(audio.lastAudioFocusRequest?.listener)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertTrue(hub.waiting.value)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertFalse(hub.waiting.value)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        hub.playTone(false)
+        assertFalse(hub.waiting.value)
+    }
+
+    /** Um som cuja tela fechou, ou que não se retoma no meio. */
+    private class Finished(override var canPlay: Boolean = false) : SoundSource {
+        override val playing = MutableStateFlow(false)
+        override val now = MutableStateFlow<NowPlaying?>(null)
+
+        override fun onPlay() {
+            playing.value = true
+        }
+
+        override fun onPause() {
+            playing.value = false
+        }
+    }
+
+    @Test
+    fun `um som que nao pode tocar nao cala o outro app`() {
+        val source = Finished()
+        hub.play(source)
+        assertFalse(source.playing.value)
+        assertNull(audio.lastAudioFocusRequest)
+    }
+
+    @Test
+    fun `um som que nao se retoma devolve a vez depois da ligacao`() {
+        val source = Finished(canPlay = true)
+        hub.play(source)
+        val focus = assertNotNull(audio.lastAudioFocusRequest?.listener)
+        source.canPlay = false
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertFalse(hub.waiting.value)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertFalse(source.playing.value)
         quiet(12)
         assertNotNull(audio.lastAbandonedAudioFocusRequest)
     }
