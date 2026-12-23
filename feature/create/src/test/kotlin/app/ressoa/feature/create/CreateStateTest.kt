@@ -318,4 +318,48 @@ class CreateStateTest {
         assertEquals(-13f, kept.gain(Layer.BASS), 0.01f)
     }
 
+    @Test
+    fun `toques rapidos em voltar e avancar contam todos`() {
+        app.enter()
+        val path = listOf(app.song.id) + List(4) { compose().id }
+        // Todos na mesma volta da linha principal, antes de qualquer música abrir.
+        repeat(3) { state.undo() }
+        waitFor("três para trás") { state.song?.id == path[1] }
+        app.ready()
+        repeat(2) { state.redo() }
+        state.undo()
+        repeat(2) { state.redo() }
+        waitFor("no fim") { state.song?.id == path[4] }
+        app.ready()
+        assertFalse(state.canRedo)
+        repeat(9) { state.undo() }
+        waitFor("no começo") { state.song?.id == path[0] }
+        app.ready()
+        assertFalse(state.canUndo)
+        repeat(4) { state.redo() }
+        waitFor("a trilha inteira") { state.song?.id == path[4] }
+    }
+
+    @Test
+    fun `voltar enquanto outra musica nasce nao estraga o caminho`() {
+        app.enter()
+        val path = listOf(app.song.id) + List(2) { compose().id }
+        state.compose()
+        state.undo()
+        state.undo()
+        waitFor("a composição acabar") { state.writing == null }
+        app.ready()
+        app.settle()
+        app.ready()
+        val seen = mutableListOf(app.song.id)
+        while (state.canUndo) {
+            state.undo()
+            waitFor("voltar") { state.song?.id != seen.last() }
+            app.ready()
+            seen += app.song.id
+        }
+        assertEquals(seen.toSet().size, seen.size, "a mesma música duas vezes no caminho")
+        assertEquals(path[0], seen.last())
+    }
+
 }

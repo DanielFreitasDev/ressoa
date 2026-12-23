@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
@@ -280,19 +282,26 @@ class CreateState(
 
     fun redo() = travel(1)
 
+    private val travels = Mutex()
+
+    /** Uma viagem por vez, na ordem dos toques: a seguinte sai de onde a anterior chegou. */
     private fun travel(by: Int) {
         scope.launch {
-            while (at + by in trail.indices) {
-                val id = trail[at + by]
-                val song = data.songs.load(id)
-                if (song != null) {
-                    at += by
-                    remember()
-                    deck.open(song, deck.playing.value)
-                    return@launch
+            travels.withLock {
+                while (at + by in trail.indices) {
+                    val id = trail[at + by]
+                    val song = data.songs.load(id)
+                    // Durante a leitura, uma música nova pode ter mudado o caminho.
+                    if (trail.getOrNull(at + by) != id) continue
+                    if (song != null) {
+                        at += by
+                        remember()
+                        deck.open(song, deck.playing.value)
+                        return@launch
+                    }
+                    trail.removeAt(at + by)
+                    if (by < 0) at--
                 }
-                trail.removeAt(at + by)
-                if (by < 0) at--
             }
         }
     }
