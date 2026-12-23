@@ -64,7 +64,9 @@ internal class ShelfItem(val timbre: UserTimbre, val craft: Craft?, val wave: Fl
 
 /** O timbre que está na bancada e os que a pessoa guardou. */
 @Stable
-class FactoryState(private val hub: SoundHub, private val data: RessoaData, private val scope: CoroutineScope) {
+class FactoryState(
+    private val hub: SoundHub, private val data: RessoaData, private val scope: CoroutineScope, private val seed: Long = System.nanoTime(),
+) {
     internal var bench by mutableStateOf(Bench(Craft.Drawn(TimbreDesign())))
         private set
 
@@ -127,7 +129,7 @@ class FactoryState(private val hub: SoundHub, private val data: RessoaData, priv
     /** O tocador da frase. O prepare fica vazio porque o som da bancada não vem do banco. */
     internal val deck = SongDeck(hub, scope, prepare = {}, sweetSpot = { 60.0 })
     private val sound = BenchSound(hub, scope, deck, ::onSound)
-    private val inventor by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Inventor(System.nanoTime()) }
+    private val inventor by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Inventor(seed) }
 
     /** O dedo está em um controle: tudo até ele soltar é um passo só do desfazer. */
     internal var holding by mutableStateOf(false)

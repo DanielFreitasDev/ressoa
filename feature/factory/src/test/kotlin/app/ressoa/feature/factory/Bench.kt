@@ -18,7 +18,7 @@ internal class TestBench {
     val scope = CoroutineScope(Dispatchers.Main + Job())
     val data = RessoaData(context, scope)
     val hub = muteHub(context, scope)
-    val state = FactoryState(hub, data, scope)
+    val state = FactoryState(hub, data, scope, seed = 11)
 
     init {
         ShadowLooper.idleMainLooper()
@@ -34,6 +34,17 @@ internal class TestBench {
             if (condition()) return
             assertTrue(System.nanoTime() < limit, "não aconteceu: $what")
             Thread.sleep(2)
+        }
+    }
+
+    /**
+     * Espera o inventor acabar, demore o que demorar: ele mede dezenas de sons, e com o computador ocupado isso não tem hora. O fim é
+     * certo, porque [FactoryState.making] se apaga também quando o trabalho falha.
+     */
+    fun waitInventor() {
+        while (state.making) {
+            Thread.sleep(2)
+            ShadowLooper.idleMainLooper()
         }
     }
 

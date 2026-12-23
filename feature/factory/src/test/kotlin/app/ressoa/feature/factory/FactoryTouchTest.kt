@@ -177,10 +177,12 @@ class FactoryTouchTest {
     fun `inventar, variar, escolher com o dedo e guardar`() {
         compose.onNodeWithText("Desfazer").assertIsNotEnabled()
         compose.onNodeWithText("Inventar").performClick()
-        bench.waitFor("o invento") { !state.making && state.bench.name != null }
+        bench.waitInventor()
+        assertNotNull(state.bench.name)
         compose.waitForIdle()
         compose.onNodeWithText("Variar").performClick()
-        bench.waitFor("os parentes") { state.relatives.size == 4 }
+        bench.waitInventor()
+        assertEquals(4, state.relatives.size)
         compose.waitForIdle()
         val third = state.relatives[2].bench
         compose.onNodeWithContentDescription(assertNotNull(third.name).pt).performTouchInput { down(center) }

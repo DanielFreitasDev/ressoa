@@ -239,14 +239,14 @@ class FactoryStateTest {
         assertFalse(state.canUndo)
         state.invent()
         assertTrue(state.making)
-        bench.waitFor("o invento") { !state.making }
+        bench.waitInventor()
         val made = state.bench
         assertNotEquals(first.craft, made.craft)
         assertTrue(assertNotNull(made.name).pt.isNotBlank() && made.name.en.isNotBlank())
 
         state.vary()
         assertTrue(state.varying && state.relatives.isEmpty())
-        bench.waitFor("os parentes") { state.relatives.size == 4 }
+        bench.waitInventor()
         assertEquals(4, state.relatives.map { it.bench.craft }.toSet().size)
         assertEquals(made, state.bench, "ver os parentes não troca o timbre")
         state.choose(1)
@@ -275,7 +275,7 @@ class FactoryStateTest {
     fun `guardar e abrir de novo da o mesmo timbre`() {
         bench.open()
         state.invent()
-        bench.waitFor("o invento") { !state.making }
+        bench.waitInventor()
         state.set(Knob.CUT to 1234f)
         state.settle()
         state.save("  Sino do mar ")
@@ -329,7 +329,7 @@ class FactoryStateTest {
         bench.waitFor("guardado") { state.saved }
         // Um som novo com o nome de outro que já existe ganha um número.
         state.invent()
-        bench.waitFor("o invento") { !state.making }
+        bench.waitInventor()
         state.save("Flauta")
         shelfOf(3)
         assertEquals(setOf("Flauta", "Sino", "Flauta 2"), state.shelf.map { it.timbre.name }.toSet())
@@ -436,7 +436,7 @@ class FactoryStateTest {
 
         state.vary()
         state.varyAnyway()
-        bench.waitFor("os parentes") { state.relatives.size == 4 }
+        bench.waitInventor()
         assertNotNull(state.design)
         state.undo()
         assertEquals(before, state.bench)
