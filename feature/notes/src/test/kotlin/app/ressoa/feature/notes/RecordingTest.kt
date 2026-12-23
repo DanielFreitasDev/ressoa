@@ -1,7 +1,9 @@
 package app.ressoa.feature.notes
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -208,6 +210,22 @@ class RecordingTest {
         repeat(4) { compose.onNodeWithContentDescription("Bater no ritmo", substring = true).performClick(); bench.pass(750) }
         bench.waitFor("o andamento batido") { abs(state.draft!!.groove!!.bpm - 80) < 6 }
         assertEquals(3, state.draft!!.groove!!.beats)
+    }
+
+    @Test
+    fun `gravar outra fita com a gaveta do andamento aberta nao a traz de volta`() {
+        val notes = intArrayOf(60, 60, 67, 67, 69, 69, 67, 65)
+        val bpm = record(*notes).groove!!.bpm
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("${bpm.roundToInt()} batidas", substring = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("3 tempos por compasso").assertExists()
+        state.toggleRecording("Outra")
+        compose.waitForIdle()
+        notes.forEach { bench.play(it, 500) }
+        assertNotNull(bench.stop().groove)
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("3 tempos por compasso").assertCountEquals(0)
     }
 
     // ---- sair no meio ----

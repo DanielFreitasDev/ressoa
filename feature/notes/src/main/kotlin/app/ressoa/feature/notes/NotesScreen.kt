@@ -99,6 +99,9 @@ fun NotesScreen(
     var timbres by rememberSaveable { mutableStateOf(false) }
     var scales by rememberSaveable { mutableStateOf(false) }
     var tempo by rememberSaveable { mutableStateOf(false) }
+    // A gaveta do andamento é daquela fita: gravar outra não pode trazê-la de volta sozinha.
+    val taped = state.draft != null
+    LaunchedEffect(taped) { if (!taped) tempo = false }
     val accent = { glow.value }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = isWide(maxWidth, maxHeight)
