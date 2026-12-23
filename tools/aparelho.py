@@ -6,24 +6,28 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   quadros [segundos]       quadros por segundo da tela e tempo entre quadros, com o que estiver aberto (padrão: 20 s)
   memoria                  memória do app agora
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
-  toca [minutos]           toca uma música em laço e acompanha som, memória e quedas (padrão: 120)
+  toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
+  tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
   interrupcoes [minutos]   ligação, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), app encerrado e reaberto
 
 O som é medido na saída virtual `ressoa_teste`, que `tools/emulador.sh` cria. Cada prova sai com erro se algo não passar.
 """
 
+import io
 import os
 import re
 import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 import numpy as np
 import soundfile as sf
+from PIL import Image
 
-from medir_saida import grava
+from medir_saida import grava, trecho_inteiro
 
 APP = "io.github.danielfreitasdev.ressoa"
 TELA = f"{APP}/app.ressoa.MainActivity"
@@ -89,6 +93,25 @@ def sessao() -> tuple[str, float]:
         return "sem sessão", 0.0
     m = re.search(r"state=PlaybackState \{state=(\w+).*?position=(\d+)", bloco[1])
     return (m.group(1), int(m.group(2)) / 1000) if m else ("sem estado", 0.0)
+
+
+def fecha_saida() -> None:
+    """Para a música e lê o que o app anotou ao fechar a saída de som: falhas, e quanto do tempo de cada bloco o cálculo gastou."""
+    sh("cmd media_session dispatch pause")
+    linhas: list[str] = []
+
+    def anotou() -> bool:
+        linhas[:] = [linha for linha in adb("logcat", "-d", "-s", "Ressoa:I").splitlines() if "saída fechada" in linha]
+        return bool(linhas)
+
+    if not espera(anotou, 30, 1.0):
+        return confere("o app anotou o fechamento da saída", False)
+    for linha in linhas:
+        m = re.search(r"saída fechada: (\d+) blocos, (\d+) falhas, 99% deles prontos em até (\d+)% do tempo", linha)
+        if m:
+            blocos, falhou, parte = map(int, m.groups())
+            print(f"  saída de som: {blocos} blocos, {falhou} falhas")
+            confere("99% dos blocos prontos antes da metade do tempo", parte <= 50, f"até {parte}%")
 
 
 def tocando() -> bool:
@@ -177,6 +200,7 @@ def toca(minutos: int = 120) -> None:
     confere("o som não parou nenhuma vez", mudos == 0, f"{mudos} medidas mudas")
     confere("é o mesmo processo do começo ao fim", processo() == pid)
     confere("nenhuma queda no registro do Android", not quedas())
+    fecha_saida()
     # O começo aquece caches e compila código: a conta de vazamento vai do décimo minuto ao fim.
     meio = [m["PSS"] for m in linhas[min(10, minutos // 4):] if "PSS" in m]
     horas = max(len(meio) - 1, 1) / 60
@@ -184,6 +208,52 @@ def toca(minutos: int = 120) -> None:
     print(f"  PSS de {min(meio)} a {max(meio)} MB em {horas:.1f} h, {subida:+.1f} MB por hora")
     confere("memória até 400 MB", max(meio) <= 400)
     confere("memória não cresce sem parar", subida < 10, f"{subida:+.1f} MB por hora")
+
+
+def claridade() -> float:
+    """O quanto a tela está clara, de 0 a 255."""
+    imagem = subprocess.run([ADB, "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True, check=False).stdout
+    return float(np.mean(np.asarray(Image.open(io.BytesIO(imagem)).convert("L"))))
+
+
+def som_puro(segundos: float, durante=None) -> tuple[int, float]:
+    """Grava um som parado enquanto [durante] acontece. Devolve quantos cortes houve e o maior silêncio, em milissegundos."""
+    with tempfile.NamedTemporaryFile(suffix=".wav") as arquivo:
+        outro = threading.Thread(target=durante) if durante else None
+        if outro:
+            outro.start()
+        grava(segundos, arquivo.name)
+        if outro:
+            outro.join()
+        x, taxa = sf.read(arquivo.name, always_2d=True)
+    mono = x.mean(axis=1)
+    # O volume a cada 5 ms, sobre uma volta e meia do seno de 60 Hz: silêncio é ficar 20 dB abaixo do normal.
+    passo, janela = taxa // 200, taxa // 40
+    volumes = np.array([np.sqrt(np.mean(mono[i:i + janela] ** 2)) for i in range(0, len(mono) - janela, passo)])
+    mudo, maior = 0, 0
+    for baixo in volumes < 0.1 * np.median(volumes):
+        mudo = mudo + 1 if baixo else 0
+        maior = max(maior, mudo)
+    return trecho_inteiro(mono)[2], maior * 5.0
+
+
+def tema(vezes: int = 6) -> None:
+    """O seno de 60 Hz já deve estar soando na Frequência, com o app no tema do sistema."""
+    confere("há som na saída", volume(1.0) > -60)
+    parado = som_puro(vezes * 1.5 + 1)
+    vistas = []
+
+    def troca() -> None:
+        for vez in range(vezes):
+            sh(f"cmd uimode night {'no' if vez % 2 else 'yes'}")
+            time.sleep(1.0)
+            vistas.append(claridade())
+
+    trocando = som_puro(vezes * 1.5 + 1, troca)
+    print(f"  sem trocar: {parado[0]} cortes do emulador, silêncio de até {parado[1]:.0f} ms; trocando: {trocando[0]} e {trocando[1]:.0f} ms")
+    print("  claridade da tela depois de cada troca: " + ", ".join(f"{v:.0f}" for v in vistas))
+    confere("a tela muda em até 1 s", min(vistas[1::2]) > max(vistas[0::2]) + 60)
+    confere("o som não falha", trocando[1] <= max(parado[1], 10) and trocando[0] <= parado[0] + 1)
 
 
 def ligacao() -> None:
@@ -264,7 +334,7 @@ def interrupcoes(minutos: float = 10.0) -> None:
 
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "acaso": (acaso, int), "toca": (toca, int),
-          "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None)}
+          "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None)}
 
 
 def main() -> int:
