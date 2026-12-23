@@ -82,6 +82,7 @@ import app.ressoa.feature.factory.rememberToneToNote
 import app.ressoa.feature.frequency.FrequencyScreen
 import app.ressoa.feature.frequency.rememberFrequencyGlow
 import app.ressoa.feature.notes.NotesScreen
+import app.ressoa.feature.notes.NotesTab
 import app.ressoa.feature.notes.rememberNotesGlow
 import app.ressoa.feature.play.PlayScreen
 import app.ressoa.feature.settings.CreditsScreen
@@ -249,7 +250,11 @@ private fun Shell(container: AppContainer, settings: Settings) {
                         entry<NotesKey> {
                             NotesScreen(
                                 container.notes, notesGlow, onFullScreen = { full = true },
-                                onToCreate = { open(areas.indexOf(CreateKey)) }, onFactory = { backStack.add(FactoryKey()) },
+                                onToCreate = {
+                                    create.play(it)
+                                    open(areas.indexOf(CreateKey))
+                                },
+                                onFactory = { backStack.add(FactoryKey()) },
                             )
                         }
                         entry<CreateKey> {
@@ -308,7 +313,11 @@ private fun Shell(container: AppContainer, settings: Settings) {
 @Composable
 private fun StageDirection(container: AppContainer, area: AppArea, locked: EffectId?, hidden: Boolean) {
     val stage = container.stage
-    val rest = if (area == AppArea.FREQUENCY) container.frequency.toy?.group.effect else EffectId.PLATE
+    val rest = when (area) {
+        AppArea.FREQUENCY -> container.frequency.toy?.group.effect
+        AppArea.NOTES -> container.notes.tab.effect
+        else -> EffectId.PLATE
+    }
     LaunchedEffect(stage, area, locked, rest) { stage.choose(locked, rest, area.followsSong) }
     LaunchedEffect(stage, hidden) {
         // A tela nova ainda está entrando, e o palco aparece por trás dela.
@@ -324,6 +333,15 @@ private val ToyGroup?.effect: EffectId
         ToyGroup.NATURE, ToyGroup.MAGIC -> EffectId.WATER
         ToyGroup.ANIMALS, ToyGroup.HOME, ToyGroup.SILLY -> EffectId.SCOPE
         ToyGroup.SPACE, null -> EffectId.PLATE
+    }
+
+/** Cada jeito de tocar mostra melhor uma coisa: harmônicos, intervalos, a onda que o dedo muda e a batida. */
+private val NotesTab.effect: EffectId
+    get() = when (this) {
+        NotesTab.KEYS -> EffectId.STRINGS
+        NotesTab.GRID -> EffectId.LISSAJOUS
+        NotesTab.THEREMIN -> EffectId.SCOPE
+        NotesTab.DRUMS -> EffectId.SHAPES
     }
 
 private val ToneKind.ringtone: RingtoneKind
