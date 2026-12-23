@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Motion
 
@@ -12,17 +13,17 @@ import app.ressoa.theory.compose.Motion
 object WorldScores {
     private const val RATTLE = "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 d5:2 b4:2 g4:4 r:2 b4:2 | " +
         "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 a5:2 | f#5:4 d5:4 a4:8 | " +
-        "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 e5:2 g5:2 b5:6 a5:2 | f#5:2 r:2 f#5:2 e5:2 d5:2 r:2 a4:2 b4:2 | g4:4 f#4:4 e4:8"
+        "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 e5:2 g5:2 b5:6 a5:2 | f#5:2 r:2 f#5:2 e5:2 d5:2 r:2 a4:2 b4:2 | g4:4 a4:4 b4:8"
 
     /** Grito de torcida: a mesma nota três vezes e uma quebra. No segundo drop ele volta uma oitava acima. */
     private const val RATTLE_DROP = "b4:2 r:2 b4:2 d5:2 b4:2 r:2 g4:2 b4:2 | a4:2 r:2 g4:2 e4:2 c5:4 r:4 | " +
         "b4:2 r:2 b4:2 d5:2 b4:2 r:2 e4:2 g4:2 | f#4:4 d4:4 a4:6 r:2 | " +
         "b4:2 r:2 b4:2 d5:2 b4:2 r:2 g4:2 b4:2 | a4:2 r:2 c5:2 d5:2 e5:6 c5:2 | " +
-        "b4:2 r:2 a4:2 f#4:2 d4:2 r:2 f#4:2 a4:2 | g4:4 f#4:4 e4:8"
+        "b4:2 r:2 a4:2 f#4:2 d4:2 r:2 f#4:2 a4:2 | g4:4 f#4:2 r:2 b4:6 r:2"
     private const val RATTLE_HIGH = "b5:1 b5:1 r:2 b5:2 d6:2 b5:2 r:2 g5:2 b5:2 | a5:2 a5:2 g5:2 e5:2 c5:4 e5:2 g5:2 | " +
         "b5:1 b5:1 r:2 b5:2 d6:2 b5:2 r:2 e5:2 g5:2 | f#5:2 f#5:2 d5:2 f#5:2 a5:6 f#5:2 | " +
         "b5:2 r:2 b5:2 d6:2 b5:2 r:2 g5:2 b5:2 | a5:2 a5:2 c6:2 d6:2 e6:6 c6:2 | " +
-        "b5:2 b5:2 a5:2 f#5:2 d5:2 d5:2 f#5:2 a5:2 | g5:4 f#5:4 e5:8"
+        "b5:2 b5:2 a5:2 f#5:2 d5:2 d5:2 f#5:2 a5:2 | g5:2 g5:2 f#5:2 e5:2 b4:6 d5:2"
 
     val MIAMI = Score(
         24, "ea24-porta-malas", "Porta-Malas", "Trunk Rattle", ClubStyles.MIAMI_BASS, 128, 4, ScaleKind.NATURAL_MINOR,
@@ -33,15 +34,25 @@ object WorldScores {
         ),
         tunes = mapOf(
             "tema" to RATTLE,
-            "tema2" to RATTLE.vary(2 to "d5:2 r:2 d5:2 b4:2 d5:2 r:2 g4:2 b4:2", 6 to "d5:2 r:2 e5:2 b5:2 d6:6 b5:2"),
+            "tema2" to RATTLE.vary(2 to "d5:2 r:2 d5:2 b4:2 d5:2 r:2 g4:2 b4:2", 6 to "d5:2 r:2 e5:2 b5:2 d6:6 b5:2",
+                8 to "g4:4 f#4:4 e4:8"),
             "passeio" to "c5:6 e5:6 g5:4 | e5:12 d5:4 | d5:6 f#5:6 a5:4 | f#5:12 r:4 | c5:6 e5:6 a5:4 | c6:6 g5:6 e5:4 | " +
                 "a5:6 f#5:6 d5:4 | e5:12 r:4",
             "gancho" to RATTLE_DROP,
-            "gancho2" to RATTLE_DROP.vary(4 to "a4:4 f#4:4 d5:6 r:2", 6 to "a4:2 r:2 c5:2 e5:2 g5:6 e5:2"),
+            "gancho2" to RATTLE_DROP.vary(4 to "a4:4 f#4:4 d5:6 r:2", 6 to "a4:2 r:2 c5:2 e5:2 g5:6 e5:2",
+                8 to "g4:4 f#4:4 e4:8"),
             "volta" to RATTLE_HIGH,
             "volta2" to RATTLE_HIGH.vary(
-                2 to "c6:2 c6:2 a5:2 g5:2 e5:4 g5:2 a5:2", 4 to "a5:2 a5:2 f#5:2 a5:2 d6:6 a5:2", 6 to "a5:2 a5:2 c6:2 e6:2 g6:6 e6:2",
+                1 to "g5:1 g5:1 r:2 g5:2 b5:2 g5:2 r:2 e5:2 g5:2", 2 to "c6:2 c6:2 a5:2 g5:2 e5:4 g5:2 a5:2",
+                3 to "g5:1 g5:1 r:2 g5:2 b5:2 g5:2 r:2 b5:2 d6:2", 4 to "a5:2 a5:2 f#5:2 a5:2 d6:6 a5:2",
+                5 to "g5:2 r:2 g5:2 b5:2 g5:2 r:2 e5:2 g5:2", 6 to "a5:2 a5:2 c6:2 e6:2 g6:6 e6:2", 8 to "g5:4 f#5:4 e5:8",
             ),
+            // O passeio e o tema voltam no fim com outra letra: quem já os ouviu reconhece, mas não adivinha a frase.
+            "passeio2" to "c5:4 e5:4 g5:4 e5:4 | a5:6 g5:2 e5:8 | d5:4 f#5:4 a5:4 f#5:4 | b5:6 a5:2 f#5:8 | " +
+                "c5:4 e5:4 a5:4 g5:4 | c6:6 g5:2 e5:4 g5:4 | a5:4 f#5:4 d5:4 b4:4 | b4:12 r:4",
+            "tema3" to "e5:1 e5:1 r:2 e5:2 d5:2 e5:2 g5:2 b5:2 r:2 | g5:2 d5:2 r:2 b4:2 d5:4 b4:4 | " +
+                "e5:1 e5:1 r:2 e5:2 d5:2 e5:2 g5:2 a5:2 r:2 | f#5:2 a5:2 f#5:2 d5:2 a4:8 | " +
+                "e5:1 e5:1 r:2 e5:2 d5:2 e5:2 g5:2 b5:2 r:2 | d5:2 g5:2 b5:2 d6:2 e6:4 b5:4 | f#5:4 d5:4 a4:4 b4:4 | g4:4 f#4:4 e4:8",
             "fim" to "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 d5:2 b4:2 g4:4 r:4 | f#4:4 a4:4 f#4:4 r:4 | e4:16",
         ),
         form = """
@@ -52,22 +63,22 @@ object WorldScores {
             K 8 b: passeio
             U 8 b
             D/C 16 d: volta volta2
-            D/B 8 b: passeio
-            D/A 8 a: tema2
+            D/B 8 b: passeio2
+            D/A 8 a: tema3
             O 8 a: _ fim
         """,
         layers = with(ClubStyles.MIAMI_BASS) {
             listOf(
                 use(Role.MELODY, "square"),
-                use(Role.HARMONY, "chord-stab", ".. ..11 . 1111 .. .. 2222 33 22 1.", "x.....x.........",
+                use(Role.HARMONY, "chord-stab", ".. ..11 . 1111 .. .. 22.. 33 22 1.", "x.....x.........",
                     "..x..x..........|..x..x......x.x.", "x..x..x.....x..."),
                 use(Role.BASS, "bass-808", ".. 1111 . 1122 .. .. 2211 11 33 11"),
                 use(Role.DRUMS, Kit.TR808.id, "lm mmmm # mmmm .. ## xxxx xx xx ml"),
-                perc(Kit.TR808, ".. ..mm . ..mm .. .. mmmm mm mm m.", Drum.COWBELL to "x...x.x...x.x...",
+                perc(Kit.TR808, ".. ..mm . ..mm .. .. mm.. mm mm m.", Drum.COWBELL to "x...x.x...x.x...",
                     Drum.CLAVES to "...x..x....x..x.", gain = -10f, pan = 0.3f),
-                use(Role.ARPEGGIO, "chip-arp", ".. .... 1 ..11 11 11 2222 11 22 ..", "0.1.2.1.0.1.3.1.",
+                use(Role.ARPEGGIO, "chip-arp", ".. .... 1 ..11 11 11 ..22 .. 22 ..", "0.1.2.1.0.1.3.1.",
                     "0..1..2..1..3.2.|0..1..2..3..2.1."),
-                riff("synth-brass", ".. .... . ..11 .. .. 1111 .. 11 ..",
+                riff("synth-brass", ".. .... . ..11 .. .. ..11 .. 11 ..",
                     "r:8 e5+g5:1 r:1 e5+g5:1 r:5 | r:16 | r:8 e5+g5:1 r:1 e5+g5:1 r:5 | r:16 | " +
                         "r:8 e5+g5:1 r:1 e5+g5:1 r:5 | r:16 | r:8 d5+f#5:1 r:1 d5+f#5:1 r:5 | r:16", gain = -7f, pan = -0.3f,
                     reverb = 0.12f),
@@ -134,20 +145,20 @@ object WorldScores {
         layers = with(ClubStyles.ELECTRO) {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
-                use(Role.ARPEGGIO, "square", ".1 1111 1 2222 .. 11 1 2222 3333 1.", "0.0.1.0.2.0.1.0.",
+                use(Role.ARPEGGIO, "square", ".1 1111 1 2222 .. 11 1 22.. 3333 1.", "0.0.1.0.2.0.1.0.",
                     "0.01.0.20.01.0.3|0.01.0.20.01.0.2", "0.010.120.012.13"),
                 use(Role.BASS, "bass-synthwave", ".. 1111 . 1122 33 .. . 2222 1122 11"),
                 use(Role.SUB, "sub", ".. ..11 . 1111 11 .. . 1111 1111 11"),
                 use(Role.DRUMS, Kit.TR808.id, "lm mmmm # mmmm mm .. # xxxx xxxx ml"),
-                perc(Kit.TR808, ".. ..mm . ..mm .. .. . mmmm mmmm m.", Drum.COWBELL to "..x..x....x.....|..x..x....x..x..",
+                perc(Kit.TR808, ".. ..mm . ..mm .. .. . mmmm ..mm m.", Drum.COWBELL to "..x..x....x.....|..x..x....x..x..",
                     Drum.CLAP to "............x.xx|................", gain = -11f, pan = 0.35f),
-                double("supersaw", ".. .... . .... .. .. . 1111 1111 ..", semitones = 0, gain = -6f),
+                double("supersaw", ".. .... . .... .. .. . 1111 ..11 ..", semitones = 0, gain = -6f),
                 use(Role.PAD, "synth-strings", "11 .... 1 .... 11 11 1 .... 1111 1."),
-                riff("synth-choir", ".. .... . ..11 .. 22 . 1111 3333 ..",
+                riff("synth-choir", ".. .... . ..11 .. 22 . ..11 ..33 ..",
                     "c5:4 eb5:4 r:8 | r:16 | c5:4 eb5:4 r:8 | r:16", "c5:4 f5:4 r:8 | r:16 | c5:4 eb5:4 r:8 | d5:4 f5:4 r:8",
                     "c5:4 eb5:4 r:8 | r:16 | c5:4 eb5:4 r:8 | d5:4 f5:4 r:8 | c5:4 eb5:4 r:8 | r:16 | d5:4 f5:4 r:8 | r:16",
                     gain = -7f, reverb = 0.25f, pan = -0.25f),
-                riff("chip-lead", ".. .... . .... .. .. 1 1111 1111 ..", "r:8 g5:1 c6:1 g5:1 eb5:1 r:4 | r:16", gain = -9f, delay = 0.35f,
+                riff("chip-lead", ".. .... . .... .. .. 1 ..11 ..11 ..", "r:8 g5:1 c6:1 g5:1 eb5:1 r:4 | r:16", gain = -9f, delay = 0.35f,
                     pan = 0.4f),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -10f)
         },
@@ -203,12 +214,13 @@ object WorldScores {
                 use(Role.DRUMS, Kit.SYNTHWAVE.id, "ll mmmm # mm .. # xxxx xx ml"),
                 perc(Kit.SYNTHWAVE, ".. ..mm . mm .. . mmmm mm ..", Drum.TOM_LOW to "................|..............x.",
                     Drum.TOM_MID to "................|............x...", Drum.TAMBOURINE to "..x...x...x...x.", gain = -9f, pan = 0.2f),
-                use(Role.PAD, "synth-strings", "11 ..11 1 11 11 1 1111 11 11"),
+                use(Role.PAD, "synth-strings", "11 ..11 1 11 11 1 11.. 11 11"),
                 use(Role.HARMONY, "synth-brass", ".. .... . 11 .. . ..22 22 ..", "x-....x---......", "x---......x-x-..|x---......x-x---"),
-                riff("fm-keys", ".. ..11 . .. 11 . 1111 .. 1.", "r:12 e6:2 c#6:2 | r:16 | r:12 a5:2 d6:2 | r:12 b5:4 | " +
-                        "r:12 e6:2 c#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -9f,
+                riff("fm-keys", ".. ..11 . .. 11 . 1111 22 1.", "r:12 e6:2 c#6:2 | r:16 | r:12 a5:2 d6:2 | r:12 b5:4 | " +
+                        "r:12 e6:2 c#6:2 | r:16 | r:12 b5:2 e6:2 | r:16",
+                    "r:12 a5:2 c#6:2 | r:12 a5:2 d6:2 | r:16 | r:12 b5:4 | r:12 d6:2 f#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -9f,
                     delay = 0.4f, pan = -0.35f),
-                double("supersaw", ".. .... . .. .. . 1111 11 ..", semitones = 0, gain = -9f),
+                double("supersaw", ".. .... . .. .. . ..11 11 ..", semitones = 0, gain = -9f),
             ) + fx("fx-downlifter", "fx-impact", "fx-sweep", gain = -11f)
         },
         bass = listOf("R.R.R.R.R.R.R.R.", "R.R.8.R.R.R.8.R.", "RrR.RrR.RrR.RrR8"),
@@ -223,7 +235,12 @@ object WorldScores {
     private const val HILL_DROP = "r:2 g4:1 g4:1 r:2 g4:2 bb4:3 d5:3 c5:2 | r:2 d5:1 d5:1 r:2 d5:2 f5:3 d5:3 bb4:2 | " +
         "r:2 g4:1 g4:1 r:2 g4:2 bb4:3 d5:3 g5:2 | f5:3 c5:3 a4:2 c5:6 r:2 | " +
         "r:2 g4:1 g4:1 r:2 g4:2 bb4:3 d5:3 c5:2 | r:2 f5:1 f5:1 r:2 f5:2 bb5:3 f5:3 d5:2 | " +
-        "r:2 c5:1 c5:1 r:2 f5:2 a5:3 f5:3 c5:2 | bb4:3 a4:3 g4:8 r:2"
+        "r:2 c5:1 c5:1 r:2 f5:2 a5:3 f5:3 c5:2 | bb4:3 a4:3 d5:6 r:2 d5:1 d5:1"
+
+    /** O tema visto lá de cima: o mesmo toque de ombro, com a frase virada. */
+    private const val CREST = "r:2 d5:1 d5:1 r:2 f5:2 g5:3 d5:3 bb4:2 | r:2 g4:1 g4:1 r:2 bb4:2 a4:3 g4:5 | " +
+        "r:2 d5:1 d5:1 r:2 g5:2 bb5:3 g5:3 d5:2 | c5:6 a4:2 f5:8 | r:2 d5:1 d5:1 r:2 f5:2 g5:3 d5:3 bb4:2 | " +
+        "r:2 f5:1 f5:1 r:2 bb5:2 g5:3 d5:3 f5:2 | r:2 c5:1 c5:1 r:2 f5:2 a5:3 f5:3 c5:2 | bb4:3 a4:3 d5:6 r:4"
 
     val FUNK = Score(
         27, "ea27-ladeira-acima", "Ladeira Acima", "Up the Hill", ClubStyles.FUNK_CARIOCA, 130, 7, ScaleKind.NATURAL_MINOR,
@@ -236,9 +253,10 @@ object WorldScores {
             "tema" to HILL,
             "tema2" to HILL.vary(2 to "g4:4 r:4 d4:2 f4:2 g4:4", 6 to "r:2 f5:1 f5:1 r:2 bb5:2 g5:3 f5:3 d5:2"),
             "mirante" to "eb5:4 d5:2 c5:2 g4:8 | bb4:4 a4:2 g4:2 d5:8 | eb5:4 d5:2 c5:2 g5:8 | f5:4 d5:4 a4:8 | g5:4 f5:2 eb5:2 bb4:8 | " +
-                "c5:4 g5:4 c6:8 | a5:4 f5:4 d5:8 | bb4:4 a4:4 g4:8",
+                "c5:4 g5:4 c6:8 | a5:4 f5:4 d5:8 | bb4:4 d5:4 g5:8",
             "gancho" to HILL_DROP,
-            "gancho2" to HILL_DROP.vary(4 to "c5:3 a4:3 c5:2 f5:6 r:2", 6 to "r:2 f5:1 f5:1 r:2 bb5:2 d6:3 bb5:3 f5:2"),
+            "gancho2" to HILL_DROP.vary(4 to "c5:3 a4:3 c5:2 f5:6 r:2", 6 to "r:2 f5:1 f5:1 r:2 bb5:2 d6:3 bb5:3 f5:2",
+                8 to "bb4:3 a4:3 g4:8 r:2"),
             "volta" to HILL_DROP.vary(
                 1 to "d5:1 r:1 g4:1 g4:1 r:1 g4:1 g4:2 bb4:3 d5:3 c5:1 d5:1",
                 2 to "f5:1 r:1 d5:1 d5:1 r:1 d5:1 d5:2 f5:3 d5:3 bb4:1 d5:1",
@@ -249,7 +267,13 @@ object WorldScores {
                 1 to "d5:1 r:1 g4:1 g4:1 r:1 g4:1 g4:2 bb4:3 d5:3 c5:1 d5:1", 2 to "f5:1 r:1 f5:1 f5:1 r:1 f5:1 f5:2 bb5:3 f5:3 d5:2",
                 3 to "g5:1 r:1 d5:1 d5:1 r:1 d5:1 d5:2 g5:3 bb5:3 g5:2", 4 to "c6:3 a5:3 f5:2 c5:4 f5:2 c5:2",
                 6 to "d5:1 r:1 f5:1 f5:1 r:1 f5:1 bb5:2 d6:3 bb5:3 f5:2", 7 to "c5:1 r:1 c5:1 c5:1 r:1 f5:1 f5:2 a5:3 f5:3 c5:2",
+                8 to "bb4:1 r:1 bb4:1 a4:1 r:1 a4:1 g4:8 r:2",
             ),
+            // No alto da ladeira: o mirante e o tema voltam com outra frase, para o fim não ser só lembrança.
+            "mirante2" to "g5:4 eb5:4 c5:8 | d5:4 bb4:4 g4:8 | c5:4 eb5:4 g5:8 | a4:4 c5:4 f5:8 | eb5:4 g5:4 bb5:8 | " +
+                "g5:4 c6:4 eb6:8 | d6:4 a5:4 f5:8 | d5:4 bb4:4 g4:8",
+            "tema3" to CREST,
+            "tema4" to CREST.vary(4 to "c5:4 f5:4 a5:8", 6 to "r:2 d5:1 g5:1 r:2 bb5:2 d6:3 bb5:3 g5:2", 8 to "bb4:3 a4:3 g4:8 r:2"),
             "fim" to "r:2 d5:1 d5:1 r:2 d5:2 bb4:3 g4:3 a4:2 | g4:6 r:10 | a4:4 c5:4 a4:4 r:4 | g4:16",
         ),
         form = """
@@ -260,25 +284,25 @@ object WorldScores {
             K 8 b: mirante
             U 4 a
             D/C 16 d: volta volta2
-            D/B 8 b: mirante
-            D/A 16 a: tema tema2
+            D/B 8 b: mirante2
+            D/A 16 a: tema3 tema4
             O 8 a: _ fim
         """,
         layers = with(ClubStyles.FUNK_CARIOCA) {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
                 use(Role.DRUMS, Kit.TAMBORZAO.id, "lm mmmm # mmmm .. # xxxx xx xxxx ml"),
-                perc(Kit.BRAZIL, ".. ..mm . ..mm .. . mmmm mm mmmm m.", Drum.AGOGO_HIGH to "x..x............|x..x......x.....",
+                perc(Kit.BRAZIL, ".. ..mm . ..mm .. . mm.. mm mmmm m.", Drum.AGOGO_HIGH to "x..x............|x..x......x.....",
                     Drum.AGOGO_LOW to "......x...x..x..|......x......x..", Drum.CUICA_HIGH to "................|..............x.",
                     gain = -9f, pan = 0.35f),
                 use(Role.BASS, "bass-808", ".. 1111 . 1122 .. . 2222 11 2233 11"),
-                use(Role.HARMONY, "synth-brass", ".. .... . 1111 .. . 2222 33 2222 1.", "x..x..x.........|................",
+                use(Role.HARMONY, "synth-brass", ".. .... . 1111 .. . 22.. 33 ..22 1.", "x..x..x.........|................",
                     "x..x..x.........|...x..x.....x...", "x-----x---......"),
-                riff("synth-choir", ".. ..11 . .... .1 1 1111 .. 1111 ..", "r:12 g4+d5:1 r:1 g4+d5:1 r:1 | r:16", gain = -7f,
+                riff("synth-choir", ".. ..11 . .... .1 1 ..11 .. 1111 ..", "r:12 g4+d5:1 r:1 g4+d5:1 r:1 | r:16", gain = -7f,
                     reverb = 0.15f, pan = -0.25f),
-                use(Role.ARPEGGIO, "mallet", "11 .... 1 .... 11 1 .... 22 2222 1.", "0..1..2...1.0...",
+                use(Role.ARPEGGIO, "mallet", "11 .... 1 .... 11 1 ..22 22 ..22 1.", "0..1..2...1.0...",
                     "...0..1.....2.1.|0..1..2.....3.2."),
-                double("lead-hoover", ".. .... . .... .. . 1111 .. 1111 ..", semitones = 0, gain = -6f),
+                double("lead-hoover", ".. .... . .... .. . 1111 .. ..11 ..", semitones = 0, gain = -6f),
                 use(Role.PAD, "pad-dark", ".. .... . .... 11 1 .... 11 .... 1."),
             ) + fx("fx-siren", "fx-impact", "fx-sweep", gain = -11f)
         },
@@ -345,16 +369,18 @@ object WorldScores {
                 perc(Kit.TR808, "..mm mmmm . mmmm .. . mmmm mm mm", Drum.SHAKER to "xo,oxo,oxo,oxo,o",
                     Drum.CONGA_OPEN to "...x......x..x..|......x...x.....", gain = -10f, pan = 0.3f),
                 double("synth-strings", ".... .... . .... .. . 1111 11 ..", semitones = 0, gain = -7f),
-                use(Role.PAD, "pad-warm", "1111 .... 1 .... 11 1 1111 11 11"),
-                riff("synth-flute", ".... ..11 . .... .1 1 2222 11 ..",
+                use(Role.PAD, "pad-warm", "1111 .... 1 .... 11 1 11.. 11 11"),
+                riff("synth-flute", ".... ..11 . .... .1 1 ..22 11 ..",
                     "r:16 | r:12 f5:2 a5:2 | r:16 | r:10 c6:2 a5:2 f5:2 | r:16 | r:12 f5:2 a5:2 | r:16 | " +
                         "r:10 d6:2 bb5:2 f5:2",
                     "r:12 f5:2 d5:2 | r:12 eb5:2 g5:2 | r:12 a5:2 f5:2 | r:10 c6:2 a5:2 f5:2 | " +
                         "r:12 f5:2 d5:2 | r:12 eb5:2 g5:2 | r:12 c6:2 a5:2 | r:10 d6:2 bb5:2 f5:2", gain = -5f,
                     delay = 0.4f, reverb = 0.4f, pan = -0.3f),
-                riff("log-drum", ".... .... . ..11 .. . ..11 .. ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | " +
+                riff("log-drum", ".... .... . ..11 .. . ..11 22 ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | " +
                     "r:12 a3:2 f3:2 | " +
                         "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 a3:1 c4:1 | r:12 bb3:2 f3:2",
+                    "r:12 eb4:1 r:1 c4:1 eb4:1 | r:12 d4:2 a3:2 | r:14 g3:1 bb3:1 | r:12 a3:2 f3:2 | " +
+                        "r:12 eb4:1 r:1 c4:1 eb4:1 | r:16 | r:14 a3:1 c4:1 | r:12 bb3:2 f3:2",
                     gain = -6f, pan = 0f, reverb = 0.1f, delay = 0f),
             ) + fx("fx-sweep", "fx-downlifter", gain = -13f)
         },
@@ -406,18 +432,22 @@ object WorldScores {
             D/B 8 b: asa
             O 8 a: _ fim
         """,
+        // A introdução já é rala: recuar mais deixaria os primeiros segundos longe demais do drop.
+        levels = mapOf(SectionKind.INTRO to Level(1f)),
         layers = with(ClubStyles.DOWNTEMPO) {
             listOf(
                 use(Role.MELODY, "bell"),
-                use(Role.ARPEGGIO, "glass", ".1 11 1 1122 11 1 2222 22 11", "0---2---3---1---", "..0---1-..3---2-|..0---1-..3---1-"),
+                use(Role.ARPEGGIO, "glass", ".1 11 1 1122 11 1 22.. 22 11", "0---2---3---1---", "..0---1-..3---2-|..0---1-..3---1-"),
                 use(Role.BASS, "bass-round", ".. 11 . 1122 .. . 2222 11 11"),
-                use(Role.DRUMS, Kit.LOFI.id, ".l mm # mmmm .. # xxxx xx ml"),
+                use(Role.DRUMS, Kit.LOFI.id, "ll mm # mmmm .. # xxxx xx ml"),
                 perc(Kit.BRAZIL, ".. .m . ..mm .. . mmmm mm m.", Drum.SHAKER to "o.x.o.x.o.x.o.x.",
                     Drum.TRIANGLE_OPEN to "..............x.|................", gain = -13f, pan = 0.35f),
                 use(Role.PAD, "pad-warm", "11 .1 1 1111 11 1 1111 11 11"),
-                double("lead-soft", ".. .. . .... .. . 1111 11 ..", semitones = 0, gain = -4f),
-                use(Role.COUNTER, "synth-strings", ".. .. . ..11 11 . 1111 11 .."),
-                riff("synth-flute", ".. .. . .... .1 . 1111 .. 1.", "r:16 | r:8 g5:2 a5:2 b5:4 | r:16 | r:8 g5:4 d5:4", gain = -10f,
+                double("lead-soft", ".. .. . .... .. . 11.. 11 ..", semitones = 0, gain = -4f),
+                use(Role.COUNTER, "synth-strings", ".. .. . ..11 11 . ..11 11 .."),
+                riff("synth-flute", ".. .. . .... .2 . ..11 .. 1.",
+                    "r:16 | r:8 g5:2 a5:2 b5:4 | r:16 | r:8 g5:4 d5:4 | r:16 | r:8 b5:2 a5:2 g5:4 | r:16 | r:8 g5:4 e5:4",
+                    "r:16 | r:8 g5:2 a5:2 c6:4 | r:16 | r:8 g5:4 e5:4", gain = -10f,
                     delay = 0.45f, reverb = 0.5f, pan = -0.3f),
             ) + fx("fx-sweep", "fx-downlifter", gain = -13f)
         },
