@@ -400,8 +400,9 @@ object TechnoScores {
     )
 
     private const val FOREST = "f#4:1 r:1 f#4:1 g4:1 a4:2 f#4:2 c#5:2 r:1 a4:1 g4:2 f#4:2 | f#4:6 r:6 e4:2 g4:2 | " +
-        "f#4:1 r:1 f#4:1 g4:1 a4:2 f#4:2 d5:2 r:1 c#5:1 b4:2 a4:2 | g4:4 b4:4 d5:6 r:2 | " +
-        "f#4:1 r:1 f#4:1 g4:1 a4:2 f#4:2 c#5:2 r:1 a4:1 g4:2 f#4:2 | a4:1 r:1 a4:1 b4:1 c#5:2 a4:2 f#5:6 e5:2 | d5:4 b4:4 g4:8 | f#4:12 r:4"
+        "f#4:1 r:1 f#4:1 g4:1 a4:2 f#4:2 d5:2 r:1 c#5:1 b4:2 a4:2 | g4:4 d5:4 b4:6 r:2 | " +
+        "f#4:1 r:1 f#4:1 g4:1 a4:2 f#4:2 c#5:2 r:1 a4:1 g4:2 f#4:2 | " +
+        "a4:1 r:1 a4:1 b4:1 c#5:2 a4:2 f#5:6 e5:2 | g4:4 b4:2 d5:2 b4:8 | a4:4 f#4:8 r:4"
 
     private const val MIST = "d5:12 b4:4 | g4:8 b4:8 | c#5:12 a4:4 | b4:12 r:4 | d5:12 f#5:4 | b5:8 f#5:8 | g5:8 d5:8 | a4:4 f#4:12"
 
@@ -419,19 +420,20 @@ object TechnoScores {
         ),
         tunes = mapOf(
             "tema" to FOREST,
-            "tema2" to FOREST.vary(2 to "f#4:2 r:2 e4:2 r:2 f#4:4 g4:2 a4:2", 6 to "a4:1 r:1 c#5:1 d5:1 e5:2 c#5:2 a5:6 g5:2"),
+            "tema2" to FOREST.vary(2 to "f#4:2 r:2 e4:2 r:2 f#4:4 g4:2 a4:2", 6 to "a4:1 r:1 c#5:1 d5:1 e5:2 c#5:2 a5:6 g5:2",
+                7 to "d5:6 b4:2 g4:4 b4:4", 8 to "c#5:12 r:4"),
             "névoa" to MIST,
             "névoa2" to MIST.vary(5 to "d5:8 f#5:8", 6 to "b5:6 c#6:2 d6:8"),
             "gancho" to FOREST_DROP,
             "gancho2" to FOREST_DROP.vary(2 to "c#5:2 r:2 a4:2 c#5:2 f#5:4 e5:4", 6 to "f#5:1 r:1 f#5:1 g5:1 a5:2 f#5:2 c#6:6 a5:2"),
             "volta" to FOREST_DROP.vary(
-                2 to "c#5:1 f#5:1 c#5:1 a4:1 c#5:1 f#5:1 c#5:1 a4:1 c#5:2 f#5:2 e5:2 d5:2",
+                2 to "c#5:1 f#5:1 c#5:1 a4:1 b4:1 c#5:1 e5:1 f#5:1 c#5:2 f#5:2 e5:2 d5:2",
                 4 to "b4:1 g4:1 b4:1 d5:1 g5:2 d5:2 b4:6 r:2", 6 to "f#5:1 a5:1 f#5:1 e5:1 c#5:1 e5:1 f#5:1 g5:1 a5:4 g5:2 f#5:2",
                 7 to "g5:1 r:1 g5:1 d5:1 b4:2 d5:2 g4:4 b4:4",
             ),
             "volta2" to FOREST_DROP.vary(
                 1 to "f#5:1 r:1 f#5:1 e5:1 c#5:2 e5:2 a4:2 r:1 c#5:1 e5:2 f#5:2",
-                2 to "c#5:1 f#5:1 c#5:1 a4:1 c#5:1 f#5:1 c#5:1 a4:1 c#5:2 f#5:2 a5:2 g5:2",
+                2 to "c#5:1 f#5:1 a5:1 f#5:1 c#5:1 e5:1 f#5:1 e5:1 c#5:2 f#5:2 a5:2 g5:2",
                 3 to "f#5:1 r:1 f#5:1 e5:1 d5:2 f#5:2 b4:2 r:1 d5:1 e5:2 f#5:2", 4 to "g5:1 d5:1 g5:1 b5:1 g5:2 d5:2 b4:6 r:2",
                 5 to "f#5:1 r:1 f#5:1 e5:1 c#5:2 e5:2 a4:2 r:1 c#5:1 e5:2 f#5:2",
                 6 to "f#5:1 a5:1 f#5:1 g5:1 a5:1 b5:1 a5:1 f#5:1 c#6:4 b5:2 a5:2", 7 to "g5:1 r:1 g5:1 b5:1 d5:2 g5:2 b4:4 d5:4",
