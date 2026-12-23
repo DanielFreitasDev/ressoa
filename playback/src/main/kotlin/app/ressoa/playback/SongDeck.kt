@@ -134,6 +134,9 @@ class SongDeck(
     /** Para que lado a fila andou até a música atual. Zero quando a pessoa a escolheu. */
     private var heading = 0
 
+    /** A música acabou de ser escolhida e ainda não ficou pronta. Trocar a roupa dela nesse meio-tempo recomeça a abertura do zero. */
+    private var fresh = false
+
     /** A última que este tocador entregou ao motor. */
     private var given: Song? = null
 
@@ -315,14 +318,14 @@ class SongDeck(
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
         if (holds) player.stop()
         given = null
+        fresh = true
+        _place.value = SongPosition()
         _state.update { DeckState(cue, loading = true, skin = it.skin, skipped = skipped) }
         if (play) hub.play(this)
         loading = attempt(cue) {
             val original = withContext(Dispatchers.IO) { cue.open() }
             _state.update { it.copy(original = original) }
-            art = withContext(Dispatchers.Default) { cover(original) }
-            put(keepPlace = false)
-            if (_playing.value) onStarted(cue)
+            put()
         }
     }
 
@@ -351,14 +354,15 @@ class SongDeck(
         if (_state.value.original == null) return
         val cue = queue.current ?: return
         loading?.cancel()
-        loading = attempt(cue) { put(keepPlace = true) }
+        loading = attempt(cue) { put() }
     }
 
     /** Veste, compila e, se é a vez desta música, entrega ao motor. Só a entrega roda aqui na thread principal. */
-    private suspend fun put(keepPlace: Boolean) {
+    private suspend fun put() {
         val now = _state.value
         val original = now.original ?: return
         _state.update { it.copy(loading = true) }
+        if (fresh) art = withContext(Dispatchers.Default) { cover(original) }
         val (dressed, compiled) = withContext(Dispatchers.Default) {
             val varied = now.variation?.let(original::vary) ?: original
             val song = now.skin.dress(varied, SkinContext(sweetSpot()))
@@ -372,13 +376,15 @@ class SongDeck(
         val song = _state.value.original?.takeIf { it !== original }?.copy(master = dressed.master) ?: dressed
         val held = holds
         if (held) look()
-        val tick = if (keepPlace) _place.value.tick else 0.0
-        val sameBars = keepPlace && song.lengthTicks == now.song?.lengthTicks
+        val tick = _place.value.tick
+        val sameBars = song.lengthTicks == now.song?.lengthTicks
         _state.update { it.copy(song = song, compiled = compiled, loading = false, failed = false) }
         _transport.update { SongState(speed = it.speed, transpose = it.transpose, loop = it.loop.takeIf { sameBars }) }
         _place.value = at(song, tick)
         _now.value = NowPlaying(now.cue?.title ?: song.title, now.cue?.artist ?: song.composer, song.seconds, canSkip = queue.size > 1, art)
         if (held || _playing.value) give()
+        if (fresh && _playing.value) now.cue?.let(onStarted)
+        fresh = false
     }
 
     /** Põe a música no motor do jeito que ela estava. */

@@ -401,6 +401,27 @@ class SongDeckTest {
     }
 
     @Test
+    fun `trocar a roupagem antes de a musica abrir nao a comeca pelo meio`() {
+        deck.open(song("a", bars = 8))
+        ready("a")
+        pass(6.0)
+        assertTrue(deck.position() > 5)
+        val started = mutableListOf<String>()
+        deck.onStarted = { started += it.id }
+        whilePreparing {
+            deck.open(song("b", bars = 8))
+            waitFor("a partitura") { deck.state.value.original?.id == "b" }
+            deck.setSkin(Skin.CHIPTUNE)
+        }
+        ready("b")
+        assertEquals(0.0, deck.position(), 0.2)
+        assertEquals(Skin.CHIPTUNE, deck.state.value.skin)
+        assertEquals(listOf("b"), started)
+        pass(1.0)
+        assertTrue(deck.position() in 0.5..1.5, "${deck.position()} s")
+    }
+
+    @Test
     fun `a tela bloqueada recebe a velocidade da musica`() {
         val session = SessionPlayer(hub, scope)
         deck.open(song("a", bars = 8))
