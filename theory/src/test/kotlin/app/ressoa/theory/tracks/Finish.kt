@@ -111,9 +111,9 @@ private object Lifts {
         3 to "REST -1.2, BASS bass-acid 2.5 2.7",
         4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0, " +
             "REST -1.8, HARMONY chord-stab 0 3.7",
-        5 to "PAD pad-dark 3.0, ARPEGGIO square 4.0, BASS bass-reese 1.5",
+        5 to "PAD pad-dark 3.0, ARPEGGIO square 4.0, BASS bass-reese 1.5, COUNTER fx-siren 7.0",
         6 to "COUNTER lead-sharp 1.0, PAD pad-dark 2.0, ARPEGGIO pluck 1.0, BASS bass-reese 4.5",
-        7 to "COUNTER pluck 1.5, COUNTER glass 1.0, DRUMS kit-acoustic 2.0",
+        7 to "MELODY mallet 1.5, COUNTER pluck 1.5, COUNTER glass 1.0, DRUMS kit-acoustic 2.0",
         8 to "COUNTER bell 6.0, ARPEGGIO pluck 1.0",
         9 to "COUNTER theremin 6.0, COUNTER bass-acid 3.5, ARPEGGIO square 3.5, DRUMS kit-brazil 1.5",
         10 to "COUNTER bell 6.0, COUNTER supersaw 1.5, COUNTER synth-brass 3.0, HARMONY supersaw 1.0, PAD synth-strings 2.5, " +
@@ -121,7 +121,7 @@ private object Lifts {
         11 to "COUNTER chip-arp 4.0, HARMONY square 1.5",
         13 to "COUNTER fm-keys 2.5, COUNTER supersaw 2.0, DRUMS kit-acoustic 3.0",
         14 to "COUNTER supersaw 2.0, BASS bass-pluck 1.5, SUB sub 1.0",
-        16 to "COUNTER supersaw 1.5, COUNTER chip-lead 1.0",
+        16 to "COUNTER supersaw 1.5, COUNTER chip-lead 1.0, COUNTER fx-siren 7.0",
         17 to "COUNTER fm-keys 3.5, COUNTER supersaw 1.0, COUNTER synth-choir 1.5, PAD pad-air 2.0, ARPEGGIO pluck 2.5, " +
             "BASS bass-reese 2.5",
         18 to "COUNTER synth-strings 2.0, COUNTER bell 6.0, COUNTER fx-siren 7.0",
@@ -138,7 +138,7 @@ private object Lifts {
         28 to "COUNTER mallet 1.5, COUNTER synth-flute 3.0, BASS bass-slap-house 3.0 2.1, " +
             "DRUMS kit-brazil 6.0 0, REST -1.5",
         29 to "REST -0.8, BASS log-drum 0 2.0, COUNTER synth-flute 3.0, COUNTER log-drum 3.0",
-        30 to "COUNTER synth-strings 2.5, COUNTER synth-flute 3.0, ARPEGGIO glass 3.0, DRUMS kit-brazil 6.0",
+        30 to "COUNTER synth-strings 2.5, COUNTER synth-flute 3.0, ARPEGGIO glass 3.0, DRUMS kit-brazil 13.0",
     )
 
     fun of(number: Int, track: Track): Lift {

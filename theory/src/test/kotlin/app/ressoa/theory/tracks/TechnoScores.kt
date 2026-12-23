@@ -304,7 +304,7 @@ object TechnoScores {
                 use(Role.ARPEGGIO, "pluck", ".... ..11 1 2222 .1 . 22.. 3333 1.", "0.....1.........", "..0..0.....2....|..0..0.......2..",
                     "0......2..1.....|0......2..1..3..", asRole = Role.COUNTER),
                 use(Role.BASS, "bass-round", ".111 1111 . 1122 .. . 2222 3333 11"),
-                use(Role.DRUMS, Kit.TECHNO.id, "lllm mmmm # mmmm .. # xxxx xxxx ml"),
+                use(Role.DRUMS, Kit.TECHNO.id, "lllm mmmm # mmmm .. # xxxx mmxx ml"),
                 // O detalhe é a música: cada percussão tem um ciclo diferente e quase nunca caem juntas.
                 perc(Kit.TR808, "..mm mmmm . mmmm .. . mmmm ..mm mm",
                     Drum.CLAVES to "...x.....x......|......x.........|...x.......x....|.............x..", gain = -11f, pan = -0.5f),
