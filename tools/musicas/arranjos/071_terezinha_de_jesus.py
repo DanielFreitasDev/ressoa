@@ -33,6 +33,19 @@ def em_fila(t: F, notas: list[tuple], transpoe: int) -> list[Som]:
     return saida
 
 
+def segue_acorde(sons: list[Som], harmonia: list) -> list[Som]:
+    """A levada de valsa dá um baixo por compasso. Se o acorde troca no meio e a nota não é dele, o baixo vai para o novo."""
+    saida = []
+    for s in sons:
+        for t, acorde in harmonia:
+            if s.inicio < t < s.fim and s.altura % 12 not in (acorde.grave, *acorde.classes):
+                perto = min((n for n in range(s.altura - 6, s.altura + 6) if n % 12 == acorde.grave), key=lambda n: abs(n - s.altura))
+                saida.append(replace(s, duracao=t - s.inicio))
+                s = Som(t, s.fim - t, perto)
+        saida.append(s)
+    return saida
+
+
 def monta() -> Arranjo:
     f = Fonte("071-terezinha-de-jesus")
     a = Arranjo(71, "terezinha-de-jesus", "Terezinha de Jesus", "Terezinha de Jesus (Little Teresa of Jesus)", "brasil-infantil",
@@ -73,7 +86,7 @@ def monta() -> Arranjo:
     harpa.poe(sem_choques(dedilhado("valsa", harmonia, maos_dadas, ultimo, (50, 67), tudo, ondas), tudo))
     # três notas soltas lá em cima abrem a história
     harpa.poe([Som(F(t), F(3), n, -4) for t, n in ((1, 76), (4, 77), (7, 74))])
-    grave.poe(baixo("valsa", harmonia, um, ultimo, (33, 48)))
+    grave.poe(segue_acorde(baixo("valsa", harmonia, um, ultimo, (33, 48)), harmonia))
 
     # segunda estrofe: "o primeiro foi seu pai, o segundo seu irmão, o terceiro foi aquele..."
     fagote.poe(sem_choques(em_fila(dois, PAI, TOM - 12), tudo), forca=5)
@@ -82,10 +95,12 @@ def monta() -> Arranjo:
 
     # terceira estrofe: a viola canta de mãos dadas com o oboé, e os outros dois sustentam
     viola.poe(segunda_voz([s for s in canto_3 + final if s.inicio < ultimo], harmonia, LA_MENOR, 8), forca=2)
-    muda = tres + 5  # aqui o acorde troca no meio do compasso, e a trompa sai da frente
+    muda, cadencia = tres + 5, tres + 19  # aqui o acorde troca no meio do compasso, e a trompa sai da frente
     longas = contracanto(harmonia, tres, maos_dadas, (52, 64), canto_3, BARRA)
-    trompa.poe([replace(s, duracao=muda - s.inicio) if s.inicio < muda < s.fim else s for s in longas])
-    fagote.poe(baixo("valsa", harmonia, tres, maos_dadas, (45, 57)), forca=-4)
+    for troca in (muda, cadencia):
+        longas = [replace(s, duracao=troca - s.inicio) if s.inicio < troca < s.fim else s for s in longas]
+    trompa.poe(longas + [Som(cadencia, F(2), 56)])  # na cadência ela desce de Lá para Sol sustenido, a terça do Mi maior
+    fagote.poe(segue_acorde(baixo("valsa", harmonia, tres, maos_dadas, (45, 57)), harmonia), forca=-4)
     cordas.poe(sem_choques(camada(harmonia, dois + 4 * BARRA, tres, (55, 69)), tudo))
     cordas.poe(sem_choques(camada(harmonia, tres, maos_dadas, (59, 69), 2), tudo))
 
