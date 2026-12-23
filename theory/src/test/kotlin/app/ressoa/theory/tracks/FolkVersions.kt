@@ -67,7 +67,7 @@ object FolkVersions {
         },
         voices = listOf(
             // Metais abafados respondem com a síncope do tema.
-            motif("synth-brass", ".. .... .1 ..11 .. .1 1111 .... ..", Cell("rag", 0, 16), center = 64, gain = -9f, gate = 1.0, pan = 0.3f),
+            motif("synth-brass", ".. ..11 .1 ..11 .. .1 1111 .... ..", Cell("rag", 0, 16), center = 64, gain = -9f, gate = 1.0, pan = 0.3f),
         ),
         factPt = "Joplin dedicou a peça a James Brown e seu Clube de Bandolins: não é o James Brown do funk.",
         factEn = "Joplin dedicated the piece to “James Brown and his Mandolin Club”: not the James Brown of funk.",
@@ -349,7 +349,7 @@ object FolkVersions {
                 use(Role.HARMONY, "synth-brass", ".... ..11 .. 1122 .. .. 2222 22 1.", "x..x..x.........", "...x..x.....x..."),
                 use(Role.BASS, "bass-808", "..11 1111 .. 1111 .. .. 2222 22 11", sound = { it.copy(legato = false) }),
                 use(Role.DRUMS, Kit.TAMBORZAO.id, "llmm mmmm ## mmxx .. ## xxxx xx ml"),
-                use(Role.ARPEGGIO, "mallet", "11.. .... 11 .... 11 11 1111 22 1.", "0..1..2...1.0...", "...0..1.....2.1."),
+                use(Role.ARPEGGIO, "mallet", "11.. 11.. 11 .... 11 11 1111 22 1.", "0..1..2...1.0...", "...0..1.....2.1."),
                 use(Role.PAD, "synth-choir", ".... .... 11 ..11 .1 11 1111 11 11"),
                 double("chip-lead", ".... ..11 .. ..11 .. .. 1111 11 ..", semitones = 0, gain = -7f),
                 perc(Kit.BRAZIL, ".... .... .. ..mm .. .. mmmm mm ..", Drum.AGOGO_HIGH to "x..x..x.........",

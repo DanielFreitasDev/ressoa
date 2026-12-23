@@ -133,6 +133,27 @@ class TracksTest {
     }
 
     @Test
+    fun `a cada 8 compassos entra ou sai uma camada, nas 50`() {
+        val still = Tracks.entries.flatMap { entry ->
+            blocks(entry.song).zipWithNext().filter { (before, now) -> layers(entry.song, before) == layers(entry.song, now) }
+                .map { (_, now) -> "${entry.id}: compassos ${now.first / BAR + 1} a ${(now.last + 1) / BAR}" }
+        }
+        assertEquals(emptyList(), still)
+    }
+
+    /** Trechos de 8 compassos, contados do começo de cada parte. */
+    private fun blocks(song: Song): List<IntRange> = (song.sections.map { it.tick } + song.lengthTicks).zipWithNext()
+        .flatMap { (from, to) -> (from until to step 8 * BAR).map { it until minOf(it + 8 * BAR, to) } }
+
+    /** As faixas que soam em [span]. Na bateria, cada peça conta como uma camada. */
+    private fun layers(song: Song, span: IntRange): Set<Pair<Int, Int>> = song.tracks.flatMapIndexed { i, track ->
+        val drums = track.role == Role.DRUMS
+        // A cauda curta de uma nota que vem do trecho anterior ainda não é uma camada neste.
+        track.notes.filter { it.start in span || !drums && it.start < span.first && it.end > span.first + BAR / 8 }
+            .map { i to if (drums) it.pitch else 0 }
+    }.toSet()
+
+    @Test
     fun `cada drop traz um gancho novo, o último é maior e o baixo fica na fundamental`() {
         val problems = songs.flatMap { (score, song) -> Drops(song).problems().map { "${score.id}: $it" } }
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
@@ -159,6 +180,8 @@ class TracksTest {
     }
 
     private companion object {
+        /** Tiques de um compasso: as eletrônicas são todas em quatro por quatro. */
+        const val BAR = 1920
         val FIELDS = listOf(
             "numero", "id", "title", "composer", "year", "category", "curiosity", "source", "sourceLicense", "seconds", "key", "style",
             "bpm",

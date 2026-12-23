@@ -156,8 +156,8 @@ object ClassicVersions {
         layers = with(ClubStyles.DRUM_AND_BASS) {
             listOf(
                 use(Role.MELODY, "lead-sharp", sound = { it.copy(reverb = 0.2f, delay = 0.12f) }),
-                use(Role.ARPEGGIO, "pluck", ".... .... .. 1111 11.. .. 1111 2222 ..", "0-1-2-3-1-2-0-2-", "0---2---3-2-1---"),
-                use(Role.HARMONY, "chord-stab", ".... .... .. ..11 .... .. 1111 2222 1.", "x-----..........", "x.....x...x....."),
+                use(Role.ARPEGGIO, "pluck", ".... 1111 .. 1111 11.. .. 1111 2222 ..", "0-1-2-3-1-2-0-2-", "0---2---3-2-1---"),
+                use(Role.HARMONY, "chord-stab", ".... ..11 .. ..11 .... .. 1111 2222 1.", "x-----..........", "x.....x...x....."),
                 use(Role.BASS, "bass-reese", "..11 1111 .. 1122 .... .. 1122 2222 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.BREAKS.id, "..lm mmmm ## mmxx .... ## xxxx xxxx ml"),

@@ -449,7 +449,7 @@ object StreetScores {
                 use(Role.HARMONY, "synth-brass", ".. .. .. 1111 .. .. .. 2222 2222 11", "x-....x-........",
                     "x-..x-....x-....|x-....x-..x-x-.."),
                 use(Role.PAD, "synth-choir", "11 11 11 .... 11 .1 11 .... 1111 11"),
-                riff("lead-sharp", ".. .. .. .... .. .. .. 1111 .... ..",
+                riff("lead-sharp", ".. .. .. .... .. .. .. 1111 ..11 ..",
                     "r:12 g5:1 g5:1 b5:1 g5:1 | r:12 g5:1 e5:1 c5:1 e5:1 | r:16 | r:12 d#5:1 f#5:1 d#5:1 b4:1 | " +
                         "r:12 g5:1 g5:1 b5:1 g5:1 | r:12 e5:1 c5:1 a4:1 c5:1 | r:16 | r:16", gain = -6f, pan = 0.3f),
                 perc(Kit.TR808, ".. .. .. ..mm .. .. .. mmmm mmmm ..", Drum.COWBELL to "x..x..x..x..x...", Drum.CLAP to "........x.....x.",

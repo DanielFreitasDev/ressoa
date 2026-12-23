@@ -143,7 +143,7 @@ object TechnoScores {
                 ),
                 use(Role.BASS, "bass-reese", "1111 1111 .. 1111 .. .. 1111 11 11 11"),
                 use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmmm .. ## xxxx xx xx ml"),
-                perc(Kit.HARD, ".... .... .. ..mm .. .. mmmm mm mm ..", Drum.TOM_LOW to "..x..x....x..x..", Drum.RIM to ".x..x..x.x..x..x",
+                perc(Kit.HARD, ".... ..ll .. ..mm .. .. mmmm mm mm ..", Drum.TOM_LOW to "..x..x....x..x..", Drum.RIM to ".x..x..x.x..x..x",
                     gain = -10f, pan = -0.2f),
                 riff("chord-stab", ".... .... .. 1111 .. .. 2222 33 22 ..", 
                     "r:6 e4+b4:1 r:9 | r:6 f4+c5:1 r:5 f4+c5:1 r:3 | r:6 e4+b4:1 r:9 | r:6 f4+c5:1 r:5 f4+c5:1 r:3 | " +

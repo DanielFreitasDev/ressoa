@@ -280,7 +280,7 @@ object StageVersions {
                 use(Role.HARMONY, "house-organ", ".... 1111 .. 1111 ..11 .. 2222 22 1.", "....x.......x...", "....x..x....x..."),
                 use(Role.BASS, "bass-round", "..11 1111 .. 1111 .... .. 2222 22 11"),
                 use(Role.DRUMS, Kit.BREAKS.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "pad-air", "1111 .... 11 ..11 1111 11 1111 11 11"),
+                use(Role.PAD, "pad-air", "1111 ..11 11 ..11 1111 11 1111 11 11"),
                 double("square", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -8f),
                 riff("synth-strings", ".... .... .. 1111 .... .. 1111 11 ..", "g5:16 | r:16 | ab5:8 f5:8 | g5:16", gain = -13f,
                     reverb = 0.5f, pan = -0.3f),
@@ -334,7 +334,7 @@ object StageVersions {
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1111 .... .. 2222 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "synth-strings", "11.. .... 11 ..11 1111 11 1111 11 11"),
+                use(Role.PAD, "synth-strings", "11.. ..11 11 ..11 1111 11 1111 11 11"),
                 double("supersaw", ".... .... .. 1111 .... .. 1111 11 ..", semitones = 0, gain = -6f),
                 double("chip-lead", ".... .... .. .... .... .. 1111 11 ..", semitones = 12, gain = -11f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")

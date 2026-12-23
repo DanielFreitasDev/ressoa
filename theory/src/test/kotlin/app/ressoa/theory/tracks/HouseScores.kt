@@ -378,7 +378,7 @@ object HouseScores {
                 use(Role.MELODY, "lead-sharp"),
                 use(Role.BASS, "bass-growl", ".1 1122 .. 2233 .... .. 4444 3333 21"),
                 use(Role.SUB, "sub", ".. 1111 .. 1111 .... .. 1111 1111 11"),
-                use(Role.HARMONY, "square", ".. .... .. ..11 ..33 33 1111 2222 ..", "x..x..x.........",
+                use(Role.HARMONY, "square", ".. ..11 .. ..11 ..33 33 1111 2222 ..", "x..x..x.........",
                     "x.x...x..x......|x.x...x..x.xx...", "x-......x-......"),
                 use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .... ## mmxx xxxx ml"),
                 riff("chip-arp", ".. .... .. .... .... 11 .... 2222 ..",
@@ -475,6 +475,7 @@ object HouseScores {
                         "r:8 a5:1 bb5:1 d6:2 r:4 | r:8 g5:1 a5:1 c6:2 r:4 | r:8 g5:1 bb5:1 c6:2 e6:4 | r:8 c6:2 a5:2 f5:4",
                     gain = -9f, pan = -0.3f,
                 ),
+                double("supersaw", ".... .... .. .... .. .. .... ..11 ..", semitones = 12, gain = -10f),
             ) + fx("fx-sweep", "fx-impact")
         },
         factPt = "O house francês dos anos 90 pega um laço de disco e passa um filtro por cima, abrindo aos poucos.",
