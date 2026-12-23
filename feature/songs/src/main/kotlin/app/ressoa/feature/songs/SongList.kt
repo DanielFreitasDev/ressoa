@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
@@ -109,9 +110,11 @@ internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, 
 /** A lista em uma ou mais colunas. [content] recebe quantas são, para saber quais linhas são as primeiras de cada coluna. */
 @Composable
 internal fun ListGrid(scroll: LazyGridState, content: LazyGridScope.(columns: Int) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columns = (maxWidth / 340.dp).toInt().coerceAtLeast(1)
+    val columns = columnsIn(maxWidth)
     LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize().softEdges(scroll), scroll) { content(columns) }
 }
+
+internal fun columnsIn(width: Dp): Int = (width / 340.dp).toInt().coerceAtLeast(1)
 
 internal val NOWHERE = { 0f }
 

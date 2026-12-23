@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Icon
@@ -30,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -43,7 +43,6 @@ import app.ressoa.design.PlateKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
-import app.ressoa.design.engravedLine
 import app.ressoa.design.softEdges
 import app.ressoa.songs.CatalogTone
 import app.ressoa.songs.ToneKind
@@ -64,17 +63,20 @@ internal fun ToneShelf(state: SongsState, onRingtone: (Song, ToneKind) -> Unit) 
     val glow = rememberDeckGlow(state.toneDeck)
     val progress = rememberDeckProgress(state.toneDeck)
     val scroll = state.toneScroll
-    // Cada coluna corre sozinha: abrir as teclas de um toque não deixa um buraco ao lado dele.
-    LazyVerticalStaggeredGrid(StaggeredGridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
-        for ((kind, tones) in state.tones.groupBy { it.kind }) {
-            item(kind, span = StaggeredGridItemSpan.FullLine) { Heading(stringResource(kind.group)) }
-            items(tones, { it.id }, contentType = { "toque" }) { tone ->
-                val current = deck.cue?.id == tone.id
-                ToneRow(
-                    tone, english, current, current && playing, if (current) progress else NOWHERE, { glow.value },
-                    onHear = { state.hear(tone, english) },
-                ) {
-                    scope.launch { onRingtone(state.load(tone, english), it) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = columnsIn(maxWidth)
+        // Cada coluna corre sozinha: abrir as teclas de um toque não deixa um buraco ao lado dele.
+        LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(columns), Modifier.fillMaxSize().softEdges(scroll), scroll) {
+            for ((kind, tones) in state.tones.groupBy { it.kind }) {
+                item(kind, span = StaggeredGridItemSpan.FullLine) { Heading(stringResource(kind.group)) }
+                itemsIndexed(tones, { _, tone -> tone.id }, contentType = { _, _ -> "toque" }) { i, tone ->
+                    val current = deck.cue?.id == tone.id
+                    ToneRow(
+                        tone, english, current, current && playing, lined = i >= columns, if (current) progress else NOWHERE, { glow.value },
+                        onHear = { state.hear(tone, english) },
+                    ) {
+                        scope.launch { onRingtone(state.load(tone, english), it) }
+                    }
                 }
             }
         }
@@ -83,8 +85,8 @@ internal fun ToneShelf(state: SongsState, onRingtone: (Song, ToneKind) -> Unit) 
 
 @Composable
 private fun ToneRow(
-    tone: CatalogTone, english: Boolean, current: Boolean, playing: Boolean, progress: () -> Float, accent: () -> Color, onHear: () -> Unit,
-    onUse: (ToneKind) -> Unit,
+    tone: CatalogTone, english: Boolean, current: Boolean, playing: Boolean, lined: Boolean, progress: () -> Float, accent: () -> Color,
+    onHear: () -> Unit, onUse: (ToneKind) -> Unit,
 ) {
     val big = LocalDensity.current.fontScale > 1.4f
     val view = remember { BringIntoViewRequester() }
@@ -95,7 +97,7 @@ private fun ToneRow(
         view.bringIntoView()
     }
     Column(Modifier.bringIntoViewRequester(view)) {
-        ListRow(current, accent, onHear) {
+        ListRow(current, lined, accent, onHear) {
             TwoLines(tone.title.get(english), seconds(tone), Modifier.weight(1f).padding(start = 20.dp, end = 10.dp))
             Contour(remember(tone) { contour(tone.outline) }, Modifier.size(if (big) 56.dp else 84.dp, 28.dp), 2.2.dp, progress)
             Icon(
@@ -118,13 +120,10 @@ private const val OPENING_MS = 260L
 /** Qualquer toque serve para as três coisas: o grupo dele é só para o que ele foi feito. */
 @Composable
 private fun Uses(big: Boolean, onUse: (ToneKind) -> Unit) {
-    val m = Ressoa.material
-    Column(
-        Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }
-            .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 16.dp),
-    ) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 16.dp)) {
         Text(
-            stringResource(R.string.tone_use), Modifier.padding(bottom = 8.dp), style = RessoaType.material.titleSmall, color = m.resting,
+            stringResource(R.string.tone_use), Modifier.padding(bottom = 8.dp), style = RessoaType.material.titleSmall,
+            color = Ressoa.material.resting,
         )
         if (big) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
