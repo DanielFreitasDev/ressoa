@@ -155,21 +155,26 @@ class SynthTimbresTest {
     }
 
     @Test
-    fun `dezesseis vozes cabem em 15 por cento de um nucleo`() {
+    fun `nenhum timbre custa mais que oito notas de seno`() {
         val costs = timbres.map { it.id to it.cost() }.sortedByDescending { it.second }
-        println("mais pesados: " + costs.take(5).joinToString { (id, cost) -> "$id %.1f %%".format(cost) })
-        assertTrue(costs.first().second < 15, "$costs")
+        println("mais pesados, em notas de seno: " + costs.take(5).joinToString { (id, cost) -> "$id %.1f".format(cost) })
+        assertTrue(costs.first().second < 8, "$costs")
     }
 
+    /**
+     * Quantas notas de seno custa uma nota do timbre. Em porcentagem de um núcleo o número muda com o computador e com os outros
+     * programas; a régua, medida alternada com o timbre, sofre os mesmos vizinhos.
+     */
     private fun TimbreInfo.cost(): Double {
         val clock = ManagementFactory.getThreadMXBean()
-        // O computador é dividido: a volta mais rápida é a que menos sofreu com os vizinhos.
-        val best = (1..8).minOf {
+        fun time(work: () -> Unit): Long {
             val before = clock.currentThreadCpuTime
-            play(held = 1f)
-            clock.currentThreadCpuTime - before
+            work()
+            return clock.currentThreadCpuTime - before
         }
-        return best * 16 / 1e9 * 100
+        val sine = Timbres["sine"]!!
+        val rounds = List(8) { time { sine.play(held = 1f) } to time { play(held = 1f) } }
+        return rounds.minOf { it.second }.toDouble() / rounds.minOf { it.first }
     }
 
     @Test
@@ -197,7 +202,7 @@ class SynthTimbresTest {
             "${t.id};" + numbers.joinToString(";") { "%.1f".format(Locale.ROOT, it) }
         }
         File(folder, "medidas.csv").writeText(
-            "som;LUFS;menor dB;maior dB;cents;pico 0,8;pico 1;contínua;força dB;brilho dB;lados dB;custo %\n" +
+            "som;LUFS;menor dB;maior dB;cents;pico 0,8;pico 1;contínua;força dB;brilho dB;lados dB;custo em senos\n" +
                 lines.joinToString("\n", postfix = "\n"),
         )
         File(folder, "distancias.csv").writeText(distances().joinToString("\n", postfix = "\n") { (a, b, d) -> "$a;$b;$d" })
