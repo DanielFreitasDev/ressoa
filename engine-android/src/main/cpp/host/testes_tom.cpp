@@ -441,6 +441,34 @@ CASO("onda que entra no meio de uma varredura com vibrato anda junto com as outr
   CONFERE(salto < 35.0, "%.1f cents", salto);
 }
 
+CASO("cem mil ajustes com a saída fechada não impedem o tocar, e vale o último de cada controle") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  const auto manda = [&](Cmd tipo, int a, int b, double x) {
+    Command c;
+    c.type = tipo;
+    c.a = a;
+    c.b = b;
+    c.x = x;
+    return e->post(c);
+  };
+  int recusados = 0;
+  for (int i = 0; i < 50000; ++i) {
+    recusados += manda(Cmd::ToneParam, 0, kFreq, 100.0 + i * 0.002) ? 0 : 1;
+    recusados += manda(Cmd::SongTranspose, i % 25 - 12, 0, 0.0) ? 0 : 1;
+  }
+  CONFERE(recusados == 0, "%d ajustes recusados", recusados);
+  CONFERE(manda(Cmd::ToneParam, 0, kFreq, 440.0) && manda(Cmd::TonePlay, 1, 0, 0.0), "o tocar foi recusado");
+  Sinal s;
+  grava(*e, s, 1.5);
+  const auto m = medidas::ajusta(s.l, 440.0, 48000, 72000);
+  CONFERE(std::abs(m.hz - 440.0) < 0.01, "tocou em %.2f Hz", m.hz);
+  // Quem pediu espera a conta bater para confiar na posição da música: os que foram trocados também contam.
+  Snapshot foto;
+  e->snapshotAt(e->frames() + Limiter::kLatency, foto);
+  CONFERE(foto.songCommands == 50000, "%d comandos de música contados", foto.songCommands);
+}
+
 // Toca uma cena montada à mão, com o som ligado do começo.
 Sinal cena(const std::vector<LayerParams>& camadas, double segundos) {
   auto e = std::make_unique<Engine>();

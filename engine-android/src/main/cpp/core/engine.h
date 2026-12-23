@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <vector>
 
 #include "common.h"
 #include "events.h"
@@ -64,6 +65,7 @@ struct Command {
   double x = 0.0, y = 0.0;
   void* ptr = nullptr;
   void (*drop)(void*) = nullptr;
+  int32_t merged = 0;  // pedidos iguais que este substituiu antes de chegarem ao motor
 };
 
 class Engine {
@@ -79,7 +81,8 @@ class Engine {
   // Thread de áudio. `out` recebe esquerda e direita intercaladas.
   void render(float* out, int frames) noexcept RESSOA_RT;
 
-  // Qualquer outra thread.
+  // Qualquer outra thread. Falso com a fila cheia. Ajustes nunca são recusados: se ninguém esvazia a fila, o mais novo de cada
+  // controle espera lugar e segue na frente do próximo pedido.
   bool post(const Command& c);
   void collect();  // apaga o que a thread de áudio já largou
 
@@ -117,6 +120,7 @@ class Engine {
   SpscQueue<Command, 8192> commands_;
   SpscQueue<Garbage, 1024> garbage_;
   std::mutex producer_, collector_;
+  std::vector<Command> settings_;  // ajustes à espera de lugar na fila
 
   // Só a thread de áudio toca daqui para baixo.
   std::array<Garbage, 256> retired_{};

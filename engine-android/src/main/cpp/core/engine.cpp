@@ -1,5 +1,7 @@
 #include "engine.h"
 
+#include <optional>
+
 #include "voice_pool.h"
 
 namespace ressoa {
@@ -10,6 +12,38 @@ void dropScene(void* p) { delete static_cast<ToneScene*>(p); }
 void dropScore(void* p) { delete static_cast<const Score*>(p); }
 void dropFile(void* p) { delete static_cast<std::shared_ptr<PcmSource>*>(p); }
 bool isLive(int channel) { return channel >= kTracks && channel < kChannels; }
+
+// Com a saída fechada ninguém esvazia a fila, e um controle arrastado por um minuto a encheria: o "tocar" não caberia mais.
+constexpr size_t kCrowded = 4096;
+
+// O que um ajuste muda. Dois pedidos iguais aqui valem pelo último. Nulo para o que não é ajuste: ali cada pedido conta.
+struct Target {
+  Cmd type;
+  int32_t a = -1, b = -1;
+  bool operator==(const Target&) const = default;
+};
+std::optional<Target> targetOf(const Command& c) {
+  switch (c.type) {
+    case Cmd::ToneParam:
+    case Cmd::ChannelControl: return Target{c.type, c.a, c.b};
+    case Cmd::MasterControl:
+    case Cmd::OutputControl: return Target{c.type, -1, c.b};
+    case Cmd::TrackOn:
+    case Cmd::LiveBend:
+    case Cmd::LiveModulation: return Target{c.type, c.a};
+    case Cmd::ToneLevel:
+    case Cmd::Guard:
+    case Cmd::ToneRamp:
+    case Cmd::Kids:
+    case Cmd::Eco:
+    case Cmd::SongSeek:
+    case Cmd::SongSpeed:
+    case Cmd::SongTranspose:
+    case Cmd::SongLoop:
+    case Cmd::SongRepeat: return Target{c.type};
+    default: return std::nullopt;
+  }
+}
 }  // namespace
 
 Engine::Engine() : Engine(std::make_unique<VoicePool>()) {}
@@ -39,6 +73,20 @@ Engine::~Engine() {
 bool Engine::post(const Command& c) {
   collect();
   std::lock_guard<std::mutex> lock(producer_);
+  if (const auto target = targetOf(c); target && commands_.size() >= kCrowded) {
+    Command last = c;
+    std::erase_if(settings_, [&](const Command& old) {
+      const bool same = targetOf(old) == target;
+      if (same) last.merged += old.merged + 1;
+      return same;
+    });
+    settings_.push_back(last);
+    return true;
+  }
+  while (!settings_.empty()) {
+    if (!commands_.push(settings_.front())) return false;
+    settings_.erase(settings_.begin());
+  }
   return commands_.push(c);
 }
 
@@ -106,7 +154,7 @@ void Engine::sweep() {
 }
 
 void Engine::apply(const Command& c) {
-  if (c.type >= Cmd::SongLoad && c.type <= Cmd::SongDrop) ++shot_.songCommands;
+  if (c.type >= Cmd::SongLoad && c.type <= Cmd::SongDrop) shot_.songCommands += 1 + c.merged;
   switch (c.type) {
     case Cmd::ToneParam: tone_.setParam(c.a, c.b, static_cast<float>(c.x)); break;
     case Cmd::ToneWave: {
