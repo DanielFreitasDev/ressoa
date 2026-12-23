@@ -1,0 +1,414 @@
+{
+ "fonte": "107-danca-macabra",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "96",
+   "em": 17280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "96",
+   "ate": "120",
+   "em": 28800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    18
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "120",
+   "ate": "145",
+   "em": 40320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "145",
+   "ate": "192",
+   "em": 52320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "192",
+   "ate": "193",
+   "em": 74880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "349",
+   "ate": "361",
+   "em": 75360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "372",
+   "ate": "385",
+   "em": 86400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "385",
+   "ate": "397",
+   "em": 92640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "397",
+   "ate": "408",
+   "em": 98400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "612",
+   "ate": "636",
+   "em": 105120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "684",
+   "ate": "686",
+   "em": 116640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    19
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "686",
+   "ate": "708",
+   "em": 117600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    18
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1083",
+   "ate": "1095",
+   "em": 128160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1095",
+   "ate": "1107",
+   "em": 133920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    19
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1107",
+   "ate": "1158",
+   "em": 139680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    18
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1158",
+   "ate": "1203",
+   "em": 164160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    18
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1227",
+   "ate": "1311",
+   "em": 185760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1362",
+   "ate": "1401",
+   "em": 237600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    17
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1404",
+   "ate": "1417",
+   "em": 256320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    18
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1417",
+   "ate": "1431",
+   "em": 262560,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a partitura passa para cinco sustenidos, e o tema traz o Ré e o Sol naturais do modo menor",
+   "em": 105120
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 255000,
+   "de": 254880
+  },
+  {
+   "em": 255120,
+   "de": 254880
+  },
+  {
+   "em": 255240,
+   "de": 254880
+  },
+  {
+   "em": 255360,
+   "de": 254880
+  },
+  {
+   "em": 255720,
+   "de": 255600
+  },
+  {
+   "em": 255840,
+   "de": 255600
+  },
+  {
+   "em": 255960,
+   "de": 255600
+  },
+  {
+   "em": 256080,
+   "de": 255600
+  },
+  {
+   "em": 256440,
+   "de": 256320
+  },
+  {
+   "em": 256560,
+   "de": 256320
+  },
+  {
+   "em": 256680,
+   "de": 256320
+  },
+  {
+   "em": 256800,
+   "de": 256320
+  },
+  {
+   "em": 257160,
+   "de": 257040
+  },
+  {
+   "em": 257280,
+   "de": 257040
+  },
+  {
+   "em": 257400,
+   "de": 257040
+  },
+  {
+   "em": 257520,
+   "de": 257040
+  },
+  {
+   "em": 257880,
+   "de": 257760
+  },
+  {
+   "em": 258000,
+   "de": 257760
+  },
+  {
+   "em": 258120,
+   "de": 257760
+  },
+  {
+   "em": 258240,
+   "de": 257760
+  },
+  {
+   "em": 258600,
+   "de": 258480
+  },
+  {
+   "em": 258720,
+   "de": 258480
+  },
+  {
+   "em": 258840,
+   "de": 258480
+  },
+  {
+   "em": 258960,
+   "de": 258480
+  },
+  {
+   "em": 259320,
+   "de": 259200
+  },
+  {
+   "em": 259440,
+   "de": 259200
+  },
+  {
+   "em": 259560,
+   "de": 259200
+  },
+  {
+   "em": 259680,
+   "de": 259200
+  },
+  {
+   "em": 260040,
+   "de": 259920
+  },
+  {
+   "em": 260160,
+   "de": 259920
+  },
+  {
+   "em": 260280,
+   "de": 259920
+  },
+  {
+   "em": 260400,
+   "de": 259920
+  },
+  {
+   "em": 260760,
+   "de": 260640
+  },
+  {
+   "em": 260880,
+   "de": 260640
+  },
+  {
+   "em": 261000,
+   "de": 260640
+  },
+  {
+   "em": 261120,
+   "de": 260640
+  },
+  {
+   "em": 261480,
+   "de": 261360
+  },
+  {
+   "em": 261600,
+   "de": 261360
+  },
+  {
+   "em": 261720,
+   "de": 261360
+  },
+  {
+   "em": 261840,
+   "de": 261360
+  }
+ ]
+}
