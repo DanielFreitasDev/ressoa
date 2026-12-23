@@ -1,6 +1,7 @@
 package app.ressoa.engine.android
 
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.EngineOutput
 
 internal object NativeOutput {
     external fun create(engine: Long): Long
@@ -14,31 +15,21 @@ internal object NativeOutput {
 }
 
 /** Leva o som do motor para o alto-falante, o fone ou a caixinha. */
-class AudioOutput(private val engine: AudioEngine) : AutoCloseable {
+class AudioOutput(private val engine: AudioEngine) : EngineOutput {
     private val handle = NativeOutput.create(engine.handle)
 
-    /** Ajuste manual, em segundos, somado ao atraso que o aparelho informa. Serve às caixinhas que informam errado. */
     @Volatile
-    var syncOffset: Float = 0f
+    override var syncOffset: Float = 0f
 
-    val running: Boolean get() = NativeOutput.running(handle)
+    override val running: Boolean get() = NativeOutput.running(handle)
+    override val latencyMillis: Double get() = NativeOutput.latencyMillis(handle)
+    override val dropouts: Int get() = NativeOutput.xruns(handle)
 
-    /** Tempo entre o motor calcular uma amostra e ela ser ouvida. */
-    val latencyMillis: Double get() = NativeOutput.latencyMillis(handle)
+    override fun start(live: Boolean): Boolean = NativeOutput.start(handle, live)
 
-    /** Quantas vezes o som falhou por falta de amostras desde que a saída abriu. */
-    val dropouts: Int get() = NativeOutput.xruns(handle)
+    override fun stop() = NativeOutput.stop(handle)
 
-    /**
-     * Abre a saída. Com [live], o menor atraso que o aparelho permite, para tocar com o dedo; sem ele, um buffer folgado,
-     * que gasta menos bateria. Chamar de novo com o mesmo valor não faz nada.
-     */
-    fun start(live: Boolean): Boolean = NativeOutput.start(handle, live)
-
-    fun stop() = NativeOutput.stop(handle)
-
-    /** Amostra do motor que chega ao ouvido no instante [nanos] (relógio de `System.nanoTime`). */
-    fun audibleFrame(nanos: Long): Long =
+    override fun audibleFrame(nanos: Long): Long =
         (NativeOutput.audibleFrame(handle, nanos) - (syncOffset * AudioEngine.SAMPLE_RATE).toLong()).coerceAtLeast(0)
 
     override fun close() = NativeOutput.destroy(handle)

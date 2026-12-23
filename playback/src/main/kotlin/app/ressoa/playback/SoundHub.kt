@@ -9,6 +9,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.android.AudioOutput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,12 +27,12 @@ import kotlinx.coroutines.withContext
  *
  * As funções são chamadas da thread principal, e [scope] precisa ser dela.
  */
-class SoundHub(context: Context, private val scope: CoroutineScope) {
+class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: (AudioEngine) -> EngineOutput = ::AudioOutput) {
     private val app = context.applicationContext
     private val audio = app.getSystemService(AudioManager::class.java)
 
     val engine = AudioEngine()
-    val output = AudioOutput(engine)
+    val output: EngineOutput = openOutput(engine)
 
     private val _tonePlaying = MutableStateFlow(false)
     val tonePlaying: StateFlow<Boolean> = _tonePlaying.asStateFlow()
