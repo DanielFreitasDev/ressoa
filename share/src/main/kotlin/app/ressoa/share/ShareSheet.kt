@@ -55,6 +55,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
@@ -93,9 +94,9 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
         Column(Modifier.plateScroll().padding(horizontal = 20.dp)) {
             val shapes = remember(shown) { SongShapes(shown) }
             val working = job?.active == true
-            if (working || !short) Melody(shown, job, if (!working) 64.dp else if (short) 84.dp else 154.dp)
+            if (working || !short) Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
             if (!working) Formats(state, shapes)
-            Actions(state, shown, job)
+            Actions(state, shown, job, short)
             Spacer(Modifier.height(12.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -177,7 +178,7 @@ private fun Modifier.mark(on: Boolean): Modifier {
 }
 
 @Composable
-private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
+private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolean) {
     val context = LocalContext.current
     val clips = state.clips(song, state.format)
     when {
@@ -185,7 +186,7 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
         state.asking != null -> Permission(state, song)
         else -> {
             if (state.format == ShareFormat.VIDEO && remember(song) { canClip(song) }) Lengths(state)
-            Notice(state, song, job, clips)
+            Notice(state, song, job, clips, if (short) 8.dp else 12.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val key = Modifier.weight(1f).heightIn(min = 52.dp)
                 PlateKey(stringResource(R.string.send), {
@@ -196,7 +197,7 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
                 }, key, icon = RessoaIcons.Share)
                 PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
             }
-            Ringtones { state.ringtone(song, it) }
+            Ringtones(short) { state.ringtone(song, it) }
         }
     }
 }
@@ -211,9 +212,13 @@ private fun Lengths(state: ShareState) = Row(
     PlateKey(stringResource(R.string.clip_whole), { state.clip = false }, key, selected = !state.clip)
 }
 
+/** Entre um texto e o que o completa. Acompanha a letra: em letra grande, um espaço fixo cola os dois. */
+@Composable
+private fun lineGap(): Dp = with(LocalDensity.current) { 4.sp.toDp() }
+
 /** O que o formato é ou, depois de um pedido, o que aconteceu com ele. Embaixo, o que vai diferente da música original. */
 @Composable
-private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean) {
+private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean, room: Dp) {
     val m = Ressoa.material
     val format = state.format
     val words = LocalResources.current
@@ -223,7 +228,7 @@ private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean
     val size = format.size(remember(song, clips) { if (clips) Excerpt.best(song).seconds(song) else song.seconds })
     val measured = size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
     val text = news ?: if (measured == null) about else stringResource(R.string.about_size, about, measured)
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = room), verticalArrangement = Arrangement.spacedBy(lineGap())) {
         Text(
             text, Modifier.semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
             style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
@@ -233,11 +238,12 @@ private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean
 }
 
 @Composable
-private fun Ringtones(onPick: (RingtoneKind) -> Unit) {
+private fun Ringtones(short: Boolean, onPick: (RingtoneKind) -> Unit) {
     val m = Ressoa.material
     Text(
         stringResource(R.string.ringtone_title),
-        Modifier.fillMaxWidth().padding(top = 18.dp).drawBehind { engravedLine(m, 0f) }.padding(top = 12.dp, bottom = 8.dp)
+        Modifier.fillMaxWidth().padding(top = if (short) 12.dp else 18.dp).drawBehind { engravedLine(m, 0f) }
+            .padding(top = if (short) 8.dp else 12.dp, bottom = 8.dp)
             .semantics { heading() },
         style = RessoaType.material.titleSmall, color = m.resting,
     )
@@ -285,7 +291,7 @@ private fun Working(state: ShareState, job: ShareJob) {
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(lineGap())) {
             val doing = when {
                 job.goal is Goal.Ringtone -> R.string.working_ringtone
                 job.format == ShareFormat.VIDEO -> R.string.working_video
