@@ -41,6 +41,24 @@ class PlayQueue<T>(private val random: Random = Random.Default) {
         items = items.toMutableList().also { it[place] = item }
     }
 
+    /**
+     * Troca a lista inteira sem sair da atual; [same] diz se duas são a mesma. Se foi a atual que saiu, a vez é da que viria depois dela
+     * e, sem nenhuma adiante, da que veio antes. As que já tocaram não voltam antes da hora.
+     */
+    fun renew(list: List<T>, same: (T, T) -> Boolean) {
+        if (at < 0) return
+        fun place(old: Int): Int? = list.indexOfFirst { same(it, items[old]) }.takeIf { it >= 0 }
+        val now = (order.drop(at) + order.take(at).reversed()).firstNotNullOfOrNull(::place)
+        val heard = order.take(at).mapNotNull(::place) - setOfNotNull(now)
+        items = list
+        order = when {
+            now == null -> emptyList()
+            shuffle -> heard + now + (list.indices - heard.toSet() - now).shuffled(random)
+            else -> list.indices.toList()
+        }
+        at = order.indexOf(now)
+    }
+
     private fun arrange(first: Int) {
         order = if (shuffle) listOf(first) + (items.indices - first).shuffled(random) else items.indices.toList()
         at = order.indexOf(first)

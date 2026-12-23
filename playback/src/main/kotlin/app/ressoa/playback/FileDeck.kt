@@ -71,6 +71,19 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         load(play)
     }
 
+    /** A lista de arquivos mudou, e a fila com ela. Se o que estava aberto saiu da lista, abre o seguinte, parado. */
+    fun renew(cues: List<PhoneCue>) {
+        val before = queue.current ?: return
+        queue.renew(cues) { a, b -> a.uri == b.uri }
+        if (queue.current?.uri == before.uri) {
+            _now.value = NowPlaying(before.title, before.artist, before.seconds, canSkip = queue.size > 1)
+            return
+        }
+        if (_playing.value) hub.pause(this)
+        heading = 0
+        load(play = false)
+    }
+
     override fun toggle() = if (_playing.value) hub.pause(this) else hub.play(this)
 
     override fun setOrder(order: PlayOrder) {
@@ -111,13 +124,14 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
     }
 
     private fun load(play: Boolean, skipped: PhoneCue? = null) {
-        val cue = queue.current ?: return
+        val cue = queue.current
         decoding?.cancel()
         decoder = null
         feed?.playing = false
         landing = null
-        _state.value = FileDeckState(cue, loading = true, skipped = skipped)
-        _now.value = NowPlaying(cue.title, cue.artist, cue.seconds, canSkip = queue.size > 1)
+        _state.value = FileDeckState(cue, loading = cue != null, skipped = skipped)
+        _now.value = cue?.let { NowPlaying(it.title, it.artist, it.seconds, canSkip = queue.size > 1) }
+        if (cue == null) return
         if (play) hub.play(this)
         decoding = scope.launch {
             // Um arquivo lento pode só largar o decodificador depois de outro já estar tocando: cada carga fecha a própria fila.

@@ -219,6 +219,25 @@ class DeckFailureTest {
     }
 
     @Test
+    fun `tirar da lista o arquivo que toca para o som e deixa o seguinte pronto`() {
+        codec("audio/bom")
+        val (a, b, c) = listOf("a", "b", "c").map { file(it, 20.0, "audio/bom") }
+        files.open(listOf(a, b, c), 1)
+        waitFor("o segundo soando") { files.state.value.cue?.title == "b" && loudness() > 0.01 }
+        files.renew(listOf(b, c))
+        assertTrue(files.playing.value, "sair outro não interrompe nada")
+        assertEquals("b", files.state.value.cue?.title)
+
+        files.renew(listOf(c))
+        assertFalse(files.playing.value)
+        waitFor("o seguinte pronto") { files.state.value.let { it.cue?.title == "c" && !it.loading } }
+        assertFalse(files.playing.value)
+        files.renew(emptyList())
+        assertNull(files.state.value.cue)
+        assertNull(files.now.value)
+    }
+
+    @Test
     fun `a fila pula o arquivo que sumiu`() {
         codec("audio/bom")
         files.open(listOf(file("a", 1.0, "audio/bom"), PhoneCue("content://teste/sumiu", "sumiu", "", 3.0), file("c", 20.0, "audio/bom")), 0)

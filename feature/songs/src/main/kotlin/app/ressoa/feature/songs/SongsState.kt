@@ -124,6 +124,8 @@ class SongsState(
                 source to if (source === files) file.cue?.uri else song.cue?.id
             }.distinctUntilChanged().collect { (source, id) -> onStage(source, id) }
         }
+        // Tirar um arquivo da lista o tira também da fila que está tocando.
+        scope.launch { phone.collect { list -> files.renew(list.map { it.cue() }) } }
         deck.onStarted = { cue -> if (find(cue.id) != null) scope.launch { data.catalog.recordPlay(cue.id) } }
     }
 
@@ -189,7 +191,7 @@ class SongsState(
         val list = phone.value
         val now = files.state.value
         if (now.cue?.uri != file.uri || now.failed) {
-            files.open(list.map { PhoneCue(it.uri, it.title, it.artist, it.durationMs / 1000.0) }, list.indexOf(file))
+            files.open(list.map { it.cue() }, list.indexOf(file))
         } else if (!files.playing.value) {
             files.toggle()
         }
@@ -210,12 +212,13 @@ class SongsState(
 
     /** Tira da lista. O arquivo continua no celular. */
     fun remove(file: PhoneFile) {
-        if (files.state.value.cue?.uri == file.uri && files.playing.value) files.toggle()
         scope.launch {
             data.phoneFiles.remove(file.uri)
             audio.drop(file.uri)
         }
     }
+
+    private fun PhoneFile.cue() = PhoneCue(uri, title, artist, durationMs / 1000.0)
 
     suspend fun sketch(uri: String): FileSketch? = audio.sketch(uri)
 
