@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
 import app.ressoa.design.PlateField
@@ -55,6 +54,7 @@ import app.ressoa.design.PlateSheet
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.design.softEdges
@@ -178,15 +178,9 @@ internal fun Desk(
                         track.timbre, { if (i == state.track) glow.value else m.resting }, Modifier.size(26.dp).struckOut(silent, m.grain),
                         filled = i == state.track
                     )
-                    Column(Modifier.padding(start = 12.dp, end = 10.dp)) {
-                        Text(
-                            name, style = RessoaType.material.titleSmall, color = if (silent) m.resting else m.grain, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            trackDetail(track, name), style = RessoaType.material.bodySmall, color = m.resting, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                    Column(Modifier.weight(1f).padding(start = 12.dp, top = 6.dp, end = 8.dp, bottom = 6.dp)) {
+                        SnugText(name, RessoaType.titleCuts, if (silent) m.resting else m.grain)
+                        SnugText(trackDetail(track, name), RessoaType.detailCuts, m.resting)
                     }
                 }
                 if (roomy) Gain(state, i, track, glow, Modifier.width(116.dp))
