@@ -50,7 +50,8 @@ class MusicTest {
         val probe = SoundProbe(engine)
         for (i in 0 until (song.lengthTicks / beat * 60.0 / 140 * 120).toInt()) {
             engine.render(STEP)
-            each(probe.update(engine.frames, STEP / 48_000f), i / 120.0)
+            // O instante é o do som já ouvido neste quadro, e não o de onde ele começou.
+            each(probe.update(engine.frames, STEP / 48_000f), (i + 1) / 120.0)
         }
     }
 

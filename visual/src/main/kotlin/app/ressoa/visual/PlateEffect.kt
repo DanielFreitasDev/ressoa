@@ -45,8 +45,14 @@ class PlateEffect : GlEffect {
     private var drive = 0f
     private var energy = 0f
     private var noise = 0f
-    private var color = LinearColor(1f, 1f, 1f)
+    private val color = NoteTint()
     private var colorReady = false
+
+    /** Quanto a areia no ar ainda corre para a figura que acabou de chegar, de 0 a 1. */
+    private var rush = 0f
+
+    /** Verdade só no quadro em que o drop joga a areia toda para o alto. */
+    private var launch = false
     private var quietSeconds = 0f
     private var beats = 0
 
@@ -117,6 +123,7 @@ class PlateEffect : GlEffect {
         repeat(steps) {
             step(settings, unit, cx, cy, dt / steps, used, reset = false, drive = drive)
             jolt = 0f
+            launch = false
         }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
@@ -140,7 +147,12 @@ class PlateEffect : GlEffect {
             !music || frame.beatCount == beats -> 0f
             else -> 0.10f + 0.22f * frame.beat
         }
-        if (modes.lead.dropped) jolt = 0.9f
+        launch = modes.lead.dropped
+        rush = when {
+            !music -> 0f
+            modes.lead.sinceDrop < 0.6f -> exp(-modes.lead.sinceDrop / 0.5f)
+            else -> 0.4f * exp(-modes.figureAge / 0.25f)
+        }
         beats = frame.beatCount
         val rise = 1f - exp(-dt / 0.05f)
         val fall = 1f - exp(-dt / if (music) 0.05f else 0.22f)
@@ -157,11 +169,12 @@ class PlateEffect : GlEffect {
         noise += ((noisy / total).coerceIn(0f, 1f) - noise) * rise
         quietSeconds = if (loud > 0.01f || settings.touchForce > 0f) 0f else quietSeconds + dt
         if (frame.voiceCount > 0 && loud > 0.01f) {
-            val wanted = settings.theme.note(if (music && modes.lead.hz > 0) modes.lead.midi else frame.leadMidi)
-            color = if (colorReady) color.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
+            // Na música a cor é a da figura: as duas mudam juntas.
+            val wanted = settings.theme.note(if (music && modes.figureHz > 0) modes.figureMidi else frame.leadMidi)
+            color.follow(wanted, 1f - exp(-dt / if (music && modes.lead.sinceDrop < 0.3f) 0.03f else 0.12f))
             colorReady = true
         } else if (!colorReady) {
-            color = settings.theme.note(Pitch.hzToMidi(60.0))
+            color.follow(settings.theme.note(Pitch.hzToMidi(60.0)), 1f)
         }
         // Câmera lenta: a chapa ondula devagar, mais depressa no agudo, sem nunca piscar.
         phase = (phase + dt * (1.1f + 1.6f * (1f - modes.halfWave)) * 2f * PI.toFloat()) % (2f * PI.toFloat())
@@ -185,6 +198,8 @@ class PlateEffect : GlEffect {
         simulate.set("uDrive", drive * if (s.reduced) 0.6f else 1f)
         simulate.set("uNoise", noise)
         simulate.set("uJolt", jolt * if (s.reduced) 0.3f else 1f)
+        simulate.set("uRush", rush * if (s.reduced) 0.4f else 1f)
+        simulate.set("uLaunch", if (launch) (if (s.reduced) 0.35f else 1f) else 0f)
         simulate.set("uHalfWave", modes.halfWave)
         simulate.set("uUnit", unit)
         simulate.set("uGrain", grainSize(s))
@@ -225,7 +240,7 @@ class PlateEffect : GlEffect {
         plate.set("uUnit", unit)
         plate.set("uCalm", space.calm[0], space.calm[1], space.calm[2], space.calm[3])
         plate.set("uPlate", LinearColor.fromArgb(s.theme.plate))
-        plate.set("uTint", color)
+        plate.set("uTint", color.color)
         plate.set("uDark", if (s.theme.isDark) 1f else 0f)
         plate.set("uDrive", drive * if (s.reduced) 0.4f else 1f)
         plate.set("uPhase", phase)
@@ -244,7 +259,7 @@ class PlateEffect : GlEffect {
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", LinearColor.fromArgb(s.theme.grainResting))
         grains.set("uAwake", LinearColor.fromArgb(s.theme.grain))
-        grains.set("uTint", color)
+        grains.set("uTint", color.color)
         grains.set("uEnergy", energy)
         gl.bindVertexArray(vao)
         if (s.quality > 0.35f) {
@@ -300,7 +315,7 @@ layout(local_size_x = 256) in;
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uCount, uFrame, uReset, uCoveredCount;
-uniform float uDt, uDrive, uJolt, uNoise, uHalfWave, uUnit, uGrain;
+uniform float uDt, uDrive, uJolt, uRush, uLaunch, uNoise, uHalfWave, uUnit, uGrain;
 uniform vec2 uMin, uMax;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
@@ -339,6 +354,16 @@ void main() {
   shake = mix(shake, uDrive * (0.35 + 0.5 * rand(s)), uNoise * 0.85);
 
   float grip = mix(0.010, 0.060, nature * nature);  // cada grão tem o próprio atrito
+  // Morro abaixo, até a linha que não se move, e quanto falta para chegar nela.
+  vec2 home = -sign(u) * slope / max(length(slope), 1e-4);
+  float away = min(abs(u) / steep, uHalfWave);
+  // No drop a chapa inteira leva um tranco, e a areia toda sobe já na direção da figura nova.
+  if (uLaunch > 0.0) {
+    float turn = rand(s) * 2.0 * PI;
+    v.xy = home * away * (2.0 + 2.0 * rand(s)) + vec2(cos(turn), sin(turn)) * rand(s) * 0.42;
+    v.z = mix(0.75, 1.75, rand(s)) * uLaunch;
+    g.z = max(g.z, 0.001);
+  }
   if (g.z <= 0.0) {
     if (shake > grip) {
       float kick = shake - grip;
@@ -350,9 +375,6 @@ void main() {
         v.xy += vec2(cos(turn), sin(turn)) * far * min(0.46, 1.5 * uHalfWave);
         v.z = sqrt(kick) * (0.35 + 0.9 * rand(s)) * min(0.95, 0.30 + 1.7 * uHalfWave);
       }
-      // Morro abaixo, até a linha que não se move.
-      vec2 home = -sign(u) * slope / max(length(slope), 1e-4);
-      float away = min(abs(u) / steep, uHalfWave);
       v.xy += home * away * uDt * 40.0 * (0.4 + uDrive) * (1.0 - uNoise);
     }
     v.xy *= exp(-uDt * (shake > grip ? 6.5 : 26.0));
@@ -365,6 +387,8 @@ void main() {
   } else {
     v.z -= 5.2 * uDt;
     v.xy *= exp(-uDt * 1.2);
+    // Uns correm para a linha, outros só caem: chegando todos juntos, a areia pareceria um desenho mudando de forma.
+    v.xy += (home * away * 8.0 - v.xy) * (1.0 - exp(-uDt * 16.0 * uRush * mix(0.15, 1.0, nature2)));
   }
 
   for (int k = 0; k < uCoveredCount; ++k) {

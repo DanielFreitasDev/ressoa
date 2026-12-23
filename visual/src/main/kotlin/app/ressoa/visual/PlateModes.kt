@@ -1,9 +1,15 @@
 package app.ressoa.visual
 
+import app.ressoa.theory.Pitch
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.log2
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -49,6 +55,18 @@ class PlateModes {
     /** Frequência da figura que a música desenha agora, ou 0 fora dela. */
     var figureHz = 0.0
         private set
+
+    /** A nota dessa figura, sem as oitavas que a subida acrescenta: é ela que dá a cor. */
+    var figureMidi = 60.0
+        private set
+    private val sparse = SparseLead()
+    private val tally = FloatArray(128)
+
+    /** A nota do drop, lida na partitura no instante em que ele cai, ou -1. */
+    private var dropNote = -1
+
+    /** De 0 a 1, quanto o que soa junto está em atrito. */
+    private var strain = 0f
     private var lastBuild = 0f
 
     /** Segundos desde que ela mudou. */
@@ -64,6 +82,9 @@ class PlateModes {
             excite(frame.idleHz, 1f)
             target.copyInto(weight)
         }
+        val rubs = if (frame.score != null || frame.fromFile) frame.tension else discord(frame)
+        // Tétrades suaves ainda são repouso: a figura só se torce quando o acorde pede para sair dali.
+        strain += (((rubs - 0.3f) / 0.7f).coerceIn(0f, 1f) - strain) * (1f - exp(-frame.delta / 0.20f))
         // A placa tem inércia: o desenho antigo some enquanto o novo cresce. Em silêncio o último desenho fica.
         if (energy > 0.001f) {
             // No drop não há passagem: a figura nova já está lá quando a areia cai.
@@ -80,12 +101,20 @@ class PlateModes {
     private fun followMusic(frame: SoundFrame): Float {
         figureAge += frame.delta
         val climb = (frame.build * CLIMB_STEPS).toInt().toDouble() / CLIMB_STEPS
-        val wanted = lead.hz * 2.0.pow(climb * CLIMB_OCTAVES)
-        // As notas do drop chegam uns milésimos depois dele: vale esperar por elas para trocar uma vez só.
-        val ready = figureAge >= SHORTEST && lead.sinceDrop > 0.03f && !dropIsNear(frame)
+        sparse.update(frame)
+        if (lead.dropped) dropNote = firstNote(frame)
+        val midi = when {
+            dropNote >= 0 && lead.sinceDrop < DROP_HOLD -> dropNote.toDouble()
+            sparse.active -> sparse.midi
+            else -> lead.midi
+        }
+        val wanted = if (midi >= 0) Pitch.midiToHz(midi) * 2.0.pow(climb * CLIMB_OCTAVES) else 0.0
+        // Sem partitura, as notas do drop chegam uns milésimos depois dele: vale esperar por elas para trocar uma vez só.
+        val ready = figureAge >= SHORTEST && lead.sinceDrop > 0.03f && !dropIsNear(frame) || lead.dropped && dropNote >= 0
         lastBuild = frame.build
         if (wanted > 0.0 && wanted != figureHz && (figureHz == 0.0 || ready)) {
             figureHz = wanted
+            figureMidi = midi
             figureAge = 0f
         }
         if (figureHz == 0.0) return 0f
@@ -97,6 +126,37 @@ class PlateModes {
             excite(figureHz * 3, timbre * lead.saw * 0.3f)
         }
         return 1f
+    }
+
+    /**
+     * A nota que vai mandar no segundo que começa agora, ou -1. O ouvido só a separa das outras depois de um tempo, e no drop a areia
+     * precisa saltar já na direção da figura certa.
+     */
+    private fun firstNote(frame: SoundFrame): Int {
+        val score = frame.score ?: return -1
+        val from = frame.tick - Song.PPQ / 16
+        val until = frame.tick + frame.bpm / 60 * Song.PPQ
+        tally.fill(0f)
+        var best = -1
+        var i = score.firstFrom(from)
+        while (i < score.size && score.start[i] < until) {
+            val note = score.pitch[i] + frame.transpose
+            if (frame.mutedTracks ushr score.track[i] and 1 == 0 && note in tally.indices) {
+                val lasts = min(score.end[i].toDouble(), until) - score.start[i]
+                tally[note] += weight(score.role(i)) * sqrt(score.velocity[i]) * lasts.toFloat()
+                if (tally[note] > 0f && (best < 0 || tally[note] > tally[best])) best = note
+            }
+            i++
+        }
+        return best
+    }
+
+    private fun weight(role: Role) = when (role) {
+        Role.MELODY -> 1f
+        Role.COUNTER, Role.BASS -> 0.45f
+        Role.SUB, Role.HARMONY, Role.ARPEGGIO -> 0.3f
+        Role.PAD -> 0.2f
+        Role.DRUMS, Role.EFFECTS -> 0f
     }
 
     /** Nos últimos instantes da subida a figura espera: trocada agora, ela seguraria a do drop. */
@@ -126,6 +186,22 @@ class PlateModes {
             }
         }
         return energy
+    }
+
+    /** O maior atrito entre duas ondas que soam juntas. Uma só, oitavas, quintas e terças não têm nenhum, ou quase. */
+    private fun discord(frame: SoundFrame): Float {
+        var worst = 0f
+        for (i in 0 until frame.voiceCount) for (k in 0 until i) {
+            val a = frame.voices[i]
+            val b = frame.voices[k]
+            if (a.noise > 0.5f || b.noise > 0.5f || a.role == Role.DRUMS || b.role == Role.DRUMS) continue
+            val apart = abs(12 * log2(a.hz / b.hz)) % 12
+            val n = apart.toInt()
+            val rub = RUB[n] + (RUB[(n + 1) % 12] - RUB[n]) * (apart - n).toFloat()
+            // A mais fraca das duas diz quanto o atrito se ouve.
+            worst = max(worst, rub * min(1f, 2f * min(a.level, b.level) / max(max(a.level, b.level), 1e-3f)))
+        }
+        return worst
     }
 
     private fun excite(hz: Double, level: Float) {
@@ -178,7 +254,9 @@ class PlateModes {
             val w = weight[picked[k]] * scale
             selected[k * 4] = m.a.toFloat()
             selected[k * 4 + 1] = m.b.toFloat()
-            selected[k * 4 + 2] = m.sign
+            // Em repouso as duas metades do modo pesam igual e a figura tem os oito lados iguais. O atrito desequilibra as duas: as linhas
+            // se torcem, e a simetria das diagonais se perde.
+            selected[k * 4 + 2] = m.sign * (1f - TWIST * strain)
             selected[k * 4 + 3] = w * m.phase
             order += m.order * w * w
             total += w * w
@@ -215,7 +293,69 @@ class PlateModes {
 
         /** Na música, o menor tempo de uma figura, em segundos. */
         const val SHORTEST = 0.55f
+        private const val DROP_HOLD = 1.6f
+        private const val TWIST = 0.6f
+
+        /** Quanto cada distância em semitons arranha, de uníssono a sétima maior. */
+        private val RUB = floatArrayOf(0f, 1f, 0.45f, 0.08f, 0.04f, 0f, 0.8f, 0f, 0.08f, 0.06f, 0.35f, 0.7f)
         private const val CLIMB_STEPS = 8
         private const val CLIMB_OCTAVES = 1.6
+    }
+}
+
+/**
+ * Quem escolhe a figura quando quase nada soa. Em um piano calmo cada nota da melodia é um acontecimento, e esperar a mais ouvida dos
+ * últimos segundos deixaria a placa parada enquanto a música anda.
+ */
+internal class SparseLead {
+    /** Verdade com menos de umas três notas por segundo e sem bumbo. */
+    var active = false
+        private set
+
+    /** A última nota que entrou na voz mais importante, ou -1. */
+    var midi = -1.0
+        private set
+    private var perSecond = 0f
+    private var rank = 9
+    private var age = 0f
+
+    fun update(frame: SoundFrame) {
+        if (frame.fromFile || frame.score?.hasKicks != false) {
+            active = false
+            midi = -1.0
+            return
+        }
+        age += frame.delta
+        var newest: SoundVoice? = null
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.releasing || v.age > frame.delta || rank(v.role) > 4) continue
+            val best = newest
+            if (best == null || rank(v.role) < rank(best.role) || v.role == best.role && v.hz > best.hz) newest = v
+        }
+        perSecond *= exp(-frame.delta / MEMORY)
+        if (newest != null) {
+            perSecond += 1f / MEMORY
+            // O acompanhamento só toma a figura quando a melodia faz uma pausa longa.
+            if (rank(newest.role) <= rank || age > 1.5f) {
+                midi = Pitch.hzToMidi(newest.hz)
+                rank = rank(newest.role)
+                age = 0f
+            }
+        }
+        active = midi >= 0 && perSecond < if (active) 4.5f else 3.5f
+    }
+
+    private fun rank(role: Role) = when (role) {
+        Role.MELODY -> 0
+        Role.COUNTER -> 1
+        Role.HARMONY, Role.ARPEGGIO -> 2
+        Role.PAD -> 3
+        Role.BASS, Role.SUB -> 4
+        Role.DRUMS, Role.EFFECTS -> 9
+    }
+
+    private companion object {
+        const val MEMORY = 2f
     }
 }
