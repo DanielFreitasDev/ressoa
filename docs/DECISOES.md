@@ -184,3 +184,8 @@ que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não 
 Os 40 toques são guardados como notas e viram som na hora de salvar no celular, pelo mesmo motor. O arquivo que repete é gravado depois
 de uma volta de aquecimento, e o começo recebe a cauda do fim em 20 ms: a emenda não se ouve. A melodia mora entre 500 Hz e 4 kHz, onde
 o alto-falante do celular fala.
+
+## D47. Uma brincadeira por vez, no lugar das ondas
+As brincadeiras têm até 8 camadas já afinadas entre si; somadas às 4 ondas da pessoa, virariam ruído e disputariam o volume. Escolher uma
+guarda as ondas como estão, e "Voltar à onda" as devolve. Mexer em qualquer onda ou movimento também volta. A roda leva a brincadeira
+até uma oitava para cada lado: mais que isso, o bicho vira outro. O desenho de cada uma é o retrato do próprio som, e não um ícone.

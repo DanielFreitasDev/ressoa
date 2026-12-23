@@ -6,13 +6,21 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 
 - [A transformada inversa muda o volume de cada nível da tabela de onda](docs/learning/bug-escala-das-tabelas.md): a divisão por N precisa ser desfeita por nível.
 - [Uma voz reaproveitada herdava o filtro da nota anterior](docs/learning/bug-vaga-herda-filtro.md): timbre medido sozinho não mostra o defeito.
+- [Nota que ninguém solta contava como presa e o som ia abaixando](docs/learning/bug-nota-sem-soltura.md): compare volumes por LUFS, e não pelo pico.
 
 ## Som e música
 
 - [Volume de faixa escrito sem ouvir encobre a melodia](docs/learning/gotcha-volume-das-faixas.md): a mistura é medida, não chutada.
 - [FM desafinada em poucos cents apaga a nota ou cria corrente contínua](docs/learning/gotcha-fm-desafinada.md): deixe o movimento para o chorus.
 
+## Telas
+
+- [Baixar só a largura da Roboto Flex quase não estreita a letra](docs/learning/gotcha-largura-da-roboto-flex.md): suba o tamanho óptico junto.
+- [Duas cópias resolveram a mesma coisa, e juntas a tela ficou errada](docs/learning/gotcha-juntar-copias.md): regrave e abra as capturas depois de juntar.
+
 ## Ambiente e bibliotecas
 
+- [Sem `addSession()` o Media3 não cria a notificação](docs/learning/gotcha-media3-sessao.md): o serviço não vai para o primeiro plano.
+- [O build-logic não herda o gradle.properties da raiz](docs/learning/gotcha-build-incluido-propriedades.md): ele abria um segundo compilador de 1 GB.
 - [music21 trava em `stripTies()` com muitas ligaduras de expressão](docs/learning/gotcha-music21-ligaduras.md): some as notas ligadas com código próprio.
 - [O emulador do Android 17 não liga sem dois recursos e fica mudo com `-no-window`](docs/learning/gotcha-emulador-android-17.md): use `tools/emulador.sh`.

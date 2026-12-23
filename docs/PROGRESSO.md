@@ -30,8 +30,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 ## Etapas
 
 - [x] 1. Preparação
-- [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`. Faltam nela: aba Brincadeiras, seletor de
-  efeito e "Virar nota", que dependem de entregas da etapa 3 e 5.
+- [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`. Falta nela o seletor de efeito,
+  que depende da etapa 5.
 - [ ] 3. Motor completo, timbres, fontes de músicas e sons (ver a tabela abaixo)
 - [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Falta só Notas, em andamento. Cada tela mora em um módulo e é ligada no app em
   `Shell.kt`.
@@ -51,7 +51,7 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | Motor de som, sequenciador, efeitos de som, 103 brincadeiras (`:engine`) | na main |
 | 33 timbres gravados e 3 baterias (`:samples`) | na main |
 | Dados, `.ressoa`, preferências (`:data`) | na main |
-| Frequência, Ajustes, Músicas, tela bloqueada, widget e botão rápido | na main |
+| Frequência com as 103 brincadeiras, Ajustes, Músicas, tela bloqueada, widget e botão rápido | na main |
 | 51 timbres e 11 baterias de síntese, 5 efeitos de transição | na main; conferidos por outro agente, defeitos corrigidos |
 | Fábrica de timbres, inventor e "Virar nota" | na main |
 | 30 estilos e 30 faixas eletrônicas originais | na main; conferidas por outro agente; segunda versão em `eletronica2` |
@@ -74,8 +74,8 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
   com os números em `docs/RESULTADOS.md`. Quem mexe em timbre roda `tools/estudio.sh timbres`.
 - `tools/musicas/gera.py --valida` regrava as 109 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
   de ele terminar.
-- Ao juntar as telas: gravação de Notas abre em Criar, aba Toques em Músicas, aba Brincadeiras em Frequência, seletor de efeitos em
-  todas as áreas, botão Compartilhar. Gravação que vira música recebe `master.gainDb = AutoMix.level(song)`.
+- Ao juntar as telas: gravação de Notas abre em Criar, aba Toques em Músicas, seletor de efeitos em todas as áreas,
+  botão Compartilhar. Gravação que vira música recebe `master.gainDb = AutoMix.level(song)`.
 - Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
   960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).
 - Músicas ainda tem cópias próprias do desenho das camadas e da fita: usar as de `:sound-ui` (`LayerGlyph`, `DeckTape`).

@@ -109,6 +109,14 @@ Abra cada PNG e julgue. O palco não aparece nessas capturas (ele precisa da pla
 
 ## Telas
 
+### Frequência, aba Brincadeiras
+- Faixa com as 103, por prateleira, e a primeira casa "Todas", que abre a gaveta com títulos. Tocar em uma não fecha a gaveta: dá para
+  ouvir várias antes de escolher. O segundo toque na mesma para o som.
+- O desenho é o som em grãos: tempo para a direita, altura para cima, enquadrado na altura do próprio som. O botão de tocar ganha a mesma
+  volta: a borda sai onde o som é forte.
+- Com uma brincadeira no lugar das ondas, a linha da nota troca "Virar nota" por "Voltar à onda", a estrela some e nenhuma onda aparece
+  escolhida nas outras abas.
+
 ### Notas
 
 Um instrumento. O palco fica em cima e a superfície de tocar embaixo; em Grade e Teremim a superfície **é** o palco.
