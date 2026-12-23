@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import app.ressoa.data.Drawing
 import app.ressoa.data.FavoriteTone
 import app.ressoa.data.RessoaData
@@ -81,8 +82,11 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     private var changed = false
 
     init {
+        // O som desta área, e não o do motor: a tela Caixinha toma o motor emprestado para medir.
         @OptIn(FlowPreview::class)
-        scope.launch { hub.engine.tone.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } } }
+        scope.launch {
+            snapshotFlow { tone }.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } }
+        }
     }
 
     /** Volta ao som da última vez. Chega do disco um instante depois da tela, então quem já mexeu em algo fica com o que escolheu. */
