@@ -16,6 +16,9 @@ def c(k: int) -> F:
 # (primeiro compasso da partitura, o que já não entra, compasso da música)
 TRECHOS = [(1, 19, 1), (27, 99, 19), (263, 278, 91)]
 VOLTA2, VOLTA3, TUTTI, CODA, FIM = 19, 43, 67, 91, 106
+# notas do acompanhamento erradas no arquivo da fonte, sempre em acordes de Lá menor: outra edição em MIDI, do mfiles,
+# e as outras vozes do mesmo tempo trazem Lá. (parte, semínima da partitura, altura): a certa
+ERRATA = {(10, 175, 44): 45, (10, 191, 44): 45, (9, 194, 59): 57, (11, F(255, 2), 56): 45, (11, F(287, 2), 56): 45}
 
 
 def uma_por_vez(sons: list[Som]) -> list[Som]:
@@ -31,7 +34,8 @@ def monta() -> Arranjo:
 
     def le(*partes: int) -> list[Som]:
         """As notas das partes, já nos compassos da música."""
-        return [replace(s, inicio=s.inicio + c(em)) for de, ate, em in TRECHOS for s in f.le(c(de), c(ate), list(partes))]
+        return [replace(s, inicio=s.inicio + c(em), altura=ERRATA.get((p, s.inicio + c(de), s.altura), s.altura))
+                for de, ate, em in TRECHOS for p in partes for s in f.le(c(de), c(ate), p)]
 
     def entre(sons: list[Som], x: int, y: int) -> list[Som]:
         return corta(sons, c(x), c(y))
@@ -76,6 +80,8 @@ def monta() -> Arranjo:
     metais = [replace(s, altura=s.altura - 12) for s in le(4)]
     oboes.poe(entre(madeiras, 1, 3) + entre([s for s in clarinetes if s.altura >= 58], 1, 3))
     oboes.poe(entre(madeiras, VOLTA3, FIM))
+    flautas = entre(le(0), CODA, CODA + 2)  # no resto elas só dobram; aqui têm notas só delas, a passagem de maior para menor
+    oboes.poe(flautas)
     oboes.poe(entre([s for s in clarinetes if s.altura >= 58], CODA, FIM))
     trompas.poe(entre(le(3), 1, FIM))
     trompas.poe(entre(metais, 1, 3) + entre(metais, VOLTA3, FIM))
@@ -88,7 +94,7 @@ def monta() -> Arranjo:
     baixo.poe([s for s in entre(linha, 104, FIM)], transpoe=-12, forca=-3)
     timpano.poe(entre(le(6), VOLTA3, CODA))
 
-    a.acordes(acordes_das_notas(le(1, 3, 7, 8, 9, 10, 11), F(0), a.fim, F(1)))
+    a.acordes(acordes_das_notas(le(1, 3, 7, 8, 9, 10, 11) + flautas, F(0), a.fim, F(1)))
     for k, tipo, rotulo in [(1, "INTRO", "Um acorde ao longe"), (3, "A", "O passo no escuro"), (VOLTA2, "B", "Nasce um segundo canto"), (VOLTA3, "C", "Os violinos assumem"),
                             (TUTTI, "DROP", "A orquestra inteira"), (CODA, "OUTRO", "O tema se desfaz")]:
         a.secao(c(k), tipo, rotulo)
