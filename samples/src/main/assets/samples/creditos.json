@@ -1,0 +1,416 @@
+[
+ {
+  "id": "piano",
+  "instrumento": "Piano de cauda Yamaha C5",
+  "biblioteca": "Salamander Grand Piano V3",
+  "autor": "Alexander Holm",
+  "licenca": "CC BY 3.0",
+  "url": "https://github.com/sfzinstruments/SalamanderGrandPiano",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "harpsichord",
+  "instrumento": "Cravo francês",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "celesta",
+  "instrumento": "Celesta Mustel",
+  "biblioteca": "A Sampled Celesta",
+  "autor": "Neil Bickford",
+  "licenca": "CC0 1.0",
+  "url": "https://gitlab.com/echoparallax/a-sampled-celesta",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "glockenspiel",
+  "instrumento": "Glockenspiel",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "vibraphone",
+  "instrumento": "Vibrafone",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "marimba",
+  "instrumento": "Marimba",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "xylophone",
+  "instrumento": "Xilofone",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "tubular-bells",
+  "instrumento": "Sinos tubulares",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kalimba",
+  "instrumento": "Kalimba da Tanzânia",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "guitar",
+  "instrumento": "Violão Raimundo 118, tocado por Brian Penkrot",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "harp",
+  "instrumento": "Harpa de concerto",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "ukulele",
+  "instrumento": "Ukulele",
+  "biblioteca": "FreePats Ukulele",
+  "autor": "Mateusz Dąbrowski / FreePats",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/freepats/ukulele1",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "pizzicato",
+  "instrumento": "Pizzicato de violoncelo, viola e violino",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "violin",
+  "instrumento": "Violino",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "viola",
+  "instrumento": "Viola",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "cello",
+  "instrumento": "Violoncelo",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "double-bass",
+  "instrumento": "Contrabaixo",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "flute",
+  "instrumento": "Flauta",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "clarinet",
+  "instrumento": "Clarinete",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "oboe",
+  "instrumento": "Oboé",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "bassoon",
+  "instrumento": "Fagote",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "saxophone",
+  "instrumento": "Saxofone tenor",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "trumpet",
+  "instrumento": "Trompete",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "horn",
+  "instrumento": "Trompa, notas graves",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "horn",
+  "instrumento": "Trompa, notas médias e agudas",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "trombone",
+  "instrumento": "Trombone",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "tuba",
+  "instrumento": "Tuba",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "pipe-organ",
+  "instrumento": "Órgão renascentista",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "accordion",
+  "instrumento": "Acordeão de botão Hohner",
+  "biblioteca": "FreePats Button Accordion",
+  "autor": "Jeff Stauffer",
+  "licenca": "CC0 1.0",
+  "url": "https://freepats.zenvoid.org/Organ/accordion.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado"
+ },
+ {
+  "id": "string-ensemble",
+  "instrumento": "Naipe montado com solos de violino, viola, violoncelo e contrabaixo",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; ataques lentos encurtados por ganho; loop com cruzamento gravado e nível igualado; soma de quatro solos por nota, com pequenas diferenças de altura, tempo e posição"
+ },
+ {
+  "id": "timpani",
+  "instrumento": "Tímpanos",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "surdo",
+  "instrumento": "Surdo de primeira",
+  "biblioteca": "Brazilian Rhythmic Instruments Dataset (BRID)",
+  "autor": "Lucas S. Maia, Pedro D. de Tomaz Júnior, Magdalena Fuentes, Martín Rocamora, Luiz W. P. Biscainho, Maurício V. M. da Costa, Sara Cohen",
+  "licenca": "CC BY 4.0",
+  "url": "https://zenodo.org/records/14051323",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "pandeiro",
+  "instrumento": "Pandeiro",
+  "biblioteca": "Brazilian Rhythmic Instruments Dataset (BRID)",
+  "autor": "Lucas S. Maia, Pedro D. de Tomaz Júnior, Magdalena Fuentes, Martín Rocamora, Luiz W. P. Biscainho, Maurício V. M. da Costa, Sara Cohen",
+  "licenca": "CC BY 4.0",
+  "url": "https://zenodo.org/records/14051323",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "agogo",
+  "instrumento": "Agogô",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "agogo",
+  "instrumento": "Agogô (campana aguda)",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-acoustic",
+  "instrumento": "Bateria acústica",
+  "biblioteca": "Virtuosity Drums",
+  "autor": "Versilian Studios e Karoryfer Samples",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sfzinstruments/virtuosity_drums",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado; tom médio feito do tom agudo, três semitons abaixo"
+ },
+ {
+  "id": "kit-acoustic",
+  "instrumento": "Cowbell, atabaques (congas), clave e triângulo",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado; tom médio feito do tom agudo, três semitons abaixo"
+ },
+ {
+  "id": "kit-acoustic",
+  "instrumento": "Palmas e chocalho",
+  "biblioteca": "FreePats World Percussion",
+  "autor": "FreePats (Xavimart, Gonzalo e Roberto)",
+  "licenca": "CC0 1.0",
+  "url": "https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado; tom médio feito do tom agudo, três semitons abaixo"
+ },
+ {
+  "id": "kit-acoustic",
+  "instrumento": "Pandeirola e bloco de madeira",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado; tom médio feito do tom agudo, três semitons abaixo"
+ },
+ {
+  "id": "kit-brazil",
+  "instrumento": "Surdo, pandeiro, tamborim, cuíca e reco-reco",
+  "biblioteca": "Brazilian Rhythmic Instruments Dataset (BRID)",
+  "autor": "Lucas S. Maia, Pedro D. de Tomaz Júnior, Magdalena Fuentes, Martín Rocamora, Luiz W. P. Biscainho, Maurício V. M. da Costa, Sara Cohen",
+  "licenca": "CC BY 4.0",
+  "url": "https://zenodo.org/records/14051323",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-brazil",
+  "instrumento": "Zabumba, caixa, atabaques (congas), agogô, cowbell, clave e triângulo",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-brazil",
+  "instrumento": "Palmas, chocalho e bongô",
+  "biblioteca": "FreePats World Percussion",
+  "autor": "FreePats (Xavimart, Gonzalo e Roberto)",
+  "licenca": "CC0 1.0",
+  "url": "https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-brazil",
+  "instrumento": "Bloco de madeira",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-orchestra",
+  "instrumento": "Bumbo sinfônico, caixa, tons e triângulo abafado",
+  "biblioteca": "Versilian Community Sample Library (VCSL)",
+  "autor": "Versilian Studios e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-orchestra",
+  "instrumento": "Caixa 2",
+  "biblioteca": "VSCO 2 Community Edition",
+  "autor": "Versilian Studios (Sam Gossner, Simon Dalzell) e colaboradores",
+  "licenca": "CC0 1.0",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ },
+ {
+  "id": "kit-orchestra",
+  "instrumento": "Pratos, pandeirola, güiro, clave, bloco de madeira e triângulo",
+  "biblioteca": "University of Iowa Musical Instrument Samples",
+  "autor": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+  "licenca": "Livre para qualquer projeto, sem restrições (permissão da Universidade de Iowa)",
+  "url": "https://theremin.music.uiowa.edu/MIS.html",
+  "alteracoes": "recorte; conversão para 48 kHz e 24 bits; filtro abaixo da nota; redução do ruído de sala nas gravações baixas; volume igualado; fim suavizado"
+ }
+]
