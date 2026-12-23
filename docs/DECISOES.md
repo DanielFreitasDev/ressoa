@@ -189,3 +189,30 @@ o alto-falante do celular fala.
 As brincadeiras têm até 8 camadas já afinadas entre si; somadas às 4 ondas da pessoa, virariam ruído e disputariam o volume. Escolher uma
 guarda as ondas como estão, e "Voltar à onda" as devolve. Mexer em qualquer onda ou movimento também volta. A roda leva a brincadeira
 até uma oitava para cada lado: mais que isso, o bicho vira outro. O desenho de cada uma é o retrato do próprio som, e não um ícone.
+
+## D48. O efeito lê a partitura, e o arquivo do celular é escutado
+Nas músicas do app o palco recebe a partitura inteira, com o que ainda vai chegar: por isso as notas podem viajar até a linha do agora e o
+bumbo cai no quadro certo. Um arquivo do celular não tem partitura. Dele saem as notas mais fortes do espectro (até 8), o bumbo e o prato,
+o bastante para os 12 efeitos reagirem. Não é transcrição, e o app não promete isso.
+
+## D49. Batida se acha no volume do grave, e não no espectro
+A janela do espectro tem 85 ms e borra o ataque. O detector segue o volume da faixa de 70 a 150 Hz, com um quarto da faixa de 150 a 400 Hz,
+e compara com o que a música vinha fazendo. Em 40 misturas sorteadas achou 98,9% dos bumbos, com 2,7% de sobras; com voz por cima, 92,9% e
+10,8%.
+
+## D50. O palco e a vibração leem a música antes do acerto para caixa pequena
+No alto-falante do celular, o grave que ele não toca vira harmônicos. Medindo depois disso, o bumbo sumia do desenho e da vibração
+justamente em quem ouve pelo celular. A cópia para o visual sai antes desse acerto, com o mesmo atraso e o mesmo limite de volume.
+
+## D51. A vibração só manda o que mudou
+O celular recebe uma batida por bumbo ou um tremor longo que segue o baixo, e nada enquanto a nota não muda. A força é medida contra o
+grave da própria música, para uma faixa baixa também chegar à mão. Ela para enquanto a Caixinha mede: o acelerômetro sentiria o celular.
+
+## D52. Cada música tem um roteiro de cenas
+No automático, a seção diz que tipo de efeito cabe (calmo na introdução e na pausa, crescente na subida, forte no drop) e o nome da música
+escolhe qual. Assim a mesma música é sempre igual, e duas músicas não são. No drop a troca é um corte na hora exata; nas outras, o efeito
+novo começa a chegar 1,2 s antes. A última cena é sempre a Constelação, que fecha com o retrato da melodia.
+
+## D53. Travar o efeito vale por área
+Quem gosta do Osciloscópio nas ondas pode querer o Rio de notas nas músicas. Por isso a trava é guardada em cada área. Na Frequência, o
+automático segue a família da brincadeira: grave treme no Alto-falante, natureza vai para a Água, bicho desenha a onda.
