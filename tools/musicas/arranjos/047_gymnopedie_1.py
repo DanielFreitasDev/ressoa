@@ -2,17 +2,22 @@
 
 Satie escreveu a volta completa, desde a introdução. Aqui ela entra direto na segunda vez do tema, que tem os mesmos baixos,
 para caber em três minutos.
+
+O MusicXML da fonte perdeu notas dos acordes e pôs o final (c. 40-47) uma oitava abaixo e a mão esquerda dos c. 37-38 e 45-46
+uma acima. Por isso o final do canto e todo o acompanhamento vêm do LilyPond de que ele foi convertido (a.ly), que bate com a
+edição original (IMSLP03213, p. 3 e 4 do PDF). O canto até o c. 39 fica com o MusicXML, que traz inteiras as notas ligadas.
 """
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, acordes_das_notas, ataques, menos, move, pedal
+from arranjo import Arranjo, Fonte, Som, acordes_das_notas, ataques, corta, menos, move, pedal
 
 COMPASSO = F(3)
 
 
 def monta() -> Arranjo:
     f = Fonte("047-gymnopedie-1")
+    inteira = Fonte("047-gymnopedie-1", "a.ly")
     a = Arranjo(47, "gymnopedie-1", "Gymnopédie nº 1", "Gymnopédie No. 1", "classicos", tom=(2, False), formula=(3, 4), bpm=74, fonte=f,
                 curiosidade_en="In 1897 Debussy orchestrated the first and third Gymnopédies and swapped their numbers.")
     volta = f.compasso(40)  # a segunda volta começa onde acaba o c. 39
@@ -28,20 +33,26 @@ def monta() -> Arranjo:
 
     a.melodia(um(1), um(40), F(0))
     a.melodia(um(13), um(32), dois(13))
-    a.melodia(um(40), um(42), dois(40))
-    a.melodia(um(42), um(43), dois(42), partes_=[0, 1])  # o Dó do segundo tempo está escrito só no acorde da outra pauta
-    a.melodia(um(43), f.fim, dois(43))
+    a.melodia(um(40), um(45, 2), dois(40), fonte=inteira)  # no c. 45 o canto é o Fá preso; o Sol do terceiro tempo é do acorde
+    a.melodia(um(46), f.fim, dois(46), fonte=inteira)
 
     trechos = [(um(1), um(40), F(0)), (um(13), um(32), dois(13)), (um(40), f.fim, dois(40))]
-    direita = [s for de, ate, em in trechos for s in move(f.le(de, ate, 0), em)]
-    esquerda = [s for de, ate, em in trechos for s in move(f.le(de, ate, 1), em)]
+
+    def mao(parte: int) -> list[Som]:
+        """Uma pauta, sem o canto, compasso a compasso: o MIDI estica nos acordes o Fá sustenido ligado dos c. 9-12."""
+        sons = [s for de, ate, em in trechos for s in move(inteira.le(de, ate, parte), em)]
+        return menos([s for b in barras for s in corta(sons, b, b + COMPASSO)], mel.sons)
+
     barras = [COMPASSO * k for k in range(int(a.fim / COMPASSO) + 1)]
+    direita, esquerda = mao(0), mao(1)
+    no_tempo = [s for s in direita if s.inicio % COMPASSO == 0]  # os acordes que fecham cada volta, sob o canto
     baixo = [s for s in ataques(esquerda) if s.inicio % COMPASSO == 0]
     grave.poe(pedal(baixo, barras))
-    acordes.poe(pedal(menos(menos(esquerda, baixo), mel.sons), barras))
-    dentro.poe(menos(direita, mel.sons))
+    dois_acordes = [um(37, 2), dois(45, 2)]  # o segundo acorde do compasso pede outro pedal; só o baixo continua
+    acordes.poe(pedal(menos(direita, no_tempo) + menos(esquerda, baixo), barras + dois_acordes))
+    dentro.poe(no_tempo)
 
-    a.acordes(acordes_das_notas(direita + esquerda, F(0), a.fim, COMPASSO))
+    a.acordes(acordes_das_notas(mel.sons + direita + esquerda, F(0), a.fim, COMPASSO))
 
     a.secao(F(0), "INTRO", "Balanço")
     a.secao(um(5), "A", "Tema")

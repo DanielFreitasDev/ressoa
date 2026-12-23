@@ -26,40 +26,27 @@
    "transpoe": 0
   },
   {
-   "arquivo": "a.musicxml",
+   "arquivo": "a.ly",
    "partes": [
     0
    ],
    "voz": null,
    "linha": "superior",
    "de": "117",
-   "ate": "123",
+   "ate": "134",
    "em": 83520,
    "transpoe": 0
   },
   {
-   "arquivo": "a.musicxml",
-   "partes": [
-    0,
-    1
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "123",
-   "ate": "126",
-   "em": 86400,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.musicxml",
+   "arquivo": "a.ly",
    "partes": [
     0
    ],
    "voz": null,
    "linha": "superior",
-   "de": "126",
+   "de": "135",
    "ate": "141",
-   "em": 87840,
+   "em": 92160,
    "transpoe": 0
   }
  ],
