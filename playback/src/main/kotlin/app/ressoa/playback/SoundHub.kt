@@ -10,14 +10,18 @@ import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.EngineOutput
+import app.ressoa.engine.SpeakerGuard
 import app.ressoa.engine.android.AudioOutput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -54,6 +58,26 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
         .setOnAudioFocusChangeListener(::onFocus)
         .build()
 
+    private val watcher = RouteWatcher(app, attributes)
+
+    /** O que se sabe da caixinha em uso além do que o Android conta: medido ou escolhido na tela Caixinha. */
+    private val known = MutableStateFlow<KnownSpeaker?>(null)
+
+    /** Por onde o som sai, já com o que foi salvo sobre o aparelho. */
+    val route: StateFlow<OutputRoute> = combine(watcher.route, known) { route, speaker ->
+        if (speaker?.key == route.key && speaker.lowHz != null) route.copy(lowHz = speaker.lowHz) else route
+    }.stateIn(scope, SharingStarted.Eagerly, watcher.route.value)
+
+    /** O volume do celular está no zero. */
+    val muted: StateFlow<Boolean> get() = watcher.muted
+
+    /** Reduz o que a caixa não alcança e os agudos fortes demais. */
+    var protection = true
+        set(value) {
+            field = value
+            protect(route.value)
+        }
+
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // O fone saiu ou a caixinha desligou: sem esta pausa, o som pularia para o alto-falante do celular.
@@ -64,6 +88,19 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
 
     init {
         ContextCompat.registerReceiver(app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        scope.launch { route.collect(::protect) }
+    }
+
+    /** Ajustes salvos de uma caixinha. Valem enquanto o som sair por ela. */
+    fun setKnownSpeaker(speaker: KnownSpeaker?) {
+        known.value = speaker
+        output.syncOffset = if (speaker?.key == watcher.route.value.key) speaker.syncOffsetSeconds else 0f
+    }
+
+    private fun protect(route: OutputRoute) {
+        // O alto-falante do celular já se protege sozinho: baixar o volume dele só esconderia o som.
+        val low = if (route.kind == OutputKind.PHONE) 0.0 else (route.lowHz ?: 0.0) * GUARD_MARGIN
+        engine.setGuard(SpeakerGuard(protection, low, OutputRoute.HIGH_HZ))
     }
 
     /** Amostra do motor que está sendo ouvida em [nanos]; o visual desenha a partir dela. */
@@ -72,12 +109,20 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
     fun playTone(on: Boolean) {
         if (on) {
             if (!acquire()) return
+            engine.setToneRamp(rampSeconds())
             engine.playTone(true)
             _tonePlaying.value = true
         } else {
             resumeAfterLoss = false
             silenceTone()
         }
+    }
+
+    /** Em caixa, o grave começa baixo e sobe devagar: dá tempo de baixar o volume antes de ela sofrer. */
+    private fun rampSeconds(): Float = when {
+        !protection || route.value.kind != OutputKind.SPEAKER -> 0.05f
+        engine.tone.value.voices.minOf { it.hz } < GENTLE_BELOW_HZ -> 1.2f
+        else -> 0.3f
     }
 
     private fun silenceTone() {
@@ -143,4 +188,13 @@ class SoundHub(context: Context, private val scope: CoroutineScope, openOutput: 
             }
         }
     }
+
+    private companion object {
+        /** O grave anunciado é otimista, então a redução começa um pouco acima dele. */
+        const val GUARD_MARGIN = 1.15
+        const val GENTLE_BELOW_HZ = 200.0
+    }
 }
+
+/** O que ficou salvo sobre uma caixinha. [key] é a de [OutputRoute]. */
+data class KnownSpeaker(val key: String, val lowHz: Double?, val syncOffsetSeconds: Float)
