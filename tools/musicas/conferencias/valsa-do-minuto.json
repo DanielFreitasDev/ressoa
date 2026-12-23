@@ -38,7 +38,14 @@
    "transpoe": 0
   }
  ],
- "excecoes": [],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bemol na fonte: a mesma frase no c. 12 tem Si bemol, e a segunda fonte também",
+   "de": 143760,
+   "ate": 143761
+  }
+ ],
  "enfeites": [
   {
    "em": 121080,

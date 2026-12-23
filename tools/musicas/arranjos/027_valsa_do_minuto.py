@@ -42,6 +42,7 @@ def monta() -> Arranjo:
     a.melodia(F(0), corrida, F(0))
     a.melodia(corrida, c(139), corrida, transpoe=-12)
     a.melodia(c(139), a.fim, c(139))
+    a.corrige(c(100) + F(5, 2), 70, "falta o bemol na fonte: a mesma frase no c. 12 tem Si bemol, e a segunda fonte também")
     tema = list(mel.sons)
     a.trinado(c(85), 2, F(1, 4))
 
@@ -50,7 +51,8 @@ def monta() -> Arranjo:
     baixo.poe(toca([s for s in graves if s.altura < 55], 0.9))
     fundo.poe([replace(s, altura=s.altura - 12 if s.altura >= 40 else s.altura, duracao=F(2)) for s in graves if s.altura < 55])
     harpa.poe(menos(esquerda, graves))
-    internas = [s for s in direita if (s.inicio, s.altura) not in {(m.inicio, m.altura) for m in tema} and s.inicio < corrida]
+    do_tema = {(m.inicio, m.altura) for m in tema} | {(c(100) + F(5, 2), 71)}  # o Si natural errado também não fica na harpa
+    internas = [s for s in direita if (s.inicio, s.altura) not in do_tema and s.inicio < corrida]
     harpa.poe(internas)
     # a linha que anda sob a segunda parte (Lá, Si bemol, Dó, Ré bemol) é do clarinete
     clarinete.poe([s for s in graves if s.altura >= 55], forca=4)
