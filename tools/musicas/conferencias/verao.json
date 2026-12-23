@@ -1,0 +1,73 @@
+{
+ "fonte": "022-verao",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "219",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "219",
+   "ate": "234",
+   "em": 105120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "234",
+   "ate": "390",
+   "em": 112320,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte",
+   "de": 61920,
+   "ate": 61921
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte",
+   "de": 69000,
+   "ate": 69001
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte",
+   "de": 69120,
+   "ate": 69121
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte",
+   "de": 73680,
+   "ate": 73681
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "falta o bequadro na fonte: o Mi é natural na mesma escala dos compassos 42 e 50 e na segunda fonte",
+   "de": 74400,
+   "ate": 74401
+  }
+ ]
+}
