@@ -1,12 +1,12 @@
 // Mesa de som: estalos, filtros, distorção, abaixamento, eco no andamento, grave em mono, arquivos do celular e custo.
 #include <cmath>
 #include <complex>
-#include <ctime>
 #include <functional>
 #include <thread>
 
 #include "../core/fft.h"
 #include "medidas.h"
+#include "palco.h"
 #include "palco_musica.h"
 #include "teste.h"
 
@@ -14,12 +14,6 @@ using namespace ressoa;
 using medidas::db;
 
 namespace {
-
-double cpuAgora() {
-  timespec t{};
-  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
-  return static_cast<double>(t.tv_sec) + static_cast<double>(t.tv_nsec) * 1.0e-9;
-}
 
 double grauHz(double hz) { return hzToMidi(hz); }
 
@@ -555,25 +549,20 @@ CASO("custo: 16 faixas com todos os efeitos") {
     }
     std::vector<float> buf(384);
     for (int i = 0; i < 250; ++i) e.render(buf.data(), 192);
-    double melhor = 1.0e9;
-    for (int volta = 0; volta < 20; ++volta) {  // a melhor de várias: a máquina pode estar ocupada com outra coisa
-      const double antes = cpuAgora();
+    const auto segundo = [&] {
       for (int i = 0; i < 250; ++i) e.render(buf.data(), 192);
-      melhor = std::min(melhor, cpuAgora() - antes);
-    }
-    return 100.0 * melhor;  // 250 blocos de 192 são um segundo
+    };
+    return palco::custo(segundo, 1.0);
   };
-  const double nada = mede(0);
-  std::printf("  16 faixas sem efeito nenhum: %.2f%% de um núcleo\n", nada);
+  const double nada = mede(0).notas;
+  std::printf("  16 faixas sem efeito nenhum: %.0f notas de seno\n", nada);
   const std::pair<const char*, int> partes[] = {{"distorção", kDistorcao}, {"corta-grave", kGrave},  {"corta-agudo em movimento", kAgudo},
                                                 {"três envios", kEnvios},  {"mono no grave", kMono}, {"abaixamento", kBumbo},
                                                 {"cola e saída", kSaida}};
-  for (const auto& [nome, parte] : partes) std::printf("    %-26s +%.2f%%\n", nome, mede(parte) - nada);
-  const double cheio = mede(kTudo);
-  std::printf("  tudo ligado nas 16: %.2f%%\n", cheio);
-#if !__has_feature(realtime_sanitizer)  // com o verificador ligado, o tempo medido é o dele
-  CONFERE(cheio < 12.0, "%.2f%%", cheio);
-#endif
+  for (const auto& [nome, parte] : partes) std::printf("    %-26s +%.0f\n", nome, mede(parte).notas - nada);
+  const auto cheio = mede(kTudo);
+  std::printf("  tudo ligado nas 16: %.0f notas, %.2f%% de um núcleo agora\n", cheio.notas, cheio.porcento);
+  if (!palco::kVerificador) CONFERE(cheio.notas < 180.0, "%.0f notas", cheio.notas);
 }
 
 CASO("modo infantil: dez dedos fortes param no teto, e ligar, mudar e desligar não estala") {

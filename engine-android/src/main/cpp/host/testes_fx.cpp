@@ -3,7 +3,6 @@
 #include <cmath>
 #include <complex>
 #include <cstring>
-#include <ctime>
 #include <functional>
 #include <limits>
 #include <memory>
@@ -19,6 +18,7 @@
 #include "../core/fx_equalizer.h"
 #include "../core/fx_reverb.h"
 #include "medidas.h"
+#include "palco.h"
 #include "teste.h"
 
 using namespace ressoa;
@@ -151,12 +151,6 @@ struct Resposta {
   double hz(size_t k) const { return static_cast<double>(k) * kSampleRate / static_cast<double>(h.size()); }
   double em(double f) const { return db(std::abs(h[static_cast<size_t>(std::lround(f * static_cast<double>(h.size()) / kSampleRate))])); }
 };
-
-double cpuAgora() {
-  timespec t{};
-  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
-  return static_cast<double>(t.tv_sec) + 1.0e-9 * static_cast<double>(t.tv_nsec);
-}
 
 }  // namespace
 
@@ -1166,23 +1160,20 @@ CASO("o tamanho do bloco não muda o resultado") {
   }
 }
 
-CASO("custo: todos os efeitos ligados usam até 6% de um núcleo") {
+CASO("custo: todos os efeitos ligados") {
   const FlushDenormals guarda;
   auto t = std::make_unique<Todos>();
   t->liga();
   const auto entrada = ruido(2.0, 0.3f);
   Som s(entrada.size());
   const auto mede = [&](const std::function<void(size_t)>& f) {
-    double melhor = 1e9;
-    for (int volta = 0; volta < 6; ++volta) {
-      const double antes = cpuAgora();
+    const auto tudo = [&] {
       for (size_t i = 0; i + 64 <= s.size(); i += 64) f(i);
-      melhor = std::min(melhor, cpuAgora() - antes);
-    }
-    return 100.0 * melhor / 2.0;
+    };
+    return palco::custo(tudo, 2.0);
   };
   const auto envio = [&](const char* nome, auto& fx) {
-    std::printf("  %-14s %.2f%%\n", nome, mede([&](size_t i) { fx.process(&entrada.l[i], &entrada.r[i], &s.l[i], &s.r[i], 64); }));
+    std::printf("  %-14s %3.0f\n", nome, mede([&](size_t i) { fx.process(&entrada.l[i], &entrada.r[i], &s.l[i], &s.r[i], 64); }).notas);
     std::fill(s.l.begin(), s.l.end(), 0.0f);
     std::fill(s.r.begin(), s.r.end(), 0.0f);
   };
@@ -1191,21 +1182,21 @@ CASO("custo: todos os efeitos ligados usam até 6% de um núcleo") {
   envio("chorus", t->chorus);
   s = entrada;
   const auto serie = [&](const char* nome, auto& fx) {
-    std::printf("  %-14s %.2f%%\n", nome, mede([&](size_t i) {
+    std::printf("  %-14s %3.0f\n", nome, mede([&](size_t i) {
       std::copy_n(&entrada.l[i], 64, &s.l[i]);
       std::copy_n(&entrada.r[i], 64, &s.r[i]);
       fx.process(Bus{&s.l[i], &s.r[i]}, 64);
-    }));
+    }).notas);
   };
   serie("equalizador", t->eq);
   serie("compressor", t->comp);
   serie("reforço", t->reforco);
   serie("mono", t->mono);
   serie("dj", t->dj);
-  const double total = mede([&](size_t i) {
+  const auto total = mede([&](size_t i) {
     if (i % 24000 < 64) t->duck.trigger(0);
     t->bloco(&entrada.l[i], &entrada.r[i], &s.l[i], &s.r[i], 64);
   });
-  std::printf("  todos juntos   %.2f%% de um núcleo\n", total);
-  CONFERE(total < 6.0, "%.2f%%", total);
+  std::printf("  todos juntos   %3.0f notas de seno, %.2f%% de um núcleo agora\n", total.notas, total.porcento);
+  if (!palco::kVerificador) CONFERE(total.notas < 55.0, "%.0f notas", total.notas);
 }

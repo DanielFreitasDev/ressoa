@@ -137,25 +137,56 @@ inline double lufs(const Som& s, double de, double ate) {
   return -0.691 + 10.0 * std::log10(soma);
 }
 
-// Quanto de um núcleo as vozes que já soam em `p` gastam, em %. Conta o tempo de processador desta thread, e não o do
-// relógio, porque a máquina é dividida com outros trabalhos; pelo mesmo motivo vale a melhor de várias medidas.
-inline double custo(Palco& p) {
-  auto agora = [] {
-    timespec t{};
-    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
-    return static_cast<double>(t.tv_sec) + 1.0e-9 * static_cast<double>(t.tv_nsec);
+// Segundos de processador que esta thread já gastou. O do relógio não serve: a máquina é dividida com outros trabalhos.
+inline double cpuAgora() {
+  timespec t{};
+  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+  return static_cast<double>(t.tv_sec) + 1.0e-9 * static_cast<double>(t.tv_nsec);
+}
+
+// Quanto custa um trabalho. A porcentagem de um núcleo só serve para mostrar: ela muda com o computador e, no mesmo computador, sobe
+// mais de metade quando os outros programas apertam. O limite de um teste é em notas de seno do próprio motor, medidas alternadas com
+// o trabalho: a régua sofre os mesmos vizinhos. Em um Ryzen 5 4600G livre, cem notas são uns 6% de um núcleo.
+struct Custo {
+  double porcento, notas;
+};
+
+// `trabalho` calcula `segundos` de som. Dos dois lados vale a melhor de várias voltas.
+template <class F>
+Custo custo(F&& trabalho, double segundos) {
+  Palco regua;
+  regua.sintese(0, {});
+  for (int i = 0; i < VoicePool::kVoices; ++i) regua.toca(0, i, 36.0f + static_cast<float>(i));
+  Som s;
+  constexpr double kTrecho = 0.2;
+  const auto volta = [](auto&& f, double quanto) {
+    const double antes = cpuAgora();
+    f();
+    return (cpuAgora() - antes) / quanto;
   };
-  p.grava(0.2);
-  double melhor = 1.0e9;
-  for (int k = 0; k < 12; ++k) {
-    Som s;
-    s.l.reserve(9600);
-    s.r.reserve(9600);
-    const double antes = agora();
-    p.grava(s, 0.2);
-    melhor = std::min(melhor, (agora() - antes) / 0.2);
+  double melhor = 1.0e9, seno = 1.0e9;
+  for (int k = 0; k < 16; ++k) {
+    s.l.clear();
+    s.r.clear();
+    seno = std::min(seno, volta([&] { regua.grava(s, kTrecho); }, kTrecho));
+    melhor = std::min(melhor, volta(trabalho, segundos));
   }
-  return melhor * 100.0;
+  return {melhor * 100.0, melhor / seno * VoicePool::kVoices};
+}
+
+// O das vozes que já soam em `p`.
+inline Custo custo(Palco& p) {
+  p.grava(0.2);
+  Som s;
+  s.l.reserve(9600);
+  s.r.reserve(9600);
+  return custo(
+      [&] {
+        s.l.clear();
+        s.r.clear();
+        p.grava(s, 0.2);
+      },
+      0.2);
 }
 
 // WAV de 16 bits, para ouvir o que os testes tocam. Só grava se RESSOA_WAV disser em que pasta.

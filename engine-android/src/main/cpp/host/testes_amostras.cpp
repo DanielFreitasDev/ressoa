@@ -460,9 +460,9 @@ CASO("amostras: custo de 64 vozes") {
   z.loopEnd = 4800 + 11 * kVolta;
   simples(p, 0, gravacao(z.loopEnd + 32, 2, sustentada), z, {{param::kSampleVibratoDepth, 0.1f}});
   for (int i = 0; i < VoicePool::kVoices; ++i) p.toca(0, i, 50.0f + static_cast<float>(i % 20) + 0.3f, 0.5f);
-  const double gasto = custo(p);
-  std::printf("  estéreo, afinação mudada, filtro e vibrato: %.1f%% de um núcleo\n", gasto);
-  if (!kVerificador) CONFERE(gasto < 20.0, "%.1f%%", gasto);
+  const auto gasto = custo(p);
+  std::printf("  estéreo, afinação mudada, filtro e vibrato: %.0f notas de seno, %.1f%% de um núcleo agora\n", gasto.notas, gasto.porcento);
+  if (!kVerificador) CONFERE(gasto.notas < 210.0, "%.0f notas", gasto.notas);
 }
 
 CASO("exemplo: baixo ácido, supersaw, conjunto 808 e instrumento de amostras tocam juntos") {

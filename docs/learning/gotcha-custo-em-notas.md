@@ -15,4 +15,5 @@ máximo tantas notas").
 
 **Onde vale:** qualquer teste de desempenho que rode no computador de todo dia ou no GitHub Actions. Tempo absoluto só em aparelho parado.
 
-**Evidência:** `SynthKitsTest`.
+**Evidência:** `SynthKitsTest`; `custo()` em `host/palco.h`. O teste das 16 faixas falhou por 0,04 ponto com a máquina em carga 33. Em
+porcentagem, o mesmo código variava 60% de uma hora para outra; em notas, 12%.

@@ -836,10 +836,10 @@ CASO("vozes: custo de 64 vozes típicas e de 64 no pior caso") {
     p.sintese(0, a);
     for (int i = 0; i < VoicePool::kVoices; ++i) p.toca(0, i, 36.0f + static_cast<float>(i));
     p.vozes.setModulation(0, 0.5f);
-    const double gasto = custo(p);
-    std::printf("  %-34s %5.1f%% de um núcleo\n", nome, gasto);
+    const auto gasto = custo(p);
+    std::printf("  %-34s %4.0f notas de seno, %5.1f%% de um núcleo agora\n", nome, gasto.notas, gasto.porcento);
     CONFERE(p.vozes.sounding() == VoicePool::kVoices, "%d vozes", p.vozes.sounding());
-    if (!kVerificador) CONFERE(gasto < teto, "%s: %.1f%%", nome, gasto);
+    if (!kVerificador) CONFERE(gasto.notas < teto, "%s: %.0f notas", nome, gasto.notas);
   };
   const Ajustes comum = {{osc(0, param::kOscWave), 3.0f},
                          {osc(1, param::kOscLevel), 0.6f},
@@ -850,7 +850,7 @@ CASO("vozes: custo de 64 vozes típicas e de 64 no pior caso") {
                          {filtro(0, param::kFilterRes), 0.3f},
                          {liga(param::kFromEnv, param::kToCut0), 2.0f},
                          {liga(param::kFromLfo0, param::kToPitch), 0.1f}};
-  mede("típica: 2 ondas, filtro, LFO", comum, 20.0);
+  mede("típica: 2 ondas, filtro, LFO", comum, 230.0);
   Ajustes pior = kSerra7;
   for (const auto& x : Ajustes{{filtro(0, param::kFilterKind), 5.0f},
                                {filtro(0, param::kFilterCut), 1500.0f},
@@ -858,7 +858,7 @@ CASO("vozes: custo de 64 vozes típicas e de 64 no pior caso") {
                                {liga(param::kFromEnv, param::kToCut0), 2.0f},
                                {liga(param::kFromLfo0, param::kToPitch), 0.1f}})
     pior.push_back(x);
-  mede("7 serras em estéreo e filtro", pior, 50.0);
+  mede("7 serras em estéreo e filtro", pior, 390.0);
   mede("FM de 4 osciladores",
        {{osc(1, param::kOscSemis), 12.0f},
         {osc(2, param::kOscSemis), 19.0f},
@@ -866,13 +866,13 @@ CASO("vozes: custo de 64 vozes típicas e de 64 no pior caso") {
         {fm(1, 0), 2.0f},
         {fm(2, 1), 1.0f},
         {fm(3, 0), 1.0f}},
-       40.0);
-  mede("corda", {{osc(0, param::kOscLevel), 0.0f}, {param::kStringLevel, 1.0f}, {param::kStringDecay, 20.0f}}, 40.0);
+       245.0);
+  mede("corda", {{osc(0, param::kOscLevel), 0.0f}, {param::kStringLevel, 1.0f}, {param::kStringDecay, 20.0f}}, 90.0);
   mede("escada com saturação",
-       {{osc(0, param::kOscWave), 3.0f}, {filtro(0, param::kFilterKind), 6.0f}, {filtro(0, param::kFilterRes), 0.8f}}, 40.0);
+       {{osc(0, param::kOscWave), 3.0f}, {filtro(0, param::kFilterKind), 6.0f}, {filtro(0, param::kFilterRes), 0.8f}}, 320.0);
   Ajustes tudo = kSerra7;
   for (const auto& x : Ajustes{
            {param::kDriveKind, 1.0f}, {param::kDriveDb, 18.0f}, {param::kVowelMix, 1.0f}, {liga(param::kFromLfo0, param::kToVowel), 2.0f}})
     tudo.push_back(x);
-  mede("7 serras, distorção e vogal", tudo, 90.0);
+  mede("7 serras, distorção e vogal", tudo, 560.0);
 }
