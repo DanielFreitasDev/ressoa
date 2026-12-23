@@ -88,7 +88,8 @@ class VersionsTest {
                     assertTrue(phrases.any { it in mark.tick until end }, "${version.id}: drop do tique ${mark.tick} sem tema")
                 }
             }
-            assertTrue(melody(song).map { it.start / Source.BAR }.distinct().count { it !in drums } >= 4, "${version.id}: tema nunca fica nu")
+            val bare = melody(song).map { it.start / Source.BAR }.distinct().count { it !in drums }
+            assertTrue(bare >= 4, "${version.id}: tema nunca fica nu")
         }
     }
 
@@ -99,7 +100,8 @@ class VersionsTest {
             val origin = Source(version.from).song
             fun fit(song: Song, note: Note): Double {
                 val ticks = (note.start until note.end step 40).toList()
-                return ticks.count { at -> song.chords.lastOrNull { it.tick <= at }?.chord?.contains(note.pitch) ?: false } / ticks.size.toDouble()
+                val inside = ticks.count { at -> song.chords.lastOrNull { it.tick <= at }?.chord?.contains(note.pitch) ?: false }
+                return inside / ticks.size.toDouble()
             }
             val pairs = matches(version, song).flatten().filter { it.likeness >= 0.98 }.flatMap { it.phrase.zip(it.copy) }
             val weight = pairs.sumOf { it.second.length }.toDouble()

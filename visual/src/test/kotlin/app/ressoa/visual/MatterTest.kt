@@ -33,11 +33,19 @@ class MatterTest {
         tempos = listOf(TempoMark(0, 140.0)),
         sections = listOf(SectionMark(0, SectionKind.A), SectionMark(2 * bar, SectionKind.BUILD), SectionMark(4 * bar, SectionKind.DROP)),
         tracks = listOf(
-            Track(Role.MELODY, "supersaw", List(128) { Note(it * beat / 4, beat / 4 - 10, 69 + intArrayOf(0, 3, 7, 10, 12)[it % 5], melody) }),
+            Track(
+                Role.MELODY,
+                "supersaw",
+                List(128) { Note(it * beat / 4, beat / 4 - 10, 69 + intArrayOf(0, 3, 7, 10, 12)[it % 5], melody) },
+            ),
             Track(Role.PAD, "organ", List(8) { Note(it * bar, bar - 20, 57 + it % 3 * 2, 80) }),
             Track(Role.BASS, "saw", List(64) { Note(it * beat / 2, beat / 2 - 20, 33 + it / 8 % 3 * 2, 110) }),
             Track(Role.SUB, "sine", List(32) { Note(it * beat, beat - 20, 40 + it / 4 % 2 * 3, 110) }),
-            Track(Role.DRUMS, Kit.TR909.id, List(16) { Note((it + 16) * beat, 60, 36, 120) } + List(64) { Note(it * beat / 2, 60, 42, 100) }),
+            Track(
+                Role.DRUMS,
+                Kit.TR909.id,
+                List(16) { Note((it + 16) * beat, 60, 36, 120) } + List(64) { Note(it * beat / 2, 60, 42, 100) },
+            ),
         ),
     )
 
@@ -95,7 +103,9 @@ class MatterTest {
             val now = rings(sent)
             busiest = max(busiest, now.size)
             for (ring in before) {
-                val same = now.minByOrNull { hypot(it.x - ring.x, it.y - ring.y) + abs(it.number / ring.number - 1) + abs(it.strength - ring.strength) }
+                val same = now.minByOrNull {
+                    hypot(it.x - ring.x, it.y - ring.y) + abs(it.number / ring.number - 1) + abs(it.strength - ring.strength)
+                }
                 val found = same != null && hypot(same.x - ring.x, same.y - ring.y) < 0.1f && abs(same.number / ring.number - 1) < 0.1f
                 assertTrue(found || ring.strength < 0.05f, "aos $at s sumiu uma fonte de força ${ring.strength}")
                 // A onda do drop toma a cor do baixo que chega uns milésimos depois dela.

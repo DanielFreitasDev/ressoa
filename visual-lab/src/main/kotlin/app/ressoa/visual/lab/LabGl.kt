@@ -31,7 +31,8 @@ class LabGl : Gl {
     override fun uniform2fv(location: Int, count: Int, v: FloatArray) = glUniform2fv(location, v.copyOf(count * 2))
     override fun uniform3fv(location: Int, count: Int, v: FloatArray) = glUniform3fv(location, v.copyOf(count * 3))
     override fun uniform4fv(location: Int, count: Int, v: FloatArray) = glUniform4fv(location, v.copyOf(count * 4))
-    override fun uniformMatrix4fv(location: Int, count: Int, transpose: Boolean, v: FloatArray) = glUniformMatrix4fv(location, transpose, v.copyOf(count * 16))
+    override fun uniformMatrix4fv(location: Int, count: Int, transpose: Boolean, v: FloatArray) =
+        glUniformMatrix4fv(location, transpose, v.copyOf(count * 16))
     override fun genBuffer() = glGenBuffers()
     override fun deleteBuffer(id: Int) = glDeleteBuffers(id)
     override fun bindBuffer(target: Int, id: Int) = glBindBuffer(target, id)
@@ -51,7 +52,8 @@ class LabGl : Gl {
     override fun deleteTexture(id: Int) = glDeleteTextures(id)
     override fun activeTexture(unit: Int) = glActiveTexture(unit)
     override fun bindTexture(target: Int, id: Int) = glBindTexture(target, id)
-    override fun texStorage2D(target: Int, levels: Int, format: Int, width: Int, height: Int) = glTexStorage2D(target, levels, format, width, height)
+    override fun texStorage2D(target: Int, levels: Int, format: Int, width: Int, height: Int) =
+        glTexStorage2D(target, levels, format, width, height)
     override fun texSubImage2D(target: Int, level: Int, x: Int, y: Int, w: Int, h: Int, format: Int, type: Int, data: ByteBuffer) =
         glTexSubImage2D(target, level, x, y, w, h, format, type, data)
     override fun texSubImage2D(target: Int, level: Int, x: Int, y: Int, w: Int, h: Int, format: Int, type: Int, data: FloatBuffer) =
@@ -68,10 +70,12 @@ class LabGl : Gl {
     override fun genRenderbuffer() = glGenRenderbuffers()
     override fun deleteRenderbuffer(id: Int) = glDeleteRenderbuffers(id)
     override fun bindRenderbuffer(target: Int, id: Int) = glBindRenderbuffer(target, id)
-    override fun renderbufferStorage(target: Int, format: Int, width: Int, height: Int) = glRenderbufferStorage(target, format, width, height)
+    override fun renderbufferStorage(target: Int, format: Int, width: Int, height: Int) =
+        glRenderbufferStorage(target, format, width, height)
     override fun renderbufferStorageMultisample(target: Int, samples: Int, format: Int, width: Int, height: Int) =
         glRenderbufferStorageMultisample(target, samples, format, width, height)
-    override fun framebufferRenderbuffer(target: Int, attachment: Int, rbTarget: Int, id: Int) = glFramebufferRenderbuffer(target, attachment, rbTarget, id)
+    override fun framebufferRenderbuffer(target: Int, attachment: Int, rbTarget: Int, id: Int) =
+        glFramebufferRenderbuffer(target, attachment, rbTarget, id)
     override fun framebufferComplete(target: Int) = glCheckFramebufferStatus(target) == GL_FRAMEBUFFER_COMPLETE
     override fun blitFramebuffer(sx0: Int, sy0: Int, sx1: Int, sy1: Int, dx0: Int, dy0: Int, dx1: Int, dy1: Int, mask: Int, filter: Int) =
         glBlitFramebuffer(sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filter)
@@ -91,12 +95,14 @@ class LabGl : Gl {
     override fun colorMask(r: Boolean, g: Boolean, b: Boolean, a: Boolean) = glColorMask(r, g, b, a)
     override fun drawArrays(mode: Int, first: Int, count: Int) = glDrawArrays(mode, first, count)
     override fun drawElements(mode: Int, count: Int, type: Int, offset: Int) = glDrawElements(mode, count, type, offset.toLong())
-    override fun drawArraysInstanced(mode: Int, first: Int, count: Int, instances: Int) = glDrawArraysInstanced(mode, first, count, instances)
+    override fun drawArraysInstanced(mode: Int, first: Int, count: Int, instances: Int) =
+        glDrawArraysInstanced(mode, first, count, instances)
     override fun drawElementsInstanced(mode: Int, count: Int, type: Int, offset: Int, instances: Int) =
         glDrawElementsInstanced(mode, count, type, offset.toLong(), instances)
     override fun dispatchCompute(x: Int, y: Int, z: Int) = glDispatchCompute(x, y, z)
     override fun memoryBarrier(bits: Int) = glMemoryBarrier(bits)
-    override fun readPixels(x: Int, y: Int, w: Int, h: Int, format: Int, type: Int, out: ByteBuffer) = glReadPixels(x, y, w, h, format, type, out)
+    override fun readPixels(x: Int, y: Int, w: Int, h: Int, format: Int, type: Int, out: ByteBuffer) =
+        glReadPixels(x, y, w, h, format, type, out)
     override fun getError() = glGetError()
     override fun getString(name: Int): String = glGetString(name) ?: ""
     override fun getInteger(name: Int) = glGetInteger(name)

@@ -33,7 +33,8 @@ object IconMain {
     /** Linhas onde a placa não se move, por quadrados marchantes. A tela do ícone mostra de -[span] a [span]. */
     private fun outlines(span: Double): List<List<FloatArray>> {
         // O pequeno desvio evita que as diagonais, que são linhas paradas, passem exatamente em cima dos pontos da malha.
-        val u = Array(GRID + 1) { y -> DoubleArray(GRID + 1) { x -> PlateModes.mode(3f, 2f, -1f, (x * 2.0 / GRID - 1) * span, ((y + 0.37) * 2.0 / GRID - 1) * span) } }
+        fun place(step: Double) = (step * 2.0 / GRID - 1) * span
+        val u = Array(GRID + 1) { y -> DoubleArray(GRID + 1) { x -> PlateModes.mode(3f, 2f, -1f, place(x.toDouble()), place(y + 0.37)) } }
         val pieces = ArrayList<Pair<FloatArray, FloatArray>>()
         fun cut(x0: Int, y0: Int, x1: Int, y1: Int): FloatArray {
             val a = u[y0][x0]
@@ -93,7 +94,8 @@ object IconMain {
         val out = StringBuilder("M${n(p[0][0])},${n(p[0][1])}")
         for (i in 0 until if (closed) p.size else p.size - 1) {
             val a = at(i - 1); val b = at(i); val c = at(i + 1); val d = at(i + 2)
-            out.append("C${n(b[0] + (c[0] - a[0]) / 6)},${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (d[0] - b[0]) / 6)},${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])},${n(c[1])}")
+            out.append("C${n(b[0] + (c[0] - a[0]) / 6)},${n(b[1] + (c[1] - a[1]) / 6)} ")
+            out.append("${n(c[0] - (d[0] - b[0]) / 6)},${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])},${n(c[1])}")
         }
         if (closed) out.append("Z")
         return out.toString()
@@ -101,11 +103,13 @@ object IconMain {
 
     private fun vector(path: String, color: String, stroke: Float, size: Int = 108, margin: Float = 0f): String {
         val view = (VIEW + 2 * margin).toInt()
-        val line = """<path android:pathData="$path" android:strokeColor="$color" android:strokeWidth="$stroke" android:strokeLineCap="round" android:strokeLineJoin="round" />"""
+        val round = """android:strokeLineCap="round" android:strokeLineJoin="round""""
+        val line = """<path android:pathData="$path" android:strokeColor="$color" android:strokeWidth="$stroke" $round />"""
+        val box = """android:width="${size}dp" android:height="${size}dp" android:viewportWidth="$view" android:viewportHeight="$view""""
         val drawn = if (margin == 0f) line else """<group android:translateX="$margin" android:translateY="$margin">$line</group>"""
         return """<?xml version="1.0" encoding="utf-8"?>
 <!-- Gerado por visual-lab (IconMain) com o modo 3,2 da fórmula da placa. Não edite à mão. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${size}dp" android:height="${size}dp" android:viewportWidth="$view" android:viewportHeight="$view">
+<vector xmlns:android="http://schemas.android.com/apk/res/android" $box>
     $drawn
 </vector>
 """

@@ -132,8 +132,9 @@ class AudioEngineTest {
 
     @Test
     fun `mexer por muito tempo com o som parado nao impede o tocar, e valem os ultimos ajustes`() = AudioEngine().use { engine ->
+        fun drawing(i: Int) = List(64) { if (it < 32) 0.6f else -0.6f + i % 2 * 1e-3f }
         fun tone(i: Int) = ToneSettings(
-            listOf(ToneVoice(hz = 100.0 + i * 0.05, wave = WaveKind.DRAWN, drawing = List(64) { if (it < 32) 0.6f else -0.6f + i % 2 * 1e-3f })),
+            listOf(ToneVoice(hz = 100.0 + i * 0.05, wave = WaveKind.DRAWN, drawing = drawing(i))),
             Motion(pulse = Motion.Pulse(1f + i * 1e-4f, 0.2f)),
         )
         engine.setTone(tone(0))

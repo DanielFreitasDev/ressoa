@@ -60,7 +60,8 @@ class DirectorTest {
     fun `sem bumbo o apice cresce devagar e nao chama o alto-falante`() {
         for (id in listOf("valsa", "noturno", "coral", "sonata", "estudo", "ária")) {
             val scenes = EffectDirector.plan(score(id, *club, kicks = false))
-            assertTrue(scenes.none { it.cut || it.effect in setOf(EffectId.SPEAKER, EffectId.FIREWORKS) }, "$id: ${scenes.map { it.effect }}")
+            val strong = setOf(EffectId.SPEAKER, EffectId.FIREWORKS)
+            assertTrue(scenes.none { it.cut || it.effect in strong }, "$id: ${scenes.map { it.effect }}")
         }
     }
 
