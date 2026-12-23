@@ -134,8 +134,8 @@ Um instrumento. O palco fica em cima e a superfície de tocar embaixo; em Grade 
 - Linha do timbre, pousada na areia: a forma do timbre, o nome dele em letra grande e, à direita, gravar. Tocar no nome abre a
   gaveta de timbres.
 - Abas: Teclado, Grade, Teremim, Bateria.
-- Faixa: no Teclado, quatro acordes para continuar, cada um com sua cor, e "Completar"; na Grade, tom e escala; no Teremim, a
-  escala em que ele encaixa; na Bateria, os kits.
+- Faixa: no Teclado e na Grade, quatro acordes para continuar, cada um com sua cor, e "Completar"; na Grade, a escala fica em uma
+  linha embaixo dela; no Teremim, a escala em que ele encaixa; na Bateria, os kits.
 - **Teclado:** `Piano` com umas dez teclas brancas em pé e uma régua fina de 88 teclas em cima, que se arrasta para trocar de
   região. Escorregar entre teclas liga as notas. Mais embaixo na tecla, mais forte. As próximas notas que combinam acendem com
   um ponto na base da tecla.
@@ -144,10 +144,11 @@ Um instrumento. O palco fica em cima e a superfície de tocar embaixo; em Grade 
 - **Teremim:** o palco inteiro. Para os lados muda a nota, para cima e para baixo muda o brilho do timbre, e a pressão da
   caneta muda o volume. As notas da escala são riscos verticais finos; o som encaixa nelas com folga ajustável.
 - **Bateria:** doze peças em 4 x 3, cada uma com o desenho da peça visto de cima; o toque sacode a areia.
-- **Deitado:** o Teclado toma a largura toda, e a Bateria fica no lugar do palco. O ponto da nota sugerida mora no canto da célula ou na
-  base da tecla, nunca em cima do nome. Nome de peça encolhe, e não é cortado.
+- **Deitado e no tablet:** o Teclado toma a largura toda, e a Bateria fica no lugar do palco. O ponto da nota sugerida mora no canto
+  da célula ou na base da tecla, nunca em cima do nome. Nome de peça encolhe ou passa para duas linhas, e não é cortado.
 - **Gravar:** o disco vira gravação; ao parar, a fita mostra o que foi tocado, com "Acertar o tempo", "Metade", "Dobro" e
-  "Mandar para Criar".
+  "Mandar para Criar". O número do andamento abre uma gaveta com a mesma fita e o resto dos acertos: bater no ritmo, mais e menos,
+  3/4 ou 4/4 e onde o compasso começa. Descartar, e gravar por cima, deixam "Desfazer" por oito segundos no lugar da faixa.
 - **Fábrica de timbres:** tela própria. Em cima, a onda resultante desenhada como na prancheta; embaixo, abas Harmônicos,
   Envelope, Filtro, Movimento e Efeitos. Os 32 harmônicos são trilhos verticais que se riscam com um dedo só. Lados do disco:
   "Inventar" e "Variar"; Variar troca os trilhos por quatro formas, uma para cada parente, que soam ao toque.
