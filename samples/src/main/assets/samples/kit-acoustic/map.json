@@ -1,0 +1,1289 @@
+{
+ "id": "kit-acoustic",
+ "gainDb": 0.0,
+ "pieces": [
+  {
+   "drum": 36,
+   "choke": 0,
+   "gainDb": 6.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "36_1a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_1b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_1c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "36_2a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_2b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_2c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "36_3a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_3b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_3c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 35,
+   "choke": 0,
+   "gainDb": 4.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 75,
+     "files": [
+      {
+       "file": "36_1a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_1b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_1c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 76,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "36_2a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_2b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "36_2c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 38,
+   "choke": 0,
+   "gainDb": 5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "38_1a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_1b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_1c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "38_2a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_2b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_2c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "38_3a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_3b.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "38_3c.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 40,
+   "choke": 0,
+   "gainDb": 5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "40_1a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "40_1b.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "40_2a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "40_2b.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "40_3a.flac",
+       "frames": 28800,
+       "channels": 2
+      },
+      {
+       "file": "40_3b.flac",
+       "frames": 28800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 37,
+   "choke": 0,
+   "gainDb": 0.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "37_1a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "37_1b.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "37_2a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "37_2b.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "37_3a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "37_3b.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 41,
+   "choke": 0,
+   "gainDb": 5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "41_1a.flac",
+       "frames": 62400,
+       "channels": 2
+      },
+      {
+       "file": "41_1b.flac",
+       "frames": 62400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "41_2a.flac",
+       "frames": 62400,
+       "channels": 2
+      },
+      {
+       "file": "41_2b.flac",
+       "frames": 62400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "41_3a.flac",
+       "frames": 62400,
+       "channels": 2
+      },
+      {
+       "file": "41_3b.flac",
+       "frames": 62400,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 45,
+   "choke": 0,
+   "gainDb": 5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "45_1a.flac",
+       "frames": 51374,
+       "channels": 2
+      },
+      {
+       "file": "45_1b.flac",
+       "frames": 51374,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "45_2a.flac",
+       "frames": 51374,
+       "channels": 2
+      },
+      {
+       "file": "45_2b.flac",
+       "frames": 51374,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "45_3a.flac",
+       "frames": 51374,
+       "channels": 2
+      },
+      {
+       "file": "45_3b.flac",
+       "frames": 51374,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 50,
+   "choke": 0,
+   "gainDb": 5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "50_1a.flac",
+       "frames": 52800,
+       "channels": 2
+      },
+      {
+       "file": "50_1b.flac",
+       "frames": 52800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "50_2a.flac",
+       "frames": 52800,
+       "channels": 2
+      },
+      {
+       "file": "50_2b.flac",
+       "frames": 52800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "50_3a.flac",
+       "frames": 52800,
+       "channels": 2
+      },
+      {
+       "file": "50_3b.flac",
+       "frames": 52800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 42,
+   "choke": 1,
+   "gainDb": -3.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "42_1a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_1b.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_1c.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "42_2a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_2b.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_2c.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "42_3a.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_3b.flac",
+       "frames": 14400,
+       "channels": 2
+      },
+      {
+       "file": "42_3c.flac",
+       "frames": 14400,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 44,
+   "choke": 1,
+   "gainDb": -5.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "44_1a.flac",
+       "frames": 16800,
+       "channels": 2
+      },
+      {
+       "file": "44_1b.flac",
+       "frames": 16800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "44_2a.flac",
+       "frames": 16800,
+       "channels": 2
+      },
+      {
+       "file": "44_2b.flac",
+       "frames": 16800,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "44_3a.flac",
+       "frames": 16800,
+       "channels": 2
+      },
+      {
+       "file": "44_3b.flac",
+       "frames": 16800,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 46,
+   "choke": 1,
+   "gainDb": -1.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "46_1a.flac",
+       "frames": 48000,
+       "channels": 2
+      },
+      {
+       "file": "46_1b.flac",
+       "frames": 48000,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "46_2a.flac",
+       "frames": 48000,
+       "channels": 2
+      },
+      {
+       "file": "46_2b.flac",
+       "frames": 48000,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "46_3a.flac",
+       "frames": 48000,
+       "channels": 2
+      },
+      {
+       "file": "46_3b.flac",
+       "frames": 48000,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 49,
+   "choke": 0,
+   "gainDb": 2.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 75,
+     "files": [
+      {
+       "file": "49_1a.flac",
+       "frames": 96000,
+       "channels": 2
+      },
+      {
+       "file": "49_1b.flac",
+       "frames": 96000,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 76,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "49_2a.flac",
+       "frames": 96000,
+       "channels": 2
+      },
+      {
+       "file": "49_2b.flac",
+       "frames": 96000,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 51,
+   "choke": 0,
+   "gainDb": -2.0,
+   "pan": 0.0,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "51_1a.flac",
+       "frames": 57600,
+       "channels": 2
+      },
+      {
+       "file": "51_1b.flac",
+       "frames": 57600,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "51_2a.flac",
+       "frames": 57600,
+       "channels": 2
+      },
+      {
+       "file": "51_2b.flac",
+       "frames": 57600,
+       "channels": 2
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "51_3a.flac",
+       "frames": 57600,
+       "channels": 2
+      },
+      {
+       "file": "51_3b.flac",
+       "frames": 57600,
+       "channels": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 54,
+   "choke": 0,
+   "gainDb": -2.0,
+   "pan": -0.4,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "54_1a.flac",
+       "frames": 20944,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "54_2a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "54_3a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 39,
+   "choke": 0,
+   "gainDb": 3.94,
+   "pan": 0.15,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "39_1a.flac",
+       "frames": 14124,
+       "channels": 1
+      },
+      {
+       "file": "39_1b.flac",
+       "frames": 15360,
+       "channels": 1
+      },
+      {
+       "file": "39_1c.flac",
+       "frames": 14880,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "39_1c.flac",
+       "frames": 14880,
+       "channels": 1
+      },
+      {
+       "file": "39_2b.flac",
+       "frames": 16319,
+       "channels": 1
+      },
+      {
+       "file": "39_2c.flac",
+       "frames": 14019,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "39_3a.flac",
+       "frames": 14880,
+       "channels": 1
+      },
+      {
+       "file": "39_3b.flac",
+       "frames": 12783,
+       "channels": 1
+      },
+      {
+       "file": "39_3c.flac",
+       "frames": 16800,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 56,
+   "choke": 0,
+   "gainDb": 0.0,
+   "pan": 0.25,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "56_1a.flac",
+       "frames": 38400,
+       "channels": 1
+      },
+      {
+       "file": "56_1b.flac",
+       "frames": 38400,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "56_2a.flac",
+       "frames": 38400,
+       "channels": 1
+      },
+      {
+       "file": "56_2b.flac",
+       "frames": 38400,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "56_3a.flac",
+       "frames": 38400,
+       "channels": 1
+      },
+      {
+       "file": "56_3b.flac",
+       "frames": 38400,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 62,
+   "choke": 0,
+   "gainDb": 2.0,
+   "pan": -0.3,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "62_1a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "62_2a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "62_3a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 63,
+   "choke": 0,
+   "gainDb": 3.0,
+   "pan": -0.3,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "63_1a.flac",
+       "frames": 38400,
+       "channels": 1
+      },
+      {
+       "file": "63_1b.flac",
+       "frames": 38400,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 64,
+   "choke": 0,
+   "gainDb": 3.0,
+   "pan": -0.15,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "64_1a.flac",
+       "frames": 47520,
+       "channels": 1
+      },
+      {
+       "file": "64_1b.flac",
+       "frames": 26573,
+       "channels": 1
+      },
+      {
+       "file": "64_1c.flac",
+       "frames": 33120,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "64_2a.flac",
+       "frames": 48000,
+       "channels": 1
+      },
+      {
+       "file": "64_2b.flac",
+       "frames": 25759,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "64_3a.flac",
+       "frames": 48000,
+       "channels": 1
+      },
+      {
+       "file": "64_3b.flac",
+       "frames": 31899,
+       "channels": 1
+      },
+      {
+       "file": "64_3c.flac",
+       "frames": 39814,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 70,
+   "choke": 0,
+   "gainDb": -4.0,
+   "pan": 0.35,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 75,
+     "files": [
+      {
+       "file": "70_1a.flac",
+       "frames": 12436,
+       "channels": 1
+      },
+      {
+       "file": "70_1b.flac",
+       "frames": 19200,
+       "channels": 1
+      },
+      {
+       "file": "70_1c.flac",
+       "frames": 12889,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 76,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "70_2a.flac",
+       "frames": 19200,
+       "channels": 1
+      },
+      {
+       "file": "70_2b.flac",
+       "frames": 19200,
+       "channels": 1
+      },
+      {
+       "file": "70_2c.flac",
+       "frames": 14052,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 75,
+   "choke": 0,
+   "gainDb": -1.0,
+   "pan": -0.35,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "75_1a.flac",
+       "frames": 6858,
+       "channels": 1
+      },
+      {
+       "file": "75_1b.flac",
+       "frames": 18814,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "75_2a.flac",
+       "frames": 19200,
+       "channels": 1
+      },
+      {
+       "file": "75_2b.flac",
+       "frames": 19200,
+       "channels": 1
+      },
+      {
+       "file": "75_2c.flac",
+       "frames": 19200,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "75_3a.flac",
+       "frames": 19200,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 76,
+   "choke": 0,
+   "gainDb": 0.0,
+   "pan": 0.3,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "76_1a.flac",
+       "frames": 16122,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "76_2a.flac",
+       "frames": 24000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "76_3a.flac",
+       "frames": 22560,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 80,
+   "choke": 2,
+   "gainDb": -5.0,
+   "pan": 0.4,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 75,
+     "files": [
+      {
+       "file": "80_1a.flac",
+       "frames": 28800,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 76,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "80_2a.flac",
+       "frames": 28800,
+       "channels": 1
+      },
+      {
+       "file": "80_2b.flac",
+       "frames": 28800,
+       "channels": 1
+      },
+      {
+       "file": "80_2c.flac",
+       "frames": 28800,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "drum": 81,
+   "choke": 2,
+   "gainDb": -4.0,
+   "pan": 0.4,
+   "layers": [
+    {
+     "velLow": 1,
+     "velHigh": 50,
+     "files": [
+      {
+       "file": "81_1a.flac",
+       "frames": 144000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 51,
+     "velHigh": 95,
+     "files": [
+      {
+       "file": "81_2a.flac",
+       "frames": 144000,
+       "channels": 1
+      }
+     ]
+    },
+    {
+     "velLow": 96,
+     "velHigh": 127,
+     "files": [
+      {
+       "file": "81_3a.flac",
+       "frames": 144000,
+       "channels": 1
+      },
+      {
+       "file": "81_3b.flac",
+       "frames": 144000,
+       "channels": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

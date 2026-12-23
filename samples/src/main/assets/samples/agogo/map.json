@@ -1,0 +1,68 @@
+{
+ "id": "agogo",
+ "kind": "decay",
+ "gainDb": 0.0,
+ "releaseSeconds": 0.4,
+ "zones": [
+  {
+   "file": "f5_1.flac",
+   "root": 77,
+   "cents": 0.4,
+   "low": 60,
+   "high": 80,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 57385,
+   "channels": 1
+  },
+  {
+   "file": "c6_1.flac",
+   "root": 84,
+   "cents": 0.6,
+   "low": 81,
+   "high": 84,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 67200,
+   "channels": 1
+  },
+  {
+   "file": "f5_2.flac",
+   "root": 77,
+   "cents": 0.1,
+   "low": 60,
+   "high": 80,
+   "velLow": 51,
+   "velHigh": 95,
+   "gainDb": 6.0,
+   "frames": 50420,
+   "channels": 1
+  },
+  {
+   "file": "c6_2.flac",
+   "root": 84,
+   "cents": 0.4,
+   "low": 81,
+   "high": 84,
+   "velLow": 51,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 67200,
+   "channels": 1
+  },
+  {
+   "file": "f5_3.flac",
+   "root": 77,
+   "cents": 1.6,
+   "low": 60,
+   "high": 80,
+   "velLow": 96,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 56597,
+   "channels": 1
+  }
+ ]
+}

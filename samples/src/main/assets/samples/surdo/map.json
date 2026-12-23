@@ -1,0 +1,44 @@
+{
+ "id": "surdo",
+ "kind": "decay",
+ "gainDb": 0.0,
+ "releaseSeconds": 0.3,
+ "zones": [
+  {
+   "file": "cs2_1.flac",
+   "root": 37,
+   "cents": 11.9,
+   "low": 36,
+   "high": 60,
+   "velLow": 1,
+   "velHigh": 50,
+   "gainDb": 6.0,
+   "frames": 47291,
+   "channels": 1
+  },
+  {
+   "file": "cs2_2.flac",
+   "root": 37,
+   "cents": 9.4,
+   "low": 36,
+   "high": 60,
+   "velLow": 51,
+   "velHigh": 95,
+   "gainDb": 6.0,
+   "frames": 48000,
+   "channels": 1
+  },
+  {
+   "file": "cs2_3.flac",
+   "root": 37,
+   "cents": 17.6,
+   "low": 36,
+   "high": 60,
+   "velLow": 96,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 48000,
+   "channels": 1
+  }
+ ]
+}
