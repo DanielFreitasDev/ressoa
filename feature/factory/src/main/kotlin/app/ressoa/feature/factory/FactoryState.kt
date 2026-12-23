@@ -294,13 +294,15 @@ class FactoryState(private val hub: SoundHub, private val data: RessoaData, priv
         hear = true
     }
 
-    /** Mostra quatro parentes do que está na bancada. */
+    /**
+     * Mostra quatro parentes do que está na bancada. Um som que veio da Frequência só tem parentes depois de virar barras, e isso pode
+     * mudá-lo: a tela avisa, e [varyAnyway] segue.
+     */
     fun vary() {
         if (making) return
         settle()
-        reshape()
-        val origin = design ?: return
         showRelatives(emptyList())
+        val origin = design ?: return
         make {
             val found = withContext(Dispatchers.Default) {
                 inventor.relatives(origin).map {
@@ -310,6 +312,11 @@ class FactoryState(private val hub: SoundHub, private val data: RessoaData, priv
             // Quem já foi para uma aba desistiu deles.
             if (varying) relatives = found
         }
+    }
+
+    internal fun varyAnyway() {
+        reshape()
+        vary()
     }
 
     internal fun showRelatives(found: List<Relative>) {

@@ -42,7 +42,9 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -198,7 +200,7 @@ private enum class Shown { HARMONICS, ENVELOPE, FILTER, MOVEMENT, EFFECTS, RELAT
 
 @Composable
 private fun Panel(state: FactoryState, accent: () -> Color, sizes: PlateSizes, modifier: Modifier) {
-    val shown = if (state.varying) Shown.RELATIVES else if (state.design == null) Shown.TONE else Shown.entries[state.tab.ordinal]
+    val shown = if (state.design == null) Shown.TONE else if (state.varying) Shown.RELATIVES else Shown.entries[state.tab.ordinal]
     val still = Ressoa.reduced
     AnimatedContent(
         shown, modifier,
@@ -222,15 +224,17 @@ private fun Panel(state: FactoryState, accent: () -> Color, sizes: PlateSizes, m
     }
 }
 
-/** Um som que veio da Frequência toca como lá. Para mexer nele, vira barras, e pode mudar um pouco: a pessoa decide. */
+/** Um som que veio da Frequência toca como lá. Para mexer nele ou variar, vira barras, e pode mudar um pouco: a pessoa decide. */
 @Composable
 private fun ToneCard(state: FactoryState, modifier: Modifier) {
     Column(modifier.padding(horizontal = 32.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Text(
-            stringResource(R.string.tone_text), color = Ressoa.material.resting, style = RessoaType.material.bodyLarge,
-            textAlign = TextAlign.Center,
+            stringResource(if (state.varying) R.string.tone_vary_text else R.string.tone_text),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Ressoa.material.resting,
+            style = RessoaType.material.bodyLarge, textAlign = TextAlign.Center,
         )
-        PlateKey(stringResource(R.string.tone_reshape), state::reshape)
+        if (state.varying) PlateKey(stringResource(R.string.tone_vary), state::varyAnyway)
+        else PlateKey(stringResource(R.string.tone_reshape), state::reshape)
     }
 }
 

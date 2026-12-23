@@ -423,6 +423,26 @@ class FactoryStateTest {
     }
 
     @Test
+    fun `variar um som da Frequencia avisa antes de muda-lo`() {
+        bench.change { receive(tone, "Serra", "Fábrica") {} }
+        bench.waitFor("aberto") { state.saved }
+        val before = state.bench
+        state.vary()
+        assertTrue(state.varying)
+        assertFalse(state.making, "nada é inventado antes de a pessoa aceitar")
+        assertEquals(before, state.bench)
+        state.closeRelatives()
+        assertEquals(before, state.bench)
+
+        state.vary()
+        state.varyAnyway()
+        bench.waitFor("os parentes") { state.relatives.size == 4 }
+        assertNotNull(state.design)
+        state.undo()
+        assertEquals(before, state.bench)
+    }
+
+    @Test
     fun `os nomes dos timbres da Frequencia`() {
         val nouns = WaveKind.entries.map { "W${it.ordinal}" }.toTypedArray()
         val moves = arrayOf("%s que varre", "%s que pulsa", "%s que treme", "%s que balança")

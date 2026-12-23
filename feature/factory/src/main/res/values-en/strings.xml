@@ -36,6 +36,8 @@
     <string name="unison_many">%1$d voices</string>
     <string name="tone_text">This sound came from Frequency and plays just like there. To shape it, turn it into bars. It may change a little.</string>
     <string name="tone_reshape">Turn into bars</string>
+    <string name="tone_vary_text">To vary it, this sound turns into bars and may change a little. If you don’t like it, tap Undo.</string>
+    <string name="tone_vary">Vary anyway</string>
     <string name="tone_still">%1$s in %2$s</string>
     <string-array name="tone_nouns">
         <item>Sine</item>

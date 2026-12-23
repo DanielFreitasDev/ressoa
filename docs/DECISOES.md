@@ -180,7 +180,8 @@ rascunho, e só rascunho se descarta.
 
 ## D45. "Virar nota" guarda o som como ele é
 O som da Frequência vira um timbre guardado, com nome, e a Fábrica abre com ele. Só vira barras quando a pessoa pede, com o aviso de
-que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não cabem inteiros em 32 harmônicos.
+que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não cabem inteiros em 32 harmônicos. "Variar" também
+precisa das barras, e avisa antes.
 
 ## D46. Toque de celular é partitura
 Os 40 toques são guardados como notas e viram som na hora de salvar no celular, pelo mesmo motor. O arquivo que repete é gravado depois

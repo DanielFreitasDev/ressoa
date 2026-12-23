@@ -163,4 +163,10 @@ class FactoryShots {
         bench.change { receive(ToneSettings(listOf(ToneVoice(wave = WaveKind.SAW_UP, hz = 220.0))), "Serra em Lá3", "Fábrica") {} }
         shoot("da-frequencia")
     }
+
+    @Test
+    fun `aviso antes de variar um som da Frequencia`() {
+        bench.change { receive(ToneSettings(listOf(ToneVoice(wave = WaveKind.SAW_UP, hz = 220.0))), "Serra em Lá3", "Fábrica") {} }
+        shoot("variar-aviso", Look.main + Look.ENGLISH) { runOnIdle { state.vary() } }
+    }
 }
