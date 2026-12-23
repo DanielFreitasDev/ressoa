@@ -513,8 +513,9 @@ void main() {
       if (inside > -0.02) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
     }
     vec2 d = g.xy - uTouch.xy;
+    // Cada grão tem o seu atrito: a clareira aberta pelo dedo fica com a borda solta, e não recortada.
     float force = exp(-dot(d, d) / 0.020) * uTouch.z;
-    if (force > 0.02) v.xy += normalize(d + 1e-4) * force * uDt * 16.0;
+    if (force > mix(0.02, 0.75, a * b)) v.xy += normalize(d + 1e-4) * force * uDt * 16.0;
     g.xyz += v.xyz * uDt;
     if (g.z < 0.0) {
       g.z = 0.0;

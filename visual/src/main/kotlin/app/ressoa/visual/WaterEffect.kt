@@ -218,7 +218,7 @@ class WaterEffect : ShaderEffect {
         s.y = y
         s.wantedX = x
         s.wantedY = y
-        s.steep = 0.5f * settings.touchForce
+        s.steep = 0.85f * settings.touchForce
         s.wantedSteep = s.steep
         s.second = 0f
         s.third = 0f

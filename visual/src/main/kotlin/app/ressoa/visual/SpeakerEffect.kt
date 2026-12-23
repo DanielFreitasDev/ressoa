@@ -185,7 +185,8 @@ class SpeakerEffect : GlEffect {
             lockHz = hz
         }
         if (loud) {
-            val wanted = settings.theme.note(frame.leadMidi)
+            // Ruído não tem altura, e por isso não tem cor.
+            val wanted = if (loudest > 0.004f) settings.theme.note(frame.leadMidi) else settings.theme.grainColor
             tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
             tinted = true
         }
@@ -486,7 +487,8 @@ void main() {
   }
   vec2 d = g.xy - uTouch.xy;
   float near = exp(-dot(d, d) / 0.018) * uTouch.z;
-  if (near > 0.02) {
+  // Cada grão tem o seu atrito: a clareira aberta pelo dedo fica com a borda solta, e não recortada.
+  if (near > mix(0.02, 0.75, nature * nature2)) {
     v.xy += normalize(d + 1e-4) * near * uDt * 14.0;
     if (landed && rand(s) < uDt * 50.0 * near) v.z += near * rand(s) * 0.5;
   }
