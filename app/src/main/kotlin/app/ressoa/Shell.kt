@@ -189,7 +189,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
     FullScreenBars(full)
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
+        // Brincar ocupa a tela até as bordas e desvia sozinho do recorte da câmera.
+        val insets = if (here == PlayKey) WindowInsets() else WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
             val vertical = isWide(maxWidth, maxHeight)
             val screen: @Composable (Modifier) -> Unit = { modifier ->
                 NavDisplay(
