@@ -24,6 +24,9 @@ object IconMain {
         File(res, "drawable/ic_figure.xml").writeText(vector(path, "#ECE7DC", 3.4f))
         File(res, "drawable/ic_figure_mono.xml").writeText(vector(path, "#000000", 3.6f))
         File(res, "drawable/ic_splash.xml").writeText(vector(path, "@color/figure", 2.6f))
+        // Na barra de status cabem 24 pontos: a placa inteira, com menos detalhe e traço mais grosso. O nome é o que o Media3 procura.
+        val small = outlines(span = 1.0).joinToString(" ") { smooth(it, points = 16) }
+        File(res, "drawable/media3_notification_small_icon.xml").writeText(vector(small, "#FFFFFF", 8f, size = 24, margin = 7f))
         println("ícone com ${lines.size} linhas e ${path.length} caracteres")
     }
 
@@ -80,9 +83,9 @@ object IconMain {
     }
 
     /** Poucos pontos por linha, ligados por curvas de Bézier que passam por eles. */
-    private fun smooth(line: List<FloatArray>): String {
+    private fun smooth(line: List<FloatArray>, points: Int = 48): String {
         val closed = hypot(line.first()[0] - line.last()[0], line.first()[1] - line.last()[1]) < 0.05f
-        val step = (line.size / 48).coerceAtLeast(3)
+        val step = (line.size / points).coerceAtLeast(3)
         val p = line.filterIndexed { i, _ -> i % step == 0 }.toMutableList()
         if (!closed) p += line.last()
         fun at(i: Int) = if (closed) p[i.mod(p.size)] else p[i.coerceIn(0, p.size - 1)]
@@ -96,10 +99,15 @@ object IconMain {
         return out.toString()
     }
 
-    private fun vector(path: String, color: String, stroke: Float) = """<?xml version="1.0" encoding="utf-8"?>
+    private fun vector(path: String, color: String, stroke: Float, size: Int = 108, margin: Float = 0f): String {
+        val view = (VIEW + 2 * margin).toInt()
+        val line = """<path android:pathData="$path" android:strokeColor="$color" android:strokeWidth="$stroke" android:strokeLineCap="round" android:strokeLineJoin="round" />"""
+        val drawn = if (margin == 0f) line else """<group android:translateX="$margin" android:translateY="$margin">$line</group>"""
+        return """<?xml version="1.0" encoding="utf-8"?>
 <!-- Gerado por visual-lab (IconMain) com o modo 3,2 da fórmula da placa. Não edite à mão. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="$path" android:strokeColor="$color" android:strokeWidth="$stroke" android:strokeLineCap="round" android:strokeLineJoin="round" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${size}dp" android:height="${size}dp" android:viewportWidth="$view" android:viewportHeight="$view">
+    $drawn
 </vector>
 """
+    }
 }
