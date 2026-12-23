@@ -14,7 +14,6 @@ import app.ressoa.visual.gl.SandSkin
 import app.ressoa.visual.gl.floatBuffer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
@@ -29,7 +28,7 @@ import kotlin.math.sin
  * Do grave, à esquerda, ao agudo, à direita, cada duna sobe onde o som é forte. Ela tem o corte de uma duna de verdade: a subida mansa do
  * lado do vento e, do outro, a areia caindo no ângulo em que ela para de escorregar. A parte alta anda mais devagar que a baixa, e por isso
  * a crista se curva em volta de cada nota. Uma duna nasce no alto enquanto o som soa, guarda a forma e a cor daquele instante e desce a
- * placa a cada batida.
+ * placa a cada batida. Depois do silêncio a areia dormida acorda em onda, do alto para baixo: cada duna copia o som de um instante.
  */
 class DunesEffect : GlEffect {
     override val id = EffectId.DUNES
@@ -62,6 +61,10 @@ class DunesEffect : GlEffect {
     private val crest = FloatArray(DUNES * COLUMNS)
     private val shade = FloatArray(DUNES * COLUMNS * 3)
     private val texels = floatBuffer(DUNES * COLUMNS * 4)
+
+    /** Quem já acordou desde o último silêncio, e há quanto tempo o som voltou. */
+    private val awake = BooleanArray(DUNES)
+    private var soundFor = 0f
 
     /** O que soa agora, por coluna, já sem os degraus das faixas. */
     private val live = FloatArray(COLUMNS)
@@ -254,14 +257,16 @@ class DunesEffect : GlEffect {
         val sand = settings.theme.grainColor
         val a = 1f - exp(-dt / 0.09f)
         for (c in 0 until COLUMNS) for (i in 0 until 3) hue[c * 3 + i] *= 1f - a
-        for (c in 0 until COLUMNS) weight[c] = 0.08f
+        // No escuro a areia é clara e lava a cor: ali ela pesa menos na mistura.
+        val plain = if (settings.theme.isDark) 0.03f else 0.08f
+        for (c in 0 until COLUMNS) weight[c] = plain
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
             if (v.noise > 0.5f || v.role == Role.DRUMS || v.level < 0.02f) continue
             val at = columnOf(v.hz)
             for (c in max(0, (at - REACH).toInt())..min(COLUMNS - 1, (at + 3 * REACH).toInt())) weight[c] += tintOf(v, c - at)
         }
-        for (c in 0 until COLUMNS) add(c, sand, a * 0.08f / weight[c])
+        for (c in 0 until COLUMNS) add(c, sand, a * plain / weight[c])
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
             if (v.noise > 0.5f || v.role == Role.DRUMS || v.level < 0.02f) continue
@@ -307,6 +312,7 @@ class DunesEffect : GlEffect {
             newest = (newest + 1) % DUNES
             born[newest] = travel - sinceBirth
             places[newest * 4 + 2] = (++count * 37 % 101).toFloat()
+            awake[newest] = true
             for (c in 0 until COLUMNS) crest[newest * COLUMNS + c] = 0f
         }
         if (travel > WRAP) {
@@ -320,10 +326,17 @@ class DunesEffect : GlEffect {
         val sink = 1f - exp(-dt / 1.1f)
         val fade = 1f - exp(-dt / 1.4f)
         val sleep = settings.theme.grainRestingColor
+        if (energy > 0.2f) soundFor += dt
+        if (energy < 0.1f) {
+            soundFor = 0f
+            awake.fill(false)
+        }
         for (k in 0 until DUNES) {
             val age = (travel - born[k]) / SPACING
+            val waking = !awake[k] && soundFor > age * WAKE_EACH
+            if (soundFor > age * WAKE_EACH + WAKE) awake[k] = true
             // A duna nova copia o som; as que já foram levadas guardam o que tinham, e ainda respiram um pouco com ele.
-            val open = (1f - (age - 1.1f) / 0.9f).coerceIn(0f, 1f)
+            val open = if (waking) 1f else (1f - (age - 1.1f) / 0.9f).coerceIn(0f, 1f)
             for (c in 0 until COLUMNS) {
                 val i = k * COLUMNS + c
                 val low = asleep(k, c) * 0.55f
@@ -334,7 +347,7 @@ class DunesEffect : GlEffect {
                 } else {
                     (max(low, wanted) - now) * sink * max(1f - energy, 0.25f + 0.75f * open)
                 }
-                val paint = rise * open * min(1f, live[c] * 3f)
+                val paint = rise * open * max(min(1f, live[c] * 3f), if (waking) 0.5f else 0f)
                 for (j in 0 until 3) {
                     val s = i * 3 + j
                     shade[s] += (hue[c * 3 + j] - shade[s]) * paint
@@ -378,6 +391,7 @@ class DunesEffect : GlEffect {
         raise.use()
         setView(raise)
         setCrests(raise)
+        raise.set("uNewest", newest)
         raise.set("uCoveredCount", space.coveredCount)
         raise.set4("uCovered", 4, space.covered)
         raise.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
@@ -477,6 +491,10 @@ class DunesEffect : GlEffect {
         const val COLUMNS = 128
         const val BLUR = 22
         const val STEEPEST = 0.034f
+
+        /** Quanto tempo uma duna leva acordando, e quanto depois da vizinha de cima ela começa, em segundos. */
+        const val WAKE = 0.35f
+        const val WAKE_EACH = 0.06f
         const val REACH = 13f
         const val ACROSS = 240
         const val DEEP = 520
@@ -539,14 +557,25 @@ float crestAt(int k, float x, float tall) {
 in vec2 vUv;
 out vec4 oColor;
 uniform vec3 uTouch;
+uniform int uNewest;
 const float REPOSE = 0.95;  // a areia escorrega até esta inclinação
+const float MEET = 0.09;   // o quanto a areia enche o canto entre duas dunas
+const float APART = 0.17;
 void main() {
   vec2 g = uvToGround(vUv);
   float h = 0.0, total = 1e-4;
   vec3 tint = vec3(0.0);
-  for (int k = 0; k < DUNES; ++k) {
+  float front = 1e3;
+  // Da mais velha, na frente, para a mais nova.
+  for (int i = 1; i <= DUNES; ++i) {
+    int k = (uNewest + i) % DUNES;
     vec4 dune = duneAt(k, g.x);
-    float tall = dune.x, d = g.y - crestAt(k, g.x, tall);
+    float tall = dune.x, crest = crestAt(k, g.x, tall);
+    // Nenhuma crista encosta na da frente: coladas, elas deixariam um fiapo claro no meio, como uma moeda.
+    float push = max(APART - abs(front - APART - crest), 0.0);
+    crest = min(crest, front - APART) - push * push / (4.0 * APART);
+    float d = g.y - crest;
+    front = crest;
     float foot = 0.30 + tall * 3.4;
     if (d < -foot || d * REPOSE > tall) continue;
     float t = 1.0 + d / foot;
@@ -557,7 +586,9 @@ void main() {
     strayed += (noise2(vec2(d * 6.0, g.x * 3.0 + uDunes[k].z)) - 0.5) * 0.12;
     tint += duneAt(k, g.x + strayed).yzw * w;
     total += w;
-    h = max(h, here);
+    // Onde duas dunas se encontram a areia escorre e enche o canto: a troca seca de uma para a outra seria um vinco reto na luz.
+    float soft = min(MEET, min(h, here)) + 1e-5, meet = max(soft - abs(h - here), 0.0);
+    h = max(h, here) + meet * meet / (4.0 * soft);
   }
   vec2 at = project(vec3(g, 0.0));
   float free_ = freeSpace(at) + 0.10 * (noise2(at * 4.0) - 0.5);
@@ -650,6 +681,10 @@ void main() {
 
   vec3 c;
   if (uDark > 0.5) {
+    // A luz fraca do escuro apaga a cor da areia; aqui ela volta, e a que já é forte não vira tinta.
+    float gray = dot(tint, vec3(0.2126, 0.7152, 0.0722));
+    float vivid = (max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b))) / (max(tint.r, max(tint.g, tint.b)) + 1e-3);
+    tint = max(gray + (tint - gray) * mix(1.45, 0.92, smoothstep(0.35, 0.95, vivid)), 0.0);
     float light = 0.10 * sky + 1.20 * face;
     float bead = 0.62 + 0.38 * g.y + 0.42 * g.z;
     c = tint * light * mix(0.50, bead, g.x);
