@@ -84,6 +84,11 @@ class ToneLayer {
   bool audible() const { return p_[kOn] > 0.5f || gate_.value() > 1.0e-5; }
   bool on() const { return p_[kOn] > 0.5f; }
   double hz() const { return hz_; }
+  // O que esta camada está soando agora, com vibrato, varredura e envelope.
+  double playedHz() const { return inc_ * kSampleRate; }
+  float amplitude() const { return std::max(std::abs(ampL_), std::abs(ampR_)); }
+  float side() const { return ampL_ + ampR_ > 1.0e-6f ? (ampR_ - ampL_) / std::max(ampL_, ampR_) : 0.0f; }
+  Wave wave() const { return now_.wave; }
   float loudness() const;
   const WaveTable* custom() const { return custom_; }
 
@@ -143,6 +148,8 @@ class ToneGenerator {
   bool playing() const { return playing_; }
   bool silent() const { return !playing_ && power_ <= 0.0f; }
   double mainHz() const { return banks_[active_][0].hz(); }
+  const ToneLayer& layer(int i) const { return banks_[active_][static_cast<size_t>(i)]; }
+  float power() const { return smoothstep(power_) * static_cast<float>(level_.value()) * norm_[static_cast<size_t>(active_)]; }
 
  private:
   using Bank = std::array<ToneLayer, ToneScene::kLayers>;

@@ -1,0 +1,134 @@
+package app.ressoa.engine
+
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.sqrt
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class AudioEngineTest {
+    private val core = File("../engine-android/src/main/cpp/core")
+
+    /** Nomes de um `enum` do C++ na ordem, com o número de cada um. */
+    private fun cppEnum(file: String, name: String): Map<String, Int> {
+        val text = File(core, file).readText().replace(Regex("//.*"), "")
+        val body = Regex("enum (?:class )?$name[^{]*\\{([^}]*)}").find(text)?.groupValues?.get(1) ?: error("não achei $name em $file")
+        val out = LinkedHashMap<String, Int>()
+        var next = 0
+        body.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { item ->
+            val parts = item.split('=').map { it.trim() }
+            if (parts.size == 2) next = parts[1].toInt()
+            out[parts[0]] = next++
+        }
+        return out
+    }
+
+    private fun constants(type: Class<*>): Map<String, Int> =
+        type.declaredFields.filter { it.type == Int::class.javaPrimitiveType }.associate { it.isAccessible = true; it.name to it.getInt(null) }
+
+    private fun snake(camel: String) = camel.replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), "_").uppercase()
+
+    @Test
+    fun `os parametros do Kotlin tem os mesmos numeros do C++`() {
+        val native = cppEnum("tone.h", "LayerParam").mapKeys { snake(it.key.removePrefix("k")) }
+        val kotlin = constants(ToneParam::class.java)
+        native.forEach { (name, id) ->
+            val here = if (name == "LAYER_PARAM_COUNT") "COUNT" else name
+            assertEquals(id, kotlin[here], "parâmetro $name")
+        }
+        assertEquals(cppEnum("wave.h", "Wave").keys.filter { it != "Count" }.size, WaveKind.entries.size)
+        assertEquals(cppEnum("tone.h", "LfoShape").size, LfoShape.entries.size)
+        val commands = cppEnum("engine.h", "Cmd").mapKeys { snake(it.key) }
+        constants(Cmd::class.java).forEach { (name, id) -> assertEquals(commands[name], id, "comando $name") }
+    }
+
+    @Test
+    fun `60 Hz pedidos no Kotlin saem a 60 Hz`() = AudioEngine().use { engine ->
+        engine.setTone(ToneSettings(listOf(ToneVoice(hz = 60.0))))
+        engine.playTone(true)
+        engine.render(48_000)
+        val sound = engine.render(96_000)
+        // Conta os cruzamentos por zero subindo e mede o tempo entre o primeiro e o último, com a posição interpolada.
+        var first = -1.0
+        var last = -1.0
+        var cycles = -1
+        for (i in 1 until sound.size / 2) {
+            val a = sound[(i - 1) * 2]
+            val b = sound[i * 2]
+            if (a < 0f && b >= 0f) {
+                val at = i - 1 + (-a / (b - a)).toDouble()
+                if (first < 0) first = at
+                last = at
+                cycles++
+            }
+        }
+        assertEquals(60.0, cycles * 48_000.0 / (last - first), 1e-4)
+    }
+
+    @Test
+    fun `mudar uma onda nao mexe nas outras e desligar silencia`() = AudioEngine().use { engine ->
+        val voices = listOf(ToneVoice(hz = 200.0, gain = 0.5f), ToneVoice(hz = 300.0, gain = 0.5f, pan = -1f), ToneVoice(hz = 500.0, gain = 0.5f, pan = 1f))
+        engine.setTone(ToneSettings(voices))
+        engine.playTone(true)
+        engine.render(24_000)
+        assertTrue(amplitude(engine.render(48_000), 0, 300.0) > 10 * amplitude(engine.render(48_000), 1, 300.0))
+        engine.setTone(ToneSettings(voices.take(1)))
+        engine.render(24_000)
+        val alone = engine.render(48_000)
+        assertTrue(amplitude(alone, 0, 200.0) > 0.05)
+        assertTrue(amplitude(alone, 0, 300.0) < 1e-4)
+        engine.playTone(false)
+        engine.render(48_000)
+        assertTrue(peak(engine.render(4_800)) < 1e-5)
+        assertFalse(engine.tonePlaying.value)
+    }
+
+    @Test
+    fun `toda onda tem um ciclo que enche o desenho`() {
+        WaveKind.entries.filter { !it.isNoise && it != WaveKind.DRAWN }.forEach { kind ->
+            val cycle = kind.cycle(256)
+            assertTrue(cycle.max() > 0.85f, "$kind sobe até ${cycle.max()}")
+            assertTrue(cycle.all { it in -1.05f..1.05f }, "$kind sai do quadro")
+        }
+    }
+
+    @Test
+    fun `brincadeira com varias camadas toca e depois a onda do usuario volta`() = AudioEngine().use { engine ->
+        engine.setTone(ToneSettings(listOf(ToneVoice(hz = 440.0))))
+        engine.playTone(true)
+        engine.render(24_000)
+        engine.loadScene(
+            listOf(
+                mapOf(ToneParam.WAVE to 0f, ToneParam.FREQ to 100f),
+                mapOf(ToneParam.WAVE to 1f, ToneParam.FREQ to 150f, ToneParam.GAIN to 0.5f),
+            ),
+        )
+        engine.render(24_000)
+        val toy = engine.render(48_000)
+        assertTrue(amplitude(toy, 0, 100.0) > 0.05)
+        assertTrue(amplitude(toy, 0, 440.0) < 1e-4)
+        engine.restoreTone()
+        engine.render(24_000)
+        val back = engine.render(48_000)
+        assertTrue(amplitude(back, 0, 440.0) > 0.05)
+        assertTrue(amplitude(back, 0, 100.0) < 1e-4)
+    }
+
+    private fun peak(sound: FloatArray): Float = sound.fold(0f) { m, v -> max(m, abs(v)) }
+
+    private fun amplitude(sound: FloatArray, side: Int, hz: Double): Double {
+        val n = sound.size / 2
+        var re = 0.0
+        var im = 0.0
+        for (i in 0 until n) {
+            val window = 1 - kotlin.math.cos(2 * Math.PI * i / n)
+            val at = 2 * Math.PI * hz * i / 48_000
+            re += sound[i * 2 + side] * window * kotlin.math.cos(at)
+            im += sound[i * 2 + side] * window * kotlin.math.sin(at)
+        }
+        return 2 * sqrt(re * re + im * im) / n
+    }
+}

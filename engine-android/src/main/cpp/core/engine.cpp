@@ -92,6 +92,37 @@ void Engine::apply(const Command& c) {
   }
 }
 
+void Engine::photograph() {
+  shot_.frame = now_ + Limiter::kLatency;
+  int count = 0;
+  if (!tone_.silent()) {
+    const float power = tone_.power();
+    for (int i = 0; i < ToneScene::kLayers && count < Snapshot::kMax; ++i) {
+      const auto& l = tone_.layer(i);
+      const float level = l.amplitude() * power;
+      if (!l.audible() || level < 1.0e-4f) continue;
+      shot_.items[static_cast<size_t>(count++)] = {i, -1, static_cast<int16_t>(l.wave()), static_cast<float>(l.playedHz()), level, l.side(), 0.0f};
+    }
+  }
+  shot_.count = count;
+  snapshots_.push(shot_);
+}
+
+bool Engine::snapshotAt(int64_t frame, Snapshot& out) const {
+  const uint64_t head = snapshots_.head();
+  if (head == 0) return false;
+  const uint64_t oldest = head > 1000 ? head - 1000 : 0;
+  // As fotografias têm intervalo fixo, então dá para ir quase direto à certa.
+  uint64_t at = head - 1;
+  if (!snapshots_.peek(at, out)) return false;
+  if (out.frame > frame) {
+    const auto back = static_cast<uint64_t>((out.frame - frame + kSnapshotFrames - 1) / kSnapshotFrames);
+    at = at > oldest + back ? at - back : oldest;
+    if (!snapshots_.peek(at, out)) return false;
+  }
+  return true;
+}
+
 void Engine::block(int n) {
   dry_.clear();
   reverbSend_.clear();
@@ -131,6 +162,11 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
   while (done < frames) {
     const int n = std::min(kMaxBlock, frames - done);
     block(n);
+    untilSnapshot_ -= n;
+    if (untilSnapshot_ <= 0) {
+      untilSnapshot_ += kSnapshotFrames;
+      if (!eco_) photograph();
+    }
     for (int i = 0; i < n; ++i) {
       out[(done + i) * 2] = dry_.l[static_cast<size_t>(i)];
       out[(done + i) * 2 + 1] = dry_.r[static_cast<size_t>(i)];

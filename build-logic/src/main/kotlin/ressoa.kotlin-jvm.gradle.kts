@@ -21,4 +21,6 @@ java {
 tasks.withType<Test>().configureEach {
     maxHeapSize = "768m"
     maxParallelForks = 2
+    // Os testes usam o mesmo motor C++ do celular, compilado para Linux por tools/motor.sh.
+    systemProperty("ressoa.native", rootProject.file("build/host/libressoa.so").absolutePath)
 }

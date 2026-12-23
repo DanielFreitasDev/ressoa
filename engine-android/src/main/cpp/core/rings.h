@@ -104,22 +104,26 @@ class Broadcast {
 
   uint64_t head() const { return head_.load(std::memory_order_acquire); }
 
+  // Lê o item número `at`. Falso se ainda não existe, se já foi embora ou se foi sobrescrito durante a leitura.
+  bool peek(uint64_t at, T& out) const {
+    const Slot& s = slots_[at & (N - 1)];
+    const uint64_t want = at * 2 + 2;
+    uint64_t words[kWords];
+    const uint64_t before = s.seq.load(std::memory_order_acquire);
+    for (size_t i = 0; i < kWords; ++i) words[i] = s.data[i].load(std::memory_order_relaxed);
+    std::atomic_thread_fence(std::memory_order_acquire);
+    if (before != want || s.seq.load(std::memory_order_relaxed) != want) return false;
+    __builtin_memcpy(&out, words, sizeof(T));
+    return true;
+  }
+
   int read(uint64_t& cursor, T* out, int max) const {
     const uint64_t end = head();
     if (cursor > end) cursor = end;
     if (end - cursor > N) cursor = end - N;
     int n = 0;
     while (cursor < end && n < max) {
-      const Slot& s = slots_[cursor & (N - 1)];
-      const uint64_t want = cursor * 2 + 2;
-      uint64_t words[kWords];
-      const uint64_t before = s.seq.load(std::memory_order_acquire);
-      for (size_t i = 0; i < kWords; ++i) words[i] = s.data[i].load(std::memory_order_relaxed);
-      std::atomic_thread_fence(std::memory_order_acquire);
-      const uint64_t after = s.seq.load(std::memory_order_relaxed);
-      ++cursor;
-      if (before != want || after != want) continue;  // sobrescrito enquanto era lido
-      __builtin_memcpy(&out[n++], words, sizeof(T));
+      if (peek(cursor++, out[n])) ++n;
     }
     return n;
   }

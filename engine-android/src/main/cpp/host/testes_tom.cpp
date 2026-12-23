@@ -297,4 +297,25 @@ CASO("histórico e avisos dizem a mesma hora que a saída") {
   CONFERE(std::abs(static_cast<double>(ev[0].frame) - static_cast<double>(primeiro)) < 40, "aviso em %lld, som em %zu", static_cast<long long>(ev[0].frame), primeiro);
 }
 
+CASO("a fotografia do instante diz a frequência que estava soando, inclusive no passado") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 100.0);
+  param(*e, 1, kOn, 1.0);
+  param(*e, 1, kFreq, 150.0);
+  param(*e, 1, kWave, static_cast<double>(Wave::Square));
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 1.0);
+  const int64_t antes = e->frames();
+  param(*e, 0, kFreq, 400.0);
+  grava(*e, s, 1.0);
+  Snapshot foto;
+  CONFERE(e->snapshotAt(antes, foto) && foto.count == 2, "%d itens", foto.count);
+  CONFERE(std::abs(foto.items[0].hz - 100.0f) < 0.01f, "%.3f Hz", static_cast<double>(foto.items[0].hz));
+  CONFERE(antes >= foto.frame && antes - foto.frame <= kSnapshotFrames, "atraso de %lld", static_cast<long long>(antes - foto.frame));
+  CONFERE(e->snapshotAt(e->frames(), foto) && std::abs(foto.items[0].hz - 400.0f) < 0.01f, "%.3f Hz", static_cast<double>(foto.items[0].hz));
+  CONFERE(foto.items[1].shape == static_cast<int16_t>(Wave::Square), "forma %d", foto.items[1].shape);
+}
+
 int main(int argc, char** argv) { return teste::main(argc, argv); }
