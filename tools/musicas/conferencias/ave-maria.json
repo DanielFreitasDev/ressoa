@@ -1,0 +1,40 @@
+{
+ "fonte": "105-ave-maria",
+ "trechos": [
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "53",
+   "em": 1920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "53",
+   "em": 26880,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 5160,
+   "de": 5280
+  },
+  {
+   "em": 5220,
+   "de": 5280
+  }
+ ]
+}
