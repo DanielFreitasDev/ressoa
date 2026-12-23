@@ -90,6 +90,12 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         if (!changed) apply(last)
     }
 
+    /** Volta a um som guardado, como a favorita que o widget pediu. */
+    fun recall(saved: ToneSettings) {
+        selected = 0
+        apply(saved)
+    }
+
     private val editsSweep get() = panel == Panel.MOTION && tuned == MotionKind.SWEEP && tone.motion.sweep != null
 
     /** Frequência que o número e a roda mostram e mudam. */

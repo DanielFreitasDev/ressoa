@@ -188,7 +188,7 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
         stringResource(R.string.freq_wave), stringResource(R.string.freq_mix), stringResource(R.string.freq_motion), stringResource(R.string.freq_toys),
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        PlateTabs(tabs, state.panel.ordinal, { state.panel = Panel.entries[it] }, { accent.value }, Modifier.padding(horizontal = 20.dp), sizes.tabs)
+        PlateTabs(tabs, state.panel.ordinal, { state.panel = Panel.entries[it] }, { accent.value }, height = sizes.tabs)
         AnimatedContent(
             state.panel,
             Modifier.fillMaxWidth().height(sizes.strip),
