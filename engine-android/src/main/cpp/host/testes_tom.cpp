@@ -400,6 +400,56 @@ CASO("passo com escorregão passa pelas alturas do caminho; sem ele, salta") {
   }
 }
 
+CASO("pausa no fim da sequência alonga só o último intervalo") {
+  LayerParams p = batida(8.0);
+  p[kStepCount] = 3.0f;
+  p[kStepRest] = 0.5f;
+  const auto t = comecos(cena({p}, 3.0).l);
+  CONFERE(t.size() >= 9, "%zu batidas", t.size());
+  if (t.size() < 9) return;
+  // A primeira batida pode se perder na subida de volume, então conta a partir da segunda volta.
+  size_t i = 0;
+  while (t[i] < 0.8) ++i;
+  CONFERE(std::abs(t[i + 1] - t[i] - 0.125) < 0.002 && std::abs(t[i + 3] - t[i + 2] - 0.625) < 0.002, "%.3f e %.3f s", t[i + 1] - t[i],
+          t[i + 3] - t[i + 2]);
+}
+
+CASO("movimentos sorteados: sementes diferentes andam diferente, iguais andam juntas") {
+  LayerParams a = defaultLayerParams();
+  a[kFreq] = 500.0f;
+  a[kGain] = 0.5f;
+  a[kTremRate] = 6.0f;
+  a[kTremDepth] = 1.0f;
+  a[kTremShape] = static_cast<float>(LfoShape::Drift);
+  a[kLfoSeed] = 11.0f;
+  a[kPan] = -1.0f;
+  for (const float semente : {11.0f, 12.0f}) {
+    LayerParams b = a;
+    b[kLfoSeed] = semente;
+    b[kPan] = 1.0f;
+    const auto s = cena({a, b}, 5.0);
+    double dif = 0.0, soma = 0.0;
+    for (size_t i = 24000; i < s.l.size(); ++i) {
+      dif += std::pow(s.l[i] - s.r[i], 2.0);
+      soma += std::pow(s.l[i], 2.0);
+    }
+    CONFERE(semente == 11.0f ? dif < 1.0e-6 * soma : dif > 0.05 * soma, "semente %.0f: diferença de %.5f", static_cast<double>(semente), dif / soma);
+  }
+}
+
+CASO("distorção não desloca o som do zero") {
+  LayerParams p = defaultLayerParams();
+  p[kWave] = static_cast<float>(Wave::Pulse);
+  p[kWidth] = 0.08f;
+  p[kFreq] = 80.0f;
+  p[kGain] = 0.5f;
+  p[kDrive] = 1.0f;
+  const auto s = cena({p}, 2.0);
+  double media = 0.0;
+  for (size_t i = 48000; i < 96000; ++i) media += static_cast<double>(s.l[i]) / 48000.0;
+  CONFERE(std::abs(media) < 0.003, "média %.4f", media);
+}
+
 CASO("recomeçar o vibrato a cada passo repete o mesmo desenho de altura") {
   LayerParams p = batida(3.0);
   p[kEnvHold] = 0.1f;

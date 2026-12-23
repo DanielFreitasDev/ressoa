@@ -21,7 +21,7 @@ float randomAt(int64_t cycle) {
 
 }  // namespace
 
-float lfo(int shape, double pos, float hz) {
+float lfo(int shape, double pos, float hz, int64_t at) {
   const int64_t cycle = static_cast<int64_t>(std::floor(pos));
   const float p = static_cast<float>(pos - static_cast<double>(cycle));
   switch (static_cast<LfoShape>(shape)) {
@@ -32,10 +32,10 @@ float lfo(int shape, double pos, float hz) {
     }
     case LfoShape::RampUp: return 2.0f * p - 1.0f;
     case LfoShape::RampDown: return 1.0f - 2.0f * p;
-    case LfoShape::Steps: return randomAt(cycle);
+    case LfoShape::Steps: return randomAt(at + cycle);
     case LfoShape::Drift: {
       const float t = smoothstep(p);
-      return randomAt(cycle) * (1.0f - t) + randomAt(cycle + 1) * t;
+      return randomAt(at + cycle) * (1.0f - t) + randomAt(at + cycle + 1) * t;
     }
     default: return std::sin(static_cast<float>(kTwoPi) * p);
   }
@@ -131,7 +131,11 @@ void ToneLayer::restart(uint64_t seed) {
   step_ = 0;
   drawn_ = 0;
   stepSeed_ = p_[kStepSeed] > 0.0f ? hash(static_cast<uint32_t>(p_[kStepSeed]) + 1000u) : hash(static_cast<uint32_t>(seed));
+  for (size_t i = 0; i < lfoAt_.size(); ++i) {
+    lfoAt_[i] = p_[kLfoSeed] > 0.0f ? hash(static_cast<uint32_t>(p_[kLfoSeed]) * 8u + static_cast<uint32_t>(i)) : 0;
+  }
   stage_ = Env::Idle;
+  slide_ = driveMean_ = 0.0f;
   env_ = pitchEnv_ = filterEnv_ = stepSemis_ = semisTo_ = 0.0f;
   velocity_ = velocityTo_ = 1.0f;
   ampL_ = ampR_ = stepL_ = stepR_ = 0.0f;
@@ -194,6 +198,7 @@ void ToneLayer::trigger() {
   filterEnv_ = 1.0f;
   semisTo_ = p_[static_cast<size_t>(kStepPitch) + at] + p_[kPitchRandom] * draw(2);
   if (p_[kStepGlide] <= 0.0f || stage_ == Env::Idle) stepSemis_ = semisTo_;
+  slide_ = (semisTo_ - stepSemis_) / std::max(p_[kStepGlide], 0.001f);  // reta: passos seguidos desenham uma curva sem degraus
   if (stage_ == Env::Idle) velocity_ = velocityTo_;  // com a cauda do passo anterior ainda soando, a força muda aos poucos
   stage_ = Env::Attack;
   if (p_[kLfoRestart] > 0.5f) vibPos_ = vib2Pos_ = tremPos_ = trem2Pos_ = filterPos_ = 0.0;
@@ -224,6 +229,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
       const double period = 1.0 / std::max(rate, 0.01f);
       untilStep_ += period * (1.0 + p_[kStepJitter] * draw(3));
       ++drawn_;
+      if (step_ == 0) untilStep_ += p_[kStepRest];
       untilStep_ = std::max(untilStep_, 0.0);
     }
     switch (stage_) {
@@ -242,7 +248,10 @@ void ToneLayer::beginChunk(const Guard& guard) {
       case Env::Idle: break;
     }
     velocity_ += (velocityTo_ - velocity_) * std::min(1.0f, dt * 3.0f / std::max(p_[kEnvAttack], 0.003f));
-    if (stepSemis_ != semisTo_) stepSemis_ += (semisTo_ - stepSemis_) * std::min(1.0f, dt * 3.0f / std::max(p_[kStepGlide], dt));
+    if (stepSemis_ != semisTo_) {
+      stepSemis_ += slide_ * dt;
+      if ((semisTo_ - stepSemis_) * slide_ <= 0.0f) stepSemis_ = semisTo_;
+    }
     pitchEnv_ *= std::exp(-dt / std::max(p_[kPitchEnvTime], 0.001f));
     filterEnv_ *= std::exp(-dt / std::max(p_[kFilterEnvTime], 0.001f));
   }
@@ -263,8 +272,8 @@ void ToneLayer::beginChunk(const Guard& guard) {
   ringInc_ = p_[kRingHz] / kSampleRateF;
   if (octaves != 0.0) ringInc_ *= static_cast<float>(std::exp2(octaves));
   float semis = static_cast<float>(glide(vibDepth_));
-  if (semis != 0.0f) semis *= lfo(static_cast<int>(p_[kVibShape]), vibPos_, p_[kVibRate]);
-  if (p_[kVib2Depth] != 0.0f) semis += p_[kVib2Depth] * lfo(static_cast<int>(p_[kVib2Shape]), vib2Pos_, p_[kVib2Rate]);
+  if (semis != 0.0f) semis *= lfo(static_cast<int>(p_[kVibShape]), vibPos_, p_[kVibRate], lfoAt_[0]);
+  if (p_[kVib2Depth] != 0.0f) semis += p_[kVib2Depth] * lfo(static_cast<int>(p_[kVib2Shape]), vib2Pos_, p_[kVib2Rate], lfoAt_[1]);
   if (steps > 0) semis += stepSemis_ + p_[kPitchEnv] * pitchEnv_;
   const double played = std::clamp(semis == 0.0f ? hz_ : hz_ * std::exp2(semis / 12.0), 0.01, 23000.0);
   const double nextInc = played / kSampleRate;
@@ -285,8 +294,8 @@ void ToneLayer::beginChunk(const Guard& guard) {
   float amp = static_cast<float>(glide(gate_) * glide(gain_) * glide(makeup_)) * guard.gain(played);
   if (steps > 0) amp *= env_ * velocity_;
   const float depth = static_cast<float>(glide(tremDepth_));
-  if (depth > 0.0f) amp *= 1.0f - depth * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTremShape]), tremPos_, p_[kTremRate]));
-  if (p_[kTrem2Depth] > 0.0f) amp *= 1.0f - p_[kTrem2Depth] * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTrem2Shape]), trem2Pos_, p_[kTrem2Rate]));
+  if (depth > 0.0f) amp *= 1.0f - depth * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTremShape]), tremPos_, p_[kTremRate], lfoAt_[2]));
+  if (p_[kTrem2Depth] > 0.0f) amp *= 1.0f - p_[kTrem2Depth] * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTrem2Shape]), trem2Pos_, p_[kTrem2Rate], lfoAt_[3]));
   const float pan = static_cast<float>(glide(pan_));
   stepL_ = (amp * std::min(1.0f, 1.0f - pan) - ampL_) / kChunk;
   stepR_ = (amp * std::min(1.0f, 1.0f + pan) - ampR_) / kChunk;
@@ -294,7 +303,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
 
   if (static_cast<int>(p_[kFilterType]) != 0) {
     float cut = static_cast<float>(glide(filterLog_) + octaves);
-    if (p_[kFilterLfoDepth] != 0.0f) cut += p_[kFilterLfoDepth] * lfo(static_cast<int>(p_[kFilterLfoShape]), filterPos_, p_[kFilterLfoRate]);
+    if (p_[kFilterLfoDepth] != 0.0f) cut += p_[kFilterLfoDepth] * lfo(static_cast<int>(p_[kFilterLfoShape]), filterPos_, p_[kFilterLfoRate], lfoAt_[4]);
     if (steps > 0) cut += p_[kFilterEnv] * filterEnv_;
     coefs_.set(std::exp2(cut), p_[kFilterQ]);
   }
@@ -345,6 +354,7 @@ inline float ToneLayer::sample(const Source& s, double phase, float width) {
 void ToneLayer::render(const MixBus& bus, int n, float norm, float normStep, const Guard& guard) {
   const auto type = static_cast<FilterType>(static_cast<int>(p_[kFilterType]));
   const float drive = p_[kDrive], sendR = p_[kSendReverb], sendD = p_[kSendDelay];
+  constexpr float driveCoef = static_cast<float>(kTwoPi) * 6.0f / kSampleRateF;
   constexpr float fadeStep = 1.0f / (kFadeSeconds * kSampleRateF);
   int i = 0;
   while (i < n) {
@@ -378,7 +388,12 @@ void ToneLayer::render(const MixBus& bus, int n, float norm, float normStep, con
         if (ringPhase_ >= 1.0) ringPhase_ -= 1.0;
       }
       if (type != FilterType::Off) x = svf_.tick(coefs_, type, x);
-      if (drive > 0.0f) x = softClip(x * (1.0f + drive * 8.0f)) / (1.0f + drive * 1.2f);
+      if (drive > 0.0f) {
+        x = softClip(x * (1.0f + drive * 8.0f)) / (1.0f + drive * 1.2f);
+        // Uma onda torta sai da distorção deslocada do zero, e esse deslocamento bate no alto-falante a cada passo.
+        driveMean_ += (x - driveMean_) * driveCoef;
+        x -= driveMean_;
+      }
       ampL_ += stepL_;
       ampR_ += stepR_;
       norm += normStep;
