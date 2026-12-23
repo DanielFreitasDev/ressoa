@@ -1,0 +1,186 @@
+{
+ "fonte": "002-ode-a-alegria",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "44",
+   "em": 0,
+   "transpoe": -17
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "44",
+   "ate": "49",
+   "em": 21120,
+   "transpoe": -17
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 23520,
+   "transpoe": -17
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "44",
+   "em": 30720,
+   "transpoe": -5
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "44",
+   "ate": "49",
+   "em": 51840,
+   "transpoe": -5
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 54240,
+   "transpoe": -5
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "44",
+   "em": 61440,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "44",
+   "ate": "49",
+   "em": 82560,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 84960,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "44",
+   "em": 92160,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "44",
+   "ate": "49",
+   "em": 113280,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 115680,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "32",
+   "ate": "44",
+   "em": 122880,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "b.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "44",
+   "ate": "49",
+   "em": 128640,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 131040,
+   "transpoe": 7
+  }
+ ],
+ "excecoes": []
+}
