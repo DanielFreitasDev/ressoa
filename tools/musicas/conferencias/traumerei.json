@@ -1,0 +1,56 @@
+{
+ "fonte": "106-traumerei",
+ "trechos": [
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "33",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1",
+   "ate": "33",
+   "em": 15840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mscx",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "33",
+   "ate": "97",
+   "em": 31200,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 14820,
+   "de": 14880
+  },
+  {
+   "em": 30180,
+   "de": 30240
+  },
+  {
+   "em": 46500,
+   "de": 46560
+  }
+ ]
+}
