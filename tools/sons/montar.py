@@ -31,6 +31,7 @@ NIVEL_ARQUIVO = -24.0
 NIVEL_BATIDA = -20.0   # o mesmo, para as peças de bateria (janela de 100 ms)
 PICO_MAXIMO = -1.2
 ATAQUE_LENTO = 0.12     # segundos até 6 dB abaixo do volume pleno
+RUIDO_ACEITO = -40.5   # golpes sem altura: acima disso, procura outra repetição
 RUIDO_ALVO = -58.0     # dB em relação à nota
 ALTURA_CLARA = -6.0    # cents de discordância entre harmônicos; acima disso procura outra tomada da nota
 REDUCAO_MAXIMA = 22.0  # mais do que isso deixa restos de ruído soando como água
@@ -225,6 +226,9 @@ def trata(t: Tomada, ins: Instrumento) -> Zona:
     cents = mede_cents(x, t.nota, ins, loop)
     if ins.altura and ins.altura[0] == "pizzicato":
         nota_final = -comum.dispersao(comum.trecho_da_altura(x, "pizzicato"), t.nota)
+    if not ins.altura and not ruido <= RUIDO_ACEITO:
+        # tenta outra repetição do golpe; ruído que não deu para medir ainda é melhor que ruído alto
+        nota_final = ALTURA_CLARA - (0.1 if np.isnan(ruido) else ruido - RUIDO_ACEITO)
     # mais que isso não é desafinação: o corte pegou a nota vizinha
     if abs(cents) > (100 if ins.altura and ins.altura[0] == "corda" else 65):
         raise ValueError(f"altura {cents:+.0f} cents fora da nota")
@@ -286,7 +290,8 @@ def monta_camada(ins: Instrumento, por_camada: dict[int, dict[int, list[Tomada]]
             except ValueError as erro:
                 erros[f"{nome_nota(t.nota)}_{t.camada}"] = str(erro)
                 continue
-            if ins.tipo == "decay" and prontas[-1].nota_final > ALTURA_CLARA or ins.tipo == "sustain" and prontas[-1].loop.medidas.defeito() == 0:
+            ultima = prontas[-1]
+            if ultima.nota_final > ALTURA_CLARA if ins.tipo == "decay" else ultima.loop.medidas.defeito() == 0:
                 break
         if not prontas:
             print(f"  {ins.id}: sem gravação boa em {nome_nota(alvo)} ({erros})", flush=True)
@@ -333,7 +338,8 @@ def monta(id_: str) -> str:
             arquivo, ganho = gravadas[origem]
             de = 1 if k == 0 else cortes[k - 1] + 1
             # gravação usada também na intensidade de baixo, para as mesmas teclas: uma zona só
-            igual = next((y for y in mapa["zones"] if (y["file"], y["low"], y["high"], y["velHigh"]) == (arquivo, z.baixa, z.alta, de - 1)), None)
+            igual = next((y for y in mapa["zones"] if (y["file"], y["low"], y["high"], y["velHigh"]) == (arquivo, z.baixa, z.alta,
+                                                                                                         de - 1)), None)
             if igual:
                 igual["velHigh"] = cortes[k]
                 continue
@@ -357,7 +363,8 @@ def monta_conjunto(id_: str) -> str:
     escritos: dict[str, str] = {}
     for p in CONJUNTOS[id_].pecas:
         # o tratamento é o de uma nota que morre sozinha, sem altura
-        ins = Instrumento(id_, (60, 60), "decay", list, (), canais=p.canais, altura=None, corte=p.corte / hz(60), janela=0.1, dura=(p.dura, p.dura))
+        ins = Instrumento(id_, (60, 60), "decay", list, (), canais=p.canais, altura=None, corte=p.corte / hz(60), janela=0.1,
+                          dura=(p.dura, p.dura))
         camadas = []
         for golpes in p.camadas():
             sons = [trata(Tomada(g.arquivo, 60, 1, g.inicio, g.fim), ins).audio for g in golpes[:p.repete]]
@@ -396,13 +403,16 @@ def creditos() -> None:
     for item in [*LISTA, *CONJUNTOS.values()]:
         if not (SAIDA / item.id / "map.json").exists():
             continue
-        feito = ["recorte", "conversão para 48 kHz e 24 bits", "filtro abaixo da nota", "redução do ruído de sala nas gravações baixas", "volume igualado"]
+        feito = ["recorte", "conversão para 48 kHz e 24 bits", "filtro abaixo da nota", "redução do ruído de sala nas gravações baixas",
+                 "volume igualado"]
         if isinstance(item, Instrumento):
-            feito += ["ataques lentos encurtados por ganho", "loop com cruzamento gravado e nível igualado"] if item.tipo == "sustain" else ["fim suavizado"]
+            feito += ["ataques lentos encurtados por ganho",
+                      "loop com cruzamento gravado e nível igualado"] if item.tipo == "sustain" else ["fim suavizado"]
             feito += [item.feito] if item.feito else []
         else:
             feito += ["fim suavizado"] + ([TOM_MEDIO] if any(p.altura for p in item.pecas) else [])
-        lista += [{"id": item.id, "instrumento": c.instrumento, "biblioteca": c.biblioteca, "autor": c.autor, "licenca": c.licenca, "url": c.url,
+        lista += [{"id": item.id, "instrumento": c.instrumento, "biblioteca": c.biblioteca, "autor": c.autor, "licenca": c.licenca,
+                   "url": c.url,
                    "alteracoes": "; ".join(feito)} for c in item.creditos]
     (SAIDA / "creditos.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1) + "\n")
 

@@ -75,7 +75,8 @@ SITE_IOWA = "https://theremin.music.uiowa.edu/MIS.html"
 
 
 def _iowa(instrumento: str, nome: str = "") -> tuple[Credito, ...]:
-    return (Credito(instrumento, "University of Iowa Musical Instrument Samples", "Lawrence Fritts, University of Iowa Electronic Music Studios",
+    return (Credito(instrumento, "University of Iowa Musical Instrument Samples",
+                    "Lawrence Fritts, University of Iowa Electronic Music Studios",
                     PERMISSAO_IOWA, nome or SITE_IOWA),)
 
 
@@ -152,12 +153,13 @@ def naipe_de_cordas() -> list[Tomada]:
             for n in (39, 46, 53, 60, 67, 74, 81, 88, 93) for camada, dinamica in ((1, "mf"), (2, "ff"))]
 
 
-def trechos(pasta: str, escolhas: dict[str, int], camadas: tuple[int, ...] = (1, 2, 3)) -> Callable[[], list[Tomada]]:
+def trechos(pasta: str, escolhas: dict[str, int], camadas: tuple[int, ...] = (1, 2, 3), repeticoes: int = 1) -> Callable[[], list[Tomada]]:
     """Golpes sem nota escrita na ficha: `escolhas` liga cada articulação à tecla em que ela fica."""
     def le() -> list[Tomada]:
         ficha = json.loads((SONS / pasta / "fonte.json").read_text())
-        return [Tomada(SONS / pasta / a["arquivo"], escolhas[a["articulacao"]], a["intensidade"], a.get("inicio_quadro", 0), a.get("fim_quadro", -1))
-                for a in ficha["amostras"] if a["articulacao"] in escolhas and a["repeticao"] == 1 and a["intensidade"] in camadas]
+        return [Tomada(SONS / pasta / a["arquivo"], escolhas[a["articulacao"]], a["intensidade"], a.get("inicio_quadro", 0),
+                       a.get("fim_quadro", -1))
+                for a in ficha["amostras"] if a["articulacao"] in escolhas and a["repeticao"] <= repeticoes and a["intensidade"] in camadas]
     return le
 
 
@@ -180,7 +182,8 @@ LISTA: list[Instrumento] = [
     Instrumento("harpsichord", (29, 89), "decay", pesquisa("cravo", {1: 1}), (Credito("Cravo francês", *VCSL),),
                 alcance=2, canais=2, dura=(6.0, 2.0), solta=0.1),
     Instrumento("celesta", (60, 108), "decay", celesta,
-                (Credito("Celesta Mustel", "A Sampled Celesta", "Neil Bickford", "CC0 1.0", "https://gitlab.com/echoparallax/a-sampled-celesta"),),
+                (Credito("Celesta Mustel", "A Sampled Celesta", "Neil Bickford", "CC0 1.0",
+                         "https://gitlab.com/echoparallax/a-sampled-celesta"),),
                 alcance=1, canais=2, altura=("parcial", 1.0), dura=(4.0, 1.2), solta=0.4),
     Instrumento("glockenspiel", (72, 108), "decay", iowa("avulsos", "bells.plastic", {"mf": 1, "ff": 2}, harmonico=False),
                 _iowa("Glockenspiel"), altura=("parcial", 1.0), dura=(4.5, 2.0), solta=0.6, vizinhas=1),
@@ -200,14 +203,19 @@ LISTA: list[Instrumento] = [
     Instrumento("harp", (24, 103), "decay", pesquisa("harpa", {1: 1, 2: 2}), (Credito("Harpa de concerto", *VCSL),),
                 dura=(5.0, 1.2), solta=0.6),
     Instrumento("ukulele", (57, 90), "decay", pesquisa("cavaquinho-ou-ukulele", {1: 1}),
-                (Credito("Ukulele", "FreePats Ukulele", "Mateusz Dąbrowski / FreePats", "CC0 1.0", "https://github.com/freepats/ukulele1"),),
+                (Credito("Ukulele", "FreePats Ukulele", "Mateusz Dąbrowski / FreePats", "CC0 1.0",
+                         "https://github.com/freepats/ukulele1"),),
                 alcance=1, alcance_ponta=6, dura=(2.6, 1.0), solta=0.15,
                 excecao="a gravação mais aguda é a nota 84 e a faixa do timbre vai até 90"),
     Instrumento("pizzicato", (36, 91), "decay",
-                junta(iowa("cordas", "Cello.pizz", TRES, {"sulC": (36, 42), "sulG": (43, 49), "sulD": (50, 55), "sulA": (1, 0)}, notas=(36, 55)),
-                      iowa("cordas", "Viola.pizz", TRES, {"sulC": (1, 0), "sulG": (56, 61), "sulD": (1, 0), "sulA": (1, 0)}, notas=(56, 61)),
-                      iowa("cordas", "Violin.pizz", TRES, {"sulG": (1, 0), "sulD": (62, 68), "sulA": (69, 75), "sulE": (76, 96)}, notas=(62, 96))),
-                _iowa("Pizzicato de violoncelo, viola e violino"), altura=("pizzicato", 1.0), dura=(1.8, 0.6), janela=0.1, solta=0.2, vizinhas=1,
+                junta(iowa("cordas", "Cello.pizz", TRES, {"sulC": (36, 42), "sulG": (43, 49), "sulD": (50, 55), "sulA": (1, 0)},
+                           notas=(36, 55)),
+                      iowa("cordas", "Viola.pizz", TRES, {"sulC": (1, 0), "sulG": (56, 61), "sulD": (1, 0), "sulA": (1, 0)},
+                           notas=(56, 61)),
+                      iowa("cordas", "Violin.pizz", TRES, {"sulG": (1, 0), "sulD": (62, 68), "sulA": (69, 75), "sulE": (76, 96)},
+                           notas=(62, 96))),
+                _iowa("Pizzicato de violoncelo, viola e violino"), altura=("pizzicato", 1.0), dura=(1.8, 0.6), janela=0.1, solta=0.2,
+                vizinhas=1,
                 sem=((52, 1), (53, 1), (54, 1))),   # fundamental e harmônicos discordam em até 35 cents
     Instrumento("violin", (55, 100), "sustain", iowa("cordas", "Violin.arco", TRES, VIOLINO), _iowa("Violino"), vizinhas=1),
     Instrumento("viola", (48, 88), "sustain", iowa("cordas", "Viola.arco", TRES, VIOLA), _iowa("Viola"), vizinhas=1),
@@ -235,7 +243,8 @@ LISTA: list[Instrumento] = [
                 (Credito("Órgão renascentista", *VCSL),), ataque=0.5, solta=0.35),
     Instrumento("accordion", (41, 89), "sustain", pesquisa("sanfona-ou-acordeao", {1: 1}),
                 (Credito("Acordeão de botão Hohner", "FreePats Button Accordion", "Jeff Stauffer", "CC0 1.0",
-                         "https://freepats.zenvoid.org/Organ/accordion.html"),), altura=("dupla", 1.0), solta=0.12, ataque=0.1, cruza=0.2, vizinhas=1,
+                         "https://freepats.zenvoid.org/Organ/accordion.html"),), altura=("dupla", 1.0), solta=0.12, ataque=0.1, cruza=0.2,
+                         vizinhas=1,
                 excecao="o instrumento gravado vai da nota 47 à 79 e a faixa do timbre é maior"),
     Instrumento("string-ensemble", (36, 96), "sustain", naipe_de_cordas,
                 _iowa("Naipe montado com solos de violino, viola, violoncelo e contrabaixo"), alcance=3, canais=2, loop=(1.1, 1.6),
@@ -251,7 +260,8 @@ LISTA: list[Instrumento] = [
                 altura=("tambor", 1.0), corte=0.4, dura=(1.0, 1.0), janela=0.1, solta=0.3,
                 excecao="há um só surdo gravado; as teclas acima soam como surdos menores, pela mudança de velocidade"),
     Instrumento("pandeiro", (48, 72), "decay",
-                trechos("pandeiro", {"grave (polegar)": 51, "dedos/platinela": 59, "agudo (tapa/platinela)": 67}), BRID("Pandeiro"),
+                trechos("pandeiro", {"grave (polegar)": 51, "dedos/platinela": 59, "agudo (tapa/platinela)": 67}, repeticoes=3),
+                BRID("Pandeiro"),
                 altura=None, corte=0.2, dura=(0.6, 0.35), janela=0.1, solta=0.2,
                 excecao="sem altura definida: polegar, dedos e tapa ocupam regiões do teclado"),
     Instrumento("agogo", (60, 84), "decay", agogo, (Credito("Agogô", *VSCO), Credito("Agogô (campana aguda)", *VCSL)),

@@ -32,7 +32,8 @@ class Loop:
     medidas: Emenda
 
 
-def _pares(x: np.ndarray, nota: float, de: int, ate: int, curto: float, longo: float, cruza: int, espera: int) -> list[tuple[int, int, float]]:
+def _pares(x: np.ndarray, nota: float, de: int, ate: int, curto: float, longo: float, cruza: int,
+           espera: int) -> list[tuple[int, int, float]]:
     """Pares (início, fim) cujas vizinhanças mais se parecem na forma de onda e no nível, do melhor para o pior."""
     mono = x.mean(axis=1)
     # realça os agudos: é neles que uma troca de fase aparece como mudança de timbre
@@ -312,10 +313,12 @@ def mede(audio: np.ndarray, inicio: int, fim: int) -> Emenda:
     comum = np.quantile(residuo[inicio:fim - 10], 0.9995)
     bloco = int(0.1 * TAXA)
     giro = audio[inicio:fim]
-    n = np.array([np.sqrt((np.take(giro, np.arange(k, k + 2 * bloco), axis=0, mode="wrap") ** 2).mean()) for k in range(0, volta, bloco // 2)])
+    n = np.array([np.sqrt((np.take(giro, np.arange(k, k + 2 * bloco), axis=0, mode="wrap") ** 2).mean()) for k in range(0, volta,
+                                                                                                                        bloco // 2)])
 
     curto = int(0.06 * TAXA)
-    e = db(np.array([np.sqrt((np.take(giro, np.arange(k, k + curto), axis=0, mode="wrap") ** 2).mean()) for k in range(0, volta, curto // 4)]))
+    e = db(np.array([np.sqrt((np.take(giro, np.arange(k, k + curto), axis=0, mode="wrap") ** 2).mean()) for k in range(0, volta,
+                                                                                                                       curto // 4)]))
     balanco = np.abs(e - np.median(e))
 
     def espectro(a: int, b: int) -> np.ndarray:

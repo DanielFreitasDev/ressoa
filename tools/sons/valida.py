@@ -89,7 +89,8 @@ def desvio(x: np.ndarray, z: dict, altura: tuple[str, float]) -> float:
     modo, razao = altura
     nota = z["root"]
     medido = {"harmonico": lambda: comum.desvio_nsdf(t, nota), "dupla": lambda: comum.desvio_palheta(t, nota),
-              "corda": lambda: comum.desvio_corda(t, nota), "pizzicato": lambda: comum.desvio_dedilhado(t, nota), "tambor": lambda: comum.desvio_tambor(t, nota),
+              "corda": lambda: comum.desvio_corda(t, nota), "pizzicato": lambda: comum.desvio_dedilhado(t, nota),
+              "tambor": lambda: comum.desvio_tambor(t, nota),
               "parcial": lambda: comum.desvio_fase(t, nota, razao)}[modo]()
     return medido - z["cents"]
 
@@ -148,7 +149,8 @@ def confere_instrumento(id_: str) -> tuple[dict, list[str]]:
                 erros.append(f"{nome}: loop ausente ou curto")
                 continue
             m = laco.mede(x, a, b)
-            linha |= {"degrau": m.nivel_db, "brilho": m.brilho_db, "timbre": m.timbre_db, "estalo": m.estalo, "respira": m.respiracao_db, "solavanco": m.solavanco_db, "volta": (b - a) / TAXA,
+            linha |= {"degrau": m.nivel_db, "brilho": m.brilho_db, "timbre": m.timbre_db, "estalo": m.estalo, "respira": m.respiracao_db,
+                      "solavanco": m.solavanco_db, "volta": (b - a) / TAXA,
                       "degrau_nat": m.nivel_natural, "brilho_nat": m.brilho_natural}
             erros += [f"{nome}: {item} na emenda {v:.1f}, limite {maximo:.1f}" for item, (v, maximo) in m.limites().items() if v > maximo]
         else:
@@ -157,14 +159,15 @@ def confere_instrumento(id_: str) -> tuple[dict, list[str]]:
             if linha["cauda"] > CAUDA_DB:
                 erros.append(f"{nome}: termina a {linha['cauda']:.0f} dB")
         linhas.append(linha)
-    # a mesma tecla tocada mais forte tem de soar mais brilhante, ou a intensidade só mudaria o volume
+    # a mesma tecla tocada mais forte tem de soar mais brilhante, ou a intensidade só mudaria o volume. Golpe sem altura fica
+    # fora da regra: o forte excita também a pele, que é grave, e o centro pode descer
     brilhos = {}
     for z in zonas:
         x, _ = sf.read(pasta / z["file"], always_2d=True)
         for tecla in range(max(baixa, z["low"]), min(alta, z["high"]) + 1):
             brilhos.setdefault(tecla, []).append((z["velLow"], 12 * np.log2(comum.centroide(x) * 2 ** ((tecla - z["root"]) / 12))))
     ganho = [max(b)[1] - min(b)[1] for b in brilhos.values()]
-    if len(raizes) > 1 and np.median(ganho) <= 0:
+    if ins.altura and len(raizes) > 1 and np.median(ganho) <= 0:
         erros.append(f"a camada forte não é mais brilhante que a fraca ({np.median(ganho):+.1f} semitons)")
     mega = sum(a.stat().st_size for a in pasta.iterdir()) / 1e6
     if mega > MEGA.get(id_, MEGA_COMUM):
@@ -175,12 +178,15 @@ def confere_instrumento(id_: str) -> tuple[dict, list[str]]:
         v = [l[chave] for l in linhas if chave in l]
         return max(v, key=abs) if v else float("nan")
 
-    resumo = {"id": id_, "faixa": f"{baixa}-{alta}", "raizes": max(len(set(r)) for r in raizes.values()), "camadas": camadas, "zonas": len(zonas),
-              "canais": zonas[0]["channels"], "forca": float(np.median(ganho)) if len(raizes) > 1 else float("nan"), "mb": mega, "segundos": sum(l["seg"] * z["channels"] for l, z in zip(linhas, zonas)),
+    resumo = {"id": id_, "faixa": f"{baixa}-{alta}", "raizes": max(len(set(r)) for r in raizes.values()), "camadas": camadas,
+              "zonas": len(zonas),
+              "canais": zonas[0]["channels"], "forca": float(np.median(ganho)) if len(raizes) > 1 else float("nan"), "mb": mega,
+              "segundos": sum(l["seg"] * z["channels"] for l, z in zip(linhas, zonas)),
               "estica": pior("estica"), "cents": pior("cents") if ins.altura else None,
               "volume": max((l["volume"] - ALVO_LUFS for l in linhas), key=abs), "pico": max(l["pico"] for l in linhas),
               "silencio": pior("silencio"), "ruido": max([l["ruido"] for l in linhas if l["ruido"] == l["ruido"]], default=float("nan")),
-              "degrau": pior("degrau"), "brilho": pior("brilho"), "timbre": pior("timbre"), "estalo": pior("estalo"), "respira": pior("respira"), "solavanco": pior("solavanco"),
+              "degrau": pior("degrau"), "brilho": pior("brilho"), "timbre": pior("timbre"), "estalo": pior("estalo"),
+              "respira": pior("respira"), "solavanco": pior("solavanco"),
               "volta": min((l["volta"] for l in linhas if "volta" in l), default=float("nan")), "linhas": linhas}
     return resumo, erros
 
@@ -255,7 +261,8 @@ def main() -> int:
             continue
         cents = "    --" if r["cents"] is None else f"{r['cents']:+6.1f}"
         texto = (f"{r['id']:16}{r['faixa']:>8}{r['raizes']:>9}×{r['camadas']}{r['canais']:>6}{r['mb']:6.1f}{r['estica']:7}{cents:>7}{r['volume']:+6.2f}"
-                 f"{r['pico']:7.1f}{r['silencio']:7.1f}{r['ruido']:7.0f}{r['volta']:7.2f}{r['degrau']:7.2f}{r['brilho']:7.2f}{r['timbre']:7.2f}{r['estalo']:7.2f}{r['respira']:8.2f}{r['solavanco']:10.2f}{r['forca']:+7.1f}")
+                 f"{r['pico']:7.1f}{r['silencio']:7.1f}{r['ruido']:7.0f}{r['volta']:7.2f}{r['degrau']:7.2f}{r['brilho']:7.2f}{r['timbre']:7.2f}{r['estalo']:7.2f}"
+                 f"{r['respira']:8.2f}{r['solavanco']:10.2f}{r['forca']:+7.1f}")
         print(texto.replace("nan", " --") + ("" if not erros else "   REPROVADO"))
         if a.detalhes:
             for l in r["linhas"]:

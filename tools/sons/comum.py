@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy import signal
+from scipy import ndimage, signal
 
 TAXA = 48000
 ALVO_LUFS = -18.0
@@ -156,12 +156,15 @@ def desvio_harmonico(x: np.ndarray, nota: float, busca: float = 70, partes: int 
 
 
 def centroide(x: np.ndarray) -> float:
-    """Centro do espectro, em Hz, no primeiro segundo: a medida mais simples de brilho."""
+    """Centro dos parciais no primeiro segundo, em Hz: a medida mais simples de brilho.
+
+    Só conta o que se destaca das frequências vizinhas. Sem isso, o chiado de uma gravação baixa passaria por brilho.
+    """
     t = x[:TAXA].mean(axis=1)
-    m = np.abs(np.fft.rfft(t * np.hanning(len(t))))
-    f = np.fft.rfftfreq(len(t), 1 / TAXA)
-    # abaixo de 60 dB do pico é ruído, não som do instrumento
-    m[m < m.max() / 1000] = 0
+    m = np.abs(np.fft.rfft(t * np.hanning(len(t)), 1 << 16))
+    f = np.fft.rfftfreq(1 << 16, 1 / TAXA)
+    fundo = ndimage.median_filter(m, 137)     # 100 Hz
+    m[(m < 5 * fundo) | (m < m.max() / 1000)] = 0
     return float((f * m).sum() / m.sum())
 
 

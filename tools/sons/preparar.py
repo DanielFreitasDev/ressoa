@@ -42,9 +42,12 @@ IOWA_AVULSOS = {
 }
 VCSL_COMMIT = "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
 VCSL = [
-    r"Renaissance Organ/4'/RenOrgan_4foot_Room_(C4|G#4|C5|E5)_", r"Timpani 1/Hit/", r"Agogo Bells/Agogo_", r"Tambourine [12]/", r"Triangles/Triangle[136]_",
-    r"Claves/Claves", r"Cowbells/", r"Clash Cymbals [12]/", r"Suspended Cymbal 1/susCymb1_hit", r"Bass Drum 1/", r"Bass Drum 2/bassdrum_hit",
-    r"Snare Drum, Modern 1/Snare2_(HitSN|stick)", r"Woodblock/", r"Guiro", r"Suspended Cymbal 2/susCymb2_hit", r"Concert Toms|Tom [12]/Mallet",
+    r"Renaissance Organ/4'/RenOrgan_4foot_Room_(C4|G#4|C5|E5)_", r"Timpani 1/Hit/", r"Agogo Bells/Agogo_", r"Tambourine [12]/",
+    r"Triangles/Triangle[136]_",
+    r"Claves/Claves", r"Cowbells/", r"Clash Cymbals [12]/", r"Suspended Cymbal 1/susCymb1_hit", r"Bass Drum 1/",
+    r"Bass Drum 2/bassdrum_hit",
+    r"Snare Drum, Modern 1/Snare2_(HitSN|stick)", r"Woodblock/", r"Guiro", r"Suspended Cymbal 2/susCymb2_hit",
+    r"Concert Toms|Tom [12]/Mallet",
 ]
 
 
