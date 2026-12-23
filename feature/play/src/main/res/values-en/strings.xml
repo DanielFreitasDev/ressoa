@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_exit">Leave Play</string>
+    <string name="play_fireworks">Fireworks</string>
+    <string name="play_sea">Under the sea</string>
+    <string name="play_space">Space</string>
+    <string name="play_animals">Animals</string>
+    <string name="play_bubbles">Bubbles</string>
+    <string name="play_drums">Drums</string>
+    <string name="play_sequence">Game: repeat the sequence</string>
+    <string name="play_high_low">Game: low or high</string>
+    <string name="play_find">Game: find the note</string>
+    <string name="play_touch">%1$s: tap to play a sound</string>
+    <string name="play_drum_1">Very big drum</string>
+    <string name="play_drum_2">Big drum</string>
+    <string name="play_drum_3">Medium drum</string>
+    <string name="play_drum_4">Small drum</string>
+    <string name="play_drum_5">Smaller drum</string>
+    <string name="play_drum_6">Tiny drum</string>
+    <string name="play_cow">Cow</string>
+    <string name="play_dog">Dog</string>
+    <string name="play_cat">Cat</string>
+    <string name="play_sheep">Sheep</string>
+    <string name="play_duck">Duck</string>
+    <string name="play_frog">Frog</string>
+    <string name="play_owl">Owl</string>
+    <string name="play_pig">Piglet</string>
+    <string name="play_shape_round">Round stone</string>
+    <string name="play_shape_triangle">Triangle stone</string>
+    <string name="play_shape_square">Square stone</string>
+    <string name="play_shape_blade">Bladed stone</string>
+    <string name="play_shape_cross">Cross stone</string>
+    <string name="play_shape_star">Star stone</string>
+    <string name="play_big">Elephant, low sound</string>
+    <string name="play_small">Little bird, high sound</string>
+    <string name="play_listen">Listen again</string>
+    <string name="play_stone">Stone %1$d</string>
+</resources>

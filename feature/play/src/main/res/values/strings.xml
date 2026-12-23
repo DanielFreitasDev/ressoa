@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só o leitor de tela diz estas palavras: a área da criança não mostra texto. -->
+    <string name="play_exit">Sair de Brincar</string>
+    <string name="play_fireworks">Fogos</string>
+    <string name="play_sea">Fundo do mar</string>
+    <string name="play_space">Espaço</string>
+    <string name="play_animals">Bichos</string>
+    <string name="play_bubbles">Bolhas</string>
+    <string name="play_drums">Tambores</string>
+    <string name="play_sequence">Jogo: repita a sequência</string>
+    <string name="play_high_low">Jogo: grave ou agudo</string>
+    <string name="play_find">Jogo: ache a nota</string>
+    <string name="play_touch">%1$s: toque para soar</string>
+    <string name="play_drum_1">Tambor muito grande</string>
+    <string name="play_drum_2">Tambor grande</string>
+    <string name="play_drum_3">Tambor médio</string>
+    <string name="play_drum_4">Tambor pequeno</string>
+    <string name="play_drum_5">Tambor menor</string>
+    <string name="play_drum_6">Tambor miúdo</string>
+    <string name="play_cow">Vaca</string>
+    <string name="play_dog">Cachorro</string>
+    <string name="play_cat">Gato</string>
+    <string name="play_sheep">Ovelha</string>
+    <string name="play_duck">Pato</string>
+    <string name="play_frog">Sapo</string>
+    <string name="play_owl">Coruja</string>
+    <string name="play_pig">Porquinho</string>
+    <string name="play_shape_round">Pedra redonda</string>
+    <string name="play_shape_triangle">Pedra em triângulo</string>
+    <string name="play_shape_square">Pedra quadrada</string>
+    <string name="play_shape_blade">Pedra de lâminas</string>
+    <string name="play_shape_cross">Pedra em cruz</string>
+    <string name="play_shape_star">Pedra em estrela</string>
+    <string name="play_big">Elefante, som grave</string>
+    <string name="play_small">Passarinho, som agudo</string>
+    <string name="play_listen">Ouvir de novo</string>
+    <string name="play_stone">Pedra %1$d</string>
+</resources>
