@@ -2,6 +2,7 @@ package app.ressoa.feature.frequency
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,7 +73,7 @@ internal fun rememberPortrait(toy: Toy?): ToyPortrait? {
     return portrait
 }
 
-/** As brincadeiras em uma faixa só, com um risco entre uma prateleira e outra. A primeira casa abre todas de uma vez. */
+/** As brincadeiras em uma faixa só, com um risco entre uma prateleira e outra. A casa do começo abre todas de uma vez. */
 @Composable
 internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> Unit) {
     val m = Ressoa.material
@@ -80,26 +81,29 @@ internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> 
     val spoken = stringResource(R.string.toys_all_spoken)
     val list = rememberLazyListState(placeOf(state.toy))
     LaunchedEffect(state.toy) {
-        val place = state.toy?.let(::placeOf) ?: return@LaunchedEffect
-        if (list.layoutInfo.visibleItemsInfo.none { it.index == place + 1 }) list.animateScrollToItem(place)
+        val toy = state.toy ?: return@LaunchedEffect
+        if (list.layoutInfo.visibleItemsInfo.none { it.key == toy.id }) list.animateScrollToItem(placeOf(toy))
     }
-    LazyRow(
-        Modifier.fillMaxSize().sideEdges(list).selectableGroup().semantics { contentDescription = group }, list, PaddingValues(horizontal = 8.dp),
-    ) {
-        item("todas") {
-            StripCell(stringResource(R.string.toys_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button) {
-                Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
-            }
+    Row(Modifier.fillMaxSize().padding(start = 8.dp)) {
+        // Fora da rolagem: a faixa anda sozinha até a que está tocando, e o caminho para as outras sumiria com ela.
+        StripCell(stringResource(R.string.toys_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button) {
+            Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
         }
-        for (shelf in ToyGroup.entries) {
-            if (shelf.ordinal > 0) item(shelf.name, "risco") { Divider() }
-            items(Toys.of(shelf), { it.id }, { "brincadeira" }) { ToyCell(state, it, accent) }
+        Divider()
+        LazyRow(
+            Modifier.weight(1f).fillMaxHeight().sideEdges(list).selectableGroup().semantics { contentDescription = group },
+            list, PaddingValues(end = 8.dp),
+        ) {
+            for (shelf in ToyGroup.entries) {
+                if (shelf.ordinal > 0) item(shelf.name, "risco") { Divider() }
+                items(Toys.of(shelf), { it.id }, { "brincadeira" }) { ToyCell(state, it, accent) }
+            }
         }
     }
 }
 
 /** A casa logo antes de [toy] na faixa: quem abre a aba vê a que está tocando e a vizinha dela. */
-private fun placeOf(toy: Toy?): Int = if (toy == null) 0 else Toys.all.indexOf(toy) + toy.group.ordinal
+private fun placeOf(toy: Toy?): Int = if (toy == null) 0 else (Toys.all.indexOf(toy) + toy.group.ordinal - 1).coerceAtLeast(0)
 
 @Composable
 private fun ToyCell(state: FrequencyState, toy: Toy, accent: State<Color>, modifier: Modifier = Modifier) {
