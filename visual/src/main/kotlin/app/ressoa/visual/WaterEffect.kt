@@ -306,9 +306,9 @@ class WaterEffect : ShaderEffect {
         }
         s.wantedX = (spread * cos(turn)).toFloat() + v.pan * 0.35f
         s.wantedY = (spread * sin(turn)).toFloat() * if (count == 2) 0f else 1f
-        describe(s, v, number, settings, if (count < 3) 0.62f / max(1f, count.toFloat()).pow(0.6f) else 0.55f)
+        describe(s, v, number, settings, if (count < 3) 0.62f / max(1f, count.toFloat()).pow(0.6f) else 0.95f)
         // Cada onda manda perto dela, e o encontro fica no meio: três do mesmo tamanho em toda parte dariam só manchas.
-        s.loss = if (count < 3) 0f else 1.5f
+        s.loss = if (count < 3) 0f else 1.1f
         crowd = count
     }
 
