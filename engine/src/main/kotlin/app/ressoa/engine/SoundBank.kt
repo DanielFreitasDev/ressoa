@@ -1,5 +1,6 @@
 package app.ressoa.engine
 
+import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.ToyNote
 import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.theory.Kit
@@ -29,16 +30,32 @@ class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : Ins
         return synchronized(sounds) { sounds.getOrPut(id) { made } }.also { if (it !== made) made.retire() }
     }
 
+    /**
+     * [sound] responde na hora. Falso para uma brincadeira que virou nota e ainda não foi gravada: isso não cabe em um quadro da tela, então
+     * chame antes [prepare] em outra thread.
+     */
+    fun ready(id: String): Boolean = synchronized(sounds) { id in sounds || id !in toys }
+
     /** Guarda ou troca um timbre criado pelo usuário. Quem já toca o antigo termina com ele. */
     fun put(id: String, patch: Patch) {
         val sound = Instrument.synth(patch, SoundShape.CUSTOM)
-        synchronized(sounds) { sounds[id] = sound }
+        synchronized(sounds) {
+            toys.remove(id)
+            sounds[id] = sound
+        }
     }
 
     /** O mesmo para uma brincadeira que virou nota. Ela só é gravada quando alguém pede o som: chame [prepare] antes de tocar. */
     fun put(id: String, toy: ToyNote) = synchronized(sounds) {
         if (toys.put(id, toy) != toy) sounds.remove(id)
         Unit
+    }
+
+    /** O mesmo para um timbre do jeito que `UserTimbres` o guarda. Falso se este app não o conhece, e então [id] toca com o som neutro. */
+    fun put(id: String, kind: String, json: String): Boolean {
+        if (kind == SavedTimbre.TOY) put(id, ToyTimbre.fromJson(json) ?: return false)
+        else put(id, SavedTimbre.patch(kind, json) ?: return false)
+        return true
     }
 
     override fun assign(engine: AudioEngine, channel: Int, role: Role, timbre: String) {

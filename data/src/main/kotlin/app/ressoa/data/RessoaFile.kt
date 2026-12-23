@@ -4,6 +4,7 @@ import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.WaveKind
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.ToneTimbre
+import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import kotlinx.serialization.Serializable
@@ -140,7 +141,11 @@ data class RessoaFile(
         /** O timbre dá um som de verdade, sem nenhum valor que a tela que o abre não saiba mostrar. */
         private fun FileTimbre.sounds(): Boolean = try {
             val json = data.toString()
-            SavedTimbre.patch(kind, json) != null && (kind != SavedTimbre.TONE || ToneTimbre.fromJson(json)?.whole() == true)
+            when (kind) {
+                SavedTimbre.TOY -> ToyTimbre.fromJson(json) != null
+                SavedTimbre.TONE -> ToneTimbre.fromJson(json)?.takeIf { it.whole() }?.let(ToneTimbre::patch) != null
+                else -> SavedTimbre.patch(kind, json) != null
+            }
         } catch (_: RuntimeException) {
             false
         }

@@ -146,10 +146,13 @@ class RessoaFileTest {
         refused("tone", """{"motion":{"vibrato":{"rate":"Infinity","semitones":1}}}""")
         refused("tone", "[]")
         refused("design", "7")
+        refused("toy", """{"toy":"não existe","hz":440}""")
+        refused("toy", """{"toy":"laser","hz":"NaN"}""")
         refused("tipo que não existe", "{}")
         val good = listOf(
             FileTimbre("user:1", "Serra", "tone", Json.parseToJsonElement("""{"voices":[{"wave":"SAW_UP","hz":220}]}""")),
             FileTimbre("user:2", "Barras", "design", Json.parseToJsonElement("""{"bars":[1,0.5]}""")),
+            FileTimbre("user:3", "Laser", "toy", Json.parseToJsonElement("""{"toy":"laser","hz":700}""")),
         )
         assertEquals(good, RessoaFile.read(RessoaFile(fullSong(), good).toBytes()).timbres)
     }

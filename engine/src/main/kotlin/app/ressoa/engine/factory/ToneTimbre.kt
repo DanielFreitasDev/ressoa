@@ -31,9 +31,26 @@ import kotlin.math.pow
 object ToneTimbre {
     /** A nota, com fração, em que o timbre soa na altura original. */
     fun note(tone: ToneSettings): Float {
-        val hz = sounding(tone).let { heard -> (heard.firstOrNull { !it.wave.isNoise } ?: heard.first()).hz }
-        return (69 + 12 * log2(hz / 440)).toFloat()
+        return (69 + 12 * log2(leading(sounding(tone)).hz / 440)).toFloat()
     }
+
+    /** As ondas somadas durante um ciclo da que dá a altura, com pico 1. */
+    fun wave(tone: ToneSettings, points: Int): FloatArray {
+        val heard = sounding(tone)
+        val main = leading(heard)
+        val sum = FloatArray(points)
+        for (voice in heard) {
+            val cycle = cycle(voice, points)
+            val ratio = voice.hz / main.hz
+            for (i in sum.indices) sum[i] += voice.gain * cycle[(i * ratio).toInt().mod(points)]
+        }
+        val peak = sum.maxOf(::abs).coerceAtLeast(1e-6f)
+        return FloatArray(points) { sum[it] / peak }
+    }
+
+    private fun cycle(voice: ToneVoice, points: Int): FloatArray =
+        if (voice.wave != WaveKind.DRAWN) voice.wave.cycle(points, voice.width)
+        else drawing(voice).let { d -> FloatArray(points) { d[it * d.size / points] } }
 
     fun toJson(tone: ToneSettings): String = JSON.encodeToString(ToneSettings.serializer(), tone)
 
@@ -46,7 +63,7 @@ object ToneTimbre {
 
     fun patch(tone: ToneSettings): Patch {
         val heard = sounding(tone)
-        val main = heard.firstOrNull { !it.wave.isNoise } ?: heard.first()
+        val main = leading(heard)
         val total = heard.sumOf { it.gain.toDouble() }
         return patch {
             val shift = move(tone.motion, main, heard)
@@ -77,6 +94,9 @@ object ToneTimbre {
                 gain = it.gain.coerceAtMost(1f), pan = it.pan.orElse(0f).coerceIn(-1f, 1f),
             )
         }.ifEmpty { listOf(ToneVoice(hz = 440.0)) }
+
+    /** A onda que dá a altura: a primeira que não é chiado. */
+    private fun leading(heard: List<ToneVoice>): ToneVoice = heard.firstOrNull { !it.wave.isNoise } ?: heard.first()
 
     private fun drawing(voice: ToneVoice): FloatArray =
         voice.drawing.orEmpty().map { it.orElse(0f).coerceIn(-1f, 1f) }.toFloatArray().takeIf { it.size > 1 } ?: floatArrayOf(0f, 0f)

@@ -9,6 +9,7 @@ import app.ressoa.engine.toys.Toys
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.log2
@@ -44,8 +45,7 @@ object ToyTimbre {
 
     /** Toca a brincadeira em um motor só dela e a guarda. Leva algumas dezenas de milissegundos: fora da thread da interface. */
     fun instrument(note: ToyNote, shape: Int = 0): Instrument {
-        val toy = Toys.all.first { it.id == note.toy }
-        val sound = record(toy, hz(note))
+        val sound = record(toy(note), hz(note), RECORDED)
         val loop = Loop.of(sound)
         loop.join(sound)
         val taped = sound.copyOf(loop.end * 2)
@@ -61,14 +61,56 @@ object ToyTimbre {
         return make(minOf(TARGET_LUFS - loudness, room).coerceIn(-24f, 24f))
     }
 
-    private fun hz(note: ToyNote): Double = Toys.all.first { it.id == note.toy }.let { note.hz.coerceIn(it.minHz, it.maxHz) }
+    /**
+     * O desenho do som, com pico 1: um ciclo do instante mais forte dele. Os ciclos de um som agudo têm poucas amostras, então nele vão
+     * vários, lado a lado.
+     */
+    fun wave(note: ToyNote, points: Int): FloatArray {
+        val toy = toy(note)
+        val stereo = record(toy, hz(note), (toy.portraitSeconds.coerceIn(0.5f, 3f) * RATE).toInt())
+        val sound = FloatArray(stereo.size / 2) { stereo[it * 2] + stereo[it * 2 + 1] }
+        val cycle = RATE / hz(note)
+        val span = (cycle * ceil(FEWEST / cycle)).coerceAtMost(sound.size / 2.0)
+        val top = (0 until sound.size - span.toInt() - 2).maxBy { abs(sound[it]) }
+        // Começa em um zero antes do pico, de preferência subindo, como as ondas da área Frequência.
+        val before = top downTo max(1, top - span.toInt())
+        val start = listOf(1f, -1f).firstNotNullOfOrNull { sign -> before.firstNotNullOfOrNull { cross(sound, it, sign) } } ?: top.toDouble()
+        val drawing = FloatArray(points) { at(sound, start + span * it / points) }
+        // O tom de muitas brincadeiras anda, e chuva e mar nem tom têm: um ciclo depois a onda não está na mesma altura. A diferença se
+        // espalha pelo desenho inteiro, e o fim encontra o começo.
+        val gap = at(sound, start + span) - at(sound, start)
+        for (i in drawing.indices) drawing[i] -= gap * i / points
+        val peak = drawing.maxOf(::abs).coerceAtLeast(1e-6f)
+        for (i in drawing.indices) drawing[i] /= peak
+        return drawing
+    }
 
-    private fun record(toy: Toy, hz: Double): FloatArray = AudioEngine().use { engine ->
+    /** Onde, entre a amostra anterior e [i], a onda deixa o zero para o lado de [sign]. Nulo se não é ali. */
+    private fun cross(sound: FloatArray, i: Int, sign: Float): Double? {
+        val before = (sound.getOrNull(i - 1) ?: return null) * sign
+        val now = (sound.getOrNull(i) ?: return null) * sign
+        return if (before <= 0f && now > 0f) i - now.toDouble() / (now - before) else null
+    }
+
+    /** A amostra em uma posição com fração, por uma curva que passa pelas vizinhas. */
+    private fun at(sound: FloatArray, position: Double): Float {
+        val i = position.toInt()
+        val t = (position - i).toFloat()
+        fun near(k: Int) = sound[(i + k).coerceIn(sound.indices)]
+        val (a, b, c, d) = floatArrayOf(near(-1), near(0), near(1), near(2))
+        return b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
+    }
+
+    private fun toy(note: ToyNote): Toy = Toys.all.first { it.id == note.toy }
+
+    private fun hz(note: ToyNote): Double = toy(note).let { note.hz.coerceIn(it.minHz, it.maxHz) }
+
+    private fun record(toy: Toy, hz: Double, frames: Int): FloatArray = AudioEngine().use { engine ->
         engine.setEco(true)
         engine.setToneRamp(Toys.RAMP_SECONDS)
         engine.loadScene(toy.layersAt(hz))
         engine.playTone(true)
-        engine.render(RECORDED)
+        engine.render(frames)
     }
 
     private const val RATE = AudioEngine.SAMPLE_RATE
@@ -78,6 +120,9 @@ object ToyTimbre {
     /** Um pouco abaixo do limitador do motor. */
     private const val PEAK = 0.8f
     private const val RELEASE = 0.25f
+
+    /** Com menos amostras que isto, o desenho de um ciclo vira um polígono. */
+    private const val FEWEST = 48
 
     /** Sol abaixo do dó central: a oitava dali para cima é o meio do teclado. */
     private const val MIDDLE = 55.0

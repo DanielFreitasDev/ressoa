@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.ressoa.data.UserTimbre
 import app.ressoa.engine.factory.SavedTimbre
-import app.ressoa.engine.factory.TimbreDesign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.InputStream
@@ -58,9 +57,7 @@ class SoundPrint(val wave: FloatArray, val envelope: FloatArray) {
 
         /** O de um timbre da pessoa, tirado dos ajustes dele. Nulo se ele veio de uma versão mais nova do app. */
         fun of(timbre: UserTimbre): SoundPrint? {
-            if (timbre.kind != SavedTimbre.DESIGN) return null
-            val design = TimbreDesign.fromJson(timbre.json) ?: return null
-            val wave = design.wave(WAVE_POINTS)
+            val wave = SavedTimbre.wave(timbre.kind, timbre.json, WAVE_POINTS) ?: return null
             val top = wave.maxOf { abs(it) }.coerceAtLeast(1e-4f)
             return SoundPrint(FloatArray(wave.size) { wave[it] / top }, FloatArray(ENVELOPE_POINTS) { i -> minOf(1f, (i + 1) / 4f) })
         }

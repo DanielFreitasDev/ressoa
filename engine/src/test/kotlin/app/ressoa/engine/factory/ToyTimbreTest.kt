@@ -14,6 +14,7 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -138,10 +139,43 @@ class ToyTimbreTest {
     }
 
     @Test
+    fun `cada uma tem um desenho proprio`() {
+        // Dez vezes mais pontos do que a tela usa: a esta distância um passo da onda é pequeno, e só um degrau de verdade continua grande.
+        val points = 960
+        val drawings = Toys.all.associate { it.id to ToyTimbre.wave(it.note(), points) }
+        everyToy { toy ->
+            val drawing = checkNotNull(drawings[toy.id])
+            val steepest = (1 until drawing.size).maxOf { abs(drawing[it] - drawing[it - 1]) }
+            when {
+                drawing.any { !it.isFinite() || abs(it) > 1f } -> "saiu do quadro"
+                drawing.maxOf(::abs) < 0.5f -> "é uma linha quase reta"
+                // A tela liga o último ponto ao primeiro. Se eles não se encontram, aparece um risco em pé.
+                abs(drawing.first() - drawing.last()) > maxOf(steepest, 0.1f) -> "termina longe de onde começou"
+                // O mesmo desenho em um timbre guardado, que é o que as listas pedem.
+                SavedTimbre.wave(SavedTimbre.TOY, ToyTimbre.toJson(toy.note()), points)?.contentEquals(drawing) != true -> "muda de um pedido para outro"
+                else -> null
+            }
+        }
+    }
+
+    @Test
+    fun `o banco aprende um timbre do jeito que ele esta guardado`() {
+        val bank = SoundBank({ error("sem gravações") })
+        assertTrue(bank.put("user:1", SavedTimbre.TOY, ToyTimbre.toJson(ToyNote("laser", 700.0))))
+        assertTrue(bank.put("user:2", SavedTimbre.DESIGN, "{}"))
+        assertTrue(bank.put("user:3", SavedTimbre.TONE, "{}"))
+        assertFalse(bank.put("user:4", "de outra versão", "{}"))
+        assertFalse(bank.put("user:5", SavedTimbre.TOY, "{}"))
+        assertEquals(3, (1..3).map { bank.sound("user:$it").handle }.toSet().size)
+    }
+
+    @Test
     fun `o banco grava a brincadeira uma vez, no primeiro pedido`() {
         val bank = SoundBank({ error("sem gravações") })
         bank.put("user:1", ToyNote("laser", 700.0))
+        assertFalse(bank.ready("user:1"), "gravar demora mais que um quadro da tela")
         assertTrue(bank.prepare("user:1").complete)
+        assertTrue(bank.ready("user:1") && bank.ready("piano") && bank.ready("user:nenhum"))
         val first = bank.sound("user:1")
         assertEquals(SoundShape.CUSTOM, first.shape)
         bank.put("user:1", ToyNote("laser", 700.0))
