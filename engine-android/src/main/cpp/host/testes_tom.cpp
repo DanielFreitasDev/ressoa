@@ -1,0 +1,300 @@
+// Frequência, pureza, aliasing, estalos e limitador: as quatro primeiras linhas da tabela de testes do pedido.
+#include <cmath>
+#include <memory>
+#include <vector>
+
+#include "../core/engine.h"
+#include "medidas.h"
+#include "teste.h"
+
+using namespace ressoa;
+using medidas::db;
+
+namespace {
+
+struct Sinal {
+  std::vector<float> l, r;
+};
+
+void param(Engine& e, int camada, int id, double v) {
+  Command c;
+  c.type = Cmd::ToneParam;
+  c.a = camada;
+  c.b = id;
+  c.x = v;
+  e.post(c);
+}
+void toca(Engine& e, bool liga) {
+  Command c;
+  c.type = Cmd::TonePlay;
+  c.a = liga ? 1 : 0;
+  e.post(c);
+}
+void semProtecao(Engine& e) {
+  Command c;
+  c.type = Cmd::Guard;
+  e.post(c);
+}
+void grava(Engine& e, Sinal& s, double segundos, int bloco = 192) {
+  std::vector<float> buf(static_cast<size_t>(bloco) * 2);
+  const auto total = static_cast<size_t>(segundos * kSampleRate);
+  for (size_t feito = 0; feito < total; feito += static_cast<size_t>(bloco)) {
+    e.render(buf.data(), bloco);
+    for (int i = 0; i < bloco; ++i) {
+      s.l.push_back(buf[static_cast<size_t>(i) * 2]);
+      s.r.push_back(buf[static_cast<size_t>(i) * 2 + 1]);
+    }
+  }
+}
+
+Sinal tom(Wave w, double hz, double segundos, double ganho = 0.5) {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kWave, static_cast<double>(w));
+  param(*e, 0, kFreq, hz);
+  param(*e, 0, kGain, ganho);
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, segundos);
+  return s;
+}
+
+}  // namespace
+
+CASO("frequência exata: erro de até 0,01 Hz em 10 s") {
+  for (const double hz : {20.0, 60.0, 440.0, 1000.0, 10000.0}) {
+    const auto s = tom(Wave::Sine, hz, 11.0);
+    const auto m = medidas::ajusta(s.l, hz, 48000, 48000 + 480000);
+    std::printf("  %8.2f Hz: medido %.6f, erro %+.2e Hz\n", hz, m.hz, m.hz - hz);
+    CONFERE(std::abs(m.hz - hz) <= 0.01, "medido %.5f", m.hz);
+  }
+}
+
+CASO("pureza do seno: THD+N de -100 dB ou melhor a -6 dBFS") {
+  for (const double hz : {20.0, 60.0, 440.0, 997.0, 5000.0, 10000.0, 18000.0}) {
+    const auto s = tom(Wave::Sine, hz, 3.0, 0.5);
+    const auto m = medidas::ajusta(s.l, hz, 48000, 144000);
+    std::printf("  %8.2f Hz: THD+N %.1f dB, nível %.2f dBFS\n", hz, db(m.resto), db(m.amplitude));
+    CONFERE(db(m.resto) <= -100.0, "%.1f dB", db(m.resto));
+    CONFERE(std::abs(db(m.amplitude) + 6.02) < 0.1, "nível %.2f", db(m.amplitude));
+  }
+}
+
+CASO("quadrada, serra e as outras: fora dos harmônicos, 70 dB abaixo da fundamental") {
+  constexpr size_t n = 1 << 17;
+  const double passo = kSampleRate / static_cast<double>(n);
+  for (const Wave w : {Wave::Square, Wave::SawUp, Wave::SawDown, Wave::Triangle, Wave::Pulse, Wave::HalfSine, Wave::Stairs}) {
+    for (const double alvo : {110.0, 1000.0, 5000.0, 9000.0}) {
+      const auto s = tom(w, alvo, 4.0, 0.5);
+      const auto m = medidas::espectro(s.l, 48000, n);
+      double fundamental = 0.0, fora = 0.0;
+      for (size_t k = 8; k < m.size(); ++k) {
+        const double hz = static_cast<double>(k) * passo;
+        const double h = std::round(hz / alvo);
+        if (h >= 1.0 && std::abs(hz - h * alvo) < 9.0 * passo) {
+          if (h == 1.0) fundamental = std::max(fundamental, m[k]);
+        } else {
+          fora += m[k] * m[k] / 2.0;  // a janela espalha cada linha por cerca de 2 divisões
+        }
+      }
+      const double relacao = db(std::sqrt(fora)) - db(fundamental);
+      if (alvo == 5000.0) std::printf("  onda %d em 5 kHz: %.1f dB\n", static_cast<int>(w), relacao);
+      CONFERE(relacao <= -70.0, "onda %d em %.0f Hz: %.1f dB", static_cast<int>(w), alvo, relacao);
+    }
+  }
+}
+
+CASO("a fundamental mantém o volume em todas as alturas e o limitador fica parado") {
+  for (const Wave w : {Wave::Square, Wave::SawUp, Wave::Triangle, Wave::Pulse, Wave::HalfSine, Wave::Stairs}) {
+    double menor = 1e9, maior = 0.0;
+    for (double hz = 27.5; hz < 11000.0; hz *= 1.37) {
+      auto e = std::make_unique<Engine>();
+      semProtecao(*e);
+      param(*e, 0, kWave, static_cast<double>(w));
+      param(*e, 0, kFreq, hz);
+      param(*e, 0, kGain, 0.5);
+      toca(*e, true);
+      Sinal s;
+      grava(*e, s, 1.5);
+      const double a = medidas::amplitudeEm(s.l, hz, 36000, 72000);
+      menor = std::min(menor, a);
+      maior = std::max(maior, a);
+      CONFERE(e->limiterGain() == 1.0f, "onda %d em %.1f Hz: limitador em %.3f", static_cast<int>(w), hz, static_cast<double>(e->limiterGain()));
+    }
+    CONFERE(db(maior / menor) < 0.05, "onda %d varia %.2f dB", static_cast<int>(w), db(maior / menor));
+  }
+}
+
+CASO("estalos: ligar, desligar e mudar um seno de 60 Hz fica abaixo de -80 dBFS acima de 10 kHz") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 60.0);
+  param(*e, 0, kGain, 1.0);
+  Sinal s;
+  grava(*e, s, 0.1);
+  toca(*e, true);
+  grava(*e, s, 0.7);
+  for (const double hz : {61.0, 50.0, 200.0, 60.0, 1000.0, 60.0}) {
+    param(*e, 0, kFreq, hz);
+    grava(*e, s, 0.21);
+  }
+  param(*e, 0, kGain, 0.2);
+  grava(*e, s, 0.2);
+  param(*e, 0, kGain, 1.0);
+  param(*e, 0, kPan, -1.0);
+  grava(*e, s, 0.2);
+  param(*e, 0, kPan, 0.0);
+  grava(*e, s, 0.11);
+  toca(*e, false);
+  grava(*e, s, 0.03);  // religa no meio da descida
+  toca(*e, true);
+  grava(*e, s, 0.5);
+  toca(*e, false);
+  grava(*e, s, 0.3);
+  const double pior = std::max(medidas::acimaDe(s.l, 10000.0), medidas::acimaDe(s.r, 10000.0));
+  std::printf("  pior janela: %.1f dBFS\n", pior);
+  CONFERE(pior < -80.0, "%.1f dBFS", pior);
+  CONFERE(s.l.back() == 0.0f && s.r.back() == 0.0f, "não terminou em silêncio");
+}
+
+CASO("a varredura de 30 a 200 Hz também não estala") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kSweepFrom, 30.0);
+  param(*e, 0, kSweepTo, 200.0);
+  param(*e, 0, kSweepTime, 2.0);
+  param(*e, 0, kSweepMode, static_cast<double>(SweepMode::PingPong));
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 5.0);
+  const double pior = medidas::acimaDe(s.l, 10000.0);
+  std::printf("  pior janela: %.1f dBFS\n", pior);
+  CONFERE(pior < -80.0, "%.1f dBFS", pior);
+}
+
+CASO("limitador: quatro ondas fortes juntas não passam de -1 dBTP") {
+  Limiter lim;
+  Rng rng(7);
+  std::vector<float> l, r;
+  // Pior caso: agudos perto da metade da taxa, onde o pico verdadeiro mais se esconde, com rajadas repentinas.
+  double p1 = 0, p2 = 0, p3 = 0;
+  for (int b = 0; b < 3000; ++b) {
+    float a[64], c[64];
+    const float forca = (b / 40) % 3 == 0 ? 0.2f : ((b / 40) % 3 == 1 ? 3.0f : 1.4f);
+    for (int i = 0; i < 64; ++i) {
+      p1 += 11025.3 / kSampleRate;
+      p2 += 12000.0 / kSampleRate;
+      p3 += 57.0 / kSampleRate;
+      const double x = 0.5 * std::sin(kTwoPi * p1) + 0.4 * std::sin(kTwoPi * p2 + 0.785) + 0.6 * std::sin(kTwoPi * p3) + 0.1 * static_cast<double>(rng.bipolar());
+      a[i] = static_cast<float>(x) * forca;
+      c[i] = static_cast<float>(-x * 0.7) * forca;
+    }
+    lim.process(a, c, 64);
+    l.insert(l.end(), a, a + 64);
+    r.insert(r.end(), c, c + 64);
+  }
+  const double pico = std::max(medidas::picoVerdadeiro(l), medidas::picoVerdadeiro(r));
+  std::printf("  pico verdadeiro: %.2f dBTP\n", db(pico));
+  CONFERE(db(pico) <= -1.0, "%.2f dBTP", db(pico));
+}
+
+CASO("limitador: som baixo passa sem nenhuma alteração") {
+  Limiter lim;
+  std::vector<float> entrada, saida;
+  for (int b = 0; b < 200; ++b) {
+    float a[64], c[64];
+    for (int i = 0; i < 64; ++i) {
+      a[i] = 0.5f * static_cast<float>(std::sin(kTwoPi * 440.0 * (b * 64 + i) / kSampleRate));
+      c[i] = a[i];
+      entrada.push_back(a[i]);
+    }
+    lim.process(a, c, 64);
+    saida.insert(saida.end(), a, a + 64);
+  }
+  size_t diferentes = 0;
+  for (size_t i = Limiter::kLatency; i < saida.size(); ++i) diferentes += saida[i] != entrada[i - Limiter::kLatency];
+  CONFERE(diferentes == 0, "%zu amostras mudaram", diferentes);
+}
+
+CASO("protecao: 30 Hz em caixa de 60 Hz cai 12 dB e 20 kHz também cai") {
+  for (const auto& [hz, esperado] : {std::pair{30.0, -12.04}, {60.0, 0.0}, {1000.0, 0.0}, {20000.0, -13.31}}) {
+    auto e = std::make_unique<Engine>();
+    Command c;
+    c.type = Cmd::Guard;
+    c.a = 1;
+    c.x = 60.0;
+    c.y = 12000.0;
+    e->post(c);
+    param(*e, 0, kFreq, hz);
+    param(*e, 0, kGain, 0.5);
+    toca(*e, true);
+    Sinal s;
+    grava(*e, s, 2.0);
+    const auto m = medidas::ajusta(s.l, hz, 48000, 90000);
+    CONFERE(std::abs(db(m.amplitude) + 6.02 - esperado) < 0.15, "%.0f Hz: %.2f dB", hz, db(m.amplitude) + 6.02);
+  }
+}
+
+CASO("quatro ondas somadas não estouram nem chamam o limitador") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  for (int i = 0; i < 4; ++i) {
+    param(*e, i, kOn, 1.0);
+    param(*e, i, kFreq, 60.0 + i);
+    param(*e, i, kGain, 0.85);
+  }
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 3.0);
+  float pico = 0.0f;
+  for (const float v : s.l) pico = std::max(pico, std::abs(v));
+  std::printf("  pico: %.2f dBFS\n", db(static_cast<double>(pico)));
+  CONFERE(pico <= 0.8661f, "pico %.3f", static_cast<double>(pico));
+}
+
+CASO("trocar de onda e de cena com o som ligado não estala") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 60.0);
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 0.6);
+  for (int i = 0; i < 3; ++i) {
+    auto* cena = new ToneScene();
+    for (auto& camada : cena->layers) camada = defaultLayerParams();
+    cena->layers[0][kOn] = 1.0f;
+    cena->layers[0][kFreq] = i == 1 ? 60.0f : 45.0f;
+    Command c;
+    c.type = Cmd::ToneScene;
+    c.ptr = cena;
+    e->post(c);
+    grava(*e, s, 0.3);
+  }
+  const double pior = medidas::acimaDe(s.l, 10000.0);
+  std::printf("  pior janela: %.1f dBFS\n", pior);
+  CONFERE(pior < -80.0, "%.1f dBFS", pior);
+}
+
+CASO("histórico e avisos dizem a mesma hora que a saída") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 440.0);
+  Sinal s;
+  grava(*e, s, 0.5);
+  toca(*e, true);
+  grava(*e, s, 0.5);
+  std::vector<float> l(4800), r(4800);
+  e->history().read(e->frames(), l.data(), r.data(), 4800);
+  size_t erros = 0;
+  for (size_t i = 0; i < l.size(); ++i) erros += l[i] != s.l[s.l.size() - l.size() + i];
+  CONFERE(erros == 0, "%zu amostras diferentes", erros);
+  uint64_t cursor = 0;
+  Event ev[8];
+  const int n = e->events().read(cursor, ev, 8);
+  CONFERE(n == 1 && ev[0].type == static_cast<int32_t>(EventType::ToneOn), "%d avisos", n);
+  size_t primeiro = 0;
+  while (primeiro < s.l.size() && s.l[primeiro] == 0.0f) ++primeiro;
+  CONFERE(std::abs(static_cast<double>(ev[0].frame) - static_cast<double>(primeiro)) < 40, "aviso em %lld, som em %zu", static_cast<long long>(ev[0].frame), primeiro);
+}
+
+int main(int argc, char** argv) { return teste::main(argc, argv); }

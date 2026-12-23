@@ -1,0 +1,167 @@
+// Gerador da área Frequência: até 4 ondas do usuário ou uma brincadeira pronta, com até 8 camadas.
+#pragma once
+
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <memory>
+
+#include "common.h"
+#include "filter.h"
+#include "wave.h"
+
+namespace ressoa {
+
+// Tabelas das ondas prontas, montadas uma vez e compartilhadas por todos os motores.
+class WaveBank {
+ public:
+  static const WaveBank& shared();
+  const WaveTable* table(Wave w) const { return tables_[static_cast<size_t>(w)].get(); }
+
+ private:
+  WaveBank();
+  std::array<std::unique_ptr<WaveTable>, static_cast<size_t>(Wave::Count)> tables_;
+};
+
+// Os números desta lista fazem parte do contrato com o Kotlin (ToneParam.kt). Só acrescente antes de Steps.
+enum LayerParam : int {
+  kOn = 0, kWave, kFreq, kGain, kPan, kWidth, kPhase,
+  kVibRate, kVibDepth, kVibShape, kVib2Rate, kVib2Depth, kVib2Shape,
+  kSweepFrom, kSweepTo, kSweepTime, kSweepMode,
+  kPitchEnv, kPitchEnvTime, kPitchRandom,
+  kTremRate, kTremDepth, kTremShape, kTrem2Rate, kTrem2Depth, kTrem2Shape,
+  kRingHz, kRingDepth, kFmRatio, kFmIndex,
+  kStepCount, kStepRate, kStepRateEnd, kStepRateTime, kStepJitter, kStepChance,
+  kEnvAttack, kEnvHold, kEnvDecay,
+  kFilterType, kFilterHz, kFilterQ, kFilterLfoRate, kFilterLfoDepth, kFilterLfoShape, kFilterEnv, kFilterEnvTime,
+  kDrive, kSendReverb, kSendDelay,
+  kStepVelocity = 64,  // 16 valores
+  kStepPitch = 80,     // 16 valores, em semitons
+  kLayerParamCount = 96
+};
+
+enum class SweepMode : int { Off = 0, Once, Loop, PingPong };
+enum class LfoShape : int { Sine = 0, Triangle, Square, RampUp, RampDown, Steps, Drift };
+
+using LayerParams = std::array<float, kLayerParamCount>;
+LayerParams defaultLayerParams();
+
+struct ToneScene {
+  static constexpr int kLayers = 8;
+  std::array<LayerParams, kLayers> layers{};
+  std::array<const WaveTable*, kLayers> custom{};
+};
+
+struct MixBus {
+  float* left;
+  float* right;
+  float* reverb;  // envio mono para o reverb
+  float* delay;
+};
+
+// Cuidado com a caixa e com o ouvido: abaixo do que a caixa alcança e acima de 12 kHz o volume cai sozinho.
+struct Guard {
+  float lowHz = 0.0f;  // 0 desliga
+  float highHz = 12000.0f;
+  bool on = true;
+  float gain(double hz) const {
+    if (!on) return 1.0f;
+    float g = 1.0f;
+    if (lowHz > 0.0f && hz < lowHz) {
+      const float r = static_cast<float>(hz) / lowHz;
+      g = std::max(r * r, 0.063f);  // 12 dB por oitava, até -24 dB
+    }
+    if (highHz > 0.0f && hz > highHz) {
+      const float r = highHz / static_cast<float>(hz);
+      g *= r * r * r;
+    }
+    return g;
+  }
+};
+
+class ToneLayer {
+ public:
+  void load(const LayerParams& p, const WaveTable* custom, uint64_t seed);
+  void set(int id, float value);
+  void setCustom(const WaveTable* table);
+  void restart(uint64_t seed);
+  void render(const MixBus& bus, int n, float norm, float normStep, const Guard& guard);
+  bool audible() const { return p_[kOn] > 0.5f || gate_.value() > 1.0e-5; }
+  bool on() const { return p_[kOn] > 0.5f; }
+  double hz() const { return hz_; }
+  float loudness() const;
+  const WaveTable* custom() const { return custom_; }
+
+ private:
+  static constexpr int kChunk = 16;
+  struct Source { Wave wave = Wave::Sine; const WaveTable* table = nullptr; };
+
+  void beginChunk(const Guard& guard);
+  void trigger();
+  float sample(const Source& s, double phase, float width);
+  float noise(Wave w);
+  Source sourceFor(Wave w) const;
+
+  LayerParams p_ = defaultLayerParams();
+  const WaveTable* custom_ = nullptr;
+  Source now_, before_;
+  float fade_ = 0.0f;  // 1 logo depois de trocar de onda, 0 quando só a nova soa
+  Rng rng_;
+
+  Smoothed logHz_{0.012f}, gate_{0.050f}, gain_{0.020f}, pan_{0.020f}, width_{0.020f};
+  Smoothed vibDepth_{0.020f}, tremDepth_{0.020f}, filterLog_{0.015f};
+  double hz_ = 60.0;
+  double phase_ = 0.0, fmPhase_ = 0.0, ringPhase_ = 0.0;
+  double inc_ = 0.0, incStep_ = 0.0;
+  float ampL_ = 0.0f, ampR_ = 0.0f, stepL_ = 0.0f, stepR_ = 0.0f;
+  float widthNow_ = 0.5f;
+  int left_ = 0;
+  double seconds_ = 0.0;
+  double vibPos_ = 0.0, vib2Pos_ = 0.0, tremPos_ = 0.0, trem2Pos_ = 0.0, filterPos_ = 0.0;
+  // níveis da tabela escolhidos para este pedaço
+  WaveTable::Level la_, lb_, pa_, pb_;
+  float mix_ = 0.0f, mixBefore_ = 0.0f;
+  // passos (batidas do coração, estalos do grilo...)
+  double untilStep_ = 0.0;
+  int step_ = 0;
+  enum class Env { Idle, Attack, Hold, Decay } stage_ = Env::Idle;
+  float env_ = 0.0f, velocity_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f;
+  // ruído rosa e marrom
+  float b0_ = 0, b1_ = 0, b2_ = 0, b3_ = 0, b4_ = 0, b5_ = 0, b6_ = 0, brown_ = 0;
+  Svf svf_;
+  SvfCoefs coefs_;
+};
+
+class ToneGenerator {
+ public:
+  ToneGenerator();
+  // Tudo daqui para baixo roda na thread de áudio.
+  void setParam(int layer, int id, float value);
+  void setCustom(int layer, const WaveTable* table);
+  void loadScene(const ToneScene& scene);
+  void play(bool on);
+  void setLevel(float gain) { level_.set(gain); }
+  void setGuard(const Guard& guard) { guard_ = guard; }
+  // Em caixa externa a subida é mais longa: dá tempo de tirar a mão do volume.
+  void setRampSeconds(float on) { powerOn_ = std::clamp(on, 0.02f, 5.0f); }
+  void render(const MixBus& bus, int n);
+  bool playing() const { return playing_; }
+  bool silent() const { return !playing_ && power_ <= 0.0f; }
+  double mainHz() const { return banks_[active_][0].hz(); }
+
+ private:
+  using Bank = std::array<ToneLayer, ToneScene::kLayers>;
+  void renderBank(Bank& bank, const MixBus& bus, int n, float from, float to, float& norm);
+
+  std::array<Bank, 2> banks_;
+  std::array<float, 2> norm_{1.0f, 1.0f};
+  int active_ = 0;
+  float cross_ = 1.0f;  // 1: só o banco ativo soa
+  bool playing_ = false;
+  float power_ = 0.0f;  // posição na rampa de liga e desliga
+  float powerOn_ = 0.350f;
+  Smoothed level_{0.03f, 1.0};
+  Guard guard_;
+};
+
+}  // namespace ressoa

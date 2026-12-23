@@ -1,0 +1,443 @@
+#include "tone.h"
+
+namespace ressoa {
+
+namespace {
+
+constexpr float kFadeSeconds = 0.025f;   // passagem de uma onda para outra
+constexpr float kCrossSeconds = 0.150f;  // passagem de uma cena para outra
+constexpr float kPowerOff = 0.060f;
+
+uint32_t hash(uint32_t x) {
+  x ^= x >> 16;
+  x *= 0x7feb352du;
+  x ^= x >> 15;
+  x *= 0x846ca68bu;
+  return x ^ (x >> 16);
+}
+float randomAt(int64_t cycle) {
+  return static_cast<float>(static_cast<int32_t>(hash(static_cast<uint32_t>(cycle) * 2654435761u + 17u))) * (1.0f / 2147483648.0f);
+}
+
+// Oscilador lento, de -1 a 1. `hz` só serve para dar bordas de cerca de 3 ms à forma quadrada.
+float lfo(int shape, double pos, float hz) {
+  const int64_t cycle = static_cast<int64_t>(std::floor(pos));
+  const float p = static_cast<float>(pos - static_cast<double>(cycle));
+  switch (static_cast<LfoShape>(shape)) {
+    case LfoShape::Triangle: return static_cast<float>(idealWave(Wave::Triangle, p));
+    case LfoShape::Square: {
+      const float steep = std::max(1.0f, 1.0f / (static_cast<float>(kTwoPi) * std::max(hz, 0.01f) * 0.003f));
+      return 2.0f * smoothstep(0.5f + 0.5f * std::sin(static_cast<float>(kTwoPi) * p) * steep) - 1.0f;
+    }
+    case LfoShape::RampUp: return 2.0f * p - 1.0f;
+    case LfoShape::RampDown: return 1.0f - 2.0f * p;
+    case LfoShape::Steps: return randomAt(cycle);
+    case LfoShape::Drift: {
+      const float t = smoothstep(p);
+      return randomAt(cycle) * (1.0f - t) + randomAt(cycle + 1) * t;
+    }
+    default: return std::sin(static_cast<float>(kTwoPi) * p);
+  }
+}
+
+// Iguala a sensação de volume entre as ondas: a quadrada do mesmo tamanho soa bem mais forte que o seno.
+float trim(Wave w) {
+  switch (w) {
+    case Wave::Square:
+    case Wave::Pulse: return 0.80f;
+    case Wave::SawUp:
+    case Wave::SawDown: return 0.90f;
+    case Wave::WhiteNoise: return 0.35f;
+    case Wave::PinkNoise: return 0.80f;
+    case Wave::BrownNoise: return 0.95f;
+    default: return 1.0f;
+  }
+}
+
+}  // namespace
+
+const WaveBank& WaveBank::shared() {
+  static const WaveBank bank;
+  return bank;
+}
+
+WaveBank::WaveBank() {
+  for (int i = 0; i < static_cast<int>(Wave::Count); ++i) {
+    const Wave w = static_cast<Wave>(i);
+    if (isNoise(w) || w == Wave::Custom || w == Wave::Pulse) continue;  // o pulso é a diferença de duas serras
+    tables_[static_cast<size_t>(i)] = WaveTable::fromIdeal(w);
+  }
+}
+
+LayerParams defaultLayerParams() {
+  LayerParams p{};
+  p[kFreq] = 60.0f;
+  p[kGain] = 1.0f;
+  p[kWidth] = 0.25f;
+  p[kSweepFrom] = 30.0f;
+  p[kSweepTo] = 200.0f;
+  p[kSweepTime] = 10.0f;
+  p[kPitchEnvTime] = 0.05f;
+  p[kStepRate] = 2.0f;
+  p[kStepChance] = 1.0f;
+  p[kEnvAttack] = 0.003f;
+  p[kEnvDecay] = 0.2f;
+  p[kFilterHz] = 1000.0f;
+  p[kFilterQ] = 0.7f;
+  p[kFilterEnvTime] = 0.1f;
+  for (int i = 0; i < 16; ++i) p[static_cast<size_t>(kStepVelocity + i)] = 1.0f;
+  return p;
+}
+
+// ---- camada ----
+
+ToneLayer::Source ToneLayer::sourceFor(Wave w) const {
+  const auto& bank = WaveBank::shared();
+  if (w == Wave::Custom) return {w, custom_ != nullptr ? custom_ : bank.table(Wave::Sine)};
+  if (w == Wave::Pulse) return {w, bank.table(Wave::SawUp)};
+  return {w, isNoise(w) ? nullptr : bank.table(w)};
+}
+
+void ToneLayer::load(const LayerParams& p, const WaveTable* custom, uint64_t seed) {
+  p_ = p;
+  custom_ = custom;
+  now_ = before_ = sourceFor(static_cast<Wave>(static_cast<int>(p_[kWave])));
+  fade_ = 0.0f;
+  logHz_.jump(std::log2(std::clamp(static_cast<double>(p_[kFreq]), 0.01, 24000.0)));
+  gain_.jump(p_[kGain]);
+  pan_.jump(p_[kPan]);
+  width_.jump(p_[kWidth]);
+  vibDepth_.jump(p_[kVibDepth]);
+  tremDepth_.jump(p_[kTremDepth]);
+  filterLog_.jump(std::log2(std::max(p_[kFilterHz], 10.0f)));
+  gate_.jump(p_[kOn] > 0.5f ? 1.0 : 0.0);
+  restart(seed);
+}
+
+void ToneLayer::restart(uint64_t seed) {
+  rng_.reseed(seed);
+  phase_ = p_[kPhase] - std::floor(p_[kPhase]);
+  fmPhase_ = ringPhase_ = 0.0;
+  seconds_ = 0.0;
+  vibPos_ = vib2Pos_ = tremPos_ = trem2Pos_ = filterPos_ = 0.0;
+  untilStep_ = 0.0;
+  step_ = 0;
+  stage_ = Env::Idle;
+  env_ = pitchEnv_ = filterEnv_ = stepSemis_ = 0.0f;
+  velocity_ = 1.0f;
+  ampL_ = ampR_ = stepL_ = stepR_ = 0.0f;
+  left_ = 0;
+  svf_.reset();
+}
+
+void ToneLayer::setCustom(const WaveTable* table) {
+  custom_ = table;
+  if (now_.wave == Wave::Custom) {
+    before_ = now_;
+    now_ = sourceFor(Wave::Custom);
+    fade_ = 1.0f;
+  }
+}
+
+void ToneLayer::set(int id, float v) {
+  if (id < 0 || id >= kLayerParamCount || !std::isfinite(v)) return;
+  p_[static_cast<size_t>(id)] = v;
+  switch (id) {
+    case kWave: {
+      const Wave w = static_cast<Wave>(std::clamp(static_cast<int>(v), 0, static_cast<int>(Wave::Count) - 1));
+      if (w != now_.wave) {
+        before_ = now_;
+        now_ = sourceFor(w);
+        fade_ = 1.0f;
+      }
+      break;
+    }
+    case kFreq: logHz_.set(std::log2(std::clamp(static_cast<double>(v), 0.01, 24000.0))); break;
+    case kGain: gain_.set(v); break;
+    case kPan: pan_.set(std::clamp(v, -1.0f, 1.0f)); break;
+    case kWidth: width_.set(std::clamp(v, 0.02f, 0.98f)); break;
+    case kVibDepth: vibDepth_.set(v); break;
+    case kTremDepth: tremDepth_.set(std::clamp(v, 0.0f, 1.0f)); break;
+    case kFilterHz: filterLog_.set(std::log2(std::max(v, 10.0f))); break;
+    case kOn: gate_.set(v > 0.5f ? 1.0 : 0.0); break;
+    case kSweepMode:
+    case kSweepFrom:
+    case kSweepTo: seconds_ = 0.0; break;
+    default: break;
+  }
+}
+
+float ToneLayer::loudness() const { return on() ? static_cast<float>(gain_.target()) : 0.0f; }
+
+void ToneLayer::trigger() {
+  const auto at = static_cast<size_t>(step_ % 16);
+  const float v = p_[static_cast<size_t>(kStepVelocity) + at];
+  if (v <= 0.0f || rng_.unipolar() >= p_[kStepChance]) return;
+  velocity_ = v;
+  stage_ = Env::Attack;
+  holdLeft_ = p_[kEnvHold];
+  pitchEnv_ = 1.0f;
+  filterEnv_ = 1.0f;
+  stepSemis_ = p_[static_cast<size_t>(kStepPitch) + at] + p_[kPitchRandom] * rng_.bipolar();
+}
+
+void ToneLayer::beginChunk(const Guard& guard) {
+  constexpr float dt = kChunk / kSampleRateF;
+  auto glide = [](Smoothed& s) {
+    if (!s.settled()) for (int i = 0; i < kChunk; ++i) s.next();
+    return s.value();
+  };
+
+  // passos
+  const int steps = static_cast<int>(p_[kStepCount]);
+  if (steps > 0) {
+    untilStep_ -= dt;
+    if (untilStep_ <= 0.0) {
+      trigger();
+      step_ = (step_ + 1) % steps;
+      float rate = p_[kStepRate];
+      if (p_[kStepRateTime] > 0.0f) {  // trem que acelera, bola que quica
+        const float t = std::min(1.0f, static_cast<float>(seconds_) / p_[kStepRateTime]);
+        rate *= std::pow(std::max(p_[kStepRateEnd], 0.01f) / std::max(rate, 0.01f), t);
+      }
+      const double period = 1.0 / std::max(rate, 0.01f);
+      untilStep_ += period * (1.0 + p_[kStepJitter] * rng_.bipolar());
+      untilStep_ = std::max(untilStep_, 0.0);
+    }
+    switch (stage_) {
+      case Env::Attack:
+        env_ += dt / std::max(p_[kEnvAttack], dt);
+        if (env_ >= 1.0f) { env_ = 1.0f; stage_ = Env::Hold; }
+        break;
+      case Env::Hold:
+        holdLeft_ -= dt;
+        if (holdLeft_ <= 0.0f) stage_ = Env::Decay;
+        break;
+      case Env::Decay:
+        env_ *= std::exp(-6.9f * dt / std::max(p_[kEnvDecay], dt));
+        if (env_ < 1.0e-5f) { env_ = 0.0f; stage_ = Env::Idle; }
+        break;
+      case Env::Idle: break;
+    }
+    pitchEnv_ *= std::exp(-dt / std::max(p_[kPitchEnvTime], 0.001f));
+    filterEnv_ *= std::exp(-dt / std::max(p_[kFilterEnvTime], 0.001f));
+  }
+
+  // altura
+  double logHz = glide(logHz_);
+  const auto mode = static_cast<SweepMode>(static_cast<int>(p_[kSweepMode]));
+  if (mode != SweepMode::Off) {
+    double t = seconds_ / std::max(p_[kSweepTime], 0.02f);
+    if (mode == SweepMode::Once) t = std::min(t, 1.0);
+    else if (mode == SweepMode::Loop) t -= std::floor(t);
+    else t = 0.5 + 0.5 * idealWave(Wave::Triangle, t * 0.5 - 0.25);
+    const double a = std::log2(std::max(p_[kSweepFrom], 0.1f)), b = std::log2(std::max(p_[kSweepTo], 0.1f));
+    logHz = a + (b - a) * t;
+  }
+  hz_ = std::exp2(logHz);
+  float semis = static_cast<float>(glide(vibDepth_));
+  if (semis != 0.0f) semis *= lfo(static_cast<int>(p_[kVibShape]), vibPos_, p_[kVibRate]);
+  if (p_[kVib2Depth] != 0.0f) semis += p_[kVib2Depth] * lfo(static_cast<int>(p_[kVib2Shape]), vib2Pos_, p_[kVib2Rate]);
+  if (steps > 0) semis += stepSemis_ + p_[kPitchEnv] * pitchEnv_;
+  const double played = std::clamp(semis == 0.0f ? hz_ : hz_ * std::exp2(semis / 12.0), 0.01, 23000.0);
+  const double nextInc = played / kSampleRate;
+  if (inc_ == 0.0) inc_ = nextInc;
+  incStep_ = (nextInc - inc_) / kChunk;
+
+  const double brightest = std::max(played, inc_ * kSampleRate) * (1.0 + p_[kFmIndex] * p_[kFmRatio]);
+  auto pick = [&](const Source& s, WaveTable::Level& a, WaveTable::Level& b, float& mix) {
+    if (s.table == nullptr) return;
+    const int i = s.table->pick(brightest, mix);
+    a = s.table->level(i);
+    b = s.table->level(std::min(i + 1, s.table->levelCount() - 1));
+  };
+  pick(now_, la_, lb_, mix_);
+  if (fade_ > 0.0f) pick(before_, pa_, pb_, mixBefore_);
+
+  // volume e lado
+  float amp = static_cast<float>(glide(gate_) * glide(gain_)) * guard.gain(played);
+  if (steps > 0) amp *= env_ * velocity_;
+  const float depth = static_cast<float>(glide(tremDepth_));
+  if (depth > 0.0f) amp *= 1.0f - depth * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTremShape]), tremPos_, p_[kTremRate]));
+  if (p_[kTrem2Depth] > 0.0f) amp *= 1.0f - p_[kTrem2Depth] * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTrem2Shape]), trem2Pos_, p_[kTrem2Rate]));
+  const float pan = static_cast<float>(glide(pan_));
+  stepL_ = (amp * std::min(1.0f, 1.0f - pan) - ampL_) / kChunk;
+  stepR_ = (amp * std::min(1.0f, 1.0f + pan) - ampR_) / kChunk;
+  widthNow_ = static_cast<float>(glide(width_));
+
+  if (static_cast<int>(p_[kFilterType]) != 0) {
+    float cut = static_cast<float>(glide(filterLog_));
+    if (p_[kFilterLfoDepth] != 0.0f) cut += p_[kFilterLfoDepth] * lfo(static_cast<int>(p_[kFilterLfoShape]), filterPos_, p_[kFilterLfoRate]);
+    if (steps > 0) cut += p_[kFilterEnv] * filterEnv_;
+    coefs_.set(std::exp2(cut), p_[kFilterQ]);
+  }
+
+  seconds_ += dt;
+  vibPos_ += dt * p_[kVibRate];
+  vib2Pos_ += dt * p_[kVib2Rate];
+  tremPos_ += dt * p_[kTremRate];
+  trem2Pos_ += dt * p_[kTrem2Rate];
+  filterPos_ += dt * p_[kFilterLfoRate];
+}
+
+float ToneLayer::noise(Wave w) {
+  const float white = rng_.bipolar();
+  if (w == Wave::WhiteNoise) return white;
+  if (w == Wave::PinkNoise) {  // soma de filtros de Paul Kellet: -3 dB por oitava, com erro abaixo de 0,1 dB
+    b0_ = 0.99886f * b0_ + white * 0.0555179f;
+    b1_ = 0.99332f * b1_ + white * 0.0750759f;
+    b2_ = 0.96900f * b2_ + white * 0.1538520f;
+    b3_ = 0.86650f * b3_ + white * 0.3104856f;
+    b4_ = 0.55000f * b4_ + white * 0.5329522f;
+    b5_ = -0.7616f * b5_ - white * 0.0168980f;
+    const float pink = b0_ + b1_ + b2_ + b3_ + b4_ + b5_ + b6_ + white * 0.5362f;
+    b6_ = white * 0.115926f;
+    return pink * 0.16f;
+  }
+  brown_ = brown_ * 0.9975f + white * 0.045f;  // o pequeno vazamento impede que o som se afaste do zero
+  return brown_;
+}
+
+inline float ToneLayer::sample(const Source& s, double phase, float width) {
+  auto wrap = [](double x) { return x - std::floor(x); };
+  const bool old = &s == &before_;
+  const auto& a = old ? pa_ : la_;
+  const auto& b = old ? pb_ : lb_;
+  const float m = old ? mixBefore_ : mix_;
+  auto look = [&](double p) {
+    const float x = WaveTable::read(a, p);
+    return m > 0.0f ? x + (WaveTable::read(b, p) - x) * m : x;
+  };
+  if (s.wave == Wave::Pulse) {
+    const float scale = 1.0f / std::max(2.0f * width, 2.0f - 2.0f * width);
+    return (look(wrap(phase - width + 0.5)) - look(wrap(phase + 0.5))) * scale;
+  }
+  return look(phase);
+}
+
+void ToneLayer::render(const MixBus& bus, int n, float norm, float normStep, const Guard& guard) {
+  const auto type = static_cast<FilterType>(static_cast<int>(p_[kFilterType]));
+  const float drive = p_[kDrive], sendR = p_[kSendReverb], sendD = p_[kSendDelay];
+  const float ringInc = p_[kRingHz] / kSampleRateF;
+  constexpr float fadeStep = 1.0f / (kFadeSeconds * kSampleRateF);
+  int i = 0;
+  while (i < n) {
+    if (left_ == 0) {
+      beginChunk(guard);
+      left_ = kChunk;
+    }
+    const int end = i + std::min(n - i, left_);
+    left_ -= end - i;
+    const float gainNow = trim(now_.wave), gainBefore = trim(before_.wave);
+    for (; i < end; ++i) {
+      double ph = phase_;
+      if (p_[kFmIndex] != 0.0f) {
+        ph += p_[kFmIndex] / kTwoPi * std::sin(kTwoPi * fmPhase_);
+        ph -= std::floor(ph);
+        fmPhase_ += inc_ * p_[kFmRatio];
+        fmPhase_ -= std::floor(fmPhase_);
+      }
+      float x = gainNow * (now_.table != nullptr ? sample(now_, ph, widthNow_) : noise(now_.wave));
+      if (fade_ > 0.0f) {
+        const float y = gainBefore * (before_.table != nullptr ? sample(before_, ph, widthNow_) : noise(before_.wave));
+        x += (y - x) * smoothstep(fade_);
+        fade_ -= fadeStep;
+      }
+      inc_ += incStep_;
+      phase_ += inc_;
+      if (phase_ >= 1.0) phase_ -= std::floor(phase_);
+      if (p_[kRingDepth] > 0.0f) {
+        x *= 1.0f - p_[kRingDepth] + p_[kRingDepth] * static_cast<float>(std::sin(kTwoPi * ringPhase_));
+        ringPhase_ += ringInc;
+        if (ringPhase_ >= 1.0) ringPhase_ -= 1.0;
+      }
+      if (type != FilterType::Off) x = svf_.tick(coefs_, type, x);
+      if (drive > 0.0f) x = softClip(x * (1.0f + drive * 8.0f)) / (1.0f + drive * 1.2f);
+      ampL_ += stepL_;
+      ampR_ += stepR_;
+      norm += normStep;
+      const float l = x * ampL_ * norm, r = x * ampR_ * norm;
+      bus.left[i] += l;
+      bus.right[i] += r;
+      if (sendR > 0.0f) bus.reverb[i] += (l + r) * 0.5f * sendR;
+      if (sendD > 0.0f) bus.delay[i] += (l + r) * 0.5f * sendD;
+    }
+  }
+}
+
+// ---- gerador ----
+
+ToneGenerator::ToneGenerator() {
+  LayerParams p = defaultLayerParams();
+  for (auto& bank : banks_) {
+    for (size_t i = 0; i < bank.size(); ++i) {
+      p[kOn] = i == 0 ? 1.0f : 0.0f;
+      bank[i].load(p, nullptr, i + 1);
+    }
+  }
+}
+
+void ToneGenerator::setParam(int layer, int id, float value) {
+  if (layer < 0 || layer >= ToneScene::kLayers) return;
+  banks_[static_cast<size_t>(active_)][static_cast<size_t>(layer)].set(id, value);
+}
+
+void ToneGenerator::setCustom(int layer, const WaveTable* table) {
+  if (layer < 0 || layer >= ToneScene::kLayers) return;
+  banks_[static_cast<size_t>(active_)][static_cast<size_t>(layer)].setCustom(table);
+}
+
+void ToneGenerator::loadScene(const ToneScene& scene) {
+  active_ ^= 1;
+  auto& bank = banks_[static_cast<size_t>(active_)];
+  float sum = 0.0f;
+  for (size_t i = 0; i < bank.size(); ++i) {
+    bank[i].load(scene.layers[i], scene.custom[i], i + 1);
+    sum += bank[i].loudness();
+  }
+  norm_[static_cast<size_t>(active_)] = 1.0f / std::max(1.0f, sum);
+  cross_ = power_ > 0.0f ? 0.0f : 1.0f;
+}
+
+void ToneGenerator::play(bool on) {
+  if (on && !playing_ && power_ <= 0.0f) {
+    auto& bank = banks_[static_cast<size_t>(active_)];
+    for (size_t i = 0; i < bank.size(); ++i) bank[i].restart(i + 1);
+  }
+  playing_ = on;
+}
+
+void ToneGenerator::renderBank(Bank& bank, const MixBus& bus, int n, float from, float to, float& norm) {
+  // Várias ondas juntas dividem o espaço: a soma dos volumes nunca passa de 1, sem depender do limitador.
+  float sum = 0.0f;
+  for (const auto& l : bank) sum += l.loudness();
+  const float target = 1.0f / std::max(1.0f, sum);
+  const float next = norm + (target - norm) * std::min(1.0f, static_cast<float>(n) / (0.02f * kSampleRateF));
+  const float start = norm * from, step = (next * to - start) / static_cast<float>(n);
+  for (auto& l : bank) {
+    if (l.audible()) l.render(bus, n, start, step, guard_);
+  }
+  norm = next;
+}
+
+void ToneGenerator::render(const MixBus& bus, int n) {
+  if (silent()) return;
+  const float before = power_;
+  if (playing_) power_ = std::min(1.0f, power_ + static_cast<float>(n) / (powerOn_ * kSampleRateF));
+  else power_ = std::max(0.0f, power_ - static_cast<float>(n) / (kPowerOff * kSampleRateF));
+  const float levelBefore = static_cast<float>(level_.value());
+  for (int i = 0; i < n && !level_.settled(); ++i) level_.next();
+  const float a = smoothstep(before) * levelBefore, b = smoothstep(power_) * static_cast<float>(level_.value());
+
+  const float crossBefore = cross_;
+  cross_ = std::min(1.0f, cross_ + static_cast<float>(n) / (kCrossSeconds * kSampleRateF));
+  const auto on = static_cast<size_t>(active_), off = static_cast<size_t>(active_ ^ 1);
+  renderBank(banks_[on], bus, n, a * std::sin(crossBefore * static_cast<float>(kPi) * 0.5f),
+             b * std::sin(cross_ * static_cast<float>(kPi) * 0.5f), norm_[on]);
+  if (crossBefore < 1.0f) {
+    renderBank(banks_[off], bus, n, a * std::cos(crossBefore * static_cast<float>(kPi) * 0.5f),
+               b * std::cos(cross_ * static_cast<float>(kPi) * 0.5f), norm_[off]);
+  }
+}
+
+}  // namespace ressoa

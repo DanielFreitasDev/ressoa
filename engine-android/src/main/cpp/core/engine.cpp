@@ -1,0 +1,145 @@
+#include "engine.h"
+
+namespace ressoa {
+
+namespace {
+void dropTable(void* p) { delete static_cast<WaveTable*>(p); }
+void dropScene(void* p) { delete static_cast<ToneScene*>(p); }
+}  // namespace
+
+Engine::Engine() {
+  WaveBank::shared();  // monta as tabelas agora, e não na primeira nota
+  kidsA_.set(7600.0f, 0.5412f);  // Butterworth de 4ª ordem
+  kidsB_.set(7600.0f, 1.3066f);
+}
+
+Engine::~Engine() {
+  Command c;
+  while (commands_.pop(c)) apply(c);
+  for (int i = 0; i < retiredCount_; ++i) retired_[static_cast<size_t>(i)].drop(retired_[static_cast<size_t>(i)].ptr);
+  for (const auto* t : drawn_) delete t;
+  collect();
+}
+
+bool Engine::post(const Command& c) {
+  collect();
+  std::lock_guard<std::mutex> lock(producer_);
+  return commands_.push(c);
+}
+
+void Engine::collect() {
+  std::lock_guard<std::mutex> lock(collector_);
+  Garbage g;
+  while (garbage_.pop(g)) g.drop(g.ptr);
+}
+
+void Engine::retire(void* ptr, Deleter drop) {
+  if (ptr == nullptr) return;
+  // Uma troca de onda ainda mistura a antiga por alguns milissegundos: ela só vai embora meio segundo depois.
+  const Garbage g{ptr, drop, now_ + 24000};
+  if (retiredCount_ < static_cast<int>(retired_.size())) retired_[static_cast<size_t>(retiredCount_++)] = g;
+  else garbage_.push(g);
+}
+
+void Engine::sweep() {
+  for (int i = 0; i < retiredCount_;) {
+    auto& g = retired_[static_cast<size_t>(i)];
+    if (g.after <= now_ && garbage_.push(g)) g = retired_[static_cast<size_t>(--retiredCount_)];
+    else ++i;
+  }
+}
+
+void Engine::apply(const Command& c) {
+  switch (c.type) {
+    case Cmd::ToneParam: tone_.setParam(c.a, c.b, static_cast<float>(c.x)); break;
+    case Cmd::ToneWave: {
+      auto* table = static_cast<WaveTable*>(c.ptr);
+      if (c.a < 0 || c.a >= ToneScene::kLayers) {
+        retire(table, dropTable);
+        break;
+      }
+      auto& slot = drawn_[static_cast<size_t>(c.a)];
+      tone_.setCustom(c.a, table);
+      retire(const_cast<WaveTable*>(slot), dropTable);
+      slot = table;
+      break;
+    }
+    case Cmd::ToneScene: {
+      auto* scene = static_cast<ToneScene*>(c.ptr);
+      tone_.loadScene(*scene);
+      for (size_t i = 0; i < drawn_.size(); ++i) {
+        if (drawn_[i] != scene->custom[i]) retire(const_cast<WaveTable*>(drawn_[i]), dropTable);
+        drawn_[i] = scene->custom[i];
+      }
+      retire(scene, dropScene);
+      break;
+    }
+    case Cmd::TonePlay:
+      if ((c.a != 0) != tone_.playing()) {
+        events_.push({now_ + Limiter::kLatency, static_cast<int32_t>(c.a != 0 ? EventType::ToneOn : EventType::ToneOff), 0, 0,
+                      static_cast<float>(tone_.mainHz()), 0.0f, 0.0f});
+      }
+      tone_.play(c.a != 0);
+      break;
+    case Cmd::ToneLevel: tone_.setLevel(static_cast<float>(c.x)); break;
+    case Cmd::Guard: tone_.setGuard({static_cast<float>(c.x), static_cast<float>(c.y), c.a != 0}); break;
+    case Cmd::ToneRamp: tone_.setRampSeconds(static_cast<float>(c.x)); break;
+    case Cmd::Kids:
+      kids_ = c.a != 0;
+      if (c.x > 0.0) kidsCap_ = static_cast<float>(c.x);
+      break;
+    case Cmd::Eco: eco_ = c.a != 0; break;
+  }
+}
+
+void Engine::block(int n) {
+  l_.fill(0.0f);
+  r_.fill(0.0f);
+  reverb_.fill(0.0f);
+  delay_.fill(0.0f);
+  const MixBus bus{l_.data(), r_.data(), reverb_.data(), delay_.data()};
+  tone_.render(bus, n);
+
+  const float kidsTo = kids_ ? 1.0f : 0.0f;
+  if (kids_ || kidsMix_ > 0.0f) {
+    const float step = 1.0f / (0.05f * kSampleRateF);
+    for (int i = 0; i < n; ++i) {
+      kidsMix_ = kidsMix_ < kidsTo ? std::min(kidsTo, kidsMix_ + step) : std::max(kidsTo, kidsMix_ - step);
+      const auto at = static_cast<size_t>(i);
+      const float l = kidsFilter_[1].tick(kidsB_, FilterType::LowPass, kidsFilter_[0].tick(kidsA_, FilterType::LowPass, l_[at])) * kidsCap_;
+      const float r = kidsFilter_[3].tick(kidsB_, FilterType::LowPass, kidsFilter_[2].tick(kidsA_, FilterType::LowPass, r_[at])) * kidsCap_;
+      l_[at] += (l - l_[at]) * kidsMix_;
+      r_[at] += (r - r_[at]) * kidsMix_;
+    }
+  }
+
+  const float g = limiter_.process(l_.data(), r_.data(), n);
+  limiterGain_.store(g, std::memory_order_relaxed);
+  if (eco_) history_.skip(n);
+  else history_.write(l_.data(), r_.data(), n);
+}
+
+void Engine::render(float* out, int frames) noexcept RESSOA_RT {
+  const FlushDenormals guard;
+  Command c;
+  while (commands_.pop(c)) apply(c);
+  if (retiredCount_ > 0) sweep();
+
+  int done = 0;
+  while (done < frames) {
+    const int n = std::min(kMaxBlock, frames - done);
+    block(n);
+    for (int i = 0; i < n; ++i) {
+      out[(done + i) * 2] = l_[static_cast<size_t>(i)];
+      out[(done + i) * 2 + 1] = r_[static_cast<size_t>(i)];
+    }
+    done += n;
+    now_ += n;
+  }
+  quiet_ = tone_.silent() ? std::min(quiet_ + frames, 1 << 24) : 0;
+  idle_.store(quiet_ > 48000, std::memory_order_relaxed);
+  toneHz_.store(tone_.silent() ? 0.0 : tone_.mainHz(), std::memory_order_relaxed);
+  frames_.store(now_, std::memory_order_release);
+}
+
+}  // namespace ressoa
