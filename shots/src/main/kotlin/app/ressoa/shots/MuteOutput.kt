@@ -3,6 +3,7 @@ package app.ressoa.shots
 import android.content.Context
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.EngineOutput
+import app.ressoa.engine.SampleSource
 import app.ressoa.engine.SoundBank
 import app.ressoa.playback.SoundHub
 import kotlinx.coroutines.CoroutineScope
@@ -30,5 +31,9 @@ class MuteOutput(private val engine: AudioEngine) : EngineOutput {
     override fun close() = Unit
 }
 
-/** Um [SoundHub] mudo, só com os sons de síntese: as gravações não entram nos testes de tela. */
-fun muteHub(context: Context, scope: CoroutineScope) = SoundHub(context, scope, SoundBank({ throw IOException("sem gravações: $it") }), ::MuteOutput)
+/** Um [SoundHub] mudo. Os instrumentos gravados entram vazios: abrir as gravações não faz falta a uma tela e demora. */
+fun muteHub(context: Context, scope: CoroutineScope) = SoundHub(context, scope, SoundBank(noRecordings), ::MuteOutput)
+
+private val noRecordings = SampleSource { path ->
+    if (path.endsWith("/map.json")) """{"zones":[],"pieces":[]}""".byteInputStream() else throw IOException("sem gravações: $path")
+}

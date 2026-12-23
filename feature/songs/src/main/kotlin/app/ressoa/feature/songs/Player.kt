@@ -1,0 +1,399 @@
+package app.ressoa.feature.songs
+
+import android.os.SystemClock
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.FitText
+import app.ressoa.design.PlateKey
+import app.ressoa.design.PlateRow
+import app.ressoa.design.PlateSheet
+import app.ressoa.design.PlateSizes
+import app.ressoa.design.PlateTabs
+import app.ressoa.design.PlayDisc
+import app.ressoa.design.QuietAction
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
+import app.ressoa.design.RessoaType
+import app.ressoa.design.Ribbon
+import app.ressoa.design.SongShape
+import app.ressoa.design.StageArea
+import app.ressoa.design.StageFrame
+import app.ressoa.design.TimbreShape
+import app.ressoa.engine.WaveKind
+import app.ressoa.playback.Deck
+import app.ressoa.playback.DeckState
+import app.ressoa.playback.Layer
+import app.ressoa.playback.PlayOrder
+import app.ressoa.songs.CatalogSong
+import app.ressoa.songs.SongCategory
+import app.ressoa.theory.Song
+import app.ressoa.theory.TempoMap
+import app.ressoa.theory.skins.Skin
+import app.ressoa.theory.vary.RhythmChange
+import app.ressoa.visual.android.rememberStageIsland
+import app.ressoa.visual.android.stageIsland
+import kotlinx.coroutines.delay
+import kotlin.math.abs
+import kotlin.math.ceil
+
+/** O que está aberto: uma música em notas ou um arquivo do celular. */
+@Composable
+internal fun Player(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) =
+    if (state.front === state.files) FilePlayer(state, glow, onFullScreen) else SongPlayer(state, glow, onFullScreen)
+
+/** A armação dos dois tocadores: palco, teclas do teclado físico e o timer de dormir. */
+@Composable
+private fun PlayerFrame(state: SongsState, deck: Deck, onFullScreen: () -> Unit, controls: @Composable (sizes: PlateSizes, panel: Modifier, onSleep: () -> Unit) -> Unit) {
+    val focus = remember { FocusRequester() }
+    var sleeping by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Box(Modifier.fillMaxSize()) {
+        StageFrame(
+            Modifier.onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (event.key) {
+                    Key.Spacebar -> deck.toggle()
+                    Key.DirectionRight -> deck.seek(deck.position() + 5)
+                    Key.DirectionLeft -> deck.seek(deck.position() - 5)
+                    else -> return@onKeyEvent false
+                }
+                true
+            }.focusRequester(focus).focusable(),
+            stage = { StageArea(onFullScreen, it) },
+        ) { sizes, clear -> Column(horizontalAlignment = Alignment.CenterHorizontally) { controls(sizes, clear) { sleeping = true } } }
+        SleepSheet(state, sleeping) { sleeping = false }
+    }
+}
+
+/** Uma música aberta: o título pousado na areia, a fita, as abas e o disco. */
+@Composable
+private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) {
+    val deck by state.deck.state.collectAsStateWithLifecycle()
+    val playing by state.deck.playing.collectAsStateWithLifecycle()
+    val song = state.find(deck.cue?.id)
+    val title = song?.title?.get(Ressoa.english) ?: deck.cue?.title.orEmpty()
+    val panels = remember(song) {
+        PlayerPanel.entries.filter { (it != PlayerPanel.LIVE || song?.category == SongCategory.ELECTRONIC) && (it != PlayerPanel.ABOUT || song != null) }
+    }
+    val panel = state.panel.takeIf { it in panels } ?: PlayerPanel.SKIN
+    PlayerFrame(state, state.deck, onFullScreen) { sizes, clear, onSleep ->
+        Title(title, sizes)
+        Column(clear, horizontalAlignment = Alignment.CenterHorizontally) {
+            val tall = panel == PlayerPanel.LIVE || panel == PlayerPanel.ALONG || panel == PlayerPanel.ABOUT
+            SupportLine(state, deck, song, title, panel, sizes)
+            // Deitado, o piano e a ficha precisam da altura da fita.
+            if (!(sizes.short && tall)) SongTape(state, deck, glow)
+            PlateTabs(panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs)
+            val height by animateDpAsState(if (tall) sizes.strip * 2.2f else sizes.strip, spring(dampingRatio = 0.86f, stiffness = 500f), label = "faixa")
+            AnimatedContent(
+                panel, Modifier.fillMaxWidth().height(height),
+                transitionSpec = {
+                    val side = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(tween(200)) { side * it / 5 } + fadeIn(tween(180))) togetherWith
+                        (slideOutHorizontally(tween(160)) { -side * it / 5 } + fadeOut(tween(90)))
+                },
+                label = "aba",
+            ) { shown ->
+                when (shown) {
+                    PlayerPanel.LIVE -> LivePanel(state, glow)
+                    PlayerPanel.SKIN -> SkinPanel(state, deck, glow)
+                    PlayerPanel.VARY -> VaryPanel(state, deck, glow)
+                    PlayerPanel.LAYERS -> LayersPanel(state, deck, playing)
+                    PlayerPanel.TEMPO -> TempoPanel(state, deck, glow)
+                    PlayerPanel.ALONG -> AlongPanel(state)
+                    PlayerPanel.ABOUT -> if (song != null) AboutPanel(song)
+                }
+            }
+            Transport(state, state.deck, playing, deck.skin.shape, glow, sizes, onSleep)
+        }
+    }
+}
+
+/** Um arquivo do celular aberto: a fita é o volume dele, e os controles ao vivo ficam sempre à mão. */
+@Composable
+private fun FilePlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) {
+    val m = Ressoa.material
+    val deck by state.files.state.collectAsStateWithLifecycle()
+    val playing by state.files.playing.collectAsStateWithLifecycle()
+    val volume = rememberVolume(state, deck.cue?.uri)
+    PlayerFrame(state, state.files, onFullScreen) { sizes, clear, onSleep ->
+        Title(deck.cue?.title.orEmpty(), sizes)
+        Column(clear, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+                val text = if (deck.failed) stringResource(R.string.player_failed) else deck.cue?.artist.orEmpty()
+                FitText(text, RessoaType.readout, if (deck.failed) m.warning else m.resting, Modifier.weight(1f))
+                QuietAction(
+                    stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, Modifier.wrapContentHeight(unbounded = true),
+                    bare = LocalDensity.current.fontScale > 1.4f,
+                )
+            }
+            val total = deck.cue?.seconds ?: 0.0
+            val shape = remember(volume) { SongShape(FloatArray(TAPE_BARS) { it / TAPE_BARS.toFloat() }, tapeBars(volume), emptyList()) }
+            val now = state.files.state.collectAsStateWithLifecycle()
+            Tape(shape, { now.value.seconds }, total, state.files, glow)
+            FilePanel(state, glow, Modifier.fillMaxWidth().height(sizes.strip * 2.2f))
+            Transport(state, state.files, playing, WaveKind.SINE, glow, sizes, onSleep)
+        }
+    }
+}
+
+/** Uma barra a cada 4 dp, mais ou menos, na largura de um celular em pé. */
+private const val TAPE_BARS = 80
+
+private fun tapeBars(volume: FloatArray?): FloatArray {
+    val full = volume ?: return FloatArray(TAPE_BARS)
+    return FloatArray(TAPE_BARS) { i -> (full[i * full.size / TAPE_BARS] + full[(i * full.size + full.size / 2) / TAPE_BARS]) / 2 }
+}
+
+/** Uma ou duas linhas, encolhendo só se não couber. A areia corre rente às letras. */
+@Composable
+private fun Title(text: String, sizes: PlateSizes) {
+    val style = RessoaType.material.headlineLarge
+    val island = rememberStageIsland()
+    val smallest = with(LocalDensity.current) { 17.dp.toSp() }
+    Box(Modifier.fillMaxWidth().heightIn(max = sizes.number * 1.25f).padding(start = 20.dp, end = 20.dp, bottom = 2.dp), Alignment.BottomStart) {
+        Text(
+            text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
+            color = Ressoa.material.grain, style = style, autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            onTextLayout = { layout -> island.resize((0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f) },
+        )
+    }
+}
+
+/** De quem é a música, a estrela e, à direita, o que dá para fazer na aba aberta. */
+@Composable
+private fun SupportLine(state: SongsState, deck: DeckState, song: CatalogSong?, title: String, panel: PlayerPanel, sizes: PlateSizes) {
+    val m = Ressoa.material
+    val favorites by state.favorites.collectAsStateWithLifecycle()
+    // Abrir instrumentos gravados leva um instante: só avisa se passar de meio segundo.
+    val slow by produceState(false, deck.loading) {
+        value = false
+        if (deck.loading) {
+            delay(500)
+            value = true
+        }
+    }
+    val text = when {
+        deck.failed -> stringResource(R.string.player_failed)
+        slow -> stringResource(R.string.player_loading)
+        song != null -> detail(song)
+        else -> deck.cue?.artist.orEmpty()
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            FitText(text, RessoaType.readout, if (deck.failed) m.warning else m.resting, Modifier.weight(1f, fill = false))
+            if (song != null) FavoriteStar(song.id in favorites, { state.toggleFavorite(song.id) }, Modifier.wrapContentHeight(unbounded = true))
+        }
+        // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
+        val action = Modifier.wrapContentHeight(unbounded = true)
+        val bare = LocalDensity.current.fontScale > 1.4f
+        when {
+            panel == PlayerPanel.VARY && deck.variation != null -> KeepAction(state, deck, title, bare, action)
+            panel == PlayerPanel.ALONG -> {
+                val off = Layer.MELODY in deck.silent
+                QuietAction(
+                    stringResource(if (off) R.string.along_melody_on else R.string.along_melody_off), if (off) RessoaIcons.Volume else RessoaIcons.Mute,
+                    { state.deck.setLayer(Layer.MELODY, off) }, action, bare,
+                )
+            }
+            else -> QuietAction(stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, action, bare)
+        }
+    }
+}
+
+/** Guarda a variação em Minhas músicas e confirma ali mesmo. */
+@Composable
+private fun KeepAction(state: SongsState, deck: DeckState, title: String, bare: Boolean, modifier: Modifier) {
+    var kept by remember(deck.variation) { mutableStateOf(false) }
+    val rhythm = deck.variation?.rhythm ?: RhythmChange.KEEP
+    val how = if (rhythm == RhythmChange.KEEP) stringResource(R.string.vary_plain) else rhythmName(rhythm).lowercase()
+    val name = stringResource(R.string.vary_name, title, how)
+    if (kept) {
+        QuietAction(stringResource(R.string.vary_kept), RessoaIcons.Check, {}, modifier, bare)
+    } else {
+        QuietAction(stringResource(R.string.vary_keep), RessoaIcons.Save, { state.keep(name) { kept = true } }, modifier, bare)
+    }
+}
+
+/** A fita da música em notas, com as seções e o trecho que se repete. */
+@Composable
+private fun SongTape(state: SongsState, deck: DeckState, glow: State<Color>) {
+    val english = Ressoa.english
+    val song = deck.song ?: deck.original
+    val shape = remember(song, english) { song?.let { SongShape.of(it, english) } ?: SongShape(FloatArray(1), FloatArray(1), emptyList()) }
+    val position = state.player.position.collectAsStateWithLifecycle()
+    val transport by state.player.state.collectAsStateWithLifecycle()
+    val loop = remember(song, transport.loop) { song?.let { s -> transport.loop?.let { LoopScale(s).fraction(it) } } }
+    Tape(shape, { position.value.seconds }, song?.seconds ?: 0.0, state.deck, glow, loop) { range ->
+        song?.let { LoopScale(it).ticks(range) }?.let { state.player.setLoop(it.first, it.last + 1) }
+    }
+}
+
+/** A fita com o tempo dos dois lados. */
+@Composable
+private fun Tape(
+    shape: SongShape, seconds: () -> Double, total: Double, deck: Deck, glow: State<Color>, loop: ClosedFloatingPointRange<Float>? = null,
+    onLoop: ((ClosedFloatingPointRange<Float>) -> Unit)? = null,
+) {
+    val second = { seconds().coerceIn(0.0, total).toInt() }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Clock(second, RessoaType.narrow)
+        Ribbon(
+            shape, { if (total > 0) (seconds() / total).toFloat() else 0f }, { deck.seek(it * total) }, { glow.value },
+            stringResource(R.string.player_ribbon), stringResource(R.string.player_time, clock(second()), clock(total.toInt())), Modifier.weight(1f),
+            loop = loop, onLoop = onLoop,
+        )
+        Text(clock(total.toInt()), style = RessoaType.narrow, color = Ressoa.material.resting, maxLines = 1)
+    }
+}
+
+/** Só este texto recompõe a cada segundo. */
+@Composable
+private fun Clock(seconds: () -> Int, style: androidx.compose.ui.text.TextStyle) = Text(clock(seconds()), style = style, color = Ressoa.material.grain, maxLines = 1)
+
+internal fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
+
+/** Vai e volta entre tiques e lugares da fita, sempre em começo de compasso. */
+private class LoopScale(song: Song) {
+    private val map = TempoMap(song)
+    private val total = map.seconds(song.lengthTicks).coerceAtLeast(0.001)
+    private val bars = map.barStarts(song.lengthTicks) + song.lengthTicks
+
+    fun fraction(ticks: IntRange) = (map.seconds(ticks.first) / total).toFloat()..(map.seconds(ticks.last + 1) / total).toFloat()
+
+    fun ticks(range: ClosedFloatingPointRange<Float>): IntRange? {
+        fun bar(at: Float) = bars.minBy { abs(map.seconds(it) / total - at) }
+        return (bar(range.start) until bar(range.endInclusive)).takeIf { !it.isEmpty() }
+    }
+}
+
+/** O disco, com a ordem da fila de um lado e o timer de dormir do outro. */
+@Composable
+private fun Transport(state: SongsState, deck: Deck, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, onSleep: () -> Unit) {
+    val side = Modifier.fillMaxWidth()
+    Row(Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {
+            PlateKey("", deck::previous, side.weight(1f), stringResource(R.string.player_previous), RessoaIcons.Previous)
+            OrderKey(deck, side.weight(1f))
+        }
+        PlayDisc(
+            playing, remember(wave) { TimbreShape.of(wave) }, glow,
+            stringResource(if (playing) R.string.player_pause else R.string.player_play), deck::toggle, Modifier.padding(horizontal = 12.dp), sizes.pads,
+        )
+        Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {
+            PlateKey("", deck::next, side.weight(1f), stringResource(R.string.player_next), RessoaIcons.Next)
+            val left = sleepMinutes(state)
+            PlateKey(
+                left?.let { stringResource(R.string.sleep_left, it) } ?: stringResource(R.string.sleep), onSleep, side.weight(1f),
+                left?.let { stringResource(R.string.sleep_left_spoken, it) } ?: stringResource(R.string.sleep_title), RessoaIcons.Moon, left != null, accent = { glow.value },
+            )
+        }
+    }
+}
+
+/** Uma tecla para as três ordens: na sequência, aleatória e só esta. */
+@Composable
+private fun OrderKey(deck: Deck, modifier: Modifier) {
+    val order by deck.order.collectAsStateWithLifecycle()
+    val (label, icon) = when (order) {
+        PlayOrder.LIST -> R.string.order_all to RessoaIcons.InOrder
+        PlayOrder.SHUFFLE -> R.string.order_shuffle to RessoaIcons.Shuffle
+        PlayOrder.SAME -> R.string.order_one to RessoaIcons.RepeatOne
+    }
+    PlateKey(stringResource(label), { deck.setOrder(PlayOrder.entries[(order.ordinal + 1) % PlayOrder.entries.size]) }, modifier, icon = icon)
+}
+
+/** A forma do disco é a do timbre: a roupagem escolhe a onda que mais lembra o som dela. */
+private val Skin.shape: WaveKind
+    get() = when (this) {
+        Skin.INSTRUMENTS -> WaveKind.TRIANGLE
+        Skin.PURE_WAVES -> WaveKind.SINE
+        Skin.CHIPTUNE -> WaveKind.SQUARE
+        Skin.MUSIC_BOX -> WaveKind.PULSE
+        Skin.ELECTRONIC -> WaveKind.SAW_UP
+        Skin.SPEAKER_SHAKER -> WaveKind.HALF_SINE
+    }
+
+/** Minutos que faltam para o som sumir, ou nulo sem timer. */
+@Composable
+private fun sleepMinutes(state: SongsState): Int? {
+    val at by state.sleepAt.collectAsStateWithLifecycle()
+    val left by produceState<Int?>(null, at) {
+        val end = at
+        value = null
+        while (end != null) {
+            value = ceil((end - SystemClock.elapsedRealtime()) / 60_000.0).toInt().coerceAtLeast(1)
+            delay(5_000)
+        }
+    }
+    return left
+}
+
+@Composable
+private fun SleepSheet(state: SongsState, visible: Boolean, onDismiss: () -> Unit) {
+    val at by state.sleepAt.collectAsStateWithLifecycle()
+    PlateSheet(visible, stringResource(R.string.sleep_title), onDismiss) {
+        Column(Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState())) {
+            if (at != null) PlateRow(stringResource(R.string.sleep_off), onClick = { state.sleepIn(null); onDismiss() }, end = {})
+            for (minutes in SLEEP_MINUTES) {
+                PlateRow(
+                    stringResource(R.string.sleep_minutes, minutes), onClick = { state.sleepIn(minutes); onDismiss() }, last = minutes == SLEEP_MINUTES.last(), end = {},
+                )
+            }
+        }
+    }
+}
+
+private val SLEEP_MINUTES = listOf(10, 20, 30, 45, 60)

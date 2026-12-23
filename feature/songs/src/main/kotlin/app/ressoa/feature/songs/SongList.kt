@@ -1,0 +1,212 @@
+package app.ressoa.feature.songs
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.Contour
+import app.ressoa.design.Outline
+import app.ressoa.design.PlateTabs
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
+import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
+import app.ressoa.design.engravedLine
+import app.ressoa.songs.CatalogSong
+import app.ressoa.songs.SongCategory
+import app.ressoa.theory.Note
+
+/** A lista gravada na placa: uma aba por família de músicas e uma linha por música, com o contorno do tema no lugar da capa. */
+@Composable
+internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier = Modifier) {
+    val english = Ressoa.english
+    val favorites by state.favorites.collectAsStateWithLifecycle()
+    val deck by state.deck.state.collectAsStateWithLifecycle()
+    val shelves = remember(state.songs, favorites) { Shelf.entries.filter { it == Shelf.PHONE || state.on(it, favorites).isNotEmpty() } }
+    if (state.songs.isEmpty()) return
+    // A última favorita saiu: a aba dela some, e a lista volta para a primeira.
+    LaunchedEffect(shelves) { if (state.shelf !in shelves) state.shelf = shelves.first() }
+    val shelf = state.shelf.takeIf { it in shelves } ?: shelves.first()
+    val progress = songProgress(state)
+    Column(modifier.fillMaxSize()) {
+        PlateTabs(
+            shelves.map { shelfName(it) }, shelves.indexOf(shelf), { state.shelf = shelves[it] }, { glow.value },
+            height = maxOf(44.dp, 26.dp * LocalDensity.current.fontScale),
+        )
+        if (shelf == Shelf.PHONE) return@Column PhoneShelf(state, glow)
+        val list = remember(state.songs, favorites, shelf) { state.on(shelf, favorites) }
+        key(shelf) {
+            LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), state.scroll.getValue(shelf)) {
+                var category: SongCategory? = null
+                list.forEachIndexed { i, song ->
+                    if (shelf == Shelf.BRAZIL && song.category != category) {
+                        category = song.category
+                        val children = song.category == SongCategory.CHILDREN
+                        item(song.category, { GridItemSpan(maxLineSpan) }) { Heading(stringResource(if (children) R.string.songs_nursery else R.string.songs_salon)) }
+                    }
+                    item(song.id, contentType = "música") {
+                        val current = deck.cue?.id == song.id
+                        SongRow(
+                            song, english, current, song.id in favorites, if (current) progress else NOWHERE, { glow.value },
+                            onPlay = { state.play(list, i, english) }, onFavorite = { state.toggleFavorite(song.id) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val NOWHERE = { 0f }
+
+/** Quanto da música aberta já passou, de 0 a 1. */
+@Composable
+internal fun songProgress(state: SongsState): () -> Float {
+    val position = state.player.position.collectAsStateWithLifecycle()
+    val deck by state.deck.state.collectAsStateWithLifecycle()
+    val total = remember(deck.song) { deck.song?.seconds ?: 0.0 }
+    return remember(total) { { if (total > 0) (position.value.seconds / total).toFloat().coerceIn(0f, 1f) else 0f } }
+}
+
+@Composable
+private fun shelfName(shelf: Shelf): String = stringResource(
+    when (shelf) {
+        Shelf.FAVORITES -> R.string.shelf_favorites
+        Shelf.CLASSICAL -> R.string.shelf_classical
+        Shelf.CHRISTMAS -> R.string.shelf_christmas
+        Shelf.BRAZIL -> R.string.shelf_brazil
+        Shelf.WORLD -> R.string.shelf_world
+        Shelf.ELECTRONIC -> R.string.shelf_electronic
+        Shelf.PHONE -> R.string.shelf_phone
+    },
+)
+
+@Composable
+private fun Heading(text: String) {
+    Text(
+        text, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 6.dp).semantics { heading() },
+        style = RessoaType.material.titleSmall, color = Ressoa.material.resting,
+    )
+}
+
+/** Uma música. O risco na borda e o contorno colorido marcam a que está aberta. */
+@Composable
+private fun SongRow(
+    song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, progress: () -> Float, accent: () -> Color, onPlay: () -> Unit, onFavorite: () -> Unit,
+) {
+    val big = LocalDensity.current.fontScale > 1.4f
+    ListRow(current, accent, onPlay) {
+        Text(
+            song.number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
+            textAlign = TextAlign.End, maxLines = 1,
+        )
+        TwoLines(song.title.get(english), detail(song), Modifier.weight(1f).padding(start = 12.dp, end = 10.dp))
+        Contour(remember(song) { song.contour() }, Modifier.size(if (big) 56.dp else 84.dp, 28.dp), 2.2.dp, progress)
+        FavoriteStar(favorite, onFavorite)
+    }
+}
+
+/** Uma linha gravada na placa, com o risco colorido na borda quando é a que está aberta. */
+@Composable
+internal fun ListRow(current: Boolean, accent: () -> Color, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    val m = Ressoa.material
+    val touch = remember { MutableInteractionSource() }
+    val down by touch.collectIsPressedAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                if (down) drawRect(m.raised.copy(alpha = 0.6f))
+                engravedLine(m, size.height - 1.dp.toPx())
+                if (current) drawLine(accent(), Offset(1.5.dp.toPx(), size.height * 0.24f), Offset(1.5.dp.toPx(), size.height * 0.76f), 3.dp.toPx(), StrokeCap.Round)
+            }
+            .clickable(touch, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { selected = current }
+            .heightIn(min = 60.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** Nome e detalhe de uma linha da lista. Com a letra grande do Android, ganham mais linhas em vez de encolher. */
+@Composable
+internal fun TwoLines(title: String, detail: String, modifier: Modifier) {
+    val m = Ressoa.material
+    val big = LocalDensity.current.fontScale > 1.4f
+    Column(modifier.padding(vertical = 8.dp)) {
+        if (big) {
+            Text(title, style = RessoaType.material.titleMedium, color = m.grain, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        } else {
+            SnugText(title, RessoaType.titleCuts, m.grain)
+        }
+        Text(detail, style = RessoaType.material.bodySmall, color = m.resting, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Compositor e ano; nas eletrônicas, também o andamento, que é como quem dança escolhe. */
+@Composable
+internal fun detail(song: CatalogSong): String = when {
+    song.bpm > 0 -> stringResource(R.string.songs_detail_electronic, song.composer, styleName(song.style), song.bpm)
+    // "Tradicional brasileiro" já diz que não se sabe quando nasceu.
+    "tradicional" in song.year -> song.composer
+    else -> stringResource(R.string.songs_detail, song.composer, song.year)
+}
+
+@Composable
+internal fun FavoriteStar(on: Boolean, onChange: () -> Unit, modifier: Modifier = Modifier) {
+    val m = Ressoa.material
+    val description = stringResource(R.string.songs_favorite)
+    Icon(
+        if (on) RessoaIcons.StarFilled else RessoaIcons.Star, null,
+        modifier
+            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) { onChange() }
+            .semantics { contentDescription = description }
+            .padding(14.dp)
+            .size(20.dp),
+        tint = if (on) m.grain else m.resting,
+    )
+}
+
+/** O contorno que vem no catálogo, pronto para desenhar. */
+internal fun CatalogSong.contour(): Outline {
+    val notes = outline.chunked(3).map { (start, length, pitch) -> Note(start, length, pitch, 100) }
+    return Outline.of(notes, 0, notes.maxOfOrNull { it.end } ?: 1)
+}
