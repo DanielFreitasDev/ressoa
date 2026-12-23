@@ -1,0 +1,54 @@
+{
+ "fonte": "084-parabens-a-voce",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "25",
+   "em": 2400,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "25",
+   "em": 13920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "25",
+   "em": 25440,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "25",
+   "em": 36960,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
