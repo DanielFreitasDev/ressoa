@@ -5,21 +5,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import app.ressoa.design.RessoaTheme
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Mood
+import app.ressoa.theory.compose.Styles
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -195,4 +203,22 @@ class CreateUiTest {
         tap("Melodia")
         assertTrue(Layer.MELODY in app.deck.state.value.silent)
     }
+
+    @Test
+    fun `o nome escrito durante a composicao vai para a musica que estava na tela`() {
+        val named = app.song.id
+        tap("Compor")
+        tap("Salvar")
+        compose.onNode(hasSetTextAction()).performTextReplacement("A de antes")
+        wait("a nova abrir") { state.writing == null && state.song?.id != named }
+        app.ready()
+        settle()
+        val fresh = app.song.title
+        tap("Pronto")
+        wait("salvar") { app.library.isNotEmpty() }
+        assertEquals(listOf(named to "A de antes"), app.library.map { it.id to it.title })
+        assertEquals(fresh, app.song.title)
+        assertNotNull(runBlocking { app.data.songs.recipe(named) })
+    }
+
 }

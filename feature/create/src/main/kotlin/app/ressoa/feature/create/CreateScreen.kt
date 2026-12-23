@@ -129,11 +129,13 @@ fun CreateScreen(
                 val song = state.song
                 val target = naming
                 if (target != null) {
-                    val titles = library.orEmpty().filter { it.id != target }.map { it.title }
-                    val saved = library.orEmpty().firstOrNull { it.id == target }
-                    val initial = saved?.title ?: freeTitle(song?.title.orEmpty(), titles)
+                    // O nome é desta música, mesmo que outra fique pronta e abra enquanto a pessoa escreve.
+                    val initial = rememberSaveable(target) {
+                        val others = library.orEmpty().filter { it.id != target }.map { it.title }
+                        library.orEmpty().firstOrNull { it.id == target }?.title ?: freeTitle(song?.title.orEmpty(), others)
+                    }
                     NameField(initial, { naming = null }) { name ->
-                        if (saved == null) state.save(name) else state.rename(target, name)
+                        state.rename(target, name)
                         naming = null
                     }
                 } else {

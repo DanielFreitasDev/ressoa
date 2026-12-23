@@ -425,11 +425,11 @@ class CreateState(
         }
     }
 
+    /** Dá nome à música [id] e a guarda, seja ou não a aberta: enquanto se escreve o nome, outra pode ter ficado pronta. */
     fun rename(id: String, title: String) {
-        val now = deck.state.value.original
         if (title.isBlank()) return
-        if (now?.id == id) return save(title)
-        scope.launch { data.songs.rename(id, title) }
+        if (deck.state.value.original?.id == id) return save(title)
+        scope.launch { data.songs.load(id)?.let { data.songs.save(it.copy(title = title.trim())) } }
     }
 
     /** Toca uma da lista. Tocar na que já está aberta pausa e continua. */
