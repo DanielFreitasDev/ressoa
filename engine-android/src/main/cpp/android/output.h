@@ -3,6 +3,7 @@
 
 #include <oboe/Oboe.h>
 
+#include <array>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -34,6 +35,8 @@ class Output : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErr
 
  private:
   bool open(bool live);
+  void close();
+  void report(int xruns);
 
   Engine* engine_;
   std::shared_ptr<oboe::AudioStream> stream_;
@@ -46,8 +49,9 @@ class Output : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErr
   std::atomic<uint32_t> markSeq_{0};
   std::atomic<int64_t> markFrame_{0}, markNanos_{0};
   int64_t streamStart_ = 0;  // amostra do motor em que esta saída começou
-  int64_t written_ = 0;
   int untilMark_ = 0;
+  // Blocos contados pela parte do tempo que o cálculo gastou, de 5% em 5%. Só a thread de áudio escreve, e só se lê depois de fechar.
+  std::array<int64_t, 21> spent_{};
 };
 
 }  // namespace ressoa

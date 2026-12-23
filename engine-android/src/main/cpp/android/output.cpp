@@ -46,22 +46,29 @@ bool Output::open(bool live) {
     stream_->setBufferSizeInFrames(std::max(burst_ * 2, static_cast<int>(kSampleRate * 0.08)));
   }
   streamStart_ = engine_->frames();
-  written_ = 0;
   untilMark_ = 0;
+  spent_.fill(0);
   markSeq_ = 0;
   LOGI("saída aberta: %d Hz, bloco %d, buffer %d de %d, %s, API %s", rate_.load(), burst_.load(), stream_->getBufferSizeInFrames(),
        stream_->getBufferCapacityInFrames(), oboe::convertToText(stream_->getPerformanceMode()), oboe::convertToText(stream_->getAudioApi()));
   return true;
 }
 
+// Conta no registro do Android como foi a saída que fechou: é o que prova, na versão final, que o cálculo coube no tempo.
+void Output::report(int xruns) {
+  int64_t total = 0, sum = 0;
+  for (const int64_t n : spent_) total += n;
+  if (total == 0) return;
+  size_t slice = 0;
+  while (slice + 1 < spent_.size() && (sum += spent_[slice]) * 100 < total * 99) ++slice;
+  LOGI("saída fechada: %lld blocos, %d falhas, 99%% deles prontos em até %zu%% do tempo", static_cast<long long>(total), xruns,
+       (slice + 1) * 5);
+}
+
 bool Output::start(bool live) {
   std::lock_guard<std::mutex> guard(lock_);
   if (stream_ != nullptr && live_ == live && running_) return true;
-  if (stream_ != nullptr) {
-    stream_->stop();
-    stream_->close();
-    stream_.reset();
-  }
+  if (stream_ != nullptr) close();
   live_ = live;
   if (!open(live)) {
     running_ = false;
@@ -74,16 +81,23 @@ bool Output::start(bool live) {
 void Output::stop() {
   std::lock_guard<std::mutex> guard(lock_);
   running_ = false;
-  if (stream_ == nullptr) return;
+  if (stream_ != nullptr) close();
+}
+
+void Output::close() {
   stream_->stop();
+  const auto xruns = stream_->getXRunCount();
   stream_->close();
-  stream_.reset();
   tuner_.reset();
+  stream_.reset();
+  report(xruns ? xruns.value() : 0);
 }
 
 oboe::DataCallbackResult Output::onAudioReady(oboe::AudioStream* stream, void* data, int32_t frames) {
+  const int64_t began = nowNanos();
   engine_->render(static_cast<float*>(data), frames);
-  written_ += frames;
+  const int64_t room = static_cast<int64_t>(frames) * 1000000000LL / static_cast<int64_t>(kSampleRate);
+  ++spent_[static_cast<size_t>(std::min<int64_t>((nowNanos() - began) * 20 / std::max<int64_t>(room, 1), 20))];
   if (tuner_ != nullptr) tuner_->tune();
   untilMark_ -= frames;
   if (untilMark_ <= 0) {
