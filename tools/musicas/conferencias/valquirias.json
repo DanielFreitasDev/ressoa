@@ -54,8 +54,8 @@
    "partes": [
     0
    ],
-   "voz": null,
-   "linha": "inferior",
+   "voz": "2",
+   "linha": "superior",
    "de": "119",
    "ate": "239/2",
    "em": 39600,
@@ -90,7 +90,7 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "247/2",
    "ate": "124",
@@ -126,10 +126,10 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "128",
-   "ate": "513/4",
+   "ate": "257/2",
    "em": 43920,
    "transpoe": 0
   },
@@ -174,8 +174,8 @@
    "partes": [
     0
    ],
-   "voz": null,
-   "linha": "inferior",
+   "voz": "2",
+   "linha": "superior",
    "de": "283/2",
    "ate": "142",
    "em": 50400,
@@ -210,7 +210,7 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "146",
    "ate": "293/2",
@@ -246,10 +246,10 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "301/2",
-   "ate": "603/4",
+   "ate": "151",
    "em": 54720,
    "transpoe": 0
   },
@@ -546,23 +546,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "535/2",
-   "ate": "1071/4",
+   "ate": "270",
    "em": 110880,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "269",
-   "ate": "1077/4",
-   "em": 111600,
    "transpoe": 0
   },
   {
@@ -582,23 +570,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "272",
-   "ate": "1089/4",
+   "ate": "549/2",
    "em": 113040,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "547/2",
-   "ate": "1095/4",
-   "em": 113760,
    "transpoe": 0
   },
   {
@@ -618,23 +594,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "553/2",
-   "ate": "1107/4",
+   "ate": "279",
    "em": 115200,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "278",
-   "ate": "1113/4",
-   "em": 115920,
    "transpoe": 0
   },
   {
@@ -654,23 +618,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "571/2",
-   "ate": "1143/4",
+   "ate": "288",
    "em": 119520,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "287",
-   "ate": "1149/4",
-   "em": 120240,
    "transpoe": 0
   },
   {
@@ -690,23 +642,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "290",
-   "ate": "1161/4",
+   "ate": "585/2",
    "em": 121680,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "583/2",
-   "ate": "1167/4",
-   "em": 122400,
    "transpoe": 0
   },
   {
@@ -726,10 +666,10 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "589/2",
-   "ate": "1179/4",
+   "ate": "297",
    "em": 123840,
    "transpoe": 0
   },
@@ -738,22 +678,10 @@
    "partes": [
     0
    ],
-   "voz": null,
-   "linha": "superior",
-   "de": "296",
-   "ate": "1185/4",
-   "em": 124560,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "559/2",
-   "ate": "1125/4",
+   "ate": "563/2",
    "em": 116640,
    "transpoe": 0
   },
@@ -774,10 +702,10 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "595/2",
-   "ate": "1197/4",
+   "ate": "599/2",
    "em": 125280,
    "transpoe": 0
   },
@@ -810,23 +738,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "607/2",
-   "ate": "1215/4",
-   "em": 128160,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "306",
    "ate": "613/2",
-   "em": 129360,
+   "em": 128160,
    "transpoe": 0
   },
   {
@@ -846,23 +762,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "308",
-   "ate": "1233/4",
-   "em": 130320,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "621/2",
    "ate": "311",
-   "em": 131520,
+   "em": 130320,
    "transpoe": 0
   },
   {
@@ -882,23 +786,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "643/2",
-   "ate": "1287/4",
-   "em": 136800,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "324",
    "ate": "649/2",
-   "em": 138000,
+   "em": 136800,
    "transpoe": 0
   },
   {
@@ -918,23 +810,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "326",
-   "ate": "1305/4",
-   "em": 138960,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "657/2",
    "ate": "329",
-   "em": 140160,
+   "em": 138960,
    "transpoe": 0
   },
   {
@@ -954,23 +834,11 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "625/2",
-   "ate": "1251/4",
+   "ate": "315",
    "em": 132480,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
-   "linha": "superior",
-   "de": "314",
-   "ate": "1257/4",
-   "em": 133200,
    "transpoe": 0
   },
   {
@@ -990,10 +858,10 @@
    "partes": [
     0
    ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "661/2",
-   "ate": "1323/4",
+   "ate": "333",
    "em": 141120,
    "transpoe": 0
   },
@@ -1002,22 +870,10 @@
    "partes": [
     0
    ],
-   "voz": null,
-   "linha": "superior",
-   "de": "332",
-   "ate": "1329/4",
-   "em": 141840,
-   "transpoe": 0
-  },
-  {
-   "arquivo": "a.mxl",
-   "partes": [
-    0
-   ],
-   "voz": null,
+   "voz": "2",
    "linha": "superior",
    "de": "631/2",
-   "ate": "1269/4",
+   "ate": "635/2",
    "em": 133920,
    "transpoe": 0
   },
@@ -1113,8 +969,332 @@
    "voz": null,
    "linha": "superior",
    "de": "1517/2",
-   "ate": "1531/2",
+   "ate": "3035/4",
    "em": 160800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3035/4",
+   "ate": "759",
+   "em": 160920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "759",
+   "ate": "3037/4",
+   "em": 161040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3037/4",
+   "ate": "1519/2",
+   "em": 161160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1519/2",
+   "ate": "3039/4",
+   "em": 161280,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3039/4",
+   "ate": "760",
+   "em": 161400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "760",
+   "ate": "3041/4",
+   "em": 161520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3041/4",
+   "ate": "1521/2",
+   "em": 161640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1521/2",
+   "ate": "3043/4",
+   "em": 161760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3043/4",
+   "ate": "761",
+   "em": 161880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "761",
+   "ate": "3045/4",
+   "em": 162000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3045/4",
+   "ate": "1523/2",
+   "em": 162120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1523/2",
+   "ate": "3047/4",
+   "em": 162240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3047/4",
+   "ate": "762",
+   "em": 162360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "762",
+   "ate": "3049/4",
+   "em": 162480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3049/4",
+   "ate": "1525/2",
+   "em": 162600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1525/2",
+   "ate": "3051/4",
+   "em": 162720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3051/4",
+   "ate": "763",
+   "em": 162840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "763",
+   "ate": "3053/4",
+   "em": 162960,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3053/4",
+   "ate": "1527/2",
+   "em": 163080,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1527/2",
+   "ate": "3055/4",
+   "em": 163200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3055/4",
+   "ate": "764",
+   "em": 163320,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "764",
+   "ate": "3057/4",
+   "em": 163440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3057/4",
+   "ate": "1529/2",
+   "em": 163560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1529/2",
+   "ate": "3059/4",
+   "em": 163680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3059/4",
+   "ate": "765",
+   "em": 163800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "765",
+   "ate": "3061/4",
+   "em": 163920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "3061/4",
+   "ate": "1531/2",
+   "em": 164040,
    "transpoe": 0
   },
   {

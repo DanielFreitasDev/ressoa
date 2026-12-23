@@ -17,6 +17,7 @@ PULSO = F(3, 2)
 COMPASSOS = [1, 6, 11, 12, *range(13, 76), *range(162, 172)]
 FLAUTAS, OBOES, TROMPAS, TEMA_TROMPAS = [0, 1, 2, 3], [4, 5], [13, 14], [15, 16]
 VIOLINOS_1, VIOLINOS_2, VIOLAS, CELOS = 19, 20, 21, 22
+LONGAS = "2"  # a voz da mão direita que segura o tema; a outra toca a mesma nota curta e segue no arpejo
 
 
 def fonte(k: int) -> F:
@@ -58,9 +59,9 @@ def monta() -> Arranjo:
 
     tema: list[Som] = []
 
-    def canta(k: int, x: F, y: F, mao: int | list[int], oitava: int, qual: str = "superior") -> None:
+    def canta(k: int, x: F, y: F, mao: int, oitava: int, qual: str = "superior", voz: str | None = None) -> None:
         nonlocal tema
-        tema += a.melodia(fonte(k) + F(x), fonte(k) + F(y), n(k) + F(x), mao, transpoe=oitava, qual=qual)
+        tema += a.melodia(fonte(k) + F(x), fonte(k) + F(y), n(k) + F(x), mao, transpoe=oitava, qual=qual, voz=voz)
 
     # a anacruse e o primeiro tema, na mão esquerda de Tausig, duas oitavas acima: a altura das trompas de Wagner
     canta(12, 4, BARRA, 1, 24)
@@ -69,13 +70,13 @@ def monta() -> Arranjo:
     # a resposta em Mi menor, que passa de uma mão para a outra
     for k in (27, 32):
         canta(k, 0, PULSO, 1, 24)
-        canta(k, PULSO, 2, 0, 24, "inferior")
+        canta(k, PULSO, 2, 0, 24, voz=LONGAS)
         canta(k, 4, BARRA, 1, 12)
         canta(k + 1, 0, PULSO, 1, 12)
-        canta(k + 1, PULSO, 2, 0, 12)
+        canta(k + 1, PULSO, 2, 0, 12, voz=LONGAS)
         canta(k + 1, 4, BARRA, 1, 12)
         canta(k + 2, 0, PULSO, 1, 12)
-        canta(k + 2, PULSO, F(7, 4), 0, 0)
+        canta(k + 2, PULSO, 2, 0, 0, voz=LONGAS)
         canta(k + 2, 3, F(13, 4), 1, 12)
         canta(k + 3, 0, PULSO, 0, 0)
     canta(30, PULSO, 2, 1, 12)
@@ -101,20 +102,17 @@ def monta() -> Arranjo:
     canta(59, 4, BARRA, 0, 0)
     for k in (60, 61, 62, 64, 65, 66):
         canta(k, 0, PULSO, 1, 12)
-        canta(k, PULSO, F(7, 4), 0, 0)
-        canta(k, 3, F(13, 4), 0, 0)
+        canta(k, PULSO, 4, 0, 0, voz=LONGAS)
     for k, oitava in ((63, 24), (67, 12)):
-        canta(k, 0, F(7, 4), 0, 0)
+        canta(k, 0, 2, 0, 0, voz=LONGAS)
         canta(k, 4, BARRA, 1, oitava)
     for k in (68, 69, 72, 73):
         canta(k, 0, PULSO, 1, 12)
-        canta(k, PULSO, F(7, 4), 0, 0)
-        canta(k, 4, BARRA, 0, 0)
+        canta(k, PULSO, BARRA, 0, 0, voz=LONGAS)
     for k, oitava in ((70, 12), (74, 24)):
         canta(k, 0, PULSO, 1, oitava)
-        canta(k, PULSO, F(7, 4), 0, 0)
-        canta(k, 3, F(13, 4), 0, 0)
-    canta(71, 0, F(7, 4), 0, 0)
+        canta(k, PULSO, 4, 0, 0, voz=LONGAS)
+    canta(71, 0, 2, 0, 0, voz=LONGAS)
     canta(71, 4, BARRA, 1, 12)
     canta(75, 0, BARRA, 0, -12)
     # a cadência: a escada desce, volta e sobe por semitons até o último Si
@@ -123,7 +121,10 @@ def monta() -> Arranjo:
     canta(164, 0, F(1, 4), 0, 0)
     canta(164, PULSO, BARRA * 2, 0, 0)
     canta(166, 0, BARRA * 3, 0, 12)
-    canta(169, 2, BARRA * 2, 1, 0)
+    # as mãos se alternam em oitavas, e a escada é a nota que as duas têm em comum: a de cima na esquerda, a de baixo na direita
+    for j in range(8, 36):
+        mao_esquerda = j % 2 == 0 or j == 9  # a primeira nota fora do tempo ainda está escrita na esquerda
+        canta(169, F(j, 4), F(j + 1, 4), int(mao_esquerda), 0, "inferior" if j % 2 else "superior")
     canta(171, 0, OITAVO, 0, 0, "inferior")
 
     def da_orquestra(k: int, partes: int | list[int], em: int | None = None) -> list[Som]:
