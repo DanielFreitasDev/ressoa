@@ -2,541 +2,721 @@
     {
         "numero": 1,
         "id": "ea01-piano-na-janela",
-        "titulo": {
+        "title": {
             "pt": "Piano na Janela",
             "en": "Piano by the Window"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "chicago-house",
-        "bpm": 122,
-        "tom": "Lá menor",
-        "segundos": 220,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O house nasceu em Chicago, onde DJs reeditavam discos em fita para a pista durar mais.",
             "en": "House began in Chicago, where DJs re-edited records on tape to keep the floor moving."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 220,
+        "key": {
+            "tonic": 9,
+            "minor": true
+        },
+        "style": "chicago-house",
+        "bpm": 122
     },
     {
         "numero": 2,
         "id": "ea02-mare-baixa",
-        "titulo": {
+        "title": {
             "pt": "Maré Baixa",
             "en": "Low Tide"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "deep-house",
-        "bpm": 120,
-        "tom": "Fá menor",
-        "segundos": 216,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O deep house trouxe para a pista acordes de jazz e soul, em geral entre 110 e 125 batidas por minuto.",
             "en": "Deep house brought jazz and soul chords to the dance floor, usually at 110 to 125 beats per minute."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 216,
+        "key": {
+            "tonic": 5,
+            "minor": true
+        },
+        "style": "deep-house",
+        "bpm": 120
     },
     {
         "numero": 3,
         "id": "ea03-limao-eletrico",
-        "titulo": {
+        "title": {
             "pt": "Limão Elétrico",
             "en": "Electric Lime"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "acid-house",
-        "bpm": 125,
-        "tom": "Sol menor",
-        "segundos": 207,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O som ácido vem da TB-303, máquina de 1981 feita para imitar um baixo elétrico e que fracassou nas lojas.",
             "en": "The acid sound comes from the TB-303, a 1981 box meant to imitate a bass guitar that flopped in shops."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 207,
+        "key": {
+            "tonic": 7,
+            "minor": true
+        },
+        "style": "acid-house",
+        "bpm": 125
     },
     {
         "numero": 4,
         "id": "ea04-fabrica-de-estrelas",
-        "titulo": {
+        "title": {
             "pt": "Fábrica de Estrelas",
             "en": "Star Factory"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "detroit-techno",
-        "bpm": 130,
-        "tom": "Fá♯ menor",
-        "segundos": 207,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O nome techno pegou no mundo com uma coletânea britânica de 1988 dedicada aos produtores de Detroit.",
             "en": "The name techno spread worldwide with a 1988 British compilation devoted to Detroit producers."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 207,
+        "key": {
+            "tonic": 6,
+            "minor": true
+        },
+        "style": "detroit-techno",
+        "bpm": 130
     },
     {
         "numero": 5,
         "id": "ea05-subsolo",
-        "titulo": {
+        "title": {
             "pt": "Subsolo",
             "en": "Basement"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "techno-pesado",
-        "bpm": 138,
-        "tom": "Mi menor",
-        "segundos": 195,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "Aqui o bumbo faz dois papéis: a cauda distorcida dele é a própria linha de baixo.",
             "en": "Here the kick plays two roles: its distorted tail is the bass line itself."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 195,
+        "key": {
+            "tonic": 4,
+            "minor": true
+        },
+        "style": "techno-pesado",
+        "bpm": 138
     },
     {
         "numero": 6,
         "id": "ea06-farol",
-        "titulo": {
+        "title": {
             "pt": "Farol",
             "en": "Lighthouse"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "melodic-techno",
-        "bpm": 124,
-        "tom": "Dó menor",
-        "segundos": 217,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O melodic techno tomou forma na Europa entre o fim dos anos 2000 e o começo dos 2010.",
             "en": "Melodic techno took shape in Europe between the late 2000s and the early 2010s."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 217,
+        "key": {
+            "tonic": 0,
+            "minor": true
+        },
+        "style": "melodic-techno",
+        "bpm": 124
     },
     {
         "numero": 7,
         "id": "ea07-grao-de-areia",
-        "titulo": {
+        "title": {
             "pt": "Grão de Areia",
             "en": "Grain of Sand"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "minimal",
-        "bpm": 126,
-        "tom": "Sol♯ menor",
-        "segundos": 198,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O minimal nasceu no começo dos anos 90, quando produtores de Detroit tiraram do techno tudo o que sobrava.",
             "en": "Minimal was born in the early 1990s, when Detroit producers stripped techno down to the bone."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 198,
+        "key": {
+            "tonic": 8,
+            "minor": true
+        },
+        "style": "minimal",
+        "bpm": 126
     },
     {
         "numero": 8,
         "id": "ea08-ceu-aberto",
-        "titulo": {
+        "title": {
             "pt": "Céu Aberto",
             "en": "Open Sky"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "trance",
-        "bpm": 138,
-        "tom": "Si menor",
-        "segundos": 195,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O trance tomou forma em Frankfurt na virada dos anos 80 para os 90, em torno de melodias longas.",
             "en": "Trance took shape in Frankfurt as the 1980s turned into the 1990s, built around long melodies."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 195,
+        "key": {
+            "tonic": 11,
+            "minor": true
+        },
+        "style": "trance",
+        "bpm": 138
     },
     {
         "numero": 9,
         "id": "ea09-olho-da-mata",
-        "titulo": {
+        "title": {
             "pt": "Olho da Mata",
             "en": "Eye of the Forest"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "psytrance",
-        "bpm": 145,
-        "tom": "Fá♯ menor",
-        "segundos": 212,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O psytrance descende do goa trance, criado nas festas das praias de Goa, na Índia.",
             "en": "Psytrance descends from Goa trance, which grew out of beach parties in Goa, India."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 212,
+        "key": {
+            "tonic": 6,
+            "minor": true
+        },
+        "style": "psytrance",
+        "bpm": 145
     },
     {
         "numero": 10,
         "id": "ea10-primeira-luz",
-        "titulo": {
+        "title": {
             "pt": "Primeira Luz",
             "en": "First Light"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "progressive-house",
-        "bpm": 126,
-        "tom": "Sol maior",
-        "segundos": 213,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O progressive house surgiu no Reino Unido no começo dos anos 90, com camadas que entram sem pressa.",
             "en": "Progressive house emerged in the United Kingdom in the early 1990s, with layers that take their time."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 213,
+        "key": {
+            "tonic": 7,
+            "minor": false
+        },
+        "style": "progressive-house",
+        "bpm": 126
     },
     {
         "numero": 11,
         "id": "ea11-curto-circuito",
-        "titulo": {
+        "title": {
             "pt": "Curto-Circuito",
             "en": "Short Circuit"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "electro-house",
-        "bpm": 128,
-        "tom": "Fá menor",
-        "segundos": 210,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "No electro house quem canta é o baixo: um dente de serra distorcido, entre 125 e 135 batidas por minuto.",
             "en": "In electro house the bass does the singing: a distorted sawtooth at 125 to 135 beats per minute."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 210,
+        "key": {
+            "tonic": 5,
+            "minor": true
+        },
+        "style": "electro-house",
+        "bpm": 128
     },
     {
         "numero": 12,
         "id": "ea12-estadio-vazio",
-        "titulo": {
+        "title": {
             "pt": "Estádio Vazio",
             "en": "Empty Stadium"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "big-room",
-        "bpm": 128,
-        "tom": "Sol menor",
-        "segundos": 203,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O big room lotou os festivais por volta de 2010 a 2012, com subidas longas e drops quase vazios.",
             "en": "Big room filled festivals around 2010 to 2012, with long build-ups and almost empty drops."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 203,
+        "key": {
+            "tonic": 7,
+            "minor": true
+        },
+        "style": "big-room",
+        "bpm": 128
     },
     {
         "numero": 13,
         "id": "ea13-domingo-de-sol",
-        "titulo": {
+        "title": {
             "pt": "Domingo de Sol",
             "en": "Sunny Sunday"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "french-house",
-        "bpm": 124,
-        "tom": "Fá maior",
-        "segundos": 217,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O house francês dos anos 90 pega um laço de disco e passa um filtro por cima, abrindo aos poucos.",
             "en": "French house of the 1990s takes a disco loop and slides a filter over it, opening little by little."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 217,
+        "key": {
+            "tonic": 5,
+            "minor": false
+        },
+        "style": "french-house",
+        "bpm": 124
     },
     {
         "numero": 14,
         "id": "ea14-neon-na-chuva",
-        "titulo": {
+        "title": {
             "pt": "Néon na Chuva",
             "en": "Neon Rain"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "eurodance",
-        "bpm": 140,
-        "tom": "Lá menor",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O eurodance misturou rap, techno e disco europeia no fim dos anos 80 e tomou as rádios na década seguinte.",
             "en": "Eurodance blended rap, techno and Euro disco in the late 1980s and took over radio in the next decade."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 9,
+            "minor": true
+        },
+        "style": "eurodance",
+        "bpm": 140
     },
     {
         "numero": 15,
         "id": "ea15-coracao-de-trovao",
-        "titulo": {
+        "title": {
             "pt": "Coração de Trovão",
             "en": "Thunder Heart"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "hardstyle",
-        "bpm": 150,
-        "tom": "Mi menor",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "No hardstyle o bumbo distorcido é afinado nota a nota e vira a linha de baixo da música.",
             "en": "In hardstyle the distorted kick is tuned note by note and becomes the bass line of the song."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 4,
+            "minor": true
+        },
+        "style": "hardstyle",
+        "bpm": 150
     },
     {
         "numero": 16,
         "id": "ea16-motor-a-mil",
-        "titulo": {
+        "title": {
             "pt": "Motor a Mil",
             "en": "Full Throttle"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "hardcore",
-        "bpm": 175,
-        "tom": "Fá menor",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O hardcore cresceu na Holanda, na Bélgica e na Alemanha no começo dos anos 90, acima de 160 batidas.",
             "en": "Hardcore grew up in the Netherlands, Belgium and Germany in the early 1990s, above 160 beats per minute."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 5,
+            "minor": true
+        },
+        "style": "hardcore",
+        "bpm": 175
     },
     {
         "numero": 17,
         "id": "ea17-cidade-acesa",
-        "titulo": {
+        "title": {
             "pt": "Cidade Acesa",
             "en": "City Lit Up"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "drum-and-bass",
-        "bpm": 174,
-        "tom": "Sol♯ menor",
-        "segundos": 193,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O drum and bass saiu do jungle em meados dos anos 90 e corre entre 165 e 185 batidas por minuto.",
             "en": "Drum and bass grew out of jungle in the mid-1990s and runs at 165 to 185 beats per minute."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 193,
+        "key": {
+            "tonic": 8,
+            "minor": true
+        },
+        "style": "drum-and-bass",
+        "bpm": 174
     },
     {
         "numero": 18,
         "id": "ea18-quintal-de-bambu",
-        "titulo": {
+        "title": {
             "pt": "Quintal de Bambu",
             "en": "Bamboo Yard"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "jungle",
-        "bpm": 165,
-        "tom": "Lá menor",
-        "segundos": 186,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O jungle nasceu nas raves britânicas, somando baterias picotadas ao grave dos sound systems jamaicanos.",
             "en": "Jungle was born at British raves, joining chopped-up breaks to the bass of Jamaican sound systems."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 186,
+        "key": {
+            "tonic": 9,
+            "minor": true
+        },
+        "style": "jungle",
+        "bpm": 165
     },
     {
         "numero": 19,
         "id": "ea19-ficha-dourada",
-        "titulo": {
+        "title": {
             "pt": "Ficha Dourada",
             "en": "Golden Token"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "breakbeat",
-        "bpm": 132,
-        "tom": "Mi menor",
-        "segundos": 189,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "Boa parte das batidas quebradas vem de uma pausa de 7 segundos gravada em 1969: o Amen break.",
             "en": "Much of breakbeat goes back to one 7-second drum pause recorded in 1969: the Amen break."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 189,
+        "key": {
+            "tonic": 4,
+            "minor": true
+        },
+        "style": "breakbeat",
+        "bpm": 132
     },
     {
         "numero": 20,
         "id": "ea20-vidro-fume",
-        "titulo": {
+        "title": {
             "pt": "Vidro Fumê",
             "en": "Tinted Glass"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "uk-garage",
-        "bpm": 132,
-        "tom": "Si♭ menor",
-        "segundos": 204,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O UK garage acelerou o garage americano para perto de 130 batidas e atrasou de leve os contratempos.",
             "en": "UK garage sped American garage up to about 130 beats per minute and nudged the off-beats late."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 204,
+        "key": {
+            "tonic": 10,
+            "minor": true
+        },
+        "style": "uk-garage",
+        "bpm": 132
     },
     {
         "numero": 21,
         "id": "ea21-gigante-adormecido",
-        "titulo": {
+        "title": {
             "pt": "Gigante Adormecido",
             "en": "Sleeping Giant"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "dubstep",
-        "bpm": 140,
-        "tom": "Fá menor",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O dubstep nasceu no sul de Londres no começo dos anos 2000, em noites para poucos e com muito grave.",
             "en": "Dubstep was born in South London in the early 2000s, at small nights with enormous bass."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 5,
+            "minor": true
+        },
+        "style": "dubstep",
+        "bpm": 140
     },
     {
         "numero": 22,
         "id": "ea22-coroa-de-papel",
-        "titulo": {
+        "title": {
             "pt": "Coroa de Papel",
             "en": "Paper Crown"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "trap-eletronico",
-        "bpm": 145,
-        "tom": "Fá♯ menor",
-        "segundos": 172,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O baixo do trap é o próprio bumbo de uma 808, afinado e com a cauda esticada até virar nota.",
             "en": "The trap bass is the kick of an 808 itself, tuned and stretched until it becomes a note."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 172,
+        "key": {
+            "tonic": 6,
+            "minor": true
+        },
+        "style": "trap-eletronico",
+        "bpm": 145
     },
     {
         "numero": 23,
         "id": "ea23-algodao-doce",
-        "titulo": {
+        "title": {
             "pt": "Algodão-Doce",
             "en": "Cotton Candy"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "future-bass",
-        "bpm": 150,
-        "tom": "Lá♭ maior",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "No future bass o volume e o filtro dos acordes abrem e fecham sem parar: é por isso que eles pulsam.",
             "en": "In future bass the chords keep opening and closing in volume and filter: that is why they pulse."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 8,
+            "minor": false
+        },
+        "style": "future-bass",
+        "bpm": 150
     },
     {
         "numero": 24,
         "id": "ea24-porta-malas",
-        "titulo": {
+        "title": {
             "pt": "Porta-Malas",
             "en": "Trunk Rattle"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "miami-bass",
-        "bpm": 128,
-        "tom": "Mi menor",
-        "segundos": 188,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O miami bass segura o bumbo da bateria eletrônica 808 até ele virar o próprio baixo.",
             "en": "Miami bass holds the kick of the 808 drum machine until it becomes the bass itself."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 188,
+        "key": {
+            "tonic": 4,
+            "minor": true
+        },
+        "style": "miami-bass",
+        "bpm": 128
     },
     {
         "numero": 25,
         "id": "ea25-robo-dancarino",
-        "titulo": {
+        "title": {
             "pt": "Robô Dançarino",
             "en": "Dancing Robot"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "electro",
-        "bpm": 120,
-        "tom": "Dó menor",
-        "segundos": 208,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "A batida do electro é da TR-808, que saiu de linha em 1983 com menos de 12 mil unidades vendidas.",
             "en": "The electro beat comes from the TR-808, discontinued in 1983 with fewer than 12,000 units sold."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 208,
+        "key": {
+            "tonic": 0,
+            "minor": true
+        },
+        "style": "electro",
+        "bpm": 120
     },
     {
         "numero": 26,
         "id": "ea26-estrada-do-litoral",
-        "titulo": {
+        "title": {
             "pt": "Estrada do Litoral",
             "en": "Coast Road"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "synthwave",
-        "bpm": 100,
-        "tom": "Lá maior",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O synthwave olha para trás: nasceu inspirado nas trilhas de filmes e jogos dos anos 80.",
             "en": "Synthwave looks back: it was inspired by the film and video game soundtracks of the 1980s."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 9,
+            "minor": false
+        },
+        "style": "synthwave",
+        "bpm": 100
     },
     {
         "numero": 27,
         "id": "ea27-ladeira-acima",
-        "titulo": {
+        "title": {
             "pt": "Ladeira Acima",
             "en": "Up the Hill"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "funk-carioca",
-        "bpm": 130,
-        "tom": "Sol menor",
-        "segundos": 192,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O tamborzão uniu a batida eletrônica do baile ao toque dos atabaques e virou a cara do funk carioca.",
             "en": "The tamborzão joined the electronic baile beat to the pattern of atabaque drums and became Rio funk's face."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 192,
+        "key": {
+            "tonic": 7,
+            "minor": true
+        },
+        "style": "funk-carioca",
+        "bpm": 130
     },
     {
         "numero": 28,
         "id": "ea28-calcadao",
-        "titulo": {
+        "title": {
             "pt": "Calçadão",
             "en": "Boardwalk"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "brazilian-bass",
-        "bpm": 122,
-        "tom": "Si menor",
-        "segundos": 205,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O brazilian bass nasceu em Brasília em meados dos anos 2010: baixo gordo, 120 a 125 batidas por minuto.",
             "en": "Brazilian bass was born in Brasília in the mid-2010s: a fat bass at 120 to 125 beats per minute."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 205,
+        "key": {
+            "tonic": 11,
+            "minor": true
+        },
+        "style": "brazilian-bass",
+        "bpm": 122
     },
     {
         "numero": 29,
         "id": "ea29-varanda-acesa",
-        "titulo": {
+        "title": {
             "pt": "Varanda Acesa",
             "en": "Porch Lights"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "amapiano",
-        "bpm": 112,
-        "tom": "Si♭ maior",
-        "segundos": 206,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O amapiano nasceu na África do Sul, e o nome quer dizer \"os pianos\" em zulu.",
             "en": "Amapiano was born in South Africa, and its name means \"the pianos\" in Zulu."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 206,
+        "key": {
+            "tonic": 10,
+            "minor": false
+        },
+        "style": "amapiano",
+        "bpm": 112
     },
     {
         "numero": 30,
         "id": "ea30-janela-de-aviao",
-        "titulo": {
+        "title": {
             "pt": "Janela de Avião",
             "en": "Window Seat"
         },
-        "compositor": "Ressoa",
-        "ano": "2026",
-        "estilo": "downtempo",
-        "bpm": 85,
-        "tom": "Dó maior",
-        "segundos": 226,
-        "curiosidade": {
+        "composer": "Ressoa",
+        "year": "2026",
+        "category": "eletronica",
+        "curiosity": {
             "pt": "O downtempo floresceu em Bristol, na Inglaterra, no fim dos anos 80: música de pista para ouvir sentado.",
             "en": "Downtempo blossomed in Bristol, England, in the late 1980s: club music for sitting down."
-        }
+        },
+        "source": "",
+        "sourceLicense": "",
+        "seconds": 226,
+        "key": {
+            "tonic": 0,
+            "minor": false
+        },
+        "style": "downtempo",
+        "bpm": 85
     }
 ]

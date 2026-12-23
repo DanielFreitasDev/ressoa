@@ -10,6 +10,11 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.Timbres
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Critic
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,10 +39,23 @@ class TracksTest {
 
     @Test
     fun `os arquivos são os que o gerador escreve`() {
-        Tracks.files().forEach { (name, text) ->
+        // O catálogo fica no teste seguinte: ele recebe depois outros campos e outras faixas.
+        (Tracks.files() - Tracks.CATALOG).forEach { (name, text) ->
             assertTrue(File(folder, name).readText() == text, "$name está desatualizado: rode o `gravar` de Tracks.kt")
         }
     }
+
+    @Test
+    fun `o catálogo segue o contrato do app e bate com as faixas`() {
+        val saved = catalog(File(folder, Tracks.CATALOG).readText()).associateBy { it.getValue("id") }
+        catalog(Tracks.files().getValue(Tracks.CATALOG)).forEach { wanted ->
+            assertEquals(FIELDS, wanted.keys.toList())
+            val id = wanted.getValue("id")
+            assertEquals<Map<String, JsonElement>>(wanted, assertNotNull(saved[id], "$id fora do catálogo").filterKeys { it in FIELDS })
+        }
+    }
+
+    private fun catalog(text: String): List<JsonObject> = Json.parseToJsonElement(text).jsonArray.map { it.jsonObject }
 
     @Test
     fun `passam em todas as regras`() {
@@ -110,5 +128,11 @@ class TracksTest {
             val drops = song.sections.indices.filter { song.sections[it].kind == SectionKind.DROP }
             assertTrue(drops.maxOf { density(it) } > density(drops.first()), "${score.id}: o drop não cresce")
         }
+    }
+
+    private companion object {
+        val FIELDS = listOf(
+            "numero", "id", "title", "composer", "year", "category", "curiosity", "source", "sourceLicense", "seconds", "key", "style", "bpm",
+        )
     }
 }

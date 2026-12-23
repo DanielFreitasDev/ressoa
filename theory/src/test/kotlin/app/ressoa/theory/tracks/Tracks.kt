@@ -33,20 +33,31 @@ object Tracks {
 
     fun seconds(song: Song): Double = TempoMap(song).seconds(song.lengthTicks)
 
+    /** Um objeto por faixa, com os mesmos campos do `catalogo.json`: o app lê os dois com a mesma classe. */
     private fun catalog(songs: Map<Score, Song>): JsonArray = buildJsonArray {
         songs.forEach { (score, song) ->
             add(
                 buildJsonObject {
                     put("numero", JsonPrimitive(score.number))
                     put("id", JsonPrimitive(score.id))
-                    put("titulo", both(score.pt, score.en))
-                    put("compositor", JsonPrimitive(song.composer))
-                    put("ano", JsonPrimitive(song.year))
-                    put("estilo", JsonPrimitive(score.style.id))
+                    put("title", both(score.pt, score.en))
+                    put("composer", JsonPrimitive(song.composer))
+                    put("year", JsonPrimitive(song.year))
+                    put("category", JsonPrimitive("eletronica"))
+                    put("curiosity", both(score.factPt, score.factEn))
+                    // Composição própria: não há partitura de origem para creditar.
+                    put("source", JsonPrimitive(""))
+                    put("sourceLicense", JsonPrimitive(""))
+                    put("seconds", JsonPrimitive(seconds(song).roundToInt()))
+                    put(
+                        "key",
+                        buildJsonObject {
+                            put("tonic", JsonPrimitive(song.key.tonic))
+                            put("minor", JsonPrimitive(song.key.minor))
+                        },
+                    )
+                    put("style", JsonPrimitive(score.style.id))
                     put("bpm", JsonPrimitive(score.bpm))
-                    put("tom", JsonPrimitive(song.key.label()))
-                    put("segundos", JsonPrimitive(seconds(song).roundToInt()))
-                    put("curiosidade", both(score.factPt, score.factEn))
                 },
             )
         }
