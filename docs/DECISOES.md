@@ -275,8 +275,9 @@ Tocar a favorita pelo widget ou pelo botão rápido guarda a mistura que estava 
 também pode ser pedida de volta na própria tela.
 
 ## D67. O app grava o próprio MP4
-O gravador do Android (`MediaMuxer`) não escreve nome, autor nem capa, e não deixa dizer quanto silêncio o codificador pôs no começo. O nosso
-(`Mp4Writer`) escreve, conta o tempo em amostras de som e põe o índice na frente, para o vídeo tocar na conversa antes de baixar inteiro.
+O gravador do Android (`MediaMuxer`) não escreve nome, autor nem capa, e não deixa dizer quanto silêncio o codificador pôs no começo. O
+nosso (`Mp4Writer`) escreve, conta o tempo em amostras de som e põe o índice na frente, para o vídeo tocar na conversa antes de baixar
+inteiro.
 
 ## D68. O vídeo sai em H.264, com 30 segundos por padrão
 H.264 abre em qualquer celular e em qualquer conversa; HEVC, não. Uma música de dois minutos passava de 300 MB, que nenhuma conversa aceita.
@@ -295,8 +296,8 @@ arquivo do mesmo jeito. A música tocando não precisa dela.
 
 ## D72. O app se oferece para abrir arquivos de tipo desconhecido
 WhatsApp e Drive entregam um `.ressoa` como "arquivo qualquer", sem o nome. O app aparece na lista para esse tipo, confere o conteúdo e
-recusa com um aviso o que não for dele. A leitura tem tetos (5 MB, 30 minutos, 16 faixas, 100 mil notas) e conta os valores antes de montar a
-árvore, para um arquivo malfeito não esgotar a memória.
+recusa com um aviso o que não for dele. A leitura tem tetos (5 MB, 30 minutos, 16 faixas, 100 mil notas) e conta os valores antes de montar
+a árvore, para um arquivo malfeito não esgotar a memória.
 
 ## D73. Os toques têm o próprio tocador
 Provar um toque na aba Toques não troca a música que estava aberta: ela para, e ao voltar está no mesmo ponto. O arquivo do toque é WAV de
@@ -331,10 +332,23 @@ Filtro de DJ, grave, agudo e pular para o drop aparecem nas faixas eletrônicas 
 estavam no pedido e tomavam o lugar de "Tocar junto".
 
 ## D80. A versão de testes tem outro nome de pacote
-`io.github.danielfreitasdev.ressoa.teste` se instala ao lado da versão final. Assim ela faz o papel de "outro app tocando" nas provas, e quem
-desenvolve não perde as próprias músicas ao trocar de versão.
+`io.github.danielfreitasdev.ressoa.teste` se instala ao lado da versão final. Assim ela faz o papel de "outro app tocando" nas provas, e
+quem desenvolve não perde as próprias músicas ao trocar de versão.
 
 ## D81. O retrato da Constelação é um formato de Compartilhar
 No fim da música sobra o desenho completo, que é sempre o mesmo para a mesma melodia. Ele se salva pela folha Compartilhar, ao lado de áudio
 e vídeo, no tamanho da tela, escuro ou claro, e abre a tela do Android que troca o papel de parede. Assim qualquer música tem o retrato,
 mesmo a de quem nunca abriu esse efeito.
+
+## D82. No automático, o retrato espera o último drop acabar
+A Constelação fecha a música com o retrato da melodia. Ela entrava em qualquer virada do fim e, em 32 das 50 eletrônicas, tirava do último
+drop a cena mais forte. Agora entra na primeira virada depois do último ápice. Uma música sem bumbo não tem drop de pista: o ápice dela
+recebe uma cena que cresce devagar, sem corte seco.
+
+## D83. Camada é o que soa em mais de um quarto do trecho
+O pedido manda entrar ou sair uma camada a cada 8 compassos. O teste contava uma batida de prato, e 46 das 50 faixas passavam com trechos
+parados. Agora só conta a faixa, ou a peça de bateria, que soa em mais de um quarto dos compassos do trecho.
+
+## D84. O timbre da pessoa é medido na hora da troca
+Os timbres do app têm uma tabela de volume feita no computador. Um timbre que nasceu no celular não está nela: ao ser provado ou escolhido,
+o app o toca sem som por uns dezesseis segundos de áudio, bem mais rápido que o relógio, e a troca de timbre não muda o volume da faixa.

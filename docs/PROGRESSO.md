@@ -31,11 +31,11 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 
 - [x] 1. Preparação
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`.
-- [ ] 3. Motor completo, timbres, músicas e sons. Tudo feito e conferido por quem não fez, menos as 20 versões e a segunda versão das 30
-  eletrônicas, em conferência.
-- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Feitas e conferidas por outro agente. Faltam os acertos de Notas (`notas-2`), o
-  "Virar nota" que termina em Notas (`virar-nota`) e os timbres da pessoa no Editor (`editor-timbres`).
-- [ ] 5. Os 12 efeitos. Todos feitos; três agentes que não os escreveram estão conferindo (`rev-efeitos`).
+- [ ] 3. Motor completo, timbres, músicas e sons. Tudo feito e conferido por quem não fez. As 50 eletrônicas estão recebendo os acertos
+  da última conferência (`originais-3`, `versoes-2`).
+- [x] 4. Notas, Criar, Músicas, Brincar, Caixinha. Feitas, conferidas por outro agente e corrigidas.
+- [ ] 5. Os 12 efeitos. Todos feitos e conferidos por três agentes que não os escreveram; os acertos estão em `corrige-a`, `corrige-b` e
+  `corrige-c`.
 - [ ] 6. Revisão visual
 - [ ] 7. Testes da seção 12
 - [ ] 8. README, GitHub e Release
@@ -53,13 +53,13 @@ tudo junto, e só depois `main` avança até `integra`.
 | Dados, `.ressoa`, preferências (`:data`) | prontos |
 | Frequência, Ajustes, Músicas, tela bloqueada, widget e botão rápido | prontos e conferidos |
 | Criar, Editor, Fábrica, Caixinha, Brincar, também em tela dividida | prontos e conferidos |
-| Notas | pronta e conferida; 23 acertos em `notas-2` |
-| "Virar nota" de uma onda ou de uma brincadeira, terminando em Notas | motor pronto; telas em `virar-nota` |
-| Timbres da pessoa no Editor e nomes das faixas em inglês | em `editor-timbres` |
+| Notas | pronta, conferida e corrigida |
+| "Virar nota" de uma onda ou de uma brincadeira, terminando em Notas | pronto |
+| Timbres da pessoa em Notas, Criar e Editor; nomes das faixas em inglês | prontos |
 | 109 músicas do Anexo A | prontas, cada uma aprovada por um conferente que não a escreveu |
-| 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo; em conferência (`rev-versoes`) |
+| 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo e conferidas; acertos em `originais-3` e `versoes-2` |
 | 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos e conferidos; falta provar no aparelho |
-| Os 12 efeitos, modo automático, vibração com o grave | prontos; em conferência (`rev-efeitos`) |
+| Os 12 efeitos, modo automático, vibração com o grave | prontos e conferidos; acertos em `corrige-a`, `corrige-b` e `corrige-c` |
 | Assinatura, versão final otimizada, testes no GitHub Actions | prontos; o Actions só roda depois do primeiro envio |
 | Medidas de abertura e fluidez, Baseline Profile (`:benchmark`), provas no aparelho (`tools/aparelho.py`), 13 jornadas (`docs/jornadas/`) | escritas; falta rodar no emulador |
 | Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | prontos |
