@@ -10,6 +10,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O acerto para caixa pequena escondia o grave do visual e da vibração](docs/learning/bug-grave-escondido-do-visual.md): quem lê a música lê antes dos acertos da saída.
 - [Desistir do foco durante uma ligação faz a música nunca voltar](docs/learning/bug-foco-na-ligacao.md): o pedido espera a ligação acabar.
 - [A troca de efeito não começava porque a camada nova dormia](docs/learning/bug-camada-que-dorme.md): no laboratório uma thread só desenha tudo.
+- [Apagar por tempo não protege quem estava calado](docs/learning/bug-tabela-apagada-cedo.md): pergunte quem ainda usa.
 - [Gesto, tecla e campo seguem com o valor de quando nasceram](docs/learning/bug-valor-velho-no-compose.md): captura de tela não mostra.
 
 ## Som e música
