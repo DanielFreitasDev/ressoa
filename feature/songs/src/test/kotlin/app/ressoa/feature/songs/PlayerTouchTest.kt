@@ -38,6 +38,7 @@ import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
+import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
 import kotlin.test.assertEquals
@@ -66,7 +67,8 @@ class PlayerTouchTest {
     private val audio = PhoneAudio(context, scope)
     private val catalog = SongCatalog(context.assets)
     private val state = SongsState(
-        hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), catalog, RessoaData(context, scope), audio, scope, { 60.0 },
+        hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), catalog, RessoaData(context, scope), audio, scope,
+        toneDeck = SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), shakeHz = { 60.0 },
     )
     private var size by mutableStateOf(DpSize(384.dp, 680.dp))
 
@@ -82,7 +84,11 @@ class PlayerTouchTest {
     private fun open() {
         waitFor("o catálogo") { state.songs.isNotEmpty() }
         compose.setContent {
-            RessoaTheme(ThemeChoice.DARK) { Box(Modifier.requiredSize(size.width, size.height)) { SongsScreen(state, rememberSongGlow(state), onFullScreen = {}) } }
+            RessoaTheme(ThemeChoice.DARK) {
+                Box(Modifier.requiredSize(size.width, size.height)) {
+                    SongsScreen(state, rememberSongGlow(state), onFullScreen = {}, onShare = {}, onRingtone = { _, _ -> })
+                }
+            }
         }
         compose.waitForIdle()
     }
@@ -104,11 +110,12 @@ class PlayerTouchTest {
     private fun shown(tab: String): Float =
         compose.onNodeWithText(tab).fetchSemanticsNode().let { it.boundsInRoot.width.coerceAtLeast(0f) / it.size.width }
 
+    /** Quando as abas não cabem, a beirada cai no meio de um nome: é ele que diz que há mais para o lado. */
     @Test
-    fun `a ultima aba aparece cortada, e nao some sem aviso`() {
+    fun `a beirada corta o nome de uma aba, e as que faltam nao somem sem aviso`() {
         open()
-        val part = shown("Do meu celular")
-        assertTrue(part in 0.15f..0.85f, "da última aba aparece $part")
+        val parts = listOf("Clássicos", "Natal", "Brasil", "Mundo", "Eletrônica", "Toques", "Do meu celular").map(::shown)
+        assertTrue(parts.first { it < 0.95f } in 0.15f..0.85f, "das abas aparece $parts")
     }
 
     @Test
