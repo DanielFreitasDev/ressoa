@@ -1,0 +1,54 @@
+{
+ "fonte": "071-terezinha-de-jesus",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 5280,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 16800,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "24",
+   "em": 28320,
+   "transpoe": 7
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "18",
+   "ate": "24",
+   "em": 39840,
+   "transpoe": 7
+  }
+ ],
+ "excecoes": []
+}
