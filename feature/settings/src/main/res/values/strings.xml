@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Do celular</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="settings_reduce">Reduzir efeitos</string>
+    <string name="settings_reduce_detail">Menos movimento e nenhum clarão</string>
+    <string name="settings_vibrate">Vibrar com o grave</string>
+    <string name="settings_vibrate_detail">O celular treme junto com o baixo</string>
+    <string name="settings_protect">Proteger a caixinha</string>
+    <string name="settings_protect_detail">Baixa o volume do grave que ela não alcança</string>
+    <string name="settings_speakers">Caixinhas</string>
+    <string name="settings_no_speakers">Nenhuma guardada ainda</string>
+    <plurals name="settings_speakers_saved">
+        <item quantity="one">%1$d guardada</item>
+        <item quantity="many">%1$d guardadas</item>
+        <item quantity="other">%1$d guardadas</item>
+    </plurals>
+    <string name="settings_kids_volume">Volume máximo do Brincar</string>
+    <string name="settings_percent">%1$d%%</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_name">Português do Brasil</string>
+    <string name="settings_credits">Créditos</string>
+    <string name="settings_credits_detail">Músicas, gravações, letras e código aberto</string>
+    <string name="settings_version">Ressoa %1$s</string>
+    <string name="settings_offline">Funciona sem internet. Nada sai do seu celular.</string>
+</resources>

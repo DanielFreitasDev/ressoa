@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_reduce">Reduce effects</string>
+    <string name="settings_reduce_detail">Less motion and no flashes</string>
+    <string name="settings_vibrate">Vibrate with the bass</string>
+    <string name="settings_vibrate_detail">The phone shakes along with the bass line</string>
+    <string name="settings_protect">Protect the speaker</string>
+    <string name="settings_protect_detail">Turns down bass it can’t reach</string>
+    <string name="settings_speakers">Speakers</string>
+    <string name="settings_no_speakers">None saved yet</string>
+    <plurals name="settings_speakers_saved">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
+    <string name="settings_kids_volume">Top volume for Play</string>
+    <string name="settings_percent">%1$d%%</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_name">English</string>
+    <string name="settings_credits">Credits</string>
+    <string name="settings_credits_detail">Music, recordings, typeface and open source</string>
+    <string name="settings_version">Ressoa %1$s</string>
+    <string name="settings_offline">Works without internet. Nothing leaves your phone.</string>
+</resources>
