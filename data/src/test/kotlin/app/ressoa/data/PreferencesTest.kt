@@ -1,0 +1,100 @@
+package app.ressoa.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
+import app.ressoa.engine.ToneSettings
+import app.ressoa.engine.ToneVoice
+import app.ressoa.engine.WaveKind
+import app.ressoa.theory.Scale
+import app.ressoa.theory.ScaleKind
+import app.ressoa.visual.EffectId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+class PreferencesTest {
+    private suspend fun read(): Settings {
+        val session = Session()
+        return session.data.preferences.settings.first().also { session.close() }
+    }
+
+    @Test
+    fun startsWithTheDefaults() = runBlocking {
+        val settings = read()
+        assertEquals(Settings(), settings)
+        assertEquals(ThemeSetting.SYSTEM, settings.theme)
+    }
+
+    @Test
+    fun everyFieldSurvivesARestart() = runBlocking {
+        val tone = ToneSettings(listOf(ToneVoice(wave = WaveKind.DRAWN, hz = 45.5, drawing = listOf(0f, 1f, -1f))))
+        val chosen = Settings(
+            theme = ThemeSetting.DARK,
+            reduceEffects = true,
+            lastTone = tone,
+            favoriteTone = FavoriteTone("Tremedeira", tone),
+            effects = mapOf(AppArea.NOTES to EffectId.WATER, AppArea.SONGS to EffectId.AURORA),
+            lastTimbre = "harp",
+            lastScale = Scale(7, ScaleKind.BLUES),
+            kidsMaxVolume = 0.3f,
+            speakerProtection = false,
+            bassVibration = false,
+            lastArea = AppArea.CREATE,
+        )
+        val session = Session()
+        session.data.preferences.update { chosen }
+        session.close()
+        assertEquals(chosen, read())
+
+        val again = Session()
+        again.data.preferences.update { it.copy(favoriteTone = null) }
+        again.close()
+        assertEquals(chosen.copy(favoriteTone = null), read())
+    }
+
+    @Test
+    fun damagedValuesFallBackOneByOne() = runBlocking {
+        val job = Job()
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(job)) { context.preferencesDataStoreFile("settings") }
+        store.edit {
+            it[stringPreferencesKey("theme")] = "ROXO"
+            it[stringPreferencesKey("reduce_effects")] = "sim"
+            it[stringPreferencesKey("last_tone")] = """{"voices":[]}"""
+            it[stringPreferencesKey("favorite_tone")] = "{quebrado"
+            it[stringPreferencesKey("effects")] = """{"NOTES":"WATER","SOTAO":"WATER","SONGS":"LAVA"}"""
+            it[intPreferencesKey("last_timbre")] = 3
+            it[stringPreferencesKey("last_scale")] = """{"tonic":40,"kind":"MAJOR"}"""
+            it[floatPreferencesKey("kids_max_volume")] = 9f
+            it[booleanPreferencesKey("speaker_protection")] = false
+            it[stringPreferencesKey("last_area")] = "SONGS"
+        }
+        job.cancelAndJoin()
+
+        assertEquals(
+            Settings(effects = mapOf(AppArea.NOTES to EffectId.WATER), speakerProtection = false, lastArea = AppArea.SONGS),
+            read(),
+        )
+    }
+
+    @Test
+    fun unreadableFileFallsBackToTheDefaultsAndAcceptsNewValues() = runBlocking {
+        context.preferencesDataStoreFile("settings").apply { parentFile?.mkdirs() }.writeBytes(ByteArray(64) { -1 })
+        assertEquals(Settings(), read())
+        val session = Session()
+        session.data.preferences.update { it.copy(reduceEffects = true) }
+        session.close()
+        assertEquals(true, read().reduceEffects)
+    }
+}

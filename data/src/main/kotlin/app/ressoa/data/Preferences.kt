@@ -1,0 +1,124 @@
+package app.ressoa.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import app.ressoa.engine.ToneSettings
+import app.ressoa.theory.Scale
+import app.ressoa.theory.ScaleKind
+import app.ressoa.visual.EffectId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.io.IOException
+import androidx.datastore.preferences.core.Preferences as Stored
+
+enum class ThemeSetting { SYSTEM, LIGHT, DARK }
+
+enum class AppArea { FREQUENCY, NOTES, CREATE, SONGS, PLAY }
+
+/** A frequência que o widget e o botão das Configurações rápidas tocam. */
+@Serializable
+data class FavoriteTone(val name: String, val tone: ToneSettings)
+
+data class Settings(
+    val theme: ThemeSetting = ThemeSetting.SYSTEM,
+    val reduceEffects: Boolean = false,
+    val lastTone: ToneSettings = ToneSettings(),
+    val favoriteTone: FavoriteTone? = null,
+    /** Área sem entrada usa o efeito automático. */
+    val effects: Map<AppArea, EffectId> = emptyMap(),
+    val lastTimbre: String = "piano",
+    val lastScale: Scale = Scale(0, ScaleKind.MAJOR),
+    val kidsMaxVolume: Float = 0.5f,
+    val speakerProtection: Boolean = true,
+    val bassVibration: Boolean = true,
+    val lastArea: AppArea = AppArea.FREQUENCY,
+)
+
+class Preferences internal constructor(private val store: DataStore<Stored>) {
+    val settings: Flow<Settings> = store.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map(::read)
+        .distinctUntilChanged()
+
+    suspend fun update(transform: (Settings) -> Settings) {
+        store.edit { write(it, transform(read(it))) }
+    }
+
+    /** Cada campo é lido sozinho: um valor estragado volta ao padrão sem levar os outros junto. */
+    private fun read(stored: Stored): Settings {
+        // A leitura por chave tipada estoura se o tipo gravado for outro.
+        val raw = stored.asMap().mapKeys { it.key.name }
+        fun text(key: Stored.Key<String>) = raw[key.name] as? String
+        fun flag(key: Stored.Key<Boolean>, default: Boolean) = raw[key.name] as? Boolean ?: default
+        fun <T> decode(key: Stored.Key<String>, serializer: KSerializer<T>): T? =
+            text(key)?.let { runCatching { json.decodeFromString(serializer, it) }.getOrNull() }
+
+        val default = Settings()
+        return Settings(
+            theme = enumOrNull<ThemeSetting>(text(THEME)) ?: default.theme,
+            reduceEffects = flag(REDUCE_EFFECTS, default.reduceEffects),
+            lastTone = decode(LAST_TONE, ToneSettings.serializer())?.takeIf { it.playable() } ?: default.lastTone,
+            favoriteTone = decode(FAVORITE_TONE, FavoriteTone.serializer())?.takeIf { it.tone.playable() },
+            effects = decode(EFFECTS, effectsSerializer).orEmpty().mapNotNull { (area, effect) ->
+                val knownArea = enumOrNull<AppArea>(area) ?: return@mapNotNull null
+                val knownEffect = enumOrNull<EffectId>(effect) ?: return@mapNotNull null
+                knownArea to knownEffect
+            }.toMap(),
+            lastTimbre = text(LAST_TIMBRE)?.takeIf { it.isNotBlank() } ?: default.lastTimbre,
+            lastScale = decode(LAST_SCALE, Scale.serializer())?.takeIf { it.tonic in 0..11 } ?: default.lastScale,
+            kidsMaxVolume = (raw[KIDS_VOLUME.name] as? Float)?.takeIf { it in 0f..1f } ?: default.kidsMaxVolume,
+            speakerProtection = flag(SPEAKER_PROTECTION, default.speakerProtection),
+            bassVibration = flag(BASS_VIBRATION, default.bassVibration),
+            lastArea = enumOrNull<AppArea>(text(LAST_AREA)) ?: default.lastArea,
+        )
+    }
+
+    private fun write(out: MutablePreferences, value: Settings) {
+        out[THEME] = value.theme.name
+        out[REDUCE_EFFECTS] = value.reduceEffects
+        out[LAST_TONE] = json.encodeToString(ToneSettings.serializer(), value.lastTone)
+        val favorite = value.favoriteTone
+        if (favorite == null) out.remove(FAVORITE_TONE) else out[FAVORITE_TONE] = json.encodeToString(FavoriteTone.serializer(), favorite)
+        out[EFFECTS] = json.encodeToString(effectsSerializer, value.effects.entries.associate { it.key.name to it.value.name })
+        out[LAST_TIMBRE] = value.lastTimbre
+        out[LAST_SCALE] = json.encodeToString(Scale.serializer(), value.lastScale)
+        out[KIDS_VOLUME] = value.kidsMaxVolume
+        out[SPEAKER_PROTECTION] = value.speakerProtection
+        out[BASS_VIBRATION] = value.bassVibration
+        out[LAST_AREA] = value.lastArea.name
+    }
+
+    private fun ToneSettings.playable(): Boolean = voices.size in 1..ToneSettings.MAX_VOICES &&
+        voices.all { it.hz in ToneSettings.MIN_HZ..ToneSettings.MAX_HZ && it.gain in 0f..1f && it.pan in -1f..1f }
+
+    private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? = enumValues<E>().firstOrNull { it.name == name }
+
+    private companion object {
+        val json = Json { ignoreUnknownKeys = true }
+        val effectsSerializer = MapSerializer(String.serializer(), String.serializer())
+
+        val THEME = stringPreferencesKey("theme")
+        val REDUCE_EFFECTS = booleanPreferencesKey("reduce_effects")
+        val LAST_TONE = stringPreferencesKey("last_tone")
+        val FAVORITE_TONE = stringPreferencesKey("favorite_tone")
+        val EFFECTS = stringPreferencesKey("effects")
+        val LAST_TIMBRE = stringPreferencesKey("last_timbre")
+        val LAST_SCALE = stringPreferencesKey("last_scale")
+        val KIDS_VOLUME = floatPreferencesKey("kids_max_volume")
+        val SPEAKER_PROTECTION = booleanPreferencesKey("speaker_protection")
+        val BASS_VIBRATION = booleanPreferencesKey("bass_vibration")
+        val LAST_AREA = stringPreferencesKey("last_area")
+    }
+}
