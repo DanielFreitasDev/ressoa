@@ -19,6 +19,7 @@ import org.lwjgl.egl.EGL10.eglTerminate
 import org.lwjgl.egl.EGL12.EGL_OPENGL_ES_API
 import org.lwjgl.egl.EGL12.EGL_RENDERABLE_TYPE
 import org.lwjgl.egl.EGL12.eglBindAPI
+import org.lwjgl.egl.EGL12.eglReleaseThread
 import org.lwjgl.egl.EGL15.EGL_CONTEXT_MAJOR_VERSION
 import org.lwjgl.egl.EGL15.EGL_CONTEXT_MINOR_VERSION
 import org.lwjgl.egl.EGL15.EGL_OPENGL_ES3_BIT
@@ -59,5 +60,7 @@ class LabContext : AutoCloseable {
         eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, 0L)
         eglDestroyContext(display, context)
         eglTerminate(display)
+        // Sem isto o driver da NVIDIA derruba o processo quando a thread termina.
+        eglReleaseThread()
     }
 }

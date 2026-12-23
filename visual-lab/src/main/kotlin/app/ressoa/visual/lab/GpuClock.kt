@@ -29,9 +29,13 @@ class GpuClock : AutoCloseable {
         spent += nanos / 1e6
     }
 
+    /** Em milissegundos e em ordem. O começo compila shaders; o que interessa é o ritmo depois dele. */
+    private val steady get() = spent.drop(minOf(30, spent.size / 2)).sorted()
+
+    val median: Double get() = steady.let { it[it.size / 2] }
+
     fun summary(): String {
-        // O começo compila shaders; o que interessa é o ritmo depois dele.
-        val steady = spent.drop(minOf(30, spent.size / 2)).sorted()
+        val steady = steady
         val where = if (onGpu) "na GPU" else "no relógio do computador"
         return "${spent.size} quadros; $where, mediana ${"%.2f".format(steady[steady.size / 2])} ms e " +
             "95% abaixo de ${"%.2f".format(steady[steady.size * 95 / 100])} ms"
