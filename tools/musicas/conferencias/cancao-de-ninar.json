@@ -1,0 +1,80 @@
+{
+ "fonte": "043-cancao-de-ninar",
+ "trechos": [
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1/2",
+   "ate": "109/2",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "109/2",
+   "em": 25680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mxl",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "59/2",
+   "ate": "109/2",
+   "em": 51360,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [],
+ "enfeites": [
+  {
+   "em": 18660,
+   "de": 18720
+  },
+  {
+   "em": 23400,
+   "de": 23520
+  },
+  {
+   "em": 23460,
+   "de": 23520
+  },
+  {
+   "em": 44580,
+   "de": 44640
+  },
+  {
+   "em": 49320,
+   "de": 49440
+  },
+  {
+   "em": 49380,
+   "de": 49440
+  },
+  {
+   "em": 56100,
+   "de": 56160
+  },
+  {
+   "em": 60840,
+   "de": 60960
+  },
+  {
+   "em": 60900,
+   "de": 60960
+  }
+ ]
+}
