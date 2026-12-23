@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "common.h"
+#include "bus.h"
 #include "filter.h"
 #include "wave.h"
 
@@ -52,12 +53,6 @@ struct ToneScene {
   std::array<const WaveTable*, kLayers> custom{};
 };
 
-struct MixBus {
-  float* left;
-  float* right;
-  float* reverb;  // envio mono para o reverb
-  float* delay;
-};
 
 // Cuidado com a caixa e com o ouvido: abaixo do que a caixa alcança e acima de 12 kHz o volume cai sozinho.
 struct Guard {

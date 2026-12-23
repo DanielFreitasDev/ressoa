@@ -93,11 +93,13 @@ void Engine::apply(const Command& c) {
 }
 
 void Engine::block(int n) {
-  l_.fill(0.0f);
-  r_.fill(0.0f);
-  reverb_.fill(0.0f);
-  delay_.fill(0.0f);
-  const MixBus bus{l_.data(), r_.data(), reverb_.data(), delay_.data()};
+  dry_.clear();
+  reverbSend_.clear();
+  delaySend_.clear();
+  chorusSend_.clear();
+  const MixBus bus{dry_.bus(), reverbSend_.bus(), delaySend_.bus(), chorusSend_.bus()};
+  auto& left = dry_.l;
+  auto& right = dry_.r;
   tone_.render(bus, n);
 
   const float kidsTo = kids_ ? 1.0f : 0.0f;
@@ -106,17 +108,17 @@ void Engine::block(int n) {
     for (int i = 0; i < n; ++i) {
       kidsMix_ = kidsMix_ < kidsTo ? std::min(kidsTo, kidsMix_ + step) : std::max(kidsTo, kidsMix_ - step);
       const auto at = static_cast<size_t>(i);
-      const float l = kidsFilter_[1].tick(kidsB_, FilterType::LowPass, kidsFilter_[0].tick(kidsA_, FilterType::LowPass, l_[at])) * kidsCap_;
-      const float r = kidsFilter_[3].tick(kidsB_, FilterType::LowPass, kidsFilter_[2].tick(kidsA_, FilterType::LowPass, r_[at])) * kidsCap_;
-      l_[at] += (l - l_[at]) * kidsMix_;
-      r_[at] += (r - r_[at]) * kidsMix_;
+      const float l = kidsFilter_[1].tick(kidsB_, FilterType::LowPass, kidsFilter_[0].tick(kidsA_, FilterType::LowPass, left[at])) * kidsCap_;
+      const float r = kidsFilter_[3].tick(kidsB_, FilterType::LowPass, kidsFilter_[2].tick(kidsA_, FilterType::LowPass, right[at])) * kidsCap_;
+      left[at] += (l - left[at]) * kidsMix_;
+      right[at] += (r - right[at]) * kidsMix_;
     }
   }
 
-  const float g = limiter_.process(l_.data(), r_.data(), n);
+  const float g = limiter_.process(left.data(), right.data(), n);
   limiterGain_.store(g, std::memory_order_relaxed);
   if (eco_) history_.skip(n);
-  else history_.write(l_.data(), r_.data(), n);
+  else history_.write(left.data(), right.data(), n);
 }
 
 void Engine::render(float* out, int frames) noexcept RESSOA_RT {
@@ -130,8 +132,8 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
     const int n = std::min(kMaxBlock, frames - done);
     block(n);
     for (int i = 0; i < n; ++i) {
-      out[(done + i) * 2] = l_[static_cast<size_t>(i)];
-      out[(done + i) * 2 + 1] = r_[static_cast<size_t>(i)];
+      out[(done + i) * 2] = dry_.l[static_cast<size_t>(i)];
+      out[(done + i) * 2 + 1] = dry_.r[static_cast<size_t>(i)];
     }
     done += n;
     now_ += n;

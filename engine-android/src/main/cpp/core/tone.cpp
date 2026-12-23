@@ -357,10 +357,16 @@ void ToneLayer::render(const MixBus& bus, int n, float norm, float normStep, con
       ampR_ += stepR_;
       norm += normStep;
       const float l = x * ampL_ * norm, r = x * ampR_ * norm;
-      bus.left[i] += l;
-      bus.right[i] += r;
-      if (sendR > 0.0f) bus.reverb[i] += (l + r) * 0.5f * sendR;
-      if (sendD > 0.0f) bus.delay[i] += (l + r) * 0.5f * sendD;
+      bus.dry.l[i] += l;
+      bus.dry.r[i] += r;
+      if (sendR > 0.0f) {
+        bus.reverb.l[i] += l * sendR;
+        bus.reverb.r[i] += r * sendR;
+      }
+      if (sendD > 0.0f) {
+        bus.delay.l[i] += l * sendD;
+        bus.delay.r[i] += r * sendD;
+      }
     }
   }
 }

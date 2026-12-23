@@ -94,7 +94,7 @@ class Engine {
   SvfCoefs kidsA_, kidsB_;
   int64_t now_ = 0;
   int quiet_ = 0;
-  alignas(64) std::array<float, kMaxBlock> l_{}, r_{}, reverb_{}, delay_{};
+  BusBlock dry_, reverbSend_, delaySend_, chorusSend_;
 
   History history_;
   Broadcast<Event, 4096> events_;
