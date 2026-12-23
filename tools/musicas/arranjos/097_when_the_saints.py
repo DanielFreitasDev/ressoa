@@ -53,20 +53,23 @@ R1_CLARINETE = ("-:1 79:1/2 83:1/2 86:1/2 83:1/2 79:1/2 76:1/2  74:1 -:3  -:1 86
                 "83:2 79:2  85:2 84:2  83:1 -:1/2 86:1/2 83:1/2 79:1/2 76:1/2 74:1/2  79:1 -:3")
 R1_TROMBONE = ("55:2 59:1 62:1  59:2 -:1 51:1/4 52:1/4 53:1/4 54:1/4  55:2 59:1 62:1  59:2 55:1 53:1  55:2 50:2  55:2 52:2  57:3 55:1  54:2 57:1 60:1  "
                "59:2 55:2  53:2 55:1 59:1  60:3 55:1  51:3 55:1  50:2 55:2  57:2 54:2  55:1 59:1 62:1 59:1  55:1 -:3")
+# com a harmonia cheia há um Mi com sétima no fim do compasso 13: o Sol brigaria com o Sol sustenido
+CHEIO_TROMBONE = R1_TROMBONE.replace("50:2 55:2", "50:2 52:2")
 # segundo refrão: a banda só marca, e o clarinete não para
 R2_CLARINETE = ("79 83 86 83 88 86 83 79  74 76 79 81 83 81 79 76  74 79 83 86 85 86 83 79  77 79 83 86 89 86 83 79  "
-                "83 86 88 86 83 79 76 74  80 83 86 88 86 83 80 76  85 88 91 88 85 81 79 76  78 81 84 86 84 81 78 74  "
+                "83 86 88 86 83 79 76 74  79 83 86 88 86 83 80 76  85 88 91 88 85 81 79 76  78 81 84 86 84 81 78 74  "
                 "79 83 86 91 88 86 83 79  77 79 83 86 89 88 86 83  84 88 91 88 84 79 76 79  84 87 91 87 84 79 75 79  "
                 "83 86 83 79 80 83 86 88  85 81 79 81 84 81 78 81  79 83 86 83 79 76 74 71")
 # terceiro refrão: um chama, o naipe responde
 RESPOSTA = "-:1 83:1 81:1/2 79:1/2 76:1  79:1 -:3  -:1 83:1 86:1/2 83:1/2 81:1  79:1 -:3"
+RESPOSTA_SAX = "-:1 67:1 66:1/2 62:1/2 59:1  62:1 -:3  -:1 67:1 71:1/2 67:1/2 66:1  62:1 -:3"
 # último refrão, já escrito em Si bemol
 R4_CLARINETE = ("89:3 86:1/2 82:1/2  86:1 82:1 84:1 87:1  89:3 91:1/2 89:1/2  86:1 82:1 79:1 82:1  "
-                "86:1/2 89:1/2 86:1/2 82:1/2 86:1/2 82:1/2 79:1/2 77:1/2  83:1/2 86:1/2 89:1/2 91:1/2 89:1/2 86:1/2 83:1/2 79:1/2  88:3 84:1  87:1 84:1 81:1 77:1  "
+                "86:1/2 89:1/2 86:1/2 82:1/2 86:1/2 82:1/2 79:1/2 77:1/2  82:1/2 86:1/2 89:1/2 91:1/2 89:1/2 86:1/2 83:1/2 79:1/2  88:3 84:1  87:1 84:1 81:1 77:1  "
                 "82:1/2 86:1/2 89:1/2 86:1/2 91:1/2 89:1/2 86:1/2 82:1/2  80:1 82:1 86:1 89:1  91:3 87:1  90:3 87:1  "
                 "89:2 86:1 83:1  88:2 87:2  86:1/2 89:1/2 86:1/2 82:1/2 79:1/2 82:1/2 86:1  82:1 -:3")
 SIMPLES = "G | G | G | G | G | G | A7 | D7 | G | G7 | C | Cm | G | A7 D7 | G | G D7"
-CHEIA = "G | G | G | G7 | G | E7 | A7 | D7 | G | G7/B | C | Cm | G/D E7 | A7 D7 | G | G D7"
+CHEIA = "G | G | G | G7 | G | G E7 | A7 | D7 | G | G7/B | C | Cm | G/D E7 | A7 D7 | G | G D7"
 
 
 def monta() -> Arranjo:
@@ -95,7 +98,7 @@ def monta() -> Arranjo:
     a.fermata(F(6))
 
     harmonia = a.acordes(progressao("G | G | G D/F# | G | G/B | G | Em | A7 | D7 | D7", BARRA))
-    for k, texto in enumerate((SIMPLES, CHEIA, SIMPLES[:-6] + "G F7")):
+    for k, texto in enumerate((SIMPLES, CHEIA, SIMPLES.removesuffix("G D7") + "G F7")):
         harmonia += a.acordes(progressao(texto, BARRA), r[k])
     final = a.acordes([(t, c.transpoe(3)) for t, c in progressao(CHEIA, BARRA)], r[3])
     final += a.acordes([(t, c.transpoe(3)) for t, c in progressao("G/D E7 | A7 D7 | G D7 | G/D E7 | A7 D7 | G | G", BARRA)], fecho)
@@ -112,20 +115,23 @@ def monta() -> Arranjo:
     clarinete.poe(balanca(frase(RESPOSTA, r[2])) + move(balanca(frase(R1_CLARINETE, F(0)))[21:], r[2]))
     clarinete.poe(balanca(frase(R4_CLARINETE, r[3])))
     trombone.poe(balanca(frase(R1_TROMBONE, r[0])))
-    trombone.poe(toca([Som(r[1] + k * BARRA, F(1), n, 0) for k, n in enumerate((55, 59, 55, 53, 55, 56, 55, 54))], 0.5))
-    trombone.poe([s for s in balanca(frase(R1_TROMBONE, r[1])) if s.inicio >= r[1] + 8 * BARRA], forca=-4)
+    trombone.poe(toca([Som(r[1] + k * BARRA, F(1), n, 0) for k, n in enumerate((55, 59, 55, 53, 55, 55, 55, 54))], 0.5))
+    trombone.poe([s for s in balanca(frase(CHEIO_TROMBONE, r[1])) if s.inicio >= r[1] + 8 * BARRA], forca=-4)
     trombone.poe([s for s in balanca(frase(RESPOSTA, r[2]))], transpoe=-24, forca=2)
     trombone.poe([s for s in balanca(frase(R1_TROMBONE, r[2])) if s.inicio >= r[2] + 4 * BARRA])
-    trombone.poe(balanca(frase(R1_TROMBONE, r[3])), transpoe=3, forca=2)
-    sax.poe(balanca(frase(RESPOSTA, r[2])), transpoe=-16, forca=2)
+    trombone.poe(balanca(frase(CHEIO_TROMBONE, r[3])), transpoe=3, forca=2)
+    sax.poe(balanca(frase(RESPOSTA_SAX, r[2])), forca=2)
     ultima_volta = [s for s in canto if s.inicio >= r[3] - 3]
     sax.poe(segunda_voz([s for s in ultima_volta if s.inicio < ultimo], final, SI_BEMOL, 4))
 
     # tuba em dois; no fim do terceiro refrão e no último ela anda em quatro
-    anda = ("34 38 41 43 46 43 41 38 34 38 41 43 46 44 43 41 34 36 38 41 43 47 50 47 48 43 40 36 41 45 48 45 "
+    anda = ("34 38 41 43 46 43 41 38 34 38 41 43 46 44 43 41 34 36 38 41 46 41 43 47 48 43 40 36 41 45 48 45 "
             "46 41 38 34 38 41 44 46 39 43 46 43 39 42 46 42 41 46 43 47 48 43 41 45 46 41 38 36 34").split()
     tuba.poe(toca(baixo("hino", harmonia, r[0], r[1], (31, 47)), 0.5))
-    tuba.poe([Som(r[1] + k * BARRA, F(1, 2), n, 4) for k, n in enumerate((43, 47, 43, 41, 43, 40, 45, 38))])
+    tuba.poe([Som(r[1] + k * BARRA, F(1, 2), n, 4) for k, n in enumerate((43, 47, 43, 41, 43, 43, 45, 38))])
+    # no sexto compasso a melodia toca Sol e depois Si: o Mi com sétima só cabe na segunda metade, e um golpe a mais o anuncia
+    trombone.poe([Som(r[1] + 5 * BARRA + 2, F(1, 2), 56)])
+    tuba.poe([Som(r[1] + 5 * BARRA + 2, F(1, 2), 40, 2)])
     tuba.poe(toca(baixo("hino", harmonia, r[1] + 8 * BARRA, r[3], (31, 47)), 0.5))
     tuba.poe([Som(r[3] + k, F(4, 5), int(n), 0 if k % 2 == 0 else -3) for k, n in enumerate(anda)])
     tuba.poe(toca(baixo("hino", final, fecho, lento, (31, 47)), 0.6))
