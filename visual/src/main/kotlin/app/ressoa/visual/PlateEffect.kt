@@ -355,15 +355,16 @@ uniform vec2 uMin, uMax;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
 
-// Quanto o grão ainda precisa andar para sair de baixo do texto. Cada um resiste um pouco mais ou menos e a borda serpenteia, como
-// areia varrida com a mão; sem isso sobraria um corte reto.
+// Quanto o grão ainda precisa andar para sair de perto do texto. Cada um resiste um pouco mais ou menos e a borda serpenteia, como areia
+// varrida com a mão; sem isso sobraria um corte reto. A faixa irregular fica do lado de fora: para dentro ela só entra na margem do texto.
 float swept(vec2 at, vec4 area, float stubborn, out vec2 outward) {
   float inside = buried(at, area, outward);
-  if (inside <= 0.0) return inside;
-  vec2 size = area.zw - area.xy;
-  float soft = min(min(size.x, size.y) * 0.22, 0.17);
-  float wave = noise2(at * 3.7 + 9.0) * 0.6 + noise2(at * 11.0) * 0.25;
-  return inside - soft * (0.75 * wave + 0.9 * stubborn * stubborn * stubborn);
+  // A área do título continua para fora da tela: contada inteira, a faixa dela seria larga como a de um painel.
+  vec2 size = min(area.zw, uMax) - max(area.xy, uMin);
+  float soft = clamp(min(size.x, size.y) * 0.22, 0.0, 0.17);
+  if (inside < -0.65 * soft) return inside;
+  float ragged = 0.45 * noise2(at * 3.7 + 9.0) + 0.19 * noise2(at * 11.0) + 0.9 * stubborn * stubborn * stubborn;
+  return inside + soft * (0.65 - min(ragged, 0.95));
 }
 
 bool onPlate(vec2 at) { return all(greaterThan(at, uMin - 0.04)) && all(lessThan(at, uMax + 0.04)); }
