@@ -101,6 +101,46 @@ class EditorStateTest {
     }
 
     @Test
+    fun `arrasto cancelado ou que volta ao ponto de partida nao cria copia`() {
+        for (id in listOf(ELISE, FIRST_LIGHT)) {
+            bench.open(id)
+            state.show(1)
+            state.toggleSilent(2)
+            val original = bench.song
+            val note = checkNotNull(state.current).notes.first()
+            state.select(listOf(note))
+            for (finish in listOf(state::cancelDrag, { state.move(0, 0); state.endDrag() })) {
+                state.startDrag()
+                state.move(240, 2)
+                finish()
+                assertEquals(original, bench.song)
+                assertEquals(original, state.sent)
+                assertEquals(original, bench.deck.state.value.original)
+                assertEquals(1, state.track)
+                assertEquals(setOf(2), state.silent)
+                assertEquals(null, state.notice)
+                assertEquals(null, state.copyId)
+                assertEquals(setOf(note), state.chosen)
+            }
+            assertEquals(emptyList(), bench.library())
+
+            state.startDrag()
+            state.move(240, 2)
+            state.endDrag()
+            val copy = bench.song
+            assertNotEquals(id, copy.id)
+            assertEquals(copy.id, state.copyId)
+            assertEquals(copy, bench.deck.state.value.original)
+            bench.waitFor("a mudança ir para o disco") { bench.saved(copy.id) == copy }
+            assertEquals(listOf(copy.id), bench.library())
+            state.undo()
+            assertEquals(false, state.editor?.canUndo, "o primeiro desfazer volta à cópia como ela nasceu")
+            state.close()
+            bench.forget(copy.id)
+        }
+    }
+
+    @Test
     fun `rascunho em que a pessoa mexeu entra em minhas musicas e nao se descarta`() {
         val draft = bench.song(ELISE).copy(id = "rascunho", title = "Do app")
         bench.data.songs.autosave(draft, SongOrigin.COMPOSED)

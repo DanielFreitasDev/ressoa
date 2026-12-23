@@ -93,6 +93,9 @@ class EditorState(
     /** A música não é da pessoa: mudar exige uma cópia. */
     private var borrowed = false
     private var copyTitle: (String) -> String = { it }
+
+    /** A cópia que um arrasto em andamento pediu. Só vira música da pessoa quando ele termina com alguma mudança. */
+    private var pending: PendingCopy? = null
     private var opening: Job? = null
 
     /** O tamanho da última nota escrita ou escolhida, que é o da próxima. */
@@ -149,9 +152,8 @@ class EditorState(
 
     /** A tela saiu: o que estava calado volta a soar, e a última mudança vai para o disco. */
     fun close() {
+        endDrag()
         asked = null
-        editor = editor?.endDrag()
-        send()
         hush()
         view.halt()
         touched = null
@@ -181,7 +183,10 @@ class EditorState(
             track = track.coerceIn(0, now.lastIndex.coerceAtLeast(0))
             view.steps = isDrums
         }
-        if (!next.isDragging) send()
+        if (!next.isDragging) {
+            keepCopy()
+            send()
+        }
     }
 
     private fun send() {
@@ -194,30 +199,59 @@ class EditorState(
 
     /** Música do catálogo, ou com mais faixas do que o editor mexe, só muda em uma cópia. */
     private fun own() {
+        // Num arrasto, a cópia espera o fim dele.
+        if (pending != null) return
+        makeCopy()
+        keepCopy()
+    }
+
+    /** Troca a música do editor por uma cópia, só na memória. [keepCopy] a guarda, e [dropCopy] volta atrás. */
+    private fun makeCopy() {
         val now = editor ?: return
         val many = now.song.tracks.size > SongEditor.MAX_TRACKS
         if (!borrowed && !many) return
         val fitted = fitTracks(now.song)
         val copy = fitted.song.copy(id = UUID.randomUUID().toString(), title = copyTitle(now.song.title))
         val chosen = now.selection
+        pending = PendingCopy(copy, now, track, silent, borrowed, if (many) Notice.JOINED else Notice.COPIED)
         track = fitted.place.getOrElse(track) { 0 }
         editor = SongEditor(copy).let { if (chosen.isEmpty) it else it.select(fitted.place[chosen.track], chosen.notes) }
-        silence(silent.mapTo(HashSet()) { fitted.place[it] })
+        silent = silent.mapTo(HashSet()) { fitted.place[it] }
         borrowed = false
-        notice = if (many) Notice.JOINED else Notice.COPIED
+        sent = copy
+    }
+
+    private fun keepCopy() {
+        val made = pending ?: return
+        pending = null
+        val copy = made.song
+        notice = made.notice
         copyId = copy.id
         asked = copy.id
-        sent = copy
+        deck.setSilentTracks(silent)
         deck.replace(copy)
-        val source = now.song.id
         // Entra na fila já, antes da mudança que a fez nascer: depois, passaria por cima dela.
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { data.songs.save(copy, SongOrigin.EDITED, source) }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { data.songs.save(copy, SongOrigin.EDITED, made.of.song.id) }
+    }
+
+    /** O arrasto não mudou nada: a música volta a ser a que se abriu. */
+    private fun dropCopy() {
+        val made = pending ?: return
+        pending = null
+        editor = made.of
+        track = made.track
+        silent = made.silent
+        borrowed = made.borrowed
+        sent = made.of.song
     }
 
     internal fun undo() = editor?.let { put(it.undo()) } ?: Unit
     internal fun redo() = editor?.let { put(it.redo()) } ?: Unit
 
-    internal fun startDrag() = change { it.beginDrag() }
+    internal fun startDrag() {
+        makeCopy()
+        editor?.let { put(it.beginDrag()) }
+    }
 
     private var settling: Job? = null
 
@@ -233,10 +267,13 @@ class EditorState(
 
     internal fun endDrag() {
         settling?.cancel()
-        editor?.let { put(it.endDrag()) }
+        val next = editor?.endDrag() ?: return
+        if (next.song == pending?.song) dropCopy() else put(next)
     }
 
-    internal fun cancelDrag() = editor?.let { put(it.cancelDrag()) } ?: Unit
+    internal fun cancelDrag() {
+        if (pending != null) dropCopy() else editor?.let { put(it.cancelDrag()) }
+    }
 
     // Notas.
 
@@ -514,6 +551,11 @@ class EditorState(
         private val NO_SONG = Song("", "", emptyList(), lengthTicks = Song.PPQ * 4)
     }
 }
+
+/** Uma cópia ainda na memória, com o que é preciso para desistir dela: [of] é a música de onde saiu. */
+private class PendingCopy(
+    val song: Song, val of: SongEditor, val track: Int, val silent: Set<Int>, val borrowed: Boolean, val notice: Notice,
+)
 
 /** As peças que ganham uma fileira: as de sempre, as que a faixa usa ou, a pedido, todas. */
 internal fun drumRows(song: Song, track: Int, all: Boolean): List<Drum> {
