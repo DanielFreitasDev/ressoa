@@ -5,6 +5,7 @@ import app.ressoa.theory.SectionKind
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -127,6 +128,47 @@ class AudioEngineTest {
         engine.render(48_000)
         assertTrue(peak(engine.render(4_800)) < 1e-5)
         assertFalse(engine.tonePlaying.value)
+    }
+
+    @Test
+    fun `mexer por muito tempo com o som parado nao impede o tocar, e valem os ultimos ajustes`() = AudioEngine().use { engine ->
+        fun tone(i: Int) = ToneSettings(
+            listOf(ToneVoice(hz = 100.0 + i * 0.05, wave = WaveKind.DRAWN, drawing = List(64) { if (it < 32) 0.6f else -0.6f + i % 2 * 1e-3f })),
+            Motion(pulse = Motion.Pulse(1f + i * 1e-4f, 0.2f)),
+        )
+        engine.setTone(tone(0))
+        engine.playTone(true)
+        engine.render(24_000)
+        engine.playTone(false)
+        engine.render(24_000)
+        // Ninguém pede som enquanto a saída está fechada.
+        repeat(20_000) { engine.setTone(tone(it)) }
+        engine.setTone(ToneSettings(listOf(ToneVoice(hz = 440.0))))
+        engine.playTone(true)
+        engine.render(48_000)
+        assertEquals(440.0, measureHz(engine.render(48_000)), 1e-3)
+    }
+
+    @Test
+    fun `mexer no vibrato nao recomeca a varredura, e a onda nova acompanha as outras`() = AudioEngine().use { engine ->
+        val sweep = Motion.Sweep(fromHz = 100.0, toHz = 800.0, seconds = 4f, mode = SweepMode.LOOP)
+        val main = ToneVoice(hz = 200.0, gain = 0.5f)
+        fun expected(seconds: Double) = 100 * 8.0.pow(seconds / 4)
+        engine.setTone(ToneSettings(listOf(main), Motion(sweep)))
+        engine.playTone(true)
+        engine.render(72_000)
+        engine.setTone(ToneSettings(listOf(main), Motion(sweep, vibrato = Motion.Vibrato(5f, 0.5f))))
+        engine.render(4_800)
+        assertEquals(1.0, engine.toneHz / expected(1.6), 1e-3, "a varredura segue de onde estava")
+        engine.setTone(ToneSettings(listOf(main, main.copy(hz = 300.0)), Motion(sweep)))
+        engine.render(9_600)
+        val sounding = FloatArray(AudioEngine.SNAPSHOT_STRIDE * AudioEngine.SNAPSHOT_MAX)
+        assertEquals(2, engine.snapshot(engine.frames, sounding))
+        assertEquals(1.5, sounding[AudioEngine.SNAPSHOT_STRIDE + 3] / sounding[3].toDouble(), 1e-4, "a segunda onda fica uma quinta acima")
+        // Mudar o tempo da passada muda só o passo dali em diante.
+        engine.setTone(ToneSettings(listOf(main), Motion(sweep.copy(seconds = 40f))))
+        engine.render(960)
+        assertEquals(1.0, engine.toneHz / expected(1.8), 2e-3, "a altura não salta quando o tempo muda")
     }
 
     @Test

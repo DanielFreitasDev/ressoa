@@ -37,11 +37,12 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
     private val _tonePlaying = MutableStateFlow(false)
     val tonePlaying: StateFlow<Boolean> = _tonePlaying.asStateFlow()
 
+    private val layers = ToneLayers(this)
+
     /** Uma brincadeira está no lugar das ondas de [tone]. */
     private var scene = false
 
     private var guard = SpeakerGuard()
-    private val blank: FloatArray by lazy { NativeEngine.defaultLayer() }
 
     init {
         setGuard(guard)
@@ -57,59 +58,20 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
     internal fun send(type: Int, a: Int = 0, b: Int = 0, c: Int = 0, x: Double = 0.0, y: Double = 0.0) =
         NativeEngine.command(handle, type, a, b, c, x, y)
 
-    /** Aplica só o que mudou, sempre com passagem suave. */
+    /**
+     * Aplica só o que mudou, sempre com passagem suave. Com o som parado, nada vai para o motor: a saída pode estar fechada, e quem
+     * gira um controle por muito tempo encheria a fila de comandos. Os ajustes seguem inteiros no próximo [playTone].
+     */
     fun setTone(settings: ToneSettings) {
-        val before = _tone.value
-        if (scene) {
-            _tone.value = settings
-            return restoreTone()
-        }
-        if (settings == before) return
-        for (i in 0 until ToneSettings.MAX_VOICES) {
-            val old = before.voices.getOrNull(i)
-            val new = settings.voices.getOrNull(i)
-            if (new == null) {
-                if (old != null) param(i, ToneParam.ON, 0.0)
-                continue
-            }
-            if (new.drawing != old?.drawing && new.drawing != null) NativeEngine.toneWave(handle, i, new.drawing.toFloatArray())
-            if (new.hz != old?.hz) param(i, ToneParam.FREQ, new.hz)
-            if (new.wave != old?.wave) param(i, ToneParam.WAVE, new.wave.ordinal.toDouble())
-            if (new.gain != old?.gain) param(i, ToneParam.GAIN, new.gain.toDouble())
-            if (new.pan != old?.pan) param(i, ToneParam.PAN, new.pan.toDouble())
-            if (new.width != old?.width) param(i, ToneParam.WIDTH, new.width.toDouble())
-            if (new.on != old?.on) param(i, ToneParam.ON, if (new.on) 1.0 else 0.0)
-            // A varredura é medida a partir da onda principal: ela muda também quando só a distância entre as ondas muda.
-            val ratio = new.hz / settings.main.hz
-            val moved = old == null || settings.motion.sweep != null && ratio != old.hz / before.main.hz
-            if (moved || settings.motion != before.motion) applyMotion(i, settings.motion, ratio)
-        }
         _tone.value = settings
+        scene = false
+        if (_tonePlaying.value) layers.place(settings)
     }
 
     fun updateTone(change: (ToneSettings) -> ToneSettings) = setTone(change(_tone.value))
 
-    private fun param(layer: Int, id: Int, value: Double) = send(Cmd.TONE_PARAM, layer, id, x = value)
-
-    /** [ratio] é a altura da onda dividida pela da principal: todas varrem juntas, guardando a distância musical entre elas. */
-    private fun applyMotion(i: Int, m: Motion, ratio: Double) {
-        val sweep = m.sweep
-        if (sweep != null) {
-            param(i, ToneParam.SWEEP_FROM, sweep.fromHz * ratio)
-            param(i, ToneParam.SWEEP_TO, sweep.toHz * ratio)
-            param(i, ToneParam.SWEEP_TIME, sweep.seconds.toDouble())
-        }
-        param(i, ToneParam.SWEEP_MODE, if (sweep == null) 0.0 else sweep.mode.ordinal + 1.0)
-        m.pulse?.let { param(i, ToneParam.TREM_RATE, it.rate.toDouble()) }
-        param(i, ToneParam.TREM_DEPTH, m.pulse?.depth?.toDouble() ?: 0.0)
-        m.vibrato?.let { param(i, ToneParam.VIB_RATE, it.rate.toDouble()) }
-        param(i, ToneParam.VIB_DEPTH, m.vibrato?.semitones?.toDouble() ?: 0.0)
-        param(i, ToneParam.VIB2_SHAPE, LfoShape.TRIANGLE.ordinal.toDouble())
-        m.swing?.let { param(i, ToneParam.VIB2_RATE, 1.0 / it.seconds.coerceAtLeast(0.05f)) }
-        param(i, ToneParam.VIB2_DEPTH, m.swing?.semitones?.toDouble() ?: 0.0)
-    }
-
     fun playTone(on: Boolean) {
+        if (on && !scene) layers.place(_tone.value)
         _tonePlaying.value = on
         send(Cmd.TONE_PLAY, if (on) 1 else 0)
     }
@@ -126,6 +88,7 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
      */
     fun loadScene(layers: List<Map<Int, Float>>) {
         val params = FloatArray(ToneParam.LAYERS * ToneParam.COUNT)
+        val blank = NativeEngine.defaultLayer()
         for (i in 0 until ToneParam.LAYERS) {
             blank.copyInto(params, i * ToneParam.COUNT)
             val layer = layers.getOrNull(i) ?: continue
@@ -133,38 +96,18 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
             layer.forEach { (id, value) -> params[i * ToneParam.COUNT + id] = value }
         }
         NativeEngine.toneScene(handle, params, null)
+        this.layers.clear()
         scene = true
     }
 
     /** Sobe ou desce a brincadeira sem recomeçar: um valor em semitons por camada, como em `Toy.transpose`. */
     fun transposeScene(semitones: List<Float>) {
-        if (scene) semitones.forEachIndexed { i, value -> param(i, ToneParam.TRANSPOSE, value.toDouble()) }
+        if (scene) semitones.forEachIndexed { i, value -> send(Cmd.TONE_PARAM, i, ToneParam.TRANSPOSE, x = value.toDouble()) }
     }
 
     /** Volta da brincadeira para as ondas do usuário, com uma passagem suave. Sem brincadeira, não faz nada. */
     fun restoreTone() {
-        if (!scene) return
-        scene = false
-        val settings = _tone.value
-        val params = FloatArray(ToneParam.LAYERS * ToneParam.COUNT)
-        val drawn = arrayOfNulls<FloatArray>(ToneParam.LAYERS)
-        for (i in 0 until ToneParam.LAYERS) {
-            blank.copyInto(params, i * ToneParam.COUNT)
-            val v = settings.voices.getOrNull(i) ?: continue
-            val at = i * ToneParam.COUNT
-            params[at + ToneParam.ON] = if (v.on) 1f else 0f
-            params[at + ToneParam.WAVE] = v.wave.ordinal.toFloat()
-            params[at + ToneParam.FREQ] = v.hz.toFloat()
-            params[at + ToneParam.GAIN] = v.gain
-            params[at + ToneParam.PAN] = v.pan
-            params[at + ToneParam.WIDTH] = v.width
-            drawn[i] = v.drawing?.toFloatArray()
-        }
-        NativeEngine.toneScene(handle, params, drawn)
-        settings.voices.forEachIndexed { i, v ->
-            param(i, ToneParam.FREQ, v.hz)
-            applyMotion(i, settings.motion, v.hz / settings.main.hz)
-        }
+        if (scene) setTone(_tone.value)
     }
 
     fun setGuard(value: SpeakerGuard) {

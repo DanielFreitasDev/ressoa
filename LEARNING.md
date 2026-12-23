@@ -12,6 +12,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [A troca de efeito não começava porque a camada nova dormia](docs/learning/bug-camada-que-dorme.md): no laboratório uma thread só desenha tudo.
 - [Apagar por tempo não protege quem estava calado](docs/learning/bug-tabela-apagada-cedo.md): pergunte quem ainda usa.
 - [Gesto, tecla e campo seguem com o valor de quando nasceram](docs/learning/bug-valor-velho-no-compose.md): captura de tela não mostra.
+- [Com a saída fechada, a fila de comandos enchia e o "tocar" era recusado](docs/learning/bug-fila-com-saida-fechada.md): ninguém a esvazia em silêncio.
 
 ## Som e música
 
