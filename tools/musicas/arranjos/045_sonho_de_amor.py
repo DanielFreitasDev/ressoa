@@ -19,10 +19,10 @@ AGUDOS, MEIO, GRAVES, GRAVES_2 = 0, 1, 3, 4  # as vozes de a.abc: V:1, V:4, V:2 
 HARMONIA = """
 Ab | C7/G | F7 | Bb7 | Eb7 | Ab | Ab | C7/G C7/Gb | F7 | Bb7 | Eb7 | Ab |
 Dbm/E Dbm | Ab | Fm/Ab Fm | C | Am | E | Dbm/E | Eb Dbm/E | Eb Dbm/E | Eb Dbm | Eb7 | % |
-E Ab7/Eb | Ddim | Fm/C Db7/B | Bb7 | Bbm7/Eb | Bb7 | Bbm7/Eb | Bdim Bb7 | Bb7 | Bbm7/Eb | % | Eb7 |
+E Ab7/Eb | Ddim Db7 | Fm/C Db7/B | Bb7 | Bbm7/Eb | Bb7 | Bbm7/Eb | Bdim Bb7 | Bb7 | Bbm7/Eb | % | Eb7 |
 Eb7 | % |
-Ab | C7/G | F7 | Bb7 | Eb7 | Ab | Ab | C7/G | F7 Cdim/Eb | Dm7b5 Ddim | Dbm Dbdim | Cm7b5 Cdim | Abm7b5/B Bdim | Bbm7 Bbm7b5 | Eb7 | Ab |
-A/Db | Eb7sus4 Eb7 | Ab | % | %
+Ab | C7/G | F7 | Bb7 | Eb7 | Ab | Ab | C7/G | F7 Cdim/Eb | Dm7b5 Ddim | Dbm Dbdim | Cm7b5 Cdim | Abm7b5/B Bdim | Bbm7 Bbm7b5 | Eb7(b9) Eb7 | Ab |
+A/Db | Eb7sus4 Eb7 | Ab Ab Ab Ab Ddim/Ab Ab | Ab7M Ab7M Ab7M Db/Ab Db/Ab Ab | Ab
 """.replace("\n", " ")
 
 
@@ -79,6 +79,9 @@ def monta() -> Arranjo:
     # auge: a mão direita inteira em acordes, a esquerda em ondas
     direita = le(AGUDOS, 1)
     ondas = [s for p in (MEIO, GRAVES, GRAVES_2) for s in le(p, 1)]
+    # c. 49: a fonte a prende o Ré do baixo no compasso inteiro, mas o próprio arpejo dela já toca Ré bemol no quarto tempo.
+    # O baixo desce em oitavas a cada meio compasso (Mi, Mi bemol, Ré, Ré bemol, Dó)
+    ondas = [replace(s, duracao=F(3)) if c(49) <= s.inicio < c(49) + F(1, 4) and s.duracao == 6 else s for s in ondas] + [Som(c(49) + 3, F(3), 37)]
     baixos_do_auge = [s for s in ondas if s.duracao >= 3]
     acordes.poe(direita + baixos_do_auge, forca=2)
     arpejo.poe(pedal(menos(ondas, baixos_do_auge), trocas), forca=2)
@@ -109,8 +112,12 @@ def monta() -> Arranjo:
     seguinte = {s.inicio: p.inicio for s, p in zip(linha_do_baixo, linha_do_baixo[1:])}
     baixo.poe([replace(s, duracao=min(seguinte.get(s.inicio, a.fim) - s.inicio, 6 - (s.inicio - 1) % 6)) for s in linha_do_baixo if s.inicio >= c(7)])
 
-    harmonia = a.acordes([(F(0), progressao("Eb7", F(1))[0][1])] + progressao(HARMONIA, F(6), F(1)))
-    for x, y, faixa in [(c(13), c(23), (52, 67)), (c(48), c(59) + 6, (52, 67)), (c(70), c(79) + 3, (53, 67)), (c(84), a.fim, (51, 63))]:
+    cifras = [(F(0), progressao("Eb7", F(1))[0][1])] + progressao(HARMONIA, F(6), F(1))
+    # acorde repetido só serve para contar os tempos do compasso; sem isto as cordas atacariam de novo
+    harmonia = a.acordes(cifras[:1] + [x for antes, x in zip(cifras, cifras[1:]) if x[1] != antes[1]])
+    # na despedida (do quinto tempo do c. 86 ao fim do c. 87) as vozes de dentro são do piano, e as cordas só voltam no último acorde
+    for x, y, faixa in [(c(13), c(23), (52, 67)), (c(48), c(59) + 6, (52, 67)), (c(70), c(79) + 3, (53, 67)), (c(84), c(86) + 4, (51, 63)),
+                        (c(88), a.fim, (51, 63))]:
         cordas.poe(sem_choques(camada(harmonia, x, y, faixa), tema))
 
     for t, tipo, rotulo in [(F(0), "A", "A viola canta"), (c(7), "A", "O contrabaixo acompanha"), (c(13), "B", "As cordas chegam"),
