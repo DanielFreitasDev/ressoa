@@ -29,7 +29,7 @@ object Effects {
         EffectEntry(EffectId.SPEAKER, everywhere, gl = ::SpeakerEffect),
         EffectEntry(EffectId.LISSAJOUS, withNotes, gl = ::LissajousEffect),
         EffectEntry(EffectId.STRINGS, withNotes, gl = ::StringsEffect),
-        EffectEntry(EffectId.SHAPES, withNotes),
+        EffectEntry(EffectId.SHAPES, withNotes, gl = ::ShapesEffect),
         EffectEntry(EffectId.RIVER, withSongs),
         EffectEntry(EffectId.AURORA, withSongs),
         EffectEntry(EffectId.DUNES, withSongs),
