@@ -31,6 +31,7 @@ import app.ressoa.share.ShareOwner
 import app.ressoa.share.ShareState
 import app.ressoa.share.VideoLook
 import app.ressoa.songs.SongCatalog
+import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.StageController
 import kotlinx.coroutines.CoroutineScope
@@ -87,7 +88,9 @@ class AppContainer(app: RessoaApp) {
     private val songShakeHz = { if (settings.value?.songsUseSpot == false) DEFAULT_SHAKE_HZ else shakeHz }
     private val phone = PhoneAudio(app, scope)
     private val catalog = SongCatalog(app.assets)
-    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), catalog, data, phone, scope, songShakeHz)
+    val songs = SongsState(
+        hub, songDeck(), FileDeck(app, hub, scope, phone), catalog, data, phone, scope, songDeck(), ToneCatalog(app.assets), songShakeHz,
+    )
 
     /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
     private val workbench = songDeck()

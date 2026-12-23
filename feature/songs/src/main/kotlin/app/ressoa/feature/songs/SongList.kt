@@ -53,16 +53,18 @@ import app.ressoa.design.engravedLine
 import app.ressoa.design.softEdges
 import app.ressoa.songs.CatalogSong
 import app.ressoa.songs.SongCategory
+import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.theory.Note
+import app.ressoa.theory.Song
 
 /** A lista gravada na placa: uma aba por família de músicas e uma linha por música, com o contorno do tema no lugar da capa. */
 @Composable
-internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier = Modifier) {
+internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, ToneKind) -> Unit, modifier: Modifier = Modifier) {
     val english = Ressoa.english
     val favorites by state.favorites.collectAsStateWithLifecycle()
     val deck by state.deck.state.collectAsStateWithLifecycle()
-    val shelves = remember(state.songs, favorites) { Shelf.entries.filter { it == Shelf.PHONE || state.on(it, favorites).isNotEmpty() } }
+    val shelves = remember(state.songs, state.tones, favorites) { Shelf.entries.filter { state.shows(it, favorites) } }
     if (state.songs.isEmpty()) return
     // A última favorita saiu: a aba dela some, e a lista volta para a primeira.
     LaunchedEffect(shelves) { if (state.shelf !in shelves) state.shelf = shelves.first() }
@@ -74,6 +76,7 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
             height = maxOf(44.dp, 26.dp * LocalDensity.current.fontScale),
         )
         if (shelf == Shelf.PHONE) return@Column PhoneShelf(state, glow)
+        if (shelf == Shelf.TONES) return@Column ToneShelf(state, onRingtone)
         val list = remember(state.songs, favorites, shelf) { state.on(shelf, favorites) }
         key(shelf) {
             val scroll = state.scroll.getValue(shelf)
@@ -97,7 +100,7 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
     }
 }
 
-private val NOWHERE = { 0f }
+internal val NOWHERE = { 0f }
 
 /** O título de cada parte, nas abas que juntam mais de uma. */
 @Composable
@@ -119,12 +122,13 @@ private fun shelfName(shelf: Shelf): String = stringResource(
         Shelf.BRAZIL -> R.string.shelf_brazil
         Shelf.WORLD -> R.string.shelf_world
         Shelf.ELECTRONIC -> R.string.shelf_electronic
+        Shelf.TONES -> R.string.shelf_tones
         Shelf.PHONE -> R.string.shelf_phone
     },
 )
 
 @Composable
-private fun Heading(text: String) {
+internal fun Heading(text: String) {
     Text(
         text, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 6.dp).semantics { heading() },
         style = RessoaType.material.titleSmall, color = Ressoa.material.resting,
@@ -209,7 +213,10 @@ internal fun FavoriteStar(on: Boolean, onChange: () -> Unit, modifier: Modifier 
 }
 
 /** O contorno que vem no catálogo, pronto para desenhar. */
-internal fun CatalogSong.contour(): Outline {
+internal fun CatalogSong.contour(): Outline = contour(outline)
+
+/** Início, duração e altura de cada nota, em sequência. */
+internal fun contour(outline: List<Int>): Outline {
     val notes = outline.chunked(3).map { (start, length, pitch) -> Note(start, length, pitch, 100) }
     return Outline.of(notes, 0, notes.maxOfOrNull { it.end } ?: 1)
 }

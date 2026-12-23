@@ -6,6 +6,15 @@
     <string name="shelf_brazil">Brazil</string>
     <string name="shelf_world">World</string>
     <string name="shelf_electronic">Electronic</string>
+    <string name="shelf_tones">Ringtones</string>
+    <string name="tones_call">For calls</string>
+    <string name="tones_alarm">For alarms</string>
+    <string name="tones_alert">For notifications</string>
+    <string name="tone_seconds">%1$s s</string>
+    <string name="tone_use">Use as ringtone</string>
+    <string name="tone_call">Calls</string>
+    <string name="tone_alarm">Alarms</string>
+    <string name="tone_alert">Notifications</string>
     <string name="songs_nursery">Nursery songs</string>
     <string name="songs_salon">Choro, maxixe and waltz</string>
     <string name="songs_world_children">For children</string>
@@ -62,6 +71,7 @@
     <string name="player_next">Next song</string>
     <string name="player_previous">Previous song</string>
     <string name="player_list">List</string>
+    <string name="player_share">Share</string>
     <string name="player_ribbon">Song tape. Drag to move.</string>
     <string name="player_time">%1$s of %2$s</string>
     <string name="player_failed">This song did not open</string>

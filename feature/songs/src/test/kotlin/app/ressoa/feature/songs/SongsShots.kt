@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
@@ -18,6 +19,9 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
+import app.ressoa.songs.ToneCatalog
+import app.ressoa.songs.ToneKind
+import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.Ornament
@@ -31,6 +35,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -44,8 +50,12 @@ class SongsShots {
     private val hub = muteHub(context, scope)
     private val audio = PhoneAudio(context, scope)
     private val state = SongsState(
-        hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), SongCatalog(context.assets), data, audio, scope, { 60.0 },
-    ).also { state -> waitFor("o catálogo") { state.songs.isNotEmpty() } }
+        hub, SongDeck(hub, scope, {}, { 60.0 }), FileDeck(context, hub, scope, audio), SongCatalog(context.assets), data, audio, scope,
+        SongDeck(hub, scope, {}, { 60.0 }), ToneCatalog(context.assets), { 60.0 },
+    ).also { state -> waitFor("o catálogo") { state.songs.isNotEmpty() && state.tones.isNotEmpty() } }
+
+    private var shared: Song? = null
+    private var used: Pair<Song, ToneKind>? = null
 
     private fun waitFor(what: String, condition: () -> Boolean) {
         val limit = System.nanoTime() + 20_000_000_000
@@ -71,7 +81,10 @@ class SongsShots {
     private fun shoot(name: String, looks: List<Look> = Look.main) = shots.take(name, looks) { Screen() }
 
     @Composable
-    private fun Screen() = SongsScreen(state, rememberSongGlow(state), onFullScreen = {}, Modifier.fillMaxSize())
+    private fun Screen() = SongsScreen(
+        state, rememberSongGlow(state), onFullScreen = {}, onShare = { shared = it }, onRingtone = { song, kind -> used = song to kind },
+        Modifier.fillMaxSize(),
+    )
 
     @Test
     fun `lista de abertura`() = shoot("lista", Look.all)
@@ -161,6 +174,53 @@ class SongsShots {
     fun `tocador pequeno`() {
         play(ELISE, 24.0)
         shots.take("pequeno") { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { MiniPlayer(state, rememberSongGlow(state), onOpen = {}) } }
+    }
+
+    @Test
+    fun `toques de celular`() {
+        state.shelf = Shelf.TONES
+        shoot("toques", Look.all)
+    }
+
+    @Test
+    fun `toque soando, com o que fazer dele`() {
+        state.shelf = Shelf.TONES
+        val tone = state.tones[1]
+        state.hear(tone, english = false)
+        waitFor("o toque abrir") { state.toneDeck.state.value.let { !it.loading && it.song != null } }
+        state.toneDeck.seek(tone.seconds / 3)
+        hub.engine.render(4_800)
+        shoot("toque-soando", Look.main + Look.ENGLISH)
+    }
+
+    @Test
+    fun `usar um toque entrega a partitura dele, e tocar de novo o para`() {
+        state.shelf = Shelf.TONES
+        val tone = state.tones[0]
+        shots.take("toque-usado", listOf(Look.DARK), act = {
+            onNodeWithText(tone.title.pt).performClick()
+            waitFor("o toque soar") { mainClock.advanceTimeBy(50); state.toneDeck.playing.value && state.toneDeck.state.value.song != null }
+            mainClock.advanceTimeBy(600)
+            onNodeWithText("Alarme").performClick()
+            waitFor("o pedido") { mainClock.advanceTimeBy(50); used != null }
+            onNodeWithText(tone.title.pt).performClick()
+        }) { Screen() }
+        assertEquals(tone.title.pt to ToneKind.ALARM, used?.let { it.first.title to it.second })
+        assertFalse(state.toneDeck.playing.value)
+    }
+
+    @Test
+    fun `compartilhar pela ficha manda a musica como ela se ouve`() {
+        play(ELISE, 24.0, PlayerPanel.ABOUT)
+        state.deck.setSkin(Skin.CHIPTUNE)
+        ready()
+        state.deck.setLayer(Layer.BASS, false)
+        shots.take("ficha-enviada", listOf(Look.DARK), act = { onNodeWithText("Compartilhar").performClick() }) { Screen() }
+        val heard = state.deck.state.value.song!!
+        val sent = shared!!
+        assertEquals("Für Elise", sent.title)
+        assertEquals(heard.master.gainDb, sent.master.gainDb)
+        assertEquals(heard.tracks.filter { Layer.of(it.role) != Layer.BASS }, sent.tracks)
     }
 
     @Test

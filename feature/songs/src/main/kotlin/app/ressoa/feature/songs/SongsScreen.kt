@@ -24,12 +24,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
 import app.ressoa.design.Outline
 import app.ressoa.design.Ressoa
+import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.MiniBar
 import app.ressoa.sound.ui.rememberDeckProgress
+import app.ressoa.theory.Song
 
 /** A lista de músicas. Tocar em uma faz a lista descer e o tocador subir no lugar dela, com o palco à vista. */
 @Composable
-fun SongsScreen(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, modifier: Modifier = Modifier) {
+fun SongsScreen(
+    state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, onShare: (Song) -> Unit, onRingtone: (Song, ToneKind) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val reduced = Ressoa.reduced
     BackHandler(state.open) { state.open = false }
     AnimatedContent(
@@ -40,7 +45,7 @@ fun SongsScreen(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit,
             else (slideInVertically(move) { it / 5 } + fadeIn(tween(200, 40))) togetherWith (slideOutVertically(move) { it / 4 } + fadeOut(tween(140)))
         },
         label = "lista ou tocador",
-    ) { open -> if (open) Player(state, glow, onFullScreen) else SongList(state, glow) }
+    ) { open -> if (open) Player(state, glow, onFullScreen, onShare) else SongList(state, glow, onRingtone) }
 }
 
 /** O tocador pequeno, acima das áreas, para quando a música segue tocando e a pessoa está em outra tela. */

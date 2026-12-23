@@ -88,8 +88,8 @@ import kotlinx.coroutines.delay
 
 /** O que está aberto: uma música em notas ou um arquivo do celular. */
 @Composable
-internal fun Player(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) =
-    if (state.front === state.files) FilePlayer(state, glow, onFullScreen) else SongPlayer(state, glow, onFullScreen)
+internal fun Player(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, onShare: (Song) -> Unit) =
+    if (state.front === state.files) FilePlayer(state, glow, onFullScreen) else SongPlayer(state, glow, onFullScreen, onShare)
 
 /** A armação dos dois tocadores: palco, teclas do teclado físico e o timer de dormir. */
 @Composable
@@ -117,7 +117,7 @@ private fun PlayerFrame(state: SongsState, deck: Deck, onFullScreen: () -> Unit,
 
 /** Uma música aberta: o título pousado na areia, a fita, as abas e o disco. */
 @Composable
-private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) {
+private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, onShare: (Song) -> Unit) {
     val deck by state.deck.state.collectAsStateWithLifecycle()
     val playing by state.deck.playing.collectAsStateWithLifecycle()
     val song = state.find(deck.cue?.id)
@@ -130,7 +130,7 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
         Title(title, sizes)
         Column(clear, horizontalAlignment = Alignment.CenterHorizontally) {
             val tall = panel == PlayerPanel.LIVE || panel == PlayerPanel.ALONG || panel == PlayerPanel.ABOUT
-            SupportLine(state, deck, song, title, panel, sizes)
+            SupportLine(state, deck, song, title, panel, sizes, onShare)
             // Deitado, o piano e a ficha precisam da altura da fita.
             if (!(sizes.short && tall)) SongTape(state, deck, glow)
             PlateTabs(panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs)
@@ -213,7 +213,9 @@ private fun Title(text: String, sizes: PlateSizes) {
 
 /** De quem é a música, a estrela e, à direita, o que dá para fazer na aba aberta. */
 @Composable
-private fun SupportLine(state: SongsState, deck: DeckState, song: CatalogSong?, title: String, panel: PlayerPanel, sizes: PlateSizes) {
+private fun SupportLine(
+    state: SongsState, deck: DeckState, song: CatalogSong?, title: String, panel: PlayerPanel, sizes: PlateSizes, onShare: (Song) -> Unit,
+) {
     val m = Ressoa.material
     val favorites by state.favorites.collectAsStateWithLifecycle()
     // Abrir instrumentos gravados leva um instante: só avisa se passar de meio segundo.
@@ -247,6 +249,8 @@ private fun SupportLine(state: SongsState, deck: DeckState, song: CatalogSong?, 
                     { state.deck.setLayer(Layer.MELODY, off) }, action, bare,
                 )
             }
+            panel == PlayerPanel.ABOUT ->
+                QuietAction(stringResource(R.string.player_share), RessoaIcons.Share, { state.heard(title)?.let(onShare) }, action, bare)
             else -> QuietAction(stringResource(R.string.player_list), RessoaIcons.List, { state.open = false }, action, bare)
         }
     }

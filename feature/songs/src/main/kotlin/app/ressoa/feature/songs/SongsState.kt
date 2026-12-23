@@ -18,14 +18,17 @@ import app.ressoa.playback.Cue
 import app.ressoa.playback.Deck
 import app.ressoa.playback.FileDeck
 import app.ressoa.playback.FileSketch
+import app.ressoa.playback.Layer
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.PhoneCue
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.playback.SoundSource
 import app.ressoa.songs.CatalogSong
+import app.ressoa.songs.CatalogTone
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.SongCategory
+import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +47,7 @@ enum class Shelf(internal val categories: Set<SongCategory> = emptySet()) {
     BRAZIL(setOf(SongCategory.CHILDREN, SongCategory.BRAZIL)),
     WORLD(setOf(SongCategory.WORLD_CHILDREN, SongCategory.WORLD)),
     ELECTRONIC(setOf(SongCategory.ELECTRONIC)),
+    TONES,
     PHONE,
 }
 
@@ -55,11 +59,16 @@ enum class PlayerPanel { LIVE, SKIN, VARY, LAYERS, TEMPO, ALONG, ABOUT }
 class SongsState(
     private val hub: SoundHub, val deck: SongDeck, val files: FileDeck, private val catalog: SongCatalog, private val data: RessoaData,
     private val audio: PhoneAudio, private val scope: CoroutineScope,
+    /** Os toques têm um tocador só deles: ouvir um não veste a roupagem da música aberta nem a tira do lugar. */
+    val toneDeck: SongDeck, private val toneCatalog: ToneCatalog,
     /** Onde a caixinha em uso mais treme, em Hz. */
     private val shakeHz: () -> Double,
 ) {
     /** Vazia até o catálogo ser lido, um instante depois de o app abrir. */
     var songs by mutableStateOf<List<CatalogSong>>(emptyList())
+        private set
+
+    internal var tones by mutableStateOf<List<CatalogTone>>(emptyList())
         private set
 
     private val marks: StateFlow<Map<String, CatalogMark>> = data.catalog.observe().stateIn(scope, SharingStarted.Eagerly, emptyMap())
@@ -99,6 +108,7 @@ class SongsState(
 
     init {
         scope.launch { songs = catalog.songs() }
+        scope.launch { tones = toneCatalog.tones() }
         // Os controles ao vivo mexem na saída inteira: com outra coisa tocando, como uma frequência, eles saem de cena.
         scope.launch {
             hub.current.collect { source ->
@@ -118,6 +128,22 @@ class SongsState(
 
     fun on(shelf: Shelf, favorites: Set<String>): List<CatalogSong> =
         if (shelf == Shelf.FAVORITES) songs.filter { it.id in favorites } else songs.filter { it.category in shelf.categories }
+
+    /** A aba [shelf] tem o que mostrar. A dos arquivos do celular aparece vazia, porque é nela que eles se escolhem. */
+    internal fun shows(shelf: Shelf, favorites: Set<String>): Boolean = when (shelf) {
+        Shelf.PHONE -> true
+        Shelf.TONES -> tones.isNotEmpty()
+        else -> on(shelf, favorites).isNotEmpty()
+    }
+
+    /** Toca [tone] uma vez. Tocar no que já soa o para. */
+    internal fun hear(tone: CatalogTone, english: Boolean) {
+        val now = toneDeck.state.value
+        if (now.cue?.id == tone.id && !now.failed) return toneDeck.toggle()
+        toneDeck.open(listOf(Cue(tone.id, tone.title.get(english), "Ressoa") { load(tone, english) }), 0)
+    }
+
+    internal suspend fun load(tone: CatalogTone, english: Boolean): Song = toneCatalog.load(tone.id).copy(title = tone.title.get(english))
 
     /** Toca [list] a partir de [index] e abre o tocador. Tocar na que já está aberta só volta para o tocador. */
     fun play(list: List<CatalogSong>, index: Int, english: Boolean) {
@@ -189,6 +215,13 @@ class SongsState(
     internal fun setLive(param: OutputParam, value: Float) {
         live[param] = value
         hub.engine.setOutput(param, value)
+    }
+
+    /** A música aberta como se ouve, com a roupagem e a variação e sem as camadas caladas. */
+    internal fun heard(title: String): Song? {
+        val now = deck.state.value
+        val song = now.song ?: return null
+        return song.copy(title = title, tracks = song.tracks.filter { Layer.of(it.role) !in now.silent }.ifEmpty { song.tracks })
     }
 
     /** Guarda em Minhas músicas a música como está tocando, com a variação e a roupagem. */

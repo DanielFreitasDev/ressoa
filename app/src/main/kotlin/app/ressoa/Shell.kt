@@ -39,6 +39,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -87,14 +88,20 @@ import app.ressoa.feature.songs.SongsScreen
 import app.ressoa.feature.songs.rememberSongGlow
 import app.ressoa.feature.speaker.SpeakerScreen
 import app.ressoa.share.ArrivalSheet
+import app.ressoa.share.RingtoneKind
 import app.ressoa.share.ShareSheet
+import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Song
+import app.ressoa.theory.mix.AutoMix
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
 import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 @Serializable data object FrequencyKey : NavKey
@@ -139,7 +146,15 @@ private fun androidReducesMotion(): Boolean {
 private fun Shell(container: AppContainer, settings: Settings) {
     val backStack = rememberNavBackStack(FrequencyKey)
     var full by rememberSaveable { mutableStateOf(false) }
-    var sharing by remember { mutableStateOf<Song?>(null) }
+    val share = container.share
+    val scope = rememberCoroutineScope()
+    // Trocar camadas ou notas muda o volume da criação: ela sai tão forte quanto as outras.
+    val shareOwn: (Song) -> Unit = { song ->
+        scope.launch {
+            val level = withContext(Dispatchers.Default) { AutoMix.level(song) }
+            share.open = song.copy(master = song.master.copy(gainDb = level))
+        }
+    }
     val songs = container.songs
     val create = container.create
     val toneGlow = rememberFrequencyGlow(container.frequency)
@@ -222,10 +237,16 @@ private fun Shell(container: AppContainer, settings: Settings) {
                         }
                         entry<CreateKey> {
                             CreateScreen(
-                                create, createGlow, onFullScreen = { full = true }, onEdit = { backStack.add(EditorKey(it)) }, onShare = { sharing = it },
+                                create, createGlow, onFullScreen = { full = true }, onEdit = { backStack.add(EditorKey(it)) },
+                                onShare = shareOwn,
                             )
                         }
-                        entry<SongsKey> { SongsScreen(songs, songGlow, onFullScreen = { full = true }) }
+                        entry<SongsKey> {
+                            SongsScreen(
+                                songs, songGlow, onFullScreen = { full = true }, onShare = { share.open = it },
+                                onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
+                            )
+                        }
                         entry<SettingsKey> { SettingsEntry(container, settings, onSpeaker = { backStack.add(SpeakerKey) }, onBack = ::leave) }
                         entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
                         entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, Modifier.background(plate)) }
@@ -254,9 +275,16 @@ private fun Shell(container: AppContainer, settings: Settings) {
         }
     }
     if (full) FullStage { full = false }
-    ShareSheet(container.share, sharing, onDismiss = { sharing = null })
-    ArrivalSheet(container.share, onSong = { backStack.add(EditorKey(it)) })
+    ShareSheet(share, share.open, onDismiss = { share.open = null })
+    ArrivalSheet(share, onSong = { backStack.add(EditorKey(it)) })
 }
+
+private val ToneKind.ringtone: RingtoneKind
+    get() = when (this) {
+        ToneKind.CALL -> RingtoneKind.CALL
+        ToneKind.ALARM -> RingtoneKind.ALARM
+        ToneKind.ALERT -> RingtoneKind.NOTIFICATION
+    }
 
 @Composable
 private fun MiniSlot(visible: Boolean, content: @Composable () -> Unit) {
