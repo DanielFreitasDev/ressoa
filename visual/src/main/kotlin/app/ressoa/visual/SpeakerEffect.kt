@@ -71,8 +71,13 @@ class SpeakerEffect : GlEffect {
 
     /** A areia se divide entre as notas: cada parte tem a cor da sua e se junta nos círculos dela. Cor e soma das partes até ali. */
     private val tints = FloatArray(GROUPS * 4) { 1f }
+    private val colors = Array(GROUPS) { NoteTint() }
     private val lead = MusicLead()
     private var beats = 0
+    private var sinceBeat = 9f
+
+    /** Em que ponto do vaivém lento de uma nota sustentada o cone está, em radianos. */
+    private var breath = 0f
     private var bassHz = 60.0
 
     /** Até que velocidade o cone joga um grão para cima. */
@@ -82,8 +87,7 @@ class SpeakerEffect : GlEffect {
     private var homing = HOMING
     private var energy = 0f
     private var quiet = 0f
-    private var tint = LinearColor(1f, 1f, 1f)
-    private var tinted = false
+    private val tint = NoteTint()
 
     override val resting: Boolean get() = !fresh && quiet > 3f
 
@@ -160,7 +164,7 @@ class SpeakerEffect : GlEffect {
         val side = ceil(scale * 2f * 1.06f).toInt()
         val target = sized(side)
         drawBody(settings, target, scale)
-        plate.draw(settings, space, tint, drive * 0.5f, framebuffer)
+        plate.draw(settings, space, tint.color, drive * 0.5f, framebuffer)
         gl.enable(Gl.BLEND)
         gl.blendFunc(Gl.ONE, Gl.ONE_MINUS_SRC_ALPHA)
         gl.viewport((space.centerX - side / 2f).toInt(), (height - space.centerY - side / 2f).toInt(), side, side)
@@ -199,13 +203,11 @@ class SpeakerEffect : GlEffect {
             lockHz = hz
         }
         if (loud && lead.active && lead.hz > 0) {
-            tint = if (tinted) tint.mix(settings.theme.note(lead.midi), 1f - exp(-dt / 0.12f)) else settings.theme.note(lead.midi)
-            tinted = true
+            tint.follow(settings.theme.note(lead.midi), 1f - exp(-dt / 0.12f))
         } else if (loud) {
             // Ruído não tem altura, e por isso não tem cor.
             val wanted = if (loudest > 0.004f) settings.theme.note(frame.leadMidi) else settings.theme.grainColor
-            tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
-            tinted = true
+            tint.follow(wanted, 1f - exp(-dt / 0.12f))
         }
 
         if (loud) shareSand(frame, settings, dt)
@@ -239,7 +241,7 @@ class SpeakerEffect : GlEffect {
                 setGroup(n++, v.hz, settings.theme.frequency(v.hz), share, dt)
             }
         }
-        while (n < GROUPS) setGroup(n++, lockHz, tint, 1f, dt)
+        while (n < GROUPS) setGroup(n++, lockHz, tint.color, 1f, dt)
     }
 
     private fun lifted(hz: Double, floor: Double): Double {
@@ -250,10 +252,11 @@ class SpeakerEffect : GlEffect {
 
     private fun setGroup(i: Int, hz: Double, color: LinearColor, share: Float, dt: Float) {
         rings[i] += ((hz.coerceIn(60.0, 22_000.0) / 200.0).pow(0.5).toFloat() - rings[i]) * (1f - exp(-dt / 0.15f))
-        val k = 1f - exp(-dt / 0.12f)
-        tints[i * 4] += (color.r - tints[i * 4]) * k
-        tints[i * 4 + 1] += (color.g - tints[i * 4 + 1]) * k
-        tints[i * 4 + 2] += (color.b - tints[i * 4 + 2]) * k
+        colors[i].follow(color, 1f - exp(-dt / 0.12f))
+        val now = colors[i].color
+        tints[i * 4] = now.r
+        tints[i * 4 + 1] = now.g
+        tints[i * 4 + 2] = now.b
         tints[i * 4 + 3] = share
     }
 
@@ -265,6 +268,7 @@ class SpeakerEffect : GlEffect {
         val calm = if (settings.reduced) 0.35f else 1f
         // Um piano não tem bumbo: ali a batida ouvida é uma nota mais forte, e um empurrão inteiro varreria a areia.
         val kick = if (frame.fromFile || frame.score?.hasKicks == true) 2.1f else 1.1f
+        sinceBeat = if (frame.beatCount != beats) 0f else sinceBeat + dt
         if (frame.beatCount != beats) speed += kick * frame.beat * calm
         if (lead.dropped) speed = 3.4f * calm
         beats = frame.beatCount
@@ -276,9 +280,27 @@ class SpeakerEffect : GlEffect {
         toss = if (lead.sinceDrop < 0.1f) TOSS else 0.30f
         homing = HOMING * 2f
         val finger = settings.touchForce * 0.030f
-        speed += (-(push + finger) * SPRING * SPRING - 2f * 0.34f * SPRING * speed) * dt
+        speed += (-(push + finger - breathe(dt) * calm) * SPRING * SPRING - 2f * 0.34f * SPRING * speed) * dt
         push += speed * dt
         shiver += (drive * 0.75f - shiver) * (1f - exp(-dt / 0.08f))
+    }
+
+    /**
+     * Um acorde sustentado não bate, mas o cone de verdade não para de ir e vir. Longe da última batida ele balança devagar, tanto quanto
+     * o grave está forte.
+     */
+    private fun breathe(dt: Float): Float {
+        listenLow(1600)
+        breath = (breath + dt * 2f * PI.toFloat() * 0.85f) % (2f * PI.toFloat())
+        val alone = 1f - exp(-max(0f, sinceBeat - 0.30f) / 0.35f)
+        return sin(breath) * SWAY * alone * max(peak.pow(0.55f), 0.45f * drive)
+    }
+
+    /** Atualiza [peak] com o volume do grave nas últimas [span] amostras. */
+    private fun listenLow(span: Int) {
+        var top = 0f
+        for (i in 1..span step 4) top = max(top, abs(low[WaveTrace.index(trace.end - i)]))
+        peak = if (top > peak) top else max(top, peak * exp(-trace.fresh / (0.20f * AudioEngine.SAMPLE_RATE)))
     }
 
     /** Nas ondas, a câmera lenta percorre um ciclo do que se ouve. */
@@ -290,10 +312,7 @@ class SpeakerEffect : GlEffect {
         for (i in 0 until frame.voiceCount) if (frame.voices[i].noise < 0.5f) tones++
         val x = heard(dt, settings, tones > 1)
         val period = AudioEngine.SAMPLE_RATE / lockHz
-        var top = 0f
-        val span = (period * 1.1).coerceIn(1200.0, 9000.0).toInt()
-        for (i in 1..span step 4) top = max(top, abs(low[WaveTrace.index(trace.end - i)]))
-        peak = if (top > peak) top else max(top, peak * exp(-dt / 0.20f))
+        listenLow((period * 1.1).coerceIn(1200.0, 9000.0).toInt())
         val reach = if (peak > 1e-4f) x / peak * peak.pow(0.55f) else 0f
         val finger = settings.touchForce * 0.030f
         val calm = if (settings.reduced) 0.35f else 1f
@@ -364,7 +383,7 @@ class SpeakerEffect : GlEffect {
         body.set("uZoom", scale / (target.side / 2f))
         body.set("uPixel", 1f / scale)
         body.set("uDark", if (s.theme.isDark) 1f else 0f)
-        body.set("uTint", tint)
+        body.set("uTint", tint.color)
         body.set("uDrive", drive)
         body.set("uShiver", shiver)
         body.set("uRings", rings[0])
@@ -459,6 +478,7 @@ class SpeakerEffect : GlEffect {
         const val FIT = 0.97f
         const val TILT = 0.60f
         const val THROW = 0.115f
+        const val SWAY = 0.075f
         const val SLOW_HZ = 6.0
         const val GROUPS = 4
         const val TOSS = 0.62f
