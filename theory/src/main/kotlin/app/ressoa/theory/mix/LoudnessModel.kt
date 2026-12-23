@@ -2,6 +2,7 @@ package app.ressoa.theory.mix
 
 import app.ressoa.theory.AutomationLane
 import app.ressoa.theory.AutomationTarget
+import app.ressoa.theory.Drum
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
@@ -18,7 +19,17 @@ import kotlin.math.pow
  */
 object LoudnessModel {
     /** O volume da faixa, em LUFS, nos últimos 400 ms, a cada 100 ms. Sem som, [SILENCE]. */
-    fun moments(song: Song, track: Track, map: TempoMap = TempoMap(song)): DoubleArray {
+    fun moments(song: Song, track: Track, map: TempoMap = TempoMap(song)): DoubleArray = moments(power(song, track, map))
+
+    /** O mesmo, a partir da potência de cada passo. */
+    internal fun moments(power: DoubleArray) = DoubleArray(power.size) { i ->
+        var sum = 0.0
+        for (k in max(0, i - WINDOW + 1)..i) sum += power[k]
+        db(sum / WINDOW) ?: SILENCE
+    }
+
+    /** A potência da faixa em cada passo de 100 ms, já com o ganho dela e o abaixamento a cada bumbo. */
+    internal fun power(song: Song, track: Track, map: TempoMap): DoubleArray {
         val steps = DoubleArray((map.seconds(song.lengthTicks) / STEP).toInt() + TAIL)
         val drums = track.role == Role.DRUMS
         val level = TimbreLevels[track.timbre]
@@ -28,11 +39,37 @@ object LoudnessModel {
             level.spread(note.pitch, note.velocity / 127.0, held, from, drums, steps)
         }
         val curve = track.automation.firstOrNull { it.target == AutomationTarget.GAIN_DB && it.points.isNotEmpty() }
+        val duck = if (track.sound.sidechain > 0f) duck(song, track, map, steps.size) else null
         return DoubleArray(steps.size) { i ->
-            var sum = 0.0
-            for (k in max(0, i - WINDOW + 1)..i) sum += steps[k]
-            db(sum / (WINDOW * STEP))?.plus(curve?.at(map.tick(i * STEP)) ?: track.sound.gainDb.toDouble()) ?: SILENCE
+            val gain = curve?.at(map.tick(i * STEP)) ?: track.sound.gainDb.toDouble()
+            if (steps[i] == 0.0) 0.0 else steps[i] / STEP * 10.0.pow(gain / 10) * (duck?.get(i) ?: 1.0)
         }
+    }
+
+    /** Quanto sobra da potência da faixa em cada passo, com a mesma curva do motor (`Ducker`): some no bumbo e volta em meio tempo. */
+    private fun duck(song: Song, track: Track, map: TempoMap, size: Int): DoubleArray {
+        val depth = track.sound.sidechain.toDouble()
+        val low = DoubleArray(size * FINE)
+        for (drums in song.tracks) if (drums.role == Role.DRUMS) for (hit in drums.notes) {
+            if (hit.pitch != Drum.KICK.midi && hit.pitch != Drum.KICK_SOFT.midi) continue
+            val at = map.seconds(hit.start)
+            val back = ((map.seconds(hit.start + Song.PPQ) - at) / 2).coerceIn(0.08, 0.22)
+            val first = (at / STEP * FINE).toInt()
+            for (k in first until min(low.size, first + ((DUCK_HOLD + back) / STEP * FINE).toInt())) {
+                val x = ((k - first) * STEP / FINE - DUCK_HOLD).coerceAtLeast(0.0) / back
+                low[k] = max(low[k], 1 - x * x * (3 - 2 * x))
+            }
+        }
+        return DoubleArray(size) { i -> (0 until FINE).sumOf { (1 - depth * low[i * FINE + it]).pow(2) } / FINE }
+    }
+
+    /**
+     * Quanto os picos que o compressor da mesa enxerga passam do volume integrado. Música de ataques curtos, como a de cordas
+     * dedilhadas sobre bateria, é mais segurada que uma de notas presas com o mesmo volume.
+     */
+    internal fun peaks(power: DoubleArray): Double {
+        val loud = db(power.sorted().getOrElse(power.size * 95 / 100) { 0.0 }) ?: return PEAKS
+        return CREST + CREST_SLOPE * (loud - integrated(moments(power)))
     }
 
     /** A curva de volume vale no lugar do ganho da faixa. */
@@ -53,9 +90,9 @@ object LoudnessModel {
 
     /**
      * O volume depois do compressor da mesa (`Mixer::Glue`, com a mesma curva e o mesmo ganho automático): ele levanta a música suave
-     * e segura a forte. A distância entre o volume e os picos que ele enxerga foi ajustada em 15 músicas medidas.
+     * e segura a forte. [peaks] é a distância entre o volume e os picos que ele enxerga; sem ela, vale a de uma música comum.
      */
-    fun glued(lufs: Double, glue: Float): Double {
+    fun glued(lufs: Double, glue: Float, peaks: Double = PEAKS): Double {
         if (glue <= 0f || lufs <= SILENCE) return lufs
         val threshold = -12.0 - 12.0 * glue
         val slope = 1 - 1 / (1 + 2.0 * glue)
@@ -64,7 +101,7 @@ object LoudnessModel {
             over >= KNEE / 2 -> slope * over
             else -> slope * (over + KNEE / 2).pow(2) / (2 * KNEE)
         }
-        return lufs + cut(-threshold) / 2 - cut(lufs + PEAKS - threshold)
+        return lufs + cut(-threshold) / 2 - cut(lufs + peaks - threshold)
     }
 
     private fun mean(levels: List<Double>) = 10 * log10(levels.sumOf { 10.0.pow(it / 10) } / levels.size)
@@ -74,6 +111,16 @@ object LoudnessModel {
     const val SILENCE = -120.0
     private const val KNEE = 10.0
     private const val PEAKS = 3.4
+
+    /** A reta que melhor explica 24 músicas medidas no motor: dentro de um passo de 100 ms a onda ainda passa da média. */
+    private const val CREST = 1.4
+    private const val CREST_SLOPE = 0.9
+
+    /** A faixa fica calada por 34 ms, contados do bumbo, antes de voltar. */
+    private const val DUCK_HOLD = 0.034
+
+    /** Fatias de cada passo na conta do abaixamento. */
+    private const val FINE = 10
     internal const val STEP = 0.1
     private const val WINDOW = 4
 

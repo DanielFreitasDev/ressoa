@@ -75,32 +75,34 @@ object AutoMix {
      * [keep] ficam no volume em que estão, e a música inteira sai perto de [TARGET_LUFS].
      */
     fun mix(song: Song, places: Places = Places.SONG, keep: List<Track> = emptyList()): Song {
-        val voices = voices(song)
+        val powers = powers(song)
+        val voices = song.tracks.mapIndexed { i, t -> Voice(t.role, t.timbre, LoudnessModel.moments(powers[i])) }
         val change = changes(voices, places).mapIndexed { i, c -> if (song.tracks[i] in keep) 0.0 else c }.toDoubleArray()
         return song.copy(
             tracks = song.tracks.mapIndexed { i, t -> t.withGain(((t.sound.gainDb + change[i]) * 10).roundToInt() / 10f) },
-            master = song.master.copy(gainDb = level(song, voices, change)),
+            master = song.master.copy(gainDb = level(song, powers, change)),
         )
     }
 
     /** Quantos dB somar à música inteira para ela sair em [TARGET_LUFS]. */
-    fun level(song: Song): Float = voices(song).let { level(song, it, DoubleArray(it.size)) }
+    fun level(song: Song): Float = level(song, powers(song), DoubleArray(song.tracks.size))
 
-    private fun level(song: Song, voices: List<Voice>, change: DoubleArray): Float {
-        val loudness = LoudnessModel.glued(LoudnessModel.integrated(together(voices, change)), song.master.glue)
+    private fun level(song: Song, powers: List<DoubleArray>, change: DoubleArray): Float {
+        val power = together(powers, change)
+        val lufs = LoudnessModel.integrated(LoudnessModel.moments(power))
+        val loudness = LoudnessModel.glued(lufs, song.master.glue, LoudnessModel.peaks(power))
         return if (loudness > LoudnessModel.SILENCE) (TARGET_LUFS - loudness).toFloat().coerceIn(-24f, 12f) else 0f
     }
 
-    private fun voices(song: Song): List<Voice> {
+    private fun powers(song: Song): List<DoubleArray> {
         val map = TempoMap(song)
-        return song.tracks.map { Voice(it.role, it.timbre, LoudnessModel.moments(song, it, map)) }
+        return song.tracks.map { LoudnessModel.power(song, it, map) }
     }
 
-    /** O volume de todas as faixas somadas, a cada instante. */
-    private fun together(voices: List<Voice>, change: DoubleArray) = DoubleArray(voices.maxOfOrNull { it.moments.size } ?: 0) { i ->
-        var sum = 1e-12
-        voices.forEachIndexed { k, v -> sum += 10.0.pow((v.moments.getOrElse(i) { LoudnessModel.SILENCE } + change[k]) / 10) }
-        10 * log10(sum)
+    /** A potência de todas as faixas somadas, em cada passo. */
+    private fun together(powers: List<DoubleArray>, change: DoubleArray): DoubleArray {
+        val gains = DoubleArray(change.size) { 10.0.pow(change[it] / 10) }
+        return DoubleArray(powers.maxOfOrNull { it.size } ?: 0) { i -> powers.indices.sumOf { powers[it][i] * gains[it] } }
     }
 
     /** Quanto mudar cada faixa, em dB. A melodia fica parada. */
