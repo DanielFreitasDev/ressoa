@@ -278,21 +278,14 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     },
                 )
             }
-            if (vertical) {
-                Row(Modifier.fillMaxSize()) {
-                    if (inArea) AreaBar(tabs, area, ::open, glow, vertical = true)
-                    Column(Modifier.weight(1f)) {
-                        top()
-                        screen(Modifier.weight(1f).fillMaxWidth())
-                        mini()
-                    }
-                }
-            } else {
-                Column(Modifier.fillMaxSize()) {
+            // Um esqueleto só para os dois lados: com dois, girar o celular recriaria a tela e apagaria o que se digitava.
+            Row(Modifier.fillMaxSize()) {
+                if (inArea && vertical) AreaBar(tabs, area, ::open, glow, vertical = true)
+                Column(Modifier.weight(1f)) {
                     top()
                     screen(Modifier.weight(1f).fillMaxWidth())
                     mini()
-                    if (inArea) AreaBar(tabs, area, ::open, glow)
+                    if (inArea && !vertical) AreaBar(tabs, area, ::open, glow)
                 }
             }
         }

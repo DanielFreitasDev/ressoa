@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,29 +115,34 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
     val same = remember(saved, points) { points.toList().let { now -> saved.firstOrNull { it.points == now } } }
     var naming by rememberSaveable { mutableStateOf(false) }
     val suggested = stringResource(R.string.draw_name, saved.size + 1)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (naming) {
-            var name by remember { mutableStateOf(suggested) }
-            val save = {
-                state.saveDrawing(name.trim().ifEmpty { suggested })
-                naming = false
-            }
-            BackHandler { naming = false }
-            PlateField(suggested, stringResource(R.string.draw_name_label), { name = it }, save, Modifier.weight(1f))
-            PlateKey(stringResource(R.string.draw_save), save)
-            PlateKey("", { naming = false }, description = stringResource(R.string.draw_cancel), icon = RessoaIcons.Close)
-        } else {
-            PlateKey(stringResource(R.string.draw_smooth), onSmooth)
-            if (same == null) {
-                PlateKey(stringResource(R.string.draw_save), { naming = true })
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Ao lado dos controles, em uma janela estreita, as três palavras não cabem.
+        val word = if (maxWidth < 270.dp) "" else stringResource(R.string.draw_save)
+        val icon = if (word.isEmpty()) RessoaIcons.Save else null
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (naming) {
+                var name by rememberSaveable { mutableStateOf(suggested) }
+                val save = {
+                    state.saveDrawing(name.trim().ifEmpty { suggested })
+                    naming = false
+                }
+                BackHandler { naming = false }
+                PlateField(name, stringResource(R.string.draw_name_label), { name = it }, save, Modifier.weight(1f))
+                PlateKey(word, save, description = stringResource(R.string.draw_save), icon = icon)
+                PlateKey("", { naming = false }, description = stringResource(R.string.draw_cancel), icon = RessoaIcons.Close)
             } else {
-                PlateKey("", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
+                PlateKey(stringResource(R.string.draw_smooth), onSmooth)
+                if (same == null) {
+                    PlateKey(word, { naming = true }, description = stringResource(R.string.draw_save), icon = icon)
+                } else {
+                    PlateKey("", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
+                }
+                Spacer(Modifier.weight(1f))
+                PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
             }
-            Spacer(Modifier.weight(1f))
-            PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
         }
     }
 }

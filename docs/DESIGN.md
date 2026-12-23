@@ -39,8 +39,11 @@ A pergunta de toda revisão: esta tela só poderia ser do Ressoa, ou serviria pa
 | Lados e disco | 88 dp | controles, `PlayDisc`, controles |
 | Áreas | 58 dp | a casca do app desenha |
 
-Deitado ou largo (`maxWidth > maxHeight && maxHeight < 560.dp || maxWidth >= 840.dp`): duas colunas, palco à esquerda e
+Deitado (largura de 560 dp ou mais e altura abaixo de 560) ou largo (840 dp ou mais): duas colunas, palco à esquerda e
 controles à direita. Letra a 200%: só crescem as faixas com texto, e o que não couber rola.
+
+Tela dividida ou janela solta, baixa e estreita (`PlateSizes.low`): o palco sai e fica uma tecla de tela cheia ao lado do assunto. O
+assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividir a tela não recria nada: o que se digitava continua.
 
 ## Peças prontas (`:design`)
 
@@ -52,7 +55,7 @@ controles à direita. Letra a 200%: só crescem as faixas com texto, e o que nã
 | `Modifier.machined(...)` | peça em relevo na placa |
 | `RepeatKey`, `PlateKey` | tecla que repete ao segurar; tecla comum, que pode ficar marcada |
 | `QuietAction` | ação de texto e ícone, sem moldura; `bare` esconde a palavra quando a letra grande não deixa lugar |
-| `PlateTabs`, `StripCell` | abas gravadas, que se estreitam antes de rolar; casa de uma faixa rolável, com desenho e nome |
+| `PlateTabs`, `StripCell` | abas gravadas, que se estreitam antes de rolar e, rolando, deixam a próxima aparecer cortada; casa de uma faixa rolável, com desenho e nome |
 | `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom, `large` para tocar sem olhar |
 | `PlayDisc` | o disco de tocar, na forma do timbre (`TimbreShape`) |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
@@ -171,6 +174,7 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 - Abas roláveis: Clássicos, Natal, Brasil, Mundo, Eletrônica, Do meu celular, Toques.
 - Linha da lista (60 dp): número em letra estreita, título, compositor e ano, o `Contour` do tema na cor das notas e a estrela.
   Sem capa e sem cartão: o contorno é a capa. Título comprido se estreita antes de quebrar (`SnugText`).
+  O sulco entre as linhas fica em cima de cada uma, para se encontrar entre colunas.
 - A aba Favoritas só existe quando há favoritas.
 - Tocar uma linha abre o palco: a lista desce e a tela vira o tocador, com o título pousado na areia.
 - **Tocador:** título, compositor e ano, `Ribbon`, abas (Roupagem, Variar, Camadas, Andamento, Junto, Ficha), faixa da aba, disco com

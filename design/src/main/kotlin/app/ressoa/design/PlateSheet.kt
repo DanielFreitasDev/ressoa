@@ -93,7 +93,9 @@ fun PlateSheet(
     val m = Ressoa.material
     BoxWithConstraints(modifier.fillMaxSize()) {
         val room = when {
-            !isWide(maxWidth, maxHeight) -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxHeight * share)
+            !isWide(maxWidth, maxHeight) -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth()
+                // Em uma tira de tela dividida, a parte de sempre não mostraria nem duas linhas.
+                .heightIn(max = maxOf(maxHeight * share, minOf(maxHeight, 300.dp)))
             // No celular deitado a altura é pouca: só o cabeçalho da tela continua à vista.
             maxHeight < 560.dp -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).height(maxHeight - 56.dp)
             else -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).heightIn(max = maxHeight * 0.8f)

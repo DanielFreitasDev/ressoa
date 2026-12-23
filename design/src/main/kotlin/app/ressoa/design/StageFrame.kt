@@ -11,11 +11,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -30,6 +35,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.StageEdge
@@ -45,6 +51,8 @@ class PlateSizes(
     room: Dp, font: Float,
     /** Celular deitado: não há altura para tudo, e o que for menos importante sai. */
     val short: Boolean = false,
+    /** Tela dividida com outro app: sobra só uma tira. O palco sai, e o que não couber rola entre o assunto da tela e o disco. */
+    val low: Boolean = false,
 ) {
     private val scale = (room / 660.dp).coerceIn(0.80f, 1.25f)
 
@@ -55,49 +63,73 @@ class PlateSizes(
     val note = 14.dp + 10.dp * font
     val tabs = maxOf(36.dp * scale, 24.dp * font)
     val strip = 36.dp * scale + 14.dp * font
-    val wheel = 56.dp * scale
+    val wheel = 56.dp * (room / 660.dp).coerceIn(0.60f, 1.25f)
 
-    /** O disco e o que fica dos lados dele. */
-    val pads = 88.dp * scale
+    /** O disco e o que fica dos lados dele. Só no celular deitado encolhe: são duas fileiras de teclas, e o dedo é o mesmo. */
+    val pads = 88.dp * if (short && !low) scale else maxOf(scale, 1f)
     val gap = 6.dp * scale
+
+    /** Metade de uma tela dividida em pé: há palco, mas pouco. */
+    val tight = !short && room < 520.dp
 }
 
-/** Tela deitada e baixa, ou larga como a de um tablet: cabem duas colunas. */
-fun isWide(width: Dp, height: Dp): Boolean = width > height && height < 560.dp || width >= 840.dp
+/** Celular deitado, ou uma tela larga como a de um tablet: cabem duas colunas. Metade de uma tela dividida não chega a tanto. */
+fun isWide(width: Dp, height: Dp): Boolean = width >= 560.dp && width > height && height < 560.dp || width >= 840.dp
 
-/** A coluna dos controles quando há duas, e também a da gaveta que os cobre. */
-fun sideWidth(width: Dp): Dp = minOf(width * 0.48f, 460.dp)
+/** A coluna dos controles quando há duas, e também a da gaveta que os cobre. Com menos de 360 dp as teclas se espremem. */
+fun sideWidth(width: Dp): Dp = (width * 0.48f).coerceIn(360.dp, 460.dp)
+
+/** Baixo demais para o palco e os controles, um em cima do outro. */
+private fun isLow(height: Dp, font: Float): Boolean = height < 220.dp + 100.dp * font
 
 /**
  * A armação das áreas com palco: ele em cima e os controles embaixo, ao alcance do polegar; deitado, ele à esquerda e os controles
  * à direita. [controls] recebe as alturas e o ajuste do painel de que a areia desvia.
+ *
+ * Girar ou dividir a tela muda os dois de lugar sem recriar nenhum: o que se digitava, a gaveta aberta e a rolagem continuam.
+ *
+ * @param fitsLow os controles sabem se arrumar em [PlateSizes.low]. Sem isso, em uma tira muito baixa eles rolam por inteiro.
  */
 @Composable
-fun StageFrame(modifier: Modifier = Modifier, stage: @Composable (Modifier) -> Unit, controls: @Composable (PlateSizes, panel: Modifier) -> Unit) {
+fun StageFrame(
+    modifier: Modifier = Modifier, stage: @Composable (Modifier) -> Unit, fitsLow: Boolean = false,
+    controls: @Composable (PlateSizes, panel: Modifier) -> Unit,
+) {
     val sand = LocalStage.current
+    val stageNow by rememberUpdatedState(stage)
+    val controlsNow by rememberUpdatedState(controls)
+    val movedStage = remember { movableContentOf { place: Modifier -> stageNow(place) } }
+    val movedControls = remember { movableContentOf { sizes: PlateSizes, panel: Modifier -> controlsNow(sizes, panel) } }
     BoxWithConstraints(modifier.fillMaxSize()) {
+        val width = maxWidth
+        val height = maxHeight
         val font = LocalDensity.current.fontScale
-        if (isWide(maxWidth, maxHeight)) {
+        if (isWide(width, height)) {
             // No tablet sobra altura: a areia continua por cima dos controles, como em pé.
-            val tall = maxHeight >= 560.dp
+            val tall = height >= 560.dp
             Row(Modifier.fillMaxSize()) {
-                stage(Modifier.weight(1f).fillMaxHeight())
+                movedStage(Modifier.weight(1f).fillMaxHeight())
                 Controls(
-                    Modifier.width(sideWidth(this@BoxWithConstraints.maxWidth)).fillMaxHeight()
+                    Modifier.width(sideWidth(width)).fillMaxHeight()
                         .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
                 ) {
-                    controls(
-                        PlateSizes(maxOf(this@BoxWithConstraints.maxHeight * 1.9f, 520.dp), font, short = !tall),
+                    movedControls(
+                        PlateSizes(maxOf(height * 1.9f, 520.dp), font, short = !tall),
                         if (tall) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
                     )
                 }
             }
         } else {
+            val low = isLow(height, font)
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                stage(Modifier.weight(1f).fillMaxWidth())
-                Controls(Modifier.widthIn(max = 640.dp)) {
-                    controls(
-                        PlateSizes(this@BoxWithConstraints.maxHeight, font),
+                movedStage(Modifier.weight(1f).fillMaxWidth())
+                // Começa pelo fim, onde fica o disco.
+                val roll = rememberScrollState(Int.MAX_VALUE)
+                val rolls = low && !fitsLow && height < ROLLED
+                val rolling = if (rolls) Modifier.heightIn(max = height).plateScroll(roll).heightIn(max = ROLLED) else Modifier
+                Controls(Modifier.widthIn(max = 640.dp).then(rolling)) {
+                    movedControls(
+                        PlateSizes(height, font, short = low, low = low),
                         Modifier.stageClear(sand, StageEdge.BOTTOM, StageEdge.START, StageEdge.END, margin = 12.dp),
                     )
                 }
@@ -105,6 +137,9 @@ fun StageFrame(modifier: Modifier = Modifier, stage: @Composable (Modifier) -> U
         }
     }
 }
+
+/** A altura em que os controles de uma área ainda se arrumam sozinhos. */
+private val ROLLED = 260.dp
 
 @Composable
 private fun Controls(modifier: Modifier, content: @Composable () -> Unit) =

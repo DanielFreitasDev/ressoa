@@ -31,28 +31,31 @@ import kotlin.math.roundToInt
 internal fun SidePad(state: FrequencyState, accent: State<Color>, left: Boolean, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val row = Modifier.weight(1f).fillMaxWidth()
-        val motion = state.tone.motion
-        when {
-            // Uma brincadeira só muda de altura.
-            state.toy != null -> {
-                WideKeys(state, left, row)
-                FineKeys(state, left, row)
-            }
-            state.panel == Panel.MIX && state.tone.voices.size > 1 -> {
-                MixFader(state, accent, left, row)
-                FineKeys(state, left, row)
-            }
-            state.panel == Panel.MOTION && state.tuned != null -> MotionPad(state, motion, accent, left, row)
-            state.panel == Panel.WAVE && state.voice.wave == WaveKind.PULSE && left -> {
-                PulseWidth(state, accent, row)
-                FineKeys(state, left, row)
-            }
-            else -> {
-                WideKeys(state, left, row)
-                FineKeys(state, left, row)
-            }
-        }
+        UpperPad(state, accent, left, row)
+        LowerPad(state, accent, left, row)
     }
+}
+
+/** A fileira que muda com a aba: teclas de oitava e dezena, ou os ajustes do que está aberto. */
+@Composable
+internal fun UpperPad(state: FrequencyState, accent: State<Color>, left: Boolean, modifier: Modifier) = when {
+    // Uma brincadeira só muda de altura.
+    state.toy != null -> WideKeys(state, left, modifier)
+    state.panel == Panel.MIX && state.tone.voices.size > 1 -> MixFader(state, accent, left, modifier)
+    state.panel == Panel.MOTION && state.tuned != null -> MotionFader(state, state.tone.motion, accent, left, modifier)
+    state.panel == Panel.WAVE && state.voice.wave == WaveKind.PULSE && left -> PulseWidth(state, accent, modifier)
+    else -> WideKeys(state, left, modifier)
+}
+
+/** As teclas finas, perto do polegar; na varredura, as duas pontas dela. */
+@Composable
+internal fun LowerPad(state: FrequencyState, accent: State<Color>, left: Boolean, modifier: Modifier) {
+    val sweep = state.tone.motion.sweep.takeIf { state.toy == null && state.panel == Panel.MOTION && state.tuned == MotionKind.SWEEP }
+    if (sweep == null) return FineKeys(state, left, modifier)
+    val locale = LocalConfiguration.current.locales[0]
+    val color = { accent.value }
+    if (left) EndKey(state, SweepEnd.FROM, stringResource(R.string.sweep_from, shortHz(sweep.fromHz, locale)), color, modifier)
+    else EndKey(state, SweepEnd.TO, stringResource(R.string.sweep_to, shortHz(sweep.toHz, locale)), color, modifier)
 }
 
 /** Oitava e dezena. As teclas maiores ficam na fileira de cima, e as finas, perto do polegar. */
@@ -114,7 +117,7 @@ private fun MixFader(state: FrequencyState, accent: State<Color>, left: Boolean,
 }
 
 @Composable
-private fun MotionPad(state: FrequencyState, motion: Motion, accent: State<Color>, left: Boolean, row: Modifier) {
+private fun MotionFader(state: FrequencyState, motion: Motion, accent: State<Color>, left: Boolean, row: Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val color = { accent.value }
     val speed = stringResource(R.string.motion_speed)
@@ -125,7 +128,6 @@ private fun MotionPad(state: FrequencyState, motion: Motion, accent: State<Color
             val sweep = motion.sweep ?: return
             if (left) {
                 Fader({ SWEEP_TIME.of(sweep.seconds) }, { state.retune(motion.copy(sweep = sweep.copy(seconds = SWEEP_TIME.at(it)))) }, time, seconds(sweep.seconds, locale), color, row)
-                EndKey(state, SweepEnd.FROM, stringResource(R.string.sweep_from, shortHz(sweep.fromHz, locale)), color, row)
             } else {
                 val mode = stringResource(
                     when (sweep.mode) {
@@ -135,26 +137,22 @@ private fun MotionPad(state: FrequencyState, motion: Motion, accent: State<Color
                     },
                 )
                 PlateKey(mode, state::nextSweepMode, row, description = stringResource(R.string.sweep_mode, mode))
-                EndKey(state, SweepEnd.TO, stringResource(R.string.sweep_to, shortHz(sweep.toHz, locale)), color, row)
             }
         }
         MotionKind.PULSE -> {
             val pulse = motion.pulse ?: return
             if (left) Fader({ PULSE_RATE.of(pulse.rate) }, { state.retune(motion.copy(pulse = pulse.copy(rate = PULSE_RATE.at(it)))) }, speed, rate(pulse.rate, locale), color, row)
             else Fader({ pulse.depth }, { state.retune(motion.copy(pulse = pulse.copy(depth = it))) }, amount, "${(pulse.depth * 100).roundToInt()}%", color, row)
-            FineKeys(state, left, row)
         }
         MotionKind.VIBRATO -> {
             val vibrato = motion.vibrato ?: return
             if (left) Fader({ VIBRATO_RATE.of(vibrato.rate) }, { state.retune(motion.copy(vibrato = vibrato.copy(rate = VIBRATO_RATE.at(it)))) }, speed, rate(vibrato.rate, locale), color, row)
             else Fader({ VIBRATO_WIDTH.of(vibrato.semitones) }, { state.retune(motion.copy(vibrato = vibrato.copy(semitones = VIBRATO_WIDTH.at(it)))) }, amount, semitones(vibrato.semitones, locale), color, row)
-            FineKeys(state, left, row)
         }
         MotionKind.SWING -> {
             val swing = motion.swing ?: return
             if (left) Fader({ SWING_TIME.of(swing.seconds) }, { state.retune(motion.copy(swing = swing.copy(seconds = SWING_TIME.at(it)))) }, time, seconds(swing.seconds, locale), color, row)
             else Fader({ SWING_WIDTH.of(swing.semitones) }, { state.retune(motion.copy(swing = swing.copy(semitones = SWING_WIDTH.at(it)))) }, amount, semitones(swing.semitones, locale), color, row)
-            FineKeys(state, left, row)
         }
         null -> Unit
     }

@@ -34,6 +34,12 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
     LANDSCAPE_BIG_TEXT_LIGHT("deitado-letra-200-claro", 832, 384, false, font = 2f),
     TABLET("tablet", 1280, 800, false),
     ENGLISH("ingles", 384, 832, false, english = true),
+
+    // Tela dividida com outro app ou janela solta no DeX: o que sobra para a área, já sem as barras.
+    SPLIT_SMALL("dividida-300x267", 300, 267, true),
+    SPLIT_TINY("dividida-300x198", 300, 198, true),
+    SPLIT_SQUARE("dividida-384x400", 384, 400, false),
+    SPLIT_WIDE("dividida-600x384", 600, 384, true),
     ;
 
     internal val qualifiers: String
@@ -44,10 +50,13 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
 
     companion object {
         /** Todas as combinações de tema, posição e letra que a seção 12 do pedido cobra, mais tablet e inglês. Para a abertura da tela. */
-        val all = entries.toList()
+        val all = listOf(DARK, LIGHT, BIG_TEXT, BIG_TEXT_LIGHT, LANDSCAPE, LANDSCAPE_LIGHT, LANDSCAPE_BIG_TEXT, LANDSCAPE_BIG_TEXT_LIGHT, TABLET, ENGLISH)
 
         /** Os jeitos em que mais aparece defeito. Para os outros estados da tela. */
         val main = listOf(DARK, LIGHT, BIG_TEXT, LANDSCAPE)
+
+        /** Metade da tela ou menos. */
+        val split = listOf(SPLIT_SMALL, SPLIT_TINY, SPLIT_SQUARE, SPLIT_WIDE)
     }
 }
 

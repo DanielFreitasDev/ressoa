@@ -229,6 +229,17 @@ class SongsShots {
         shoot("celular-vazio")
     }
 
+    /** O título e o disco inteiros, e o resto rolando, com o app em metade da tela ou menos. */
+    @Test
+    fun `tocador com a tela dividida`() {
+        play(ELISE, 24.0)
+        shoot("dividida-tocador", Look.split)
+        state.panel = PlayerPanel.ALONG
+        shoot("dividida-junto", Look.split)
+        state.open = false
+        shoot("dividida-lista", Look.split)
+    }
+
     private companion object {
         const val ELISE = "fur-elise"
     }

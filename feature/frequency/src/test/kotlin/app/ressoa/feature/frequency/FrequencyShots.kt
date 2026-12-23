@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.engine.WaveKind
@@ -21,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowLooper
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -80,7 +82,9 @@ class FrequencyShots {
     @Test
     fun `aviso de grave demais e frequencia favorita`() {
         val state = state().apply { setHz(45.0); play(); toggleFavorite("45 Hz") }
-        shots.take("aviso", Look.main + Look.ENGLISH, act = { waitUntil(5_000) { state.favorite.value != null } }) { Screen(state) }
+        // Sem deixar o Android entregar a resposta do banco, a espera só dava certo quando ele respondia antes dela.
+        val saved = { ShadowLooper.idleMainLooper(); state.favorite.value != null }
+        shots.take("aviso", Look.main + Look.ENGLISH, act = { waitUntil(5_000, saved) }) { Screen(state) }
     }
 
     @Test
@@ -104,5 +108,30 @@ class FrequencyShots {
     fun `teclado numerico`() {
         val state = state()
         shots.take("digitar", act = { onNodeWithContentDescription("60", substring = true).performClick() }) { Screen(state) }
+    }
+
+    /** O número e o disco inteiros, e o resto rolando, com o app em metade da tela ou menos. */
+    @Test
+    fun `tela dividida com outro app`() {
+        shoot("dividida-abertura", Look.split, state().apply { setHz(440.0); play() })
+        shoot("dividida-varredura", Look.split, state().apply { panel = Panel.MOTION; tapMotion(MotionKind.SWEEP) })
+        shoot("dividida-desenhar", Look.split, state().apply { startDrawing() })
+    }
+
+    @Test
+    fun `teclado numerico com a tela dividida`() {
+        val state = state()
+        shots.take("dividida-digitar", Look.split, act = { onNodeWithContentDescription("60", substring = true).performClick() }) { Screen(state) }
+    }
+
+    /** O fim da parte que rola: a roda e as teclas de oitava continuam ao alcance. */
+    @Test
+    fun `tela dividida rolada ate o fim`() {
+        val state = state()
+        shots.take("dividida-rolada", listOf(Look.SPLIT_SMALL, Look.SPLIT_TINY), act = {
+            mainClock.autoAdvance = true
+            onNodeWithContentDescription("Uma oitava abaixo").performScrollTo()
+            mainClock.autoAdvance = false
+        }) { Screen(state) }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,6 +68,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.FitText
@@ -80,6 +83,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.plateScroll
 import app.ressoa.playback.RouteHint
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.LocalStage
@@ -131,9 +135,10 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
                 true
             }.focusRequester(focus).focusable(),
             stage = { place -> if (state.drawing) WaveBoard(state, accent, place) else StageArea(onFullScreen, place) },
+            fitsLow = true,
         ) { sizes, panel ->
             // O número repousa na placa, com a areia correndo em volta; o painel limpo só começa na linha da nota.
-            Controls(state, playing, glow, sizes, typing, { typing = it }, { allToys = true }, onToNote, panel)
+            Controls(state, playing, glow, sizes, typing, { typing = it }, { allToys = true }, onToNote, onFullScreen, panel)
         }
         ToysSheet(state, accent, allToys) { allToys = false }
     }
@@ -142,7 +147,7 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
 @Composable
 private fun Controls(
     state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit, onAllToys: () -> Unit,
-    onToNote: () -> Unit, panel: Modifier,
+    onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
     AnimatedContent(
         typing,
@@ -153,9 +158,9 @@ private fun Controls(
         label = "digitar",
     ) { open ->
         if (open) {
-            NumberPad(state.shownHz, glow.color, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
+            NumberPad(state.shownHz, glow.color, sizes, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
         } else {
-            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onAllToys, onToNote, panel)
+            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onAllToys, onToNote, onFullScreen, panel)
         }
     }
 }
@@ -175,19 +180,67 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
 @Composable
 private fun Instrument(
     state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onAllToys: () -> Unit, onToNote: () -> Unit,
-    panel: Modifier,
+    onFullScreen: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Readout(state, playing, glow, sizes, onType)
-        Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
-            NoteLine(state, glow.live, sizes, onToNote)
-            Panels(state, playing, glow, sizes, onAllToys)
+        val drawing = state.drawing && (sizes.low || sizes.tight)
+        if (!sizes.low && !drawing) {
+            Readout(state, playing, glow, sizes.number, onType)
+            Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
+                NoteLine(state, glow.live, sizes, onToNote)
+                Panels(state, glow, sizes, onAllToys)
+                Row(
+                    Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SidePad(state, glow.color, left = true, Modifier.weight(1f).fillMaxHeight())
+                    Disc(state, playing, glow, Modifier.padding(horizontal = 12.dp), sizes.pads)
+                    SidePad(state, glow.color, left = false, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+            return@Column
+        }
+        // Desenhar pede altura: na tela dividida, a prancheta fica com a dos controles que não mudam o desenho.
+        if (drawing && sizes.tight) Readout(state, playing, glow, sizes.number, onType)
+        // Em uma tira de tela dividida, o número e o disco não saem do lugar: o resto rola entre eles.
+        if (!drawing) {
+            Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Readout(state, playing, glow, LOW_ROW, onType, Modifier.weight(1f))
+                IconButton(onFullScreen) {
+                    Icon(RessoaIcons.FullScreen, stringResource(R.string.freq_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
+                }
+            }
+            Column(panel.weight(1f, fill = false).plateScroll(), horizontalAlignment = Alignment.CenterHorizontally) {
+                NoteLine(state, glow.live, sizes, onToNote)
+                Panels(state, glow, sizes, onAllToys)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(LOW_ROW), Arrangement.spacedBy(8.dp)) {
+                    UpperPad(state, glow.color, left = true, Modifier.weight(1f).fillMaxHeight())
+                    UpperPad(state, glow.color, left = false, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LowerPad(state, glow.color, left = true, Modifier.weight(1f).height(LOW_ROW))
+            Disc(state, playing, glow, Modifier.padding(horizontal = 4.dp), 56.dp)
+            LowerPad(state, glow.color, left = false, Modifier.weight(1f).height(LOW_ROW))
         }
     }
 }
 
+/** Uma fileira de teclas na tira de tela dividida. */
+private val LOW_ROW = 48.dp
+
 @Composable
-private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onAllToys: () -> Unit) {
+private fun Disc(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, modifier: Modifier, size: Dp) {
+    val portrait = rememberPortrait(state.toy)
+    val shape = remember(state.voice.wave, state.voice.drawing, portrait) {
+        if (portrait != null) TimbreShape.of(portrait) else TimbreShape.of(state.voice.wave, state.voice.drawing)
+    }
+    PlayDisc(playing, shape, glow.color, stringResource(if (playing) R.string.freq_stop else R.string.freq_play), state::toggle, modifier, size)
+}
+
+@Composable
+private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes, onAllToys: () -> Unit) {
     val accent = glow.color
     val locale = LocalConfiguration.current.locales[0]
     val tabs = listOf(
@@ -215,20 +268,8 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
         FrequencyWheel(
             hz = { state.shownHz }, onChange = state::setHz, accent = accent,
             description = stringResource(R.string.freq_wheel), value = formatHz(state.shownHz, locale) + " Hz",
-            modifier = Modifier.padding(top = sizes.gap), height = sizes.wheel, live = glow.live,
+            modifier = Modifier.padding(top = sizes.gap), height = maxOf(sizes.wheel, 45.dp), live = glow.live,
         )
-        Row(Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap), verticalAlignment = Alignment.CenterVertically) {
-            SidePad(state, accent, left = true, Modifier.weight(1f).fillMaxHeight())
-            val portrait = rememberPortrait(state.toy)
-            val shape = remember(state.voice.wave, state.voice.drawing, portrait) {
-                if (portrait != null) TimbreShape.of(portrait) else TimbreShape.of(state.voice.wave, state.voice.drawing)
-            }
-            PlayDisc(
-                playing, shape, accent,
-                stringResource(if (playing) R.string.freq_stop else R.string.freq_play), state::toggle, Modifier.padding(horizontal = 12.dp), sizes.pads,
-            )
-            SidePad(state, accent, left = false, Modifier.weight(1f).fillMaxHeight())
-        }
     }
 }
 
@@ -237,7 +278,7 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
  * fica logo acima.
  */
 @Composable
-private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit) {
+private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, height: Dp, onType: () -> Unit, modifier: Modifier = Modifier) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
@@ -251,7 +292,7 @@ private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow
 
     val spoken = stringResource(R.string.freq_hertz_spoken, formatHz(state.shownHz, locale), Pitch.nearest(state.shownHz).label(english))
     val warning = if (playing) soundWarning(state) else null
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)) {
         AnimatedVisibility(warning != null, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(120)) + shrinkVertically()) {
             DisposableEffect(Unit) { onDispose { fit(1, 0f) } }
             // O texto fica guardado para não sumir antes da animação de saída.
@@ -266,7 +307,7 @@ private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow
             Modifier
                 .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onType)
                 .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onType(); true } },
-            sizes.number, { fit(0, it) },
+            height, { fit(0, it) },
         )
     }
 }
