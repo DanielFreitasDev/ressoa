@@ -12,6 +12,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.nio.ByteBuffer
 import kotlin.math.abs
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -24,7 +25,7 @@ class ExporterTest {
     val folder = TemporaryFolder()
 
     private fun write(song: Song, format: ShareFormat, exporter: Exporter = exporter()): File {
-        val file = folder.newFile("saida.${format.extension}")
+        val file = File(folder.root, "saida.${format.extension}")
         val steps = ArrayList<Float>()
         runBlocking { exporter.write(song, format, VideoLook(), file) { steps += it } }
         assertEquals(steps.sorted(), steps, "o progresso andou para trás")
@@ -117,6 +118,21 @@ class ExporterTest {
         assertEquals(4, seen.size)
         heard.zip(seen).forEach { (ear, eye) -> assertTrue(abs(ear - eye) <= 1 / 60.0, "som em $ear s, imagem em $eye s") }
         assertTrue(abs(shades.size / 60.0 - sound.size / 96_000.0) < 0.1, "uma trilha acabou bem antes da outra")
+    }
+
+    @Test
+    fun `o indice vem antes do som e da imagem, para o video tocar enquanto chega`() {
+        for (format in listOf(ShareFormat.AUDIO, ShareFormat.VIDEO)) {
+            val bytes = ByteBuffer.wrap(write(tune(2), format).readBytes())
+            val boxes = buildList {
+                while (bytes.remaining() >= 8) {
+                    val size = bytes.getInt(bytes.position())
+                    add(String(ByteArray(4) { bytes.get(bytes.position() + 4 + it) }))
+                    bytes.position(bytes.position() + size)
+                }
+            }
+            assertEquals(listOf("ftyp", "moov", "mdat"), boxes, "$format")
+        }
     }
 
     /** Os começos de cada trecho com som, separados por pelo menos [gap] casas de silêncio. */

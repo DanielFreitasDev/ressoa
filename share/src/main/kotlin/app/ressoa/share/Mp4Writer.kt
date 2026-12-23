@@ -4,6 +4,7 @@ import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 
 /** O que aparece no tocador de quem recebe o arquivo. [cover] é um PNG. */
@@ -24,8 +25,8 @@ internal class Mp4Writer(file: File, private val tags: Tags, picture: Boolean) :
         val ticks: Long get() = sizes.size.toLong() * step
     }
 
-    private val stream = FileOutputStream(file)
-    private val out = BufferedOutputStream(stream, 1 shl 16)
+    private val stream = RandomAccessFile(file, "rw").apply { setLength(0) }
+    private val out = BufferedOutputStream(FileOutputStream(stream.fd), 1 shl 16)
     private val audio = Track(AAC_FRAME)
     private val video = Track(FRAME_SAMPLES)
     private var last: Track? = null
@@ -93,26 +94,51 @@ internal class Mp4Writer(file: File, private val tags: Tags, picture: Boolean) :
         audioTrack(2, audioConfig) {}
     }
 
+    /**
+     * O índice só se conhece no fim, mas vai na frente: assim o vídeo começa a tocar na conversa antes de chegar inteiro. O que já foi
+     * escrito anda para a frente o tamanho dele, que não depende de quanto andou.
+     */
     private fun finish(length: Long, tracks: Box.() -> Unit) {
         val size = at - body
-        put(
-            Box().apply {
-                box("moov") {
-                    box("mvhd") {
-                        int(0); int(0); int(0); int(CLOCK); ticks(length)
-                        int(0x10000); short(0x100); zeros(10); matrix(); zeros(24); int(3)
-                    }
-                    tracks()
-                    box("udta") { tags() }
-                }
-            }.bytes(),
-        )
         out.flush()
-        check(at < 1L shl 32) { "arquivo grande demais para o MP4 simples" }
-        stream.channel.write(ByteBuffer.wrap(Box().apply { int(size.toInt()); text("mdat") }.bytes()), body)
+        val room = index(length, tracks).size
+        check(at + room < 1L shl 32) { "arquivo grande demais para o MP4 simples" }
+        for (track in listOf(audio, video)) track.chunks.replaceAll { it + room }
+        push(room)
+        val head = Box().apply { bytes(index(length, tracks)); int(size.toInt()); text("mdat") }
+        stream.seek(body)
+        stream.write(head.bytes())
     }
 
-    override fun close() = out.close()
+    private fun index(length: Long, tracks: Box.() -> Unit): ByteArray = Box().apply {
+        box("moov") {
+            box("mvhd") {
+                int(0); int(0); int(0); int(CLOCK); ticks(length)
+                int(0x10000); short(0x100); zeros(10); matrix(); zeros(24); int(3)
+            }
+            tracks()
+            box("udta") { tags() }
+        }
+    }.bytes()
+
+    /** Do fim para o começo, para nenhum pedaço cair em cima de outro que ainda não andou. */
+    private fun push(room: Int) {
+        val block = ByteArray(1 shl 20)
+        var end = at
+        while (end > body) {
+            val count = minOf(block.size.toLong(), end - body).toInt()
+            end -= count
+            stream.seek(end)
+            stream.readFully(block, 0, count)
+            stream.seek(end + room)
+            stream.write(block, 0, count)
+        }
+    }
+
+    override fun close() {
+        out.close()
+        stream.close()
+    }
 
     private fun Box.audioTrack(id: Int, config: ByteArray, edits: Box.() -> Unit) =
         track(id, audio, 0, 0, edits, "soun", { box("smhd") { zeros(8) } }) {
