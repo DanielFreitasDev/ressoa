@@ -1,0 +1,272 @@
+{
+ "fonte": "092-atraente",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "42",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "10",
+   "ate": "40",
+   "em": 20160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "42",
+   "ate": "82",
+   "em": 34560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "10",
+   "ate": "40",
+   "em": 53760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "82",
+   "ate": "116",
+   "em": 68160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "84",
+   "ate": "114",
+   "em": 84480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "114",
+   "ate": "457/4",
+   "em": 98880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "33/4",
+   "ate": "40",
+   "em": 99000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "42",
+   "ate": "85/2",
+   "em": 114240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "42",
+   "ate": "85/2",
+   "em": 114720,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "a transcrição trocou esta nota; o PDF da mesma edição e a edição para flauta de 1932 (compasso de mesmo número) escrevem outra",
+   "de": 41880,
+   "ate": 41881
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a transcrição trocou esta nota; o PDF da mesma edição e a edição para flauta de 1932 (compasso de mesmo número) escrevem outra",
+   "de": 42120,
+   "ate": 42121
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a transcrição trocou esta nota; o PDF da mesma edição e a edição para flauta de 1932 (compasso de mesmo número) escrevem outra",
+   "de": 44880,
+   "ate": 44881
+  },
+  {
+   "tipo": "tom",
+   "motivo": "a armadura é de Fá maior, mas o tema mora na dominante, Dó com sétima, e só resolve no fim de cada parte",
+   "em": 0
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 180,
+   "de": 240
+  },
+  {
+   "em": 420,
+   "de": 480
+  },
+  {
+   "em": 660,
+   "de": 720
+  },
+  {
+   "em": 900,
+   "de": 960
+  },
+  {
+   "em": 1140,
+   "de": 1200
+  },
+  {
+   "em": 1380,
+   "de": 1440
+  },
+  {
+   "em": 1620,
+   "de": 1680
+  },
+  {
+   "em": 1860,
+   "de": 1920
+  },
+  {
+   "em": 2100,
+   "de": 2160
+  },
+  {
+   "em": 2340,
+   "de": 2400
+  },
+  {
+   "em": 2580,
+   "de": 2640
+  },
+  {
+   "em": 2820,
+   "de": 2880
+  },
+  {
+   "em": 3060,
+   "de": 3120
+  },
+  {
+   "em": 3300,
+   "de": 3360
+  },
+  {
+   "em": 3540,
+   "de": 3600
+  },
+  {
+   "em": 49140,
+   "de": 49200
+  },
+  {
+   "em": 49380,
+   "de": 49440
+  },
+  {
+   "em": 49620,
+   "de": 49680
+  },
+  {
+   "em": 49860,
+   "de": 49920
+  },
+  {
+   "em": 50100,
+   "de": 50160
+  },
+  {
+   "em": 50340,
+   "de": 50400
+  },
+  {
+   "em": 50580,
+   "de": 50640
+  },
+  {
+   "em": 50820,
+   "de": 50880
+  },
+  {
+   "em": 51060,
+   "de": 51120
+  },
+  {
+   "em": 51300,
+   "de": 51360
+  },
+  {
+   "em": 51540,
+   "de": 51600
+  },
+  {
+   "em": 51780,
+   "de": 51840
+  },
+  {
+   "em": 52020,
+   "de": 52080
+  },
+  {
+   "em": 52260,
+   "de": 52320
+  },
+  {
+   "em": 52500,
+   "de": 52560
+  }
+ ]
+}
