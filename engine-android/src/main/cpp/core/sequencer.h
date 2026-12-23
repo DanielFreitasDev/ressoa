@@ -74,6 +74,8 @@ class Sequencer {
   void begin(int64_t now, const Score::Note& note, int32_t from);
   void end(int64_t now, int index, bool tell);
   void silenceTracks(int64_t now);
+  void hush(int64_t now);
+  double startAt(int64_t now) const { return static_cast<double>(std::max(now, openAt_)); }
   int32_t nextTick() const;
   int32_t pulseTick() const;
   void dispatch(int64_t now, int32_t tick);
@@ -112,6 +114,7 @@ class Sequencer {
   double countStart_ = 0.0, countBeat_ = 0.0;
   int64_t endFrame_ = 0;
   float gate_ = 1.0f, gateStep_ = 0.0f;
+  int64_t openAt_ = 0;  // quando o volume geral volta, depois de as vozes de antes saírem; 0 com ele aberto
   bool stale_ = true;  // parada, a automação só é refeita quando a posição muda
 
   double clickPhase_ = 0.0, clickStep_ = 0.0;

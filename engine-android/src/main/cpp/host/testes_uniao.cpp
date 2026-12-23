@@ -137,6 +137,38 @@ CASO("união: instrumento aposentado no meio da nota termina de soar e só entã
   CONFERE(apagados == 2, "quem fecha o motor apaga os que ainda soam: %d", apagados);
 }
 
+CASO("união: tocar, trocar de música ou voltar enquanto a anterior some não devolve o volume dela") {
+  ScoreSource longa = partitura(1, 480 * 32);
+  longa.notes.push_back({0, 480 * 32, 0, 84, 0.8f});  // aguda: 4 ms já mostram o pico dela
+  ScoreSource muda = partitura(1, 480 * 32);
+  muda.notes.push_back({480 * 16, 480, 0, 84, 0.8f});
+  const char* nomes[] = {"trocar", "tocar de novo", "voltar ao começo"};
+  for (int caso = 0; caso < 3; ++caso) {
+    Conjunto c;
+    c.sintese(0, {});
+    c.motor.loadSong(Score::build(longa));
+    c.manda(Cmd::SongPlay);
+    (void)c.grava(1.0);
+    const double some = caso == 2 ? 0.040 : 0.300;  // a pausa tem o tempo dela
+    c.manda(caso == 2 ? Cmd::SongPause : Cmd::SongStop, 0, some);
+    const auto fim = c.grava(some * 0.8);
+    const double antes = pico(fim, some * 0.8 - 0.004, 1.0);
+    if (caso == 0) {
+      c.motor.loadSong(Score::build(muda));
+      c.manda(Cmd::SongPlay);
+    } else if (caso == 1) {
+      c.manda(Cmd::SongPlay);
+    } else {
+      c.manda(Cmd::SongSeek, 0, 960.0);
+    }
+    const auto depois = c.grava(0.100);
+    const double volta = pico(depois, 0.0, 0.005 + Limiter::kLatency / kSampleRate);
+    std::printf("  %s: pico de %.4f antes e de %.4f logo depois\n", nomes[caso], antes, volta);
+    CONFERE(volta < antes * 1.05, "%s: %.4f contra %.4f", nomes[caso], volta, antes);
+    if (caso == 1) CONFERE(pico(depois, 0.05, 1.0) > 5.0 * antes, "a música não voltou a soar");
+  }
+}
+
 CASO("união: três faixas de verdade tocam até o fim, sem estourar e sem sobrar som") {
   Conjunto c;
   c.sintese(0, {{palco::osc(0, param::kOscWave), 3.0f},

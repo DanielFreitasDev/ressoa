@@ -11,6 +11,7 @@ constexpr float kControlSeconds = static_cast<float>(kControlFrames) / kSampleRa
 constexpr float kPauseFade = 0.040f, kResumeFade = 0.030f;
 constexpr int64_t kLongestTail = static_cast<int64_t>(12.0 * kSampleRate);
 constexpr float kSlide = 0.030f;
+constexpr int64_t kExit = static_cast<int64_t>(kLeaveSeconds * kSampleRate) + kControlFrames;
 bool isKick(int pitch) { return pitch == 35 || pitch == 36; }
 }  // namespace
 
@@ -26,15 +27,13 @@ double Sequencer::tickNow(int64_t now) const {
 // ---- comandos ----
 
 const Score* Sequencer::load(int64_t now, const Score* score) {
-  silenceTracks(now);
+  hush(now);
   const Score* old = score_;
   score_ = score;
   phase_ = Phase::Stopped;
   loopFrom_ = loopTo_ = 0;
   repeat_ = 0;
   dropAsked_ = false;
-  gate_ = 1.0f;
-  gateStep_ = 0.0f;
   toldSection_ = -1;
   countLeft_ = 0;
   for (int t = 0; t < kTracks; ++t) {
@@ -65,12 +64,9 @@ void Sequencer::play(int64_t now, int countInBars) {
     gateStep_ = kControlSeconds / kResumeFade;
     return;
   }
-  silenceTracks(now);
+  hush(now);
   if (phase_ != Phase::Paused && phase_ != Phase::Stopped) rest(0.0);
-  // As vozes estão mudas, então o volume geral abre de uma vez e não come o ataque da primeira nota.
-  gate_ = 1.0f;
-  gateStep_ = 0.0f;
-  origin_ = static_cast<double>(now);
+  origin_ = startAt(now);
   toldSection_ = -1;
   if (countInBars > 0) {
     const double from = score_->tickAt(s0_);
@@ -93,7 +89,8 @@ void Sequencer::pause(int64_t now) {
     s0_ = countStart_;
     countLeft_ = 0;
   } else if (phase_ == Phase::Playing) {
-    s0_ = songAt(now);
+    if (openAt_ <= now) s0_ = songAt(now);  // senão, ela nem chegou a começar
+    openAt_ = 0;
     gateStep_ = -kControlSeconds / kPauseFade;
   } else {
     return;
@@ -106,14 +103,13 @@ void Sequencer::stop(int64_t now, float fadeSeconds) {
     case Phase::Playing:
     case Phase::Stopping:
       phase_ = Phase::Stopping;
+      openAt_ = 0;
       gateStep_ = -kControlSeconds / std::clamp(fadeSeconds, 0.01f, 60.0f);
       break;
     default:
-      silenceTracks(now);
+      hush(now);
       phase_ = Phase::Stopped;
       countLeft_ = 0;
-      gate_ = 1.0f;
-      gateStep_ = 0.0f;
       rest(0.0);
       break;
   }
@@ -127,15 +123,13 @@ void Sequencer::seek(int64_t now, double tick) {
     if (phase_ == Phase::CountIn) phase_ = Phase::Playing;
     countLeft_ = 0;
     s0_ = score_->samplesAt(tick);
-    origin_ = static_cast<double>(now);
+    origin_ = startAt(now);
     place(now, tick);
     if (repeat_ > 0) repeatFrom_ = score_->barAt(tick);
     return;
   }
-  silenceTracks(now);
+  hush(now);
   phase_ = phase_ == Phase::Stopped && tick == 0.0 ? Phase::Stopped : Phase::Paused;
-  gate_ = 1.0f;
-  gateStep_ = 0.0f;
   rest(score_->samplesAt(tick));
 }
 
@@ -301,6 +295,19 @@ void Sequencer::silenceTracks(int64_t now) {
   for (int t = 0; t < kTracks; ++t) notes_.silence(t);
 }
 
+// Cala as faixas e abre o volume geral de uma vez, para não comer o ataque da próxima nota. Se ele estava baixando, espera as vozes
+// saírem: antes disso, elas voltariam junto por um instante.
+void Sequencer::hush(int64_t now) {
+  silenceTracks(now);
+  gateStep_ = 0.0f;
+  if (gate_ >= 1.0f || notes_.sounding() == 0) {
+    gate_ = 1.0f;
+    openAt_ = 0;
+  } else if (openAt_ <= now) {
+    openAt_ = now + kExit;
+  }
+}
+
 // ---- eventos ----
 
 int Sequencer::run(int64_t now, int most) {
@@ -396,6 +403,10 @@ void Sequencer::finish(int64_t now) {
 // ---- passo de controle ----
 
 float Sequencer::tick(int64_t now) {
+  if (openAt_ > 0 && now >= openAt_) {
+    gate_ = 1.0f;
+    openAt_ = 0;
+  }
   if (gateStep_ != 0.0f) {
     gate_ += gateStep_;
     if (gate_ >= 1.0f) {
@@ -415,7 +426,7 @@ float Sequencer::tick(int64_t now) {
   const double bpm = (score_ != nullptr ? score_->spanAt(tick).bpm : 120.0) * speed_;
   mixer_.setBeat(60.0 / bpm);
   notes_.setBeat(bpm / 60.0, clockRuns() ? tick / kTicksPerBeat : static_cast<double>(now) / kSampleRate * bpm / 60.0);
-  if (score_ == nullptr) return 1.0f;
+  if (score_ == nullptr) return smoothstep(gate_);
   if (clockRuns() || stale_) automate(std::max(tick, 0.0));
   stale_ = false;
   if (phase_ == Phase::Ending && (mixer_.musicFaded() || now - endFrame_ > kLongestTail)) {

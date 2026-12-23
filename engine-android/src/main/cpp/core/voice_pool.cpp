@@ -8,7 +8,6 @@ namespace ressoa {
 
 namespace {
 
-constexpr float kLeaveSeconds = 0.005f;
 constexpr float kSilence = 1.0e-5f;  // -100 dBFS
 constexpr int kQuietFrames = 24000;  // meio segundo de silêncio encerra o que só decai
 constexpr float kPeakHold = 0.030f;  // o medidor desce devagar: num grave, um bloco pode cair todo perto do zero
