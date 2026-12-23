@@ -6,11 +6,22 @@ Op. 76 não traz, são as da segunda fonte, que segue a marcha.
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, acordes_das_notas, ataques, corta, menos, move, toca
+from arranjo import Arranjo, Fonte, Som, ataques, inferior, menos, move, progressao, toca
 from levadas import BUMBO, CAIXA, PANDEIRO, PRATO, TRIANGULO, TRIANGULO_MUDO, acordes, baixo
 
 ALTO, MEIO = 8, -4  # de Ré para Si bemol, acima ou abaixo
 OITO = 16  # oito compassos, em semínimas
+COMPASSO = F(2)
+
+# A harmonia vai à mão, já em Si bemol: lida de semínima em semínima, ela adiantava o acorde que só entra na última colcheia
+# (c. 7, 16 e 33 da fonte) e tomava por fundamental as bordaduras do baixo (c. 27-30).
+TEMA = "Bb | Bb | Bb | Bb | Bb | Bb | Bb % % D7"
+PRIMEIRA, SEGUNDA = f"{TEMA} | Gm F/A", f"{TEMA} | Gm"  # a casa 1 volta ao começo; a casa 2 repousa
+RESPOSTA = "Gm | F7 | F7 | Bb | Bb | Bb | Bb % % F7 | Bb"
+CORRIDA = """Bb | Bb | Bb/F Eb Bb/D F7/C | Bb F7/C % % | Bb | Bb | Bb/F Eb Bb/D % | Gm
+             | Gm | F | F | Bb | Bb | Bb | Bb/F Eb Bb/D F7 | Bb"""
+# compassos da Variação I em que a voz grave da mão esquerda anda em colcheias -> oitavas que ela desce até o contrabaixo
+BAIXO_CAMINHA = {20: 2, 21: 2, 24: 2, 27: 1, 28: 1, 29: 1, 30: 1, 33: 2}
 
 
 def monta() -> Arranjo:
@@ -63,13 +74,14 @@ def monta() -> Arranjo:
 
     harmonia = []
     contratempo = [(F(1, 2), F(1, 4), 0), (F(1), F(1, 4), 0), (F(3, 2), F(1, 4), -2)]
-    voltas = [(longe + k * OITO, x, e, "longe", k) for k, (x, e) in enumerate(((primeira, batidas), (segunda, batidas), (resposta, da_resposta), (resposta, da_resposta)))]
-    voltas += [(todos + k * OITO, x, e, "todos", k) for k, (x, e) in enumerate(((primeira, batidas), (segunda, batidas), (resposta, da_resposta), (resposta, da_resposta)))]
-    voltas += [(adeus, segunda, batidas, "adeus", 0), (adeus + OITO, resposta, da_resposta, "adeus", 1)]
-    for em, trechos, enfeites, onde, k in voltas:
+    tema = [(primeira, batidas, PRIMEIRA), (segunda, batidas, SEGUNDA), (resposta, da_resposta, RESPOSTA), (resposta, da_resposta, RESPOSTA)]
+    voltas = [(longe + k * OITO, *x, "longe", k) for k, x in enumerate(tema)]
+    voltas += [(todos + k * OITO, *x, "todos", k) for k, x in enumerate(tema)]
+    voltas += [(adeus + k * OITO, *x, "adeus", k) for k, x in enumerate(tema[1:3])]
+    for em, trechos, enfeites, cifras, onde, k in voltas:
         ate = em + OITO
         linha, vozes, graves = parte(trechos, em, enfeites)
-        harmonia += a.acordes(acordes_das_notas([*linha, *vozes, *graves], em, ate, F(1)))
+        harmonia += a.acordes(progressao(cifras, COMPASSO), em)
         fagote.poe(toca(ataques(graves, "agudo"), 0.6))
         no_grave = [s for s in ataques(graves) if s.altura <= 40]
         fundo.poe(toca(no_grave, 0.9))
@@ -84,16 +96,22 @@ def monta() -> Arranjo:
 
     # Variação I: a flauta corre em semicolcheias sobre os clarinetes da mão esquerda
     corrida = [(f.compasso(18), f.compasso(25)), (f.compasso(26), f.compasso(34)), (f.compasso(35), f.compasso(35) + F(3, 2))]
-    t, escrita = variacao, []
+    t, caminham, caminhado = variacao, [], []
     for de, ate in corrida:
-        escrita += a.melodia(de, ate, t, transpoe=MEIO)
+        a.melodia(de, ate, t, transpoe=MEIO)
         esquerda = [s for s in move(f.le(de, ate, 1), t, MEIO) if s.altura >= 50 and s.duracao == F(1, 4)]
         clarinete.poe(toca(esquerda, 0.7), forca=-4)
-        escrita += move(f.le(de, ate, 1), t, MEIO)
+        for n, oitavas in BAIXO_CAMINHA.items():
+            if de <= f.compasso(n) < ate:
+                em = t + f.compasso(n) - de
+                caminham.append(em)
+                voz = [s for s in inferior(f.le(f.compasso(n), f.compasso(n + 1), 1)) if s.inicio % F(1, 2) == 0]
+                caminhado += move([Som(s.inicio, max(s.duracao, F(1, 2)), s.altura) for s in voz], em, MEIO - 12 * oitavas)
         t += ate - de
-    da_corrida = a.acordes(acordes_das_notas(escrita, variacao, todos, F(1)))
-    harmonia += da_corrida
-    fundo.poe(toca(baixo("marcha", harmonia, variacao, todos, (30, 46)), 0.8))
+    harmonia += a.acordes(progressao(CORRIDA, COMPASSO), variacao)
+    # nos outros compassos o contrabaixo marca fundamental e quinta
+    marcado = [s for s in baixo("marcha", harmonia, variacao, todos, (30, 46)) if not any(de <= s.inicio < de + COMPASSO for de in caminham)]
+    fundo.poe(toca(marcado + caminhado, 0.8))
     trompas.poe(acordes("marcha", harmonia, variacao + OITO, todos - 1, (53, 68), mel.sons, ritmo=contratempo), forca=-4)
 
     # a banda chega aos poucos; o bumbo marca o primeiro tempo e os pratos só entram no forte
@@ -130,9 +148,9 @@ def monta() -> Arranjo:
     a.dinamica((0, 48), (longe, 54), (longe + OITO, 58), (longe + 2 * OITO, 66), (variacao, 76), (variacao, 66), (variacao + OITO, 72), (todos - 2, 82),
                (todos, 96), (todos + 2 * OITO, 98), (adeus - 4, 102), (adeus, 86), (adeus + OITO, 66), (fecho, 46), (a.fim, 40))
     # os acentos da partitura: a primeira nota de cada ligadura
-    acentos = {em + t for em, _, enfeites, _, _ in voltas for t in enfeites}
+    acentos = {em + t for em, _, enfeites, _, _, _ in voltas for t in enfeites}
     mel.sons = [Som(s.inicio, s.duracao, s.altura, s.forca + 7) if s.inicio in acentos else s for s in mel.sons]
-    for em, _, _, _, _ in voltas:
+    for em, *_ in voltas:
         a.frase(em, em + OITO, 4)
     for k in range(4):
         a.frase(variacao + 8 * k, variacao + 8 * k + 8, 5)
