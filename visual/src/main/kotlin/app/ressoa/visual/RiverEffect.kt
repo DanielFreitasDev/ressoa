@@ -312,8 +312,9 @@ class RiverEffect : GlEffect {
                 val pull = (rope[k - 1] - 2f * rope[k] + rope[k + 1]) * TENSION
                 var force = pull - rope[k] * 260f - ropeSpeed[k] * 7.5f + ropePush[k] * 26f * calm * if (upstream) 1f else -1f
                 if (settings.touchForce > 0f) {
-                    val near = exp(-((k - touchAt) / 9f).pow(2)) * settings.touchForce
-                    force += (space.y(settings.touchY) - line).coerceIn(-0.25f, 0.25f) * near * 900f
+                    // O dedo segura o fio onde está, em vez de empurrá-lo até o limite.
+                    val near = exp(-((k - touchAt) / 5f).pow(2)) * settings.touchForce
+                    force += ((space.y(settings.touchY) - line).coerceIn(-0.25f, 0.25f) - rope[k]) * near * 4000f
                 }
                 ropeSpeed[k] += force * h
             }
@@ -355,11 +356,15 @@ class RiverEffect : GlEffect {
     }
 
     /** O que soou há pouco, com começo e fim: é a partitura que se escreve enquanto se ouve. */
-    private class Heard {
+    internal class Heard {
         class Note {
             var id = 0
+
+            /** O número com que nasceu: em um arquivo, a nota que escorrega troca de número no caminho. */
+            var first = 0
             var start = 0.0
             var end = 0.0
+            var settled = 0.0
             var hz = 440.0
             var midi = 69f
             var level = 0f
@@ -367,6 +372,13 @@ class RiverEffect : GlEffect {
             var role = Role.MELODY
             var noise = false
             var sounding = false
+
+            fun slide(id: Int, hz: Double, midi: Float, settled: Double) {
+                this.id = id
+                this.hz = hz
+                this.midi = midi
+                this.settled = settled
+            }
         }
 
         val notes = Array(SIZE) { Note() }
@@ -384,19 +396,33 @@ class RiverEffect : GlEffect {
                 val v = frame.voices[i]
                 if (v.level < 0.01f) continue
                 val midi = Pitch.hzToMidi(v.hz).toFloat()
+                val id = if (v.id == 0) Int.MAX_VALUE else v.id
                 var note: Note? = null
-                for (n in notes) if (n.id == v.id && n.id != 0 && now - n.end < 0.3) note = n
-                // Uma onda que muda de altura no caminho continua em outra raia: a antiga vai embora com a cor que tinha.
-                if (note != null && abs(note.midi - midi) > 0.8f && v.role != Role.DRUMS) {
-                    note.id = -abs(note.id)
-                    note = null
+                for (n in notes) if (n.id == id && now - n.end < 0.3) note = n
+                // Uma onda que muda de altura continua em outra raia: a antiga vai embora com a cor que tinha. Enquanto escorrega, porém,
+                // é a mesma nota que desliza; uma nova a cada semitom faria uma pilha.
+                if (note != null && v.role != Role.DRUMS) {
+                    val moved = abs(note.midi - midi)
+                    if (now - note.settled < 0.12) {
+                        note.slide(id, v.hz, midi, if (moved > 0.2f) now else note.settled)
+                    } else if (moved > 0.8f) {
+                        note.id = -abs(note.id)
+                        note = null
+                    }
+                }
+                if (note == null && frame.fromFile && v.role != Role.DRUMS) {
+                    if (notes.any { id >= it.first && id < it.id }) continue
+                    note = slidingTo(midi, now)
+                    note?.slide(id, v.hz, midi, now)
                 }
                 if (note == null) {
                     if (v.releasing || !v.tone && v.age > 0.3f) continue
                     note = notes[next]
                     next = (next + 1) % SIZE
-                    note.id = if (v.id == 0) Int.MAX_VALUE else v.id
+                    note.id = id
+                    note.first = note.id
                     note.start = now
+                    note.settled = now
                     note.hz = v.hz
                     note.midi = midi
                     note.force = v.velocity
@@ -412,6 +438,14 @@ class RiverEffect : GlEffect {
                 lowest = min(lowest, n.midi)
                 highest = max(highest, n.midi)
             }
+        }
+
+        /** Em um arquivo, um grave que escorrega chega como uma nota nova a cada semitom: esta é a que vinha logo ao lado, ou nula. */
+        private fun slidingTo(midi: Float, now: Double): Note? {
+            for (n in notes) {
+                if (n.id > 0 && n.role != Role.DRUMS && now > n.settled && now - n.settled < 0.08 && abs(n.midi - midi) < 2.5f) return n
+            }
+            return null
         }
 
         companion object {

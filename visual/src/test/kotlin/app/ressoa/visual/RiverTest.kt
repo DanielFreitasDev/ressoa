@@ -1,0 +1,70 @@
+package app.ressoa.visual
+
+import app.ressoa.theory.Role
+import kotlin.math.pow
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class RiverTest {
+    private val frame = SoundFrame().apply { fromFile = true }
+    private val heard = RiverEffect.Heard()
+
+    private fun voices(vararg idAndMidi: Pair<Int, Int>) {
+        frame.voiceCount = idAndMidi.size
+        idAndMidi.forEachIndexed { i, (number, midi) ->
+            frame.voices[i].apply {
+                id = number
+                hz = 440.0 * 2.0.pow((midi - 69) / 12.0)
+                level = 0.8f
+                role = Role.BASS
+            }
+        }
+    }
+
+    private fun born() = heard.notes.count { it.id != 0 }
+
+    @Test
+    fun `um grave que escorrega em um arquivo e uma nota so`() {
+        // A nota de trás ainda soa um pouco enquanto a seguinte já nasceu, como no espectro.
+        for (step in 0 until 10) {
+            if (step == 0) voices(1 to 48) else voices(step + 1 to 48 - step, step to 49 - step)
+            heard.listen(frame, 1.0 + step * 0.016)
+        }
+        assertEquals(1, born())
+        assertEquals(39f, heard.notes.first { it.id != 0 }.midi, 0.01f)
+    }
+
+    @Test
+    fun `notas vizinhas tocadas uma depois da outra continuam separadas`() {
+        for (step in 0 until 4) {
+            voices(step + 1 to 48 + step)
+            heard.listen(frame, 1.0 + step * 0.12)
+        }
+        assertEquals(4, born())
+    }
+
+    @Test
+    fun `uma onda que segue firme e uma nota so`() {
+        frame.fromFile = false
+        frame.voices[0].tone = true
+        for (step in 0 until 60) {
+            voices(0 to 48)
+            heard.listen(frame, 1.0 + step * 0.016)
+        }
+        assertEquals(1, born())
+    }
+
+    @Test
+    fun `uma onda que desliza para outra altura chega na altura e na cor certas`() {
+        frame.fromFile = false
+        voices(0 to 48)
+        for (step in 0 until 60) {
+            // Uma oitava acima a partir do quadro 30, chegando devagar.
+            val midi = if (step < 30) 48.0 else 60.0 - 12.0 * 0.6.pow(step - 29)
+            frame.voices[0].hz = 440.0 * 2.0.pow((midi - 69) / 12.0)
+            heard.listen(frame, 1.0 + step * 0.016)
+        }
+        assertEquals(2, born())
+        assertEquals(60f, heard.notes.first { it.sounding }.midi, 0.1f)
+    }
+}
