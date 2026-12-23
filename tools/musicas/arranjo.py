@@ -22,6 +22,9 @@ PPQ = 480
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 SAIDA = RAIZ / "songs/src/main/assets/songs"
 CONFERENCIAS = pathlib.Path(__file__).resolve().parent / "conferencias"
+MISTURA = pathlib.Path(__file__).resolve().parent / "mistura.json"
+# Por música e faixa: o volume escrito no script e quanto a mistura soma a ele, em dB.
+MISTURAS: dict[str, dict[str, list[float]]] = json.loads(MISTURA.read_text(encoding="utf-8")) if MISTURA.exists() else {}
 
 # ---------------------------------------------------------------- acordes
 
@@ -480,8 +483,9 @@ class Arranjo:
         for f in self.faixas:
             if not f.sons:
                 raise ValueError(f"{self.id}: a faixa {f.nome} está vazia")
+            som, automacao = self._mistura(f)
             faixas.append({"role": f.papel, "timbre": f.timbre, "notes": self._notas(f), "name": f.nome}
-                          | ({"sound": f.som} if f.som else {}) | ({"automation": f.automacao} if f.automacao else {}))
+                          | ({"sound": som} if som else {}) | ({"automation": automacao} if automacao else {}))
         harmonia = []
         for t, a in sorted(self.harmonia, key=lambda x: x[0]):
             if t < self.fim and (not harmonia or harmonia[-1][1] != a):
@@ -496,7 +500,22 @@ class Arranjo:
         }
         return d | ({"master": self.mestre} if self.mestre else {})
 
+    def _mistura(self, f: Faixa) -> tuple[dict, list[dict]]:
+        """Soma ao volume do script a mudança que `tools/estudio.sh misturar` achou para a faixa."""
+        antes = f.som.get("gainDb", 0.0)
+        _, mudanca = MISTURAS.get(self.id, {}).get(f.nome, (antes, 0.0))
+        if not mudanca:
+            return f.som, f.automacao
+        curvas = [c | {"points": [p | {"v": round(p["v"] + mudanca, 1)} for p in c["points"]]} if c["target"] == "vol" else c for c in f.automacao]
+        return f.som | {"gainDb": round(antes + mudanca, 1)}, curvas
+
+    def anota_volumes(self) -> None:
+        """Guarda o volume escrito no script, de onde a próxima mistura parte: assim ela dá sempre o mesmo resultado."""
+        antigas = MISTURAS.get(self.id, {})
+        MISTURAS[self.id] = {f.nome: [f.som.get("gainDb", 0.0), antigas.get(f.nome, (0, 0.0))[1]] for f in self.faixas}
+
     def salva(self) -> pathlib.Path:
+        self.anota_volumes()
         SAIDA.mkdir(parents=True, exist_ok=True)
         CONFERENCIAS.mkdir(exist_ok=True)
         destino = SAIDA / f"{self.id}.json"

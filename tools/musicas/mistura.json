@@ -1,0 +1,1023 @@
+{
+  "a-canoa-virou": {
+    "Sanfona": [0.0, 0.0],
+    "Flauta": [0.0, -2.6],
+    "Violão": [0.0, -6.7],
+    "Marimba": [0.0, -10.7],
+    "Harpa, a água": [0.0, -6.8],
+    "Contrabaixo": [0.0, -2.6],
+    "Surdo, ganzá, pandeiro, caixa e palmas": [0.0, -6.2]
+  },
+  "adeste-fideles": {
+    "Órgão, soprano": [0.0, 0.0],
+    "Órgão, contralto e tenor": [0.0, -5.5],
+    "Pedaleira do órgão": [0.0, 0.0],
+    "Coro": [0.0, -10.8],
+    "Trompetes": [0.0, -4.8],
+    "Violinos, por cima": [0.0, -0.9],
+    "Sinos": [0.0, 0.0],
+    "Tímpano": [0.0, -3.6]
+  },
+  "alecrim-dourado": {
+    "Violino": [0.0, 0.0],
+    "Viola, segunda voz": [0.0, -3.4],
+    "Flauta, o passarinho": [0.0, -2.8],
+    "Violão": [0.0, -10.0],
+    "Cavaquinho": [0.0, -10.2],
+    "Contrabaixo": [0.0, -4.9],
+    "Zabumba, triângulo, ganzá e caixa": [0.0, -6.2]
+  },
+  "aleluia": {
+    "Sopranos": [0.0, 0.0],
+    "Contraltos, tenores e baixos": [0.0, -10.6],
+    "Trompetes": [0.0, -6.5],
+    "Violinos e violas": [0.0, -7.6],
+    "Órgão": [0.0, -11.9],
+    "Violoncelos": [0.0, -5.2],
+    "Contrabaixos": [0.0, -5.2],
+    "Tímpanos": [0.0, -9.4]
+  },
+  "amanhecer": {
+    "Flauta": [0.0, 0.0],
+    "Oboé": [3, -7.8],
+    "Violinos": [1.5, -9.0],
+    "Violoncelos": [0.0, -5.3],
+    "Trompas": [0.0, -8.0],
+    "Cordas": [0.0, -14.4],
+    "Harpa": [0.0, -13.9],
+    "Contrabaixos": [0.0, -5.1]
+  },
+  "amazing-grace": {
+    "Saxofone": [0.0, 0.0],
+    "Cordas": [0.0, -3.4],
+    "Coro": [0.0, -9.9],
+    "Órgão": [0.0, -7.7],
+    "Piano": [0.0, -7.2],
+    "Contrabaixo": [0.0, -0.2],
+    "Bateria com vassourinhas": [0.0, 0.0]
+  },
+  "angels-we-have-heard": {
+    "Caixinha de música": [0.0, 0.0],
+    "Coro": [0.0, -13.1],
+    "Violinos": [0.0, -3.1],
+    "Glockenspiel": [0.0, -3.6],
+    "Sinos": [0.0, -3.1],
+    "Harpa": [0.0, -6.4],
+    "Cordas": [0.0, -10.5],
+    "Contrabaixo": [0.0, -3.1]
+  },
+  "apanhei-te-cavaquinho": {
+    "Flauta": [0.0, 0.0],
+    "Clarinete, contracanto": [0.0, -5.4],
+    "Cavaquinho": [0.0, -11.5],
+    "Violão": [0.0, -8.2],
+    "Violão de baixaria": [0.0, -5.7],
+    "Pandeiro e surdo": [0.0, -3.3]
+  },
+  "aria-na-corda-sol": {
+    "Violino I": [0.0, 0.0],
+    "Oboé": [0.0, -2.6],
+    "Violinos II": [0.0, -2.6],
+    "Violas": [0.0, -4.4],
+    "Órgão, baixo contínuo": [0.0, -8.4],
+    "Violoncelos em pizzicato": [0.0, -2.4],
+    "Contrabaixo": [0.0, -3.7]
+  },
+  "atirei-o-pau-no-gato": {
+    "Clarinete": [0.0, 0.0],
+    "Trompete, segunda voz": [0.0, -2.8],
+    "Xilofone": [0.0, 0.0],
+    "Pizzicato": [0.0, -1.0],
+    "Sanfona": [0.0, -2.1],
+    "Fagote": [0.0, 0.0],
+    "Tuba": [0.0, 0.0],
+    "Surdo, caixa, palmas e cuíca": [0.0, -6.0]
+  },
+  "atraente": {
+    "Flauta": [0.0, 0.0],
+    "Piano": [0.0, -9.3],
+    "Cavaquinho": [0.0, -7.8],
+    "Clarinete": [0.0, -2.2],
+    "Fagote, no lugar do oficleide": [0.0, -3.9],
+    "Violão, baixos": [0.0, -2.5],
+    "Pandeiro e triângulo": [0.0, -1.9]
+  },
+  "auld-lang-syne": {
+    "Violoncelo": [1, 0.0],
+    "Rabeca": [0.0, -0.6],
+    "Sinos da meia-noite": [0.0, -0.6],
+    "Cordas": [0.0, -7.6],
+    "Sanfona": [0.0, -4.0],
+    "Harpa celta": [0.0, -2.9],
+    "Contrabaixo": [0.0, -0.6],
+    "Caixa, bumbo e pratos": [0.0, -0.6]
+  },
+  "ave-maria": {
+    "Violoncelo, o canto": [0.0, 0.0],
+    "Violino, oitava acima": [0.0, -2.0],
+    "Cordas em surdina": [0.0, -5.3],
+    "Coro": [0.0, -11.3],
+    "Harpa": [0.0, -6.2],
+    "Contrabaixo": [0.0, -2.0]
+  },
+  "badinerie": {
+    "Flauta": [0.0, 0.0],
+    "Violino I": [0.0, -2.0],
+    "Violinos II": [0.0, -2.4],
+    "Violas": [0.0, -2.4],
+    "Cordas em pizzicato": [0.0, -3.1],
+    "Cravo": [0.0, -7.2],
+    "Violoncelo": [0.0, -2.4],
+    "Contrabaixo": [0.0, -2.4]
+  },
+  "boi-da-cara-preta": {
+    "Vibrafone": [0.0, 0.0],
+    "Violoncelo": [0.0, -2.3],
+    "Trompa, o boi": [0.0, -2.3],
+    "Caixinha de música": [0.0, -2.3],
+    "Violão": [0.0, -3.9],
+    "Cordas": [0.0, -5.7],
+    "Contrabaixo": [0.0, -2.3]
+  },
+  "brejeiro": {
+    "Clarinete": [0.0, 0.0],
+    "Flauta, oitava acima": [0.0, -5.0],
+    "Bombardino": [0.0, -6.2],
+    "Cavaquinho": [0.0, -10.2],
+    "Violão, mão esquerda do piano": [0.0, -11.3],
+    "Tuba": [0.0, -4.0],
+    "Pandeiro, reco-reco e surdo": [0.0, -4.0]
+  },
+  "brilha-brilha": {
+    "Celesta": [0.0, 0.0],
+    "Glockenspiel, as estrelas": [0.0, -1.9],
+    "Violino": [0.0, -3.0],
+    "Harpa": [0.0, -7.3],
+    "Cordas beliscadas": [0.0, -3.2],
+    "Cordas": [0.0, -10.2],
+    "Violoncelo": [0.0, -1.9]
+  },
+  "cai-cai-balao": {
+    "Sanfona": [0.0, 0.0],
+    "Rabeca": [0.0, -1.0],
+    "Pife": [0.0, -1.0],
+    "Estrelas": [0.0, 1.6],
+    "Violão": [0.0, -7.4],
+    "Baixo dedilhado": [0.0, -1.0],
+    "Zabumba, triângulo e palmas": [0.0, -2.3]
+  },
+  "can-can": {
+    "Sanfona": [0.0, 0.0],
+    "Xilofone": [0.0, -3.6],
+    "Flautas": [0.0, -3.6],
+    "Violinos": [0.0, -7.1],
+    "Trompetes": [0.0, -10.6],
+    "Cordas em pizzicato": [0.0, -6.6],
+    "Tuba": [0.0, -3.6],
+    "Bumbo, caixa, pratos e triângulo": [0.0, -5.8]
+  },
+  "cancao-de-ninar": {
+    "Viola": [0.0, 0.0],
+    "Harpa": [0.0, -8.1],
+    "Clarinete": [0.0, -1.8],
+    "Celesta": [0.0, -1.8],
+    "Cordas em surdina": [0.0, -9.6],
+    "Violoncelo": [0.0, -1.8]
+  },
+  "canone-em-re": {
+    "Violino I": [0.0, 0.0],
+    "Violino II": [0.0, -7.4],
+    "Violino III": [0.0, -7.4],
+    "Violão, baixo contínuo": [0.0, -10.0],
+    "Cordas ao fundo": [0.0, -15.2],
+    "Violoncelo": [0.0, -6.3],
+    "Contrabaixo": [0.0, -9.1]
+  },
+  "cantique-de-noel": {
+    "Violoncelo": [0.0, 0.0],
+    "Piano, tercinas": [0.0, -6.5],
+    "Piano, mão esquerda": [0.0, -3.5],
+    "Cordas": [0.0, -13.5],
+    "Coro": [0.0, -15.3],
+    "Violinos, oitava acima": [0.0, -3.6],
+    "Trompa": [0.0, -5.0],
+    "Contrabaixo": [0.0, -4.9]
+  },
+  "ciranda-cirandinha": {
+    "Flauta": [0.0, 0.0],
+    "Sanfona, segunda voz": [0.0, -4.0],
+    "Cavaquinho": [0.0, -7.4],
+    "Violão": [0.0, -6.4],
+    "Contrabaixo": [0.0, -2.7],
+    "Surdo, ganzá, caixa e pandeiro": [0.0, -6.8]
+  },
+  "clair-de-lune": {
+    "Canto": [0.0, 0.0],
+    "Terças e segunda voz": [0.0, -1.2],
+    "Acordes da mão esquerda": [0.0, -1.2],
+    "Ondas": [0.0, -7.2],
+    "Baixo": [0.0, -1.2]
+  },
+  "corta-jaca": {
+    "Violão solo": [1.5, 0.0],
+    "Oboé": [0.0, -1.4],
+    "Viola": [0.0, -1.4],
+    "Violão de acompanhamento": [0.0, -5.1],
+    "Trompas": [0.0, -8.4],
+    "Fagote": [0.0, -1.4],
+    "Tímpanos": [0.0, -1.4],
+    "Reco-reco, pandeiro, surdo e agogô": [0.0, -1.4]
+  },
+  "danca-hungara-5": {
+    "Violinos": [1, 0.0],
+    "Clarinetes": [0.0, -8.7],
+    "Flautas": [0.0, -6.2],
+    "Trompetes": [0.0, -7.9],
+    "Trompas": [0.0, -11.0],
+    "Violas em pizzicato": [0.0, -7.9],
+    "Contrabaixos": [0.0, -4.7],
+    "Bumbo, caixa, pratos e triângulo": [0.0, -7.4]
+  },
+  "danca-macabra": {
+    "Violino solo": [0.0, 0.0],
+    "Oboé": [0.0, -10.0],
+    "Xilofone": [0.0, -4.8],
+    "Trombones": [0.0, -10.2],
+    "Cordas": [0.0, -9.3],
+    "Harpa": [0.0, -7.8],
+    "Contrabaixos": [0.0, -5.2],
+    "Bumbo, pratos e triângulo": [0.0, -9.1]
+  },
+  "danca-russa": {
+    "Violinos": [1, 0.0],
+    "Flautas": [0.0, -10.4],
+    "Clarinetes": [0.0, -10.5],
+    "Trompetes": [0.0, -10.9],
+    "Trompas": [0.0, -16.3],
+    "Fagotes": [0.0, -12.2],
+    "Contrabaixos": [0.0, -7.7],
+    "Pandeiro, bumbo, caixa e pratos": [0.0, -13.5]
+  },
+  "danubio-azul": {
+    "Violinos": [0.0, 0.0],
+    "Clarinetes": [0.0, -6.1],
+    "Flautas": [0.0, -7.3],
+    "Trompas": [0.0, -9.6],
+    "Harpa": [0.0, -13.1],
+    "Violoncelos em pizzicato": [0.0, -3.2],
+    "Contrabaixos": [0.0, -5.5],
+    "Bumbo, caixa e triângulo": [0.0, -4.6]
+  },
+  "deck-the-halls": {
+    "Harpa": [0.0, 0.0],
+    "Flauta": [0.0, -3.4],
+    "Rabeca": [0.0, -3.4],
+    "Segunda harpa": [0.0, -6.4],
+    "Pizzicato": [0.0, -4.0],
+    "Sanfona": [0.0, -10.3],
+    "Contrabaixo": [0.0, -3.4],
+    "Tambor de mão e pandeirola": [0.0, -3.4]
+  },
+  "drunken-sailor": {
+    "Sanfona": [0.0, 0.0],
+    "Violoncelo, os marujos": [0.0, -2.4],
+    "Rabeca": [0.0, -2.4],
+    "Flauta de lata": [0.0, -2.4],
+    "Coro da tripulação": [0.0, -13.2],
+    "Violão": [0.0, -9.1],
+    "Contrabaixo": [0.0, -2.4],
+    "Pés no convés, palmas e sino": [0.0, -3.5]
+  },
+  "escravos-de-jo": {
+    "Marimba": [0.0, 0.0],
+    "Saxofone": [0.0, -1.7],
+    "Xilofone": [0.0, -1.7],
+    "Kalimba": [0.0, -4.7],
+    "Violão": [0.0, -6.2],
+    "Contrabaixo": [0.0, -1.7],
+    "Pedrinhas, atabaques, palmas e reco-reco": [0.0, -1.7]
+  },
+  "fada-acucarada": {
+    "Celesta": [0.0, 0.0],
+    "Celesta, notas de dentro": [0.0, -3.3],
+    "Fagote no lugar do clarone": [0.0, -0.2],
+    "Flautas": [0.0, -0.2],
+    "Clarinetes": [0.0, -0.2],
+    "Violinos e violas em pizzicato": [0.0, -0.2],
+    "Violoncelos em pizzicato": [0.0, 2.2],
+    "Triângulo": [0.0, 5.8]
+  },
+  "frere-jacques": {
+    "Flauta, primeira voz": [0.0, 0.0],
+    "Oboé, segunda voz": [0.0, -5.7],
+    "Clarinete, terceira voz": [0.0, -6.4],
+    "Fagote, quarta voz": [0.0, -7.1],
+    "Sinos": [0.0, -5.0],
+    "Harpa": [0.0, -12.0],
+    "Contrabaixo": [0.0, -5.0]
+  },
+  "fur-elise": {
+    "Melodia": [0.0, 0.0],
+    "Vozes internas": [0.0, -4.2],
+    "Arpejos": [0.0, 0.0],
+    "Baixo": [0.0, 0.0]
+  },
+  "greensleeves": {
+    "Oboé": [0.0, 0.0],
+    "Flauta doce": [0.0, -3.7],
+    "Viola da gamba": [0.0, -4.3],
+    "Alaúde": [0.0, -8.2],
+    "Harpa": [0.0, -8.4],
+    "Gamba baixo": [0.0, -1.9],
+    "Tamboril e pandeirola": [0.0, -1.9]
+  },
+  "guilherme-tell": {
+    "Violinos I": [2.0, 0.0],
+    "Trompetes": [0.0, -9.7],
+    "Violinos II e violas": [0.0, -11.5],
+    "Flautas e flautim": [0.0, -8.9],
+    "Trompas": [0.0, -14.4],
+    "Violoncelos e contrabaixos": [0.0, -8.8],
+    "Tímpano": [0.0, -15.6],
+    "Bumbo e pratos": [0.0, -9.4]
+  },
+  "gymnopedie-1": {
+    "Canto": [0.0, 0.0],
+    "Vozes de dentro": [0.0, 0.0],
+    "Acordes": [0.0, -2.0],
+    "Baixo": [0.0, 0.0]
+  },
+  "habanera": {
+    "Saxofone": [0.0, 0.0],
+    "Flautas": [0.0, -0.5],
+    "Violinos": [0.0, -3.5],
+    "Violão": [0.0, -6.9],
+    "Coro": [0.0, -10.3],
+    "Violoncelos": [0.0, -0.5],
+    "Contrabaixo": [0.0, -1.4],
+    "Pandeirola, clave e bumbo": [0.0, -0.5]
+  },
+  "hark-the-herald": {
+    "Oboé": [0.0, 0.0],
+    "Flauta": [0.0, -6.4],
+    "Clarinete": [0.0, -5.1],
+    "Trompa": [0.0, -9.2],
+    "Fagote": [0.0, -5.2],
+    "Cordas": [0.0, -17.3],
+    "Violas em colcheias": [0.0, -7.7],
+    "Tímpanos": [0.0, -9.5]
+  },
+  "hava-nagila": {
+    "Clarinete": [1, 0.0],
+    "Violino": [0.0, -5.1],
+    "Trombone": [0.0, -6.1],
+    "Sanfona": [0.0, -5.2],
+    "Violão": [0.0, -10.2],
+    "Coro": [0.0, -14.4],
+    "Tuba": [0.0, -5.1],
+    "Bateria, palmas e pandeirola": [0.0, -7.2]
+  },
+  "inverno": {
+    "Violino solo": [0.0, 0.0],
+    "Violinos I": [0.0, -8.0],
+    "Violinos II": [0.0, -10.4],
+    "Violas": [0.0, -6.5],
+    "Cravo": [0.0, -14.9],
+    "Órgão": [0.0, -19.4],
+    "Violoncelos": [0.0, -6.4],
+    "Contrabaixo": [0.0, -5.4]
+  },
+  "jesus-alegria-dos-homens": {
+    "Oboé": [0.0, 0.0],
+    "Trompete, coral": [0.0, -4.7],
+    "Flauta": [0.0, -2.7],
+    "Coro": [0.0, -14.8],
+    "Cordas": [0.0, -9.1],
+    "Harpa": [0.0, -7.5],
+    "Violoncelo": [0.0, -2.7],
+    "Contrabaixo": [0.0, -5.3]
+  },
+  "jingle-bells": {
+    "Clarinete": [0.0, 0.0],
+    "Trompete": [0.0, -4.7],
+    "Trompa": [0.0, -3.9],
+    "Glockenspiel": [0.0, -3.6],
+    "Cavaquinho, como um banjo": [0.0, -6.8],
+    "Pizzicato": [0.0, -2.8],
+    "Tuba": [0.0, -2.8],
+    "Guizos e cascos": [0.0, -0.8]
+  },
+  "joy-to-the-world": {
+    "Trompete": [0.0, 0.0],
+    "Trompa": [0.0, -5.0],
+    "Trombone": [0.0, -7.2],
+    "Violinos": [0.0, -3.8],
+    "Violas e violoncelos": [0.0, -11.2],
+    "Cravo": [0.0, -8.2],
+    "Tuba": [0.0, -4.2],
+    "Tímpanos": [0.0, -6.6]
+  },
+  "kalinka": {
+    "Violino": [1, 0.0],
+    "Bayan": [0.0, -7.8],
+    "Flauta": [0.0, -4.1],
+    "Violoncelo": [0.0, -2.6],
+    "Coro de homens": [0.0, -12.0],
+    "Balalaicas": [0.0, -8.5],
+    "Contrabaixo": [0.0, -2.7],
+    "Pandeirola, palmas e bateria": [0.0, -7.9]
+  },
+  "korobeiniki": {
+    "Balalaica": [1.5, 0.0],
+    "Balalaicas em trêmulo": [0.0, -3.5],
+    "Bayan": [0.0, -2.7],
+    "Violino": [0.0, -2.7],
+    "Coro de homens": [0.0, -11.0],
+    "Violão, no contratempo": [0.0, -6.1],
+    "Balalaica contrabaixo": [0.0, -2.7],
+    "Bateria, palmas e pandeirola": [0.0, -2.7]
+  },
+  "la-cucaracha": {
+    "Trompete": [0.0, 0.0],
+    "Segundo trompete": [0.0, -5.3],
+    "Violinos": [0.0, -4.3],
+    "Marimba": [0.0, -8.7],
+    "Vihuela": [0.0, -10.3],
+    "Violão": [0.0, -10.9],
+    "Guitarrón": [0.0, -4.3],
+    "Clave, reco-reco, maracas e congas": [0.0, -4.3]
+  },
+  "la-cumparsita": {
+    "Bandoneão": [0.0, 0.0],
+    "Segundo bandoneão": [0.0, -5.1],
+    "Violino": [0.0, -3.8],
+    "Violoncelo": [0.0, -3.8],
+    "Cordas": [0.0, -10.1],
+    "Piano": [0.0, -11.8],
+    "Contrabaixo": [0.0, -3.9]
+  },
+  "la-donna-e-mobile": {
+    "Violoncelo, no lugar do tenor": [0.0, 0.0],
+    "Primeiros violinos": [0.0, -3.2],
+    "Flauta e flautim": [0.0, -2.3],
+    "Oboé": [0.0, -2.3],
+    "Violinos e violas em pizzicato": [0.0, -3.2],
+    "Trompas e trombones": [0.0, -8.3],
+    "Contrabaixos": [0.0, -2.3],
+    "Bumbo, pandeirola e triângulo": [0.0, -1.4]
+  },
+  "lacrimosa": {
+    "Sopranos": [1.5, 0.0],
+    "Contraltos, tenores e baixos": [0.0, -6.2],
+    "Violinos": [0.0, -1.5],
+    "Violas": [0.0, -2.7],
+    "Clarinetes": [0.0, -2.7],
+    "Trombones": [0.0, -5.5],
+    "Violoncelos": [0.0, -1.8],
+    "Tímpano": [0.0, -2.9]
+  },
+  "lago-dos-cisnes": {
+    "Oboé": [0.0, 0.0],
+    "Violinos": [0.0, -4.6],
+    "Trompas": [0.0, -7.8],
+    "Cordas em trêmulo": [0.0, -11.5],
+    "Clarinetes": [0.0, -11.8],
+    "Harpa": [0.0, -5.5],
+    "Contrabaixos": [0.0, -5.5],
+    "Bumbo e pratos": [0.0, -5.3]
+  },
+  "londonderry-air": {
+    "Oboé": [0.0, 0.0],
+    "Violinos": [0.0, -5.2],
+    "Flauta": [0.0, -3.3],
+    "Violoncelo": [0.0, -3.3],
+    "Trompas": [0.0, -10.9],
+    "Cordas": [0.0, -10.2],
+    "Harpa": [0.0, -5.6],
+    "Contrabaixo": [0.0, -3.7]
+  },
+  "luar-do-sertao": {
+    "Sanfona": [0.0, 0.0],
+    "Viola caipira": [0.0, -2.4],
+    "Flauta": [0.0, -2.4],
+    "Violoncelo": [0.0, -2.4],
+    "Violão": [0.0, -5.5],
+    "Harpa, o luar": [0.0, -5.5],
+    "Contrabaixo": [0.0, -2.4],
+    "Surdo, ganzá e triângulo": [0.0, -1.5]
+  },
+  "maple-leaf-rag": {
+    "Piano, melodia": [0.0, 0.0],
+    "Piano, acordes e baixo": [0.0, -8.3],
+    "Xilofone": [0.0, -2.4],
+    "Clarinete": [0.0, -2.4],
+    "Trombone": [0.0, -2.4],
+    "Banjo (cavaquinho)": [0.0, -5.2],
+    "Tuba": [0.0, -1.6],
+    "Caixa, bumbo e bloco de madeira": [0.0, -2.4]
+  },
+  "marcha-funebre": {
+    "Clarinetes": [0.0, 0.0],
+    "Trompas": [0.0, -5.2],
+    "Trompetes": [0.0, -9.3],
+    "Trombones": [0.0, -9.7],
+    "Harpa": [0.0, -3.5],
+    "Tuba": [0.0, -3.8],
+    "Tímpanos": [0.0, -6.7],
+    "Sinos": [0.0, -3.5]
+  },
+  "marcha-nupcial": {
+    "Órgão, teclado de cima": [0.0, 0.0],
+    "Órgão, teclado de baixo": [0.0, -9.2],
+    "Trompetes": [0.0, -6.9],
+    "Trompas": [0.0, -8.2],
+    "Violinos e violas": [0.0, -6.4],
+    "Sinos": [0.0, -1.8],
+    "Pedaleira do órgão": [0.0, -1.8],
+    "Bumbo, caixa, pratos e triângulo": [0.0, -1.8]
+  },
+  "marcha-radetzky": {
+    "Trompetes": [0.0, 0.0],
+    "Violinos": [0.0, -4.0],
+    "Clarinetes, segunda voz": [0.0, -4.2],
+    "Lira da banda": [0.0, -8.1],
+    "Trompas": [0.0, -7.7],
+    "Tuba": [0.0, -4.1],
+    "Bumbo, caixa e pratos": [0.0, -7.0],
+    "Palmas da plateia": [0.0, -4.0]
+  },
+  "marcha-soldado": {
+    "Pife": [0.0, 0.0],
+    "Trompete": [0.0, -4.9],
+    "Trombone": [0.0, -3.7],
+    "Lira": [0.0, -3.3],
+    "Trompas": [0.0, -3.7],
+    "Tuba": [0.0, -3.3],
+    "Caixa, bumbo e pratos": [0.0, -4.1]
+  },
+  "marcha-turca": {
+    "Flautas": [0.0, 0.0],
+    "Oboés": [0.0, -3.5],
+    "Clarinetes, segunda voz": [0.0, -4.1],
+    "Trompetes": [0.0, -5.3],
+    "Trompas": [0.0, -5.7],
+    "Fagotes": [0.0, -3.2],
+    "Contrabaixos": [0.0, -2.7],
+    "Bumbo, pratos, caixa e triângulo": [0.0, -8.1]
+  },
+  "mary-had-a-little-lamb": {
+    "Oboé, a Mary": [0.0, 0.0],
+    "Clarinete, o carneirinho": [0.0, -3.1],
+    "Sininho da escola": [0.0, -3.1],
+    "Harpa": [0.0, -5.0],
+    "Pizzicato": [0.0, -5.4],
+    "Cordas": [0.0, -11.5],
+    "Contrabaixo": [0.0, -3.1],
+    "Triângulo, pandeirola, bloco e caixa": [0.0, -1.5]
+  },
+  "minueto-em-sol": {
+    "Cravo": [0.0, 0.0],
+    "Oboé, segunda voz": [0.0, 0.0],
+    "Violino": [0.0, 0.0],
+    "Cravo, acordes escritos": [0.0, 0.0],
+    "Violão": [0.0, -5.0],
+    "Cordas em pizzicato": [0.0, -0.7],
+    "Fagote": [0.0, 0.0],
+    "Contrabaixo": [0.0, 0.0]
+  },
+  "noite-feliz": {
+    "Flauta": [0.0, 0.0],
+    "Oboé, segunda voz": [0.0, -0.3],
+    "Celesta": [0.0, -0.3],
+    "Coro": [0.0, -9.1],
+    "Harpa": [0.0, -2.8],
+    "Violoncelo": [0.0, -0.3]
+  },
+  "noturno-op9-n2": {
+    "Melodia": [0.0, 0.0],
+    "Mão esquerda": [0.0, -2.0],
+    "Baixo": [0.0, 0.0],
+    "Cordas ao fundo": [0.0, -2.1],
+    "Clarinete": [0.0, 0.0],
+    "Celesta": [0.0, 0.0],
+    "Contrabaixo": [0.0, -1.4]
+  },
+  "novo-mundo": {
+    "Violinos I e o tema": [1.0, 0.0],
+    "Trompetes": [0.0, -7.8],
+    "Trompas": [0.0, -12.0],
+    "Trombones": [0.0, -10.6],
+    "Violinos II e violas": [0.0, -12.4],
+    "Flautas e oboés": [0.0, -11.6],
+    "Violoncelos e contrabaixos": [0.0, -6.8],
+    "Tímpano": [0.0, -8.7]
+  },
+  "o-abre-alas": {
+    "Trompete": [0.0, 0.0],
+    "Clarinete": [0.0, -5.6],
+    "Saxofone": [0.0, -7.4],
+    "Trombone": [0.0, -5.6],
+    "Trompas": [0.0, -7.4],
+    "Cavaquinho": [0.0, -9.9],
+    "Tuba": [0.0, -5.6],
+    "Surdo, caixa, prato e agogô": [0.0, -8.7]
+  },
+  "o-cisne": {
+    "Violoncelo": [0.0, 0.0],
+    "Harpa": [0.0, -6.7],
+    "Piano": [0.0, -4.5],
+    "Cordas em surdina": [0.0, -8.3],
+    "Celesta": [0.0, -2.1],
+    "Contrabaixo": [0.0, -2.2]
+  },
+  "o-cravo-e-a-rosa": {
+    "Violino, a rosa": [0.0, 0.0],
+    "Violoncelo, o cravo": [0.0, -5.2],
+    "Cravo": [0.0, -7.3],
+    "Violão da serenata": [0.0, -11.4],
+    "Cordas": [0.0, -12.4],
+    "Contrabaixo": [0.0, -5.3],
+    "Sinos do casamento": [0.0, -7.3],
+    "Triângulo": [0.0, 2.1]
+  },
+  "o-guarani": {
+    "Cordas": [1, 0.0],
+    "Trombetas": [0.0, -5.0],
+    "Trombones": [0.0, -5.0],
+    "Trompas": [0.0, -9.4],
+    "Violoncelos": [0.0, -5.5],
+    "Contrabaixos": [0.0, -2.3],
+    "Tímpanos": [0.0, -7.0],
+    "Bumbo, caixa e pratos": [0.0, -2.3]
+  },
+  "o-tannenbaum": {
+    "Violão": [0.0, 0.0],
+    "Segundo violão": [0.0, -5.5],
+    "Violoncelo": [0.0, -3.6],
+    "Sanfona, segunda voz": [0.0, -3.6],
+    "Violas": [0.0, -12.6],
+    "Celesta": [0.0, -3.6],
+    "Contrabaixo": [0.0, -3.6]
+  },
+  "ode-a-alegria": {
+    "Cordas": [0.0, 0.0],
+    "Violoncelos": [0.0, -4.7],
+    "Fagotes": [0.0, -5.6],
+    "Trompetes": [0.0, -7.5],
+    "Trompas": [0.0, -11.6],
+    "Coro": [0.0, -18.7],
+    "Contrabaixos": [0.0, -4.7],
+    "Tímpanos": [0.0, -10.8]
+  },
+  "odeon": {
+    "Piano, melodia": [0.0, 0.0],
+    "Piano, acordes": [0.0, -6.0],
+    "Violoncelo": [0.0, -2.3],
+    "Violino": [0.0, -2.3],
+    "Clarinete": [0.0, -2.3],
+    "Cordas em pizzicato": [0.0, -2.3],
+    "Contrabaixo": [0.0, -2.3],
+    "Reco-reco e pandeiro": [0.0, -2.3]
+  },
+  "oh-susanna": {
+    "Rabeca": [0.0, 0.0],
+    "Sanfona": [0.0, -8.2],
+    "Segunda rabeca": [0.0, -4.5],
+    "Banjo": [0.0, -11.9],
+    "Violão": [0.0, -10.4],
+    "Contrabaixo": [0.0, -3.5],
+    "Pés, palmas, caixa e pandeirola": [0.0, -8.2]
+  },
+  "parabens-a-voce": {
+    "Cordas": [0.0, 0.0],
+    "Violoncelo": [0.0, -2.6],
+    "Celesta, as velas": [0.0, -2.4],
+    "Trompete": [0.0, -3.0],
+    "Harpa": [0.0, -7.0],
+    "Trompas": [0.0, -6.9],
+    "Contrabaixo": [0.0, -1.6],
+    "Palmas, caixa, pandeirola e triângulo": [0.0, -3.8]
+  },
+  "peixe-vivo": {
+    "Primeira viola": [0.0, 0.0],
+    "Segunda viola": [0.0, -3.7],
+    "Clarinete": [0.0, -2.8],
+    "Vibrafone, a água": [0.0, -3.7],
+    "Violão": [0.0, -6.4],
+    "Cordas": [0.0, -9.5],
+    "Contrabaixo": [0.0, -2.8],
+    "Surdo, aro e ganzá": [0.0, -2.8]
+  },
+  "pequena-serenata-noturna": {
+    "Violinos I": [1.5, 0.0],
+    "Violinos II": [0.0, -7.4],
+    "Violas": [0.0, -4.6],
+    "Oboés": [0.0, -8.1],
+    "Trompas": [0.0, -12.2],
+    "Violoncelos": [0.0, -5.0],
+    "Contrabaixos": [0.0, -5.3],
+    "Tímpano": [0.0, -15.4]
+  },
+  "pirulito-que-bate-bate": {
+    "Xilofone": [0.0, 0.0],
+    "Clarinete": [0.0, -6.4],
+    "Celesta": [0.0, -6.2],
+    "Cavaquinho": [0.0, -12.3],
+    "Vibrafone": [0.0, -8.7],
+    "Tuba": [0.0, -4.8],
+    "Palmas, bloco, chimbal, bumbo e caixa": [0.0, -7.8]
+  },
+  "pompa-e-circunstancia": {
+    "Violinos e violas": [0.0, 0.0],
+    "Trompetes": [0.0, -4.9],
+    "Trompas": [0.0, -9.0],
+    "Violoncelos": [0.0, -6.7],
+    "Coro": [0.0, -15.8],
+    "Contrabaixos": [0.0, -2.7],
+    "Tímpanos": [0.0, -7.3],
+    "Bumbo, caixa e pratos": [0.0, -3.2]
+  },
+  "ponte-de-londres": {
+    "Xilofone": [0.0, 0.0],
+    "Fagote": [0.0, -8.9],
+    "Sinos da torre": [0.0, -3.7],
+    "Marimba": [0.0, -13.6],
+    "Pizzicato": [0.0, -8.7],
+    "Trompas": [0.0, -18.8],
+    "Contrabaixo": [0.0, -5.6],
+    "Martelos, caixa e bumbo": [0.0, -6.3]
+  },
+  "preludio-em-do": {
+    "Harpa, mão direita": [0.0, 0.0],
+    "Harpa, mão esquerda": [0.0, -2.7],
+    "Violino": [0.0, -3.2],
+    "Trompa": [0.0, -2.7],
+    "Celesta": [0.0, -2.5],
+    "Cordas": [0.0, -7.9],
+    "Violoncelo": [0.0, -2.5],
+    "Contrabaixo": [0.0, -3.6]
+  },
+  "preludio-violoncelo": {
+    "Violoncelo solo": [0.0, 0.0],
+    "Violoncelo, cordas dobradas": [0.0, -9.5],
+    "Viola": [0.0, -1.1],
+    "Violino": [0.0, -3.4],
+    "Cordas ao fundo": [0.0, -6.6],
+    "Contrabaixo": [0.0, -0.8]
+  },
+  "primavera": {
+    "Violino solo": [0.0, 0.0],
+    "Violinos I": [0.0, -6.2],
+    "Violinos II": [0.0, -8.0],
+    "Violas": [0.0, -6.1],
+    "Cravo": [0.0, -12.9],
+    "Violoncelos": [0.0, -5.2],
+    "Contrabaixo": [0.0, -6.0]
+  },
+  "quinta-sinfonia": {
+    "Violinos I": [1.5, 0.0],
+    "Violinos II e violas": [0.0, -9.5],
+    "Flautas e oboés": [0.0, -11.0],
+    "Clarinetes": [0.0, -8.5],
+    "Trompas e fagotes": [0.0, -10.9],
+    "Trompetes": [0.0, -8.9],
+    "Violoncelos e contrabaixos": [0.0, -5.4],
+    "Tímpano": [0.0, -10.1]
+  },
+  "rainha-da-noite": {
+    "Flauta, a voz da rainha": [2.0, 0.0],
+    "Violinos I": [0.0, -0.5],
+    "Violinos II, violas e violoncelos": [0.0, -3.7],
+    "Oboés": [0.0, -2.6],
+    "Fagotes": [0.0, -2.2],
+    "Trompas e trompetes": [0.0, -5.1],
+    "Contrabaixos": [0.0, -0.5],
+    "Tímpano": [0.0, -4.3]
+  },
+  "rei-da-montanha": {
+    "Tema em pizzicato": [0.0, 0.0],
+    "Fagotes": [0.0, -1.6],
+    "Cordas com arco": [0.0, -4.1],
+    "Violinos, oitava acima": [0.0, -1.9],
+    "Trompas": [0.0, -7.7],
+    "Violoncelos": [0.0, -4.7],
+    "Contrabaixos": [0.0, -1.1],
+    "Bumbo, caixa e pratos": [0.0, -7.4]
+  },
+  "rondo-alla-turca": {
+    "Mão direita": [0.0, 0.0],
+    "Oitavas e segunda voz": [0.0, -1.6],
+    "Mão esquerda, acordes": [0.0, 0.0],
+    "Rufos da mão esquerda": [0.0, 0.0],
+    "Mão esquerda, baixo": [0.0, 0.0],
+    "Pedal de janízaros": [0.0, 0.0]
+  },
+  "sakura": {
+    "Koto (harpa)": [0.0, 0.0],
+    "Flauta": [0.0, -4.6],
+    "Violoncelo": [0.0, -4.9],
+    "Kalimba": [0.0, -6.5],
+    "Cordas, bordão": [0.0, -8.4],
+    "Contrabaixo": [0.0, -2.2],
+    "Taiko (tímpano)": [0.0, -5.8]
+  },
+  "samba-lele": {
+    "Saxofone": [0.0, 0.0],
+    "Trombone": [0.0, -4.2],
+    "Flautim, resposta": [0.0, -4.2],
+    "Cavaquinho": [0.0, -11.0],
+    "Violão": [0.0, -7.9],
+    "Contrabaixo": [0.0, -4.2],
+    "Surdo, pandeiro, tamborim, agogô e cuíca": [0.0, -7.9]
+  },
+  "sapo-cururu": {
+    "Oboé": [0.0, 0.0],
+    "Fagote, o sapo": [0.0, -2.4],
+    "Clarinete, a mulher do sapo": [0.0, -3.5],
+    "Cordas beliscadas": [0.0, -3.8],
+    "Marimba": [0.0, -8.2],
+    "Contrabaixo": [0.0, -2.4],
+    "Reco-reco, triângulo, bloco e surdo": [0.0, -6.2]
+  },
+  "se-essa-rua-fosse-minha": {
+    "Caixinha de música": [0.0, 0.0],
+    "Violoncelo": [0.0, -1.3],
+    "Celesta, as pedrinhas": [0.0, -1.3],
+    "Harpa": [0.0, -2.3],
+    "Cordas": [0.0, -7.4],
+    "Coro, o anjo": [0.0, -10.9],
+    "Contrabaixo": [0.0, -1.3]
+  },
+  "setima-sinfonia": {
+    "O tema nas cordas": [1.0, 0.0],
+    "Violoncelos, segundo canto": [0.0, -4.2],
+    "Violinos, segundo canto": [0.0, -4.9],
+    "Cordas de apoio": [0.0, -8.8],
+    "Oboés e clarinetes": [0.0, -9.6],
+    "Trompas e fagotes": [0.0, -12.8],
+    "Contrabaixos": [0.0, -5.3],
+    "Tímpano": [0.0, -10.6]
+  },
+  "seu-lobato": {
+    "Clarinete": [0.0, 0.0],
+    "Oboé, o pato": [0.0, -1.4],
+    "Trombone, a vaca": [0.0, -2.0],
+    "Xilofone, o pintinho": [0.0, -1.4],
+    "Cavaquinho": [0.0, -4.9],
+    "Sanfona": [0.0, -11.3],
+    "Tuba": [0.0, -1.4],
+    "Bateria e bloco de madeira": [0.0, -1.4]
+  },
+  "shchedryk": {
+    "Violino": [0.0, 0.0],
+    "Viola, contralto": [0.0, -5.0],
+    "Viola, tenor": [0.0, -9.5],
+    "Violoncelo": [0.0, -8.2],
+    "Contrabaixo, oitava abaixo": [0.0, -7.6],
+    "Naipe de cordas": [0.0, -12.0],
+    "Celesta": [0.0, -9.2],
+    "Sinos": [0.0, -7.5]
+  },
+  "sonata-ao-luar": {
+    "Canto": [0.0, 0.0],
+    "Eco do canto no grave": [0.0, -1.2],
+    "Tercinas": [0.0, -5.8],
+    "Oitavas da mão esquerda": [0.0, -1.1],
+    "Baixo": [0.0, -1.0]
+  },
+  "sonata-k545": {
+    "Clarinete": [0.0, 0.0],
+    "Violino, dobra e segunda voz": [0.0, 0.0],
+    "Viola, respostas": [0.0, 0.0],
+    "Fagote, escalas": [0.0, -2.0],
+    "Viola, figuras e acordes": [0.0, -0.1],
+    "Pizzicato": [0.0, -2.6],
+    "Violoncelo": [0.0, 0.0]
+  },
+  "sonata-patetica": {
+    "Canto": [0.0, 0.0],
+    "Voz de dentro": [0.0, 0.0],
+    "Acompanhamento": [0.0, -6.2],
+    "Acordes": [0.0, -2.5],
+    "Baixo": [0.0, 0.0]
+  },
+  "sonho-de-amor": {
+    "Viola solo": [0.0, 0.0],
+    "Arpejos do piano": [0.0, -7.8],
+    "Baixos e acordes do piano": [0.0, -9.2],
+    "Violinos": [0.0, -7.2],
+    "Cordas ao fundo": [0.0, -8.4],
+    "Harpa": [0.0, -2.3],
+    "Contrabaixo": [0.0, -1.9]
+  },
+  "terezinha-de-jesus": {
+    "Oboé, Terezinha": [0.0, 0.0],
+    "Viola, aquele a quem deu a mão": [0.0, -3.8],
+    "Trompa, o irmão": [0.0, -5.7],
+    "Fagote, o pai": [0.0, -5.7],
+    "Harpa": [0.0, -8.7],
+    "Cordas": [0.0, -10.5],
+    "Contrabaixo": [0.0, -4.4]
+  },
+  "the-entertainer": {
+    "Mão direita, melodia": [0.0, 0.0],
+    "Mão direita, oitavas e terças": [0.0, -5.0],
+    "Mão esquerda, acordes": [0.0, -1.5],
+    "Mão esquerda, baixo": [0.0, 0.0]
+  },
+  "tocata-e-fuga": {
+    "Órgão, primeiro teclado": [0.0, 0.0],
+    "Órgão, segundo teclado": [0.0, -0.2],
+    "Órgão, 4 pés": [0.0, -1.0],
+    "Órgão, acordes": [0.0, -9.3],
+    "Órgão, pedaleira": [0.0, -1.1],
+    "Pedaleira, 16 pés": [0.0, -2.0]
+  },
+  "toreador": {
+    "Trompete": [0.0, 0.0],
+    "Flautas e flautim": [0.0, -2.8],
+    "Violinos": [0.0, -7.2],
+    "Cordas em pizzicato": [0.0, -2.6],
+    "Trompas": [0.0, -5.9],
+    "Trombones": [0.0, -5.3],
+    "Contrabaixos": [0.0, -2.1],
+    "Bumbo, caixa, pratos e pandeirola": [0.0, -5.6]
+  },
+  "traumerei": {
+    "Clarinete": [0.0, 0.0],
+    "Violino": [0.0, -3.1],
+    "Celesta": [0.0, -0.2],
+    "Viola": [0.0, -5.5],
+    "Violoncelo": [0.0, -3.0],
+    "Cordas": [0.0, -8.4],
+    "Harpa": [0.0, -2.1],
+    "Contrabaixo": [0.0, -1.7]
+  },
+  "valquirias": {
+    "Trompetes": [0.0, 0.0],
+    "Trompas": [0.0, -8.2],
+    "Trombones": [0.0, -7.2],
+    "Violinos": [0.0, -5.7],
+    "Violas": [0.0, -5.0],
+    "Flautas e oboés": [0.0, -5.0],
+    "Violoncelos e contrabaixos": [0.0, -5.0],
+    "Bumbo, caixa, pratos e triângulo": [0.0, -5.0]
+  },
+  "valsa-das-flores": {
+    "Violinos": [0.0, 0.0],
+    "Trompas": [2, -16.2],
+    "Clarinetes": [0.0, -9.5],
+    "Flautas": [0.0, -9.4],
+    "Violas e violoncelos": [0.0, -14.6],
+    "Harpa": [0.0, -13.9],
+    "Contrabaixos": [0.0, -7.2],
+    "Triângulo, bumbo, caixa e pratos": [0.0, -9.3]
+  },
+  "valsa-do-minuto": {
+    "Flauta": [0.0, 0.0],
+    "Clarinete": [0.0, -1.2],
+    "Celesta": [0.0, -5.7],
+    "Harpa": [0.0, -7.6],
+    "Cordas": [0.0, -6.2],
+    "Baixo em pizzicato": [0.0, -1.2],
+    "Contrabaixo": [0.0, -1.2]
+  },
+  "verao": {
+    "Violino solo": [0.0, 0.0],
+    "Violinos I": [0.0, -10.5],
+    "Violinos II": [0.0, -10.8],
+    "Violas": [0.0, -7.6],
+    "Cravo": [0.0, -17.3],
+    "Violoncelos": [0.0, -8.2],
+    "Contrabaixo": [0.0, -8.0],
+    "Tímpano": [0.0, -16.2]
+  },
+  "voo-do-besouro": {
+    "Violino": [0.0, 0.0],
+    "Flauta": [0.0, -8.7],
+    "Clarinete": [0.0, -8.2],
+    "Cordas em pizzicato": [0.0, -11.3],
+    "Trompas": [0.0, -9.5],
+    "Contrabaixo": [0.0, -3.6],
+    "Triângulo, caixa, bumbo e pratos": [0.0, -10.8]
+  },
+  "when-the-saints": {
+    "Trompete": [0.0, 0.0],
+    "Clarinete": [0.0, -3.8],
+    "Trombone": [0.0, -3.8],
+    "Saxofone": [0.0, -3.8],
+    "Banjo": [0.0, -9.4],
+    "Tuba": [0.0, -3.8],
+    "Bumbo, caixa, pratos e pandeirola": [0.0, -6.4]
+  },
+  "zaratustra": {
+    "Violinos e madeiras": [0.0, 0.0],
+    "Trompetes": [0.0, -9.3],
+    "Trombones": [0.0, -14.0],
+    "Cordas em tremolo": [0.0, -14.3],
+    "Órgão, pedal e acorde": [0.0, -8.6],
+    "Pedal mais grave": [0.0, -5.7],
+    "Tímpano": [0.0, -11.7],
+    "Bumbo e pratos": [0.0, -6.8]
+  }
+}
