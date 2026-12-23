@@ -18,6 +18,17 @@ enum class Path(val steps: UiAutomatorTestScope.() -> Unit) {
         tap("Onda")
         tap("Parar")
     }),
+    NOTES({
+        tap("Notas")
+        tap("Teclado")
+        for (key in listOf("Dó4", "Mi4", "Sol4")) tap(key)
+        tap("Grade")
+        tap("Bateria")
+        for (piece in listOf("Bumbo", "Caixa", "Bumbo", "Caixa")) tap(piece)
+        tap("Teremim")
+        look(1_000)
+        tap("Teclado")
+    }),
     SONGS({
         tap("Músicas")
         tap("Brasil")

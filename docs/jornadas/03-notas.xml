@@ -1,0 +1,58 @@
+<journey name="Tocar nas quatro abas, gravar e mandar para Criar">
+   <description>
+      A pessoa toca no Teclado, troca o timbre, passa pela Grade e pelo Teremim, grava uma batida e leva a gravação para Criar.
+   </description>
+   <actions>
+     <action>
+       Abra o app Ressoa na área Notas, na aba "Teclado"
+     </action>
+     <action>
+       Toque nas teclas "Dó4", "Mi4" e "Sol4", uma depois da outra
+     </action>
+     <action>
+       Verifique se a tecla tocada acende na própria cor e se outras teclas mostram um ponto de sugestão
+     </action>
+     <action>
+       Toque em um dos quatro acordes da faixa
+     </action>
+     <action>
+       Verifique se as teclas do acorde acendem
+     </action>
+     <action>
+       Toque no nome do timbre, toque em "Cravo" e depois em "Usar"
+     </action>
+     <action>
+       Verifique se o nome do timbre agora é "Cravo"
+     </action>
+     <action>
+       Toque na aba "Grade" e escolha outra escala
+     </action>
+     <action>
+       Toque em três células
+     </action>
+     <action>
+       Toque na aba "Teremim" e arraste o dedo devagar de um lado ao outro do palco
+     </action>
+     <action>
+       Verifique se o nome da nota acompanha o dedo
+     </action>
+     <action>
+       Toque na aba "Bateria" e depois em "Gravar"
+     </action>
+     <action>
+       Toque em "Bumbo", "Caixa", "Bumbo" e "Caixa"
+     </action>
+     <action>
+       Pare a gravação
+     </action>
+     <action>
+       Verifique se a fita mostra o que foi tocado e se aparecem "Acertar o tempo", "Metade" e "Dobro"
+     </action>
+     <action>
+       Toque em "Mandar para Criar"
+     </action>
+     <action>
+       Verifique se a área Criar abre com a gravação tocando
+     </action>
+   </actions>
+</journey>
