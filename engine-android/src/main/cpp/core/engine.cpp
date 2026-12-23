@@ -138,8 +138,8 @@ void Engine::apply(const Command& c) {
     case Cmd::Guard: tone_.setGuard({static_cast<float>(c.x), static_cast<float>(c.y), c.a != 0}); break;
     case Cmd::ToneRamp: tone_.setRampSeconds(static_cast<float>(c.x)); break;
     case Cmd::Kids:
-      kids_ = c.a != 0;
-      if (c.x > 0.0) kidsCap_ = static_cast<float>(c.x);
+      kidsMix_.set(c.a != 0 ? 1.0 : 0.0);
+      if (c.x > 0.0) kidsLevel_.set(std::min(c.x, 1.0));
       break;
     case Cmd::Eco: eco_ = c.a != 0; break;
 
@@ -299,17 +299,19 @@ void Engine::block(int n) {
     right[static_cast<size_t>(i)] += toneDry_.r[static_cast<size_t>(i)];
   }
 
-  const float kidsTo = kids_ ? 1.0f : 0.0f;
-  if (kids_ || kidsMix_ > 0.0f) {
-    const float step = 1.0f / (0.05f * kSampleRateF);
+  if (kidsMix_.target() > 0.0 || !kidsMix_.settled()) {
+    float mix = 0.0f, level = 1.0f;
     for (int i = 0; i < n; ++i) {
-      kidsMix_ = kidsMix_ < kidsTo ? std::min(kidsTo, kidsMix_ + step) : std::max(kidsTo, kidsMix_ - step);
+      mix = static_cast<float>(kidsMix_.next());
+      level = static_cast<float>(kidsLevel_.next());
       const auto at = static_cast<size_t>(i);
-      const float l = kidsFilter_[1].tick(kidsB_, FilterType::LowPass, kidsFilter_[0].tick(kidsA_, FilterType::LowPass, left[at])) * kidsCap_;
-      const float r = kidsFilter_[3].tick(kidsB_, FilterType::LowPass, kidsFilter_[2].tick(kidsA_, FilterType::LowPass, right[at])) * kidsCap_;
-      left[at] += (l - left[at]) * kidsMix_;
-      right[at] += (r - right[at]) * kidsMix_;
+      const float l = kidsFilter_[1].tick(kidsB_, FilterType::LowPass, kidsFilter_[0].tick(kidsA_, FilterType::LowPass, left[at]));
+      const float r = kidsFilter_[3].tick(kidsB_, FilterType::LowPass, kidsFilter_[2].tick(kidsA_, FilterType::LowPass, right[at]));
+      left[at] += (l * level - left[at]) * mix;
+      right[at] += (r * level - right[at]) * mix;
     }
+    // O teto vale para o som que sai, e não para cada nota: dez dedos juntos também param nele.
+    limiter_.setCeiling(Limiter::kCeiling * (1.0f + (level - 1.0f) * mix));
   }
 
   const float g = limiter_.process(left.data(), right.data(), n);

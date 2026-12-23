@@ -543,3 +543,31 @@ CASO("custo: 16 faixas com todos os efeitos") {
   CONFERE(cheio < 12.0, "%.2f%%", cheio);
 #endif
 }
+
+CASO("modo infantil: dez dedos fortes param no teto, e ligar, mudar e desligar não estala") {
+  for (const double teto : {0.3, 0.5, 1.0}) {
+    Palco p;
+    p.manda(Cmd::Kids, 1, teto);
+    p.grava(0.2);
+    for (int i = 0; i < 10; ++i) p.manda(Cmd::LiveStart, kTracks + i % 4, 48.0 + i * 3, i + 1, 1.0);
+    const auto g = p.grava(2.0);
+    const double pico = db(std::max(medidas::picoVerdadeiro(g.l), medidas::picoVerdadeiro(g.r)));
+    std::printf("  teto %.1f: pico verdadeiro %.2f dBTP\n", teto, pico);
+    CONFERE(pico <= -1.0 + db(teto), "%.2f dBTP com teto %.1f", pico, teto);
+    CONFERE(pico > -4.0 + db(teto), "%.2f dBTP: o teto abaixou mais do que devia", pico);
+  }
+  Palco p;
+  for (int i = 0; i < 4; ++i) p.manda(Cmd::LiveStart, kTracks, 45.0 + i * 7, i + 1, 0.9);
+  Gravacao g;
+  p.grava(g, 24000);
+  for (const double teto : {0.5, 0.2, 0.9}) {
+    p.manda(Cmd::Kids, 1, teto);
+    p.grava(g, 12000);
+  }
+  p.manda(Cmd::Kids, 0, 0.0);
+  p.grava(g, 12000);
+  g.l.erase(g.l.begin(), g.l.begin() + 12000);
+  const double chiado = medidas::acimaDe(g.l, 10000.0);
+  std::printf("  acima de 10 kHz nas trocas: %.1f dBFS\n", chiado);
+  CONFERE(chiado < -80.0, "%.1f dBFS", chiado);
+}

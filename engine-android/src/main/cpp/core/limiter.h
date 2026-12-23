@@ -15,6 +15,7 @@ class Limiter {
   static constexpr int kTaps = 12;       // por fase do filtro que enxerga entre as amostras
   static constexpr int kPhases = 4;
   static constexpr int kLatency = kAhead + kTaps / 2;
+  static constexpr float kCeiling = 0.861f;  // -1,3 dB: sobra para o medidor do outro usar um filtro diferente do nosso
 
   Limiter();
   void setCeiling(float gain) { ceiling_ = gain; }
@@ -41,7 +42,7 @@ class Limiter {
   uint32_t at_ = 0;
   int boxAt_ = 0;
   float env_ = 1.0f;
-  float ceiling_ = 0.861f;  // -1,3 dB: sobra para o medidor do outro usar um filtro diferente do nosso
+  float ceiling_ = kCeiling;
   float release_ = 0.0f;
 };
 

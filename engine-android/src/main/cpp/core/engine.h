@@ -126,8 +126,7 @@ class Engine {
   std::array<const WaveTable*, ToneScene::kLayers> drawn_{};
   Limiter limiter_;
   bool eco_ = false;
-  bool kids_ = false;
-  float kidsCap_ = 0.5f, kidsMix_ = 0.0f;
+  Smoothed kidsMix_{0.02f, 0.0}, kidsLevel_{0.02f, 0.5};
   std::array<Svf, 4> kidsFilter_{};
   SvfCoefs kidsA_, kidsB_;
   int64_t now_ = 0;
