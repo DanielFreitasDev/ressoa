@@ -117,6 +117,7 @@ object ToneParam {
     const val LFO_RESTART = 54
     const val TRANSPOSE = 55
     const val MAKEUP = 56
+    const val STEP_GLIDE = 57
     const val STEP_VELOCITY = 64
     const val STEP_PITCH = 80
     const val COUNT = 96

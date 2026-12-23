@@ -385,6 +385,21 @@ CASO("transposição muda altura e filtro sem recomeçar nem estalar") {
   CONFERE(medidas::acimaDe(s.l, 10000.0) < -80.0, "%.1f dBFS", medidas::acimaDe(s.l, 10000.0));
 }
 
+CASO("passo com escorregão passa pelas alturas do caminho; sem ele, salta") {
+  LayerParams p = batida(4.0);
+  p[kStepCount] = 2.0f;
+  p[kEnvHold] = 1.0f;
+  p[kStepPitch + 1] = 12.0f;
+  for (const float escorrega : {0.0f, 0.15f}) {
+    p[kStepGlide] = escorrega;
+    const auto s = cena({p}, 2.0);
+    // O segundo passo começa em 1,25 s, já fora da subida de volume: mede a altura 20 ms depois.
+    int cruza = 0;
+    for (size_t i = 61200; i < 62160; ++i) cruza += s.l[i] < 0.0f && s.l[i + 1] >= 0.0f;
+    CONFERE(escorrega > 0.0f ? (cruza > 22 && cruza < 36) : cruza >= 39, "%d ciclos em 20 ms", cruza);
+  }
+}
+
 CASO("recomeçar o vibrato a cada passo repete o mesmo desenho de altura") {
   LayerParams p = batida(3.0);
   p[kEnvHold] = 0.1f;

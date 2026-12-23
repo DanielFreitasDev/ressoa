@@ -43,6 +43,7 @@ enum LayerParam : int {
   kLfoRestart,      // 1: vibrato, tremolo e filtro recomeçam do zero a cada passo
   kTranspose,       // semitons somados à altura, ao anel e ao filtro, sem recomeçar nada
   kMakeup,          // volume depois do filtro, fora da divisão de espaço entre as camadas
+  kStepGlide,       // segundos para escorregar da altura de um passo até a do seguinte, se o som não parou
   kStepVelocity = 64,  // 16 valores
   kStepPitch = 80,     // 16 valores, em semitons
   kLayerParamCount = 96
@@ -138,7 +139,7 @@ class ToneLayer {
   uint32_t stepSeed_ = 0;
   float ringInc_ = 0.0f;
   enum class Env { Idle, Attack, Hold, Decay } stage_ = Env::Idle;
-  float env_ = 0.0f, velocity_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f;
+  float env_ = 0.0f, velocity_ = 1.0f, velocityTo_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f, semisTo_ = 0.0f;
   // ruído rosa e marrom
   float b0_ = 0, b1_ = 0, b2_ = 0, b3_ = 0, b4_ = 0, b5_ = 0, b6_ = 0, brown_ = 0;
   Svf svf_;

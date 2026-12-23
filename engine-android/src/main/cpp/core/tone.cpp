@@ -132,8 +132,8 @@ void ToneLayer::restart(uint64_t seed) {
   drawn_ = 0;
   stepSeed_ = p_[kStepSeed] > 0.0f ? hash(static_cast<uint32_t>(p_[kStepSeed]) + 1000u) : hash(static_cast<uint32_t>(seed));
   stage_ = Env::Idle;
-  env_ = pitchEnv_ = filterEnv_ = stepSemis_ = 0.0f;
-  velocity_ = 1.0f;
+  env_ = pitchEnv_ = filterEnv_ = stepSemis_ = semisTo_ = 0.0f;
+  velocity_ = velocityTo_ = 1.0f;
   ampL_ = ampR_ = stepL_ = stepR_ = 0.0f;
   left_ = 0;
   svf_.reset();
@@ -188,12 +188,14 @@ void ToneLayer::trigger() {
   const auto at = static_cast<size_t>(step_ % 16);
   const float v = p_[static_cast<size_t>(kStepVelocity) + at];
   if (v <= 0.0f || 0.5f + 0.5f * draw(0) >= p_[kStepChance]) return;
-  velocity_ = v * (1.0f - p_[kStepGainRandom] * (0.5f + 0.5f * draw(1)));
-  stage_ = Env::Attack;
+  velocityTo_ = v * (1.0f - p_[kStepGainRandom] * (0.5f + 0.5f * draw(1)));
   holdLeft_ = p_[kEnvHold];
   pitchEnv_ = 1.0f;
   filterEnv_ = 1.0f;
-  stepSemis_ = p_[static_cast<size_t>(kStepPitch) + at] + p_[kPitchRandom] * draw(2);
+  semisTo_ = p_[static_cast<size_t>(kStepPitch) + at] + p_[kPitchRandom] * draw(2);
+  if (p_[kStepGlide] <= 0.0f || stage_ == Env::Idle) stepSemis_ = semisTo_;
+  if (stage_ == Env::Idle) velocity_ = velocityTo_;  // com a cauda do passo anterior ainda soando, a força muda aos poucos
+  stage_ = Env::Attack;
   if (p_[kLfoRestart] > 0.5f) vibPos_ = vib2Pos_ = tremPos_ = trem2Pos_ = filterPos_ = 0.0;
 }
 
@@ -239,6 +241,8 @@ void ToneLayer::beginChunk(const Guard& guard) {
         break;
       case Env::Idle: break;
     }
+    velocity_ += (velocityTo_ - velocity_) * std::min(1.0f, dt * 3.0f / std::max(p_[kEnvAttack], 0.003f));
+    if (stepSemis_ != semisTo_) stepSemis_ += (semisTo_ - stepSemis_) * std::min(1.0f, dt * 3.0f / std::max(p_[kStepGlide], dt));
     pitchEnv_ *= std::exp(-dt / std::max(p_[kPitchEnvTime], 0.001f));
     filterEnv_ *= std::exp(-dt / std::max(p_[kFilterEnvTime], 0.001f));
   }
