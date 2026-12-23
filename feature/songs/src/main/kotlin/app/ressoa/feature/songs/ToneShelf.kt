@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Icon
@@ -63,10 +63,11 @@ internal fun ToneShelf(state: SongsState, onRingtone: (Song, ToneKind) -> Unit) 
     val playing by state.toneDeck.playing.collectAsStateWithLifecycle()
     val glow = rememberDeckGlow(state.toneDeck)
     val progress = rememberDeckProgress(state.toneDeck)
-    val scroll = state.scroll.getValue(Shelf.TONES)
-    LazyVerticalGrid(GridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
+    val scroll = state.toneScroll
+    // Cada coluna corre sozinha: abrir as teclas de um toque não deixa um buraco ao lado dele.
+    LazyVerticalStaggeredGrid(StaggeredGridCells.Adaptive(340.dp), Modifier.fillMaxSize().softEdges(scroll), scroll) {
         for ((kind, tones) in state.tones.groupBy { it.kind }) {
-            item(kind, { GridItemSpan(maxLineSpan) }) { Heading(stringResource(kind.group)) }
+            item(kind, span = StaggeredGridItemSpan.FullLine) { Heading(stringResource(kind.group)) }
             items(tones, { it.id }, contentType = { "toque" }) { tone ->
                 val current = deck.cue?.id == tone.id
                 ToneRow(

@@ -2,6 +2,7 @@ package app.ressoa.feature.songs
 
 import android.net.Uri
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,7 +81,8 @@ class SongsState(
     var shelf by mutableStateOf(Shelf.CLASSICAL)
 
     /** Onde cada aba parou de rolar. Fica aqui para sobreviver ao abrir e fechar do tocador. */
-    internal val scroll = Shelf.entries.associateWith { LazyGridState() }
+    internal val scroll = (Shelf.entries - Shelf.TONES).associateWith { LazyGridState() }
+    internal val toneScroll = LazyStaggeredGridState()
 
     /** O tocador tomou o lugar da lista. */
     var open by mutableStateOf(false)
