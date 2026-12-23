@@ -265,10 +265,11 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
                 Panel.TOYS -> ToyStrip(state, accent, onAllToys)
             }
         }
+        // Mais baixa que a faixa de outras telas: aqui o palco ocupa mais da metade.
         FrequencyWheel(
             hz = { state.shownHz }, onChange = state::setHz, accent = accent,
             description = stringResource(R.string.freq_wheel), value = formatHz(state.shownHz, locale) + " Hz",
-            modifier = Modifier.padding(top = sizes.gap), height = maxOf(sizes.wheel, 45.dp), live = glow.live,
+            modifier = Modifier.padding(top = sizes.gap), height = maxOf(sizes.wheel - 8.dp, 45.dp), live = glow.live,
         )
     }
 }
@@ -339,15 +340,23 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSiz
         }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
-        if (state.toy != null) {
-            QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action)
-        } else if (state.panel == Panel.MIX) {
-            if (state.tone.voices.size > 1) QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action)
-        } else if (state.waiting != null) {
-            QuietAction(stringResource(R.string.freq_give_back), RessoaIcons.Undo, state::giveBack, action)
-        } else {
-            QuietAction(stringResource(R.string.freq_to_note), RessoaIcons.ToNote, onToNote, action)
+        val alone = when {
+            state.toy != null -> {
+                QuietAction(stringResource(R.string.freq_leave_toy), RessoaIcons.Close, state::leaveToy, action)
+                false
+            }
+            state.panel == Panel.MIX && state.tone.voices.size > 1 -> {
+                QuietAction(stringResource(R.string.freq_remove_wave), RessoaIcons.Close, { state.removeVoice() }, action)
+                false
+            }
+            state.waiting != null -> {
+                QuietAction(stringResource(R.string.freq_give_back), RessoaIcons.Undo, state::giveBack, action)
+                false
+            }
+            else -> true
         }
+        // Qualquer som que esteja tocando vira nota: ao lado de outra ação, fica o símbolo, no mesmo canto.
+        QuietAction(stringResource(R.string.freq_to_note), RessoaIcons.ToNote, onToNote, action, bare = !alone)
     }
 }
 
