@@ -11,6 +11,8 @@
     <string name="about_midi">Só as notas, para outro programa.</string>
     <string name="about_ressoa">Para abrir e mudar em outro Ressoa.</string>
     <string name="about_size">%1$s Cerca de %2$s.</string>
+    <string name="clip_short">30 segundos</string>
+    <string name="clip_whole">Inteira</string>
     <string name="send">Enviar</string>
     <string name="keep">Guardar</string>
     <string name="cancel">Cancelar</string>

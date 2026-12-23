@@ -58,7 +58,13 @@ sealed interface Phase {
 
 /** Um arquivo pedido, do toque no botão até a entrega. */
 @Stable
-class ShareJob internal constructor(val song: Song, val format: ShareFormat, val goal: Goal) {
+class ShareJob internal constructor(
+    val song: Song,
+    val format: ShareFormat,
+    val goal: Goal,
+    /** Só no vídeo: o trecho mais conhecido, e não a música inteira. */
+    val clip: Boolean,
+) {
     var phase by mutableStateOf<Phase>(Phase.Waiting)
         internal set
     var progress by mutableFloatStateOf(0f)
@@ -121,6 +127,9 @@ class ShareState(
     /** O formato escolhido por último, para a folha abrir nele. */
     var format by mutableStateOf(ShareFormat.AUDIO)
 
+    /** O vídeo leva só o trecho mais conhecido, que é o que cabe em uma conversa. */
+    var clip by mutableStateOf(true)
+
     /** O toque que espera a pessoa liberar a permissão do Android. */
     var asking by mutableStateOf<RingtoneKind?>(null)
 
@@ -144,7 +153,7 @@ class ShareState(
     fun start(song: Song, format: ShareFormat, goal: Goal): ShareJob {
         asking = null
         of(song)?.let { if (it.active) return it else list.remove(it) }
-        val job = ShareJob(song, format, goal)
+        val job = ShareJob(song, format, goal, clips(song, format))
         list += job
         job.work = scope.launch {
             try {
@@ -163,6 +172,9 @@ class ShareState(
         if (job.long) ExportService.start(context)
         return job
     }
+
+    /** O vídeo pedido agora levaria só um trecho de [song]. */
+    internal fun clips(song: Song, format: ShareFormat) = format == ShareFormat.VIDEO && clip && canClip(song)
 
     /** Faz de [song] o toque do celular, com a folha aberta para mostrar o andamento. Sem a permissão do Android, a folha a pede. */
     fun ringtone(song: Song, kind: RingtoneKind) {
@@ -203,7 +215,7 @@ class ShareState(
         try {
             val ringtone = job.goal as? Goal.Ringtone
             val file = File(room, fileName(job.song.title, if (ringtone != null) ShareFormat.WAV.extension else job.format.extension))
-            val needed = job.format.size(job.song.seconds) ?: 0L
+            val needed = job.format.size(if (job.clip) Excerpt.best(job.song).seconds(job.song) else job.song.seconds) ?: 0L
             if (ringtone == null && free(room) < needed * (if (job.goal == Goal.Keep) 2 else 1) + LITTLE_ROOM) throw NoRoom()
             val progress = { at: Float ->
                 running.ensureActive()
@@ -212,7 +224,7 @@ class ShareState(
             if (ringtone != null) {
                 exporter.writeRingtone(job.song, ringtone.kind, file, progress)
             } else {
-                exporter.write(job.song, job.format, look, file, progress)
+                exporter.write(job.song, job.format, look, file, job.clip, progress)
             }
             running.ensureActive()
             if (job.goal == Goal.Send) {
@@ -254,7 +266,7 @@ class ShareState(
                 Goal.Keep -> {
                     // O roteiro dos efeitos também sai do id da música.
                     val drawn = if (job.format == ShareFormat.VIDEO) "$look ${job.song.id}" else ""
-                    Kept.key(pack(job.song), version, job.format, drawn, place)
+                    Kept.key(pack(job.song), version, job.format, job.clip, drawn, place)
                 }
                 is Goal.Ringtone -> Kept.key(pack(job.song), version, job.goal.kind, place)
             }

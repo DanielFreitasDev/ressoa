@@ -177,16 +177,18 @@ private fun Modifier.mark(on: Boolean): Modifier {
 @Composable
 private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
     val context = LocalContext.current
+    val clips = state.clips(song, state.format)
     when {
         job?.active == true -> Working(state, job)
         state.asking != null -> Permission(state, song)
         else -> {
-            Notice(state, song, job)
+            if (state.format == ShareFormat.VIDEO && remember(song) { canClip(song) }) Lengths(state)
+            Notice(state, song, job, clips)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val key = Modifier.weight(1f).heightIn(min = 52.dp)
                 PlateKey(stringResource(R.string.send), {
                     val ready = job?.takeIf {
-                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.song == song
+                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips && it.song == song
                     }
                     if (ready != null) send(context, state, ready) else state.start(song, state.format, Goal.Send)
                 }, key, icon = RessoaIcons.Share)
@@ -197,16 +199,26 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
     }
 }
 
+/** Quanto da música vai no vídeo. */
+@Composable
+private fun Lengths(state: ShareState) = Row(
+    Modifier.fillMaxWidth().padding(top = 12.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    val key = Modifier.weight(1f).heightIn(min = 48.dp)
+    PlateKey(stringResource(R.string.clip_short), { state.clip = true }, key, selected = state.clip)
+    PlateKey(stringResource(R.string.clip_whole), { state.clip = false }, key, selected = !state.clip)
+}
+
 /** O que o formato é ou, depois de um pedido, o que aconteceu com ele. */
 @Composable
-private fun Notice(state: ShareState, song: Song, job: ShareJob?) {
+private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean) {
     val m = Ressoa.material
     val format = state.format
     val words = LocalResources.current
     val failed = job?.phase as? Phase.Failed
     val news = job?.news(words)
     val about = stringResource(format.about)
-    val size = format.size(remember(song) { song.seconds })
+    val size = format.size(remember(song, clips) { if (clips) Excerpt.best(song).seconds(song) else song.seconds })
     val measured = size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
     val text = news ?: if (measured == null) about else stringResource(R.string.about_size, about, measured)
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {

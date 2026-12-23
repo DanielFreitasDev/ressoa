@@ -3,6 +3,7 @@ package app.ressoa.share
 import app.ressoa.data.RessoaFile
 import app.ressoa.engine.LoudnessMeter
 import app.ressoa.engine.SongRenderer
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
 import app.ressoa.theory.midi.MidiReader
 import kotlinx.coroutines.runBlocking
@@ -14,6 +15,8 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -24,10 +27,10 @@ class ExporterTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private fun write(song: Song, format: ShareFormat, exporter: Exporter = exporter()): File {
+    private fun write(song: Song, format: ShareFormat, exporter: Exporter = exporter(), clip: Boolean = false): File {
         val file = File(folder.root, "saida.${format.extension}")
         val steps = ArrayList<Float>()
-        runBlocking { exporter.write(song, format, VideoLook(), file) { steps += it } }
+        runBlocking { exporter.write(song, format, VideoLook(), file, clip) { steps += it } }
         assertEquals(steps.sorted(), steps, "o progresso andou para trás")
         assertTrue(steps.all { it in 0f..1f })
         return file
@@ -118,6 +121,27 @@ class ExporterTest {
         assertEquals(4, seen.size)
         heard.zip(seen).forEach { (ear, eye) -> assertTrue(abs(ear - eye) <= 1 / 60.0, "som em $ear s, imagem em $eye s") }
         assertTrue(abs(shades.size / 60.0 - sound.size / 96_000.0) < 0.1, "uma trilha acabou bem antes da outra")
+    }
+
+    @Test
+    fun `o video de trinta segundos leva o trecho conhecido, com entrada e saida suaves`() {
+        val song = tune(60, sections = listOf(section(0, SectionKind.INTRO), section(8, SectionKind.A), section(40, SectionKind.OUTRO)))
+        val excerpt = Excerpt.best(song)
+        val file = write(song, ShareFormat.VIDEO, clip = true)
+        val sound = decode(file)
+        assertEquals(excerpt.seconds(song), sound.size / 96_000.0, 0.05)
+        val frames = probe(file, "v:0", "stream=nb_frames").getValue("nb_frames").toInt()
+        assertEquals(excerpt.seconds(song), frames / 60.0, 0.05)
+        fun loud(from: Double, to: Double) =
+            sqrt(((from * 96_000).toInt() until (to * 96_000).toInt()).sumOf { sound[it].toDouble().pow(2) } / ((to - from) * 96_000))
+        val end = sound.size / 96_000.0
+        val middle = loud(2.0, end - 2)
+        assertTrue(loud(0.0, 0.01) < middle * 0.1, "o som entra de repente")
+        assertTrue(loud(0.15, 0.4) > middle * 0.5, "a primeira nota se perdeu")
+        assertTrue(loud(end - 0.2, end - 0.05) < middle * 0.1, "o som é cortado no fim")
+        // Uma música curta não tem trecho a escolher.
+        fun length(clip: Boolean) = decode(write(tune(3), ShareFormat.VIDEO, clip = clip)).size
+        assertEquals(length(clip = false), length(clip = true))
     }
 
     @Test

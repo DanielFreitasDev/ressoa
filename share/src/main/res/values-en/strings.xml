@@ -11,6 +11,8 @@
     <string name="about_midi">Just the notes, for another program.</string>
     <string name="about_ressoa">To open and change in another Ressoa.</string>
     <string name="about_size">%1$s About %2$s.</string>
+    <string name="clip_short">30 seconds</string>
+    <string name="clip_whole">Whole song</string>
     <string name="send">Send</string>
     <string name="keep">Save</string>
     <string name="cancel">Cancel</string>

@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -36,6 +37,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.concurrent.CountDownLatch
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -219,6 +221,20 @@ class ShareSheetTest {
         tap("Chamada")
         tap("Só pôr na lista")
         assertEquals(Goal.Ringtone(RingtoneKind.CALL, use = false), state.of(song)?.goal)
+    }
+
+    @Test
+    fun `o video vem em trinta segundos, e a pessoa pode pedir a musica inteira`() {
+        val long = tune(40)
+        state.format = ShareFormat.VIDEO
+        compose.setContent { RessoaTheme { ShareSheet(state, long, onDismiss = {}, Modifier.fillMaxSize()) } }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("30 segundos").assertIsSelected()
+        assertTrue(state.start(long, ShareFormat.VIDEO, Goal.Send).also { state.cancel(it) }.clip)
+        tap("Inteira")
+        assertFalse(state.start(long, ShareFormat.VIDEO, Goal.Send).also { state.cancel(it) }.clip)
+        state.clip = true
+        assertFalse(state.start(song, ShareFormat.VIDEO, Goal.Send).also { state.cancel(it) }.clip, "curta demais para escolher")
     }
 
     @Test

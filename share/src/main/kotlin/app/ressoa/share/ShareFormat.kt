@@ -27,7 +27,7 @@ enum class ShareFormat(val extension: String, val mime: String) {
         const val AUDIO_BITS = 256_000
 
         /** A areia é ruído fino, o pior caso para um codificador: a 12 milhões os grãos já viram mancha. */
-        const val VIDEO_BITS = 20_000_000
+        const val VIDEO_BITS = 16_000_000
     }
 }
 
