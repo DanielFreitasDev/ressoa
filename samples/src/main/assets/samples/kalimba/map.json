@@ -1,0 +1,104 @@
+{
+ "id": "kalimba",
+ "kind": "decay",
+ "gainDb": 0.0,
+ "releaseSeconds": 0.4,
+ "zones": [
+  {
+   "file": "b3_1.flac",
+   "root": 59,
+   "cents": -37.0,
+   "low": 57,
+   "high": 61,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 137702,
+   "channels": 1
+  },
+  {
+   "file": "ds4_1.flac",
+   "root": 63,
+   "cents": 54.9,
+   "low": 62,
+   "high": 65,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 125921,
+   "channels": 1
+  },
+  {
+   "file": "g4_1.flac",
+   "root": 67,
+   "cents": 17.2,
+   "low": 66,
+   "high": 69,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 115147,
+   "channels": 1
+  },
+  {
+   "file": "b4_1.flac",
+   "root": 71,
+   "cents": -48.0,
+   "low": 70,
+   "high": 73,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 90240,
+   "channels": 1
+  },
+  {
+   "file": "ds5_1.flac",
+   "root": 75,
+   "cents": 15.8,
+   "low": 74,
+   "high": 77,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 65280,
+   "channels": 1
+  },
+  {
+   "file": "g5_1.flac",
+   "root": 79,
+   "cents": 32.8,
+   "low": 78,
+   "high": 81,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 69120,
+   "channels": 1
+  },
+  {
+   "file": "b5_1.flac",
+   "root": 83,
+   "cents": -42.3,
+   "low": 82,
+   "high": 85,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 44640,
+   "channels": 1
+  },
+  {
+   "file": "e6_1.flac",
+   "root": 88,
+   "cents": -22.2,
+   "low": 86,
+   "high": 88,
+   "velLow": 1,
+   "velHigh": 127,
+   "gainDb": 6.0,
+   "frames": 60000,
+   "channels": 1
+  }
+ ]
+}
