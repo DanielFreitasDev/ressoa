@@ -84,6 +84,7 @@ import app.ressoa.feature.frequency.rememberFrequencyGlow
 import app.ressoa.feature.notes.NotesScreen
 import app.ressoa.feature.notes.rememberNotesGlow
 import app.ressoa.feature.play.PlayScreen
+import app.ressoa.feature.settings.CreditsScreen
 import app.ressoa.feature.settings.SettingsLinks
 import app.ressoa.feature.settings.SettingsScreen
 import app.ressoa.feature.songs.MiniPlayer
@@ -116,6 +117,7 @@ import kotlinx.serialization.Serializable
 
 /** Telas que se abrem por cima das áreas, sem o alto e a barra de baixo. */
 @Serializable data object SettingsKey : NavKey
+@Serializable data object CreditsKey : NavKey
 @Serializable data object SpeakerKey : NavKey
 @Serializable data class EditorKey(val songId: String) : NavKey
 @Serializable data class FactoryKey(val timbreId: String? = null) : NavKey
@@ -262,7 +264,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
                                 onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
                             )
                         }
-                        entry<SettingsKey> { SettingsEntry(container, settings, onSpeaker = { backStack.add(SpeakerKey) }, onBack = ::leave) }
+                        entry<SettingsKey> { SettingsEntry(container, settings, onOpen = { backStack.add(it) }, onBack = ::leave) }
+                        entry<CreditsKey> { CreditsScreen(::leave, Modifier.background(plate)) }
                         entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
                         entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, shareOwn, Modifier.background(plate)) }
                         entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, Modifier.background(plate)) }
@@ -347,11 +350,11 @@ private fun PlateCover(on: Boolean) {
 private fun crossfade(): ContentTransform = fadeIn(tween(200)) togetherWith fadeOut(tween(120))
 
 @Composable
-private fun SettingsEntry(container: AppContainer, settings: Settings, onSpeaker: () -> Unit, onBack: () -> Unit) {
+private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (NavKey) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val speakers by remember { container.data.speakers.observe() }.collectAsStateWithLifecycle(emptyList())
     val links = SettingsLinks(
-        back = onBack, speaker = onSpeaker, credits = {},
+        back = onBack, speaker = { onOpen(SpeakerKey) }, credits = { onOpen(CreditsKey) },
         language = {
             context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
         },

@@ -26,4 +26,24 @@
     <string name="settings_credits_detail">Music, recordings, typeface and open source</string>
     <string name="settings_version">Ressoa %1$s</string>
     <string name="settings_offline">Works without internet. Nothing leaves your phone.</string>
+    <string name="credits_recordings">Who recorded the instruments</string>
+    <string name="credits_changes">The recordings were trimmed, converted to 48 kHz and 24 bits, filtered and matched in volume. Some were looped to hold the note. The other sounds are made by the app itself.</string>
+    <string name="credits_scores">Sheet music</string>
+    <string name="credits_scores_note">The music is in the public domain. The app only uses the notes, in its own arrangements, and every piece was checked against two sources.</string>
+    <plurals name="credits_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="credits_all_scores">Show all %1$d collections</string>
+    <string name="credits_own">Made for Ressoa</string>
+    <string name="credits_own_note">The original electronic tracks and the ringtones were born in the app. The electronic versions build on public domain themes.</string>
+    <string name="credits_references">Who taught the drums</string>
+    <string name="credits_references_note">No sound came from these texts. They explain how the machines and rhythms work.</string>
+    <string name="credits_font">Typeface</string>
+    <string name="credits_libraries">Open source</string>
+    <string name="credits_read_license">Read the %1$s license</string>
+    <string name="credits_address_shown">Address shown</string>
+    <string name="credits_address_hidden">Address hidden</string>
+    <string name="credits_open_address">Open in the browser</string>
+    <string name="credits_copy_address">Copy the address</string>
 </resources>

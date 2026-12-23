@@ -27,4 +27,25 @@
     <string name="settings_credits_detail">Músicas, gravações, letras e código aberto</string>
     <string name="settings_version">Ressoa %1$s</string>
     <string name="settings_offline">Funciona sem internet. Nada sai do seu celular.</string>
+    <string name="credits_recordings">Quem gravou os instrumentos</string>
+    <string name="credits_changes">As gravações foram recortadas, convertidas para 48 kHz e 24 bits, filtradas e igualadas em volume. Algumas ganharam emenda para sustentar a nota. Os outros sons são feitos pelo próprio app.</string>
+    <string name="credits_scores">Partituras</string>
+    <string name="credits_scores_note">As músicas estão em domínio público. O app só usa as notas, em arranjo próprio, e cada música foi conferida em duas fontes.</string>
+    <plurals name="credits_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="credits_all_scores">Ver os %1$d acervos</string>
+    <string name="credits_own">Feitas para o Ressoa</string>
+    <string name="credits_own_note">As eletrônicas originais e os toques nasceram no app. As versões eletrônicas partem de temas em domínio público.</string>
+    <string name="credits_references">Quem ensinou as baterias</string>
+    <string name="credits_references_note">Nenhum som veio destes textos. Eles explicam como as máquinas e os ritmos funcionam.</string>
+    <string name="credits_font">Letra</string>
+    <string name="credits_libraries">Código aberto</string>
+    <string name="credits_read_license">Ler a licença %1$s</string>
+    <string name="credits_address_shown">Endereço à mostra</string>
+    <string name="credits_address_hidden">Endereço escondido</string>
+    <string name="credits_open_address">Abrir no navegador</string>
+    <string name="credits_copy_address">Copiar o endereço</string>
 </resources>
