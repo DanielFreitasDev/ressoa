@@ -28,4 +28,7 @@ fun FitText(text: String, style: TextStyle, color: Color, modifier: Modifier = M
 
 /** A letra cresce com a do sistema só até [largest]: em peças de tamanho fixo e iguais, mantém todas com o mesmo corpo. */
 @Composable
-fun TextStyle.upTo(largest: Dp): TextStyle = with(LocalDensity.current) { if (fontSize.toDp() <= largest) this@upTo else copy(fontSize = largest.toSp()) }
+fun TextStyle.upTo(largest: Dp): TextStyle = with(LocalDensity.current) {
+    val now = fontSize.toDp()
+    if (now <= largest) this@upTo else copy(fontSize = largest.toSp(), lineHeight = if (lineHeight.isSp) lineHeight * (largest / now) else lineHeight)
+}

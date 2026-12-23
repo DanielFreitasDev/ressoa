@@ -52,7 +52,8 @@ import kotlin.math.abs
 /**
  * Controle deslizante de mesa de som: uma peça usinada que corre em um sulco da placa. [value] vai de 0 a 1.
  *
- * Com [center], o traço cheio nasce no meio, para valores que vão para os dois lados, e o meio segura de leve.
+ * Com [center], o traço cheio nasce no meio, para valores que vão para os dois lados, e o meio segura de leve. Com [large], o
+ * nome tem o corpo de um título: é para quando ele é uma linha da tela, e não uma peça entre outras.
  */
 @Composable
 fun Fader(
@@ -64,6 +65,7 @@ fun Fader(
     modifier: Modifier = Modifier,
     center: Boolean = false,
     height: Dp = 44.dp,
+    large: Boolean = false,
     onDone: () -> Unit = {},
 ) {
     val m = Ressoa.material
@@ -125,9 +127,10 @@ fun Fader(
                 }
             },
     ) {
+        val style = if (large) RessoaType.material.titleMedium.upTo(26.dp) else RessoaType.tiny.upTo(18.dp)
         Row(Modifier.fillMaxWidth()) {
-            FitText(label, RessoaType.tiny.upTo(18.dp), m.resting, Modifier.weight(1f).padding(end = 6.dp))
-            Text(valueText, color = m.grain, maxLines = 1, softWrap = false, style = RessoaType.tiny.upTo(18.dp))
+            FitText(label, style, if (large) m.grain else m.resting, Modifier.weight(1f).padding(end = 6.dp))
+            Text(valueText, color = m.grain, maxLines = 1, softWrap = false, style = style)
         }
         Spacer(Modifier.fillMaxWidth().weight(1f).drawBehind { drawFader(m, value(), center, press, accent()) })
     }
