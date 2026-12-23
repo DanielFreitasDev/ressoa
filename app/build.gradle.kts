@@ -8,7 +8,8 @@ plugins {
 
 android {
     namespace = "app.ressoa"
-    compileSdk = 37
+    // O Compose 1.13 pede a revisão 37.1 para compilar. O alvo continua a API 37.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     ndkVersion = "30.0.16248370"
     defaultConfig {
         applicationId = "io.github.danielfreitasdev.ressoa"
@@ -43,6 +44,7 @@ dependencies {
     implementation(project(":theory"))
     implementation(project(":engine"))
     implementation(project(":engine-android"))
+    implementation(project(":playback"))
     implementation(project(":visual"))
     implementation(project(":visual-android"))
     implementation(project(":design"))

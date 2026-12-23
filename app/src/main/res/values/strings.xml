@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Ressoa</string>
+    <string name="area_frequency">Frequência</string>
+    <string name="area_notes">Notas</string>
+    <string name="area_create">Criar</string>
+    <string name="area_songs">Músicas</string>
+    <string name="open_kids">Brincar</string>
+    <string name="open_speaker">Caixinha</string>
+    <string name="open_settings">Ajustes</string>
+    <string name="full_exit">Sair da tela cheia</string>
+</resources>

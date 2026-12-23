@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ressoa" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/plate</item>
+        <item name="android:colorBackground">@color/plate</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+    <style name="Theme.Ressoa.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/plate</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ressoa</item>
+    </style>
+</resources>

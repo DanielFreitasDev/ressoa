@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="area_frequency">Frequency</string>
+    <string name="area_notes">Notes</string>
+    <string name="area_create">Create</string>
+    <string name="area_songs">Songs</string>
+    <string name="open_kids">Play time</string>
+    <string name="open_speaker">Speaker</string>
+    <string name="open_settings">Settings</string>
+    <string name="full_exit">Leave full screen</string>
+</resources>
