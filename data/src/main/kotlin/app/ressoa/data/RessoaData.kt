@@ -36,6 +36,7 @@ class RessoaData(
     val catalog = CatalogMarks(db, clock)
     val phoneFiles = PhoneFiles(db, clock)
     val speakers = Speakers(db)
+    val exchange = SongExchange(db, songs, clock)
     val preferences = Preferences(
         PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
