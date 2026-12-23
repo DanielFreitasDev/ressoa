@@ -1,0 +1,66 @@
+{
+ "fonte": "068-cai-cai-balao",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "18",
+   "em": 3600,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "18",
+   "em": 11280,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "18",
+   "em": 22800,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/2",
+   "ate": "18",
+   "em": 30480,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "13",
+   "ate": "18",
+   "em": 38880,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
