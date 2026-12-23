@@ -1,0 +1,60 @@
+{
+ "fonte": "088-brejeiro",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "72",
+   "em": 3840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "72",
+   "ate": "104",
+   "em": 34560,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "8",
+   "ate": "70",
+   "em": 53760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "104",
+   "ate": "106",
+   "em": 83520,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a armadura é de Mi maior nas duas edições; a passagem por Sol# menor e Ré# com sétima confunde o detector",
+   "em": 34560
+  }
+ ]
+}
