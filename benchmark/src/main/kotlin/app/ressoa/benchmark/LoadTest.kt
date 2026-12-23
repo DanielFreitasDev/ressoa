@@ -42,7 +42,11 @@ class LoadTest {
             }
             spent.sort()
             val (half, most) = spent[spent.size / 2] to spent[spent.size * 99 / 100]
-            Log.i("Ressoa", "carga de $VOICES vozes, blocos de $BLOCK: metade em até %.0f%%, 99%% em até %.0f%% do tempo".format(100 * half, 100 * most))
+            Log.i(
+                "Ressoa",
+                "carga de $VOICES vozes, blocos de $BLOCK: metade em até %.0f%%, 99%% em até %.0f%% do tempo"
+                    .format(100 * half, 100 * most),
+            )
             assertTrue("99% dos blocos gastaram até ${100 * most}% do tempo", most < 0.5)
         }
     }
