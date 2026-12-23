@@ -107,6 +107,9 @@ class ShareState(
     private val list = mutableStateListOf<ShareJob>()
     val jobs: List<ShareJob> get() = list
 
+    /** A música da folha aberta. Fica aqui para a folha sobreviver ao girar da tela. */
+    var open by mutableStateOf<Song?>(null)
+
     /** O formato escolhido por último, para a folha abrir nele. */
     var format by mutableStateOf(ShareFormat.AUDIO)
 
@@ -145,6 +148,12 @@ class ShareState(
         return job
     }
 
+    /** Faz de [song] o toque do celular, com a folha aberta para mostrar o andamento. Sem a permissão do Android, a folha a pede. */
+    fun ringtone(song: Song, kind: RingtoneKind) {
+        open = song
+        if (delivery.canSetRingtone) start(song, ShareFormat.WAV, Goal.Ringtone(kind, use = true)) else asking = kind
+    }
+
     fun cancel(job: ShareJob) {
         job.work?.cancel()
         // Quem ainda nem começou não tem quem o tire da lista.
@@ -172,7 +181,7 @@ class ShareState(
                 job.progress = at
             }
             if (ringtone != null) {
-                exporter.writeRingtone(job.song, file, progress)
+                exporter.writeRingtone(job.song, ringtone.kind, file, progress)
             } else {
                 exporter.write(job.song, job.format, look(), file, progress)
             }

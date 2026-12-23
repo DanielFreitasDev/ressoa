@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,6 +49,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -65,6 +64,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
+import app.ressoa.design.plateScroll
 import app.ressoa.theory.Song
 import kotlin.math.roundToInt
 
@@ -76,31 +76,22 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
     if (song != null) last = song
     val shown = last ?: return
     LaunchedEffect(song == null) { if (song == null) state.close(shown) }
-    val window = LocalWindowInfo.current.containerDpSize
-    val wide = window.width > window.height
+    // No celular deitado a gaveta é baixa: a melodia só aparece quando é ela que mostra o andamento.
+    val short = LocalWindowInfo.current.containerDpSize.height < 560.dp
     PlateSheet(
         song != null, shown.title, onDismiss,
         modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)),
-        share = if (wide) 0.96f else 0.72f,
+        share = 0.72f,
     ) {
         val job = state.of(shown)
         Offer(state, job, song != null)
         AfterPermission(state, shown)
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(Modifier.plateScroll().padding(horizontal = 20.dp)) {
             val shapes = remember(shown) { SongShapes(shown) }
-            if (wide) {
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Melody(shown, job)
-                        if (job?.active != true) Formats(state, shapes)
-                    }
-                    Column(Modifier.weight(1f)) { Actions(state, shown, job) }
-                }
-            } else {
-                Melody(shown, job)
-                if (job?.active != true) Formats(state, shapes)
-                Actions(state, shown, job)
-            }
+            val working = job?.active == true
+            if (working || !short) Melody(shown, job, if (!working) 64.dp else if (short) 84.dp else 154.dp)
+            if (!working) Formats(state, shapes)
+            Actions(state, shown, job)
             Spacer(Modifier.height(12.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -137,9 +128,8 @@ private fun AfterPermission(state: ShareState, song: Song) = LifecycleResumeEffe
 
 /** A melodia, que se acende nota a nota enquanto o arquivo é feito. Nessa hora ela toma também o lugar da escolha, que já passou. */
 @Composable
-private fun Melody(song: Song, job: ShareJob?) {
+private fun Melody(song: Song, job: ShareJob?, height: Dp) {
     val outline = remember(song) { Outline.of(song, bars = 16) }
-    val height = if (job?.active == true) 154.dp else 64.dp
     Contour(outline, Modifier.fillMaxWidth().height(height).padding(vertical = 6.dp).clearAndSetSemantics {}, lit = {
         if (job?.phase == Phase.Working) job.progress else 0f
     })
@@ -200,13 +190,7 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?) {
                 }, key, icon = RessoaIcons.Share)
                 PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
             }
-            Ringtones { kind ->
-                if (state.delivery.canSetRingtone) {
-                    state.start(song, ShareFormat.WAV, Goal.Ringtone(kind, use = true))
-                } else {
-                    state.asking = kind
-                }
-            }
+            Ringtones { state.ringtone(song, it) }
         }
     }
 }
