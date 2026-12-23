@@ -49,6 +49,9 @@ enum class MasterParam {
 
     /** De 0 a 1: junta os dois lados abaixo de 120 Hz. */
     MONO_BASS,
+
+    /** O volume que a música traz, depois do compressor: muda o quanto ela soa, e não como. */
+    GAIN_DB,
 }
 
 /** Controles de saída, que valem para tudo que toca. A ordem é a de `OutputParam` em `mixer.h`. */

@@ -21,7 +21,7 @@ enum class Control : int32_t {
 };
 inline constexpr int kControls = static_cast<int>(Control::Count);
 
-enum class MasterParam : int32_t { ReverbSize = 0, ReverbDamp, DelayBeats, DelayFeedback, Glue, MonoBass, Count };
+enum class MasterParam : int32_t { ReverbSize = 0, ReverbDamp, DelayBeats, DelayFeedback, Glue, MonoBass, GainDb, Count };
 inline constexpr int kMasterParams = static_cast<int>(MasterParam::Count);
 
 // Os filtros andam em oitavas, que é como o ouvido mede altura. Zero ou menos em Hz quer dizer desligado.

@@ -102,6 +102,7 @@ object SongCompiler {
         out[MasterParam.GLUE.ordinal] = song.master.glue
         // O modelo não diz se a música é eletrônica. Abaixar faixas pelo bumbo é a marca delas, e só delas.
         out[MasterParam.MONO_BASS.ordinal] = if (song.tracks.any { it.sound.sidechain > 0f }) 1f else 0f
+        out[MasterParam.GAIN_DB.ordinal] = song.master.gainDb
         return out
     }
 }

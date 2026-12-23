@@ -78,6 +78,7 @@ CASO("estalos: mexer em tudo com 60 Hz soando fica abaixo de -80 dBFS acima de 1
       {"tempo do eco", [](Palco& p, bool x) { p.controle(0, Control::Delay, 0.5); p.mestre(MasterParam::DelayBeats, x ? 0.5 : 0.75); }},
       {"cola", mestre(MasterParam::Glue, 1, 0)},
       {"grave em mono", mestre(MasterParam::MonoBass, 1, 0)},
+      {"volume da música", mestre(MasterParam::GainDb, 0, -12)},
       {"grave ao vivo", saida(OutputParam::BassDb, 9, -24)},
       {"agudo ao vivo", saida(OutputParam::TrebleDb, 9, -24)},
       {"filtro de DJ", saida(OutputParam::DjFilter, 0.7, -0.7)},

@@ -330,6 +330,25 @@ CASO("pausar guarda o ponto, retomar segue dele e parar some aos poucos") {
   CONFERE(p.foto().phase == static_cast<int>(Phase::Stopped) && p.foto().tick == 0.0, "fase %d, tique %.2f", p.foto().phase, p.foto().tick);
 }
 
+CASO("volume da música: vale desde a primeira nota e só escala o som") {
+  auto s = partitura(1, 1920);
+  s.master[static_cast<size_t>(MasterParam::Glue)] = 0.6f;
+  s.tracks[0].fixed[static_cast<size_t>(Control::Reverb)] = 0.4f;
+  for (int i = 0; i < 4; ++i) s.notes.push_back({i * 480, 400, 0, 60, 0.4f});
+  Gravacao g[2];
+  for (int k = 0; k < 2; ++k) {
+    s.master[static_cast<size_t>(MasterParam::GainDb)] = k == 0 ? 0.0f : -9.0f;
+    Palco p;
+    p.motor->loadSong(Score::build(s));
+    p.manda(Cmd::SongPlay);
+    g[k] = p.grava(2.5);
+  }
+  const float ganho = dbToGain(-9.0f);
+  double pior = 0.0;
+  for (size_t i = 0; i < g[0].l.size(); ++i) pior = std::max(pior, static_cast<double>(std::abs(g[1].l[i] - g[0].l[i] * ganho)));
+  CONFERE(pior < 1.0e-6, "diferença de %.2e", pior);
+}
+
 CASO("fim da música: a cauda soa inteira e o aviso vem uma vez só") {
   auto s = partitura(1, 1920);
   s.master[static_cast<size_t>(MasterParam::DelayFeedback)] = 0.5f;
@@ -516,7 +535,7 @@ CASO("resistência: 10 mil comandos sorteados sem valor inválido, sem travar e 
       case 13: p.manda(Cmd::SongDrop); break;
       case 14: p.manda(Cmd::TrackOn, ate(18) - 1, 0, ate(2)); break;
       case 15: case 16: p.controle(ate(26) - 1, static_cast<Control>(ate(14)), ate(2) == 0 ? ate(200) * 0.01 - 0.5 : ate(20000)); break;
-      case 17: p.mestre(static_cast<MasterParam>(ate(7)), ate(100) * 0.01); break;
+      case 17: p.mestre(static_cast<MasterParam>(ate(8)), ate(100) * 0.01); break;
       case 18: p.saida(static_cast<OutputParam>(ate(7)), ate(200) * 0.1 - 10.0); break;
       case 19: case 20: case 21: p.manda(Cmd::LiveStart, 15 + ate(10), ate(128), ate(40), ate(10) * 0.1); break;
       case 22: case 23: p.manda(Cmd::LiveRelease, 16 + ate(8), 0, ate(40)); break;

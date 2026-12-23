@@ -41,7 +41,7 @@ void Mixer::Rack::process(Bus out, int n) {
   chorus.process(toChorus.l.data(), toChorus.r.data(), out.l, out.r, n);
 }
 
-Mixer::Mixer() : musicDb_(perControl(0.03f, 0.0)) {
+Mixer::Mixer() : musicDb_(perControl(0.03f, 0.0)), songDb_(perControl(0.03f, 0.0)) {
   musicGain_.jump(1.0f);
   duck_.setDepth(1.0f);
   duck_.clear();
@@ -72,6 +72,14 @@ void Mixer::setMaster(MasterParam param, float value) {
       break;
     }
     case MasterParam::MonoBass: monoBass_.setEnabled(value >= 0.5f); break;
+    case MasterParam::GainDb:
+      songDb_.set(static_cast<double>(within(value, -24.0f, 24.0f)));
+      // Com a música em silêncio não há o que suavizar, e a rampa comeria o ataque da primeira nota.
+      if (musicFaded()) {
+        songDb_.jump(songDb_.target());
+        musicGain_.jump(dbToGain(static_cast<float>(musicDb_.value() + songDb_.value())));
+      }
+      break;
     case MasterParam::Count: break;
   }
 }
@@ -113,7 +121,8 @@ void Mixer::retime() {
 
 void Mixer::tick(float gate) {
   for (size_t i = 0; i < channels_.size(); ++i) channels_[i].tick(i < static_cast<size_t>(kTracks) ? gate : 1.0f);
-  musicGain_.next(musicDb_.settled() ? musicGain_.to : dbToGain(static_cast<float>(musicDb_.next())));
+  const bool steady = musicDb_.settled() && songDb_.settled();
+  musicGain_.next(steady ? musicGain_.to : dbToGain(static_cast<float>(musicDb_.next() + songDb_.next())));
 }
 
 MixBus Mixer::begin(Bus dry) {

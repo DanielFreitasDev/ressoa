@@ -123,6 +123,8 @@ data class MasterSound(
     val delayBeats: Float = 0.75f,
     val delayFeedback: Float = 0.35f,
     val glue: Float = 0.3f,
+    /** Volume da música inteira, medido para todas soarem com a mesma força. */
+    val gainDb: Float = 0f,
 )
 
 @Serializable

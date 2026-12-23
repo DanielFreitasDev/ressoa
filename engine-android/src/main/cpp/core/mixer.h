@@ -76,6 +76,7 @@ class Mixer {
   MonoBass monoBass_;
   Compressor glue_;
   Smoothed musicDb_;
+  Smoothed songDb_;  // o volume que a própria música traz
   Ramp musicGain_;
   Equalizer tone_;
   DjFilter dj_;
