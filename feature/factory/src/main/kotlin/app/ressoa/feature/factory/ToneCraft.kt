@@ -36,8 +36,11 @@ fun rememberToNote(state: FactoryState, onReady: (String) -> Unit): (ToneSetting
     val ready by rememberUpdatedState(onReady)
     return remember(state, nouns, moves, still, english) {
         { tone, toy ->
-            if (toy != null) state.receive(Craft.Toy(toy), Toys.all.first { it.id == toy.toy }.let { if (english) it.en else it.pt }) { ready(it) }
-            else state.receive(Craft.Tone(tone), toneName(tone, nouns, moves, still, english)) { ready(it) }
+            if (toy != null) {
+                state.receive(Craft.Toy(toy), Toys.all.first { it.id == toy.toy }.let { if (english) it.en else it.pt }) { ready(it) }
+            } else {
+                state.receive(Craft.Tone(tone), toneName(tone, nouns, moves, still, english)) { ready(it) }
+            }
         }
     }
 }
