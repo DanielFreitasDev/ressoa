@@ -17,9 +17,21 @@ from fractions import Fraction
 
 from music21 import chord, converter, harmony, stream
 
-RAIZ = pathlib.Path(__file__).resolve().parents[2]
-MUSESCORE = RAIZ / "fontes/ferramentas/musescore/AppRun"
-CONVERTIDOS = RAIZ / "fontes/convertidos"
+from abc_leitor import le_abc
+
+
+def _acha_fontes() -> pathlib.Path:
+    """`fontes/` fica fora do git e é uma só: uma worktree dentro do projeto usa a da pasta principal."""
+    for pasta in pathlib.Path(__file__).resolve().parents:
+        if (pasta / "fontes/musicas").is_dir():
+            return pasta / "fontes"
+    return pathlib.Path(__file__).resolve().parents[2] / "fontes"
+
+
+FONTES = _acha_fontes()
+MUSESCORE = FONTES / "ferramentas/musescore/AppRun"
+CONVERTIDOS = FONTES / "convertidos"
+SEM_ENFEITES = pathlib.Path(__file__).resolve().parent / "sem_enfeites.ily"
 
 
 @dataclass(frozen=True)
@@ -65,17 +77,18 @@ def _musescore_para_xml(origem: pathlib.Path) -> pathlib.Path:
     return destino
 
 
-def _lilypond_para_midi(origem: pathlib.Path) -> pathlib.Path:
-    destino = _convertido(origem, ".mid")
+def _lilypond_para_midi(origem: pathlib.Path, enfeites: bool) -> pathlib.Path:
+    destino = _convertido(origem, ".mid" if enfeites else "-sem-enfeites.mid")
     if not destino.exists():
-        _roda(["lilypond", "-dno-print-pages", "-dmidi-extension=mid", "-o", str(destino.with_suffix("")), str(origem)])
+        prologo = [] if enfeites else [f"-dinclude-settings={SEM_ENFEITES}"]
+        _roda(["lilypond", "-dno-print-pages", "-dmidi-extension=mid", *prologo, "-o", str(destino.with_suffix("")), str(origem)])
         if not destino.exists():
             raise RuntimeError(f"{origem.name} não tem bloco \\midi; acrescente um para converter")
     return destino
 
 
 def _numera_a_partir_de_um(s: stream.Score) -> None:
-    """O leitor de ABC começa a contagem em 0. O 0 só é correto quando o primeiro compasso é anacruse."""
+    """Há arquivo que começa a contagem em 0. O 0 só é correto quando o primeiro compasso é anacruse."""
     for p in partes(s):
         compassos = list(p.getElementsByClass(stream.Measure))
         if not compassos or compassos[0].number != 0:
@@ -86,21 +99,22 @@ def _numera_a_partir_de_um(s: stream.Score) -> None:
                 c.number += 1
 
 
-def carrega(caminho: str | pathlib.Path) -> stream.Score:
+def carrega(caminho: str | pathlib.Path, enfeites: bool = False) -> stream.Score:
+    """`enfeites` só vale para LilyPond: mantém as apojaturas como notas, para comparar com um MIDI que as escreve assim."""
     p = pathlib.Path(caminho)
     if not p.is_file():
         raise FileNotFoundError(p)
     ext = p.suffix.lower()
+    if ext == ".abc":
+        return le_abc(p.read_text(encoding="utf-8", errors="replace"))
     if ext in (".mscx", ".mscz"):
         p = _musescore_para_xml(p)
     elif ext == ".ly":
-        p = _lilypond_para_midi(p)
+        p = _lilypond_para_midi(p, enfeites)
     if p.suffix.lower() in (".mid", ".midi"):
         s = converter.parse(str(p), forceSource=True, quarterLengthDivisors=(8, 6))
     else:
         s = converter.parse(str(p), forceSource=True)
-    if isinstance(s, stream.Opus):  # ABC com várias músicas: a escolha tem que ser explícita
-        raise ValueError(f"{p.name} tem {len(s.scores)} músicas; separe a que interessa em um arquivo próprio")
     _numera_a_partir_de_um(s)
     return s
 

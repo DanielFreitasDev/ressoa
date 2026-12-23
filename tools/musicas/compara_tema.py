@@ -10,6 +10,9 @@ O `fonte.json` traz um bloco "tema" com os lados "a" e "b":
       "b": {"arquivo": "b.krn", "parte": 1, "compassos": "1-8", "linha": "superior", "voz": "1"}
     }
 
+"enfeites": true mantém as apojaturas de um .ly como notas; use só quando a outra fonte é um MIDI que também
+as escreve assim.
+
 A comparação ignora o tom (usa intervalos) e a escala de tempo da notação (um tema escrito em
 colcheias em uma edição e em semínimas em outra é o mesmo tema). A duração de cada nota é medida
 do seu começo até o começo da seguinte, porque edições diferem em staccatos e pausas curtas.
@@ -91,7 +94,7 @@ def compara(la: list[Nota], lb: list[Nota]) -> dict:
 
 
 def lado(pasta: pathlib.Path, d: dict) -> list[Nota]:
-    return melodia(carrega(pasta / d["arquivo"]), d.get("parte", 0), d.get("compassos"), d.get("linha", "superior"), d.get("voz"))
+    return melodia(carrega(pasta / d["arquivo"], d.get("enfeites", False)), d.get("parte", 0), d.get("compassos"), d.get("linha", "superior"), d.get("voz"))
 
 
 def confere(caminho: str | pathlib.Path) -> dict:
