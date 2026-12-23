@@ -35,6 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -103,8 +108,9 @@ fun PlateSheet(
     }
     val m = Ressoa.material
     BoxWithConstraints(modifier.fillMaxSize()) {
+        val side = isWide(maxWidth, maxHeight)
         val room = when {
-            !isWide(maxWidth, maxHeight) -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth()
+            !side -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth()
                 // Em uma tira de tela dividida, a parte de sempre não mostraria nem duas linhas.
                 .heightIn(max = maxOf(maxHeight * share, minOf(maxHeight, 300.dp)))
             // No celular deitado a altura é pouca: só o cabeçalho da tela continua à vista.
@@ -117,6 +123,7 @@ fun PlateSheet(
                 .onSizeChanged { height = it.height }
                 .graphicsLayer { translationY = away.value * height + pull }
                 .drawBehind {
+                    veil(m.plate, side)
                     drawRect(m.plate)
                     engravedLine(m, 0.5.dp.toPx())
                 }
@@ -148,6 +155,16 @@ fun PlateSheet(
             Box(Modifier.weight(1f, fill = false)) { Column(content = content) }
         }
     }
+}
+
+/** O que está atrás da gaveta some antes da borda dela, em cima e, se ela fica do [side], ali também. Nenhum nome aparece pela metade. */
+private fun DrawScope.veil(plate: Color, side: Boolean) {
+    val reach = 28.dp.toPx()
+    val fade = listOf(plate, plate.copy(alpha = 0f))
+    drawRect(Brush.verticalGradient(fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
+    if (!side) return
+    drawRect(Brush.horizontalGradient(fade, startX = 0f, endX = -reach), Offset(-reach, 0f), Size(reach, size.height))
+    drawRect(Brush.radialGradient(fade, Offset.Zero, reach), Offset(-reach, -reach), Size(reach, reach))
 }
 
 /**
