@@ -66,7 +66,10 @@ class CreditsTest {
 
     @Test
     fun `os paragrafos da licenca perdem so as quebras de terminal`() =
-        assertEquals(listOf("um dois", "* três quatro", "* cinco"), licenseParagraphs("  um\n  dois\n\n=====\n\n * três\nquatro\n * cinco\n"))
+        assertEquals(
+            listOf("um dois", "* três quatro", "* cinco"),
+            licenseParagraphs("  um\n  dois\n\n=====\n\n * três\nquatro\n * cinco\n"),
+        )
 
     @Test
     fun `a licenca abre por cima da lista e o voltar a fecha`() {

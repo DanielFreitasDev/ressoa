@@ -290,7 +290,10 @@ internal fun LicensePage(license: Credits.License, library: Credits.Library?, on
                     Address(library.url)
                     library.parts.forEach {
                         // Com letra grande a linha quebra depois dos dois-pontos, e não no meio de uma palavra.
-                        Text(it.replace(":", ":\u200B"), Modifier.padding(top = 4.dp), style = RessoaType.material.bodySmall, color = m.resting)
+                        Text(
+                            it.replace(":", ":\u200B"), Modifier.padding(top = 4.dp), style = RessoaType.material.bodySmall,
+                            color = m.resting,
+                        )
                     }
                 } else {
                     Address(license.url)

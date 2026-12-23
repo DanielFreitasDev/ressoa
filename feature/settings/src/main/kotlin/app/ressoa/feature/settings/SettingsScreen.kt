@@ -45,7 +45,12 @@ class SettingsLinks(val back: () -> Unit, val speaker: () -> Unit, val credits: 
 
 @Composable
 fun SettingsScreen(
-    settings: Settings, change: ((Settings) -> Settings) -> Unit, speakers: Int, version: String, links: SettingsLinks, modifier: Modifier = Modifier,
+    settings: Settings,
+    change: ((Settings) -> Settings) -> Unit,
+    speakers: Int,
+    version: String,
+    links: SettingsLinks,
+    modifier: Modifier = Modifier,
 ) {
     val m = Ressoa.material
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -66,11 +71,21 @@ fun SettingsScreen(
             )
             PlateRow(
                 stringResource(R.string.settings_speakers), onClick = links.speaker,
-                detail = if (speakers == 0) stringResource(R.string.settings_no_speakers) else pluralStringResource(R.plurals.settings_speakers_saved, speakers, speakers),
+                detail = if (speakers == 0) {
+                    stringResource(R.string.settings_no_speakers)
+                } else {
+                    pluralStringResource(R.plurals.settings_speakers_saved, speakers, speakers)
+                },
             )
             KidsVolume(settings.kidsMaxVolume) { v -> change { it.copy(kidsMaxVolume = v) } }
-            PlateRow(stringResource(R.string.settings_language), detail = stringResource(R.string.settings_language_name), onClick = links.language)
-            PlateRow(stringResource(R.string.settings_credits), detail = stringResource(R.string.settings_credits_detail), onClick = links.credits)
+            PlateRow(
+                stringResource(R.string.settings_language), detail = stringResource(R.string.settings_language_name),
+                onClick = links.language,
+            )
+            PlateRow(
+                stringResource(R.string.settings_credits), detail = stringResource(R.string.settings_credits_detail),
+                onClick = links.credits,
+            )
             PlateRow(stringResource(R.string.settings_version, version), detail = stringResource(R.string.settings_offline), last = true)
         }
     }
@@ -90,7 +105,10 @@ private fun KidsVolume(saved: Float, onSave: (Float) -> Unit) {
             height = 66.dp, large = true, onDone = { onSave(volume) },
         )
         // A tela de Brincar não tem texto: é aqui que o adulto descobre a saída.
-        Text(stringResource(R.string.settings_kids_exit), Modifier.padding(top = 8.dp), style = RessoaType.material.bodyMedium, color = m.resting)
+        Text(
+            stringResource(R.string.settings_kids_exit), Modifier.padding(top = 8.dp),
+            style = RessoaType.material.bodyMedium, color = m.resting,
+        )
     }
 }
 
@@ -99,14 +117,25 @@ private fun KidsVolume(saved: Float, onSave: (Float) -> Unit) {
 private fun Themes(selected: ThemeSetting, onSelect: (ThemeSetting) -> Unit) {
     val m = Ressoa.material
     val names = listOf(stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark))
-    Column(Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text(stringResource(R.string.settings_theme), Modifier.semantics { heading() }, style = RessoaType.material.titleMedium, color = m.grain)
+    Column(
+        Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Text(
+            stringResource(R.string.settings_theme), Modifier.semantics { heading() },
+            style = RessoaType.material.titleMedium, color = m.grain,
+        )
         Row(Modifier.fillMaxWidth().padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeSetting.entries.forEach { theme ->
                 val on = theme == selected
-                Column(Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onSelect(theme) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onSelect(theme) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     SandPlate(theme, on, Modifier.fillMaxWidth().height(84.dp))
-                    FitText(names[theme.ordinal], RessoaType.material.labelLarge.upTo(22.dp), if (on) m.grain else m.resting, Modifier.padding(top = 6.dp))
+                    FitText(
+                        names[theme.ordinal], RessoaType.material.labelLarge.upTo(22.dp), if (on) m.grain else m.resting,
+                        Modifier.padding(top = 6.dp),
+                    )
                 }
             }
         }
