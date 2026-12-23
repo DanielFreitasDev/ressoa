@@ -18,6 +18,7 @@ import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.roundToInt
@@ -34,6 +35,7 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowLooper
 
 /** A Fábrica por trás da tela. Os sons são medidos no motor de verdade, pelo mesmo caminho do dedo no piano. */
 @RunWith(RobolectricTestRunner::class)
@@ -362,6 +364,24 @@ class FactoryStateTest {
         assertNull(state.erased)
         assertTrue(state.shelf.any { it.timbre.id == original.id && it.timbre.name == "Sino" && it.timbre.json == original.json })
         assertTrue(state.saved)
+    }
+
+    @Test
+    fun `abrir um timbre igual ao da bancada tambem toca a previa`() {
+        bench.open()
+        state.save("Sino")
+        shelfOf(1)
+        state.duplicate(state.shelf.single().timbre)
+        shelfOf(2)
+        val copy = state.shelf.single { it.timbre.name == "Sino 2" }.timbre
+        state.open(copy.id, listen = true)
+        bench.waitFor("a prévia") { state.hand == state.bench.note }
+        assertEquals(copy.id, state.bench.id)
+        ShadowLooper.idleMainLooper(4, TimeUnit.SECONDS)
+        assertNull(state.hand)
+        // Nada fica devendo: mexer em um controle depois não solta outra prévia.
+        bench.turn { set(Knob.CUT to 700f) }
+        assertNull(state.hand)
     }
 
     @Test

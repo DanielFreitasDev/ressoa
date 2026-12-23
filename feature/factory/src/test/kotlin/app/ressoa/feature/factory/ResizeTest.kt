@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.toSize
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -116,6 +118,25 @@ class ResizeTest {
                 assertTrue(foot.x <= tab.x || foot.y <= tab.y + 1, "onda sobre as abas em $window")
             }
         }
+    }
+
+    @Test
+    fun `a barra cai sob o dedo depois de mudar a altura da janela`() {
+        val first = hasContentDescription("Harmônico 1")
+        fun height() = compose.onNode(first).fetchSemanticsNode().size.height
+        /** O chão das barras fica a 20 dp do pé, em qualquer altura. */
+        fun touchGround(): Float {
+            compose.runOnIdle { state.setBar(0, 1f) }
+            compose.onNode(first).performTouchInput { down(Offset(width / 2f, height - 21f)); up() }
+            compose.waitForIdle()
+            return checkNotNull(state.design).bars[0]
+        }
+        val tall = height()
+        assertTrue(touchGround() < 0.02f)
+        resize(DpSize(384.dp, 560.dp))
+        assertNotEquals(tall, height(), "a janela menor não mudou as barras")
+        val low = touchGround()
+        assertTrue(low < 0.02f, "o dedo no chão deixou a barra em $low")
     }
 
     @Test

@@ -266,7 +266,7 @@ class FactoryState(
         if (chosen == null) closeRelatives()
         chosen = null
         put(before)
-        hear = true
+        hearNew()
     }
 
     private fun remember() {
@@ -303,7 +303,7 @@ class FactoryState(
         closeRelatives()
         remember()
         put(Bench(Craft.Drawn(made.design), BenchName(made.pt, made.en), made.note))
-        hear = true
+        hearNew()
     }
 
     /**
@@ -359,7 +359,7 @@ class FactoryState(
         if (chosen == null) remember()
         chosen = index
         put(relative.bench)
-        hear = true
+        hearNew()
     }
 
     // ---- ouvir ----
@@ -386,6 +386,12 @@ class FactoryState(
     internal fun release(finger: Long) {
         fingers.remove(finger)?.let { hub.engine.live.release(it.id) }
         hand = fingers.values.lastOrNull()?.midi
+    }
+
+    /** Deixa ouvir o que acabou de chegar à bancada. Um som igual ao que já estava nela não é montado de novo, e toca na hora. */
+    private fun hearNew() {
+        hear = voiced != bench.craft
+        if (!hear && !deck.playing.value) playPreview()
     }
 
     /** Uma nota do som novo, para quem está com a frase parada. */
@@ -417,7 +423,7 @@ class FactoryState(
             closeRelatives()
             remember()
             put(Bench(craft, BenchName(timbre.name), craft.note, timbre.id))
-            hear = listen
+            if (listen) hearNew() else hear = false
         }
     }
 

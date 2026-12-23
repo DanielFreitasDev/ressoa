@@ -2,6 +2,7 @@ package app.ressoa.feature.factory
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,15 +10,20 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import app.ressoa.design.RessoaTheme
 import app.ressoa.engine.factory.FilterStyle
 import app.ressoa.engine.factory.Knob
@@ -208,6 +214,52 @@ class FactoryTouchTest {
         state.restore()
         bench.waitFor("de volta") { state.shelf.size == 1 }
         assertNull(state.erased)
+    }
+
+    @Test
+    fun `a frase acende as teclas do piano`() {
+        compose.onNodeWithContentDescription("Ouvir o timbre").performClick()
+        bench.waitFor("uma tecla acesa") {
+            bench.hub.engine.render(2_400)
+            compose.waitForIdle()
+            compose.onAllNodes(hasStateDescription("soando")).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `renomear outro timbre com o campo aberto mostra o nome dele`() {
+        state.save("Sino")
+        bench.waitFor("guardado") { state.saved }
+        compose.waitForIdle()
+        compose.onNodeWithText("Guardado").performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("Trovão")
+        state.duplicate(state.shelf.single().timbre)
+        bench.waitFor("a cópia") { state.shelf.size == 2 }
+        val copy = state.shelf.first { it.timbre.name == "Sino 2" }
+        compose.onNodeWithText("Meus").performClick()
+        // As ações aparecem na linha do timbre que está na bancada.
+        compose.onNodeWithText("Sino 2").performClick()
+        bench.waitFor("a cópia na bancada") { state.bench.id == copy.timbre.id }
+        compose.waitForIdle()
+        compose.onNodeWithText("Renomear").performClick()
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction() and hasText("Sino 2")).assertExists()
+    }
+
+    @Test
+    fun `os atalhos do teclado voltam a valer depois de dar um nome e de fechar a gaveta`() {
+        fun space() {
+            compose.waitForIdle()
+            compose.onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Spacebar) }
+        }
+        compose.onNodeWithText("Guardar").performClick()
+        compose.onNodeWithContentDescription("Cancelar").performClick()
+        space()
+        bench.waitFor("a frase tocar") { state.deck.playing.value }
+        compose.onNodeWithText("Meus").performClick()
+        compose.onNodeWithContentDescription("Fechar").performClick()
+        space()
+        bench.waitFor("a frase parar") { !state.deck.playing.value }
     }
 
     @Test

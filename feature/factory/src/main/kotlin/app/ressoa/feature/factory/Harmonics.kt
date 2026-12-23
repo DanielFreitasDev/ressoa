@@ -112,10 +112,10 @@ internal fun Harmonics(state: FactoryState, accent: () -> Color, modifier: Modif
             Modifier
                 .fillMaxSize()
                 .pointerInput(state) {
-                    val low = size.height - foot.toPx()
                     val top = TOP.toPx()
                     fun barAt(p: Offset) = (p.x / size.width * TimbreDesign.BARS).coerceIn(0f, TimbreDesign.BARS - 0.01f)
-                    fun levelAt(p: Offset) = ((low - p.y) / (low - top)).coerceIn(0f, 1f)
+                    // O tamanho se lê a cada toque: redimensionar a janela não recomeça este bloco.
+                    fun levelAt(p: Offset) = (size.height - foot.toPx()).let { low -> (low - p.y) / (low - top) }.coerceIn(0f, 1f)
                     var tapped = -1
                     var tappedAt = 0L
                     var settling: Job? = null

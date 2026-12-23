@@ -29,9 +29,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,9 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.data.UserTimbre
 import app.ressoa.design.FitText
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.Piano
 import app.ressoa.design.PlateField
-import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateHeader
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSizes
@@ -90,7 +92,8 @@ private class Naming(val timbre: UserTimbre? = null)
 @Composable
 fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val title = stringResource(R.string.factory_title)
-    val glow = rememberFactoryGlow(state)
+    // Lido na hora: o piano e o disco são peças móveis, e guardariam a luz de antes de haver frase.
+    val glow by rememberUpdatedState(rememberFactoryGlow(state))
     val accent = { glow.color.value }
     var opened by rememberSaveable { mutableStateOf(false) }
     var naming by remember { mutableStateOf<Naming?>(null) }
@@ -103,8 +106,10 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
     LaunchedEffect(Unit) {
         if (!opened && timbreId != null) state.open(timbreId)
         opened = true
-        focus.requestFocus()
     }
+    // Um campo e uma gaveta tomam o foco e o levam embora ao fechar: sem ele, os atalhos do teclado físico não valem.
+    val free = naming == null && !listing
+    LaunchedEffect(free) { if (free) focus.requestFocus() }
     BackHandler(state.varying) { state.closeRelatives() }
 
     // Girar ou dividir a tela muda as peças de lugar sem recriar nenhuma: o nome que se escreve, a rolagem e o gesto continuam.
@@ -222,7 +227,7 @@ private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -
                 onNaming(null)
             }
             BackHandler { onNaming(null) }
-            PlateField(initial, stringResource(R.string.save_name), { text = it }, done, Modifier.weight(1f))
+            key(naming) { PlateField(initial, stringResource(R.string.save_name), { text = it }, done, Modifier.weight(1f)) }
             PlateKey(stringResource(if (naming.timbre == null && state.replaces(text)) R.string.save_over else R.string.save), done)
             PlateKey("", { onNaming(null) }, description = stringResource(R.string.save_cancel), icon = RessoaIcons.Close)
         } else {
