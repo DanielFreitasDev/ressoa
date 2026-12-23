@@ -1,0 +1,42 @@
+{
+ "fonte": "123-londonderry-air",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 3120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 37680,
+   "transpoe": 2
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "56",
+   "ate": "64",
+   "em": 68400,
+   "transpoe": 2
+  }
+ ],
+ "excecoes": []
+}
