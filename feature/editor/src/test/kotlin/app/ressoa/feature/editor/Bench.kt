@@ -66,7 +66,7 @@ internal class Bench {
     fun show(role: Role) = state.show(song.tracks.indexOfFirst { it.role == role })
 
     @Composable
-    fun Screen(id: String) = EditorScreen(state, id, onBack = {}, Modifier.fillMaxSize())
+    fun Screen(id: String) = EditorScreen(state, id, onBack = {}, onShare = {}, Modifier.fillMaxSize())
 
     companion object {
         /** Quatro faixas de piano, um compasso incompleto na entrada, seções e acordes. */

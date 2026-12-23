@@ -249,7 +249,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                         }
                         entry<SettingsKey> { SettingsEntry(container, settings, onSpeaker = { backStack.add(SpeakerKey) }, onBack = ::leave) }
                         entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
-                        entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, Modifier.background(plate)) }
+                        entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, shareOwn, Modifier.background(plate)) }
                         entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, Modifier.background(plate)) }
                         entry<PlayKey> { PlayScreen(container.play, ::leave) }
                     },

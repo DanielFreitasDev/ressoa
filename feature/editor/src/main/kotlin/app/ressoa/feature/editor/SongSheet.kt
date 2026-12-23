@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,10 +25,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
+import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSheet
 import app.ressoa.design.PlateTabs
 import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
@@ -39,9 +42,9 @@ import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** O que vale para a música inteira: andamento, tom e suingue. */
+/** O que vale para a música inteira: andamento, tom, suingue e para onde ela vai. */
 @Composable
-internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>, onDismiss: () -> Unit) {
+internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>, onShare: (Song) -> Unit, onDismiss: () -> Unit) {
     val song = state.song ?: return
     PlateSheet(visible, stringResource(R.string.song_title), onDismiss, share = 0.66f) {
         Column(Modifier.fillMaxWidth().plateScroll().padding(bottom = 12.dp)) {
@@ -51,6 +54,10 @@ internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>,
                 { song.swing }, state::setSwing, stringResource(R.string.swing), "${(song.swing * 100).roundToInt()}%", { glow.value },
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), height = 54.dp, large = true,
                 onDone = state::endDrag,
+            )
+            PlateKey(
+                stringResource(R.string.share), { onDismiss(); onShare(song) },
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).heightIn(min = 52.dp), icon = RessoaIcons.Share,
             )
         }
     }

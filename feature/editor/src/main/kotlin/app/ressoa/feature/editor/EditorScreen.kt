@@ -88,7 +88,7 @@ internal enum class Sheet { TRACKS, TRACK, NEW_TRACK, SONG }
  */
 @Composable
 fun EditorScreen(
-    state: EditorState, songId: String, onBack: () -> Unit, modifier: Modifier = Modifier, onPickTimbre: (
+    state: EditorState, songId: String, onBack: () -> Unit, onShare: (Song) -> Unit, modifier: Modifier = Modifier, onPickTimbre: (
         (current: String, picked: (String) -> Unit) -> Unit
     )? = null,
 ) {
@@ -121,7 +121,7 @@ fun EditorScreen(
             Workbench(state, glow, onBack) { sheet = it }
         }
         TracksSheet(state, sheet.takeIf { it != Sheet.SONG }, glow, onPickTimbre) { sheet = null }
-        SongSheet(state, sheet == Sheet.SONG, glow) { sheet = null }
+        SongSheet(state, sheet == Sheet.SONG, glow, onShare) { sheet = null }
     }
 }
 

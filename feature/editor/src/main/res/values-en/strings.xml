@@ -88,4 +88,5 @@
     <string name="reader_previous_bar">Previous bar</string>
     <string name="reader_up">Up a semitone</string>
     <string name="reader_down">Down a semitone</string>
+    <string name="share">Share</string>
 </resources>

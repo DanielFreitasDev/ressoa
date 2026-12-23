@@ -90,4 +90,5 @@
     <string name="reader_previous_bar">Compasso anterior</string>
     <string name="reader_up">Subir meio tom</string>
     <string name="reader_down">Descer meio tom</string>
+    <string name="share">Compartilhar</string>
 </resources>
