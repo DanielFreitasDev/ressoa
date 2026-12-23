@@ -67,7 +67,7 @@ def monta() -> Arranjo:
 
     # contrabaixo: as notas presas do violoncelo; onde ele canta o tema, a fundamental do acorde
     baixo.poe([s for s in tres if s.duracao >= 1 and not c(13) <= s.inicio < c(17) and s.inicio < c(42)], transpoe=MI - 12)
-    baixo.poe([Som(c(13), F(6), 40), Som(c(15), F(3, 2), 40), Som(c(15, F(3, 2)), F(3, 2), 37), Som(c(16), F(3), 35)])
+    baixo.poe([Som(c(13), F(6), 44), Som(c(15), F(3, 2), 44), Som(c(15, F(3, 2)), F(3, 2), 37), Som(c(16), F(3), 35)])
     baixo.poe([Som(c(42), F(9, 2), 40)])
 
     for k, tipo, rotulo in [(1, "INTRO", "A flauta acorda"), (5, "A", "O oboé responde"), (9, "B", "Mais luz"), (13, "B", "A luz se espalha"),
