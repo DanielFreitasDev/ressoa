@@ -191,23 +191,21 @@ class MatterEffectsTest {
     @Test
     fun `cada quadro cabe no tempo e a qualidade menor custa menos`() {
         for (id in effects) {
-            val spent = listOf(1f, 0.3f).map { quality ->
-                play(TestSongs.electronic()).use { source ->
-                    // Um efeito em AGSL alivia por fora: o celular o desenha em uma tela menor e estica (`ShaderLayer`).
-                    val scale = if (Effects.isShader(id)) 0.4f + 0.6f * quality else 1f
-                    Scene(id, StageTheme.LIGHT, (1440 * scale).toInt(), (3120 * scale).toInt()).use { scene ->
-                        scene.settings.quality = quality
-                        source.act("seek", "18")
-                        GpuClock().use { clock ->
-                            repeat(180) {
-                                val frame = source.next(STEP)
-                                clock.measure { scene.draw(frame) }
-                            }
-                            clock.median
-                        }
-                    }
+            // As duas desenham o mesmo quadro, uma atrás da outra: outro programa na placa atrasa as duas igual.
+            val scenes = listOf(1f, 0.3f).map { quality ->
+                // Um efeito em AGSL alivia por fora: o celular o desenha em uma tela menor e estica (`ShaderLayer`).
+                val scale = if (Effects.isShader(id)) 0.4f + 0.6f * quality else 1f
+                val scene = Scene(id, StageTheme.LIGHT, (1440 * scale).toInt(), (3120 * scale).toInt())
+                scene.apply { settings.quality = quality } to GpuClock()
+            }
+            play(TestSongs.electronic()).use { source ->
+                source.act("seek", "18")
+                repeat(180) {
+                    val frame = source.next(STEP)
+                    for ((scene, clock) in scenes) clock.measure { scene.draw(frame) }
                 }
             }
+            val spent = scenes.map { (scene, clock) -> clock.median.also { clock.close(); scene.close() } }
             println("$id: %.2f ms inteiro, %.2f ms no mínimo".format(spent[0], spent[1]))
             assertTrue(spent[0] < 4.0, "$id leva ${spent[0]} ms por quadro")
             assertTrue(spent[1] < spent[0] * 0.92, "$id não alivia com a qualidade menor: $spent")
