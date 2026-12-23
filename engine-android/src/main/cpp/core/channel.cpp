@@ -121,8 +121,10 @@ void Channel::compute(bool jump) {
   const float push = std::max(2.0f * drive + 12.0f * drive * drive, 1.0e-3f);
   // Volta ao volume que um som de -9 dBFS tinha antes de distorcer.
   constexpr float kReference = 0.35f;
+  // Guardado já multiplicado pelo empurrão: sozinho, ele vai de 1000 a 1 enquanto a distorção entra, e a reta entre
+  // dois passos passaria longe da curva.
   put(push_, push);
-  put(makeup_, kReference / softClip(kReference * push));
+  put(makeup_, push * kReference / softClip(kReference * push));
   put(driven_, std::min(1.0f, drive * 50.0f));
 
   put(toReverb_, step(reverb_));
@@ -145,7 +147,7 @@ void Channel::wake() {
     s->jump(s->target());
   }
   low_.state = high_.state = {};
-  saturator_.reset();
+  saturating_ = false;
   monoBass_.clear();
   compute(true);
 }
@@ -175,14 +177,16 @@ void Channel::process(Bus in, bool active, const float* duck, const MixBus& out,
 
   if (low_.active()) filter<true>(low_, x.data(), at, n);
   else low_.state = {};
-  if (driven_.from > 0.0f || driven_.to > 0.0f) {
+  const bool driven = driven_.from > 0.0f || driven_.to > 0.0f;
+  if (driven) {
+    if (!saturating_) saturator_.start(x[0], push_.at(at), makeup_.at(at) / push_.at(at));
     for (int i = 0; i < n; ++i) {
       Pair& v = x[static_cast<size_t>(i)];
-      v += (saturator_.tick(v, push_.at(at + i), makeup_.at(at + i)) - v) * driven_.at(at + i);
+      const float push = push_.at(at + i);
+      v += (saturator_.tick(v, push, makeup_.at(at + i) / push) - v) * driven_.at(at + i);
     }
-  } else {
-    saturator_.reset();
   }
+  saturating_ = driven;
   if (high_.active()) {
     filter<false>(high_, x.data(), at, n);
     if (!trim_.still() || trim_.to != 1.0f) {

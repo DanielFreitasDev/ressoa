@@ -70,7 +70,7 @@ class Channel {
   Ramp left_, right_, push_, makeup_, driven_, toReverb_, toDelay_, toChorus_, depth_, together_, trim_;
   Saturator saturator_;
   MonoBass monoBass_;
-  bool asleep_ = true;
+  bool asleep_ = true, saturating_ = false;
   int quiet_ = 0;
 };
 

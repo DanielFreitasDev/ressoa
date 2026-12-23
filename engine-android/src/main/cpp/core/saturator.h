@@ -14,7 +14,12 @@ using Pair = float __attribute__((vector_size(8)));
 
 class Saturator {
  public:
-  void reset() { up_ = down_ = {}; }
+  // Entra em cena como se já viesse tocando `x`: partir do zero faria os filtros cantarem no limite da faixa.
+  void start(Pair x, float push, float level) {
+    const Pair y = curve(x * push) * level;
+    for (auto& path : up_) path.fill({x, x});
+    for (auto& path : down_) path.fill({y, y});
+  }
 
   // `push` empurra o som contra a curva; `level` devolve o volume. Os dois já vêm suavizados.
   Pair tick(Pair x, float push, float level) {

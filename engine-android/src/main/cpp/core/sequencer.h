@@ -80,6 +80,7 @@ class Sequencer {
   int32_t detour(int32_t tick);
   void finish(int64_t now);
   void automate(double tick);
+  void apply(int track, Control control, float internal);  // bend e modulação vão para as vozes; o resto, para a mesa
   void push(int64_t now, EventType type, int channel, int id, float a, float b, float c);
   void tellSection(int64_t now, int index);
   void click(bool strong);

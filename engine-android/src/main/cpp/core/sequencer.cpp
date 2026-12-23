@@ -38,19 +38,16 @@ const Score* Sequencer::load(int64_t now, const Score* score) {
   toldSection_ = -1;
   countLeft_ = 0;
   for (int t = 0; t < kTracks; ++t) {
-    static constexpr ScoreSource::Track kBlank{};
     const auto at = static_cast<size_t>(t);
     const bool used = score != nullptr && at < score->tracks.size();
     for (int c = 0; c < kControls; ++c) {
       const auto control = static_cast<Control>(c);
       const auto k = static_cast<size_t>(c);
-      mixer_.channel(t).set(control, used ? score->tracks[at].fixed[k] : toInternal(control, kBlank.fixed[k]));
+      apply(t, control, used ? score->tracks[at].fixed[k] : toInternal(control, 0.0f));
     }
     automated_[at] = used ? score->tracks[at].automated : 0;
     setTrackOn(t, true);
     notes_.setLegato(t, used && score->tracks[at].legato);
-    notes_.setBend(t, 0.0f);
-    notes_.setModulation(t, 0.0f);
   }
   if (score != nullptr) {
     for (int p = 0; p < kMasterParams; ++p) mixer_.setMaster(static_cast<MasterParam>(p), score->master[static_cast<size_t>(p)]);
@@ -186,7 +183,10 @@ void Sequencer::setTrackOn(int track, bool on) {
 
 void Sequencer::setControl(int track, Control control, float value) {
   if (track < 0 || track >= kTracks || (automated_[static_cast<size_t>(track)] & (1u << static_cast<int>(control))) != 0) return;
-  value = toInternal(control, value);
+  apply(track, control, toInternal(control, value));
+}
+
+void Sequencer::apply(int track, Control control, float value) {
   if (control == Control::Bend) notes_.setBend(track, value);
   else if (control == Control::Modulation) notes_.setModulation(track, value);
   else mixer_.channel(track).set(control, value);
@@ -436,9 +436,7 @@ void Sequencer::automate(double tick) {
       const auto& a = *(next - 1);
       v = a.value + (next->value - a.value) * static_cast<float>((tick - a.tick) / (next->tick - a.tick));
     }
-    if (lane.target == Control::Bend) notes_.setBend(lane.track, v);
-    else if (lane.target == Control::Modulation) notes_.setModulation(lane.track, v);
-    else mixer_.channel(lane.track).set(lane.target, v);
+    apply(lane.track, lane.target, v);
   }
 }
 
