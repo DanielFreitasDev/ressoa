@@ -30,6 +30,9 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
     private var wanted = ToneSettings()
     private var ramp = 1f
     private var borrowed: ToneSettings? = null
+
+    /** O último som que a Caixinha pôs no motor. Se ele ainda está lá, ninguém mais mexeu, e o de antes pode voltar. */
+    private var placed: ToneSettings? = null
     private var changing: Job? = null
 
     /** Falso no meio de uma medida: depois de uma ligação, por exemplo, uma varredura que voltasse sozinha não mediria nada. */
@@ -51,7 +54,12 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
     fun retune(settings: ToneSettings, title: String) {
         wanted = settings
         _now.value = NowPlaying(title)
-        if (borrowed != null && _playing.value) engine.setTone(settings)
+        if (borrowed != null && _playing.value) place(settings)
+    }
+
+    private fun place(settings: ToneSettings) {
+        placed = settings
+        engine.setTone(settings)
     }
 
     fun stop() {
@@ -66,7 +74,7 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
             // A rampa só vale para um som que começa do silêncio.
             silence()
             if (borrowed == null) borrowed = engine.tone.value
-            engine.setTone(wanted)
+            place(wanted)
             engine.setToneRamp(ramp)
             engine.playTone(true)
         }
@@ -81,7 +89,7 @@ internal class SpeakerTone(private val hub: SoundHub, private val scope: Corouti
             // Trocar de som antes do silêncio faria a nota escorregar no finzinho.
             silence()
             val before = borrowed ?: return@launch
-            if (engine.tone.value == wanted) engine.setTone(before)
+            if (engine.tone.value == placed) engine.setTone(before)
             borrowed = null
         }
     }

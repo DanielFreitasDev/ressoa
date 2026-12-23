@@ -185,6 +185,20 @@ class SpeakerStateTest {
     }
 
     @Test
+    fun `mexer na frequencia enquanto o som se apaga ainda devolve o som da pessoa`() {
+        val rig = open()
+        val mine = ToneSettings(listOf(ToneVoice(hz = 440.0)))
+        rig.hub.engine.setTone(mine)
+        rig.state.open(SpeakerTab.SHAKE)
+        rig.state.toggleShake()
+        rig.pass(2.0)
+        rig.state.toggleShake()
+        rig.state.stepShake(1.0)
+        rig.pass(1.0)
+        assertEquals(mine, rig.hub.engine.tone.value)
+    }
+
+    @Test
     fun `som interrompido no meio encerra a medida`() {
         val rig = open()
         rig.state.toggleMeasuring()
