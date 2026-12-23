@@ -82,5 +82,11 @@ object RessoaIcons {
     val List by icon("Lista", line("M4 6.4h16 M4 12h16 M4 17.6h10"))
     val Folder by icon("Arquivos", line("M3.8 18.6V6h5.6l2 2.4h8.8v10.2z M12 11.2v5 M9.5 13.7h5"))
     val Section by icon("Trecho", line("M5.4 5v14 M18.6 5v14 M8.4 12h7.2 M13.2 9.4l2.6 2.6-2.6 2.6"))
+    val Copy by icon("Copiar", line("M8.6 8.6h10.8v10.8H8.6z M15.4 5V4.6H4.6v10.8H5"))
+    val Paste by icon("Colar", line("M8 5.6H5.4v13.8h13.2V5.6H16 M8.6 3.8h6.8v3.6H8.6z M12 10.6v5.6 M9.6 13.8l2.4 2.4 2.4-2.4"))
+    val Duplicate by icon("Duplicar", line("M4.4 5v14 M4.4 8.6h6.2v6.8H4.4 M13.4 8.6h6.2v6.8h-6.2z M19.6 5v14"))
+    val Mixer by icon("Faixas", line("M6 4.6v14.8 M12 4.6v14.8 M18 4.6v14.8 M4 14.6h4 M10 8.4h4 M16 12.2h4"))
+    val Metronome by icon("Andamento", line("M9 4.4h6l3 15.2H6z M12 15.6L17.4 6.8 M7 15.6h10"))
+    val Rename by icon("Renomear", line("M4 18.8h16 M5.6 14.4l8.8-8.8 2.6 2.6-8.8 8.8H5.6z"))
     val Save by icon("Salvar", line("M5 5h11l3 3v11H5z M8.4 5v4.6h6V5 M8.4 19v-5.4h7.2V19"))
 }
