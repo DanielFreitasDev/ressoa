@@ -49,6 +49,8 @@ import app.ressoa.engine.OutputParam
 import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
 import app.ressoa.songs.CatalogSong
+import app.ressoa.sound.ui.rememberMelody
+import app.ressoa.sound.ui.ticksIn
 import app.ressoa.theory.SectionKind
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.compose.Styles
@@ -139,7 +141,7 @@ private fun Divider() {
 internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
     val m = Ressoa.material
     val song = deck.song ?: return
-    val transport by state.player.state.collectAsStateWithLifecycle()
+    val transport by state.deck.transport.collectAsStateWithLifecycle()
     val group = stringResource(R.string.panel_layers)
     val layers = remember(song) {
         Layer.entries.filter { it.isIn(song) }.map { layer -> layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles }) }
@@ -161,20 +163,20 @@ internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
 /** Velocidade, tom e o trecho que se repete, marcado na fita. */
 @Composable
 internal fun TempoPanel(state: SongsState, deck: DeckState, accent: State<Color>) {
-    val transport by state.player.state.collectAsStateWithLifecycle()
+    val transport by state.deck.transport.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         // Cada metade do curso dobra: 50% à esquerda, 100% no meio, 200% à direita.
         Fader(
-            { (log2(transport.speed).toFloat() + 1) / 2 }, { state.player.setSpeed((2.0.pow(it * 2.0 - 1) * 100).roundToInt() / 100.0) },
+            { (log2(transport.speed).toFloat() + 1) / 2 }, { state.deck.setSpeed((2.0.pow(it * 2.0 - 1) * 100).roundToInt() / 100.0) },
             stringResource(R.string.tempo_speed), "${(transport.speed * 100).roundToInt()}%", { accent.value }, Modifier.weight(1f), center = true,
         )
         Fader(
-            { (transport.transpose + 12) / 24f }, { state.player.setTranspose((it * 24).roundToInt() - 12) },
+            { (transport.transpose + 12) / 24f }, { state.deck.setTranspose((it * 24).roundToInt() - 12) },
             stringResource(R.string.tempo_key), signed(transport.transpose), { accent.value }, Modifier.weight(1f), center = true,
         )
         val on = transport.loop != null
         PlateKey(
-            stringResource(R.string.tempo_section), { if (on) state.player.clearLoop() else loopHere(state, deck) }, Modifier.width(104.dp),
+            stringResource(R.string.tempo_section), { if (on) state.deck.clearLoop() else loopHere(state, deck) }, Modifier.width(104.dp),
             stringResource(if (on) R.string.tempo_section_off else R.string.tempo_section_on), RessoaIcons.Section, on, accent = { accent.value },
         )
     }
@@ -184,16 +186,16 @@ internal fun TempoPanel(state: SongsState, deck: DeckState, accent: State<Color>
 private fun loopHere(state: SongsState, deck: DeckState) {
     val song = deck.song ?: return
     val bars = TempoMap(song).barStarts(song.lengthTicks) + song.lengthTicks
-    val tick = state.player.position.value.tick
+    val tick = state.deck.place.value.tick
     val marks = song.sections.map { it.tick }.sorted() + song.lengthTicks
     val from = marks.lastOrNull { it <= tick } ?: 0
     val to = marks.firstOrNull { it > tick } ?: song.lengthTicks
     // Música sem seções, ou com uma só: quatro compassos a partir do atual.
     if (from == 0 && to == song.lengthTicks) {
         val bar = bars.indexOfLast { it <= tick }.coerceIn(0, bars.lastIndex - 1)
-        state.player.setLoop(bars[bar], bars[(bar + 4).coerceAtMost(bars.lastIndex)])
+        state.deck.setLoop(bars[bar], bars[(bar + 4).coerceAtMost(bars.lastIndex)])
     } else {
-        state.player.setLoop(from, to)
+        state.deck.setLoop(from, to)
     }
 }
 
@@ -202,9 +204,9 @@ private fun signed(value: Int) = if (value > 0) "+$value" else if (value < 0) "�
 /** O piano com as teclas da melodia clareando um pouco antes da hora. */
 @Composable
 internal fun AlongPanel(state: SongsState) {
-    val line = rememberMelody(state)
-    val transport by state.player.state.collectAsStateWithLifecycle()
-    val position = state.player.position.collectAsStateWithLifecycle()
+    val line = rememberMelody(state.deck)
+    val transport by state.deck.transport.collectAsStateWithLifecycle()
+    val position = state.deck.place.collectAsStateWithLifecycle()
     val shift = transport.transpose
     val none = remember { FloatArray(128) }
     val lights by remember(line, shift, transport.playing) {
@@ -248,7 +250,7 @@ internal fun AboutPanel(song: CatalogSong) {
 /** Mesa de pista: grave, agudo e filtro, compassos que se repetem e o atalho para o drop. */
 @Composable
 internal fun LivePanel(state: SongsState, accent: State<Color>) {
-    val transport by state.player.state.collectAsStateWithLifecycle()
+    val transport by state.deck.transport.collectAsStateWithLifecycle()
     val color = { accent.value }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
         LiveFaders(state, color, Modifier.weight(1f))
@@ -256,13 +258,13 @@ internal fun LivePanel(state: SongsState, accent: State<Color>) {
             for (bars in listOf(1, 2, 4)) {
                 val on = transport.repeatBars == bars
                 PlateKey(
-                    "$bars", { state.player.repeat(if (on) 0 else bars) }, Modifier.width(48.dp).fillMaxHeight(), stringResource(R.string.live_repeat, bars),
+                    "$bars", { state.deck.repeat(if (on) 0 else bars) }, Modifier.width(48.dp).fillMaxHeight(), stringResource(R.string.live_repeat, bars),
                     selected = on, accent = color, style = RessoaType.key,
                 )
             }
             val rising = transport.sectionKind == SectionKind.BUILD || transport.sectionKind == SectionKind.BREAK
             PlateKey(
-                stringResource(R.string.live_drop), { state.player.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(), icon = RessoaIcons.Down, selected = rising, accent = color,
+                stringResource(R.string.live_drop), { state.deck.jumpToDrop() }, Modifier.weight(1f).fillMaxHeight(), icon = RessoaIcons.Down, selected = rising, accent = color,
             )
         }
     }

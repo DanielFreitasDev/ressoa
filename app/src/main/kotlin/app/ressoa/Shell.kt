@@ -70,13 +70,24 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.ThemeChoice
 import app.ressoa.design.isWide
 import app.ressoa.design.stageTouch
+import app.ressoa.feature.create.CreateMini
+import app.ressoa.feature.create.CreateScreen
+import app.ressoa.feature.editor.EditorScreen
+import app.ressoa.feature.factory.FactoryScreen
 import app.ressoa.feature.frequency.FrequencyScreen
 import app.ressoa.feature.frequency.rememberFrequencyGlow
+import app.ressoa.feature.notes.NotesScreen
+import app.ressoa.feature.notes.rememberNotesGlow
+import app.ressoa.feature.play.PlayScreen
 import app.ressoa.feature.settings.SettingsLinks
 import app.ressoa.feature.settings.SettingsScreen
 import app.ressoa.feature.songs.MiniPlayer
 import app.ressoa.feature.songs.SongsScreen
 import app.ressoa.feature.songs.rememberSongGlow
+import app.ressoa.feature.speaker.SpeakerScreen
+import app.ressoa.share.ShareSheet
+import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Song
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
@@ -91,6 +102,12 @@ import kotlinx.serialization.Serializable
 
 /** Telas que se abrem por cima das áreas, sem o alto e a barra de baixo. */
 @Serializable data object SettingsKey : NavKey
+@Serializable data object SpeakerKey : NavKey
+@Serializable data class EditorKey(val songId: String) : NavKey
+@Serializable data class FactoryKey(val timbreId: String? = null) : NavKey
+
+/** A área da criança: tela cheia, sem nada do resto do app. */
+@Serializable data object PlayKey : NavKey
 
 private val areas = listOf<NavKey>(FrequencyKey, NotesKey, CreateKey, SongsKey)
 
@@ -120,16 +137,22 @@ private fun androidReducesMotion(): Boolean {
 private fun Shell(container: AppContainer, settings: Settings) {
     val backStack = rememberNavBackStack(FrequencyKey)
     var full by rememberSaveable { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf<Song?>(null) }
     val songs = container.songs
+    val create = container.create
     val toneGlow = rememberFrequencyGlow(container.frequency)
+    val notesGlow = rememberNotesGlow(container.notes)
+    val createGlow = rememberDeckGlow(create.deck)
     val songGlow = rememberSongGlow(songs)
     val source by container.hub.current.collectAsStateWithLifecycle()
     val songIsOn = songs.owns(source)
+    val createIsOn = create.owns(source)
+    val here = backStack.last()
     // A barra acende com a nota do que está soando, seja qual for a área aberta.
-    val glow = if (songIsOn) songGlow else toneGlow.color
+    val glow = if (here == NotesKey) notesGlow else if (songIsOn) songGlow else if (createIsOn) createGlow else toneGlow.color
     val area = areas.indexOf(backStack.lastOrNull { it in areas }).coerceAtLeast(0)
-    val inArea = backStack.last() in areas
-    val inSongs = backStack.last() == SongsKey
+    val inArea = here in areas
+    val inSongs = here == SongsKey
     val tabs = listOf(
         AreaTab(stringResource(R.string.area_frequency), RessoaIcons.Frequency),
         AreaTab(stringResource(R.string.area_notes), RessoaIcons.Notes),
@@ -146,17 +169,21 @@ private fun Shell(container: AppContainer, settings: Settings) {
         if (key != FrequencyKey) backStack.add(key)
     }
 
+    fun leave() {
+        backStack.removeLastOrNull()
+    }
+
     val mini: @Composable () -> Unit = {
-        AnimatedVisibility(
-            inArea && songIsOn && !(inSongs && songs.open), enter = expandVertically(tween(220)) + fadeIn(tween(220)), exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-        ) {
+        MiniSlot(inArea && songIsOn && !(inSongs && songs.open)) {
             MiniPlayer(songs, songGlow, onOpen = {
                 open(areas.indexOf(SongsKey))
                 songs.open = true
             })
         }
+        MiniSlot(inArea && createIsOn && here != CreateKey) { CreateMini(create, createGlow, onOpen = { open(areas.indexOf(CreateKey)) }) }
     }
 
+    val plate = Ressoa.material.plate
     // A lista de músicas é texto do começo ao fim: a placa cobre o palco enquanto ela está aberta.
     PlateCover(inSongs && !songs.open)
     FullScreenBars(full)
@@ -168,16 +195,29 @@ private fun Shell(container: AppContainer, settings: Settings) {
                 NavDisplay(
                     backStack = backStack,
                     modifier = modifier,
-                    onBack = { backStack.removeLastOrNull() },
+                    onBack = ::leave,
                     transitionSpec = { crossfade() },
                     popTransitionSpec = { crossfade() },
                     predictivePopTransitionSpec = { crossfade() },
                     entryProvider = entryProvider {
                         entry<FrequencyKey> { FrequencyScreen(container.frequency, toneGlow, onFullScreen = { full = true }, onToNote = {}) }
-                        entry<NotesKey> { Spacer(Modifier.fillMaxSize()) }
-                        entry<CreateKey> { Spacer(Modifier.fillMaxSize()) }
+                        entry<NotesKey> {
+                            NotesScreen(
+                                container.notes, notesGlow, onFullScreen = { full = true },
+                                onToCreate = { open(areas.indexOf(CreateKey)) }, onFactory = { backStack.add(FactoryKey()) },
+                            )
+                        }
+                        entry<CreateKey> {
+                            CreateScreen(
+                                create, createGlow, onFullScreen = { full = true }, onEdit = { backStack.add(EditorKey(it)) }, onShare = { sharing = it },
+                            )
+                        }
                         entry<SongsKey> { SongsScreen(songs, songGlow, onFullScreen = { full = true }) }
-                        entry<SettingsKey> { SettingsEntry(container, settings, onBack = { backStack.removeLastOrNull() }) }
+                        entry<SettingsKey> { SettingsEntry(container, settings, onSpeaker = { backStack.add(SpeakerKey) }, onBack = ::leave) }
+                        entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
+                        entry<EditorKey> { EditorScreen(container.editor, it.songId, ::leave, Modifier.background(plate)) }
+                        entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, Modifier.background(plate)) }
+                        entry<PlayKey> { PlayScreen(container.play, ::leave) }
                     },
                 )
             }
@@ -201,6 +241,14 @@ private fun Shell(container: AppContainer, settings: Settings) {
         }
     }
     if (full) FullStage { full = false }
+    ShareSheet(sharing, onDismiss = { sharing = null })
+}
+
+@Composable
+private fun MiniSlot(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible, enter = expandVertically(tween(220)) + fadeIn(tween(220)), exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
+    ) { content() }
 }
 
 @Composable
@@ -213,11 +261,11 @@ private fun PlateCover(on: Boolean) {
 private fun crossfade(): ContentTransform = fadeIn(tween(200)) togetherWith fadeOut(tween(120))
 
 @Composable
-private fun SettingsEntry(container: AppContainer, settings: Settings, onBack: () -> Unit) {
+private fun SettingsEntry(container: AppContainer, settings: Settings, onSpeaker: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val speakers by remember { container.data.speakers.observe() }.collectAsStateWithLifecycle(emptyList())
     val links = SettingsLinks(
-        back = onBack, speaker = {}, credits = {},
+        back = onBack, speaker = onSpeaker, credits = {},
         language = {
             context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
         },
@@ -233,8 +281,8 @@ private fun TopBar(onOpen: (NavKey) -> Unit) {
         Text("Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START), style = RessoaType.wordmark, color = m.grain)
         Spacer(Modifier.weight(1f))
         Row(Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.END)) {
-            TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) {}
-            TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) {}
+            TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) { onOpen(SpeakerKey) }
+            TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) { onOpen(PlayKey) }
             TopButton(RessoaIcons.Settings, stringResource(R.string.open_settings)) { onOpen(SettingsKey) }
         }
     }

@@ -73,7 +73,6 @@
     <string name="sleep_off">Não parar</string>
     <string name="sleep_left">%1$d min</string>
     <string name="sleep_left_spoken">O som para em %1$d minutos. Toque para mudar.</string>
-    <string name="mini_open">Abrir o tocador</string>
     <string name="shelf_phone">Do meu celular</string>
     <string name="phone_empty">Músicas guardadas no celular tocam aqui com os efeitos e com o grave da sua caixinha.</string>
     <string name="phone_choose">Escolher arquivos</string>

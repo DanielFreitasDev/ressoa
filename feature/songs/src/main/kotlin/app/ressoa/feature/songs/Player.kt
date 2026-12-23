@@ -83,9 +83,9 @@ import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.visual.android.rememberStageIsland
 import app.ressoa.visual.android.stageIsland
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlinx.coroutines.delay
 
 /** O que está aberto: uma música em notas ou um arquivo do celular. */
 @Composable
@@ -273,11 +273,11 @@ private fun SongTape(state: SongsState, deck: DeckState, glow: State<Color>) {
     val english = Ressoa.english
     val song = deck.song ?: deck.original
     val shape = remember(song, english) { song?.let { SongShape.of(it, english) } ?: SongShape(FloatArray(1), FloatArray(1), emptyList()) }
-    val position = state.player.position.collectAsStateWithLifecycle()
-    val transport by state.player.state.collectAsStateWithLifecycle()
+    val position = state.deck.place.collectAsStateWithLifecycle()
+    val transport by state.deck.transport.collectAsStateWithLifecycle()
     val loop = remember(song, transport.loop) { song?.let { s -> transport.loop?.let { LoopScale(s).fraction(it) } } }
     Tape(shape, { position.value.seconds }, song?.seconds ?: 0.0, state.deck, glow, loop) { range ->
-        song?.let { LoopScale(it).ticks(range) }?.let { state.player.setLoop(it.first, it.last + 1) }
+        song?.let { LoopScale(it).ticks(range) }?.let { state.deck.setLoop(it.first, it.last + 1) }
     }
 }
 

@@ -11,6 +11,7 @@ dependencies {
     "implementation"(project(":visual"))
     "implementation"(project(":visual-android"))
     "implementation"(project(":design"))
+    "implementation"(project(":sound-ui"))
     "testImplementation"(project(":shots"))
 }
 

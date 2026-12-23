@@ -52,6 +52,7 @@ import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
 import app.ressoa.songs.CatalogSong
 import app.ressoa.songs.SongCategory
+import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.theory.Note
 
 /** A lista gravada na placa: uma aba por família de músicas e uma linha por música, com o contorno do tema no lugar da capa. */
@@ -65,7 +66,7 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
     // A última favorita saiu: a aba dela some, e a lista volta para a primeira.
     LaunchedEffect(shelves) { if (state.shelf !in shelves) state.shelf = shelves.first() }
     val shelf = state.shelf.takeIf { it in shelves } ?: shelves.first()
-    val progress = songProgress(state)
+    val progress = rememberDeckProgress(state.deck)
     Column(modifier.fillMaxSize()) {
         PlateTabs(
             shelves.map { shelfName(it) }, shelves.indexOf(shelf), { state.shelf = shelves[it] }, { glow.value },
@@ -96,15 +97,6 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
 }
 
 private val NOWHERE = { 0f }
-
-/** Quanto da música aberta já passou, de 0 a 1. */
-@Composable
-internal fun songProgress(state: SongsState): () -> Float {
-    val position = state.player.position.collectAsStateWithLifecycle()
-    val deck by state.deck.state.collectAsStateWithLifecycle()
-    val total = remember(deck.song) { deck.song?.seconds ?: 0.0 }
-    return remember(total) { { if (total > 0) (position.value.seconds / total).toFloat().coerceIn(0f, 1f) else 0f } }
-}
 
 @Composable
 private fun shelfName(shelf: Shelf): String = stringResource(

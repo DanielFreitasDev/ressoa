@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mini_open">Open the player</string>
+    <string name="mini_play">Play</string>
+    <string name="mini_pause">Pause</string>
+    <string name="mini_next">Next song</string>
+</resources>

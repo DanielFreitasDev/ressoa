@@ -14,7 +14,6 @@ import app.ressoa.data.RessoaData
 import app.ressoa.data.SongOrigin
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.OutputParam
-import app.ressoa.engine.SongPlayer
 import app.ressoa.playback.Cue
 import app.ressoa.playback.Deck
 import app.ressoa.playback.FileDeck
@@ -59,8 +58,6 @@ class SongsState(
     /** Onde a caixinha em uso mais treme, em Hz. */
     private val shakeHz: () -> Double,
 ) {
-    val player: SongPlayer get() = hub.engine.song
-
     /** Vazia até o catálogo ser lido, um instante depois de o app abrir. */
     var songs by mutableStateOf<List<CatalogSong>>(emptyList())
         private set

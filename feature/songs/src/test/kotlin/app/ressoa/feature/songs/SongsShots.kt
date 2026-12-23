@@ -119,10 +119,10 @@ class SongsShots {
     @Test
     fun `mais devagar, mais agudo e com um trecho que se repete`() {
         play(ELISE, 24.0, PlayerPanel.TEMPO)
-        state.player.setSpeed(0.8)
-        state.player.setTranspose(2)
+        state.deck.setSpeed(0.8)
+        state.deck.setTranspose(2)
         val bars = TempoMap(state.deck.state.value.song!!).barStarts(state.deck.state.value.song!!.lengthTicks)
-        state.player.setLoop(bars[8], bars[16])
+        state.deck.setLoop(bars[8], bars[16])
         shoot("andamento")
     }
 

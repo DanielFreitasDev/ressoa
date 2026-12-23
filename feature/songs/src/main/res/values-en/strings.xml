@@ -73,7 +73,6 @@
     <string name="sleep_off">Do not stop</string>
     <string name="sleep_left">%1$d min</string>
     <string name="sleep_left_spoken">The sound stops in %1$d minutes. Tap to change.</string>
-    <string name="mini_open">Open the player</string>
     <string name="shelf_phone">On my phone</string>
     <string name="phone_empty">Music stored on your phone plays here with the effects and with your speaker’s bass.</string>
     <string name="phone_choose">Choose files</string>

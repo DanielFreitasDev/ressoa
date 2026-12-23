@@ -9,9 +9,15 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
 import app.ressoa.engine.SoundBank
+import app.ressoa.feature.create.CreateState
+import app.ressoa.feature.editor.EditorState
+import app.ressoa.feature.factory.FactoryState
 import app.ressoa.feature.frequency.FrequencyState
 import app.ressoa.feature.frequency.shortHz
+import app.ressoa.feature.notes.NotesState
+import app.ressoa.feature.play.PlayState
 import app.ressoa.feature.songs.SongsState
+import app.ressoa.feature.speaker.SpeakerState
 import app.ressoa.playback.FileDeck
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.PhoneAudio
@@ -71,9 +77,17 @@ class AppContainer(app: RessoaApp) {
 
     /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
     private var shakeHz = DEFAULT_SHAKE_HZ
-    private val deck = SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, { shakeHz }, SandPicture::cover)
     private val phone = PhoneAudio(app, scope)
-    val songs = SongsState(hub, deck, FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, { shakeHz })
+    val songs = SongsState(hub, songDeck(), FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, { shakeHz })
+
+    /** A música em que a pessoa trabalha: a mesma em Criar e no editor. */
+    private val workbench = songDeck()
+    val create = CreateState(hub, workbench, data, scope)
+    val editor = EditorState(hub, workbench, data, scope)
+    val notes = NotesState(hub, data, scope)
+    val factory = FactoryState(hub, data, scope)
+    val play = PlayState(hub, data, scope)
+    val speaker = SpeakerState(app, hub, data, scope)
 
     /** O que a tela bloqueada e os botões da caixinha comandam. */
     val sessionPlayer by lazy { SessionPlayer(hub, scope) }
@@ -120,6 +134,9 @@ class AppContainer(app: RessoaApp) {
             }
         })
     }
+
+    private fun songDeck() =
+        SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, { shakeHz }, SandPicture::cover)
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
     private fun keepSounding(app: RessoaApp) {
