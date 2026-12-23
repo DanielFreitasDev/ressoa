@@ -17,9 +17,9 @@ def c(n: int) -> F:
 HARMONIA = ("G | C/G | D7/G | G | Em | A7/C# | D | Em | A7 | D | G#dim/G# | Am/C | D#dim | Em/G | D7/F# | G7 | C/G | D7/G | G | "
             "A7/C# | D7/C | D7/C | D7 | D7 | D7 G | G/D C#dim | A7 | D | D7 | D7/C | D7/A | D | D | D7 | D7 | D | D | D7 | "
             "G/D | D7sus4 | D7 | G")
-# compasso: a nota (ou as duas metades) do contrabaixo, sempre abaixo do solo. No 22 o violoncelo desce ao Dó e fica só.
+# compasso: a nota (ou as duas metades) do contrabaixo, abaixo do solo; no 21 os dois se juntam no Dó. No 22 o violoncelo desce ao Dó e fica só.
 GRAVES = {5: [28], 6: [33], 7: [38], 8: [28], 9: [33], 10: [38], 11: [32], 12: [33], 13: [39], 14: [40, 33], 15: [38], 16: [31],
-          17: [31], 18: [31], 19: [31], 20: [33], 21: [33], 24: [38], 25: [38, 31], 26: [38, 33], 27: [33], 28: [38, 33]}
+          17: [31], 18: [31], 19: [31], 20: [33], 21: [36], 24: [38], 25: [38, 31], 26: [38, 33], 27: [33], 28: [38, 33]}
 FINAL, FIM = c(42), c(44)
 
 
@@ -82,4 +82,5 @@ def monta() -> Arranjo:
     a.desliza(c(31), c(36), 80)
     a.desliza(c(37), c(39), 72)
     a.desliza(c(40) + 2, FINAL, 48)
+    a.andamento(a.fim - 8, 100)  # o acorde escrito enche dois compassos: devagar, ele se arrastaria por 9 s
     return a

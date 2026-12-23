@@ -72,4 +72,5 @@ def monta() -> Arranjo:
     a.andamento(barra(62), 112)
     a.andamento(barra(65), 115)
     a.desliza(barra(81), barra(81) + 3, 72)
+    a.andamento(a.fim - 2, 45)  # segura o último acorde
     return a

@@ -61,8 +61,8 @@ def monta() -> Arranjo:
             trompa.poe([Som(c(n), dura, topo)])
         if 24 <= n <= 32:
             violino.poe([Som(c(n), dura, topo + 12)])
-        if n >= 12 and n not in (33, 34):
-            fundo.poe([Som(c(n), dura, grave - 12 if grave >= 40 else grave)])
+        if n >= 5 and n not in (33, 34):  # antes do violino, só uma sombra embaixo do violoncelo
+            fundo.poe([Som(c(n), dura, grave - 12 if grave >= 40 else grave, 0 if n >= 12 else -6)])
         if 28 <= n <= 32:
             brilho.poe([Som(s.inicio, F(1), s.altura + 24, -3) for s in compasso if s.inicio % 2 == 1])
     violino.poe([Som(c(35), F(7), 76)])
@@ -83,4 +83,5 @@ def monta() -> Arranjo:
         a.respira(c(n), 0.92)
     a.respira(c(32), 0.85, F(2))
     a.desliza(c(33), c(35), 52)
+    a.acorde_final(4.6)
     return a

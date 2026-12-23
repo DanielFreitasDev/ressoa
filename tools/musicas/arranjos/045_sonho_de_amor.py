@@ -89,7 +89,10 @@ def monta() -> Arranjo:
     # cadência: a harpa, sozinha
     harpa.poe([s for s in le(AGUDOS, 2) if s.inicio < CADENCIA + 11], forca=7)
     # volta: acordes agudos na harpa, eco do canto nos violinos
-    arpejo.poe(pedal(le(MEIO, 3), trocas))
+    # o Ré natural do c. 70 é passagem: fora do pedal, para não ficar preso contra o Mi bemol
+    volta, passagem = le(MEIO, 3), lambda s: s.inicio == c(70) + F(1, 2) and s.altura == 62
+    arpejo.poe(pedal([s for s in volta if not passagem(s)], trocas))
+    arpejo.poe([s for s in volta if passagem(s)])
     alto, eco = [s for s in le(GRAVES, 3) if s.inicio >= c(64)], le(GRAVES_2, 3)
     graves_da_volta = [s for s in alto + eco if s.altura < 60 and s.inicio < c(79)]
     acordes.poe(pedal(graves_da_volta, trocas))
@@ -119,6 +122,8 @@ def monta() -> Arranjo:
     for x, y, faixa in [(c(13), c(23), (52, 67)), (c(48), c(59) + 6, (52, 67)), (c(70), c(79) + 3, (53, 67)), (c(84), c(86) + 4, (51, 63)),
                         (c(88), a.fim, (51, 63))]:
         cordas.poe(sem_choques(camada(harmonia, x, y, faixa), tema))
+    # c. 78: o Mi bemol fica só no baixo, porque o arpejo passa por Fá bemol
+    cordas.sons = [s for s in cordas.sons if not (c(78) <= s.inicio < c(78) + 3 and s.altura == 63)]
 
     for t, tipo, rotulo in [(F(0), "A", "A viola canta"), (c(7), "A", "O contrabaixo acompanha"), (c(13), "B", "As cordas chegam"),
                             (c(23), "BREAK", "A voz fica só"), (c(48), "BUILD", "Um passo antes"), (c(51), "DROP", "O auge, com os violinos"),

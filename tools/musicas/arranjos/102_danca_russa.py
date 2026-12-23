@@ -162,4 +162,5 @@ def monta() -> Arranjo:
     a.andamento(c(84, 1), 120)
     a.respira(c(33), 0.8)
     a.respira(c(57), 0.85)
+    a.acorde_final(2.1)
     return a

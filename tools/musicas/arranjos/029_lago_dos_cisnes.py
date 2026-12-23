@@ -106,7 +106,9 @@ def monta() -> Arranjo:
     # cordas: trêmulo do primeiro ao último compasso
     cordas.poe(tremulo(p[2], janelas(1, 9)))
     cordas.poe([Som(c(9), F(2), n) for n in (59, 62, 66)] + [Som(c(9, 2), F(2), n) for n in (59, 62, 66)])
-    cordas.poe(tremulo(p[1] + p[2], janelas(10, 19), 76))
+    # nos c. 12 e 16 o Lá é só passagem do arpejo: fica na harpa, para o trêmulo não prendê-lo contra o acorde de Mi menor
+    passagem = lambda s: s.altura == 69 and (c(12) <= s.inicio < c(12, 2) or c(16) <= s.inicio < c(16, 2))
+    cordas.poe(tremulo([s for s in p[1] + p[2] if not passagem(s)], janelas(10, 19), 76))
     # do 19 em diante a segunda voz já traz o tema, que não entra no trêmulo
     cordas.poe(tremulo(p[1] + [Som(s.inicio, s.duracao, s.altura - 12) for s in p[0]], janelas(19, 26), 76))
     for de, ate in janelas(26, 38):

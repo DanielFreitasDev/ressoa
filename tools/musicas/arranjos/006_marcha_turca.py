@@ -6,7 +6,7 @@ Op. 76 não traz, são as da segunda fonte, que segue a marcha.
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, ataques, inferior, menos, move, progressao, toca
+from arranjo import Arranjo, Fonte, Som, ataques, inferior, menos, move, progressao, toca, uma_voz
 from levadas import BUMBO, CAIXA, PANDEIRO, PRATO, TRIANGULO, TRIANGULO_MUDO, acordes, baixo
 
 ALTO, MEIO = 8, -4  # de Ré para Si bemol, acima ou abaixo
@@ -63,7 +63,7 @@ def monta() -> Arranjo:
             t += ate - de
         for quando, alturas in enfeites.items():
             a.apojatura(em + quando, [n + ALTO for n in alturas])
-        return sorted(mel.sons[antes:], key=lambda s: s.inicio), vozes, graves
+        return uma_voz(mel.sons[antes:]), vozes, graves
 
     def bate(de: F, ate: F, toques: str, peca: int, forte: int, fraco: int) -> None:
         """Um compasso de semicolcheias, repetido: X forte, x fraco."""
@@ -156,4 +156,5 @@ def monta() -> Arranjo:
         a.frase(variacao + 8 * k, variacao + 8 * k + 8, 5)
     a.andamento(todos, 122)
     a.excecao("andamento", "a marcha se afasta no mesmo passo, sem ritardando")
+    a.acorde_final(2.4)
     return a

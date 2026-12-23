@@ -94,7 +94,7 @@ def monta() -> Arranjo:
     trompetes.poe([s for s in no(cabe(cabe(no(direita, tema2), 86), 86), (metade, tema2[1])) if s.altura >= 69])
     # daqui ao fim
     violinos.poe(cabe(entre(direita, 97, 120), 90) + entre(direita, 121, 129))
-    trompetes.poe([s for s in cabe(entre(linha, 97, 104), 78)])
+    trompetes.poe(entre(linha, 97, 104), transpoe=-12)
     flautim.poe(cabe(entre(linha, 97, 112), 96))
     xilofone.poe(entre(linha, 99, 100) + entre(linha, 103, 120))
     trompetes.poe([replace(s, altura=s.altura + 12) for s in ataques(escada, "agudo")])
@@ -161,4 +161,5 @@ def monta() -> Arranjo:
     a.andamento(tema2[0], 164)
     a.andamento(n(113), 170)
     a.desliza(n(126), n(129), 112)
+    a.acorde_final(2.2)
     return a

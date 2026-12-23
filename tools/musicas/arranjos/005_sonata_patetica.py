@@ -57,7 +57,7 @@ def monta() -> Arranjo:
     blocos.poe(menos(direita + resto, curtas))
     grave.poe(com_pedal(baixo))
 
-    # enfeites escritos: dois grupetos e as três apojaturas da despedida
+    # enfeites escritos: três grupetos, as três notinhas que levam ao c. 22 e as três apojaturas da despedida
     def grupeto(dona: F, comeca: F, figura: F, acima: int, abaixo: int) -> None:
         faixa, k = a._escrita_em(dona)
         nota = faixa.sons[k]
@@ -65,6 +65,8 @@ def monta() -> Arranjo:
         for j, intervalo in enumerate((acima, 0, -abaixo, 0)):
             a._enfeita(faixa, Som(comeca + figura * j, figura, nota.altura + intervalo, -4), dona)
     grupeto(F(77, 2), F(39), F(1, 8), 1, 2)
+    grupeto(F(41), F(165, 4), F(1, 8), 2, 2)
+    a.apojatura(F(42), [71, 72, 74], F(1, 40))
     grupeto(naquele(68), naquele(68, F(1, 8)), F(1, 16), 2, 1)
     for compasso, altura in ((70, 75), (71, 72), (72, 60)):
         a.apojatura(naquele(compasso, F(1)), [altura])

@@ -4,6 +4,7 @@ As quatro vozes são as da partitura. O baixo anda em pizzicato; o órgão, que 
 repetição, e o oboé dobra o violino na subida do fim.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, acordes_das_notas, cifra, monta_trechos, toca
@@ -52,7 +53,9 @@ def monta() -> Arranjo:
         lidos[t] = cifra(nome)
     harmonia = a.acordes(sorted(lidos.items(), key=lambda x: x[0]))
     # o órgão desvia das quatro vozes, não só dos violinos
-    orgao.poe(sem_choques(camada(harmonia, VOLTA, PARTE_2, (50, 66)), obra))
+    orgao.poe([s for s in sem_choques(camada(harmonia, VOLTA, PARTE_2, (50, 66)), obra) if s.inicio != F(39)])
+    # no fim do c. 10 as violas calam: o Lá do órgão continua, para o acompanhamento não ficar só no pizzicato
+    orgao.sons = [replace(s, duracao=F(2)) if s.inicio == F(38) and s.altura == 57 else s for s in orgao.sons]
     orgao.poe(sem_choques(camada(harmonia, F(64), FIM, (50, 66)), obra))
 
     a.excecao("tom", "a partitura está em Ré maior e termina em Ré, mas as quatro vozes de Bach passam tanto tempo na dominante "

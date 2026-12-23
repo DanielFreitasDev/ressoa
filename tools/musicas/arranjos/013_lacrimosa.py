@@ -48,7 +48,7 @@ def monta() -> Arranjo:
         clarinetes.poe(corta(canto, de, ate))
         trombones.poe(corta(tenor + grave, de, ate))
     for t, altura in [(c(7), 48), (c(8), 45), (c(8) + 3, 45), (c(11), 43), (c(12), 45), (c(13), 47), (c(14), 49), (c(14) + 3, 50),
-                      (c(20), 50), (c(20) + 3, 45), (c(20) + F(9, 2), 45), (c(21), 50), (c(21) + 3, 45), (c(21) + F(9, 2), 45), (c(24) + 3, 45), (c(26), 50)]:
+                      (c(20), 50), (c(20) + F(9, 2), 45), (c(21), 50), (c(21) + F(9, 2), 45), (c(24) + 3, 45), (c(26), 50)]:
         timpano.poe([Som(t, F(3, 2), altura)])
     for de, ate, altura in [(c(25), c(25) + 6, 45), (c(27), c(28), 43)]:
         n = int((ate - de) * 4)
@@ -71,5 +71,6 @@ def monta() -> Arranjo:
         a.respira(c(k), 0.9, F(3, 2))
     a.desliza(c(25), c(26), 54)
     a.andamento(c(26), 58)
-    a.desliza(c(27), c(28) + 3, 49)
+    a.desliza(c(27), c(28), 51)
+    a.andamento(a.fim - 6, 74)  # o acorde final enche o compasso: no andamento do fim ele duraria mais de 7 s
     return a

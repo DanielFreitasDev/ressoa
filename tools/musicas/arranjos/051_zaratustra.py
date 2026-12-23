@@ -67,7 +67,11 @@ def monta() -> Arranjo:
     fundo.poe([s for s in pedal if s.altura < 36])
     fundo.poe([Som(c(21), F(4), 24)])
 
-    timpano.poe(rufo(c(15), c(16), 53, -10, -2) + rufo(c(19), c(21), 48, -12, 4) + [Som(c(21), F(1), 48, 8)])
+    # c. 15 a 21: os toques e os rufos são os da partitura de orquestra
+    for t, ate in ((c(15) + 2, c(16)), (c(16) + 2, c(17))):
+        timpano.poe(rufo(t, ate, 48, -12, -2) + [Som(ate, F(1, 2), 48, 4)])
+    timpano.poe([Som(c(17) + 3, F(1, 2), 52), Som(c(17) + F(7, 2), F(1, 2), 48), Som(c(18), F(1), 43, 2), Som(c(18) + 2, F(1), 48, 2), Som(c(18) + 3, F(1), 43, 4)])
+    timpano.poe(rufo(c(19), c(21), 48, -12, 4) + [Som(c(21), F(1), 48, 8)])
     percussao.poe(rufo(c(1) + 2, c(5), BUMBO, -14, -6, F(1, 4)))
     percussao.poe(rufo(c(15), c(17), BUMBO, -14, -4) + rufo(c(19), c(21), BUMBO, -14, 2))
     for t in (c(7), c(11), c(15), c(17) + 1, c(19), c(21)):

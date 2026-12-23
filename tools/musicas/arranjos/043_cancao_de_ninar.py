@@ -7,7 +7,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Acorde, Arranjo, Fonte, Som, acordes_das_notas, ataques, cifra, monta_trechos, pedal, superior
-from levadas import camada, sem_choques
+from levadas import camada, sem_borrao, sem_choques
 
 BARRA = F(3)
 VOZ, DIREITA, ESQUERDA = 0, 1, 2
@@ -59,7 +59,7 @@ def monta() -> Arranjo:
 
     # harpa: as duas mãos do piano, com o pedal trocado a cada compasso
     trocas = [BARRA * k for k in range(46)]
-    harpa.poe(pedal(direita + esquerda, trocas))
+    harpa.poe(sem_borrao(pedal(direita + esquerda, trocas)))
     graves = [replace(s, duracao=F(2)) for s in ataques(esquerda) if s.inicio % 3 == 0]
     violoncelo.poe([s for s in graves if s.inicio >= BARRA * 2])
 
@@ -78,14 +78,14 @@ def monta() -> Arranjo:
     clarinete.poe(superior(entre(direita, F(30), F(51))), forca=-4)
     clarinete.poe(superior(entre(direita, segunda, F(107))))
 
-    # o último acorde fica soando por mais um compasso
+    # o último acorde fica soando até o fim do compasso
     ultimo = BARRA * 43
     a.fermata(F(6))
     for faixa in (harpa, violoncelo, cordas, celesta):
         faixa.sons = [replace(s, duracao=a.fim - s.inicio) if s.fim > ultimo and s.inicio >= ultimo else s for s in faixa.sons]
     cordas.sons = [replace(s, duracao=a.fim - s.inicio) if s.fim >= F(132) else s for s in cordas.sons]
     # e a caixinha sobe o acorde pela última vez
-    celesta.poe([Som(ultimo + F(j), a.fim - ultimo - j, altura, -6) for j, altura in ((2, 91), (3, 94), (4, 99))])
+    celesta.poe([Som(ultimo + F(3 * j, 4), a.fim - ultimo - F(3 * j, 4), altura, -6) for j, altura in ((1, 91), (2, 94), (3, 99))])
 
     for t, tipo, rotulo in [(F(0), "INTRO", "O balanço do berço"), (F(6), "A", "Boa noite"), (F(30), "B", "Amanhã cedo"), (F(54), "BREAK", "O balanço de novo"),
                             (segunda, "A", "Segunda estrofe"), (frase_2, "B", "Amanhã cedo, com todos"), (despedida, "OUTRO", "Já dormiu")]:
@@ -104,4 +104,5 @@ def monta() -> Arranjo:
     a.desliza(F(102), F(107), 66)
     a.andamento(F(108), 72)
     a.desliza(F(120), F(130), 50)
+    a.acorde_final(3.5)
     return a

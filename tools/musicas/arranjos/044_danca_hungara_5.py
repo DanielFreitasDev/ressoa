@@ -1,4 +1,4 @@
-"""Dança Húngara nº 5: a peça inteira, com o vaivém de andamento escrito na partitura.
+"""Dança Húngara nº 5: a peça toda, com o vaivém de andamento escrito na partitura. Só a primeira repetição dos c. 33 a 48 fica de fora.
 
 Melodia, segundas vozes, baixo e acordes vêm da redução para piano. As mudanças de andamento estão no arquivo original
 (a_original.abc): a que segura antes do ataque em Ré, o vivace em Sol maior e o "dolce" que segura tudo quatro vezes.
@@ -10,14 +10,15 @@ from fractions import Fraction as F
 from arranjo import Arranjo, Fonte, Som, menos, monta_trechos, move, progressao, superior, toca
 from levadas import BUMBO, CAIXA, PRATO, TRIANGULO
 
-# compassos da fonte: (de, até, onde começa na música), com as repetições escritas
+# compassos da fonte: (de, até, onde começa na música), com as repetições escritas, menos a primeira dos c. 33 a 48
 TRECHOS = [(1, 69, 1), (61, 69, 69), (69, 101, 77), (85, 101, 109), (101, 103, 125)]
 TEMA = "Gm | Gm | Cm | Gm | Cm | Gm | D7/F# | Gm"
+TUTTI = "Gm | Gm | F#dim7/C | Gm | Cm | Gm | D7/F# | Gm"
 RESPOSTA = "Gm | Gm | F#dim7/C | Gm | Eb/G Dm/F | Cm/Eb Gm/D | D7 | Gm"
 SEGUNDA = "G7/B | G7/B | Cm | Cm Cm/Bb | F7/A | F7/A | Bb | Bb | D7/F# | D7/F# | Eb | Eb Gm/Bb | D/F# | D | Gm | Cm Gm"
 VIVACE = " | ".join(["G"] * 12)
 DOLCE = "G C/G | G D/G | G Am | G | G C/G | D7/G G | G D7 | G"
-HARMONIA = f"{TEMA} | {RESPOSTA} | {RESPOSTA} | {RESPOSTA} | {SEGUNDA} | {VIVACE} | {DOLCE} | {DOLCE} | {TEMA} | {RESPOSTA} | {SEGUNDA} | {SEGUNDA} | Cm6 D | Gm"
+HARMONIA = f"{TEMA} | {RESPOSTA} | {TUTTI} | {RESPOSTA} | {SEGUNDA} | {VIVACE} | {DOLCE} | {DOLCE} | {TEMA} | {RESPOSTA} | {SEGUNDA} | {SEGUNDA} | Cm6 D | Gm"
 
 
 def c(k: int, tempo=0) -> F:
@@ -164,4 +165,5 @@ def monta() -> Arranjo:
     a.respira(c(9), 0.92)
     a.respira(c(17), 0.85)
     a.respira(c(77), 0.7)
+    a.acorde_final(2.3)
     return a

@@ -43,6 +43,23 @@ def dobra(sons: list[Som], baixo: int, alto: int) -> list[Som]:
     return saida
 
 
+def dobra_frases(sons: list[Som], baixo: int, alto: int) -> list[Som]:
+    """Como `dobra`, mas a frase inteira muda de oitava junta, para não perder o desenho. A pausa separa as frases."""
+    frases: list[list[Som]] = []
+    for s in sorted(sons, key=lambda s: s.inicio):
+        if frases and s.inicio <= max(o.fim for o in frases[-1]) + OITAVO:
+            frases[-1].append(s)
+        else:
+            frases.append([s])
+    saida = []
+    for frase in frases:
+        desce = 0
+        while max(s.altura for s in frase) - desce > alto and min(s.altura for s in frase) - desce - 12 >= baixo:
+            desce += 12
+        saida += dobra([replace(s, altura=s.altura - desce) for s in frase], baixo, alto)
+    return saida
+
+
 def monta() -> Arranjo:
     f, orquestra = Fonte("041-valquirias"), Fonte("041-valquirias", "b.mid")
     a = Arranjo(41, "valquirias", "Cavalgada das Valquírias", "Ride of the Valkyries", "classicos", tom=(11, True), formula=(9, 8), bpm=141,
@@ -164,11 +181,13 @@ def monta() -> Arranjo:
         madeiras.poe(dobra(ataques(entre(direita, x, y), "agudo"), 76, 96), forca=3)
     # trombones e trompas dobram o tema embaixo a partir da volta
     for x, y in ((37, 45), (54, 57), (59, 75), (162, 165)):
-        trombones.poe(dobra(entre(tema, x, y), 41, 62))
-        trompas.poe(dobra(entre(tema, x, y), 53, 74))
+        trombones.poe(dobra_frases(entre(tema, x, y), 41, 72))
+        trompas.poe(dobra_frases(entre(tema, x, y), 53, 77))
     trombones.poe(dobra(entre(tema, 20, 23) + entre(tema, 27, 35), 41, 62), forca=-6)
     for x, y in ((46, 53), (58, 59), (75, 75), (166, 171)):
         blocos = [s for s in entre(esquerda, x, y) if s.duracao >= F(1, 4)]
+        # no meio da escada do c. 75, que anda em uma oitava só, as trompas não repetem as duas oitavas escritas
+        blocos = [s for s in blocos if s.inicio not in (n(75) + F(7, 4), n(75) + F(9, 4)) or s.altura < 60]
         trombones.poe(dobra(blocos, 41, 62), forca=-3)
         trompas.poe(dobra(blocos, 53, 74), forca=-3)
 

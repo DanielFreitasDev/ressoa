@@ -10,7 +10,7 @@ edição original (IMSLP03213, p. 3 e 4 do PDF). O canto até o c. 39 fica com o
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, acordes_das_notas, ataques, corta, menos, move, pedal
+from arranjo import Arranjo, Fonte, Som, acordes_das_notas, ataques, cifra, corta, menos, move, pedal
 
 COMPASSO = F(3)
 
@@ -52,7 +52,9 @@ def monta() -> Arranjo:
     acordes.poe(pedal(menos(direita, no_tempo) + menos(esquerda, baixo), barras + dois_acordes))
     dentro.poe(no_tempo)
 
-    a.acordes(acordes_das_notas(mel.sons + direita + esquerda, F(0), a.fim, COMPASSO))
+    lidos = dict(acordes_das_notas(mel.sons + direita + esquerda, F(0), a.fim, COMPASSO))
+    lidos |= {um(28): cifra("Am/D"), dois(28): cifra("Am/D")}  # Lá, Dó e Mi sobre o Ré: não há Fá sustenido
+    a.acordes(sorted(lidos.items(), key=lambda x: x[0]))
 
     a.secao(F(0), "INTRO", "Balanço")
     a.secao(um(5), "A", "Tema")

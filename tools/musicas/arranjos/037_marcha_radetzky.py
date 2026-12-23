@@ -55,7 +55,10 @@ def monta() -> Arranjo:
     segunda = segunda_voz(corta(agudo, c(20, 3), c(35, 3)) + corta(agudo, c(71, 3), a.fim), harmonia, re)
     segunda += segunda_voz(corta(agudo, c(52), c(71, 3)), harmonia, la)
     clarinetes.poe(sem_choques(segunda, agudo))
-    sininhos.poe([s for s in corta(agudo, c(20, 3), c(25)) + corta(agudo, c(64), c(71, 3)) + corta(agudo, c(71, 3), a.fim)], transpoe=12)
+    sininhos.poe(corta(agudo, c(20, 3), c(25)) + corta(agudo, c(64), c(71, 3)), transpoe=12)
+    # na volta do tema a lira marca só os tempos fortes e dobra tudo do c. 80 em diante: metal agudo sem parar cansa
+    sininhos.poe([s for s in corta(agudo, c(71, 3), c(80)) if s.inicio % 2 == 0], transpoe=12, forca=-6)
+    sininhos.poe(corta(agudo, c(80), a.fim), transpoe=12, forca=-10)
 
     # acompanhamento de marcha: tuba nos tempos fortes, trompas no contratempo
     canto = [Som(s.inicio, s.duracao, s.altura - (0 if c(52) <= s.inicio < c(71, 3) else 12)) for s in agudo]

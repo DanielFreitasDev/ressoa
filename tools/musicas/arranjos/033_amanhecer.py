@@ -54,7 +54,8 @@ def monta() -> Arranjo:
     trompas.poe(corta(dois, c(17), c(21)), transpoe=MI, forca=-4)
     trompas.poe(corta(dois, c(21), c(32)), transpoe=MI - 12)
     trompas.poe(corta(dois, c(32), c(35)), transpoe=MI, forca=10)
-    trompas.poe(corta(dois, c(35), c(43)), transpoe=MI - 12)
+    trompas.poe(corta(dois, c(35), c(41)) + corta(dois, c(42), c(43)), transpoe=MI - 12)
+    trompas.poe(corta(dois, c(41), c(42)), transpoe=MI)  # uma oitava acima, para abrir o penúltimo acorde
     celos.poe([s for s in corta(tres, F(0), c(43)) if not c(13) <= s.inicio < c(17)], transpoe=MI)
 
     harmonia = a.acordes([(t, x.transpoe(MI)) for t, x in progressao(HARMONIA, COMPASSO)])

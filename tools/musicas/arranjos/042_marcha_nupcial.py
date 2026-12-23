@@ -134,8 +134,9 @@ def monta() -> Arranjo:
     def passo(x: F, y: F, forca: int) -> None:
         t = x
         while t < y:
-            percussao.poe([Som(t, F(1), BUMBO, forca + 4), Som(t + 2, F(1), BUMBO, forca), Som(t + 1, F(1, 4), CAIXA, forca - 8), Som(t + 3, F(1, 4), CAIXA, forca - 8),
-                           Som(t + F(7, 2), F(1, 4), CAIXA, forca - 12)])
+            toques = [Som(t, F(1), BUMBO, forca + 4), Som(t + 2, F(1), BUMBO, forca), Som(t + 1, F(1, 4), CAIXA, forca - 8), Som(t + 3, F(1, 4), CAIXA, forca - 8),
+                      Som(t + F(7, 2), F(1, 4), CAIXA, forca - 12)]
+            percussao.poe([s for s in toques if s.inicio < y])
             t += BARRA
 
     rufo(F(0), F(3), -26, -14)
@@ -144,7 +145,7 @@ def monta() -> Arranjo:
     percussao.poe([Som(marcha(k), F(1), BUMBO, 0) for k in range(5, 13)])
     passo(marcha(17), marcha(25), -10)
     rufo(marcha(32), marcha(33), -24, 0)
-    passo(marcha(33), marcha(41), -2)
+    passo(marcha(33), trio - 1, -2)
     percussao.poe([Som(trio + F(2 * j), F(1, 4), TRIANGULO_MUDO, -12) for j in range(16, 32)])
     rufo(volta, marcha2, -28, 2)
     passo(marcha2, fim2 + 4, 2)

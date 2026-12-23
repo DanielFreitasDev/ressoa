@@ -93,4 +93,5 @@ def monta() -> Arranjo:
         a.respira(c(n), 0.93)
     a.respira(c(51), 0.85, F(2))
     a.desliza(c(56), c(58) + 1, 48)
+    a.acorde_final(3.7)
     return a

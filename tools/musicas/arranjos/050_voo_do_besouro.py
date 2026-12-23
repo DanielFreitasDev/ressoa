@@ -72,7 +72,7 @@ def monta() -> Arranjo:
     baixo.poe([replace(s, altura=s.altura - 12 if s.altura >= 45 else s.altura, duracao=max(s.duracao, F(1, 2))) for s in graves if s.altura >= 28])
     # os acentos que caem por cima do voo
     acentos = [s for s in resto if n(68) <= s.inicio < n(70) and s.altura >= 76]
-    flauta.poe([replace(s, altura=s.altura - 12 if s.altura > 96 else s.altura) for s in acentos], forca=2)
+    flauta.poe(acentos, transpoe=-12, forca=2)
 
     # percussão: quase nada, para não cobrir o zumbido
     for k in (4, 6, 8, 10, 56, 58, 60, 62):
@@ -109,4 +109,5 @@ def monta() -> Arranjo:
         a.frase(n(x), n(y), 6)
     a.andamento(n(56), 154)
     a.desliza(n(76), n(76) + 3, 126)
+    a.acorde_final(2.2)
     return a

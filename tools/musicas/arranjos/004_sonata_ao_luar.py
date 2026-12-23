@@ -44,7 +44,9 @@ def monta() -> Arranjo:
                     | {F(4 * b + t) for b, t in ((3, 1), (3, 2), (3, 3), (11, 3), (21, 2), (21, 3), (5, 0))})
     trocas = [t for t in trocas if t != CORTE + 28]  # o último arpejo desce sobre o mesmo pedal
     motivo.poe(eco)
-    arpejo.poe(pedal(tercinas, trocas))
+    # sem canto, a mesma tercina soa nas duas faixas: aqui fica quase só a ressonância do pedal, para o volume não cair quando ele entra
+    no_canto = {(s.inicio, s.altura) for s in mel.sons if s.duracao == TERCINA}
+    arpejo.poe([replace(s, forca=-20) if (s.inicio, s.altura) in no_canto else s for s in pedal(tercinas, trocas)])
     grave.poe(baixo)
     oitavas.poe(menos(presas, baixo))
     a.fermata(F(4))
@@ -70,4 +72,5 @@ def monta() -> Arranjo:
     a.desliza(F(88), F(100), 58)
     a.desliza(F(104), F(CORTE), 54)
     a.desliza(F(CORTE + 24), F(a.fim - 8), 44)
+    a.acorde_final(4.7)
     return a

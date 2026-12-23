@@ -58,6 +58,8 @@ def monta() -> Arranjo:
     a.acordes(acordes_das_notas(f.le(tema, fim, [0, 1]), F(0), fim - tema, F(1)), tema)
     for n in (18, 34, 82):  # Lá e Lá bemol no baixo, com Fá e Dó na mão esquerda; o Mi e o Ré são da melodia
         a.acordes(progressao("F/A Fm/Ab", BARRA), c(n))
+    for n in (36, 42, 58):  # só o baixo passeia por notas de passagem
+        a.acordes(progressao("C C", BARRA), c(n))
 
     a.secao(0, "INTRO", "Descida em oitavas")
     a.secao(tema, "A", "O tema")

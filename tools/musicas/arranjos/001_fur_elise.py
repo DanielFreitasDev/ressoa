@@ -71,4 +71,5 @@ def monta() -> Arranjo:
     for t in (34, 90, 146):  # o Mi repetido hesita antes de o tema voltar
         a.respira(t, 0.88, F(3, 2))
     a.desliza(160, 167, 44)
+    a.acorde_final(2.2)
     return a

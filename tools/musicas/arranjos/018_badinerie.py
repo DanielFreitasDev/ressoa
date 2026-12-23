@@ -14,7 +14,7 @@ A, B = (F(0), F(32)), (F(32), F(80))
 #         de, até, onde começa na música
 VOLTAS = [(*A, F(0)), (*A, F(32)), (*B, F(64)), (*B, F(112))]
 FIM_DA_OBRA = F(160)
-# mordentes da flauta: a fonte b os escreve por extenso, e a fonte a, no primeiro violino
+# mordentes da flauta: a fonte a os escreve por extenso no primeiro violino, em semicolcheias, e a flauta anda junto com ele
 MORDENTES = [(12, -1), (13, -1), (16, -1), (17, -1), (56, -2), (57, -2), (60, -2), (61, -2)]
 
 
@@ -37,7 +37,10 @@ def monta() -> Arranjo:
         flauta += a.melodia(de, ate, em)
         for t, intervalo in MORDENTES:
             if de <= t < ate:
-                a.mordente(em + t - de, intervalo)
+                faixa, k = a._escrita_em(em + t - de)
+                nota = faixa.sons[k]
+                faixa.sons[k] = replace(nota, duracao=F(1, 4))
+                a._enfeita(faixa, Som(nota.inicio + F(1, 4), F(1, 4), nota.altura + intervalo, -4), nota.inicio)
         vozes = [f.le(de, ate, p) for p in range(5)]
         curtas = [toca(v, 0.8) for v in vozes]
         if volta == 1:
@@ -77,4 +80,5 @@ def monta() -> Arranjo:
         if em:
             a.respira(em, 0.9)
     a.desliza(FIM_DA_OBRA - 4, FIM_DA_OBRA - 1, 86)
+    a.acorde_final(2.2)
     return a

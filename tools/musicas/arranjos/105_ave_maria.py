@@ -108,4 +108,5 @@ def monta() -> Arranjo:
     a.respira(volta + 16, 0.82, F(2))
     a.andamento(volta + 16, 36)
     a.desliza(despedida + 8, ultimo, 30)
+    a.andamento(ultimo, 49)  # o acorde escrito tem quatro tempos: a 30 por minuto ele se arrastaria por 8 s
     return a

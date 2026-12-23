@@ -87,7 +87,7 @@ def monta() -> Arranjo:
     for t in (c(4, 1), c(15), c(17), c(45, 1), c(60), c(62)):
         a.trinado(t, 2)
     for t, saida in ((c(25), [79, 81]), (c(70), [72, 74])):
-        a.trinado(t, 2, ate=t + F(15, 4))
+        a.trinado(t, 2, figura=F(1, 6), ate=t + F(23, 6))
         a.apojatura(t + 4, saida)
     for t, altura in ((c(22, 2), 71), (c(22, 3), 75), (c(23), 80), (c(67, 2), 73), (c(67, 3), 73), (c(68, 2), 80), (c(68, 3), 80)):
         a.apojatura(t, [altura])
@@ -119,4 +119,5 @@ def monta() -> Arranjo:
     a.respira(c(42), 0.85, F(2))
     a.respira(c(58), 0.93)
     a.desliza(c(72), c(73, 2), 108)
+    a.acorde_final(2.1)
     return a

@@ -78,6 +78,9 @@ def monta() -> Arranjo:
     for (k, t), (ate, t_ate), parte, oitava in CANTO:
         canto += a.melodia(p.t(parte, k, t), p.t(parte, ate, t_ate), no(k, t), partes_=parte, transpoe=oitava)
     a.fermata(F(4))
+    # na primeira vez quem canta é o quarteto de trompas: os violinos só acompanham o contorno; na repetição eles aparecem
+    mel = a.faixas[0]
+    mel.sons = [replace(s, forca=s.forca - 16) if no(38) <= s.inicio < no(45) else s for s in mel.sons]
 
     def entre(sons: list[Som], de: int, ate: int) -> list[Som]:
         """Pelos compassos da fonte, dentro de um bloco só."""
@@ -89,7 +92,7 @@ def monta() -> Arranjo:
     # o quarteto das trompas: a melodia da parte 1 com a voz grave que a parte 2 segura
     quarteto = [(38, 42), (42, 45), (54, 58), (58, 61), (226, 230), (230, 233)]
     for de, ate in quarteto:
-        trompas.poe(entre(partes[1], de, ate), forca=3)
+        trompas.poe(entre(partes[1], de, ate), forca=9 if de < 54 else 3)
         for notas in por_ataque(entre(partes[2], de, ate)):
             tempo = notas[0].inicio % 3
             junto = [s for s in notas if s.duracao > 1 or s.duracao < 1 or tempo == 0]
@@ -227,4 +230,5 @@ def monta() -> Arranjo:
     a.desliza(no(337), no(339), 150)
     for k, fator in ((38, 0.88), (54, 0.86), (70, 0.84), (141, 0.86), (226, 0.8), (278, 0.82)):
         a.respira(no(k), fator, F(2))
+    a.acorde_final(2.4)
     return a

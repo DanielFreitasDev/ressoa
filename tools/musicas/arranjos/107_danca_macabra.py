@@ -7,7 +7,7 @@ diminuto do c. 236 cai no Ré com sétima do c. 362. As madeiras ficam com o obo
 from dataclasses import replace
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, acordes_das_notas, corta, inferior, move
+from arranjo import Arranjo, Fonte, Som, acordes_das_notas, cifra, corta, inferior, move
 from levadas import BUMBO, PRATO, TRIANGULO
 
 # compassos da partitura que entram, em ordem, depois das doze badaladas (o segundo número não entra)
@@ -147,7 +147,7 @@ def monta() -> Arranjo:
     baixo.poe(le(BAIXOS, 369, 402) + le(BAIXOS, 410, 438), transpoe=-12)
     # no ponto mais alto os contrabaixos param; aqui eles dobram duas oitavas abaixo o canto dos trombones
     baixo.poe(le(TROMBONE, 371, 377) + le(TROMBONE, 379, 385), transpoe=-24)
-    baixo.poe([Som(t(454), F(3), 37), Som(t(455), F(1), 38)])
+    baixo.poe([Som(t(447), F(9), 37), Som(t(455), F(1), 38)])
     baixo.poe(le(BAIXOS, 473, 478), transpoe=-12)
 
     for parte, peca, dura in ((TRIANG, TRIANGULO, F(1, 2)), (PRATOS, PRATO, F(2)), (GRANCASSA, BUMBO, F(1, 2))):
@@ -155,7 +155,11 @@ def monta() -> Arranjo:
             percussao.poe([Som(s.inicio, dura, peca) for s in le(parte, de, ate)], forca=-14 if peca == BUMBO and de == 447 else 0)
 
     harmonia = [s for x in (cordas, harpa, baixo, trombone) for s in x.sons]
-    a.acordes(acordes_das_notas(harmonia, F(0), a.fim, F(3)))
+    lidos = dict(acordes_das_notas(harmonia, F(0), a.fim, F(3)))
+    lidos[t(447)] = cifra("Eb7/Db")
+    # o trêmulo Ré e Mi bemol com notas soltas do tema: é Sol menor até a orquestra fechar
+    lidos = {k: x for k, x in lidos.items() if not t(469) < k < t(475)} | {t(469): cifra("Gm")}
+    a.acordes(sorted(lidos.items(), key=lambda x: x[0]))
 
     a.secao(0, "INTRO", "Meia-noite")
     a.secao(t(25), "INTRO", "A Morte afina o violino")

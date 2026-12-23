@@ -70,7 +70,8 @@ def monta() -> Arranjo:
     tudo = [s for p in range(10) if p != 1 for s in le(p)]  # o tímpano só tem Ré e Lá, e não diz qual é o baixo do acorde
     # nas frases em uníssono não há acorde para ler das notas; ali vale a harmonia que elas sugerem
     escrita = progressao("A | D D D A/C# | G A", F(4), b(12)) + progressao("D D A7 D/F# | G G G D/F# | A7 D", F(4), b(17))
-    lida = [x for x in acordes_das_notas(tudo, F(0), a.fim, F(1, 2)) if not (b(12) <= x[0] < b(14) + 3 or b(17) <= x[0] < b(19) + 3)]
+    escrita += progressao("D", F(1), b(21) + 3)  # Fá sustenido e Lá dos trompetes, com o Ré que é do tímpano
+    lida = [x for x in acordes_das_notas(tudo, F(0), a.fim, F(1, 2)) if not (b(12) <= x[0] < b(14) + 3 or b(17) <= x[0] < b(19) + 3 or b(21) + 3 <= x[0] < b(22))]
     harmonia = a.acordes(sorted(lida + escrita, key=lambda x: x[0]))
     orgao.poe(acordes("hino", harmonia, F(0), b(4), (54, 71), ritmo=[(F(0), F(3, 2), 0), (F(2), F(3, 2), -2)]))
 

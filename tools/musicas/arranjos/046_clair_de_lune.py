@@ -96,4 +96,5 @@ def monta() -> Arranjo:
     for t, fator in ((c(5), 0.92), (c(9), 0.9), (c(11), 0.94), (c(26), 0.85), (c(27), 0.88), (c(31), 0.93), (c(51), 0.85), (c(66), 0.85)):
         a.respira(t, fator)
     a.desliza(c(70), c(72), 52)
+    a.acorde_final(4.7)
     return a

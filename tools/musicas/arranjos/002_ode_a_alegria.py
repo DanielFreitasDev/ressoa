@@ -116,7 +116,7 @@ def monta() -> Arranjo:
     a.secao(todos, "DROP", "Coro e orquestra")
     a.secao(de_novo, "C", "Mais uma vez")
     a.secao(coda - 4, "OUTRO", "Acorde final")
-    a.dinamica((0, 52), (32, 56), (44, 64), (47, 66), (48, 56), (violas, 56), (violas + 32, 62), (violas + 47, 72), (violas + 48, 64),
+    a.dinamica((0, 58), (32, 61), (44, 66), (47, 68), (48, 59), (violas, 56), (violas + 32, 62), (violas + 47, 72), (violas + 48, 64),
                (violinos, 70), (violinos + 32, 76), (violinos + 47, 84), (violinos + 48, 78), (todos - 2, 82), (todos, 96),
                (todos + 32, 94), (todos + 47, 104), (todos + 48, 100), (de_novo, 88), (de_novo + 15, 106), (de_novo + 16, 104), (coda - 2, 112), (a.fim, 104))
     for em in (graves, violas, violinos, todos):
