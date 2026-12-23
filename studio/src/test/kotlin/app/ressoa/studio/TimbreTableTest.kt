@@ -15,8 +15,8 @@ class TimbreTableTest {
     @Test
     fun `a tabela de volumes é a dos sons de hoje`() {
         val written = File(root, "theory/src/main/kotlin/app/ressoa/theory/mix/MeasuredLevels.kt").readLines().filter { " | " in it }
-        val measured = TimbreProbe(SoundBank({ File(root, "samples/src/main/assets/samples/$it").inputStream().buffered() }, maxBytes = 1L shl 30))
-            .table().lines()
+        val bank = SoundBank({ File(root, "samples/src/main/assets/samples/$it").inputStream().buffered() }, maxBytes = 1L shl 30)
+        val measured = TimbreProbe(bank).table().lines()
         assertEquals(written.map { it.substringBefore(' ') }, measured.map { it.substringBefore(' ') })
         written.zip(measured).forEach { (old, new) ->
             val worst = number.findAll(old).zip(number.findAll(new)).maxOf { (a, b) -> abs(a.value.toDouble() - b.value.toDouble()) }

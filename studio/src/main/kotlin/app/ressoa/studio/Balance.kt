@@ -36,7 +36,8 @@ class Balance(val song: Song, bank: SoundBank) {
     }
 
     private fun Track.mute() = copy(
-        sound = sound.copy(gainDb = -60f, reverb = 0f, delay = 0f, chorus = 0f), automation = automation.filter { it.target != AutomationTarget.GAIN_DB },
+        sound = sound.copy(gainDb = -60f, reverb = 0f, delay = 0f, chorus = 0f),
+        automation = automation.filter { it.target != AutomationTarget.GAIN_DB },
     )
 
     private companion object {

@@ -45,7 +45,8 @@ class TimbreProbe(private val bank: SoundBank) {
 
     private fun db(energy: Double) = 10 * log10(energy.coerceAtLeast(1e-12))
 
-    private fun energy(sound: Instrument, pitch: Int, velocity: Float, held: Float) = Energy(sound.play(pitch.toFloat(), velocity, held, held + 3f))
+    private fun energy(sound: Instrument, pitch: Int, velocity: Float, held: Float) =
+        Energy(sound.play(pitch.toFloat(), velocity, held, held + 3f))
 
     /** A energia de um som ao longo do tempo, com o peso K da norma BS.1770. */
     private class Energy(sound: FloatArray) {

@@ -50,7 +50,10 @@ fun main(args: Array<String>) {
         "modelo" -> model(studio, rest)
         "wav" -> wav(studio, rest)
         else -> {
-            System.err.println("uso: volumes [ids] | estimar [ids] | conferir [ids] | sons | trechos [ids] | pista [ids] | faixas [ids] | misturar [ids] | timbres | modelo [ids] | wav id roupagem arquivo")
+            System.err.println(
+                "uso: volumes [ids] | estimar [ids] | conferir [ids] | sons | trechos [ids] | pista [ids] | faixas [ids] | " +
+                    "misturar [ids] | timbres | modelo [ids] | wav id roupagem arquivo",
+            )
             exitProcess(2)
         }
     }
@@ -62,7 +65,10 @@ private fun volumes(studio: Studio, wanted: List<String>) {
     val levels = jobs.zip(jobs.together { (id, skin) -> leveler.level(skin.dress(studio.song(id))) })
     println("música\troupagem\tganho\tLUFS\tdBTP\tmaior corte do limitador\ttempo cortando mais de 1 dB")
     levels.forEach { (job, v) ->
-        println("%s\t%s\t%.1f\t%.1f\t%.2f\t%.1f\t%.1f%%".format(job.first, job.second, v.gainDb, v.lufs, v.truePeakDb, v.worstCutDb, v.cutShare * 100))
+        println(
+            "%s\t%s\t%.1f\t%.1f\t%.2f\t%.1f\t%.1f%%"
+                .format(job.first, job.second, v.gainDb, v.lufs, v.truePeakDb, v.worstCutDb, v.cutShare * 100),
+        )
     }
     save(studio, levels.groupBy({ it.first.first }, { it.second.gainDb }))
 }
@@ -72,7 +78,9 @@ private fun estimate(studio: Studio, wanted: List<String>) =
     save(studio, studio.pick(wanted).associateWith { id -> Skin.entries.map { AutoMix.level(it.dress(studio.song(id))).toDouble() } })
 
 private fun save(studio: Studio, fresh: Map<String, List<Double>>) {
-    val table = LinkedHashMap(if (studio.levels.exists()) json.decodeFromString<Map<String, List<Float>>>(studio.levels.readText()) else emptyMap())
+    val table = LinkedHashMap(
+        if (studio.levels.exists()) json.decodeFromString<Map<String, List<Float>>>(studio.levels.readText()) else emptyMap(),
+    )
     fresh.forEach { (id, gains) -> table[id] = gains.map { (it * 10).roundToInt() / 10f } }
     // Uma música por linha, na ordem do catálogo: a diferença entre duas medições fica legível no Git.
     val lines = studio.ids.filter { it in table }.joinToString(",\n") { "  \"$it\": ${table.getValue(it)}" }
@@ -107,7 +115,10 @@ private fun sounds(studio: Studio) {
     val silent = all.filter { it.second.lufs < SILENCE_LUFS }
     val wrong = all.filter { it.second.truePeakDb > CEILING_DB }
     all.groupBy({ it.first.kind }, { it.second }).forEach { (kind, m) ->
-        System.err.println("%s: %d, de %.1f a %.1f LUFS, pico até %.1f dBTP".format(kind, m.size, m.minOf { it.lufs }, m.maxOf { it.lufs }, m.maxOf { it.truePeakDb }))
+        System.err.println(
+            "%s: %d, de %.1f a %.1f LUFS, pico até %.1f dBTP"
+                .format(kind, m.size, m.minOf { it.lufs }, m.maxOf { it.lufs }, m.maxOf { it.truePeakDb }),
+        )
     }
     wrong.forEach { System.err.println("  acima de -1 dBTP: ${it.first.kind} ${it.first.id}, ${it.second.truePeakDb}") }
     silent.forEach { System.err.println("  quase mudo: ${it.first.kind} ${it.first.id}, ${it.second.lufs} LUFS") }
@@ -159,7 +170,9 @@ private fun tracks(studio: Studio, wanted: List<String>) {
     val ids = studio.pick(wanted)
     ids.zip(ids.together { Balance(studio.song(it), studio.bank) }).forEach { (id, b) ->
         println("## $id\t${AutoMix.lead(b.voices).words()}")
-        b.song.tracks.zip(b.voices).forEach { (t, v) -> println("${t.role}\t${t.timbre}\t${t.name}\t%.1f\t%.1f\t${t.notes.size}".format(v.lufs, t.sound.gainDb)) }
+        b.song.tracks.zip(b.voices).forEach { (t, v) ->
+            println("${t.role}\t${t.timbre}\t${t.name}\t%.1f\t%.1f\t${t.notes.size}".format(v.lufs, t.sound.gainDb))
+        }
     }
 }
 
@@ -173,7 +186,9 @@ private fun Lead.words() = "mediana %.1f\tpior décimo %.1f\tcoberta %.0f%%".for
  * volume escrito no arranjo, que `gera.py` anota na tabela: misturar de novo uma música que não mudou dá o mesmo resultado.
  */
 private fun mix(studio: Studio, wanted: List<String>) {
-    val table = TreeMap(if (studio.mix.exists()) json.decodeFromString<Map<String, Map<String, List<Float>>>>(studio.mix.readText()) else emptyMap())
+    val table = TreeMap(
+        if (studio.mix.exists()) json.decodeFromString<Map<String, Map<String, List<Float>>>>(studio.mix.readText()) else emptyMap(),
+    )
     studio.pick(wanted.ifEmpty { listOf("catalogo") }).forEach { id ->
         val written = table[id].orEmpty()
         val song = studio.song(id).run { copy(tracks = tracks.map { it.withGain(written[it.name]?.first() ?: it.sound.gainDb) }) }

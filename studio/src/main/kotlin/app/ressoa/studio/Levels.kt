@@ -29,7 +29,9 @@ class Leveler(private val bank: SoundBank) {
     private val renderer = SongRenderer(bank)
 
     fun level(song: Song): Level {
-        bank.prepare(song).let { check(it.broken.isEmpty() && it.noRoom.isEmpty()) { "${song.id}: gravações que não abriram: ${it.broken + it.noRoom}" } }
+        bank.prepare(song).let {
+            check(it.broken.isEmpty() && it.noRoom.isEmpty()) { "${song.id}: gravações que não abriram: ${it.broken + it.noRoom}" }
+        }
         // Bem baixo, o limitador não entra, e a conta do volume e dos picos sai limpa.
         val peaks = Peaks()
         val free = measure(song, -QUIET, peaks)

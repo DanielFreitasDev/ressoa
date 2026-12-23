@@ -20,7 +20,9 @@ class Sounds(private val studio: Studio) {
     class Take(val kind: String, val id: String, val play: (Sink) -> Unit)
 
     fun all(): List<Take> =
-        Timbres.all.flatMap { listOf(Take("nota", it.id) { sink -> keys(it, 1, 0.8f, sink) }, Take("acorde", it.id) { sink -> keys(it, 4, 1f, sink) }) } +
+        Timbres.all.flatMap {
+            listOf(Take("nota", it.id) { sink -> keys(it, 1, 0.8f, sink) }, Take("acorde", it.id) { sink -> keys(it, 4, 1f, sink) })
+        } +
             Kit.entries.map { Take("bateria", it.id) { sink -> kit(it, sink) } } +
             Toys.all.map { Take("brincadeira", it.id) { sink -> toy(it, sink) } } +
             tones().map { file -> Take("toque", file.nameWithoutExtension) { sink -> tone(file, sink) } }

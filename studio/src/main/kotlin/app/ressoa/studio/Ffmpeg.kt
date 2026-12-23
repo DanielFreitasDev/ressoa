@@ -14,7 +14,8 @@ typealias Sink = (interleaved: FloatArray, offset: Int, frames: Int) -> Unit
 /** Mede com o filtro `ebur128` do ffmpeg, um medidor que não é nosso. O áudio de [play] vai direto para ele, sem passar pelo disco. */
 fun ffmpeg(play: (Sink) -> Unit): Measured {
     val process = ProcessBuilder(
-        "ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "-", "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-",
+        "ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", "-",
+        "-af", "ebur128=peak=true:framelog=quiet", "-f", "null", "-",
     ).redirectErrorStream(true).start()
     // O relatório sai só no fim, e é curto: cabe no cano sem ninguém ler enquanto o áudio entra.
     process.outputStream.use { out ->
@@ -27,7 +28,8 @@ fun ffmpeg(play: (Sink) -> Unit): Measured {
     val report = process.inputStream.bufferedReader().readText()
     check(process.waitFor() == 0) { report }
     val summary = report.substringAfter("Summary:")
-    fun value(name: String) = Regex("""$name:\s+(-?[\d.]+|-?inf)""").find(summary)?.groupValues?.get(1)?.replace("inf", "Infinity")?.toDouble() ?: error(report)
+    fun value(name: String) =
+        Regex("""$name:\s+(-?[\d.]+|-?inf)""").find(summary)?.groupValues?.get(1)?.replace("inf", "Infinity")?.toDouble() ?: error(report)
     return Measured(value("I"), value("Peak"))
 }
 

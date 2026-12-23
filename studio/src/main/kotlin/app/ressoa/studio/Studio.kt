@@ -42,7 +42,8 @@ class Studio(val root: File) {
 
     private val lists: Map<String, List<String>> by lazy {
         listOf("catalogo", "eletronica").associateWith { list ->
-            Json.parseToJsonElement(File(songs, "$list.json").readText()).jsonArray.map { it.jsonObject.getValue("id").jsonPrimitive.content }
+            Json.parseToJsonElement(File(songs, "$list.json").readText()).jsonArray
+                .map { it.jsonObject.getValue("id").jsonPrimitive.content }
         }
     }
 
