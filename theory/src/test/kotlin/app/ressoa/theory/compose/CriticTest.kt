@@ -99,6 +99,17 @@ class CriticTest {
     }
 
     @Test
+    fun `percebe a voz ligada que não serve ao acorde seguinte`() {
+        val chordal = good.track(Role.HARMONY)!!.notes
+        // Um acorde dura mais um compasso e entra no seguinte, que tem outras notas.
+        val (before, after) = good.chords.zipWithNext().first { (x, y) -> chordal.any { it.start == x.tick && it.pitch !in y.chord } }
+        val stray = chordal.first { it.start == before.tick && it.pitch !in after.chord }
+        assertCaught(Rule.HELD_CHORDS, good.edit(Role.HARMONY) { notes ->
+            notes.map { if (it == stray) it.copy(length = after.tick - it.start + Song.PPQ) else it }
+        })
+    }
+
+    @Test
     fun `percebe força parada, compasso quebrado e duração errada`() {
         assertCaught(Rule.DYNAMICS, good.edit(Role.MELODY) { notes -> notes.map { it.copy(velocity = 80) } })
         assertCaught(Rule.STRUCTURE, good.copy(lengthTicks = good.lengthTicks + 1))

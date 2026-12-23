@@ -25,6 +25,7 @@ enum class Rule(val pt: String, /** Só se cobra dos estilos de pista. */ val cl
     RANGE("cada timbre na sua faixa"),
     LOW_CLARITY("nada embolado no grave"),
     VOICE_LEADING("acordes com condução suave"),
+    HELD_CHORDS("o acompanhamento não segura nota estranha ao acorde"),
     DYNAMICS("a força varia com a frase e o compasso"),
     STRUCTURE("mapa da música completo e em compasso inteiro"),
     LENGTH("duração perto do pedido"),
@@ -52,7 +53,7 @@ object Critic {
     fun review(song: Song, seconds: Int? = null): List<RuleResult> = Measure(song).run {
         listOfNotNull(
             motif(), phrases(), contrast(), strongBeats(), leaps(), bassAndKick(), layers(), climax(), ending(), range(),
-            lowClarity(), voiceLeading(), dynamics(), structure(), seconds?.let { length(it) },
+            lowClarity(), voiceLeading(), heldChords(), dynamics(), structure(), seconds?.let { length(it) },
         ) + if (club) ClubCritic(song).review() else emptyList()
     }
 
@@ -422,6 +423,21 @@ private class Measure(private val song: Song) {
         return result(
             Rule.VOICE_LEADING, passed, worst.joinToString { "${it.first} %.1f semitons por voz, ponta ${it.third}".format(it.second) },
         )
+    }
+
+    /** A voz ligada atravessa a troca de acorde. A que não serve ao novo raspa nele, a menos que cante com a melodia. */
+    fun heldChords(): RuleResult {
+        val wrong = song.tracks.filter { it.role in CHORDAL }.flatMap { t ->
+            t.notes.flatMap { n ->
+                val changes = song.chords.map { it.tick }.filter { it > n.start && it < n.end }
+                (listOf(n.start) + changes + n.end).zipWithNext().filter { (from, to) ->
+                    to - from >= Song.PPQ && n.pitch !in chords.at(from) && melody.none { m ->
+                        (m.pitch - n.pitch) % 12 == 0 && minOf(m.end, to) - maxOf(m.start, from) >= Song.PPQ / 2
+                    }
+                }.map { (from) -> "${t.role} ${n.pitch} no compasso ${from / bar + 1}" }
+            }
+        }
+        return result(Rule.HELD_CHORDS, wrong.isEmpty(), "${wrong.size} notas estranhas ao acorde: ${wrong.joinToString()}")
     }
 
     fun dynamics(): RuleResult {

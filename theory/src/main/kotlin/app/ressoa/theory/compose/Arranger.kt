@@ -99,17 +99,26 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
 
     /**
      * A sétima maior e a nona raspam na melodia que segura a nota vizinha. Onde o choque dura, a voz do acorde cede e canta a nota da
-     * melodia.
+     * melodia. Uma voz ligada atravessa a troca de acorde, e a nota que ela canta em um pode não servir ao outro: cada um é visto à parte.
      */
     private fun soften(track: Track, melody: List<Note>): List<Note> {
         if (track.role != Role.HARMONY && track.role != Role.PAD && track.role != Role.ARPEGGIO) return track.notes
         val held = melody.filter { it.length >= Song.PPQ }
-        return track.notes.map { n ->
+        fun yielded(n: Note): Note {
             val chord = plan.line.at(n.start)
             val top = held.firstOrNull { m ->
                 minOf(m.end, n.end) - maxOf(m.start, n.start) >= Song.PPQ / 2 && (m.pitch - n.pitch).mod(12) in RUB && m.pitch in chord
             }
-            if (top == null) n else n.copy(pitch = n.pitch + if ((top.pitch - n.pitch).mod(12) == 1) 1 else -1)
+            return if (top == null) n else n.copy(pitch = n.pitch + if ((top.pitch - n.pitch).mod(12) == 1) 1 else -1)
+        }
+        return track.notes.flatMap { n ->
+            val changes = plan.chords.map { it.first }.filter { it > n.start && it < n.end }
+            (listOf(n.start) + changes + n.end).zipWithNext { from, to -> yielded(n.copy(start = from, length = to - from)) }
+                // Se a altura não mudou, continua uma nota só, sem novo ataque.
+                .fold(emptyList<Note>()) { done, part ->
+                    val last = done.lastOrNull()
+                    if (last?.pitch == part.pitch) done.dropLast(1) + last.copy(length = part.end - last.start) else done + part
+                }
         }.distinctBy { it.start to it.pitch }
     }
 
