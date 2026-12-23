@@ -132,6 +132,32 @@ class TracksTest {
         }
     }
 
+    @Test
+    fun `cada drop traz um gancho novo, o último é maior e o baixo fica na fundamental`() {
+        val problems = songs.flatMap { (score, song) -> Drops(song).problems().map { "${score.id}: $it" } }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    @Test
+    fun `nenhum drop repete a harmonia de outro`() {
+        val same = songs.groupBy({ (_, song) -> Drops(song).harmony }, { (score, _) -> score.id }).values.filter { it.size > 1 }
+        assertTrue(same.isEmpty(), same.joinToString("\n"))
+    }
+
+    @Test
+    fun `na pausa a melodia recua e o baixo sai`() {
+        songs.forEach { (score, song) ->
+            song.sections.forEachIndexed { i, s ->
+                if (s.kind != SectionKind.BREAK) return@forEachIndexed
+                val span = s.tick until (song.sections.getOrNull(i + 1)?.tick ?: song.lengthTicks)
+                assertTrue(song.track(Role.BASS)!!.notes.none { it.start in span }, "${score.id}: baixo na pausa do tique ${s.tick}")
+                val level = song.track(Role.MELODY)!!.automation.first { it.target == AutomationTarget.GAIN_DB }.points
+                val here = level.last { it.tick <= s.tick }.value
+                assertTrue(level.maxOf { it.value } - here >= 4, "${score.id}: a melodia não recua na pausa do tique ${s.tick}")
+            }
+        }
+    }
+
     private companion object {
         val FIELDS = listOf(
             "numero", "id", "title", "composer", "year", "category", "curiosity", "source", "sourceLicense", "seconds", "key", "style",

@@ -95,7 +95,7 @@ object Tracks {
 
 /**
  * `gravar <raiz do projeto>` escreve os arquivos do catálogo. `ver 3 5` imprime partitura, mapa de camadas, um compasso do segundo
- * drop e as regras das faixas 3 e 5; `ver` sozinho dá o resumo de todas.
+ * drop, as regras e as medidas dos drops das faixas 3 e 5; `ver` sozinho dá o resumo de todas.
  */
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "gravar") {
@@ -126,6 +126,11 @@ fun main(args: Array<String>) {
         }
         (if (picked.isEmpty()) Critic.failures(song) else Critic.review(song)).forEach {
             println((if (it.passed) "  ok  " else "  NÃO ") + it.rule + ": " + it.detail.take(400))
+        }
+        Drops(song).run {
+            println("  drop: já ouvido %.0f%%, repetido no último %.0f%%, notas x%.2f, novas %s, baixo na fundamental %.0f%%"
+                .format(100 * heard, 100 * repeated, growth, newcomers, 100 * rooted))
+            problems().forEach { println("  NÃO DROP: $it") }
         }
     }
 }
