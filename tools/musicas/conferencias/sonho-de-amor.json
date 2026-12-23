@@ -1,0 +1,117 @@
+{
+ "fonte": "045-sonho-de-amor",
+ "trechos": [
+  {
+   "arquivo": "a_tema.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "73",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    1,
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "73",
+   "ate": "79",
+   "em": 35040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "79",
+   "ate": "85",
+   "em": 37920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    1,
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "85",
+   "ate": "91",
+   "em": 40800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    1,
+    4
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "91",
+   "ate": "133",
+   "em": 43680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    3
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "133",
+   "ate": "140",
+   "em": 63840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "283",
+   "ate": "355",
+   "em": 69600,
+   "transpoe": -24
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "384",
+   "ate": "481",
+   "em": 109440,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "505",
+   "ate": "535",
+   "em": 156000,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
