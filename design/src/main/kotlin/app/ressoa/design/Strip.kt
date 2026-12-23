@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 /** Rolagem de uma faixa que anda sozinha até deixar a casa escolhida à vista, com espaço para uma vizinha de cada lado. */
 @Stable
@@ -90,10 +91,13 @@ fun PlateTabs(
     val right by animateFloatAsState(bounds.getOrElse(selected) { Rect.Zero }.right, motion, label = "direita")
     val strip = rememberStripScroll(selected)
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
-        val room = with(LocalDensity.current) { (maxWidth - margin * 2 - (TAB_SIDE * 2 + TAB_GAP) * labels.size).toPx() }
-        val snug = remember(labels, room, measurer) {
-            RessoaType.tabCuts.firstOrNull { cut -> labels.sumOf { measurer.measure(it, cut, maxLines = 1).size.width } <= room }
+    BoxWithConstraints(modifier.fillMaxWidth().height(height).sideEdges(strip.state)) {
+        val density = LocalDensity.current
+        val fit = remember(labels, maxWidth, density, measurer) {
+            tabFit(
+                RessoaType.tabCuts.map { cut -> labels.map { measurer.measure(it, cut, maxLines = 1).size.width / density.density } },
+                maxWidth.value, margin.value,
+            )
         }
         Row(
             Modifier
@@ -114,7 +118,7 @@ fun PlateTabs(
                 val on = i == selected
                 Box(
                     Modifier
-                        .padding(end = if (i == labels.lastIndex) 0.dp else if (snug != null) TAB_GAP else TAB_GAP * 2)
+                        .padding(end = if (i == labels.lastIndex) 0.dp else fit.gap.dp)
                         .fillMaxHeight()
                         .stripPlace(strip, i)
                         .onGloballyPositioned { bounds[i] = it.boundsInParent() }
@@ -122,7 +126,7 @@ fun PlateTabs(
                         .padding(horizontal = TAB_SIDE),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, style = snug ?: RessoaType.tabCuts.first(), color = if (on) m.grain else m.resting, maxLines = 1)
+                    Text(label, style = RessoaType.tabCuts[fit.cut], color = if (on) m.grain else m.resting, maxLines = 1)
                 }
             }
         }
@@ -131,6 +135,35 @@ fun PlateTabs(
 
 private val TAB_SIDE = 4.dp
 private val TAB_GAP = 7.dp
+
+/** O corte de letra e o espaço entre as abas, em dp. */
+internal class TabFit(val cut: Int, val gap: Float)
+
+/**
+ * O corte mais largo em que todas as abas cabem. Se nenhuma medida couber, uma em que a beirada da tela caia no meio de uma palavra: com
+ * ela caindo em um vão, nada diria que há mais abas. [widths] traz a largura de cada nome em cada corte, em dp.
+ */
+internal fun tabFit(widths: List<List<Float>>, room: Float, margin: Float): TabFit {
+    val side = TAB_SIDE.value * 2
+    val gap = TAB_GAP.value
+    widths.forEachIndexed { cut, row -> if (row.sum() + (side + gap) * row.size <= room - margin * 2) return TabFit(cut, gap) }
+
+    /** Quanto do nome cortado pela beirada aparece. */
+    fun seen(row: List<Float>, gap: Float, least: Float): Float {
+        var x = margin
+        for (width in row) {
+            if (x + side + width > room) return (room - x - side / 2).let { if (it < least) 0f else it / width }
+            x += side + width + gap
+        }
+        return 1f
+    }
+    val gaps = (gap.toInt()..(gap * 3).toInt()).map { it.toFloat() }.sortedBy { abs(it - gap * 2) }
+    // Umas três letras à vista, ou duas se não houver jeito: menos que isso se perde na beirada que some.
+    for (least in listOf(28f, 18f)) for (cut in widths.indices) for (space in gaps) {
+        if (seen(widths[cut], space, least) in 0.35f..0.75f) return TabFit(cut, space)
+    }
+    return TabFit(0, gap * 2)
+}
 
 /** Uma casa das faixas roláveis: desenho em cima, nome embaixo. Alarga se o nome precisar. */
 @Composable

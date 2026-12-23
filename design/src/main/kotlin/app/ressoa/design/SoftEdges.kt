@@ -42,6 +42,25 @@ fun Modifier.softEdges(state: ScrollableState): Modifier {
     }
 }
 
+/** O mesmo para uma fileira que rola de lado. */
+@Composable
+fun Modifier.sideEdges(state: ScrollState): Modifier {
+    val plate = Ressoa.material.plate
+    val clear = plate.copy(alpha = 0f)
+    return drawWithContent {
+        drawContent()
+        val deepest = minOf(24.dp.toPx(), size.width / 4)
+        val before = minOf(deepest, state.value.toFloat())
+        val after = minOf(deepest, (state.maxValue - state.value).toFloat())
+        if (before > 0) drawRect(Brush.horizontalGradient(listOf(plate, clear), endX = before), size = Size(before, size.height))
+        if (after > 0) {
+            translate(left = size.width - after) {
+                drawRect(Brush.horizontalGradient(listOf(clear, plate), endX = after), size = Size(after, size.height))
+            }
+        }
+    }
+}
+
 /** Pixels da lista que já subiram; sem conta exata, o bastante para a faixa inteira. */
 private fun ScrollableState.hiddenAbove(): Float = when {
     !canScrollBackward -> 0f
