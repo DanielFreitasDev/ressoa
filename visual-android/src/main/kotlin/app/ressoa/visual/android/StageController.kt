@@ -1,5 +1,6 @@
 package app.ressoa.visual.android
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import app.ressoa.engine.AudioEngine
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.StageTheme
@@ -75,9 +79,13 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     internal fun cover(key: Any, bounds: Rect?) {
         if (bounds == null || bounds.isEmpty) covers.remove(key) else covers[key] = bounds
-        // O shader aceita quatro; as maiores pesam mais na leitura.
-        update { r -> r.copy(covered = covers.values.sortedByDescending { it.width * it.height }.take(MAX_COVERED)) }
+        // O shader aceita quatro. O que já está dentro de outra, como o painel atrás de uma folha aberta, não ocupa vaga.
+        val all = covers.values.distinct()
+        val open = all.filter { r -> all.none { it != r && it.holds(r) } }
+        update { r -> r.copy(covered = open.sortedByDescending { it.width * it.height }.take(MAX_COVERED)) }
     }
+
+    private fun Rect.holds(o: Rect) = left <= o.left && top <= o.top && right >= o.right && bottom >= o.bottom
 
     internal fun focus(key: Any, bounds: Rect?) {
         focuses.remove(key)
@@ -104,11 +112,12 @@ fun Modifier.stageFocus(stage: StageController?): Modifier = if (stage == null) 
 enum class StageEdge { TOP, BOTTOM, START, END }
 
 /**
- * A areia desvia deste elemento, para o texto dele continuar fácil de ler. Com [upTo], a área limpa segue até aquelas bordas da
- * janela, sem deixar uma faixa de areia presa entre o elemento e a borda.
+ * A areia desvia deste elemento e de uma margem em volta, para o texto dele continuar fácil de ler. Com [upTo], a área limpa
+ * segue até aquelas bordas da janela, sem deixar uma faixa de areia presa entre o elemento e a borda.
  */
-fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge): Modifier = if (stage == null) this else composed {
+fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge, margin: Dp = 8.dp): Modifier = if (stage == null) this else composed {
     val key = remember { Any() }
+    val extra = with(LocalDensity.current) { margin.toPx() }
     DisposableEffect(stage) { onDispose { stage.cover(key, null) } }
     onGloballyPositioned {
         val b = it.boundsInWindow()
@@ -116,11 +125,49 @@ fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge): Modifi
         stage.cover(
             key,
             Rect(
-                if (StageEdge.START in upTo) 0f else b.left,
-                if (StageEdge.TOP in upTo) 0f else b.top,
-                if (StageEdge.END in upTo) window.width.toFloat() else b.right,
-                if (StageEdge.BOTTOM in upTo) window.height.toFloat() else b.bottom,
+                if (StageEdge.START in upTo) 0f else b.left - extra,
+                if (StageEdge.TOP in upTo) 0f else b.top - extra,
+                if (StageEdge.END in upTo) window.width.toFloat() else b.right + extra,
+                if (StageEdge.BOTTOM in upTo) window.height.toFloat() else b.bottom + extra,
             ),
         )
     }
 }
+
+/**
+ * Área limpa em volta de algo que muda de largura sem novo layout, como o número de Hz: a areia corre rente a ele. Encosta na
+ * borda esquerda da janela.
+ */
+@Stable
+class StageIsland internal constructor(private val stage: StageController?, private val margin: Float) {
+    private var place = Rect.Zero
+    private var width = 0f
+
+    fun resize(width: Float) {
+        this.width = width
+        publish()
+    }
+
+    internal fun place(bounds: Rect) {
+        place = bounds
+        publish()
+    }
+
+    internal fun remove() = stage?.cover(this, null)
+
+    private fun publish() {
+        if (place.isEmpty || width <= 0f) return
+        stage?.cover(this, Rect(0f, place.top - margin / 2, place.left + width + margin, place.bottom + margin))
+    }
+}
+
+@Composable
+fun rememberStageIsland(margin: Dp = 10.dp): StageIsland {
+    val stage = LocalStage.current
+    val space = with(LocalDensity.current) { margin.toPx() }
+    val island = remember(stage, space) { StageIsland(stage, space) }
+    DisposableEffect(island) { onDispose { island.remove() } }
+    return island
+}
+
+fun Modifier.stageIsland(island: StageIsland): Modifier = onGloballyPositioned { island.place(it.boundsInWindow()) }
