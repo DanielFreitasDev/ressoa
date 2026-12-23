@@ -19,6 +19,7 @@ APP = "io.github.danielfreitasdev.ressoa"
 SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 PARADAS = {}
+DE_DEDO = set()
 
 
 def adb(*partes: str) -> bytes:
@@ -59,16 +60,22 @@ def nomes(peca: dict) -> list[str]:
     return [t for t in (peca.get("text"), peca.get("content-desc")) if t]
 
 
-def acha(texto: str, vez: int = 0, espera: float = 8.0) -> tuple[int, int] | None:
+def centro(todas: list[dict], texto: str, vez: int = 0) -> tuple[int, int] | None:
     """O centro da peça chamada [texto]. Sem uma igual, vale a que começa assim, e depois a que contém."""
+    for combina in (lambda n: n == texto, lambda n: n.startswith(texto), lambda n: texto in n):
+        certas = [p for p in todas if not p.get("off-screen") and any(combina(n) for n in nomes(p))]
+        if len(certas) > vez:
+            x, y = map(int, re.findall(r"-?\d+", certas[vez]["center"]))
+            return x, y
+    return None
+
+
+def acha(texto: str, vez: int = 0, espera: float = 8.0) -> tuple[int, int] | None:
     fim = time.monotonic() + espera
     while True:
-        todas = [p for p in pecas() if not p.get("off-screen")]
-        for combina in (lambda n: n == texto, lambda n: n.startswith(texto), lambda n: texto in n):
-            certas = [p for p in todas if any(combina(n) for n in nomes(p))]
-            if len(certas) > vez:
-                x, y = map(int, re.findall(r"-?\d+", certas[vez]["center"]))
-                return x, y
+        lugar = centro(pecas(), texto, vez)
+        if lugar:
+            return lugar
         if time.monotonic() > fim:
             return None
         time.sleep(0.4)
@@ -139,12 +146,22 @@ def som() -> None:
     toca("Tocar", pausa=2.5)
 
 
+def digitar() -> None:
+    """Abre o teclado de números tocando no número grande."""
+    toca("Toque para digitar outra frequência", pausa=1.0)
+
+
 def hertz(numero: str) -> None:
     """Escolhe a frequência digitando, como a pessoa faz."""
-    toca("Hz", pausa=0.8)
-    for algarismo in numero:
-        toca(algarismo, pausa=0.15)
-    toca("Pronto", pausa=0.8)
+    digitar()
+    teclas = pecas()
+    for tecla in (*numero, "Pronto"):
+        x, y = centro(teclas, tecla) or (0, 0)
+        if not x:
+            raise Falta(tecla)
+        sh(f"input tap {x} {y}")
+        time.sleep(0.15)
+    time.sleep(0.8)
 
 
 def efeito(nome: str) -> None:
@@ -163,9 +180,12 @@ def musica(titulo: str, prateleira: str) -> None:
     toca(titulo, pausa=6.0)
 
 
-def parada(nome: str):
+def parada(nome: str, segura: bool = False):
+    """[segura]: a foto depende de um dedo na tela, então a parada é refeita para o segundo tema."""
     def guarda(funcao):
         PARADAS[nome] = funcao
+        if segura:
+            DE_DEDO.add(nome)
         return funcao
     return guarda
 
@@ -182,7 +202,7 @@ def _():
 @parada("frequencia-digitar")
 def _():
     area("Frequência")
-    toca("Hz", pausa=1.0)
+    digitar()
 
 
 @parada("frequencia-misturar")
@@ -212,6 +232,8 @@ def _():
 @parada("frequencia-desenhar")
 def _():
     area("Frequência")
+    toca("Onda")
+    rola_ate("Desenhar", na_altura_de="Senoidal")
     toca("Desenhar", pausa=1.2)
     largura, altura = tela()
     sh(f"input swipe {largura // 8} {altura // 3} {largura * 7 // 8} {altura // 5} 700")
@@ -220,7 +242,7 @@ def _():
 
 # ---- Notas ----
 
-@parada("notas-teclado")
+@parada("notas-teclado", segura=True)
 def _():
     area("Notas")
     toca("Teclado")
@@ -228,15 +250,15 @@ def _():
     time.sleep(0.9)
 
 
-@parada("notas-grade")
+@parada("notas-grade", segura=True)
 def _():
     area("Notas")
     toca("Grade")
-    dedo(0.40, 0.70, 4)
+    dedo(0.42, 0.44, 4)
     time.sleep(0.9)
 
 
-@parada("notas-teremim")
+@parada("notas-teremim", segura=True)
 def _():
     area("Notas")
     toca("Teremim")
@@ -244,7 +266,7 @@ def _():
     time.sleep(1.2)
 
 
-@parada("notas-bateria")
+@parada("notas-bateria", segura=True)
 def _():
     area("Notas")
     toca("Bateria")
@@ -255,6 +277,7 @@ def _():
 @parada("fabrica")
 def _():
     area("Notas")
+    toca("Teclado")
     toca("Timbre: ")
     toca("Criar timbre", pausa=1.5)
     toca("Inventar", pausa=4.0)
@@ -281,7 +304,8 @@ def _():
 def _():
     area("Criar")
     time.sleep(5.0)
-    toca("Camadas", pausa=1.0)
+    # A areia sai devagar do lugar que as camadas ocupam.
+    toca("Camadas", pausa=4.0)
 
 
 @parada("criar-minhas-musicas")
@@ -376,7 +400,7 @@ def _():
     toca("Efeito: ", pausa=1.5)
 
 
-@parada("brincar")
+@parada("brincar", segura=True)
 def _():
     area("Frequência")
     toca("Brincar", pausa=2.5)
@@ -428,7 +452,7 @@ for _nome, _funcao in {
     "efeito-constelacao": na_musica("Constelação", "Für Elise", "Clássicos"),
     "efeito-fogos": na_musica("Fogos", "Can-Can", "Clássicos"),
 }.items():
-    PARADAS[_nome] = _funcao
+    parada(_nome, segura=_funcao.__qualname__.startswith("nas_notas"))(_funcao)
 
 
 def main() -> int:
@@ -444,11 +468,15 @@ def main() -> int:
     temas = [t for t in ("escuro", "claro") if f"--{t}" in sys.argv] or ["escuro", "claro"]
     escolhidas = [n for n in PARADAS if not pedidos or any(n.startswith(p) for p in pedidos)]
     faltas = []
-    for tema in temas:
-        sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
-        for nome in escolhidas:
+    for nome in escolhidas:
+        for vez, tema in enumerate(temas):
+            sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
             try:
-                PARADAS[nome]()
+                # O segundo tema troca com a tela aberta e o som tocando, como o celular faz ao anoitecer.
+                if vez == 0 or nome in DE_DEDO:
+                    PARADAS[nome]()
+                else:
+                    time.sleep(2.5)
             except Falta as falta:
                 faltas.append(f"{nome} ({tema}): não achei \"{falta}\"")
                 print("  FALTA", faltas[-1], flush=True)
