@@ -33,6 +33,8 @@ Limiter::Limiter() {
 void Limiter::reset() {
   dl_.fill(0.0f);
   dr_.fill(0.0f);
+  al_.fill(0.0f);
+  ar_.fill(0.0f);
   box1_.fill(0);
   box2_.fill(0);
   sum1_ = sum2_ = 0;
@@ -58,7 +60,7 @@ inline float Limiter::truePeak(const float* ring) const {
   return peak;
 }
 
-float Limiter::process(float* left, float* right, int n) {
+float Limiter::process(float* left, float* right, int n, float* alongLeft, float* alongRight) {
   constexpr uint32_t mask = kDelay - 1;
   float lowest = 1.0f;
   for (int i = 0; i < n; ++i) {
@@ -67,6 +69,9 @@ float Limiter::process(float* left, float* right, int n) {
     const float r = std::isfinite(right[i]) ? right[i] : 0.0f;
     dl_[at_ & mask] = l;
     dr_[at_ & mask] = r;
+    // Sem o segundo par, o atraso dele guarda o primeiro: quando ele entrar, não começa com sobras.
+    al_[at_ & mask] = alongLeft != nullptr ? alongLeft[i] : l;
+    ar_[at_ & mask] = alongRight != nullptr ? alongRight[i] : r;
 
     const float peak = std::max(truePeak(dl_.data()), truePeak(dr_.data()));
     const float want = peak > ceiling_ ? ceiling_ / peak : 1.0f;
@@ -98,6 +103,8 @@ float Limiter::process(float* left, float* right, int n) {
     lowest = std::min(lowest, gain);
     left[i] = std::clamp(dl_[(at_ - kLatency) & mask] * gain, -1.0f, 1.0f);
     right[i] = std::clamp(dr_[(at_ - kLatency) & mask] * gain, -1.0f, 1.0f);
+    if (alongLeft != nullptr) alongLeft[i] = std::clamp(al_[(at_ - kLatency) & mask] * gain, -1.0f, 1.0f);
+    if (alongRight != nullptr) alongRight[i] = std::clamp(ar_[(at_ - kLatency) & mask] * gain, -1.0f, 1.0f);
     ++at_;
   }
   return lowest;

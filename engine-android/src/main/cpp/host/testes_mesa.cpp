@@ -418,6 +418,38 @@ CASO("ponto da caixinha: reforça o grave em volta dele e deixa o resto como est
   CONFERE(std::abs(volume(62.0, 62.0, 0.0)) < 0.001, "com 0 dB o som mudou");
 }
 
+CASO("caixa pequena: o ouvido recebe harmônicos, e o visual continua com o grave da música") {
+  const auto toca = [](bool pequena, Gravacao& saida, Gravacao& guardado) {
+    auto f = std::make_shared<PcmSource>(48000, 3.0f);
+    std::vector<float> x(48000 * 2 * 2);
+    for (size_t i = 0; i < x.size() / 2; ++i)
+      x[i * 2] = x[i * 2 + 1] = static_cast<float>(0.3 * std::sin(kTwoPi * std::fmod(50.0 * static_cast<double>(i) / 48000.0, 1.0)));
+    f->write(x.data(), 48000 * 2);
+    f->setPlaying(true);
+    Palco p;
+    if (pequena) {
+      p.saida(OutputParam::SpeakerLowHz, 180);
+      p.saida(OutputParam::BassHarmonics, 1);
+      p.grava(0.5);
+    }
+    p.motor->attachFile(f);
+    saida = p.grava(1.8);
+    guardado.l.resize(saida.l.size());
+    guardado.r.resize(saida.r.size());
+    p.motor->history().read(p.motor->frames(), guardado.l.data(), guardado.r.data(), static_cast<int>(guardado.l.size()));
+  };
+  Gravacao pura, puraGuardada, ajustada, ajustadaGuardada;
+  toca(false, pura, puraGuardada);
+  toca(true, ajustada, ajustadaGuardada);
+  const auto em = [](const Gravacao& s, double hz) { return db(medidas::amplitudeEm(s.l, hz, 24000, 84000) / 0.3); };
+  std::printf("  50 Hz: %.1f dB no ouvido, %.1f no visual; 150 Hz: %.1f no ouvido, %.1f no visual\n", em(ajustada, 50),
+              em(ajustadaGuardada, 50), em(ajustada, 150), em(ajustadaGuardada, 150));
+  CONFERE(em(ajustada, 50) < -30 && em(ajustada, 150) > -20, "a caixa pequena não recebeu os harmônicos");
+  size_t erros = 0;
+  for (size_t i = 24000; i < 84000; ++i) erros += ajustadaGuardada.l[i] != pura.l[i] || ajustadaGuardada.r[i] != pura.r[i];
+  CONFERE(erros == 0, "%zu amostras do visual diferentes da música", erros);
+}
+
 CASO("arquivo do celular: pausar, pular e secar não estala, e a posição acompanha") {
   constexpr int kTaxa = 44100;
   auto f = std::make_shared<PcmSource>(kTaxa, 0.5f);

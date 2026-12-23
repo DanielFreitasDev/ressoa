@@ -185,7 +185,6 @@ void Mixer::process(Voices& voices, const Heard& heard, Bus out, int at, int n) 
 
   tone_.process(out, n);
   dj_.process(out, n);
-  harmonics_.process(out, n);
 }
 
 bool Mixer::asleep() const {

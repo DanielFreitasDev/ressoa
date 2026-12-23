@@ -45,6 +45,9 @@ class Mixer {
   void hear(const PieceSends& pieces);
   // Soma tudo em `out`: faixas, notas ao vivo e `out` como veio (arquivo do celular, contagem), pela cadeia de saída.
   void process(Voices& voices, const Heard& heard, Bus out, int at, int n);
+  // Troca por harmônicos o grave que a caixa em uso não toca. Vem à parte porque só interessa ao ouvido.
+  bool reinforces() const { return harmonics_.active(); }
+  void reinforce(Bus out, int n) { harmonics_.process(out, n); }
 
   bool asleep() const;
   // A música já acabou de soar, com cauda e tudo. Um eco lento tem buracos entre as repetições, e eles não contam.

@@ -90,8 +90,7 @@ inline float BassEnhancer::harmonics(float x) {
 }
 
 void BassEnhancer::process(Bus bus, int n) noexcept RESSOA_RT {
-  const auto off = [](const Smoothed& s) { return s.settled() && s.value() == 0.0; };
-  if (off(amount_) && off(cutMix_)) return;
+  if (!active()) return;
   onGrid(
       phase_, n, [&] { tick(); },
       [&](int start, int m) {

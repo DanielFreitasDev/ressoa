@@ -132,7 +132,7 @@ class Engine {
   int64_t now_ = 0;
   int quiet_ = 0;
   Snapshot shot_;
-  BusBlock out_, toneDry_;
+  BusBlock out_, toneDry_, plain_;
 
   Events events_;
   std::unique_ptr<NoteRenderer> notes_;

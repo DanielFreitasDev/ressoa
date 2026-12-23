@@ -292,11 +292,24 @@ void Engine::block(int n) {
   mixer_.hear(pieces);
   mixer_.process(voices_, heard_, out_.bus(), at, n);
 
+  // O visual e a vibração leem a música como ela é: em uma caixa pequena, o grave que falta ao ouvido ainda move a imagem e a mão.
+  const bool apart = !eco_ && mixer_.reinforces();
+  if (apart) {
+    std::copy_n(out_.l.data(), n, plain_.l.data());
+    std::copy_n(out_.r.data(), n, plain_.r.data());
+  }
+  mixer_.reinforce(out_.bus(), n);
+
   auto& left = out_.l;
   auto& right = out_.r;
   for (int i = 0; i < n; ++i) {
-    left[static_cast<size_t>(i)] += toneDry_.l[static_cast<size_t>(i)];
-    right[static_cast<size_t>(i)] += toneDry_.r[static_cast<size_t>(i)];
+    const auto at = static_cast<size_t>(i);
+    left[at] += toneDry_.l[at];
+    right[at] += toneDry_.r[at];
+    if (apart) {
+      plain_.l[at] += toneDry_.l[at];
+      plain_.r[at] += toneDry_.r[at];
+    }
   }
 
   if (kidsMix_.target() > 0.0 || !kidsMix_.settled()) {
@@ -314,10 +327,12 @@ void Engine::block(int n) {
     limiter_.setCeiling(Limiter::kCeiling * (1.0f + (level - 1.0f) * mix));
   }
 
-  const float g = limiter_.process(left.data(), right.data(), n);
+  float* plainLeft = apart ? plain_.l.data() : nullptr;
+  float* plainRight = apart ? plain_.r.data() : nullptr;
+  const float g = limiter_.process(left.data(), right.data(), n, plainLeft, plainRight);
   limiterGain_.store(g, std::memory_order_relaxed);
   if (eco_) history_.skip(n);
-  else history_.write(left.data(), right.data(), n);
+  else history_.write(apart ? plainLeft : left.data(), apart ? plainRight : right.data(), n);
 }
 
 void Engine::render(float* out, int frames) noexcept RESSOA_RT {

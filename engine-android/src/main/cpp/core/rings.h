@@ -39,9 +39,10 @@ class SpscQueue {
   alignas(64) std::atomic<size_t> read_{0};
 };
 
-// Os últimos segundos do áudio, para o visual desenhar o que está sendo ouvido agora, e não o que acabou de ser
-// calculado. Um escreve, vários leem. Se alguém ler exatamente o trecho que está sendo escrito, pega amostras
-// misturadas por um quadro: inofensivo para um desenho, e o preço de nunca fazer o áudio esperar.
+// Os últimos segundos da música, para o visual desenhar o que está sendo ouvido agora, e não o que acabou de ser
+// calculado. Vêm sem o acerto para caixas pequenas, que tira o grave de verdade. Um escreve, vários leem. Se alguém
+// ler exatamente o trecho que está sendo escrito, pega amostras misturadas por um quadro: inofensivo para um desenho,
+// e o preço de nunca fazer o áudio esperar.
 class History {
  public:
   static constexpr int kFrames = 1 << 18;  // 5,4 s

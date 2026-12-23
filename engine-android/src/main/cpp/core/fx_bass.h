@@ -18,8 +18,10 @@ class BassEnhancer {
   void setAmount(float amount) noexcept RESSOA_RT;  // de 0 a 1
   void process(Bus bus, int n) noexcept RESSOA_RT;
   void clear() noexcept RESSOA_RT;
+  bool active() const { return !off(amount_) || !off(cutMix_); }
 
  private:
+  static bool off(const Smoothed& s) { return s.settled() && s.value() == 0.0; }
   static constexpr int kStages = 4;
   struct AllPass {
     double c = 0.0, z = 0.0;

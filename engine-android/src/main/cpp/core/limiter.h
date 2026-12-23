@@ -20,8 +20,9 @@ class Limiter {
   Limiter();
   void setCeiling(float gain) { ceiling_ = gain; }
   void reset();
-  // Processa no lugar. Devolve o menor ganho aplicado no bloco (1 quando não precisou agir).
-  float process(float* left, float* right, int n);
+  // Processa no lugar. Devolve o menor ganho aplicado no bloco (1 quando não precisou agir). Um segundo par pode ir junto: recebe o
+  // mesmo atraso e o mesmo ganho, sem ser medido.
+  float process(float* left, float* right, int n, float* alongLeft = nullptr, float* alongRight = nullptr);
 
  private:
   static constexpr int kDelay = 256;
@@ -32,7 +33,7 @@ class Limiter {
   float truePeak(const float* ring) const;
 
   std::array<std::array<float, kTaps>, kPhases - 1> fir_{};
-  std::array<float, kDelay> dl_{}, dr_{};
+  std::array<float, kDelay> dl_{}, dr_{}, al_{}, ar_{};
   // mínimo em janela deslizante: fila monotônica
   std::array<float, kDelay> qv_{};
   std::array<uint32_t, kDelay> qi_{};
