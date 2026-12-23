@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="format_audio">Audio</string>
+    <string name="format_video">Video</string>
+    <string name="format_wav">WAV</string>
+    <string name="format_midi">MIDI</string>
+    <string name="format_ressoa">Ressoa</string>
+    <string name="about_audio">Plays on any phone.</string>
+    <string name="about_video">Upright, with the sound drawn.</string>
+    <string name="about_wav">Lossless sound, for editing.</string>
+    <string name="about_midi">Just the notes, for another program.</string>
+    <string name="about_ressoa">To open and change in another Ressoa.</string>
+    <string name="about_size">%1$s About %2$s.</string>
+    <string name="send">Send</string>
+    <string name="keep">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="ringtone_title">Use as ringtone</string>
+    <string name="ringtone_call">Calls</string>
+    <string name="ringtone_notification">Notifications</string>
+    <string name="ringtone_alarm">Alarms</string>
+    <string name="ringtone_ask">To change the ringtone, allow Ressoa in Android settings.</string>
+    <string name="ringtone_settings">Open settings</string>
+    <string name="ringtone_list">Just add to the list</string>
+    <string name="ringtone_listed">It is in the Android ringtone list.</string>
+    <string name="ringtone_set_call">Done: it is your ringtone.</string>
+    <string name="ringtone_set_notification">Done: it is your notification sound.</string>
+    <string name="ringtone_set_alarm">Done: it is your alarm sound.</string>
+    <string name="kept">Saved in %1$s.</string>
+    <string name="waiting">In line: another file is ahead.</string>
+    <string name="working">Preparing the file</string>
+    <string name="working_video">Drawing the video</string>
+    <string name="working_ringtone">Preparing the ringtone</string>
+    <string name="working_leave">You can leave the app: it keeps going.</string>
+    <string name="failed">That did not work. Try again.</string>
+    <string name="failed_room">The phone is out of space.</string>
+    <string name="channel_export">Files being prepared</string>
+    <string name="refused_title">The file did not open</string>
+    <string name="refused_read">The file could not be read. Download it again and retry.</string>
+    <string name="refused_not_ressoa">This file is not a Ressoa song.</string>
+    <string name="refused_damaged">The file arrived incomplete. Ask for it again.</string>
+    <string name="refused_newer">It was made in a newer Ressoa. Update the app and try again.</string>
+    <string name="refused_limits">This song is too large for Ressoa.</string>
+</resources>

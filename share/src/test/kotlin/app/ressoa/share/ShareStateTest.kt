@@ -1,0 +1,277 @@
+package app.ressoa.share
+
+import android.app.Service
+import android.content.Intent
+import android.net.Uri
+import android.os.Looper
+import android.provider.MediaStore
+import android.provider.Settings
+import app.ressoa.data.RessoaData
+import app.ressoa.data.RessoaFile
+import app.ressoa.data.RessoaFileError
+import app.ressoa.engine.AudioEngine
+import app.ressoa.theory.Song
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Codificador que só entrega bytes e espera [gate] antes do primeiro: dá para olhar a fila com um arquivo no meio. */
+internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), private val broken: Boolean = false) : Codecs {
+    override fun audio() = object : AudioCodec {
+        override val priming = 0
+        override val config = byteArrayOf(0x11, 0x90.toByte())
+        override fun encode(sound: FloatArray, offset: Int, frames: Int, out: (ByteArray) -> Unit) {
+            gate.await(20, TimeUnit.SECONDS)
+            if (broken) throw IOException("disco cheio")
+            out(ByteArray(8))
+        }
+
+        override fun finish(out: (ByteArray) -> Unit) = Unit
+        override fun close() = Unit
+    }
+
+    override fun video(engine: AudioEngine, song: Song, look: VideoLook) = object : VideoCodec {
+        override val config = ByteArray(0)
+        override fun draw(index: Int, heard: Long, out: (ByteArray, Boolean) -> Unit) = Unit
+        override fun finish(out: (ByteArray, Boolean) -> Unit) = Unit
+        override fun close() = Unit
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class ShareStateTest {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val data = RessoaData(context, scope)
+    private val temporary = File(context.cacheDir, "share")
+
+    private fun state(codecs: Codecs = SlowCodecs(), clock: () -> Long = System::currentTimeMillis) =
+        ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs, clock = clock)
+
+    private fun ShareState.finish(job: ShareJob): Phase {
+        waitFor("o arquivo ${job.format}") { !job.active }
+        return job.phase
+    }
+
+    private fun files() = temporary.walkTopDown().filter { it.isFile }.map { it.name }.toList()
+
+    @After
+    fun close() = scope.cancel()
+
+    @Before
+    fun open() = forgetFolders()
+
+    @Test
+    fun `um arquivo de cada vez, na ordem dos pedidos`() {
+        val gate = CountDownLatch(1)
+        val state = state(SlowCodecs(gate))
+        val first = state.start(tune(2), ShareFormat.AUDIO, Goal.Send)
+        val second = state.start(tune(3), ShareFormat.WAV, Goal.Send)
+        waitFor("o primeiro começar") { first.phase == Phase.Working }
+        assertEquals(Phase.Waiting, second.phase)
+        gate.countDown()
+        assertIs<Phase.Ready>(state.finish(first))
+        assertIs<Phase.Ready>(state.finish(second))
+        assertTrue(first.progress > 0.5f)
+        assertEquals(setOf("Baião da caixinha.m4a", "Baião da caixinha.wav"), files().toSet())
+    }
+
+    @Test
+    fun `pedir de novo o que ja esta em preparo nao faz dois`() {
+        val gate = CountDownLatch(1)
+        val state = state(SlowCodecs(gate))
+        val job = state.start(tune(2), ShareFormat.AUDIO, Goal.Send)
+        assertEquals(job, state.start(tune(2), ShareFormat.AUDIO, Goal.Keep))
+        assertEquals(1, state.jobs.size)
+        gate.countDown()
+        state.finish(job)
+    }
+
+    @Test
+    fun `cancelar para no meio, apaga o temporario e deixa a fila andar`() {
+        val gate = CountDownLatch(1)
+        val state = state(SlowCodecs(gate))
+        val running = state.start(tune(30), ShareFormat.AUDIO, Goal.Send)
+        val dropped = state.start(tune(3), ShareFormat.AUDIO, Goal.Send)
+        val next = state.start(tune(2), ShareFormat.MIDI, Goal.Send)
+        waitFor("o primeiro começar") { running.phase == Phase.Working }
+        state.cancel(dropped)
+        state.cancel(running)
+        gate.countDown()
+        assertIs<Phase.Ready>(state.finish(next))
+        assertEquals(listOf(next), state.jobs)
+        assertEquals(listOf("Baião da caixinha.mid"), files())
+    }
+
+    @Test
+    fun `falha vira aviso e nao deixa resto`() {
+        val state = state(SlowCodecs(broken = true))
+        assertIs<Phase.Failed>(state.finish(state.start(tune(2), ShareFormat.AUDIO, Goal.Keep)))
+        assertEquals(emptyList(), files())
+    }
+
+    @Test
+    fun `o que foi enviado e apagado depois de uma hora`() {
+        var now = System.currentTimeMillis()
+        val state = state(clock = { now })
+        val job = state.start(tune(2), ShareFormat.MIDI, Goal.Send)
+        state.finish(job)
+        now += 2 * 60 * 60 * 1000
+        state.finish(state.start(tune(3), ShareFormat.RESSOA, Goal.Send))
+        assertEquals(2, files().size, "ainda à mão na folha: não pode sumir")
+        state.close(tune(2))
+        state.finish(state.start(tune(4), ShareFormat.MIDI, Goal.Keep))
+        assertEquals(listOf("Baião da caixinha.ressoa"), files())
+    }
+
+    @Test
+    fun `quem recebe le so o arquivo mandado, com tipo e nome certos`() {
+        val state = state()
+        val ready = assertIs<Phase.Ready>(state.finish(state.start(tune(2), ShareFormat.MIDI, Goal.Send)))
+        val chooser = state.delivery.sendIntent(ready.uri, ShareFormat.MIDI, "Baião da caixinha")
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals("audio/midi", send.type)
+        assertEquals(ready.uri, send.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java))
+        assertEquals(ready.uri, send.clipData!!.getItemAt(0).uri)
+        assertNotEquals(0, send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        assertEquals("content", ready.uri.scheme)
+        assertEquals("Baião da caixinha.mid", ready.uri.lastPathSegment)
+        assertTrue(context.contentResolver.openInputStream(ready.uri)!!.use { it.readBytes() }.decodeToString(0, 4) == "MThd")
+    }
+
+    /** O Robolectric não tem a biblioteca de mídia: guarda o que foi pedido a ela e para onde os bytes iriam. */
+    private fun stored(action: () -> Unit): Pair<android.content.ContentValues, ByteArray> {
+        val resolver = shadowOf(context.contentResolver)
+        val bytes = ByteArrayOutputStream()
+        for (collection in listOf("audio/media", "video/media", "downloads")) for (id in 1..3) {
+            resolver.registerOutputStream(Uri.parse("content://media/external_primary/$collection/$id"), bytes)
+        }
+        action()
+        return resolver.insertStatements.last().contentValues to bytes.toByteArray()
+    }
+
+    @Test
+    fun `guardar poe cada tipo na pasta certa e apaga o temporario`() {
+        val state = state()
+        val (sound, bytes) = stored { assertIs<Phase.Ready>(state.finish(state.start(tune(2), ShareFormat.WAV, Goal.Keep))) }
+        assertEquals("Music/Ressoa", sound.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals("Baião da caixinha.wav", sound.getAsString(MediaStore.MediaColumns.DISPLAY_NAME))
+        assertEquals("Baião da caixinha", sound.getAsString(MediaStore.Audio.Media.TITLE))
+        assertEquals("RIFF", bytes.decodeToString(0, 4))
+        val last = shadowOf(context.contentResolver).updateStatements.last().contentValues
+        assertEquals(0, last.getAsInteger(MediaStore.MediaColumns.IS_PENDING))
+        val (file, _) = stored { state.finish(state.start(tune(2), ShareFormat.RESSOA, Goal.Keep)) }
+        assertEquals("Download/Ressoa", file.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals(emptyList(), files())
+    }
+
+    @Test
+    fun `toque com permissao vai para a pasta do alarme e passa a valer`() {
+        val state = state()
+        val (values, bytes) = stored {
+            assertIs<Phase.Ready>(state.finish(state.start(tune(2), ShareFormat.WAV, Goal.Ringtone(RingtoneKind.ALARM, use = true))))
+        }
+        assertEquals("Alarms/Ressoa", values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals(true, values.getAsBoolean(MediaStore.Audio.Media.IS_ALARM))
+        assertEquals(false, values.getAsBoolean(MediaStore.Audio.Media.IS_RINGTONE))
+        assertEquals(4 * 48_000 * 4 + 44, bytes.size)
+        assertTrue(Settings.System.getString(context.contentResolver, Settings.System.ALARM_ALERT).startsWith("content://media/"))
+    }
+
+    @Test
+    fun `o servico segura o app enquanto ha arquivo longo e sai no fim`() {
+        val gate = CountDownLatch(1)
+        val state = state(SlowCodecs(gate))
+        state.finish(state.start(tune(1), ShareFormat.MIDI, Goal.Send))
+        assertNull(shadowOf(context).nextStartedService, "arquivo instantâneo não precisa de serviço")
+        val job = state.start(tune(2), ShareFormat.AUDIO, Goal.Send)
+        assertEquals(ExportService::class.java.name, shadowOf(context).nextStartedService.component!!.className)
+        gate.countDown()
+        state.finish(job)
+    }
+
+    // Abrir arquivo de fora.
+
+    private var addresses = 0
+
+    private fun arrive(state: ShareState, input: () -> InputStream): Arrival {
+        val uri = Uri.parse("content://conversas/${addresses++}")
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri, input)
+        state.receive(Intent(Intent.ACTION_VIEW, uri))
+        waitFor("a resposta do arquivo") { state.arrival != null }
+        return state.arrival!!.also { state.arrival = null }
+    }
+
+    @Test
+    fun `arquivo de fora vira musica guardada`() {
+        val state = state()
+        val song = tune(4)
+        val opened = assertIs<Arrival.Opened>(arrive(state) { ByteArrayInputStream(RessoaFile(song).toBytes()) })
+        assertEquals(song, runBlocking { data.songs.load(opened.songId) })
+        val again = assertIs<Arrival.Opened>(arrive(state) { ByteArrayInputStream(RessoaFile(song).toBytes()) })
+        assertNotEquals(opened.songId, again.songId, "a que a pessoa já tinha não pode ser trocada")
+    }
+
+    @Test
+    fun `ida e volta pela folha`() {
+        val state = state()
+        val ready = assertIs<Phase.Ready>(state.finish(state.start(tune(4), ShareFormat.RESSOA, Goal.Send)))
+        val bytes = context.contentResolver.openInputStream(ready.uri)!!.use { it.readBytes() }
+        val opened = assertIs<Arrival.Opened>(arrive(state) { ByteArrayInputStream(bytes) })
+        assertEquals(tune(4), runBlocking { data.songs.load(opened.songId) }!!.copy(id = tune(4).id))
+    }
+
+    @Test
+    fun `arquivo hostil e recusado sem derrubar nem encher o disco`() {
+        val state = state()
+        fun refused(input: () -> InputStream) = assertIs<Arrival.Refused>(arrive(state, input)).error
+        assertEquals(RessoaFileError.NOT_RESSOA, refused { ByteArrayInputStream("oi".toByteArray()) })
+        assertEquals(RessoaFileError.NOT_RESSOA, refused { ByteArrayInputStream(ByteArray(0)) })
+        assertEquals(RessoaFileError.DAMAGED, refused { ByteArrayInputStream(RessoaFile(tune(4)).toBytes().copyOf(900)) })
+        assertEquals(RessoaFileError.OUT_OF_LIMITS, refused { ByteArrayInputStream(("[".repeat(100_000)).toByteArray()) })
+        var given = 0L
+        val endless = object : InputStream() {
+            override fun read(): Int = '7'.code.also { given++ }
+            override fun read(b: ByteArray, off: Int, len: Int): Int = len.also { b.fill('7'.code.toByte(), off, off + len); given += len }
+        }
+        assertEquals(RessoaFileError.TOO_LARGE, refused { endless })
+        assertTrue(given < 6 * 1024 * 1024, "leu $given bytes de um arquivo sem fim")
+        assertNull(refused { throw SecurityException("sem permissão") })
+        assertNull(refused { object : InputStream() { override fun read(): Int = throw IOException("caiu") } })
+        assertEquals(emptyList(), files())
+        assertEquals(0, runBlocking { data.songs.run { listOf(tune(4).id).count { load(it) != null } } })
+    }
+
+    @Test
+    fun `so entra endereco de conteudo, e uma vez`() {
+        val state = state()
+        val inside = File(context.filesDir, "segredo").apply { writeText("x") }
+        state.receive(Intent(Intent.ACTION_VIEW, Uri.fromFile(inside)))
+        state.receive(Intent(Intent.ACTION_MAIN))
+        state.receive(null)
+        val old = Intent(Intent.ACTION_VIEW, Uri.parse("content://conversas/velho"))
+        state.receive(old.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(state.arrival)
+    }
+}
