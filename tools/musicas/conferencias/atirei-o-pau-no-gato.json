@@ -1,0 +1,54 @@
+{
+ "fonte": "063-atirei-o-pau-no-gato",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "30",
+   "em": 1920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "30",
+   "em": 17280,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "30",
+   "em": 32640,
+   "transpoe": 14
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "23",
+   "ate": "30",
+   "em": 47520,
+   "transpoe": 14
+  }
+ ],
+ "excecoes": []
+}
