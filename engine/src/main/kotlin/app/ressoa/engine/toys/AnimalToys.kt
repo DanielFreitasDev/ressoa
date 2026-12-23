@@ -322,8 +322,8 @@ internal val animalToys = toys(ToyGroup.ANIMALS) {
         layer(BROWN_NOISE, gain = 0.12).lowPass(380.0).swell(0.4, 0.6)
         layer(SINE, 700.0, 0.05).steps(5.0, "9", jitter = 0.8, chance = 0.3, detune = 9.0).envelope(0.004, 0.0, 0.07).drop(-6.0, 0.04)
     }
-    // Guizo da cascavel: estalos a 55 por segundo, chiado de 3 a 7 kHz, e o silvo da cobra de vez em quando.
-    toy("cascavel", "Cascavel", "Rattlesnake", 4600.0, gain = 7.17) {
+    // Guizo da cascavel: estalos a 55 por segundo, chiado de 2 a 6 kHz, e o silvo da cobra de vez em quando.
+    toy("cascavel", "Cascavel", "Rattlesnake", 3800.0, gain = 7.17) {
         spoken("Uma cascavel balançando o guizo", "A rattlesnake shaking its tail")
         layer(WHITE_NOISE)
             .bandPass(3800.0, 2.0).steps(55.0, "9798", jitter = 0.12, soften = 0.35).envelope(0.001, 0.001, 0.02).swell(0.7, 0.7)
