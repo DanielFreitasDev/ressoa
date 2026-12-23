@@ -46,6 +46,8 @@ object RessoaType {
     val titleCuts = listOf(110f to 18f, 95f to 28f, 85f to 40f, 72f to 48f, 60f to 48f).map { (width, optical) -> style(16.sp, 21.sp, 640, width, optical) }
     val tabCuts = listOf(106f to 14f, 95f to 28f, 85f to 40f, 74f to 48f, 62f to 48f).map { (width, optical) -> style(14.sp, 18.sp, 600, width, optical) }
 
+    val detailCuts = listOf(100f to 12f, 90f to 24f, 80f to 36f, 66f to 48f).map { (width, optical) -> style(12.sp, 17.sp, 420, width, optical) }
+
     /** Números de lista: estreitos, para o título ficar com o espaço. */
     val narrow = style(15.sp, 20.sp, 480, 62f, 14f)
 

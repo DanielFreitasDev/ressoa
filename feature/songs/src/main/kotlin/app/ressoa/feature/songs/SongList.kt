@@ -85,7 +85,7 @@ internal fun SongList(state: SongsState, glow: State<Color>, modifier: Modifier 
                     item(song.id, contentType = "música") {
                         val current = deck.cue?.id == song.id
                         SongRow(
-                            song, english, current, song.id in favorites, if (current) progress else NOWHERE, { glow.value },
+                            i + 1, song, english, current, song.id in favorites, if (current) progress else NOWHERE, { glow.value },
                             onPlay = { state.play(list, i, english) }, onFavorite = { state.toggleFavorite(song.id) },
                         )
                     }
@@ -132,12 +132,13 @@ private fun Heading(text: String) {
 /** Uma música. O risco na borda e o contorno colorido marcam a que está aberta. */
 @Composable
 private fun SongRow(
-    song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, progress: () -> Float, accent: () -> Color, onPlay: () -> Unit, onFavorite: () -> Unit,
+    number: Int, song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, progress: () -> Float, accent: () -> Color, onPlay: () -> Unit,
+    onFavorite: () -> Unit,
 ) {
     val big = LocalDensity.current.fontScale > 1.4f
     ListRow(current, accent, onPlay) {
         Text(
-            song.number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
+            number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
             textAlign = TextAlign.End, maxLines = 1,
         )
         TwoLines(song.title.get(english), detail(song), Modifier.weight(1f).padding(start = 12.dp, end = 10.dp))
@@ -176,10 +177,11 @@ internal fun TwoLines(title: String, detail: String, modifier: Modifier) {
     Column(modifier.padding(vertical = 8.dp)) {
         if (big) {
             Text(title, style = RessoaType.material.titleMedium, color = m.grain, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = RessoaType.material.bodySmall, color = m.resting, maxLines = 2, overflow = TextOverflow.Ellipsis)
         } else {
             SnugText(title, RessoaType.titleCuts, m.grain)
+            SnugText(detail, RessoaType.detailCuts, m.resting)
         }
-        Text(detail, style = RessoaType.material.bodySmall, color = m.resting, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

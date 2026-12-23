@@ -77,6 +77,18 @@ class SongsShots {
     fun `lista de abertura`() = shoot("lista", Look.all)
 
     @Test
+    fun `aba com dois tipos de musica`() {
+        state.shelf = Shelf.WORLD
+        shoot("lista-mundo", Look.main + Look.ENGLISH)
+    }
+
+    @Test
+    fun `eletronicas mostram estilo e andamento`() {
+        state.shelf = Shelf.ELECTRONIC
+        shoot("lista-eletronica", Look.main + Look.ENGLISH)
+    }
+
+    @Test
     fun `lista com uma favorita e uma musica tocando`() {
         runBlocking { data.catalog.setFavorite(ELISE, true) }
         waitFor("a favorita") { state.favorites.value.isNotEmpty() }
