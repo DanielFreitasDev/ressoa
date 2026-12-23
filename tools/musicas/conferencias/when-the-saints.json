@@ -1,0 +1,90 @@
+{
+ "fonte": "097-when-the-saints",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "33",
+   "em": 480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 17760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 48480,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 79200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "64",
+   "em": 109920,
+   "transpoe": 3
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 141120,
+   "transpoe": 3
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "49",
+   "ate": "64",
+   "em": 146880,
+   "transpoe": 3
+  }
+ ],
+ "excecoes": []
+}
