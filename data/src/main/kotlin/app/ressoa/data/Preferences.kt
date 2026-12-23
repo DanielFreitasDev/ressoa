@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.ressoa.engine.ToneSettings
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.compose.Mood
 import app.ressoa.visual.EffectId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -31,6 +32,21 @@ enum class AppArea { FREQUENCY, NOTES, CREATE, SONGS, PLAY }
 @Serializable
 data class FavoriteTone(val name: String, val tone: ToneSettings)
 
+/** A mesa da área Criar: o que está aberto, o caminho de volta e o que está escolhido para a próxima música. */
+@Serializable
+data class Bench(
+    /** Ids das músicas por onde a pessoa passou, da mais antiga à mais nova. */
+    val trail: List<String> = emptyList(),
+    /** Qual delas está aberta. */
+    val at: Int = -1,
+    val style: String = "ciranda",
+    val mood: Mood = Mood.HAPPY,
+    val seconds: Int = 90,
+    /** Camadas caladas e travadas na música aberta, pelo nome. */
+    val silent: Set<String> = emptySet(),
+    val locked: Set<String> = emptySet(),
+)
+
 data class Settings(
     val theme: ThemeSetting = ThemeSetting.SYSTEM,
     val reduceEffects: Boolean = false,
@@ -48,6 +64,7 @@ data class Settings(
     val bassHarmonics: Boolean = true,
     val bassVibration: Boolean = true,
     val lastArea: AppArea = AppArea.FREQUENCY,
+    val bench: Bench = Bench(),
 )
 
 class Preferences internal constructor(private val store: DataStore<Stored>) {
@@ -88,6 +105,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             bassHarmonics = flag(BASS_HARMONICS, default.bassHarmonics),
             bassVibration = flag(BASS_VIBRATION, default.bassVibration),
             lastArea = enumOrNull<AppArea>(text(LAST_AREA)) ?: default.lastArea,
+            bench = decode(BENCH, Bench.serializer()) ?: default.bench,
         )
     }
 
@@ -106,6 +124,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[BASS_HARMONICS] = value.bassHarmonics
         out[BASS_VIBRATION] = value.bassVibration
         out[LAST_AREA] = value.lastArea.name
+        out[BENCH] = json.encodeToString(Bench.serializer(), value.bench)
     }
 
     private fun ToneSettings.playable(): Boolean = voices.size in 1..ToneSettings.MAX_VOICES &&
@@ -130,5 +149,6 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val BASS_HARMONICS = booleanPreferencesKey("bass_harmonics")
         val BASS_VIBRATION = booleanPreferencesKey("bass_vibration")
         val LAST_AREA = stringPreferencesKey("last_area")
+        val BENCH = stringPreferencesKey("bench")
     }
 }

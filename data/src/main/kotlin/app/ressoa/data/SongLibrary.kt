@@ -36,7 +36,7 @@ class SongLibrary internal constructor(
     private val clock: () -> Long,
     private val autosaveDelayMs: Long,
 ) {
-    private class Pending(val song: Song, val origin: SongOrigin?, val sourceId: String?, val keep: Boolean)
+    private class Pending(val song: Song, val origin: SongOrigin?, val sourceId: String?, val recipe: Recipe?, val keep: Boolean)
 
     private val pending = ConcurrentHashMap<String, Pending>()
     private val writes = Mutex()
@@ -50,11 +50,14 @@ class SongLibrary internal constructor(
     /** Nulo se a música não existe, foi apagada ou não dá mais para ler. */
     suspend fun load(id: String): Song? = change { songs().find(id)?.takeIf { it.deletedAt == null }?.let(::decode) }
 
-    /** Guarda em Minhas músicas. Sem [origin], mantém a que a música já tinha. */
-    suspend fun save(song: Song, origin: SongOrigin? = null, sourceId: String? = null) {
+    /** O pedido que gerou a música, ou nulo se ela não veio do compositor. */
+    suspend fun recipe(id: String): Recipe? = change { songs().find(id)?.recipe }
+
+    /** Guarda em Minhas músicas. Sem [origin] ou [recipe], mantém o que a música já tinha. */
+    suspend fun save(song: Song, origin: SongOrigin? = null, sourceId: String? = null, recipe: Recipe? = null) {
         // Música que não dá para gravar (um número infinito, por exemplo) falha aqui, para quem pediu.
         song.encode()
-        enqueue(Pending(song, origin, sourceId, keep = true))
+        enqueue(Pending(song, origin, sourceId, recipe, keep = true))
         flush()
     }
 
@@ -62,14 +65,15 @@ class SongLibrary internal constructor(
      * Pode ser chamado a cada edição, de qualquer thread. A gravação espera um pouco para juntar a rajada, sem
      * recomeçar a espera a cada chamada, e sempre leva a última versão. Chame [flush] quando o app sair da tela.
      */
-    fun autosave(song: Song, origin: SongOrigin? = null) = enqueue(Pending(song, origin, sourceId = null, keep = false))
+    fun autosave(song: Song, origin: SongOrigin? = null, recipe: Recipe? = null) =
+        enqueue(Pending(song, origin, sourceId = null, recipe, keep = false))
 
     suspend fun flush() = change { }
 
     /** Uma fila só para os dois jeitos de gravar: vale a ordem das chamadas, mesmo com uma gravação em andamento. */
     private fun enqueue(next: Pending) {
         pending.merge(next.song.id, next) { old, new ->
-            Pending(new.song, new.origin ?: old.origin, new.sourceId ?: old.sourceId, old.keep || new.keep)
+            Pending(new.song, new.origin ?: old.origin, new.sourceId ?: old.sourceId, new.recipe ?: old.recipe, old.keep || new.keep)
         }
         synchronized(this) {
             if (scheduled) return
@@ -104,7 +108,7 @@ class SongLibrary internal constructor(
         val row = songs().find(id)?.takeIf { it.deletedAt == null } ?: return@change null
         val song = decode(row) ?: return@change null
         val copy = song.copy(id = UUID.randomUUID().toString(), title = title.trim().take(MAX_TITLE).ifEmpty { song.title })
-        write(Pending(copy, row.origin, sourceId = id, keep = true))
+        write(Pending(copy, row.origin, sourceId = id, row.recipe, keep = true))
         copy.id
     }
 
@@ -115,6 +119,9 @@ class SongLibrary internal constructor(
 
     /** Remove de vez uma música já apagada: é o que a tela faz quando o "desfazer" some. */
     suspend fun purge(id: String) = change { songs().purge(id) }
+
+    /** Joga fora o que só foi autossalvo. O que está em Minhas músicas fica. */
+    suspend fun discardDraft(id: String) = change { songs().discardDraft(id) }
 
     internal suspend fun purgeExpired() = change { songs().purgeDeletedUntil(clock() - RETENTION_MS) }
 
@@ -159,6 +166,7 @@ class SongLibrary internal constructor(
                 updatedAt = now,
                 deletedAt = if (next.keep) null else old?.deletedAt,
                 draft = !next.keep && (old?.draft ?: true),
+                recipe = next.recipe ?: old?.recipe,
                 json = song.encode(),
             ),
         )

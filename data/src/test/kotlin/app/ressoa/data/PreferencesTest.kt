@@ -12,6 +12,7 @@ import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.compose.Mood
 import app.ressoa.visual.EffectId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,6 +55,7 @@ class PreferencesTest {
             bassHarmonics = false,
             bassVibration = false,
             lastArea = AppArea.CREATE,
+            bench = Bench(listOf("a", "b"), 0, "techno", Mood.SAD, 200, setOf("BASS"), setOf("DRUMS")),
         )
         val session = Session()
         session.data.preferences.update { chosen }

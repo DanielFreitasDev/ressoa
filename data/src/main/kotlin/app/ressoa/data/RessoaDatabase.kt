@@ -1,5 +1,6 @@
 package app.ressoa.data
 
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverter
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
@@ -19,8 +20,10 @@ import kotlinx.serialization.json.Json
 
 @Database(
     entities = [SongRow::class, Drawing::class, UserTimbre::class, CatalogMark::class, PhoneFile::class, Speaker::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // 2: a receita guardada com cada música.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @ColumnTypeConverters(Converters::class)
 internal abstract class RessoaDatabase : RoomDatabase() {
@@ -52,6 +55,19 @@ internal class Converters {
 
     @ColumnTypeConverter
     fun textToCurve(value: String): List<CurvePoint> = Json.decodeFromString(curve, value)
+
+    @ColumnTypeConverter
+    fun recipeToText(value: Recipe?): String? = value?.let { Json.encodeToString(Recipe.serializer(), it) }
+
+    /** Uma receita que não dá mais para ler, como a de um clima que saiu do app, não pode levar a música junto. */
+    @ColumnTypeConverter
+    fun textToRecipe(value: String?): Recipe? = value?.let {
+        try {
+            Json.decodeFromString(Recipe.serializer(), it)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
 }
 
 @Entity(tableName = "songs")
@@ -68,6 +84,7 @@ internal data class SongRow(
     val updatedAt: Long,
     val deletedAt: Long?,
     val draft: Boolean,
+    val recipe: Recipe?,
     // Fica por último: o SQLite não precisa atravessar um texto grande para ler as colunas da lista.
     val json: String,
 )
@@ -96,6 +113,9 @@ internal interface SongDao {
 
     @Query("DELETE FROM songs WHERE id = :id AND deletedAt IS NOT NULL")
     suspend fun purge(id: String)
+
+    @Query("DELETE FROM songs WHERE id = :id AND draft = 1")
+    suspend fun discardDraft(id: String)
 
     @Query("DELETE FROM songs WHERE deletedAt <= :limit")
     suspend fun purgeDeletedUntil(limit: Long)

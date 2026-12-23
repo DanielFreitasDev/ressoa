@@ -1,6 +1,7 @@
 package app.ressoa.data
 
 import app.cash.turbine.test
+import app.ressoa.theory.compose.Mood
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -243,5 +244,28 @@ class SongLibraryTest {
         assertEquals(500, size)
         assertTrue(cold < 2_000, "lista lenta: $cold ms")
         assertTrue(warm < 500, "lista lenta: $warm ms")
+    }
+
+    @Test
+    fun theRecipeFollowsTheSongAndItsCopies() = run {
+        val recipe = Recipe("samba", Mood.HAPPY, 90, seed = Long.MAX_VALUE, notes = listOf(60, 64, 67, 72))
+        songs.autosave(fullSong(), SongOrigin.COMPOSED, recipe)
+        // Uma edição não sabe da receita e não pode apagá-la.
+        songs.autosave(fullSong(title = "Mexida"))
+        restart()
+        assertEquals(recipe, songs.recipe("song-1"))
+        assertEquals("Mexida", songs.load("song-1")?.title)
+        assertEquals(recipe, songs.recipe(songs.duplicate("song-1", "Cópia")!!))
+        assertNull(songs.recipe("não existe"))
+    }
+
+    @Test
+    fun discardingADraftNeverTouchesASavedSong() = run {
+        songs.autosave(fullSong("rascunho"))
+        songs.save(fullSong("salva"))
+        songs.discardDraft("rascunho")
+        songs.discardDraft("salva")
+        assertNull(songs.load("rascunho"))
+        assertNotNull(songs.load("salva"))
     }
 }
