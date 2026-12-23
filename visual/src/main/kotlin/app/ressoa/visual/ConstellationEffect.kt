@@ -20,6 +20,10 @@ import kotlin.math.pow
  * Cada nota corre por um fio até a estrela dela e a acende; quando a frase volta, volta pelo mesmo caminho ([StarMap]). O baixo e a
  * harmonia deixam a via láctea. No fim sobra o retrato, que só aquela música tem. Quem chega no meio vê o que já passou se desenhar
  * depressa, e segue dali. Sem partitura, o caminho se faz na hora, e as estrelas velhas se apagam devagar.
+ *
+ * Enquanto a música toca o céu inteiro responde: a nota levanta um anel de areia na estrela dela, a batida corre pelos fios a partir
+ * dali, o que acompanha a melodia risca arcos em volta do meio ([StarTrails]) e o espectro acende a via láctea. Nada disso fica no
+ * retrato.
  */
 class ConstellationEffect : GlEffect {
     override val id = EffectId.CONSTELLATION
@@ -42,6 +46,19 @@ class ConstellationEffect : GlEffect {
     private var loadedUnit = 0f
     private var loadedQuality = 1f
     private var loadedTranspose = 0
+
+    private val guard = FlashGuard()
+    private val arcs = StarTrails()
+
+    /** A estrela que cantou por último: é dela que a batida sai. */
+    private var singer = -1
+    private var sinceBeat = 10f
+
+    /** Quanto o céu está aberto, com a mola que o abre no drop. */
+    private var spread = 1f
+    private var spreadSpeed = 0f
+    private var loudest = 0.25f
+    private var hat = -1
 
     private var energy = 0f
     private var warmth = 0f
@@ -70,21 +87,75 @@ class ConstellationEffect : GlEffect {
         space.fit(settings, width, height, bleeds = false)
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
-        if (beats >= 0 && frame.beatCount != beats && loud) hop = min(1f, 0.55f + 0.45f * frame.bass)
-        beats = frame.beatCount
-        hop *= exp(-dt / 0.10f)
-        // No drop o céu inteiro salta de uma vez e chove de volta no lugar.
-        if (sections >= 0 && frame.sectionCount != sections && frame.section == SectionKind.DROP) swell = 1f
-        sections = frame.sectionCount
-        swell *= exp(-dt / 0.45f)
-
         val song = frame.score
         sky.step(dt)
+        val hit = beats >= 0 && frame.beatCount != beats && loud
+        beats = frame.beatCount
+        if (hit) hop = min(1f, 0.55f + 0.45f * frame.bass)
+        hop *= exp(-dt / 0.10f)
+        val calm = if (settings.reduced) 0.25f else 1f
+        openSky(frame, settings, calm, dt)
         val moving = if (song != null) followSong(frame, song, settings, dt) else followPlaying(frame, settings, dt)
+        sinceBeat += dt
+        if (hit) {
+            sinceBeat = 0f
+            sky.beat(singer, (0.75f + 0.25f * frame.bass) * if (settings.reduced) 0.5f else 1f)
+        }
+        listen(frame, dt)
+        arcs.follow(frame, settings, sky, dt * calm)
+        // O que já está no céu clareia no forte e se recolhe no fraco. Terminada a música, vale a luz do retrato.
+        val wanted = if (loud) 0.62f + 0.55f * frame.level.pow(0.5f) else 1f
+        sky.loud += (wanted - sky.loud) * (1f - exp(-dt / if (wanted > sky.loud) 0.06f else 0.35f))
         quiet = if (loud || moving || settings.touchForce > 0f) 0f else quiet + dt
         fresh = false
-        val jump = (hop + 2.2f * swell) * if (settings.reduced) 0.2f else 1f
-        sky.draw(settings, space, warmth, jump, frame.mutedTracks, framebuffer)
+        sky.draw(settings, space, warmth, hop * calm, frame.mutedTracks, framebuffer)
+    }
+
+    /** A subida recolhe o céu e o faz girar; no drop a mola o abre, e um anel varre a placa do meio para fora. */
+    private fun openSky(frame: SoundFrame, settings: StageSettings, calm: Float, dt: Float) {
+        if (sections >= 0 && frame.sectionCount != sections && frame.section == SectionKind.DROP) {
+            swell = 1f
+            sky.burst = 0f
+            spreadSpeed += 2.5f * calm
+        }
+        sections = frame.sectionCount
+        swell *= exp(-dt / 0.55f)
+        sky.burst += dt * 1.9f
+        sky.burstForce = guard.limit(swell, dt, settings.reduced)
+        val wanted = 1f - GATHER * frame.build.pow(1.4f) * calm
+        spreadSpeed += ((wanted - spread) * 70f - spreadSpeed * 7f) * dt
+        spread = (spread + spreadSpeed * dt).coerceIn(0.5f, 1.12f)
+        sky.spread = spread
+        sky.turn = (1f - spread) * 1.3f
+    }
+
+    /** O espectro que acende a via láctea, e o prato que faz a poeira cintilar. */
+    private fun listen(frame: SoundFrame, dt: Float) {
+        sky.clock = (sky.clock + dt * energy) % 600f
+        val top = frame.bands.max()
+        loudest = max(max(top, 0.25f), loudest * exp(-dt / 3f))
+        val loud = frame.level > 0.01f
+        for (b in sky.bands.indices) {
+            val wanted = if (loud) (frame.bands[b] / loudest).pow(2.2f) * min(1f, 0.35f + loudest) else 0f
+            sky.bands[b] += (wanted - sky.bands[b]) * (1f - exp(-dt / if (wanted > sky.bands[b]) 0.03f else 0.28f))
+        }
+        sky.twinkleForce *= exp(-dt / 0.09f)
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.role != Role.DRUMS || v.noise < 0.5f || v.id == hat || v.age > 0.05f) continue
+            hat = v.id
+            sky.twinkle = (sky.twinkle + 1f) % 512f
+            sky.twinkleForce = max(sky.twinkleForce, 0.35f + 0.65f * v.velocity)
+        }
+    }
+
+    /** A nota [midi] encosta na placa na estrela [star]: grave levanta um anel largo, agudo um anel curto. */
+    private fun strike(star: Int, x: Float, y: Float, midi: Float, force: Float, color: LinearColor, settings: StageSettings) {
+        singer = star
+        val reach = 0.11f + 0.21f * ((84f - midi) / 48f).coerceIn(0f, 1f)
+        sky.touch(x, y, (0.25f + 0.75f * force) * if (settings.reduced) 0.5f else 1f, color, reach)
+        // Em música sem bateria é a própria nota que corre pelos fios.
+        if (sinceBeat > 1f) sky.beat(star, 0.40f + 0.50f * force)
     }
 
     private fun followSong(frame: SoundFrame, song: SongScore, settings: StageSettings, dt: Float): Boolean {
@@ -94,6 +165,7 @@ class ConstellationEffect : GlEffect {
             walk = null
             shown = 0f
             sounding = -1
+            singer = -1
             loaded = null
         }
         val stars = map!!
@@ -140,7 +212,7 @@ class ConstellationEffect : GlEffect {
         // Depois de um salto na música, o fio não atravessa o céu: ele só liga notas vizinhas.
         val follows = last == sounding + 1
         sounding = last
-        sky.touch(stars.x[s] * sky.zoom, stars.y[s] * sky.zoom, song.velocity[stars.note[last]])
+        strike(s, stars.x[s], stars.y[s], midi.toFloat(), song.velocity[stars.note[last]], settings.theme.note(midi.toDouble()), settings)
         if (!follows || last + 1 >= stars.note.size) return
         val t = stars.star[last + 1]
         if (t == s) return
@@ -178,6 +250,7 @@ class ConstellationEffect : GlEffect {
             walk = it
             score = null
             map = null
+            singer = -1
             remember(settings)
             sky.clear(settings.theme)
         }
@@ -256,12 +329,15 @@ class ConstellationEffect : GlEffect {
             midis[slot] = midi
             times[slot] = now
             // Nota forte e nota grave fazem estrela maior.
-            val light = (v.velocity.pow(1.5f) * 0.7f + 0.45f * ((72f - midi) / 40f).coerceIn(-0.3f, 1f)).coerceIn(0.08f, 1f)
+            val strong = if (v.tone) max(0.6f, v.velocity) else v.velocity
+            val light = (strong.pow(1.5f) * 0.7f + 0.45f * ((72f - midi) / 40f).coerceIn(-0.3f, 1f)).coerceIn(0.08f, 1f)
             val linked = count > 0 && now - lastAt < life * 0.6f
             val color = settings.theme.frequency(v.hz)
+            val from = settings.theme.note(midis[before].toDouble())
             val dp = space.unit / settings.density
-            sky.write(slot, field.x[slot], field.y[slot], field.x[before], field.y[before], linked, light, now, color, dp)
-            sky.touch(field.x[slot], field.y[slot], v.velocity)
+            val tied = if (linked) before else -1
+            sky.write(slot, field.x[slot], field.y[slot], tied, field.x[before], field.y[before], light, now, color, from, dp)
+            strike(slot, field.x[slot], field.y[slot], midi, v.velocity, color, settings)
             if (linked) sky.run(field.x[before], field.y[before], field.x[slot], field.y[slot], 0.20f, color)
             lastAt = now
             count++
@@ -273,6 +349,9 @@ class ConstellationEffect : GlEffect {
 
     companion object {
         private const val FIT = 0.90f
+
+        /** Quanto o céu encolhe no alto da subida. */
+        private const val GATHER = 0.34f
 
         /** Unidades do palco por unidade do mapa: a figura cresce até encostar na margem mais próxima. */
         private fun fitting(space: StageSpace, stars: StarMap): Float {
@@ -311,5 +390,68 @@ class ConstellationEffect : GlEffect {
             sky.draw(settings, space, warmth = 1f, hop = 0f, mutedTracks = 0, framebuffer)
             sky.delete()
         }
+    }
+}
+
+/**
+ * Rastros de estrela, como em uma foto de longa exposição: cada nota que acompanha a melodia (ou qualquer nota, quando não há partitura)
+ * gira em volta do meio do céu e risca arcos da cor dela. Grave corre por fora, em arcos largos e lentos; agudo, por dentro, em arcos
+ * finos e rápidos. Quando ela para, o rastro se apaga.
+ */
+internal class StarTrails {
+    private val midis = FloatArray(StarSky.TRAILS) { -99f }
+    private var loudest = 0.1f
+
+    fun follow(frame: SoundFrame, settings: StageSettings, sky: StarSky, dt: Float) {
+        val lead = frame.score?.let { score -> score.melody.firstOrNull()?.let { score.role(it) } }
+        val longest = if (lead == null) 1.7f else 1.0f
+        var count = 0
+        for (t in midis.indices) sky.trails[t * 4 + 1] *= exp(-frame.delta / 0.45f)
+        loudest = max(0.1f, loudest * exp(-frame.delta / 4f))
+        for (i in 0 until frame.voiceCount) if (frame.voices[i].role != Role.DRUMS) loudest = max(loudest, frame.voices[i].level)
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.role == Role.DRUMS || v.role == lead || v.noise > 0.5f || v.level < 0.02f) continue
+            val midi = Pitch.hzToMidi(v.hz).toFloat()
+            val level = (v.level / loudest).pow(0.6f) * (0.35f + 0.65f * min(1f, frame.level * 3f).pow(0.5f))
+            count++
+            val t = slotOf(midi, level, sky)
+            if (t < 0) continue
+            midis[t] = midi
+            val high = ((midi - LOWEST) / (HIGHEST - LOWEST)).coerceIn(0f, 1f)
+            val at = t * 4
+            sky.trails[at] = OUTER + (INNER - OUTER) * high
+            if (level > sky.trails[at + 1]) sky.trails[at + 1] += (level - sky.trails[at + 1]) * (1f - exp(-dt / 0.04f))
+            val turned = dt * level * (0.45f + 0.90f * high) * (1f + 2.5f * frame.build)
+            sky.trails[at + 2] = (sky.trails[at + 2] + turned) % TURN
+            sky.trails[at + 3] = min(longest, sky.trails[at + 3] + turned * 1.6f)
+            val c = settings.theme.frequency(v.hz)
+            sky.trailTints[at] = c.r
+            sky.trailTints[at + 1] = c.g
+            sky.trailTints[at + 2] = c.b
+            sky.trailTints[at + 3] = high
+        }
+        if (count > 0) sky.fan += (0.42f / (count * count) - sky.fan) * (1f - exp(-dt / 0.6f))
+    }
+
+    /** O rastro que já é desta altura ou o mais apagado, se ele for mais fraco do que [level]; senão, -1. */
+    private fun slotOf(midi: Float, level: Float, sky: StarSky): Int {
+        var weakest = 0
+        for (t in midis.indices) {
+            if (abs(midis[t] - midi) < 0.8f) return t
+            if (sky.trails[t * 4 + 1] < sky.trails[weakest * 4 + 1]) weakest = t
+        }
+        if (sky.trails[weakest * 4 + 1] > level * 0.5f) return -1
+        sky.trails[weakest * 4 + 1] = 0f
+        sky.trails[weakest * 4 + 3] = 0.55f
+        return weakest
+    }
+
+    private companion object {
+        const val LOWEST = 31f
+        const val HIGHEST = 96f
+        const val OUTER = 0.93f
+        const val INNER = 0.10f
+        const val TURN = 6.2831855f
     }
 }
