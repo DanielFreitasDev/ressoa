@@ -7,8 +7,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 | # | Item | Estado | Prova |
 |---|---|---|---|
 | 1 | Release compila e testes passam | a fazer | |
-| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | a fazer | |
-| 3 | 60 Hz da tela sai a 60 Hz no PipeWire | a fazer | |
+| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | feito para a tela Frequência | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
+| 3 | 60 Hz da tela sai a 60 Hz no PipeWire | feito em debug, repetir na versão final | 60,0000 Hz em 5,97 s sem corte (`tools/medir_saida.py 6 60`), 23/12/2026 |
 | 4 | 100 músicas aprovadas | a fazer | |
 | 5 | Comando de contagens | a fazer | |
 | 6 | Seção 12 medida em `docs/RESULTADOS.md` | a fazer | |
