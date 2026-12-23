@@ -14,6 +14,7 @@ import app.ressoa.theory.SectionKind
 import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
+import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
 import app.ressoa.theory.compose.Arranger
 import app.ressoa.theory.compose.Blocks
@@ -61,6 +62,10 @@ class Score(
     val mood: Mood = Mood.HEROIC,
     val swing: Float = style.swing,
     val master: MasterSound = style.master,
+    /** Melodias que já chegam em notas; o nome vale no [form] como o de [tunes]. Podem começar antes do zero, na anacruse. */
+    val themes: Map<String, Tune.Parsed> = emptyMap(),
+    /** Faixas que o arranjador não sabe escrever. */
+    val extras: List<Extra> = emptyList(),
 ) {
     fun song(): Song {
         val own = Style(
@@ -77,7 +82,8 @@ class Score(
         }
         val harmony = harmony(parts, sections)
         val plan = Blueprint(own, mood, tonic, kind, FormPlan(sections, bpm.toDouble(), bars * BAR), harmony)
-        val tracks = Arranger(plan, Rng(number.toLong())).arrange(melody(parts, sections, bars * BAR), emptyList())
+        val tracks = Arranger(plan, Rng(number.toLong())).arrange(melody(parts, sections, bars * BAR), emptyList()) +
+            extras.map { it.track(plan) }.filter { it.notes.isNotEmpty() }
         return Song(
             id = id, title = pt, tracks = tracks.sortedBy { it.role.ordinal }, lengthTicks = bars * BAR,
             tempos = listOf(TempoMark(0, bpm.toDouble())), keys = listOf(KeyMark(0, plan.key)),
@@ -134,11 +140,25 @@ class Score(
             var at = section.start
             part.tunes.flatMap { name ->
                 // `_` são 4 compassos de silêncio.
-                val tune = Tune.parse(if (name == "_") "r:16 | r | r | r" else tunes.getValue(name))
+                val tune = themes[name] ?: Tune.parse(if (name == "_") "r:16 | r | r | r" else tunes.getValue(name))
                 tune.notes.map { it.copy(start = it.start + at) }.also { at += tune.bars * BAR }
             }.also { require(at <= section.start + section.cells * BAR) { "$id: melodia maior que o trecho ${section.label}" } }
         }
-        return notes.onEach { require(it.end <= end) { "$id: melodia passa do fim" } }
+        return settle(notes).onEach { require(it.end <= end) { "$id: melodia passa do fim" } }
+    }
+
+    /** A anacruse de um tema entra antes de a nota longa do trecho anterior acabar: a longa cede. */
+    private fun settle(notes: List<Note>): List<Note> = notes.sortedBy { it.start }.let { line ->
+        line.mapIndexed { i, n ->
+            val next = line.getOrNull(i + 1)?.start ?: return@mapIndexed n
+            require(next > n.start) { "$id: duas notas da melodia no tique $next" }
+            if (n.end > next) n.copy(length = next - n.start) else n
+        }
+    }
+
+    /** Uma faixa escrita fora do arranjador, com a música já planejada. */
+    fun interface Extra {
+        fun track(plan: Blueprint): Track
     }
 
     companion object {

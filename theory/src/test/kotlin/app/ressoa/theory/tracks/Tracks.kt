@@ -10,6 +10,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -22,32 +25,55 @@ object Tracks {
     val all: List<Score> =
         (HouseScores.all + TechnoScores.all + HardScores.all + StreetScores.all + WorldScores.all).sortedBy { it.number }
 
+    /** A pasta das músicas, procurada para cima: o Gradle roda os testes de dentro do módulo. */
+    val folder: File by lazy {
+        generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, FOLDER) }.first { it.isDirectory }
+    }
+
     private val pretty = Json { prettyPrint = true }
 
-    /** Conteúdo de cada arquivo do catálogo, por nome. */
-    fun files(): Map<String, String> {
-        val songs = all.associateWith { it.song() }
-        return songs.entries.associate { (score, song) -> "${score.id}.json" to song.encode() + "\n" } +
-            (CATALOG to pretty.encodeToString(JsonArray.serializer(), catalog(songs)) + "\n")
+    /** O que o catálogo diz de uma faixa. As versões creditam a partitura de onde veio o tema. */
+    class Entry(
+        val number: Int, val id: String, val pt: String, val en: String, val factPt: String, val factEn: String, val style: String,
+        val bpm: Int, val source: String, val license: String, val song: Song,
+    )
+
+    val entries: List<Entry> by lazy {
+        // Composição própria: não há partitura de origem para creditar.
+        all.map { Entry(it.number, it.id, it.pt, it.en, it.factPt, it.factEn, it.style.id, it.bpm, "", "", it.song()) } + versions()
     }
+
+    fun versions(picked: List<Version> = Versions.all): List<Entry> {
+        val origins = Json.parseToJsonElement(File(folder, "catalogo.json").readText()).jsonArray.map { it.jsonObject }
+        fun JsonObject.text(field: String) = getValue(field).jsonPrimitive.content
+        return picked.map { v ->
+            val origin = origins.first { it.text("id") == v.from }
+            Entry(v.number, v.id, v.pt, v.en, v.factPt, v.factEn, v.genre, v.bpm, origin.text("source"), origin.text("sourceLicense"),
+                v.song())
+        }
+    }
+
+    /** Conteúdo de cada arquivo do catálogo, por nome. */
+    fun files(): Map<String, String> = entries.associate { "${it.id}.json" to it.song.encode() + "\n" } +
+        (CATALOG to pretty.encodeToString(JsonArray.serializer(), catalog(entries)) + "\n")
 
     fun seconds(song: Song): Double = TempoMap(song).seconds(song.lengthTicks)
 
     /** Um objeto por faixa, com os mesmos campos do `catalogo.json`: o app lê os dois com a mesma classe. */
-    private fun catalog(songs: Map<Score, Song>): JsonArray = buildJsonArray {
-        songs.forEach { (score, song) ->
+    private fun catalog(entries: List<Entry>): JsonArray = buildJsonArray {
+        entries.forEach { entry ->
+            val song = entry.song
             add(
                 buildJsonObject {
-                    put("numero", JsonPrimitive(score.number))
-                    put("id", JsonPrimitive(score.id))
-                    put("title", both(score.pt, score.en))
+                    put("numero", JsonPrimitive(entry.number))
+                    put("id", JsonPrimitive(entry.id))
+                    put("title", both(entry.pt, entry.en))
                     put("composer", JsonPrimitive(song.composer))
                     put("year", JsonPrimitive(song.year))
                     put("category", JsonPrimitive("eletronica"))
-                    put("curiosity", both(score.factPt, score.factEn))
-                    // Composição própria: não há partitura de origem para creditar.
-                    put("source", JsonPrimitive(""))
-                    put("sourceLicense", JsonPrimitive(""))
+                    put("curiosity", both(entry.factPt, entry.factEn))
+                    put("source", JsonPrimitive(entry.source))
+                    put("sourceLicense", JsonPrimitive(entry.license))
                     put("seconds", JsonPrimitive(seconds(song).roundToInt()))
                     put(
                         "key",
@@ -56,8 +82,8 @@ object Tracks {
                             put("minor", JsonPrimitive(song.key.minor))
                         },
                     )
-                    put("style", JsonPrimitive(score.style.id))
-                    put("bpm", JsonPrimitive(score.bpm))
+                    put("style", JsonPrimitive(entry.style))
+                    put("bpm", JsonPrimitive(entry.bpm))
                 },
             )
         }
@@ -77,20 +103,21 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "gravar") {
         val folder = File(args[1], Tracks.FOLDER).apply { mkdirs() }
         Tracks.files().forEach { (name, text) -> File(folder, name).writeText(text) }
-        println("${Tracks.all.size} faixas em $folder")
+        println("${Tracks.entries.size} faixas em $folder")
         return
     }
     val picked = args.drop(1).map { it.toInt() }
-    Tracks.all.filter { picked.isEmpty() || it.number in picked }.forEach { score ->
+    val makers = Tracks.all.map { Triple(it.number, it.id, it::song) } + Versions.all.map { Triple(it.number, it.id, it::song) }
+    makers.filter { picked.isEmpty() || it.first in picked }.forEach { (_, id, make) ->
         val song = try {
-            score.song()
+            make()
         } catch (e: IllegalArgumentException) {
-            println("${score.id}: ${e.message}")
+            println("$id: ${e.message}")
             return@forEach
         }
         val size = song.encode().length / 1024
         val time = "%.0f s".format(Tracks.seconds(song))
-        println("${score.id} | ${song.key.label()} | ${score.bpm} | $time | ${song.tracks.size} faixas | $size KB")
+        println("$id | ${song.key.label()} | ${song.tempos.first().bpm} | $time | ${song.tracks.size} faixas | $size KB")
         if (picked.isNotEmpty()) {
             println(Sheet.print(song))
             println(Sheet.layers(song))
