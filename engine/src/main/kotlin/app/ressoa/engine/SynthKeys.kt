@@ -26,20 +26,23 @@ internal object SynthKeys {
         gain = 3.8f
     }
 
-    /** O piano elétrico de FM: um par de osciladores faz o corpo, e o outro, a lâmina, 14 vezes acima da nota. */
+    /**
+     * O piano elétrico de FM: um par de osciladores faz o corpo, e o outro, a lâmina, 14 vezes acima da nota. Todos na mesma
+     * afinação: com cents de diferença, um par cancela o outro no meio da nota presa. O movimento vem do chorus e do balanço.
+     */
     private val fmKeys = patch {
-        osc(0) { fixedPhase(); level = 0.62f; cents = 1.5f }
+        osc(0) { fixedPhase(); level = 0.62f }
         osc(1) { semis = 45.69f; fixedPhase(); decay = 0.35f; sustain = 0f; velocity = 0.9f }
-        osc(2) { fixedPhase(); level = 0.8f; cents = -1f }
-        osc(3) { fixedPhase(); cents = -1f; decay = 1.8f; sustain = 0.2f; velocity = 0.8f }
+        osc(2) { fixedPhase(); level = 0.8f }
+        osc(3) { fixedPhase(); decay = 1.8f; sustain = 0.2f; velocity = 0.8f }
         fm(from = 1, to = 0, index = 0.85f)
         fm(from = 3, to = 2, index = 1.15f)
         fmKey = 0.55f
         lfo(0) { hz = 4.6f }
         link(ModSource.LFO0, ModDest.PAN, 0.16f)
         amp { attack = 0.002f; decay = 4.5f; sustain = 0f; release = 0.22f; curve = 0.75f }
-        chorus = 0.12f
-        gain = 0.5f
+        chorus = 0.2f
+        gain = 0f
     }
 
     /** O órgão do house: oitava e quinta fortes, um estalo de percussão e nenhum giro. */

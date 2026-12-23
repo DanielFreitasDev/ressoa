@@ -88,14 +88,15 @@ internal object SynthPads {
         osc(1) { wave = OscWave.PINK_NOISE; level = 0.3f; spread = 0.8f }
         filter(0) { kind = VoiceFilter.LOW_PASS; cut = 3_600f; key = 0.3f }
         filter(1) { kind = VoiceFilter.HIGH_PASS; cut = 170f; key = 0.7f }
-        vowel { mix = 0.8f; at = 1.6f; shift = 2.5f; sharp = 0.65f }
+        // Boca pouco ressonante: fechada demais, ela destaca em 9 dB as notas cuja fundamental cai na primeira ressonância.
+        vowel { mix = 0.65f; at = 1.6f; shift = 2.5f; sharp = 0.3f }
         lfo(0) { hz = 5.1f; delay = 0.4f; rise = 0.7f }
         lfo(1) { shape = LfoShape.TRIANGLE; hz = 0.16f }
         link(ModSource.LFO0, ModDest.PITCH, 0.1f)
         link(ModSource.LFO1, ModDest.VOWEL, 0.5f)
         amp { attack = 0.2f; release = 0.4f }
         reverb = 0.2f
-        gain = 6.5f
+        gain = 3.9f
     }
 
     val all = mapOf(

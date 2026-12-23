@@ -177,15 +177,15 @@ internal object SynthBasses {
     private val logDrum = patch {
         osc(0) { fixedPhase() }
         osc(1) { semis = 12f; fixedPhase(); decay = 0.13f; sustain = 0.05f; velocity = 0.9f }
-        osc(2) { semis = 31f; fixedPhase(); decay = 0.03f; sustain = 0f; velocity = 1f }
+        osc(2) { semis = 31f; fixedPhase(); decay = 0.022f; sustain = 0f; velocity = 1f }
         fm(from = 1, to = 0, index = 1.7f)
-        fm(from = 2, to = 0, index = 0.9f)
+        fm(from = 2, to = 0, index = 1.8f)
         drop(9f, 0.022f)
         drive { kind = DriveKind.TANH; db = 1f }
-        amp { attack = 0.001f; hold = 0.05f; decay = 0.75f; sustain = 0f; release = 0.09f; curve = 0.5f }
+        amp { attack = 0.001f; hold = 0.02f; decay = 0.42f; sustain = 0f; release = 0.09f; curve = 0.5f }
         mono = MonoMode.RETRIGGER
         glide = 0.05f
-        gain = 4.1f
+        gain = 6.5f
     }
 
     /** Oco porque o modulador está uma oitava acima e só deixa harmônicos ímpares; metálico pelo outro, fora da série. */
