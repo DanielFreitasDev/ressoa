@@ -6,7 +6,7 @@ Duas estrofes inteiras e, no fim, a última frase mais uma vez, quase parando, c
 from dataclasses import replace
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, acordes_das_notas, ataques, monta_trechos, pedal, superior
+from arranjo import Acorde, Arranjo, Fonte, Som, acordes_das_notas, ataques, cifra, monta_trechos, pedal, superior
 from levadas import camada, sem_choques
 
 BARRA = F(3)
@@ -18,10 +18,21 @@ def c(k: int) -> F:
     return F(1, 2) + BARRA * (k - 1)
 
 
+# os compassos da partitura em que a harmonia muda no meio: o Ré bemol só chega na última colcheia dos c. 10 e 14, e a cadência
+# do c. 17 passa pelo Mi bemol com baixo em Si bemol
+PARTIDOS = {10: [(F(0), "Eb"), (F(5, 2), "Eb7")], 14: [(F(0), "Eb"), (F(5, 2), "Eb7")], 17: [(F(0), "Bb7"), (F(1), "Eb/Bb"), (F(2), "Bb7")]}
+
 # (de, até, onde começa na música); a anacruse do piano fica fora só na primeira vez
 ESTROFE_1 = (c(1), c(19), F(0))
 ESTROFE_2 = (F(0), c(19), F(107, 2))
 DESPEDIDA = (c(11) - 1, c(19), F(107))
+
+
+def le_harmonia(sons: list[Som], trechos: list[tuple]) -> list[tuple[F, Acorde]]:
+    """Um acorde por compasso, lido das notas; os de `PARTIDOS` têm mais de um."""
+    partidos = {em + c(k) - de: acordes for de, ate, em in trechos for k, acordes in PARTIDOS.items() if de <= c(k) < ate}
+    inteiros = [(t, acorde) for t, acorde in acordes_das_notas(sons, F(0), BARRA * 44, BARRA) if t not in partidos]
+    return sorted(inteiros + [(barra + x, cifra(nome)) for barra, acordes in partidos.items() for x, nome in acordes], key=lambda x: x[0])
 
 
 def monta() -> Arranjo:
@@ -53,7 +64,7 @@ def monta() -> Arranjo:
     violoncelo.poe([s for s in graves if s.inicio >= BARRA * 2])
 
     # o Mi bemol grave é um pedal da peça inteira: fica fora da leitura dos acordes
-    harmonia = a.acordes(acordes_das_notas(voz + direita + [s for s in esquerda if s.altura != 39], F(0), BARRA * 44, BARRA))
+    harmonia = a.acordes(le_harmonia(voz + direita + [s for s in esquerda if s.altura != 39], trechos))
     cordas.poe(sem_choques(camada(harmonia, F(30), F(54), (51, 68), 3), voz), forca=-2)
     cordas.poe(sem_choques(camada(harmonia, segunda, F(132), (51, 70), 4), voz))
     # a celesta responde na introdução, entra na frase alta e fica sozinha com a viola na despedida
