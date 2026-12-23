@@ -1,0 +1,61 @@
+{
+ "fonte": "095-amazing-grace",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 23040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "48",
+   "em": 46080,
+   "transpoe": 2
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "36",
+   "ate": "48",
+   "em": 69120,
+   "transpoe": 2
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "a nota longa ligada do c. 7 ao 8 é tocada de novo na barra; a segunda fonte só escreve a parte do c. 8",
+   "de": 56640,
+   "ate": 56641
+  }
+ ]
+}
