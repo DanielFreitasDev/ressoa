@@ -47,4 +47,14 @@
     <string name="draw_hint">Risque com o dedo ou a caneta</string>
     <string name="draw_smooth">Suavizar</string>
     <string name="draw_done">Pronto</string>
+    <string name="freq_favorite">Favorita: toca pelo widget e pelas Configurações rápidas</string>
+    <string name="hint_muted">O volume do celular está no zero</string>
+    <string name="hint_phone_low">Grave assim só em caixinha ou fone</string>
+    <string name="hint_speaker_low">%1$s não alcança este grave: volume menor</string>
+    <string name="hint_high">Crianças ouvem este agudo: volume menor</string>
+    <string name="draw_save">Salvar</string>
+    <string name="draw_name">Onda %1$d</string>
+    <string name="draw_name_label">Nome da onda</string>
+    <string name="draw_cancel">Cancelar</string>
+    <string name="draw_delete">Apagar %1$s</string>
 </resources>

@@ -5,12 +5,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.ressoa.data.Drawing
+import app.ressoa.data.FavoriteTone
+import app.ressoa.data.RessoaData
 import app.ressoa.engine.Motion
 import app.ressoa.engine.SweepMode
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
+import app.ressoa.playback.OutputRoute
+import app.ressoa.playback.RouteHint
 import app.ressoa.playback.SoundHub
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -25,7 +39,7 @@ enum class SweepEnd { FROM, TO }
 
 /** Tudo o que a tela Frequência mostra e muda. O motor recebe cada mudança na hora. */
 @Stable
-class FrequencyState(private val hub: SoundHub) {
+class FrequencyState(private val hub: SoundHub, private val data: RessoaData, private val scope: CoroutineScope) {
     var tone by mutableStateOf(hub.engine.tone.value)
         private set
 
@@ -45,6 +59,14 @@ class FrequencyState(private val hub: SoundHub) {
     var drawing by mutableStateOf(false)
         private set
 
+    /** Ondas desenhadas e guardadas com nome. */
+    val drawings: StateFlow<List<Drawing>> = data.drawings.observe().stateIn(scope, SharingStarted.Lazily, emptyList())
+
+    /** O som que o widget e o botão das Configurações rápidas tocam. */
+    val favorite: StateFlow<FavoriteTone?> = data.preferences.settings.map { it.favoriteTone }.stateIn(scope, SharingStarted.Lazily, null)
+
+    val route: StateFlow<OutputRoute> get() = hub.route
+    val muted: StateFlow<Boolean> get() = hub.muted
     val playing get() = hub.tonePlaying
     val voice: ToneVoice get() = tone.voices[selected.coerceIn(tone.voices.indices)]
 
@@ -55,6 +77,18 @@ class FrequencyState(private val hub: SoundHub) {
         vibrato = Motion.Vibrato(5.5f, 0.5f),
         swing = Motion.Swing(3f, 7f),
     )
+
+    private var changed = false
+
+    init {
+        @OptIn(FlowPreview::class)
+        scope.launch { hub.engine.tone.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } } }
+    }
+
+    /** Volta ao som da última vez. Chega do disco um instante depois da tela, então quem já mexeu em algo fica com o que escolheu. */
+    fun restore(last: ToneSettings) {
+        if (!changed) apply(last)
+    }
 
     private val editsSweep get() = panel == Panel.MOTION && tuned == MotionKind.SWEEP && tone.motion.sweep != null
 
@@ -73,6 +107,22 @@ class FrequencyState(private val hub: SoundHub) {
     val wanders: Boolean get() = tone.motion.sweep != null || tone.motion.swing != null
 
     fun soundingHz(): Double = hub.engine.toneHz
+
+    /** O que atrapalha ouvir este som por esta saída. Com varredura, vale a ponta mais aguda. */
+    fun hint(route: OutputRoute): RouteHint? {
+        val sweep = tone.motion.sweep
+        val hints = tone.voices.filter { it.gain > 0f }.map { voice ->
+            val hint = route.hint(if (sweep != null) maxOf(sweep.fromHz, sweep.toHz) else voice.hz)
+            // Onda com muitos harmônicos se ouve no celular mesmo com a nota grave demais para ele.
+            hint.takeUnless { it == RouteHint.PHONE_TOO_LOW && voice.wave != WaveKind.SINE && voice.wave != WaveKind.TRIANGLE }
+        }
+        return if (hints.any { it == RouteHint.PHONE_TOO_LOW } && null in hints) null else hints.firstNotNullOfOrNull { it }
+    }
+
+    fun toggleFavorite(name: String) {
+        val next = if (favorite.value?.tone == tone) null else FavoriteTone(name, tone)
+        scope.launch { data.preferences.update { it.copy(favoriteTone = next) } }
+    }
 
     fun toggle() = hub.playTone(!hub.tonePlaying.value)
     fun play() = hub.playTone(true)
@@ -150,6 +200,19 @@ class FrequencyState(private val hub: SoundHub) {
         drawing = false
     }
 
+    fun setDrawing(saved: Drawing) = draw(saved.points)
+
+    /** Guarda a onda da prancheta. O mesmo nome troca a que já existe; outro nome cria mais uma. */
+    fun saveDrawing(name: String) {
+        val points = voice.drawing ?: return
+        val same = drawings.value.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        scope.launch { data.drawings.save(name, points, same?.id) }
+    }
+
+    fun deleteDrawing(saved: Drawing) {
+        scope.launch { data.drawings.delete(saved.id) }
+    }
+
     private fun WaveKind?.orSine() = this ?: WaveKind.SINE
 
     private fun voicesWith(edit: (ToneVoice) -> ToneVoice) = tone.voices.mapIndexed { i, v -> if (i == selected) edit(v) else v }
@@ -158,6 +221,7 @@ class FrequencyState(private val hub: SoundHub) {
 
     private fun apply(settings: ToneSettings) {
         if (settings == tone) return
+        changed = true
         tone = settings
         hub.engine.setTone(settings)
     }

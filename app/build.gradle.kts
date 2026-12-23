@@ -31,6 +31,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures.compose = true
+    buildFeatures.buildConfig = true
     androidResources.generateLocaleConfig = true
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
 }
@@ -45,10 +46,12 @@ dependencies {
     implementation(project(":engine"))
     implementation(project(":engine-android"))
     implementation(project(":playback"))
+    implementation(project(":data"))
     implementation(project(":visual"))
     implementation(project(":visual-android"))
     implementation(project(":design"))
     implementation(project(":feature:frequency"))
+    implementation(project(":feature:settings"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

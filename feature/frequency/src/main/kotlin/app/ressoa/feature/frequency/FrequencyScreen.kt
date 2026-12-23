@@ -1,11 +1,14 @@
 package app.ressoa.feature.frequency
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -27,10 +30,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -56,12 +65,15 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -77,6 +89,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
+import app.ressoa.playback.RouteHint
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.rememberStageIsland
@@ -249,7 +262,7 @@ private fun Instrument(
     state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes, onType: () -> Unit, onToNote: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Readout(state, glow, sizes, onType)
+        Readout(state, playing, glow, sizes, onType)
         Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
             NoteLine(state, glow.live, sizes, onToNote)
             Panels(state, playing, glow, sizes)
@@ -299,24 +312,57 @@ private fun Panels(state: FrequencyState, playing: Boolean, glow: FrequencyGlow,
     }
 }
 
-/** O número, pousado na placa: a areia desvia só dos algarismos e continua à direita deles. */
+/**
+ * O número, pousado na placa: a areia desvia só dos algarismos e continua à direita deles. Quando a saída atrapalha o som, o aviso
+ * fica logo acima.
+ */
 @Composable
-private fun Readout(state: FrequencyState, glow: FrequencyGlow, sizes: Sizes, onType: () -> Unit) {
+private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: Sizes, onType: () -> Unit) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
     val hz = { glow.live() ?: state.shownHz }
     val island = rememberStageIsland()
+    val widths = remember { FloatArray(2) }
+    fun fit(line: Int, width: Float) {
+        widths[line] = width
+        island.resize(widths.max())
+    }
+
     val spoken = stringResource(R.string.freq_hertz_spoken, formatHz(state.shownHz, locale), Pitch.nearest(state.shownHz).label(english))
-    HzNumber(
-        { formatHz(hz(), locale) }, hz, glow.color, m.resting,
-        Modifier
-            .padding(horizontal = 20.dp)
-            .stageIsland(island)
-            .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onType)
-            .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onType(); true } },
-        sizes.number, island::resize,
-    )
+    val warning = if (playing) soundWarning(state) else null
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)) {
+        AnimatedVisibility(warning != null, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(120)) + shrinkVertically()) {
+            DisposableEffect(Unit) { onDispose { fit(1, 0f) } }
+            // O texto fica guardado para não sumir antes da animação de saída.
+            val text = remember { mutableStateOf("") }.apply { if (warning != null) value = warning }
+            FitText(
+                text.value, RessoaType.material.labelLarge, m.warning,
+                Modifier.wrapContentWidth(Alignment.Start).onSizeChanged { fit(1, it.width.toFloat()) }.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        HzNumber(
+            { formatHz(hz(), locale) }, hz, glow.color, m.resting,
+            Modifier
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onType)
+                .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onType(); true } },
+            sizes.number, { fit(0, it) },
+        )
+    }
+}
+
+/** O que impede de ouvir direito o som que está tocando, ou nulo se nada impede. */
+@Composable
+private fun soundWarning(state: FrequencyState): String? {
+    val route by state.route.collectAsStateWithLifecycle()
+    val muted by state.muted.collectAsStateWithLifecycle()
+    return when (if (muted) RouteHint.MUTED else state.hint(route)) {
+        RouteHint.MUTED -> stringResource(R.string.hint_muted)
+        RouteHint.PHONE_TOO_LOW -> stringResource(R.string.hint_phone_low)
+        RouteHint.SPEAKER_TOO_LOW -> stringResource(R.string.hint_speaker_low, route.name)
+        RouteHint.TOO_HIGH -> stringResource(R.string.hint_high)
+        null -> null
+    }
 }
 
 /** Nome da nota mais próxima e, à direita, o que dá para fazer com a onda. */
@@ -325,7 +371,10 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: Sizes, o
     val english = Ressoa.english
     val note by remember(english) { derivedStateOf { Pitch.nearest(live() ?: state.shownHz).label(english) } }
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
-        FitText(note, RessoaType.readout, Ressoa.material.resting, Modifier.weight(1f))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            FitText(note, RessoaType.readout, Ressoa.material.resting, Modifier.weight(1f, fill = false))
+            FavoriteStar(state)
+        }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
         if (state.panel == Panel.MIX) {
@@ -334,4 +383,23 @@ private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: Sizes, o
             QuietAction(stringResource(R.string.freq_to_note), RessoaIcons.ToNote, onToNote, action)
         }
     }
+}
+
+/** Marca o som que o widget e o botão das Configurações rápidas tocam. */
+@Composable
+private fun FavoriteStar(state: FrequencyState) {
+    val m = Ressoa.material
+    val favorite by state.favorite.collectAsStateWithLifecycle()
+    val on = favorite?.tone == state.tone
+    val name = shortHz(state.tone.main.hz, LocalConfiguration.current.locales[0]) + " Hz"
+    val description = stringResource(R.string.freq_favorite)
+    Icon(
+        if (on) RessoaIcons.StarFilled else RessoaIcons.Star, description,
+        Modifier
+            .wrapContentHeight(unbounded = true)
+            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) { state.toggleFavorite(name) }
+            .padding(horizontal = 12.dp, vertical = 14.dp)
+            .size(20.dp),
+        tint = if (on) m.grain else m.resting,
+    )
 }

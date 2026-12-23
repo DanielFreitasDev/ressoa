@@ -47,4 +47,14 @@
     <string name="draw_hint">Draw with a finger or pen</string>
     <string name="draw_smooth">Smooth</string>
     <string name="draw_done">Done</string>
+    <string name="freq_favorite">Favorite: plays from the widget and Quick Settings</string>
+    <string name="hint_muted">The phone volume is at zero</string>
+    <string name="hint_phone_low">Bass this deep needs a speaker or headphones</string>
+    <string name="hint_speaker_low">%1$s can’t reach this bass: volume lowered</string>
+    <string name="hint_high">Children can hear this: volume lowered</string>
+    <string name="draw_save">Save</string>
+    <string name="draw_name">Wave %1$d</string>
+    <string name="draw_name_label">Wave name</string>
+    <string name="draw_cancel">Cancel</string>
+    <string name="draw_delete">Delete %1$s</string>
 </resources>

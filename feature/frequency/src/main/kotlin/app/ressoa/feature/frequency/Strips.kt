@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -27,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.StripCell
@@ -51,15 +54,27 @@ internal fun WaveStrip(state: FrequencyState, accent: State<Color>) {
     val english = Ressoa.english
     val group = stringResource(R.string.freq_waves)
     val voice = state.voice
-    val waves = WaveKind.entries.filter { it != WaveKind.DRAWN || voice.drawing != null }
-    val strip = rememberStripScroll(voice.wave)
+    val saved by state.drawings.collectAsStateWithLifecycle()
+    val sounding = if (voice.wave == WaveKind.DRAWN) saved.firstOrNull { it.points == voice.drawing } else null
+    // O desenho que ainda não tem nome ganha uma casa só dele, para não se perder ao provar outra onda.
+    val unsaved = voice.drawing != null && saved.none { it.points == voice.drawing }
+    val strip = rememberStripScroll(sounding?.id ?: voice.wave)
     Row(Modifier.fillMaxSize().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
-        waves.forEach { wave ->
-            val on = wave == voice.wave
+        WaveKind.entries.filter { it != WaveKind.DRAWN || unsaved }.forEach { wave ->
+            val on = wave == voice.wave && sounding == null
             StripCell(if (english) wave.en else wave.pt, on, { state.setWave(wave) }, Modifier.stripPlace(strip, wave), CELL) {
                 WaveGlyph(
                     wave, { if (on) accent.value else m.resting }, Modifier.size(44.dp, 26.dp),
                     width = voice.width, drawing = voice.drawing, stroke = if (on) 3.dp else 1.8.dp,
+                )
+            }
+        }
+        saved.forEach { drawing ->
+            val on = drawing == sounding
+            StripCell(drawing.name, on, { state.setDrawing(drawing) }, Modifier.stripPlace(strip, drawing.id).widthIn(max = 120.dp), CELL) {
+                WaveGlyph(
+                    WaveKind.DRAWN, { if (on) accent.value else m.resting }, Modifier.size(44.dp, 26.dp),
+                    drawing = drawing.points, stroke = if (on) 3.dp else 1.8.dp,
                 )
             }
         }

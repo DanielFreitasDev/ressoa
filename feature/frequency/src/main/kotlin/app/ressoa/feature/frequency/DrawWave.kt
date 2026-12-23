@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,10 +34,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Material
+import app.ressoa.design.PlateField
 import app.ressoa.design.PlateKey
 import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.StageEdge
@@ -58,18 +64,12 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
         state.draw(next.toList())
     }
 
+    var touched by remember { mutableStateOf(false) }
     BackHandler(onBack = state::stopDrawing)
     Column(modifier.stageClear(LocalStage.current, StageEdge.START, StageEdge.END, StageEdge.TOP)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.draw_hint), Modifier.weight(1f), style = RessoaType.material.bodySmall, color = m.resting)
-            PlateKey(stringResource(R.string.draw_smooth), { put(smooth(points)) })
-            PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
-        }
+        BoardKeys(state, points, onSmooth = { put(smooth(points)) })
         val path = remember { Path() }
-        Spacer(
+        Box(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -81,6 +81,7 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
                     awaitEachGesture {
                         val first = awaitFirstDown()
                         first.consume()
+                        touched = true
                         var last = first.position
                         put(scratch(points, x(last), y(last), x(last), y(last)))
                         while (true) {
@@ -98,7 +99,45 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
                     }
                 }
                 .drawBehind { drawBoard(m, points, accent.value, path) },
-        )
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            // Cabe na margem de baixo, onde a onda nunca passa.
+            if (!touched) Text(stringResource(R.string.draw_hint), style = RessoaType.material.bodySmall.upTo(15.dp), color = m.resting)
+        }
+    }
+}
+
+/** Teclas da prancheta. Ao salvar, o nome é escrito no lugar delas: nada cobre o desenho. */
+@Composable
+private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () -> Unit) {
+    val saved by state.drawings.collectAsStateWithLifecycle()
+    val same = remember(saved, points) { points.toList().let { now -> saved.firstOrNull { it.points == now } } }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val suggested = stringResource(R.string.draw_name, saved.size + 1)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (naming) {
+            var name by remember { mutableStateOf(suggested) }
+            val save = {
+                state.saveDrawing(name.trim().ifEmpty { suggested })
+                naming = false
+            }
+            BackHandler { naming = false }
+            PlateField(suggested, stringResource(R.string.draw_name_label), { name = it }, save, Modifier.weight(1f))
+            PlateKey(stringResource(R.string.draw_save), save)
+            PlateKey("", { naming = false }, description = stringResource(R.string.draw_cancel), icon = RessoaIcons.Close)
+        } else {
+            PlateKey(stringResource(R.string.draw_smooth), onSmooth)
+            if (same == null) {
+                PlateKey(stringResource(R.string.draw_save), { naming = true })
+            } else {
+                PlateKey("", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
+            }
+            Spacer(Modifier.weight(1f))
+            PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
+        }
     }
 }
 

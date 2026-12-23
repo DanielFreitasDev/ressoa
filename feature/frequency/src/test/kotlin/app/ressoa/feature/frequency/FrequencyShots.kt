@@ -1,31 +1,45 @@
 package app.ressoa.feature.frequency
 
+import android.app.Application
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.RessoaData
 import app.ressoa.engine.WaveKind
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 @RunWith(RobolectricTestRunner::class)
 class FrequencyShots {
     @get:Rule
     val shots = Shots()
 
-    private fun state() = FrequencyState(muteHub(ApplicationProvider.getApplicationContext(), CoroutineScope(Dispatchers.Main)))
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    private val scope = CoroutineScope(Dispatchers.Main)
+    private val data = RessoaData(context, scope)
 
-    private fun shoot(name: String, looks: List<Look> = Look.main, state: FrequencyState = state()) = shots.take(name, looks) {
+    private fun state() = FrequencyState(muteHub(context, scope), data, scope)
+
+    private fun shoot(name: String, looks: List<Look> = Look.main, state: FrequencyState = state()) = shots.take(name, looks) { Screen(state) }
+
+    @Composable
+    private fun Screen(state: FrequencyState) =
         FrequencyScreen(state, rememberFrequencyGlow(state), onFullScreen = {}, onToNote = {}, Modifier.fillMaxSize())
-    }
 
     @Test
     fun `tela de abertura`() = shoot("abertura", Look.all)
@@ -47,10 +61,30 @@ class FrequencyShots {
     fun `prancheta de desenhar a onda`() = shoot("desenhar", state = state().apply { startDrawing() })
 
     @Test
+    fun `nome da onda desenhada`() {
+        val state = state().apply { startDrawing() }
+        shots.take("salvar-onda", act = { onNodeWithText("Salvar").performClick() }) { Screen(state) }
+    }
+
+    @Test
+    fun `ondas guardadas na faixa`() {
+        runBlocking {
+            data.drawings.save("Serrote", List(256) { i -> (i % 64) / 32f - 1f })
+            data.drawings.save("Sino da igreja", List(256) { i -> sin(i / 256f * 2 * PI).toFloat() * cos(i / 256f * 14 * PI).toFloat() })
+        }
+        val state = state()
+        shots.take("guardadas", settle = 1500, act = { runOnIdle { state.drawings.value.firstOrNull()?.let(state::setDrawing) } }) { Screen(state) }
+    }
+
+    @Test
+    fun `aviso de grave demais e frequencia favorita`() {
+        val state = state().apply { setHz(45.0); play(); toggleFavorite("45 Hz") }
+        shots.take("aviso", Look.main + Look.ENGLISH) { Screen(state) }
+    }
+
+    @Test
     fun `teclado numerico`() {
         val state = state()
-        shots.take("digitar", act = { onNodeWithContentDescription("60", substring = true).performClick() }) {
-            FrequencyScreen(state, rememberFrequencyGlow(state), onFullScreen = {}, onToNote = {}, Modifier.fillMaxSize())
-        }
+        shots.take("digitar", act = { onNodeWithContentDescription("60", substring = true).performClick() }) { Screen(state) }
     }
 }

@@ -180,8 +180,10 @@ private inline fun DrawScope.drawScale(m: Material, position: Double, radius: Fl
             val text = label(exponent, tick.digit)
             // Com letra grande, os números do fim da década se encostariam: some o que não couber antes do vizinho.
             val next = if (tick.digit == 9) label(exponent + 1, 1) else label(exponent, tick.digit + 1)
-            if (tick.digit > 1 && (text.size.width + next.size.width) / 2f + 5.dp.toPx() > octave * log2((tick.digit + 1f) / tick.digit)) continue
-            drawText(text, ink.copy(alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f)), Offset(x - text.size.width / 2f, size.height * 0.24f))
+            if (tick.digit > 1 && (text.size.width + next.size.width) / 2f + text.size.height * 0.4f > octave * log2((tick.digit + 1f) / tick.digit)) continue
+            // A letra grande sobe, para a agulha não entrar no número.
+            val y = minOf(size.height * 0.24f, size.height * 0.48f - text.size.height)
+            drawText(text, ink.copy(alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f)), Offset(x - text.size.width / 2f, y))
         }
     }
 }

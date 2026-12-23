@@ -8,10 +8,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val container = (application as RessoaApp).container
+        installSplashScreen().setKeepOnScreenCondition { container.settings.value == null }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val container = (application as RessoaApp).container
         setContent { RessoaRoot(container) }
     }
 }
