@@ -33,7 +33,9 @@ class SongCatalogTest {
             song.tracks.forEach { assertNotNull(Timbres[it.timbre] ?: Kit.byId(it.timbre), "${entry.id}: timbre ${it.timbre}") }
             for (text in listOf(entry.title, entry.curiosity)) assertTrue(text.pt.isNotBlank() && text.en.isNotBlank(), entry.id)
             val electronic = entry.category == SongCategory.ELECTRONIC
-            assertTrue(entry.composer.pt.isNotBlank() && entry.composer.en.isNotBlank() && (electronic || entry.source.isNotBlank()), entry.id)
+            assertTrue(
+                entry.composer.pt.isNotBlank() && entry.composer.en.isNotBlank() && (electronic || entry.source.isNotBlank()), entry.id,
+            )
             assertEquals(electronic, entry.style.isNotBlank() && entry.bpm > 0, entry.id)
             if (!electronic) assertEquals(2, entry.sources.size, "${entry.id}: partitura e conferência em ${entry.source}")
             assertTrue(entry.sources.none { "http" in it || it.isBlank() }, "${entry.id}: a ficha mostraria ${entry.sources}")
@@ -49,13 +51,21 @@ class SongCatalogTest {
             val nobody = entry.composer.pt == "Tradicional"
             assertEquals(nobody, entry.composer.en == "Traditional", entry.id)
             // Hava Nagila e o canto dos marinheiros não têm um país só.
-            assertEquals(nobody && entry.id !in setOf("hava-nagila", "drunken-sailor"), entry.country != null, "${entry.id}: país só sem autor")
+            assertEquals(
+                nobody && entry.id !in setOf("hava-nagila", "drunken-sailor"), entry.country != null, "${entry.id}: país só sem autor",
+            )
             for (english in listOf(false, true)) {
                 val credit = entry.credit(english)
                 assertTrue(credit.length <= 48 && "(" !in credit, "${entry.id}: $credit")
-                assertTrue(entry.curiosity.get(english).length <= 170, "${entry.id}: curiosidade com ${entry.curiosity.get(english).length} letras")
+                assertTrue(
+                    entry.curiosity.get(english).length <= 170,
+                    "${entry.id}: curiosidade com ${entry.curiosity.get(english).length} letras",
+                )
             }
-            assertTrue(entry.sources.none { WORDS_IN_ONE_LANGUAGE.containsMatchIn(it) }, "${entry.id}: a fonte aparece igual nas duas línguas: ${entry.sources}")
+            assertTrue(
+                entry.sources.none { WORDS_IN_ONE_LANGUAGE.containsMatchIn(it) },
+                "${entry.id}: a fonte aparece igual nas duas línguas: ${entry.sources}",
+            )
         }
     }
 
@@ -77,7 +87,10 @@ class SongCatalogTest {
         val first = melody.minOf { it.start }
         for ((start, _, pitch) in notes) {
             val tick = first + start * Song.PPQ / 4
-            assertTrue(melody.any { it.pitch == pitch && abs(it.start - tick) <= Song.PPQ / 8 }, "${entry.id}: o contorno não combina com a melodia no tique $tick")
+            assertTrue(
+                melody.any { it.pitch == pitch && abs(it.start - tick) <= Song.PPQ / 8 },
+                "${entry.id}: o contorno não combina com a melodia no tique $tick",
+            )
         }
     }
 

@@ -92,7 +92,8 @@ class SongCatalog(private val open: (path: String) -> InputStream) {
     private var levels: Map<String, List<Float>>? = null
 
     suspend fun songs(): List<CatalogSong> = read ?: withContext(Dispatchers.IO) {
-        LISTS.flatMap { list -> Song.json.decodeFromString(ListSerializer(CatalogSong.serializer()), text("$FOLDER/$list.json")) }.also { read = it }
+        LISTS.flatMap { list -> Song.json.decodeFromString(ListSerializer(CatalogSong.serializer()), text("$FOLDER/$list.json")) }
+            .also { read = it }
     }
 
     /** A música já vem no volume medido com os instrumentos dela: assim ela sai igual do tocador, do editor e de um arquivo exportado. */
