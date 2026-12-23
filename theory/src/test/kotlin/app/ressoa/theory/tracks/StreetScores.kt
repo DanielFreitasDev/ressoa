@@ -208,7 +208,8 @@ object StreetScores {
                 use(Role.PAD, "pad-air", "11.. .... 1 .... 11 11 1 ..11 1111 11"),
                 riff("synth-choir", ".... .... . ..11 .. .. . 1111 1111 ..",
                     "r:16 | r:12 gb5:1 r:1 bb5:1 r:1 | r:16 | r:12 eb5:1 r:1 c5:2", gain = -8f, pan = -0.3f, delay = 0.35f),
-                riff("bell", "..11 .... . .... .1 1. . .... 1111 ..", "f6:2 r:14 | r:6 db6:2 r:8 | r:16 | c6:2 r:14", gain = -12f,
+                riff("bell", "..11 .... . .... .1 2. . .... 2222 ..", "f6:2 r:14 | r:6 db6:2 r:8 | r:16 | c6:2 r:14",
+                    "f6:2 r:14 | r:6 c6:2 r:8 | r:16 | eb6:2 r:14", gain = -12f,
                     delay = 0.5f, pan = 0.4f),
             ) + fx("fx-sweep", "fx-impact", gain = -10f)
         },
@@ -261,7 +262,8 @@ object StreetScores {
                 ),
                 riff("bass-growl", ".. .... .. ..11 .... .. ..11 2222 ..",
                     "r:16 | r:8 f3:1 r:1 f3:1 ab3:1 r:4 | r:16 | r:10 g3:1 e3:1 g3:2 c4:2",
-                    "r:8 f3:2 r:1 f3:1 ab3:2 r:2 | r:16 | r:8 gb3:2 r:1 gb3:1 bb3:2 r:2 | r:16", gain = -5f, drive = 0.5f, pan = 0f,
+                    "r:8 f3:2 r:1 f3:1 ab3:2 r:2 | r:16 | r:8 gb3:2 r:1 gb3:1 bb3:2 r:2 | r:16 | " +
+                        "r:8 f3:2 r:1 f3:1 ab3:2 r:2 | r:16 | r:8 g3:2 r:1 g3:1 c4:2 r:2 | r:16", gain = -5f, drive = 0.5f, pan = 0f,
                     reverb = 0.08f, delay = 0f),
                 use(Role.SUB, "sub", ".. ..11 .. 1111 .... .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.TRAP.id, "ll mmmm ## mmxx ...t ## xxxx xxxx ml"),
@@ -371,7 +373,8 @@ object StreetScores {
                 use(Role.DRUMS, Kit.TRAP.id, "..ll mmmm ## mmxx ..tt ## xxxx xxxx ml"),
                 use(Role.PAD, "pad-warm", "1111 ..11 11 .... 1111 11 1111 1111 11"),
                 riff("synth-choir", ".... .... .. ..11 .... .1 1111 1111 ..",
-                    "r:4 eb5:1 r:1 ab5:1 r:1 c6:2 r:6 | r:16 | r:4 c5:1 r:1 eb5:1 r:1 ab5:2 r:6 | r:12 bb5:1 g5:1 eb5:2", gain = -8f,
+                    "r:4 eb5:1 r:1 ab5:1 r:1 c6:2 r:6 | r:16 | r:4 c5:1 r:1 eb5:1 r:1 ab5:2 r:6 | r:12 bb5:1 g5:1 eb5:2 | " +
+                        "r:4 eb5:1 r:1 ab5:1 r:1 c6:2 r:6 | r:16 | r:4 bb4:1 r:1 eb5:1 r:1 g5:2 r:6 | r:12 bb5:1 g5:1 eb5:2", gain = -8f,
                     pan = 0.3f, delay = 0.35f),
                 riff("bell", "..11 .... .. .... ..11 .. .... 1111 ..", "ab6:2 r:2 eb6:2 r:10 | r:16 | c6:2 r:2 ab6:2 r:10 | r:16",
                     gain = -12f, pan = -0.35f, delay = 0.45f),

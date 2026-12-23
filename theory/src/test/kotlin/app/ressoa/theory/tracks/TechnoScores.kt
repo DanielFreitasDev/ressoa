@@ -259,8 +259,11 @@ object TechnoScores {
                     Drum.SNARE to "............o..o|.......o........", gain = -10f),
                 use(Role.PAD, "synth-strings", ".... 11 11 1111 1111 11 1111 1111 11"),
                 double("lead-sharp", ".... .. .. .... .... .. .... 1111 ..", semitones = 12, gain = -10f),
-                riff("bell", "..11 .. .. .... 11.. .. .... 1111 .1", "f#6:3 r:3 d6:3 r:7 | r:16 | a5:3 r:3 d6:3 r:7 | r:16", gain = -11f,
-                    pan = -0.4f, delay = 0.45f),
+                riff(
+                    "bell", "..11 .. .. .... 11.. .. .... 1111 .1",
+                    "f#6:3 r:3 d6:3 r:7 | r:16 | a5:3 r:3 d6:3 r:7 | r:16 | e6:3 r:3 b5:3 r:7 | r:16 | a5:3 r:3 c#6:3 r:7 | r:16",
+                    gain = -11f, pan = -0.4f, delay = 0.45f,
+                ),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep")
         },
         bass = listOf(".rRr.rRr.rRr.rRr", "..R...R...R...R."),
@@ -313,8 +316,11 @@ object TechnoScores {
                     Drum.CONGA_OPEN to "x.....x...x.....|.......x......x.", gain = -10f, pan = -0.3f),
                 riff("theremin", ".... .... .. .... 1111 11 .... ..11 .. ..", "r:12 c#6:4 | b5:16 | r:16 | r:12 f#5:4", gain = -13f,
                     reverb = 0.6f, delay = 0.5f, pan = 0.35f),
-                riff("bass-acid", ".... .... .. ..11 .... .. 1111 2222 22 ..", "r:8 f#3:1 r:1 a3:1 f#3:1 r:2 c#4:1 r:1 | r:16",
-                    "f#3:1 r:2 f#3:1 r:2 g3:1 r:2 a3:1 r:6 | r:10 f#3:1 e3:1 f#3:2 r:2", gain = -9f, drive = 0.3f, pan = 0.15f),
+                riff("bass-acid", ".... .... .. ..11 .... .. 1111 3333 22 ..", "r:8 f#3:1 r:1 a3:1 f#3:1 r:2 c#4:1 r:1 | r:16",
+                    "f#3:1 r:2 f#3:1 r:2 g3:1 r:2 a3:1 r:6 | r:10 g3:1 e3:1 g3:2 r:2",
+                    "g3:1 r:2 g3:1 r:2 b3:1 r:2 d4:1 r:6 | r:16 | f#3:1 r:2 f#3:1 r:2 a3:1 r:2 c#4:1 r:6 | r:16 | " +
+                        "b3:1 r:2 b3:1 r:2 d4:1 r:2 b3:1 r:6 | r:16 | g3:1 r:2 g3:1 r:2 b3:1 r:2 d4:1 r:6 | r:16",
+                    gain = -9f, drive = 0.3f, pan = 0.15f),
                 use(Role.PAD, "synth-choir", "11.. .... 11 .... 1111 11 .... 1111 .. 11"),
             ) + fx("fx-riser", "fx-siren", "fx-impact", "fx-sweep", gain = -10f)
         },

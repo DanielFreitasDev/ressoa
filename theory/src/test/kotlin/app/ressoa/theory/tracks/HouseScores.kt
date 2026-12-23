@@ -100,7 +100,7 @@ object HouseScores {
                 ),
                 use(Role.BASS, "bass-round", ".111 1111 22 . 1111 ... . 2222 22 11", velocity = 96),
                 use(Role.DRUMS, Kit.TR909.id, "ll.m mmmm mm # mmxx .tt # xxxx xx ml"),
-                perc(Kit.TR808, ".... ..mm mm . mmmm m.. . mmmm mm m.", Drum.RIM to "...o..o....o..o.", Drum.SHAKER to "xo,oxo,oxo,oxo,o",
+                perc(Kit.TR808, ".... ..mm mm . mmmm m.. . mmmm mm m.", Drum.RIM to "...o..o....o..o.", Drum.CONGA_LOW to "..........x..x..",
                     gain = -9f),
                 use(Role.PAD, "pad-warm", "1111 .... 11 1 .... 111 1 1111 11 11"),
                 riff(
@@ -210,7 +210,7 @@ object HouseScores {
                 use(Role.BASS, "bass-synthwave", "...1 1111 .. 2222 .... .. 2222 33 11"),
                 use(Role.SUB, "sub", ".... 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                perc(Kit.BRAZIL, ".... ..mm .. mmmm .... .. mmmm mm m.", Drum.SHAKER to "xo,oxo,oxo,oxo,o",
+                perc(Kit.BRAZIL, ".... ..mm .. mmmm .... .. mmmm mm m.", Drum.TRIANGLE_OPEN to "......x.........|..............x.",
                     Drum.CONGA_OPEN to "...x..x....x....", gain = -11f),
                 use(Role.PAD, "synth-strings", ".... ..11 11 .... 1111 11 .... 11 11"),
                 double("supersaw", ".... .... .. .... .... .. 1111 11 ..", semitones = 0),
@@ -320,7 +320,12 @@ object HouseScores {
                 perc(Kit.ACOUSTIC, ".... ..mm .. mmmm .. .. mmmm mmmm m.", Drum.TAMBOURINE to "..x...x...x...x.",
                     Drum.CONGA_OPEN to "...x..xx...x..x.", gain = -9f, pan = 0.3f),
                 use(Role.PAD, "synth-strings", ".... .... 11 ..11 11 11 1111 1111 11"),
-                riff("fm-keys", ".... .... .. .... 11 .. .... 1111 ..", "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:16", gain = -9f, pan = -0.3f),
+                riff(
+                    "fm-keys", ".... .... .. .... 11 .. .... 1111 ..",
+                    "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:16 | r:4 g5:2 bb5:2 f6:4 d6:2 bb5:2 | r:16 | " +
+                        "r:4 a5:2 c6:2 f6:4 e6:2 c6:2 | r:16 | r:4 g5:2 bb5:2 e6:4 d6:2 c6:2 | r:16",
+                    gain = -9f, pan = -0.3f,
+                ),
             ) + fx("fx-sweep", "fx-impact")
         },
         factPt = "O house francês dos anos 90 pega um laço de disco e passa um filtro por cima, abrindo aos poucos.",

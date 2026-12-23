@@ -145,7 +145,8 @@ object WorldScores {
                     Drum.TOM_MID to "................|............x...", Drum.TAMBOURINE to "..x...x...x...x.", gain = -9f, pan = 0.2f),
                 use(Role.PAD, "synth-strings", "11 ..11 1 11 11 1 1111 11 11"),
                 use(Role.HARMONY, "synth-brass", ".. .... . 11 .. . ..22 22 ..", "x-....x---......", "x---......x-x-..|x---......x-x---"),
-                riff("fm-keys", ".. ..11 . .. 11 . 1111 .. 1.", "r:12 e6:2 c#6:2 | r:16 | r:12 a5:2 d6:2 | r:12 b5:4", gain = -9f,
+                riff("fm-keys", ".. ..11 . .. 11 . 1111 .. 1.", "r:12 e6:2 c#6:2 | r:16 | r:12 a5:2 d6:2 | r:12 b5:4 | " +
+                        "r:12 e6:2 c#6:2 | r:16 | r:12 b5:2 e6:2 | r:16", gain = -9f,
                     delay = 0.4f, pan = -0.35f),
                 double("supersaw", ".. .... . .. .. . ..11 11 ..", semitones = 0, gain = -9f),
             ) + fx("fx-downlifter", "fx-impact", "fx-sweep", gain = -11f)
@@ -247,7 +248,8 @@ object WorldScores {
                 use(Role.PAD, "pad-warm", "1111 .... 1 .... 11 1 1111 11 11"),
                 riff("synth-flute", ".... ..11 . .... .1 1 1111 11 ..", "r:16 | r:12 f5:2 a5:2 | r:16 | r:10 c6:2 a5:2 f5:2", gain = -9f,
                     delay = 0.4f, reverb = 0.4f, pan = -0.3f),
-                riff("log-drum", ".... .... . ..11 .. . ..11 .. ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | r:12 a3:2 f3:2",
+                riff("log-drum", ".... .... . ..11 .. . ..11 .. ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | r:12 a3:2 f3:2 | " +
+                        "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 a3:1 c4:1 | r:12 bb3:2 f3:2",
                     gain = -6f, pan = 0f, reverb = 0.1f, delay = 0f),
             ) + fx("fx-sweep", "fx-downlifter", gain = -13f)
         },
