@@ -97,7 +97,7 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
             val stars by rememberStars(shown)
             val working = job?.active == true
             if (state.format == ShareFormat.PICTURE && !working) {
-                Portraits(stars, state.theme(state.format) ?: Ressoa.material.stage, if (short) 84.dp else 112.dp) { state.portrait = it }
+                Portraits(stars, state.portrait ?: Ressoa.material.stage, if (short) 84.dp else 112.dp) { state.portrait = it }
             } else if (working || !short) {
                 Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
             }

@@ -173,6 +173,8 @@ class ShareState(
 
     /** Abre a folha com uma música como ela se ouve. */
     fun show(heard: Heard) {
+        // O toque que esperava a permissão era de outra música.
+        asking = null
         changes = heard.changes
         open = heard.song
     }

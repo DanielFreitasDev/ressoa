@@ -76,8 +76,16 @@ fun PlateSheet(
     var shown by remember { mutableStateOf(false) }
     var height by remember { mutableIntStateOf(0) }
     var pull by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(visible) {
+    // Mandar fechar pode não fechar: quem tem outro aviso à espera segue com a gaveta aberta, e ela volta ao lugar.
+    var asked by remember { mutableIntStateOf(0) }
+    val dismiss = {
+        onDismiss()
+        asked += 1
+    }
+    LaunchedEffect(visible, asked) {
         if (visible) shown = true
+        // O puxão vira parte do caminho: a gaveta segue de onde o dedo a deixou.
+        if (height > 0) away.snapTo((away.value + pull / height).coerceAtMost(1f))
         pull = 0f
         away.animateTo(if (visible) 0f else 1f, spring(dampingRatio = 0.86f, stiffness = 480f))
         if (!visible) shown = false
@@ -87,7 +95,7 @@ fun PlateSheet(
     PredictiveBackHandler(visible) { progress ->
         try {
             progress.collect { away.snapTo(it.progress * 0.25f) }
-            onDismiss()
+            dismiss()
         } catch (cancelled: CancellationException) {
             scope.launch { away.animateTo(0f, spring()) }
             throw cancelled
@@ -122,14 +130,17 @@ fun PlateSheet(
                     .draggable(
                         rememberDraggableState { pull = (pull + it).coerceAtLeast(0f) },
                         Orientation.Vertical,
-                        onDragStopped = { speed -> if (pull > height * 0.3f || speed > 1200f) onDismiss() else scope.launch { Animatable(pull).animateTo(0f, spring()) { pull = value } } },
+                        onDragStopped = { speed ->
+                            if (pull > height * 0.3f || speed > 1200f) dismiss()
+                            else scope.launch { Animatable(pull).animateTo(0f, spring()) { pull = value } }
+                        },
                     )
                     .padding(start = 20.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title, Modifier.weight(1f).semantics { heading() }, style = RessoaType.readout, color = m.grain, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 actions()
-                IconButton(onDismiss) { Icon(RessoaIcons.Down, stringResource(R.string.sheet_close), Modifier.size(24.dp), tint = m.grain) }
+                IconButton(dismiss) { Icon(RessoaIcons.Down, stringResource(R.string.sheet_close), Modifier.size(24.dp), tint = m.grain) }
             }
             Box(Modifier.weight(1f, fill = false)) { Column(content = content) }
         }

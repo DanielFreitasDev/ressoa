@@ -12,7 +12,13 @@ import android.os.Process
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,10 +26,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.lifecycle.Lifecycle
 import app.ressoa.data.RessoaData
 import app.ressoa.data.RessoaFile
 import app.ressoa.design.RessoaTheme
+import app.ressoa.design.ThemeChoice
 import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
 import app.ressoa.playback.Layer
@@ -63,7 +72,9 @@ private fun allowSettings(on: Boolean) = shadowOf(context.getSystemService(AppOp
 private class Scene(codecs: Codecs = SlowCodecs()) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val data = RessoaData(context, scope)
-    val state = ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs)
+
+    // No app, o palco e a tela seguem a mesma escolha de tema. A dos testes é clara.
+    val state = ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook(theme = StageTheme.LIGHT) }, codecs)
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -217,16 +228,27 @@ class ShareSheetTest {
         open()
         compose.onNodeWithText("Retrato").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Escuro").assertIsSelected()
-        compose.onNodeWithText("Claro").performClick()
+        compose.onNodeWithText("Claro").assertIsSelected()
+        compose.onNodeWithText("Escuro").performClick()
         tap("Usar como papel de parede")
         val job = state.of(song)!!
-        assertEquals(StageTheme.LIGHT, job.theme)
+        assertEquals(StageTheme.DARK, job.theme)
         waitFor("a tela do papel de parede") { compose.waitForIdle(); job.offered }
         val screen = assertNotNull(next())
         assertEquals(WallpaperManager.ACTION_CROP_AND_SET_WALLPAPER, screen.action)
         assertEquals("image/png", context.contentResolver.getType(screen.data!!))
         assertTrue(screen.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
+
+    @Test
+    fun `sem escolha da pessoa, a marca do retrato segue o tema da tela`() {
+        allowSettings(false)
+        var choice by mutableStateOf(ThemeChoice.LIGHT)
+        compose.setContent { RessoaTheme(choice) { ShareSheet(state, song, onDismiss = {}, Modifier.fillMaxSize()) } }
+        compose.onNodeWithText("Retrato").performClick()
+        compose.onNodeWithText("Claro").assertIsSelected()
+        choice = ThemeChoice.DARK
+        compose.onNodeWithText("Escuro").assertIsSelected()
     }
 
     @Test
@@ -279,6 +301,26 @@ class ShareSheetTest {
         compose.waitForIdle()
         assertEquals(Goal.Ringtone(RingtoneKind.ALARM, use = true), state.of(song)?.goal)
         assertNull(state.asking)
+    }
+
+    @Test
+    fun `compartilhar outra musica larga o toque que esperava a permissao`() {
+        open()
+        tap("Alarme")
+        assertEquals(RingtoneKind.ALARM, state.asking)
+        state.show(Heard(tune(4), Changes()))
+        assertNull(state.asking)
+    }
+
+    /** Aqui a folha não fecha quando pedem, como faz a de recusa com outro aviso à espera. */
+    @Test
+    fun `a gaveta puxada que nao fecha volta ao lugar`() {
+        open()
+        val sheet = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle))
+        val place = sheet.fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithText(song.title).performTouchInput { swipe(center, center + Offset(0f, 600f), 120) }
+        compose.waitForIdle()
+        assertEquals(place, sheet.fetchSemanticsNode().boundsInRoot)
     }
 
     @Test
