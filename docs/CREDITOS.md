@@ -115,8 +115,8 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 |---|---|---|
 | [Mutopia Project](<https://www.mutopiaproject.org>) | CC BY 3.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 1.0 | 1, 2, 3, 6, 7, 8, 9, 12, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 32, 35, 42, 43, 46, 49, 52, 53, 61, 94, 101, 105, 106 |
 | [Wikipédia](<https://www.wikipedia.org>) | CC BY-SA 4.0 | 1, 2, 7, 20, 24, 32, 34, 36, 37, 58, 59, 60, 62, 79, 81, 82, 84, 95, 96, 97, 119, 120, 121, 123, 124 |
+| [Internet Archive](<https://archive.org>) | veja em MUSICAS.md | 29, 30, 31, 33, 34, 35, 36, 45, 48, 49, 51, 85, 86, 102, 107 |
 | [Super Partituras](<https://www.superpartituras.com.br>) | veja em MUSICAS.md | 63, 64, 66, 67, 69, 70, 71, 72, 74, 75, 77, 78, 86, 90, 93 |
-| [Internet Archive](<https://archive.org>) | veja em MUSICAS.md | 29, 30, 31, 33, 34, 35, 36, 45, 48, 49, 51, 86, 102, 107 |
 | [cellist/Lilypond-Sheet-Music](<https://github.com/cellist/Lilypond-Sheet-Music>) | veja em MUSICAS.md | 13, 18, 33, 96, 98, 100, 104, 123 |
 | [baobach/abc_search](<https://github.com/baobach/abc_search>) | veja em MUSICAS.md | 6, 29, 31, 44, 45, 48, 102 |
 | [adamborecki/duets](<https://github.com/adamborecki/duets>) | veja em MUSICAS.md | 79, 81, 82, 95, 97, 100 |
@@ -152,16 +152,20 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 | [gredin/SheetMusic](<https://github.com/gredin/SheetMusic>) | veja em MUSICAS.md | 13 |
 | [jbfavre/lilypond-music](<https://github.com/jbfavre/lilypond-music>) | veja em MUSICAS.md | 59 |
 | [jcowgar/easynotes](<https://github.com/jcowgar/easynotes>) | veja em MUSICAS.md | 83 |
+| [jtydhr88/fate-pv](<https://github.com/jtydhr88/fate-pv>) | CC BY 4.0 | 10 |
 | [Le Concert](<https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/>) | CC BY-NC-SA 3.0 | 107 |
 | [MikeiLL/uumusic](<https://github.com/MikeiLL/uumusic>) | veja em MUSICAS.md | 54 |
 | [musetrainer/library](<https://github.com/musetrainer/library>) | veja em MUSICAS.md | 30 |
 | [Musikpiraten/public-domain-season-songs](<https://github.com/Musikpiraten/public-domain-season-songs>) | veja em MUSICAS.md | 54 |
 | [oriolcolomefont/The-Sound-of-AI-workshop](<https://github.com/oriolcolomefont/The-Sound-of-AI-workshop>) | veja em MUSICAS.md | 50 |
+| [Paul De Bra](<https://www.de-bra.nl/arrangements.html>) | CC BY 4.0 | 10 |
 | [Portal Partituras](<https://www.portalpartituras.com.br>) | veja em MUSICAS.md | 67 |
+| [PUC Goiás, teses e dissertações](<https://tede2.pucgoias.edu.br>) | veja em MUSICAS.md | 76 |
 | [rodrigoborgesdeoliveira/sheet-music-and-chords](<https://github.com/rodrigoborgesdeoliveira/sheet-music-and-chords>) | veja em MUSICAS.md | 87 |
 | [SBurrell23/Sheets](<https://github.com/SBurrell23/Sheets>) | veja em MUSICAS.md | 15 |
 | [The Session](<https://thesession.org>) | veja em MUSICAS.md | 98 |
 | [TimoWintz/piano-practice](<https://github.com/TimoWintz/piano-practice>) | CC0 1.0 | 47 |
+| [UNIRIO, Cadernos do Colóquio](<https://seer.unirio.br/coloquio>) | veja em MUSICAS.md | 76 |
 | [willysunny/StarboundTW](<https://github.com/willysunny/StarboundTW>) | veja em MUSICAS.md | 50 |
 | [yetist/music-score](<https://github.com/yetist/music-score>) | veja em MUSICAS.md | 80 |
 | [ztime/polska](<https://github.com/ztime/polska>) | veja em MUSICAS.md | 99 |

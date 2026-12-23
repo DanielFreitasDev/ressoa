@@ -25,7 +25,7 @@ class Studio(val root: File) {
     /** O volume de cada faixa, por música e nome da faixa. */
     val mix = File(root, "tools/musicas/mistura.json")
 
-    /** Com espaço para todas as gravações: medir 159 músicas não pode abrir o mesmo piano 159 vezes. */
+    /** Com espaço para todas as gravações: medir 162 músicas não pode abrir o mesmo piano 162 vezes. */
     val bank = SoundBank({ File(root, "samples/src/main/assets/samples/$it").inputStream().buffered() }, maxBytes = 3L shl 30)
 
     /** Uma música do catálogo (`fur-elise`), vestida (`fur-elise@CHIPTUNE`) ou composta na hora (`compor:samba:7`). */

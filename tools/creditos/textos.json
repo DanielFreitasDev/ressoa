@@ -123,6 +123,12 @@
   {"nome": "Clave de C", "url": "https://clavedec.com.br", "enderecos": ["clavedec.com.br"]},
   {"nome": "Mama Lisa's World", "url": "https://www.mamalisa.com", "enderecos": ["www.mamalisa.com"]},
   {"nome": "The Session", "url": "https://thesession.org", "enderecos": ["thesession.org"]},
+  {"nome": "UNIRIO, Cadernos do Colóquio", "url": "https://seer.unirio.br/coloquio", "enderecos": ["seer.unirio.br/coloquio"]},
+  {"nome": "Paul De Bra", "url": "https://www.de-bra.nl/arrangements.html", "enderecos": ["www.de-bra.nl"]},
+  {
+   "nome": "PUC Goiás, teses e dissertações", "ingles": "PUC Goiás, theses and dissertations",
+   "url": "https://tede2.pucgoias.edu.br", "enderecos": ["tede2.pucgoias.edu.br"]
+  },
   {
    "nome": "Le Concert",
    "url": "https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/",

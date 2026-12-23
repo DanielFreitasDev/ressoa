@@ -22,7 +22,7 @@ muda no aparelho é só a saída de som dele.
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz na versão de desenvolvimento; a medir na final | |
-| Músicas | validador e conferência | 109 de 109 aprovadas | sim |
+| Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 1.152 músicas em 48 estilos, nenhuma fora das regras | sim |
 | Salvar | volta idêntica | a medir no emulador | |
 | Compartilhar | todos abrem e soam certo | a medir no emulador | |
@@ -91,4 +91,4 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 | Músicas | Medidas | Volume | Maior pico |
 |---|---|---|---|
 | 50 eletrônicas, 6 roupagens | 300 | −16,2 a −16,0 LUFS | −1,05 dBTP |
-| 109 do catálogo, 6 roupagens | a medir | | |
+| 112 do catálogo, 6 roupagens | a medir | | |

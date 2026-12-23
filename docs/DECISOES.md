@@ -131,9 +131,9 @@ duas pessoas mexerem nas mesmas linhas.
 O teste de custo das baterias compara o tempo delas com o de 16 senos do próprio motor, calculados no mesmo instante. Medir em
 porcentagem do processador reprovava ou aprovava conforme a carga da máquina. O limite equivale ao antigo.
 
-## D34. As 109 músicas aprovadas entram, não só 100
-O pedido permite incluir as reservas quando as 100 estiverem prontas. Três das 100 (010, 076 e 085) ficaram sem fonte confiável.
-Doze reservas aprovadas ocupam o lugar delas e somam mais nove.
+## D34. As 112 músicas aprovadas entram, não só 100
+O pedido permite incluir as reservas quando as 100 estiverem prontas. Três das 100 (010, 076 e 085) ficaram no começo sem fonte
+confiável, e uma segunda busca achou duas fontes para cada uma. Entram as 100 do Anexo A e doze reservas aprovadas.
 
 ## D35. Volume de cada música guardado à parte
 As músicas saem em −16 LUFS por um ganho medido para cada uma nas seis roupagens (`songs/volumes.json`), aplicado depois do

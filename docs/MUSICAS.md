@@ -11,7 +11,7 @@ Um programa comparou o tema de duas fontes, nota por nota: a distância de uma n
 Só entra no app a música em que as duas concordam em 98% ou mais. Uma exceção é um ponto em que o app foge da partitura ou de uma
 regra da conferência, sempre com o motivo. Os números que faltam são de músicas que não entraram.
 
-**109 de 109 aprovadas.** Quem fez cada partitura e cada som está em [CREDITOS.md](CREDITOS.md).
+**112 de 112 aprovadas.** Quem fez cada partitura e cada som está em [CREDITOS.md](CREDITOS.md).
 
 ## Clássicos
 
@@ -89,6 +89,14 @@ Wolfgang Amadeus Mozart, 1787.
 - Partitura: [Mutopia](<https://www.mutopiaproject.org/ftp/MozartWA/KV525/MozartWA-KV525/MozartWA-KV525-mids.zip>). Mike Blackstock, da edição Breitkopf & Härtel 1883 (arquivo MozartWA-KV525-mov-01.mid do zip). Licença: domínio público.
 - Conferida com: [Mutopia](<https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1.mid>). Outro transcritor (mantenedor anônimo), fonte IMSLP. Licença: domínio público.
 - Tema: 23 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+
+### 10. Sinfonia nº 40, 1º movimento
+
+Wolfgang Amadeus Mozart, 1788.
+
+- Partitura: [Paul De Bra, arranjos (de-bra.nl)](<https://www.de-bra.nl/arrangements.html#kv550-1>). Paul De Bra (2024), o 1º movimento inteiro para oito acordeões e baixo, com todas as partes da orquestra; arquivo do MuseScore do próprio autor. Licença: CC BY 4.0.
+- Conferida com: [GitHub jtydhr88/fate-pv](<https://github.com/jtydhr88/fate-pv/blob/HEAD/analysis/scores/mozart40_1.py>). Violino I, compassos 1-28, transcrito pelo projeto fate-pv da grade editada por Gaylon Babcock (IMSLP 955212); convertido para ABC sem mudar nota. Licença: MIT (transcrição); CC BY 4.0 (edição de Babcock).
+- Tema: 60 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
 
 ### 11. Sonata em Dó maior, K. 545
 
@@ -674,6 +682,14 @@ Tradicional, Brasil.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/pirulito-que-bate-bate.jpg>). Página 113 de um livro de folclore escaneado (título do livro não aparece); transcrita da imagem para ABC por este projeto. Licença: não declarada (envio de usuário do site); melodia tradicional em domínio público.
 - Tema: 32 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
 
+### 76. Fui no Tororó
+
+Tradicional, Brasil.
+
+- Partitura: [PUC Goiás](<https://tede2.pucgoias.edu.br/bitstream/tede/2320/1/Cleonice%20Abreu%20Fialho.pdf>). Figura 54 (página 78) da dissertação de Cleonice Abreu Fialho, PUC Goiás: Coletânea dos Boletins do Serviço de Educação Física e Recreação, Prefeitura do Distrito Federal, 1953, nº 66 (páginas 98 a 99); só a melodia, transcrita da imagem para ABC por este projeto. Licença: melodia tradicional em domínio público; licença da edição de 1953 não declarada.
+- Conferida com: [UNIRIO](<https://seer.unirio.br/coloquio/article/download/83/48/230>). Exemplo I b (página 114) de Manoel Correia do Lago, Cadernos do Colóquio, 2003: H. Villa-Lobos, Guia Prático, volume I, nº 55, 2ª versão (1932); voz de cima transcrita da imagem para ABC por este projeto. Licença: arranjo protegido, usado só para conferir a melodia; melodia tradicional em domínio público.
+- Tema: 26 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+
 ### 77. Boi da Cara Preta
 
 Tradicional, Brasil.
@@ -739,6 +755,14 @@ Mildred e Patty Hill, 1893.
 - Partitura: [GitHub Bill-Gray/abc](<https://raw.githubusercontent.com/Bill-Gray/abc/HEAD/happy.abc>). Primeira música do arquivo (X:1), melodia com acordes. Licença: não declarada (melodia em domínio público).
 - Conferida com: [Wikipédia (en)](<https://en.wikipedia.org/wiki/Happy_Birthday_to_You>). Trecho de partitura do artigo. Licença: CC BY-SA 4.0.
 - Tema: 25 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+
+### 85. Pop Goes the Weasel
+
+Tradicional, Inglaterra, 1852.
+
+- Partitura: [Internet Archive](<https://archive.org/details/b10252435>). "Pop Goes the Weasel", por Hunter, Baltimore, Henry McCaffrey, 1854; melodia e mão esquerda transcritas do PDF para ABC por este projeto. Licença: domínio público (edição de 1854).
+- Conferida com: [Library of Congress](<https://archive.org/details/loc-american-sheet-mus-2023810951-pop-goes-the-weasel>). Piano a quatro mãos, Boston, Oliver Ditson, 1856; parte de cima transcrita da imagem para ABC por este projeto. Licença: domínio público (edição de 1856).
+- Tema: 51 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
 
 ## Clássicos do Brasil
 

@@ -51,7 +51,7 @@ permission. No account, no ads, no tracking.
 
 ### Songs
 
-- 159 songs programmed note by note: 109 well known, 30 electronic originals and 20 classics in electronic versions. No recordings.
+- 162 songs programmed note by note: 112 well known, 30 electronic originals and 20 classics in electronic versions. No recordings.
 - Six skins for any of them: Instruments, Pure waves, 8-bit, Music box, Electronic and Speaker shaker.
 - Speed from 50% to 200%, key from −12 to +12, loop a stretch, mute layers, make a variation and play along with keys that light up.
 - It keeps playing with the screen off, with controls on the lock screen and on the speaker's buttons.
@@ -93,7 +93,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 
 <!-- musicas -->
 <details>
-<summary>Classical (56)</summary>
+<summary>Classical (57)</summary>
 
 | Song | Composer | Year |
 |---|---|---|
@@ -106,6 +106,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 | Symphony No. 7, 2nd movement | Ludwig van Beethoven | 1812 |
 | Rondo alla Turca | Wolfgang Amadeus Mozart | c. 1783 |
 | Eine kleine Nachtmusik | Wolfgang Amadeus Mozart | 1787 |
+| Symphony No. 40, 1st movement | Wolfgang Amadeus Mozart | 1788 |
 | Sonata in C major, K. 545 | Wolfgang Amadeus Mozart | 1788 |
 | Queen of the Night Aria (Der Hölle Rache) | Wolfgang Amadeus Mozart | 1791 |
 | Lacrimosa (Requiem) | Wolfgang Amadeus Mozart | 1791 |
@@ -175,7 +176,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 </details>
 
 <details>
-<summary>Brazilian nursery songs (15)</summary>
+<summary>Brazilian nursery songs (16)</summary>
 
 | Song | Composer | Year |
 |---|---|---|
@@ -192,6 +193,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 | Sapo Cururu (The Cururu Toad) | Traditional, Brazil |  |
 | Samba Lelê (Brazilian samba song) | Traditional, Brazil |  |
 | Pirulito que Bate Bate (Brazilian clapping song) | Traditional, Brazil |  |
+| Fui no Tororó (Brazilian ring song) | Traditional, Brazil |  |
 | Boi da Cara Preta (Brazilian lullaby) | Traditional, Brazil |  |
 | Alecrim Dourado (Golden Rosemary) | Traditional, Brazil |  |
 
@@ -214,7 +216,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 </details>
 
 <details>
-<summary>Nursery songs from around the world (6)</summary>
+<summary>Nursery songs from around the world (7)</summary>
 
 | Song | Composer | Year |
 |---|---|---|
@@ -224,6 +226,7 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 | London Bridge Is Falling Down | Traditional, England | 1879 |
 | Mary Had a Little Lamb | Traditional, United States | 1867 |
 | Happy Birthday to You | Mildred and Patty Hill | 1893 |
+| Pop Goes the Weasel | Traditional, England | 1852 |
 
 </details>
 

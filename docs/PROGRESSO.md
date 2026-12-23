@@ -9,7 +9,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 | 1 | Release compila e testes passam | a versão final compila, assina e abre no emulador (23/12/2026); testes de tudo no fim | `tools/testes.sh` |
 | 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | Frequência, Músicas, Criar, Editor, Caixinha e Brincar abertos na versão final, no escuro; falta o claro, Notas, os efeitos novos e os acertos de hoje | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
 | 3 | 60 Hz da tela sai a 60 Hz no PipeWire | feito em debug, repetir na versão final | 60,0000 Hz em 5,97 s sem corte (`tools/medir_saida.py 6 60`), 23/12/2026 |
-| 4 | 100 músicas aprovadas | 109 de 109; falta medir o volume de todas depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py` |
+| 4 | 100 músicas aprovadas | 112 de 112; falta medir o volume de todas depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py` |
 | 5 | Comando de contagens | feito; falha se faltar algo do que foi pedido | `tools/contar.sh` |
 | 6 | Seção 12 medida em `docs/RESULTADOS.md` | medido o que dá para medir no computador; o que pede emulador está marcado `a medir` | `docs/RESULTADOS.md` |
 | 7 | Três rodadas de revisão visual | a primeira começou em 23/12/2026, com os 12 efeitos | |
@@ -56,7 +56,7 @@ tudo junto, e só depois `main` avança até `integra`.
 | Notas | pronta, conferida e corrigida |
 | "Virar nota" de uma onda ou de uma brincadeira, terminando em Notas | pronto |
 | Timbres da pessoa em Notas, Criar e Editor; nomes das faixas em inglês | prontos |
-| 109 músicas do Anexo A | prontas, cada uma aprovada por um conferente que não a escreveu |
+| 112 músicas: as 100 do Anexo A e 12 reservas | prontas, cada uma aprovada por um conferente que não a escreveu |
 | 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo e conferidas; acertos em `originais-3` e `versoes-2` |
 | 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos e conferidos; falta provar no aparelho |
 | Os 12 efeitos, modo automático, vibração com o grave | prontos e conferidos; acertos em `corrige-a`, `corrige-b` e `corrige-c` |
@@ -70,7 +70,7 @@ tudo junto, e só depois `main` avança até `integra`.
 - Quando as músicas e os timbres pararem de mudar: `tools/estudio.sh timbres`, depois `volumes` (as músicas nas seis roupagens),
   `conferir` (ffmpeg), `sons`, `trechos` e `pista`, com os números em `docs/RESULTADOS.md`. Em seguida `tools/creditos.py`,
   `tools/musicas/lista.py` e `tools/readme/listas.py`.
-- `tools/musicas/gera.py --valida` regrava as 109 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
+- `tools/musicas/gera.py --valida` regrava as 112 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
   de ele terminar. `tools/musicas/contorno.py` precisa rodar depois de qualquer mudança em `eletronica.json`.
 - Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
   960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).

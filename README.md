@@ -50,7 +50,7 @@ conta, anúncio nem rastreamento.
 
 ### Músicas
 
-- 159 músicas programadas nota por nota: 109 conhecidas, 30 eletrônicas originais e 20 clássicos em versão eletrônica. Nenhuma gravação pronta.
+- 162 músicas programadas nota por nota: 112 conhecidas, 30 eletrônicas originais e 20 clássicos em versão eletrônica. Nenhuma gravação pronta.
 - Seis roupagens para qualquer uma: Instrumentos, Ondas puras, 8-bit, Caixinha de música, Eletrônica e Treme-caixa.
 - Velocidade de 50% a 200%, tom de −12 a +12, repetir um trecho, calar camadas, criar uma variação e tocar junto com as teclas que acendem.
 - Continua com a tela apagada, com controles na tela bloqueada e nos botões da caixinha.
@@ -92,7 +92,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 
 <!-- musicas -->
 <details>
-<summary>Clássicos (56)</summary>
+<summary>Clássicos (57)</summary>
 
 | Música | Autoria | Ano |
 |---|---|---|
@@ -105,6 +105,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 | 7ª Sinfonia, 2º movimento | Ludwig van Beethoven | 1812 |
 | Rondo alla Turca | Wolfgang Amadeus Mozart | c. 1783 |
 | Pequena Serenata Noturna | Wolfgang Amadeus Mozart | 1787 |
+| Sinfonia nº 40, 1º movimento | Wolfgang Amadeus Mozart | 1788 |
 | Sonata em Dó maior, K. 545 | Wolfgang Amadeus Mozart | 1788 |
 | Ária da Rainha da Noite | Wolfgang Amadeus Mozart | 1791 |
 | Lacrimosa (Réquiem) | Wolfgang Amadeus Mozart | 1791 |
@@ -174,7 +175,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 </details>
 
 <details>
-<summary>Cantigas brasileiras (15)</summary>
+<summary>Cantigas brasileiras (16)</summary>
 
 | Música | Autoria | Ano |
 |---|---|---|
@@ -191,6 +192,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 | Sapo Cururu | Tradicional, Brasil |  |
 | Samba Lelê | Tradicional, Brasil |  |
 | Pirulito que Bate Bate | Tradicional, Brasil |  |
+| Fui no Tororó | Tradicional, Brasil |  |
 | Boi da Cara Preta | Tradicional, Brasil |  |
 | Alecrim Dourado | Tradicional, Brasil |  |
 
@@ -213,7 +215,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 </details>
 
 <details>
-<summary>Infantis do mundo (6)</summary>
+<summary>Infantis do mundo (7)</summary>
 
 | Música | Autoria | Ano |
 |---|---|---|
@@ -223,6 +225,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 | A Ponte de Londres | Tradicional, Inglaterra | 1879 |
 | Mary Had a Little Lamb | Tradicional, Estados Unidos | 1867 |
 | Parabéns a Você | Mildred e Patty Hill | 1893 |
+| Pop Goes the Weasel | Tradicional, Inglaterra | 1852 |
 
 </details>
 

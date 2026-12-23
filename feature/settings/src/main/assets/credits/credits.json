@@ -456,15 +456,15 @@
    ]
   },
   {
-   "name": "Super Partituras",
-   "url": "https://www.superpartituras.com.br",
+   "name": "Internet Archive",
+   "url": "https://archive.org",
    "songs": 15,
    "licenses": []
   },
   {
-   "name": "Internet Archive",
-   "url": "https://archive.org",
-   "songs": 14,
+   "name": "Super Partituras",
+   "url": "https://www.superpartituras.com.br",
+   "songs": 15,
    "licenses": []
   },
   {
@@ -702,6 +702,14 @@
    "licenses": []
   },
   {
+   "name": "jtydhr88/fate-pv",
+   "url": "https://github.com/jtydhr88/fate-pv",
+   "songs": 1,
+   "licenses": [
+    "CC BY 4.0"
+   ]
+  },
+  {
    "name": "Le Concert",
    "url": "https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/",
    "songs": 1,
@@ -734,8 +742,25 @@
    "licenses": []
   },
   {
+   "name": "Paul De Bra",
+   "url": "https://www.de-bra.nl/arrangements.html",
+   "songs": 1,
+   "licenses": [
+    "CC BY 4.0"
+   ]
+  },
+  {
    "name": "Portal Partituras",
    "url": "https://www.portalpartituras.com.br",
+   "songs": 1,
+   "licenses": []
+  },
+  {
+   "name": {
+    "pt": "PUC Goiás, teses e dissertações",
+    "en": "PUC Goiás, theses and dissertations"
+   },
+   "url": "https://tede2.pucgoias.edu.br",
    "songs": 1,
    "licenses": []
   },
@@ -764,6 +789,12 @@
    "licenses": [
     "CC0 1.0"
    ]
+  },
+  {
+   "name": "UNIRIO, Cadernos do Colóquio",
+   "url": "https://seer.unirio.br/coloquio",
+   "songs": 1,
+   "licenses": []
   },
   {
    "name": "willysunny/StarboundTW",
