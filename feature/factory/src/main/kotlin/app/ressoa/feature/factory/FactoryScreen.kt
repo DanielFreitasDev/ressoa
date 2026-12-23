@@ -64,6 +64,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.isWide
 import app.ressoa.design.rememberPianoState
+import app.ressoa.design.sideWidth
 import app.ressoa.engine.WaveKind
 
 /** O que está recebendo um nome: um timbre da lista ou, sem ele, o da bancada. */
@@ -110,7 +111,7 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
         val short = maxHeight < 560.dp
         val name: @Composable () -> Unit = { NameLine(state, naming, { naming = it }, 20.dp + 24.dp * font.coerceAtMost(1.6f)) }
         val wide = isWide(maxWidth, maxHeight)
-        val side = minOf(maxWidth * 0.5f, 480.dp)
+        val side = sideWidth(maxWidth)
         if (wide) {
             val sizes = PlateSizes(if (short) maxHeight * 1.7f else maxHeight, font, short)
             Row(Modifier.fillMaxSize()) {
@@ -142,9 +143,7 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
             }
         }
         MyTimbres(
-            // Deitado, a lista cobre só os controles: a onda e o piano continuam à vista.
-            state, listing, accent, if (wide) Modifier.align(Alignment.BottomEnd).width(side) else Modifier,
-            share = if (short) 0.92f else 0.58f,
+            state, listing, accent,
             // O teclado cobre a gaveta: o nome se escreve no alto da tela.
             onRename = { listing = false; naming = Naming(it) },
             onDismiss = { listing = false; state.forgetErased() },

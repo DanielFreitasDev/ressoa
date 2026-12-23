@@ -47,11 +47,11 @@ import app.ressoa.design.wavePath
 /** Os timbres que a pessoa guardou. Tocar em um o põe na bancada e o deixa ouvir; o que está aberto mostra o que dá para fazer com ele. */
 @Composable
 internal fun MyTimbres(
-    state: FactoryState, visible: Boolean, accent: () -> Color, modifier: Modifier, share: Float,
+    state: FactoryState, visible: Boolean, accent: () -> Color,
     onRename: (UserTimbre) -> Unit, onDismiss: () -> Unit,
 ) {
     val m = Ressoa.material
-    PlateSheet(visible, stringResource(R.string.mine_title), onDismiss, modifier, share = share) {
+    PlateSheet(visible, stringResource(R.string.mine_title), onDismiss, share = 0.58f) {
         val erased = state.erased
         AnimatedVisibility(erased != null, enter = unfold, exit = fold) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {

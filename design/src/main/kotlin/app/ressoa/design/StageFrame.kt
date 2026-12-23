@@ -66,7 +66,7 @@ class PlateSizes(
 fun isWide(width: Dp, height: Dp): Boolean = width > height && height < 560.dp || width >= 840.dp
 
 /** A coluna dos controles quando há duas, e também a da gaveta que os cobre. */
-internal fun sideWidth(width: Dp): Dp = minOf(width * 0.48f, 460.dp)
+fun sideWidth(width: Dp): Dp = minOf(width * 0.48f, 460.dp)
 
 /**
  * A armação das áreas com palco: ele em cima e os controles embaixo, ao alcance do polegar; deitado, ele à esquerda e os controles

@@ -168,11 +168,9 @@ private fun Divider() {
 
 /** Os 48 estilos de uma vez, nos dois grupos. */
 @Composable
-internal fun StylesSheet(
-    state: CreateState, accent: State<Color>, visible: Boolean, modifier: Modifier, share: Float, onDismiss: () -> Unit,
-) {
+internal fun StylesSheet(state: CreateState, accent: State<Color>, visible: Boolean, onDismiss: () -> Unit) {
     val cell = 48.dp + 14.dp * LocalDensity.current.fontScale
-    PlateSheet(visible, stringResource(R.string.styles), onDismiss, modifier, share = share) {
+    PlateSheet(visible, stringResource(R.string.styles), onDismiss, share = 0.66f) {
         val grid = rememberLazyGridState()
         LazyVerticalGrid(GridCells.Adaptive(84.dp), Modifier.fillMaxWidth().padding(horizontal = 12.dp).softEdges(grid), grid) {
             fun group(title: Int, styles: List<Style>) {

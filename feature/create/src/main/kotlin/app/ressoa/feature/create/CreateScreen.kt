@@ -15,7 +15,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
@@ -80,7 +78,6 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
-import app.ressoa.design.isWide
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.DeckTape
@@ -113,7 +110,7 @@ fun CreateScreen(
     val library by state.library.collectAsStateWithLifecycle()
     val picker = state.picker
     val actions = SongActions({ naming = it.id }, onEdit, onShare)
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         StageFrame(
             Modifier.onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || naming != null || picker != null) return@onKeyEvent false
@@ -159,12 +156,8 @@ fun CreateScreen(
                 }
             }
         }
-        // Deitado, a gaveta cobre só a coluna dos controles, e quase toda: o palco continua à vista do lado.
-        val wide = isWide(maxWidth, maxHeight)
-        val sheet = if (wide) Modifier.align(Alignment.BottomEnd).width(minOf(maxWidth * 0.48f, 460.dp)) else Modifier
-        val share = if (maxHeight < 560.dp) 0.92f else 0.66f
-        StylesSheet(state, glow, allStyles, sheet, share) { allStyles = false }
-        SimilarSheet(state, sheet, share)
+        StylesSheet(state, glow, allStyles) { allStyles = false }
+        SimilarSheet(state)
     }
 }
 

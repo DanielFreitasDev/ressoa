@@ -40,13 +40,13 @@ import app.ressoa.sound.ui.rememberDeckProgress
 
 /** As parecidas: um toque na linha faz ouvir, a tecla do lado fica com ela. */
 @Composable
-internal fun SimilarSheet(state: CreateState, modifier: Modifier, share: Float) {
+internal fun SimilarSheet(state: CreateState) {
     val now = state.similar
     // Enquanto a gaveta desce, ela ainda mostra o que mostrava.
     val last = remember { arrayOfNulls<Similar>(1) }
     if (now != null) last[0] = now
     val shown = last[0]
-    PlateSheet(now != null, stringResource(R.string.similar), state::closeSimilar, modifier, share = share) {
+    PlateSheet(now != null, stringResource(R.string.similar), state::closeSimilar, share = 0.66f) {
         if (shown == null) return@PlateSheet
         Column(Modifier.fillMaxWidth().plateScroll().padding(bottom = 8.dp)) {
             if (shown.missing.all { it }) {
