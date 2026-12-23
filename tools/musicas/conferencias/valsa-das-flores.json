@@ -1,0 +1,162 @@
+{
+ "fonte": "031-valsa-das-flores",
+ "trechos": [
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "2410/21",
+   "ate": "3166/21",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "147",
+   "ate": "153",
+   "em": 23040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3292/21",
+   "ate": "4048/21",
+   "em": 25920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "189",
+   "ate": "265",
+   "em": 43200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "5644/21",
+   "ate": "5686/21",
+   "em": 79680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "420",
+   "ate": "447",
+   "em": 80640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "633",
+   "ate": "657",
+   "em": 93600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "13876/21",
+   "ate": "14065/21",
+   "em": 105120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    2
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "14044/21",
+   "ate": "14233/21",
+   "em": 109440,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    1
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "14254/21",
+   "ate": "15199/21",
+   "em": 113760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "720",
+   "ate": "723",
+   "em": 135360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "831",
+   "ate": "852",
+   "em": 136800,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.musicxml",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "924",
+   "ate": "1017",
+   "em": 146880,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
