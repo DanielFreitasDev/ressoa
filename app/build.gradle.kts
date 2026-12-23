@@ -43,6 +43,8 @@ android {
         }
     }
     buildTypes {
+        // Instala ao lado da versão final, em vez de no lugar dela: assim uma pode tocar enquanto a outra escuta.
+        debug { applicationIdSuffix = ".teste" }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true

@@ -8,7 +8,8 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
   toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
   tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
-  interrupcoes [minutos]   ligação, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), app encerrado e reaberto
+  interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), app
+                           encerrado e reaberto. O outro app é a versão de testes do próprio Ressoa (`:app:installDebug`)
 
 O som é medido na saída virtual `ressoa_teste`, que `tools/emulador.sh` cria. Cada prova sai com erro se algo não passar.
 """
@@ -30,6 +31,7 @@ from PIL import Image
 from medir_saida import grava, trecho_inteiro
 
 APP = "io.github.danielfreitasdev.ressoa"
+OUTRO = f"{APP}.teste"
 TELA = f"{APP}/app.ressoa.MainActivity"
 SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
@@ -88,7 +90,7 @@ def volume(segundos: float = 2.0) -> float:
 
 def sessao() -> tuple[str, float]:
     """O que o Android sabe do nosso tocador: estado e ponto da música em segundos."""
-    bloco = sh("dumpsys media_session").split(f"package={APP}")
+    bloco = re.split(rf"package={re.escape(APP)}(?![\w.])", sh("dumpsys media_session"))
     if len(bloco) < 2:
         return "sem sessão", 0.0
     m = re.search(r"state=PlaybackState \{state=(\w+).*?position=(\d+)", bloco[1])
@@ -267,6 +269,36 @@ def ligacao() -> None:
     confere("e o som volta junto", som > -60, f"{som:.1f} dBFS")
 
 
+def toque(texto: str) -> bool:
+    """Toca na peça da tela com este texto ou esta descrição."""
+    sh("uiautomator dump /sdcard/tela.xml")
+    m = re.search(rf'(?:text|content-desc)="{re.escape(texto)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/tela.xml"))
+    if m:
+        x0, y0, x1, y1 = map(int, m.groups())
+        sh(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
+    return bool(m)
+
+
+def outro_app() -> None:
+    if OUTRO not in sh(f"pm list packages {OUTRO}"):
+        return confere("versão de testes instalada para fazer o papel do outro app", False)
+    sh(f"am start -W -n {OUTRO}/app.ressoa.MainActivity")
+    time.sleep(4)
+    if not espera(lambda: toque("Tocar"), 15, 2.0):
+        return confere("o outro app começou a tocar", False)
+    confere("outro app tocando para a música", espera(lambda: not tocando(), 5), sessao()[0])
+    time.sleep(1.5)
+    som = volume()
+    confere("e só o outro soa", som > -60, f"{som:.1f} dBFS")
+    sh(f"am force-stop {OUTRO}")
+    time.sleep(3)
+    # O outro app tomou o som de vez: voltar sozinha, minutos depois, seria um susto.
+    confere("ela não volta sozinha quando ele acaba", not tocando(), sessao()[0])
+    abre()
+    sh("cmd media_session dispatch play")
+    confere("a tecla tocar a traz de volta", espera(tocando, 5), sessao()[0])
+
+
 def fone_tirado() -> None:
     """Quando o fone sai ou a caixinha desliga, o Android avisa que o som passaria ao alto-falante do celular: a música tem de parar."""
     adb("root")
@@ -325,6 +357,7 @@ def interrupcoes(minutos: float = 10.0) -> None:
     adb("logcat", "-b", "all", "-c")
     confere("há música tocando", tocando())
     ligacao()
+    outro_app()
     fone_tirado()
     rotacao()
     tela_apagada(minutos)
