@@ -67,7 +67,7 @@ object HardScores {
         "g5:6 f5:2 e5:8 | c5:4 b4:4 a4:8"
 
     val EURODANCE = Score(
-        14, "ea14-neon-na-chuva", "Néon na Chuva", "Neon Rain", ClubStyles.EURODANCE, 140, 9, ScaleKind.NATURAL_MINOR,
+        14, "ea14-neon-na-chuva", "Neon na Chuva", "Neon Rain", ClubStyles.EURODANCE, 140, 9, ScaleKind.NATURAL_MINOR,
         chords = mapOf(
             'a' to "i | bVI | bIII | bVII | i | bVI | bVII | i",
             'b' to "iv | bVII | bIII | v | iv | bVII | v | i",
