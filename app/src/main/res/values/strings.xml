@@ -14,6 +14,7 @@
     <string name="favorite_play">Tocar %1$s, %2$s</string>
     <string name="favorite_stop">Parar %1$s, %2$s</string>
     <string name="favorite_tile">Frequência favorita</string>
+    <string name="not_saved">Não deu para salvar. Veja se ainda há espaço no celular.</string>
     <string name="effect_button">Efeito: %1$s</string>
     <string name="effect_in_frequency">Efeito em Frequência</string>
     <string name="effect_in_notes">Efeito em Notas</string>

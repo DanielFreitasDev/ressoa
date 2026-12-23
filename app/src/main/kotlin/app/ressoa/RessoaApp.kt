@@ -2,6 +2,10 @@ package app.ressoa
 
 import android.app.Application
 import android.content.Intent
+import android.database.SQLException
+import android.os.SystemClock
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -38,6 +42,7 @@ import app.ressoa.songs.ToneCatalog
 import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.StageController
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -58,9 +63,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class RessoaApp : Application(), ShareOwner {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var warnedAt = 0L
+
+    /** Com o celular sem espaço, o som e a tela seguem, e a pessoa fica sabendo. Outro erro continua a derrubar o app, para aparecer. */
+    private val storage = CoroutineExceptionHandler { _, e ->
+        if (e !is SQLException && e !is IOException) throw e
+        Log.e("Ressoa", "não deu para salvar", e)
+        mainExecutor.execute(::warnUnsaved)
+    }
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + storage)
     val data by lazy { RessoaData(this, scope) }
 
     private val parts = lazy { AppContainer(this) }
@@ -72,6 +86,14 @@ class RessoaApp : Application(), ShareOwner {
 
     /** O app já está montado. */
     val running: Boolean get() = parts.isInitialized()
+
+    private fun warnUnsaved() {
+        // Uma mudança grava em mais de um lugar: um aviso basta para todos.
+        val now = SystemClock.elapsedRealtime()
+        if (warnedAt != 0L && now - warnedAt < 10_000) return
+        warnedAt = now
+        Toast.makeText(this, R.string.not_saved, Toast.LENGTH_LONG).show()
+    }
 }
 
 /** Tudo o que vive enquanto o app vive. São poucas peças, então a montagem à mão é mais clara que uma biblioteca de injeção. */

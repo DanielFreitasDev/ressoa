@@ -1,5 +1,8 @@
 package app.ressoa.data
 
+import android.database.SQLException
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import app.cash.turbine.test
 import app.ressoa.theory.compose.Mood
 import kotlinx.coroutines.CoroutineStart
@@ -254,6 +257,23 @@ class SongLibraryTest {
         assertEquals(500, size)
         assertTrue(cold < 2_000, "lista lenta: $cold ms")
         assertTrue(warm < 500, "lista lenta: $warm ms")
+    }
+
+    /** Um disco que recusa músicas novas, como o de um celular sem espaço, mas ainda deixa ler. */
+    private fun fullDisk(full: Boolean) = BundledSQLiteDriver().open(context.getDatabasePath(RessoaDatabase.NAME).path).use {
+        val refuse = "CREATE TRIGGER cheio BEFORE INSERT ON songs BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END"
+        it.execSQL(if (full) refuse else "DROP TRIGGER cheio")
+    }
+
+    @Test
+    fun aFullDiskStillOpensTheOtherSongsAndTheRefusedOneIsSavedLater() = run {
+        songs.save(fullSong("aberta"), SongOrigin.COMPOSED)
+        fullDisk(true)
+        assertFailsWith<SQLException> { songs.save(fullSong("recusada"), SongOrigin.COMPOSED) }
+        assertEquals(fullSong("aberta"), songs.load("aberta"))
+        fullDisk(false)
+        songs.flush()
+        assertEquals(fullSong("recusada"), songs.load("recusada"))
     }
 
     @Test

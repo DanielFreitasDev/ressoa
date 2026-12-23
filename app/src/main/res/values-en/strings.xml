@@ -13,6 +13,7 @@
     <string name="favorite_play">Play %1$s, %2$s</string>
     <string name="favorite_stop">Stop %1$s, %2$s</string>
     <string name="favorite_tile">Favorite frequency</string>
+    <string name="not_saved">Could not save. Check whether your phone still has free space.</string>
     <string name="effect_button">Effect: %1$s</string>
     <string name="effect_in_frequency">Effect in Frequency</string>
     <string name="effect_in_notes">Effect in Notes</string>

@@ -1,5 +1,6 @@
 package app.ressoa.data
 
+import android.database.SQLException
 import android.util.Log
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
@@ -70,7 +71,11 @@ class SongLibrary internal constructor(
     fun autosave(song: Song, origin: SongOrigin? = null, recipe: Recipe? = null, mine: Boolean = false) =
         enqueue(Pending(song, origin, sourceId = null, recipe, keep = mine))
 
-    suspend fun flush() = change { }
+    /** Falha se o disco não aceitar. O que não coube continua na fila. */
+    suspend fun flush() {
+        val problem = writes.withLock { db.io { drain() } }
+        if (problem != null) throw problem
+    }
 
     /** Uma fila só para os dois jeitos de gravar: vale a ordem das chamadas, mesmo com uma gravação em andamento. */
     private fun enqueue(next: Pending) {
@@ -139,17 +144,27 @@ class SongLibrary internal constructor(
     /** Toda operação grava antes o que estava na fila: assim uma versão antiga nunca passa por cima de uma nova. */
     private suspend fun <T> change(block: suspend RessoaDatabase.() -> T): T = writes.withLock {
         db.io {
-            for ((id, waiting) in pending) {
-                try {
-                    write(waiting)
-                    pending.remove(id, waiting)
-                } catch (e: IllegalArgumentException) {
-                    // Versão que não dá para codificar não pode travar as outras músicas. A próxima a substitui.
-                    Log.w(TAG, "música $id não pôde ser gravada", e)
-                }
-            }
+            // Sem espaço para gravar uma música, ainda dá para abrir as outras.
+            drain()?.let { Log.w(TAG, "a fila não pôde ser gravada", it) }
             block()
         }
+    }
+
+    /** Grava o que está na fila. Devolve o que impediu, como o celular sem espaço. */
+    private suspend fun RessoaDatabase.drain(): SQLException? {
+        var problem: SQLException? = null
+        for ((id, waiting) in pending) {
+            try {
+                write(waiting)
+                pending.remove(id, waiting)
+            } catch (e: SQLException) {
+                problem = e
+            } catch (e: IllegalArgumentException) {
+                // Versão que não dá para codificar não pode travar as outras músicas. A próxima a substitui.
+                Log.w(TAG, "música $id não pôde ser gravada", e)
+            }
+        }
+        return problem
     }
 
     /** [Pending.keep] diz que a pessoa guardou a música ou mexeu nela; sem isso, gravar não tira nem põe a música na lista. */
