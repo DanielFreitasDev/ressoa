@@ -1,0 +1,109 @@
+{
+ "fonte": "050-voo-do-besouro",
+ "trechos": [
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "417/4",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "417/4",
+   "ate": "112",
+   "em": 50040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "112",
+   "ate": "116",
+   "em": 53760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "220",
+   "ate": "268",
+   "em": 55680,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "268",
+   "ate": "1073/4",
+   "em": 78720,
+   "transpoe": -12
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "inferior",
+   "de": "1073/4",
+   "ate": "274",
+   "em": 78840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "274",
+   "ate": "1193/4",
+   "em": 81600,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a-corrigido.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "1193/4",
+   "ate": "308",
+   "em": 93240,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "c. 75: a escada passa pelo Fá do acorde; a nota de cima, Lá, é do acompanhamento",
+   "de": 93120,
+   "ate": 93121
+  }
+ ]
+}
