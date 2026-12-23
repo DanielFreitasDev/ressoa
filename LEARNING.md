@@ -9,6 +9,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Nota que ninguém solta contava como presa e o som ia abaixando](docs/learning/bug-nota-sem-soltura.md): compare volumes por LUFS, e não pelo pico.
 - [O acerto para caixa pequena escondia o grave do visual e da vibração](docs/learning/bug-grave-escondido-do-visual.md): quem lê a música lê antes dos acertos da saída.
 - [Desistir do foco durante uma ligação faz a música nunca voltar](docs/learning/bug-foco-na-ligacao.md): o pedido espera a ligação acabar.
+- [A troca de efeito não começava porque a camada nova dormia](docs/learning/bug-camada-que-dorme.md): no laboratório uma thread só desenha tudo.
 
 ## Som e música
 
@@ -33,3 +34,4 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 
 - [Porcentagem de CPU não serve de limite](docs/learning/gotcha-custo-em-notas.md): meça em notas simples, na mesma execução.
 - [Teste de tela no módulo do app não acha a atividade do Compose](docs/learning/gotcha-atividade-de-teste-no-app.md): use `debugImplementation`.
+- [`runBlocking` em teste de tela trava para sempre](docs/learning/gotcha-espera-na-thread-da-tela.md): a resposta volta pela mesma thread.

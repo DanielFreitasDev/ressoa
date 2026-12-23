@@ -241,3 +241,32 @@ línguas do celular: num aparelho em francês e inglês, o Android escolhe os te
 ## D59. A chave que assina mora fora do projeto
 O Gradle lê o endereço e a senha de um arquivo na pasta de configuração do usuário ou da variável `RESSOA_ASSINATURA`. Sem ela o projeto
 compila do mesmo jeito, só que a versão final sai sem assinatura.
+
+## D60. No Teclado, escorregar depende do timbre
+Em um som que dura (violino, sintetizador), a nota desliza até a tecla seguinte. Em um que some logo (piano, harpa), cada tecla ataca de
+novo: sem ataque, a segunda nota mal se ouviria. Os instrumentos gravados só deslizam até quatro semitons, porque mais longe perdem o corpo.
+
+## D61. O Teremim tem o próprio timbre e um canal por dedo
+O timbre do Teclado costuma ser o piano, que some logo, e no teremim a nota precisa durar. O volume e o brilho são do canal do motor, e não
+da nota: com cinco canais, cada dedo e a caneta mudam só o próprio som. O brilho abre o filtro e soma harmônicos, porque abrir o filtro de
+um som quase puro não muda nada.
+
+## D62. Em tela deitada, Notas troca o palco por espaço para os dedos
+O Teclado ocupa a largura toda e a Bateria vai para o lugar do palco. Dez dedos não cabem em meia tela, e ali tocar vale mais que olhar. Em
+pé, os dois continuam com o palco em cima.
+
+## D63. Na gaveta de timbres, o primeiro toque deixa ouvir
+O segundo toque, ou "Usar", escolhe. Assim dá para provar vários sem perder o de agora. O desenho de cada um é um ciclo do próprio som, que
+cresce e some no tempo em que ele cresce e some, medido no motor.
+
+## D64. Em Notas, o efeito automático segue o jeito de tocar
+Teclado chama as Cordas (os harmônicos da nota), Grade chama o Lissajous (o intervalo entre as notas), Teremim chama o Osciloscópio (a onda
+que o dedo muda) e Bateria chama as Formas (o golpe que nasce e se dissolve).
+
+## D65. Música que não abre só é pulada se ninguém a escolheu
+Quando a fila chega nela sozinha, ou por "próxima" e "anterior", o tocador passa adiante e avisa. A que a pessoa tocou na lista fica na
+tela com o motivo: pular daria a impressão de que o toque foi em outra.
+
+## D66. O widget não apaga o que estava sendo montado
+Tocar a favorita pelo widget ou pelo botão rápido guarda a mistura que estava na tela. Ela volta quando a favorita para sem ser mexida, e
+também pode ser pedida de volta na própria tela.

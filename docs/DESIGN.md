@@ -57,7 +57,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `QuietAction` | ação de texto e ícone, sem moldura; `bare` esconde a palavra quando a letra grande não deixa lugar |
 | `PlateTabs`, `StripCell` | abas gravadas, que se estreitam antes de rolar e, rolando, deixam a próxima aparecer cortada; casa de uma faixa rolável, com desenho e nome |
 | `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom, `large` para tocar sem olhar |
-| `PlayDisc` | o disco de tocar, na forma do timbre (`TimbreShape`) |
+| `PlayDisc`, `ShapeDisc` | o disco de tocar, na forma do timbre (`TimbreShape`); o mesmo metal com outro desenho no meio, como o de gravar |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
 | `PlateSheet` | gaveta para escolhas longas, sem véu, com o palco à vista; em tela larga toma o lugar dos controles, à direita |
@@ -68,6 +68,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `StageFrame`, `PlateSizes`, `StageArea` | o esqueleto da tela com palco, em pé e deitado, e as medidas de cada faixa |
 | `PlateHeader`, `PlateRow`, `PlateToggle`, `PlateField` | alto de uma tela sem palco; linha gravada; chave; campo de texto |
 | `TimbreGlyph` (em `:sound-ui`) | a forma do timbre em miniatura, a mesma do disco |
+| `TimbreSheet`, `SoundPrint` (em `:sound-ui`) | a gaveta de timbres: o primeiro toque deixa ouvir, o segundo escolhe; o risco de cada timbre, tirado do próprio som |
 | `SnugText`, `FitText`, `TextStyle.upTo` | texto que se estreita e depois quebra; que encolhe até caber; que cresce só até um tamanho |
 
 Os valores que mudam a cada quadro entram como função (`() -> Float`, `State<Color>`) e são lidos no desenho, não na
@@ -142,6 +143,8 @@ Um instrumento. O palco fica em cima e a superfície de tocar embaixo; em Grade 
 - **Teremim:** o palco inteiro. Para os lados muda a nota, para cima e para baixo muda o brilho do timbre, e a pressão da
   caneta muda o volume. As notas da escala são riscos verticais finos; o som encaixa nelas com folga ajustável.
 - **Bateria:** doze peças em 4 x 3, cada uma com o desenho da peça visto de cima; o toque sacode a areia.
+- **Deitado:** o Teclado toma a largura toda, e a Bateria fica no lugar do palco. O ponto da nota sugerida mora no canto da célula ou na
+  base da tecla, nunca em cima do nome. Nome de peça encolhe, e não é cortado.
 - **Gravar:** o disco vira gravação; ao parar, a fita mostra o que foi tocado, com "Acertar o tempo", "Metade", "Dobro" e
   "Mandar para Criar".
 - **Fábrica de timbres:** tela própria. Em cima, a onda resultante desenhada como na prancheta; embaixo, abas Harmônicos,

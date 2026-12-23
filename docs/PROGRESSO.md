@@ -7,7 +7,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 | # | Item | Estado | Prova |
 |---|---|---|---|
 | 1 | Release compila e testes passam | a versão final compila, assina e abre no emulador (23/12/2026); testes de tudo no fim | `tools/testes.sh` |
-| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | Frequência, Músicas, Criar, Editor, Caixinha e Brincar abertos na versão final, no escuro; falta o claro e Notas | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
+| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | Frequência, Músicas, Criar, Editor, Caixinha e Brincar abertos na versão final, no escuro; falta o claro, Notas e os acertos de hoje | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
 | 3 | 60 Hz da tela sai a 60 Hz no PipeWire | feito em debug, repetir na versão final | 60,0000 Hz em 5,97 s sem corte (`tools/medir_saida.py 6 60`), 23/12/2026 |
 | 4 | 100 músicas aprovadas | 109 de 109; falta medir o volume de todas depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py` |
 | 5 | Comando de contagens | a fazer | |
@@ -32,8 +32,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 - [x] 1. Preparação
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`.
 - [ ] 3. Motor completo, timbres, fontes de músicas e sons (ver a tabela abaixo)
-- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Falta só Notas, em andamento. Cada tela mora em um módulo e é ligada no app em
-  `Shell.kt`.
+- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Todas na main. Faltam a conferência de Notas, os acertos de Criar e de compartilhar e a
+  tela dividida em Editor, Fábrica e Caixinha. Cada tela mora em um módulo e é ligada no app em `Shell.kt`.
 - [ ] 5. Os 12 efeitos. Placa, Osciloscópio, Água e Alto-falante prontos. A ligação com a música, o modo automático e a escolha do efeito
   também. Faltam Lissajous, Cordas, Formas, Rio de notas, Aurora, Dunas, Constelação e Fogos.
 - [ ] 6. Revisão visual
@@ -59,7 +59,7 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | 109 músicas do Anexo A | na main, cada uma aprovada por um conferente que não a escreveu |
 | Polimento das 109 e auditoria das curiosidades | na main: 71 melhoras, 82 curiosidades reescritas com fonte |
 | 20 versões eletrônicas de clássicos | na main; falta a conferência de outro agente, junto com a segunda versão das 30 |
-| Editor, Caixinha, Criar e Brincar | na main e conferidos; Brincar e Caixinha já corrigidos; o resto em `acertos-telas` e `acertos-criar` |
+| Editor, Caixinha, Criar e Brincar | na main e conferidos; Brincar, Caixinha, Frequência e Músicas já corrigidos; o resto em `acertos-criar` |
 | 40 toques, aba Toques, compartilhar em M4A, WAV, MIDI, vídeo e `.ressoa` | na main; conferidos; 15 acertos em `exportar` |
 | Dois tocadores sobre o mesmo motor e peças de tela comuns (`:playback`, `:sound-ui`) | na main |
 | Osciloscópio, Água, Alto-falante | na main |
@@ -67,7 +67,8 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | Lissajous, Cordas, Formas, Fogos (`efeitos-notas`); Rio de notas, Aurora, Dunas, Constelação (`efeitos-musica`) | em andamento desde 23/12/2026, 8 h |
 | Placa, Osciloscópio, Água e Alto-falante com músicas inteiras (`efeitos-base`) | em andamento desde 23/12/2026, 8 h |
 | Assinatura, versão final otimizada, testes no GitHub Actions | na main; o Actions só roda depois do primeiro envio |
-| Notas (`tela-notas`) | em andamento desde 23/12/2026, 4 h |
+| Notas, com a gaveta de timbres e a gravação que abre em Criar | na main; em conferência por outro agente (`rev-notas`) desde 23/12/2026, 9 h |
+| Medidas de abertura e fluidez, Baseline Profile (`:benchmark`), jornadas em `docs/jornadas/` | escritos; falta rodar no emulador |
 | Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | na main |
 
 ## O que falta lembrar
@@ -77,8 +78,10 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
   com os números em `docs/RESULTADOS.md`. Quem mexe em timbre roda `tools/estudio.sh timbres`.
 - `tools/musicas/gera.py --valida` regrava as 109 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
   de ele terminar.
-- Ao juntar as telas: gravação de Notas abre em Criar, com `master.gainDb = AutoMix.level(song)`; o efeito automático de Notas segue o
-  instrumento aberto; o retrato da Constelação vira papel de parede.
+- Ao juntar os efeitos: o retrato da Constelação vira papel de parede.
+- Tela dividida: em 300 dp de largura, Editor e Fábrica perdem peças, e na Caixinha a seta cruza o texto. Usar `PlateSizes.low`, como
+  Frequência e Músicas. Editor e Fábrica também trocam de arranjo por conta própria ao girar, e podem perder o que estava aberto.
+- Compartilhar só aparece na aba Ficha do tocador: levar para um lugar sempre à vista.
 - Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
   960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).
 - Músicas ainda tem cópias próprias do desenho das camadas e da fita: usar as de `:sound-ui` (`LayerGlyph`, `DeckTape`).
