@@ -58,6 +58,14 @@
         </service>
 
         <receiver
+            android:name=".BoxButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".FavoriteWidget"
             android:exported="false"
             android:label="@string/favorite_tile">
