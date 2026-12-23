@@ -1,0 +1,158 @@
+package app.ressoa.visual
+
+import app.ressoa.engine.AudioEngine
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+/**
+ * O traço do osciloscópio com uma música inteira soando.
+ *
+ * A soma de dez instrumentos nunca se repete, e desenhada crua ela vira um tremor sem forma. A saída é a dos osciloscópios de bancada:
+ * somar vários ciclos seguidos da nota que manda ([MusicLead]). O que é dela se reforça, o resto se cancela, e a onda daquele instrumento
+ * aparece parada. Um pouco do som cru continua por cima, porque a música não é só aquela nota.
+ *
+ * O tamanho mira o pico dos últimos segundos: na música, o traço conta a dinâmica dela, e não o volume do celular.
+ */
+class MusicTrace(private val points: Int) {
+    val lead = MusicLead(hold = 0.55f)
+
+    /** O desenho, da esquerda para a direita, de -1 a 1. */
+    val heights = FloatArray(points + 1)
+
+    private val drawn = FloatArray(points + 1)
+    private val mono = FloatArray(WaveTrace.SIZE)
+    private val folded = FloatArray(FOLDED)
+    private val softened = FloatArray(FOLDED)
+    private var ceiling = QUIET
+    private var tallest = 1f
+
+    fun update(frame: SoundFrame, trace: WaveTrace, dt: Float) {
+        for (i in trace.fresh downTo 1) {
+            val at = WaveTrace.index(trace.end - i)
+            mono[at] = (trace.left[at] + trace.right[at]) * 0.5f
+        }
+        lead.update(frame)
+        if (!lead.active) return
+        val hz = if (lead.hz > 0) lead.hz.coerceAtLeast(LOWEST_HZ) else DEFAULT_HZ
+        val period = AudioEngine.SAMPLE_RATE / hz
+        val span = period * cycles(hz)
+        // Um ciclo de sobra, para o desenho poder começar em qualquer ponto dele.
+        val count = ceil(span + period).toInt() + 2
+        val start = trace.cycleStart(mono, hz, span + period + 2)
+        val top = fold(start, period, count)
+
+        // Sobe devagar: um bumbo passa rápido e não pode encolher as notas em volta dele.
+        ceiling = max(if (top > ceiling) ceiling + (top - ceiling) * (1f - exp(-dt / 0.12f)) else ceiling * exp(-dt / FORGET), QUIET)
+        val size = (top / ceiling).coerceAtMost(1f).pow(0.45f)
+        val morph = 1f - exp(-dt / 0.055f)
+        val step = span / points
+        val first = alignment(period, step, top, size)
+        var highest = 0f
+        for (i in heights.indices) {
+            val x = first + i * step
+            val k = x.toInt()
+            val f = (x - k).toFloat()
+            val v = if (top > 1e-5f) (folded[k] + (folded[k + 1] - folded[k]) * f) / top * size else 0f
+            drawn[i] += (v - drawn[i]) * morph
+            highest = max(highest, abs(drawn[i]))
+        }
+        // A passagem de um desenho a outro achata a onda no caminho; o ganho devolve a altura.
+        tallest = max(highest, tallest + (highest - tallest) * (1f - exp(-dt / 0.5f)))
+        val gain = 1f / max(tallest, 0.45f)
+        for (i in heights.indices) heights[i] = drawn[i] * gain
+    }
+
+    /**
+     * Em que ponto do ciclo começar para o traço ficar o mais parecido com o que já está na tela. A fase da nota se perde quando um bumbo
+     * passa por cima dela; o olho, não.
+     */
+    private fun alignment(period: Double, step: Double, top: Float, size: Float): Double {
+        if (top < 1e-5f) return 0.0
+        var best = 0.0
+        var least = Float.MAX_VALUE
+        for (n in 0 until SHIFTS) {
+            val from = period * n / SHIFTS
+            var apart = 0f
+            for (i in 0..points step points / 64) apart += abs(folded[(from + i * step).toInt()] / top * size - drawn[i])
+            if (apart < least * 0.98f) {
+                least = apart
+                best = from
+            }
+        }
+        return best
+    }
+
+    /** Média dos ciclos que terminam em [start] mais [count] amostras, os mais novos com mais peso. Devolve o pico dela. */
+    private fun fold(start: Double, period: Double, count: Int): Float {
+        folded.fill(0f, 0, count)
+        val turns = ceil(MEMORY * AudioEngine.SAMPLE_RATE / period).toInt().coerceIn(3, 48)
+        var total = 0f
+        for (turn in 0 until turns) {
+            val from = start - turn * period
+            if (from < start - REACH) break
+            val weight = 1f - 0.7f * turn / turns
+            total += weight
+            val base = floor(from).toLong()
+            val f = (from - base).toFloat()
+            for (i in 0 until count) {
+                val a = mono[WaveTrace.index(base + i)]
+                val b = mono[WaveTrace.index(base + i + 1)]
+                folded[i] += (a + (b - a) * f) * weight
+            }
+        }
+        for (i in 0 until count) {
+            val raw = mono[WaveTrace.index(floor(start).toLong() + i)]
+            folded[i] = folded[i] / total * (1f - RAW) + raw * RAW
+        }
+        // Acima do 12º harmônico o que sobra é chiado: no cordão ele viraria uma franja. Duas passadas cortam sem deixar degrau.
+        val reach = (period / 24).toInt()
+        smooth(folded, softened, count, reach)
+        smooth(softened, folded, count, reach)
+        var low = Float.MAX_VALUE
+        var high = -Float.MAX_VALUE
+        for (i in 0 until count) {
+            low = min(low, folded[i])
+            high = max(high, folded[i])
+        }
+        // Pelo meio, e não pela média: uma onda de picos para um lado só usaria metade da altura.
+        val middle = (low + high) / 2
+        for (i in 0 until count) folded[i] -= middle
+        return (high - low) / 2
+    }
+
+    /** Média de cada amostra com as [reach] de cada lado. */
+    private fun smooth(from: FloatArray, to: FloatArray, count: Int, reach: Int) {
+        var sum = 0f
+        for (i in 0 until min(reach, count)) sum += from[i]
+        for (i in 0 until count) {
+            if (i + reach < count) sum += from[i + reach]
+            if (i - reach > 0) sum -= from[i - reach - 1]
+            to[i] = sum / (min(i + reach, count - 1) - max(i - reach, 0) + 1)
+        }
+    }
+
+    companion object {
+        private const val DEFAULT_HZ = 110.0
+        private const val LOWEST_HZ = 26.0
+        private const val SHIFTS = 48
+        private const val FOLDED = 8192
+
+        /** Até onde para trás há som guardado, descontado o trecho que o próprio traço ocupa. */
+        private const val REACH = WaveTrace.SIZE - FOLDED - 64.0
+        private const val RAW = 0.08f
+
+        /** Quanto tempo de som entra na média, em segundos: dois ciclos do baixo mais grave, para ele também se cancelar. */
+        private const val MEMORY = 0.05
+        private const val FORGET = 1.5f
+        private const val QUIET = 0.006f
+
+        /** De 2 ciclos no grave a 4 no agudo: grave é grande, agudo é pequeno. */
+        fun cycles(hz: Double): Double = 2.0 + 2.0 * (ln(hz / 25.0) / ln(16_000.0 / 25.0)).coerceIn(0.0, 1.0)
+    }
+}

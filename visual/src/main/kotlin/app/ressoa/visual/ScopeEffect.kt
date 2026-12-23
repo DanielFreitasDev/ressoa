@@ -49,6 +49,7 @@ class ScopeEffect : GlEffect {
 
     private val space = StageSpace()
     private val trace = WaveTrace()
+    private val music = MusicTrace(RAW)
     private val raw = FloatArray(RAW + 1)
     private val length = FloatArray(RAW + 1)
     private val path = floatBuffer(THREADS * POINTS * 4)
@@ -61,6 +62,10 @@ class ScopeEffect : GlEffect {
     private val drawns = Array(THREADS) { FloatArray(RAW + 1) }
     private val shown = Array(THREADS) { FloatArray(96) }
     private var lockHz = 60.0
+
+    /** Lados em que os controles interrompem o cordão. */
+    private var tiedLeft = false
+    private var tiedRight = false
     private var span = 0.0
     private var energy = 0f
     private var drive = 0f
@@ -117,6 +122,7 @@ class ScopeEffect : GlEffect {
         val dt = frame.delta.coerceIn(0.001f, 0.05f)
         space.fit(settings, width, height, bleeds = false)
         trace.push(frame)
+        music.update(frame, trace, dt)
         follow(frame, settings, dt)
         layCord(frame, settings, dt)
         if (fresh) {
@@ -139,17 +145,28 @@ class ScopeEffect : GlEffect {
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
-        drive += (frame.level.pow(0.5f) - drive) * (1f - exp(-dt / 0.10f))
+        val push = frame.level.pow(0.5f) * if (music.lead.active) 0.65f + 0.6f * frame.beat else 1f
+        drive += (push - drive) * (1f - exp(-dt / 0.10f))
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
-        val split = frame.voiceCount > 1 && loud && trace.isStereo() || apart > 0.02f && loud && trace.isStereo()
+        // Com a música inteira, um traço só, do tamanho da área livre: dois teriam metade cada um e diriam quase o mesmo.
+        val split = !music.lead.active && (frame.voiceCount > 1 && loud && trace.isStereo() || apart > 0.02f && loud && trace.isStereo())
         apart += ((if (split) 1f else 0f) - apart) * (1f - exp(-dt / 0.22f))
         if (!loud) return
 
         // Ruído não tem altura, e por isso não tem cor.
-        val wanted = if (isNoise(frame)) settings.theme.grainColor else settings.theme.note(frame.leadMidi)
+        val wanted = when {
+            music.lead.active && music.lead.hz > 0 -> settings.theme.note(music.lead.midi)
+            isNoise(frame) -> settings.theme.grainColor
+            else -> settings.theme.note(frame.leadMidi)
+        }
         tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
         tinted = true
-        for (t in 0 until THREADS) shareColors(frame, settings, t, dt)
+        if (music.lead.active) {
+            // A cor é a da onda que se vê, e não a de tudo que soa junto.
+            for (i in 0 until THREADS * TINTS) setTint(i, tint, 1f, dt)
+        } else {
+            for (t in 0 until THREADS) shareColors(frame, settings, t, dt)
+        }
     }
 
     /** Os grãos se dividem entre as cores das ondas daquele lado, na proporção do volume: dá para ver quantas são. */
@@ -224,9 +241,16 @@ class ScopeEffect : GlEffect {
         path.clear()
         strip.clear()
         val split = apart > 0.02f
-        val x0 = if (blocked(settings, left = true)) space.x(space.left) + 0.06f else space.x(0f) - 0.03f
-        val x1 = if (blocked(settings, left = false)) space.x(space.right) - 0.06f else space.x(width.toFloat()) + 0.03f
+        tiedLeft = blocked(settings, left = true)
+        tiedRight = blocked(settings, left = false)
+        val x0 = if (tiedLeft) space.x(space.left) + 0.06f else space.x(0f) - 0.03f
+        val x1 = if (tiedRight) space.x(space.right) - 0.06f else space.x(width.toFloat()) + 0.03f
         val room = (space.bottom - space.top) / 2f / space.unit
+        if (music.lead.active) {
+            layMusic(settings, x0, x1, room)
+            send()
+            return
+        }
         val noisy = isNoise(frame)
         val morph = 1f - exp(-dt / 0.030f)
         for (t in 0 until THREADS) {
@@ -257,6 +281,21 @@ class ScopeEffect : GlEffect {
             val middle = apart * room * if (t == 0) -0.44f else 0.44f
             place(t, x0, x1, middle, gain, max(fit, 1e-3f), settings)
         }
+        send()
+    }
+
+    private fun layMusic(settings: StageSettings, x0: Float, x1: Float, room: Float) {
+        if (music.lead.hz > 0) lockHz = music.lead.hz
+        music.heights.copyInto(raw)
+        val fit = room * 0.80f
+        for (t in 0 until THREADS) {
+            // Os dois cordões, se vinham separados da Frequência, se juntam neste.
+            raw.copyInto(drawns[t])
+            place(t, x0, x1, apart * room * if (t == 0) -0.44f else 0.44f, fit, fit, settings)
+        }
+    }
+
+    private fun send() {
         path.flip()
         strip.flip()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, pathBuffer)
@@ -277,6 +316,7 @@ class ScopeEffect : GlEffect {
 
     private fun place(thread: Int, x0: Float, x1: Float, middle: Float, gain: Float, fit: Float, settings: StageSettings) {
         val dx = (x1 - x0) / RAW
+        if (tiedLeft || tiedRight) for (i in 0..RAW) raw[i] *= slack(i * dx, x1 - x0, 0.34f)
         length[0] = 0f
         for (i in 1..RAW) length[i] = length[i - 1] + hypot(dx, (raw[i] - raw[i - 1]) * gain)
         val total = length[RAW]
@@ -291,7 +331,8 @@ class ScopeEffect : GlEffect {
             while (i < RAW - 1 && length[i + 1] < at) i++
             val f = ((at - length[i]) / max(1e-6f, length[i + 1] - length[i])).coerceIn(0f, 1f)
             val v = raw[i] + (raw[i + 1] - raw[i]) * f
-            path.put(x0 + (i + f) * dx).put(middle - v * gain).put((v * gain / fit).coerceIn(-1f, 1f)).put(radius[thread])
+            path.put(x0 + (i + f) * dx).put(middle - v * gain).put((v * gain / fit).coerceIn(-1f, 1f))
+                .put(radius[thread] * (0.12f + 0.88f * slack((i + f) * dx, x1 - x0, 0.16f)))
         }
         // A fita é o mesmo caminho com dois lados, para a sombra e o rastro.
         val base = thread * POINTS * 4
@@ -305,6 +346,13 @@ class ScopeEffect : GlEffect {
                 strip.put(path.get(base + k * 4)).put(path.get(base + k * 4 + 1)).put(-ty / l * side).put(tx / l * side)
             }
         }
+    }
+
+    /** Onde os controles começam, o cordão é preso como uma corda: para de vibrar e afina, em vez de acabar em um corte. */
+    private fun slack(at: Float, whole: Float, reach: Float): Float {
+        val near = min(if (tiedLeft) at else reach, if (tiedRight) whole - at else reach)
+        val t = (near / reach).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
     }
 
     private fun grainSize(s: StageSettings) = s.density * if (s.theme.isDark) 0.52f else 0.38f
