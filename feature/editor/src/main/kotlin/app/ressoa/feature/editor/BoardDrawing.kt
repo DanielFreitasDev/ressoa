@@ -74,11 +74,10 @@ internal class RulerText(song: Song, bars: Bars, english: Boolean, measurer: Tex
         val named = SongShape.of(song.copy(tracks = emptyList()), english).sections
         sections = Array(marks.size) { measurer.measure(named[it].label, name, maxLines = 1) }
         val chordMarks = song.chords.sortedBy { it.tick }
-        val flats = song.key.prefersFlats
         val measured = HashMap<String, TextLayoutResult>()
         chordAt = IntArray(chordMarks.size) { chordMarks[it].tick }
         chords = Array(chordMarks.size) { i ->
-            val shown = chordMarks[i].chord.label(english, flats)
+            val shown = chordMarks[i].chord.label(song.key, english)
             measured.getOrPut(shown) { measurer.measure(shown, number, maxLines = 1) }
         }
     }
