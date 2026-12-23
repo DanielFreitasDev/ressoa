@@ -1,0 +1,54 @@
+{
+ "fonte": "058-o-tannenbaum",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "5/2",
+   "ate": "38",
+   "em": 2640,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "5/2",
+   "ate": "38",
+   "em": 19920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "5/2",
+   "ate": "38",
+   "em": 37200,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "53/2",
+   "ate": "38",
+   "em": 54480,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
