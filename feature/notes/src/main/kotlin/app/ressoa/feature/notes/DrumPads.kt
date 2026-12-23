@@ -101,7 +101,7 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
                 val tall = size.height / ROWS
                 // Em uma faixa estreita e alta sobra altura embaixo do desenho, e os nomes compridos usam duas linhas.
                 val spare = tall - wide >= style.lineHeight.toPx() * 2
-                val names = drums.map { measurer.fit(if (english) it.en else it.pt, style, (wide - 6.dp.toPx()).toInt(), spare) }
+                val names = measurer.fit(drums.map { if (english) it.en else it.pt }, style, (wide - 6.dp.toPx()).toInt(), spare)
                 val foot = names.maxOf { it.size.height } + 3.dp.toPx()
                 val reach = minOf(wide / 2 - 6.dp.toPx(), (tall - foot) / 2 - 4.dp.toPx())
                 onDrawBehind {
@@ -144,18 +144,27 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
 }
 
 /**
- * O nome inteiro: a letra se estreita e, se ainda não couber, passa para duas linhas, com [spare], ou diminui. Nome cortado não diz qual é
- * a peça.
+ * Os nomes inteiros, porque um nome cortado não diz qual é a peça. A letra se estreita e, se ainda não couber, o nome passa para duas
+ * linhas, com [spare], ou diminui. Quando um diminui, os outros o acompanham até [LEAST]: lado a lado, letra de dois tamanhos parece erro.
  */
-private fun TextMeasurer.fit(text: String, style: TextStyle, width: Int, spare: Boolean): TextLayoutResult {
+private fun TextMeasurer.fit(names: List<String>, style: TextStyle, width: Int, spare: Boolean): List<TextLayoutResult> {
     val cuts = listOf(style) + RessoaType.detailCuts.drop(1).map { it.copy(fontSize = style.fontSize, lineHeight = style.lineHeight) }
-    val tries = cuts.map { measure(text, it, maxLines = 1) }
-    tries.firstOrNull { it.size.width <= width }?.let { return it }
-    if (spare) {
-        val words = text.split(' ')
-        val cut = cuts.firstOrNull { cut -> words.all { measure(it, cut).size.width <= width } }?.copy(textAlign = TextAlign.Center)
-        if (cut != null) return measure(text, cut, maxLines = 2, constraints = Constraints(maxWidth = width))
+    fun whole(name: String): TextLayoutResult? {
+        cuts.firstNotNullOfOrNull { cut -> measure(name, cut, maxLines = 1).takeIf { it.size.width <= width } }?.let { return it }
+        if (!spare) return null
+        val cut = cuts.firstOrNull { cut -> name.split(' ').all { measure(it, cut).size.width <= width } } ?: return null
+        return measure(name, cut.copy(textAlign = TextAlign.Center), maxLines = 2, constraints = Constraints(maxWidth = width))
     }
-    val shrink = width.toFloat() / tries.last().size.width * 0.98f
-    return measure(text, cuts.last().copy(fontSize = style.fontSize * shrink), overflow = TextOverflow.Ellipsis, maxLines = 1)
+
+    val shown = names.map(::whole)
+    if (null !in shown) return shown.filterNotNull()
+    val narrow = names.map { width * 0.98f / measure(it, cuts.last(), maxLines = 1).size.width }
+    val common = narrow.min().coerceAtLeast(LEAST)
+    return names.mapIndexed { i, name ->
+        cuts.map { it.copy(fontSize = style.fontSize * common, lineHeight = style.lineHeight * common) }
+            .firstNotNullOfOrNull { cut -> measure(name, cut, maxLines = 1).takeIf { it.size.width <= width } }
+            ?: measure(name, cuts.last().copy(fontSize = style.fontSize * narrow[i]), overflow = TextOverflow.Ellipsis, maxLines = 1)
+    }
 }
+
+private const val LEAST = 0.8f

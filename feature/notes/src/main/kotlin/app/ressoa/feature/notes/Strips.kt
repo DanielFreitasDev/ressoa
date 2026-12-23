@@ -53,6 +53,7 @@ import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
@@ -324,7 +325,7 @@ private fun ScaleRow(state: NotesState, kind: ScaleKind, accent: () -> Color, mo
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
         ScaleGlyph(Scale(state.scale.tonic, kind), if (on) accent() else m.resting, Modifier.size(30.dp))
-        FitText(scaleName(kind), RessoaType.key, if (on) m.grain else m.resting, Modifier.weight(1f))
+        SnugText(scaleName(kind), RessoaType.tabCuts.map { it.upTo(18.dp) }, if (on) m.grain else m.resting, Modifier.weight(1f))
         if (on) Icon(RessoaIcons.Check, null, Modifier.size(18.dp), tint = m.grain)
     }
 }
