@@ -17,7 +17,8 @@ import kotlin.math.pow
  * somar vários ciclos seguidos da nota que manda ([MusicLead]). O que é dela se reforça, o resto se cancela, e a onda daquele instrumento
  * aparece parada. Um pouco do som cru continua por cima, porque a música não é só aquela nota.
  *
- * O tamanho mira o pico dos últimos segundos: na música, o traço conta a dinâmica dela, e não o volume do celular.
+ * A forma é da nota que manda; o tamanho é do volume de tudo que soa, comparado com o trecho mais forte que a música já teve. Assim um
+ * piano baixinho faz um traço baixo, e nenhum trecho passa da altura do drop.
  */
 class MusicTrace(private val points: Int) {
     val lead = MusicLead(hold = 0.55f)
@@ -29,8 +30,8 @@ class MusicTrace(private val points: Int) {
     private val mono = FloatArray(WaveTrace.SIZE)
     private val folded = FloatArray(FOLDED)
     private val softened = FloatArray(FOLDED)
-    private var ceiling = QUIET
-    private var tallest = 1f
+    private var loudest = LOUD
+    private var volume = 0f
 
     fun update(frame: SoundFrame, trace: WaveTrace, dt: Float) {
         for (i in trace.fresh downTo 1) {
@@ -45,41 +46,54 @@ class MusicTrace(private val points: Int) {
         // Um ciclo de sobra, para o desenho poder começar em qualquer ponto dele.
         val count = ceil(span + period).toInt() + 2
         val start = trace.cycleStart(mono, hz, span + period + 2)
-        val top = fold(start, period, count)
-
-        // Sobe devagar: um bumbo passa rápido e não pode encolher as notas em volta dele.
-        ceiling = max(if (top > ceiling) ceiling + (top - ceiling) * (1f - exp(-dt / 0.12f)) else ceiling * exp(-dt / FORGET), QUIET)
-        val size = (top / ceiling).coerceAtMost(1f).pow(0.45f)
-        val morph = 1f - exp(-dt / 0.055f)
+        // Quase sem som, o que sobra é chiado: ele não pode encher o traço.
+        val top = max(fold(start, period, count), max(0.12f * frame.level, 1e-4f))
+        val dropping = lead.sinceDrop < 0.15f
+        val morph = 1f - exp(-dt / if (dropping) 0.012f else 0.055f)
         val step = span / points
-        val first = alignment(period, step, top, size)
+        val first = alignment(period, step, top)
         var highest = 0f
         for (i in heights.indices) {
             val x = first + i * step
             val k = x.toInt()
             val f = (x - k).toFloat()
-            val v = if (top > 1e-5f) (folded[k] + (folded[k + 1] - folded[k]) * f) / top * size else 0f
+            val v = (folded[k] + (folded[k + 1] - folded[k]) * f) / top
             drawn[i] += (v - drawn[i]) * morph
             highest = max(highest, abs(drawn[i]))
         }
         // A passagem de um desenho a outro achata a onda no caminho; o ganho devolve a altura.
-        tallest = max(highest, tallest + (highest - tallest) * (1f - exp(-dt / 0.5f)))
-        val gain = 1f / max(tallest, 0.45f)
+        val gain = size(frame, dt) / max(highest, 0.35f)
         for (i in heights.indices) heights[i] = drawn[i] * gain
+    }
+
+    /** Altura do traço, de 0 a 1. O volume inteiro fica um pouco abaixo do alto: o que sobra é do drop. */
+    private fun size(frame: SoundFrame, dt: Float): Float {
+        // Sobe devagar: um bumbo passa rápido e não pode encolher as notas em volta dele.
+        loudest = max(
+            if (frame.level > loudest) loudest + (frame.level - loudest) * (1f - exp(-dt / 0.25f)) else loudest * exp(-dt / FORGET),
+            LOUD,
+        )
+        var wanted = (frame.level / loudest).coerceAtMost(1f).pow(0.6f)
+        // O volume é medido em uma janela que ainda traz a subida: no drop não dá para esperar por ela.
+        val slams = frame.score?.hasKicks == true
+        if (slams && lead.sinceDrop < 0.4f) wanted = 1f
+        val pace = if (wanted > volume) (if (slams && lead.sinceDrop < 0.4f) 0.015f else 0.05f) else 0.30f
+        volume += (wanted - volume) * (1f - exp(-dt / pace))
+        val peak = if (slams) exp(-max(0f, lead.sinceDrop - 1f) / 3f) else 0f
+        return volume * (USUAL + (1f - USUAL) * peak)
     }
 
     /**
      * Em que ponto do ciclo começar para o traço ficar o mais parecido com o que já está na tela. A fase da nota se perde quando um bumbo
      * passa por cima dela; o olho, não.
      */
-    private fun alignment(period: Double, step: Double, top: Float, size: Float): Double {
-        if (top < 1e-5f) return 0.0
+    private fun alignment(period: Double, step: Double, top: Float): Double {
         var best = 0.0
         var least = Float.MAX_VALUE
         for (n in 0 until SHIFTS) {
             val from = period * n / SHIFTS
             var apart = 0f
-            for (i in 0..points step points / 64) apart += abs(folded[(from + i * step).toInt()] / top * size - drawn[i])
+            for (i in 0..points step points / 64) apart += abs(folded[(from + i * step).toInt()] / top - drawn[i])
             if (apart < least * 0.98f) {
                 least = apart
                 best = from
@@ -149,10 +163,13 @@ class MusicTrace(private val points: Int) {
 
         /** Quanto tempo de som entra na média, em segundos: dois ciclos do baixo mais grave, para ele também se cancelar. */
         private const val MEMORY = 0.05
-        private const val FORGET = 1.5f
-        private const val QUIET = 0.006f
+        private const val FORGET = 18f
 
-        /** De 2 ciclos no grave a 4 no agudo: grave é grande, agudo é pequeno. */
-        fun cycles(hz: Double): Double = 2.0 + 2.0 * (ln(hz / 25.0) / ln(16_000.0 / 25.0)).coerceIn(0.0, 1.0)
+        /** O menor volume que conta como forte: sem ele, uma música toda baixinha pareceria tão alta quanto as outras. */
+        private const val LOUD = 0.26f
+        private const val USUAL = 0.85f
+
+        /** De 1,5 ciclo no grave a 7 no agudo: grave é grande, agudo é pequeno, e o olho separa um do outro. */
+        fun cycles(hz: Double): Double = 1.5 + 5.5 * (ln(hz / 30.0) / ln(16_000.0 / 30.0)).coerceIn(0.0, 1.0)
     }
 }

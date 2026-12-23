@@ -70,8 +70,7 @@ class ScopeEffect : GlEffect {
     private var energy = 0f
     private var drive = 0f
     private var quiet = 0f
-    private var tint = LinearColor(1f, 1f, 1f)
-    private var tinted = false
+    private val tint = NoteTint()
     private val tints = FloatArray(THREADS * TINTS * 4)
 
     override val resting: Boolean get() = !fresh && quiet > 4f
@@ -133,11 +132,10 @@ class ScopeEffect : GlEffect {
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
         dragWake(settings, dt)
 
-        plate.draw(settings, space, tint, drive * 0.8f, framebuffer)
+        plate.draw(settings, space, tint.color, drive * 0.8f, framebuffer)
         gl.enable(Gl.BLEND)
         gl.blendFunc(Gl.ONE, Gl.ONE_MINUS_SRC_ALPHA)
         drawDust(settings)
-        drawShadow(settings)
         drawGrains(settings)
         gl.disable(Gl.BLEND)
     }
@@ -147,6 +145,8 @@ class ScopeEffect : GlEffect {
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         val push = frame.level.pow(0.5f) * if (music.lead.active) 0.65f + 0.6f * frame.beat else 1f
         drive += (push - drive) * (1f - exp(-dt / 0.10f))
+        // No drop o cordão estala e joga areia para os dois lados.
+        if (music.lead.dropped && frame.score?.hasKicks == true) drive = SLAM
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         // Com a música inteira, um traço só, do tamanho da área livre: dois teriam metade cada um e diriam quase o mesmo.
         val split = !music.lead.active && (frame.voiceCount > 1 && loud && trace.isStereo() || apart > 0.02f && loud && trace.isStereo())
@@ -159,11 +159,10 @@ class ScopeEffect : GlEffect {
             isNoise(frame) -> settings.theme.grainColor
             else -> settings.theme.note(frame.leadMidi)
         }
-        tint = if (tinted) tint.mix(wanted, 1f - exp(-dt / 0.12f)) else wanted
-        tinted = true
+        tint.follow(wanted, 1f - exp(-dt / if (music.lead.sinceDrop < 0.3f) 0.02f else 0.12f))
         if (music.lead.active) {
             // A cor é a da onda que se vê, e não a de tudo que soa junto.
-            for (i in 0 until THREADS * TINTS) setTint(i, tint, 1f, dt)
+            for (i in 0 until THREADS * TINTS) setTint(i, tint.color, 1f, 1f)
         } else {
             for (t in 0 until THREADS) shareColors(frame, settings, t, dt)
         }
@@ -181,6 +180,7 @@ class ScopeEffect : GlEffect {
             n++
         }
         val first = thread * TINTS
+        val pace = 1f - exp(-dt / 0.10f)
         var share = 0f
         var k = 0
         for (i in 0 until frame.voiceCount) {
@@ -188,13 +188,12 @@ class ScopeEffect : GlEffect {
             val level = heardOn(v, side)
             if (k >= TINTS || level <= 0.03f) continue
             share += level / total
-            setTint(first + k++, if (v.noise > 0.5f) settings.theme.grainColor else settings.theme.frequency(v.hz), share, dt)
+            setTint(first + k++, if (v.noise > 0.5f) settings.theme.grainColor else settings.theme.frequency(v.hz), share, pace)
         }
-        while (k < TINTS) setTint(first + k++, tint, 1f, dt)
+        while (k < TINTS) setTint(first + k++, tint.color, 1f, pace)
     }
 
-    private fun setTint(i: Int, c: LinearColor, share: Float, dt: Float) {
-        val a = 1f - exp(-dt / 0.10f)
+    private fun setTint(i: Int, c: LinearColor, share: Float, a: Float) {
         tints[i * 4] += (c.r - tints[i * 4]) * a
         tints[i * 4 + 1] += (c.g - tints[i * 4 + 1]) * a
         tints[i * 4 + 2] += (c.b - tints[i * 4 + 2]) * a
@@ -257,9 +256,7 @@ class ScopeEffect : GlEffect {
             val wave = if (t == 0) trace.left else trace.right
             val hz = lockFrequency(frame, if (split) t else 2)
             if (t == 0) lockHz = hz
-            // De 2 ciclos no grave a 4 no agudo: grave é grande, agudo é pequeno.
-            val cycles = 2.0 + 2.0 * (ln(hz / 25.0) / ln(16_000.0 / 25.0)).coerceIn(0.0, 1.0)
-            span = if (noisy) AudioEngine.SAMPLE_RATE * 0.012 else (AudioEngine.SAMPLE_RATE * cycles / hz).coerceAtMost(LONGEST)
+            span = if (noisy) AudioEngine.SAMPLE_RATE * 0.012 else min(AudioEngine.SAMPLE_RATE * MusicTrace.cycles(hz) / hz, LONGEST)
             val start = if (noisy) {
                 trace.end - span - 16
             } else {
@@ -287,7 +284,7 @@ class ScopeEffect : GlEffect {
     private fun layMusic(settings: StageSettings, x0: Float, x1: Float, room: Float) {
         if (music.lead.hz > 0) lockHz = music.lead.hz
         music.heights.copyInto(raw)
-        val fit = room * 0.80f
+        val fit = room * 0.94f
         for (t in 0 until THREADS) {
             // Os dois cordões, se vinham separados da Frequência, se juntam neste.
             raw.copyInto(drawns[t])
@@ -403,7 +400,6 @@ class ScopeEffect : GlEffect {
         ribbon.use()
         setStage(ribbon)
         ribbon.set("uReach", max(radius[0] * space.unit * 1.7f, 3f * s.density))
-        ribbon.set("uShift", 0f, 0f)
         ribbon.set("uColor", 1f, 0f, 0f, 1f)
         drawThreads()
         gl.blendEquation(Gl.FUNC_ADD)
@@ -419,21 +415,9 @@ class ScopeEffect : GlEffect {
         dust.set("uDensity", s.density)
         dust.set("uDark", if (s.theme.isDark) 1f else 0f)
         dust.set("uResting", s.theme.grainRestingColor)
-        dust.set("uTint", tint)
+        dust.set("uTint", tint.color)
         dust.set("uEnergy", energy)
         screen.draw()
-    }
-
-    private fun drawShadow(s: StageSettings) {
-        ribbon.use()
-        setStage(ribbon)
-        // Vibrando, o cordão descola da placa: a sombra se afasta e amacia.
-        val lift = drive * if (s.reduced) 0.4f else 1f
-        val r = radius[0] * space.unit
-        ribbon.set("uReach", r * (1.55f + 1.1f * lift))
-        ribbon.set("uShift", r * (0.45f + 0.9f * lift), r * (0.95f + 2.0f * lift))
-        ribbon.set("uColor", 0f, 0f, 0f, (if (s.theme.isDark) 0.78f else 0.34f) / (1f + 0.5f * lift))
-        drawThreads()
     }
 
     private fun drawGrains(s: StageSettings) {
@@ -449,6 +433,12 @@ class ScopeEffect : GlEffect {
         gl.bindVertexArray(grainArray)
         val loose = ((GRAINS - CORD) * max(0.35f, s.quality)).toInt()
         grains.set("uShadow", 1f)
+        // Vibrando, o cordão descola da placa: a sombra se afasta e amacia. Cada grão faz a sua, e por isso ela nunca se solta dele.
+        val lift = min(drive, 1f) * if (s.reduced) 0.4f else 1f
+        val r = radius[0] * space.unit
+        grains.set("uShift", r * (0.40f + 0.8f * lift), r * (0.85f + 1.8f * lift))
+        grains.set("uBlot", 2.4f + 1.2f * lift, (if (s.theme.isDark) 0.34f else 0.11f) / (1f + 0.8f * lift))
+        gl.drawArrays(Gl.POINTS, 0, (CORD * 0.5f * max(0.5f, s.quality)).toInt())
         gl.drawArrays(Gl.POINTS, CORD, loose)
         grains.set("uShadow", 0f)
         gl.drawArrays(Gl.POINTS, 0, CORD + loose)
@@ -473,6 +463,9 @@ class ScopeEffect : GlEffect {
         const val RAW = 1024
         const val POINTS = 512
         const val LONGEST = 14_000.0
+
+        /** Força do cordão no instante do drop; o volume mais alto dá 1,25. */
+        const val SLAM = 1.8f
         const val GROUP = 256
         const val GRAIN_BYTES = 32
 
@@ -529,7 +522,8 @@ void main() {
   float shade = 0.0, lean = 0.0;
   if (!loose || v.w < 0.0) {
     vec2 before = g.xy;
-    float chase = mix(16.0, 85.0, haste);
+    // No estalo do drop até o grão mais lento acompanha: atrasado, ele achataria a onda na hora em que ela é maior.
+    float chase = mix(16.0, 85.0, haste) * (1.0 + 6.0 * clamp(uDrive - 1.3, 0.0, 0.5));
     g.xy += (home - g.xy) * (1.0 - exp(-uDt * chase));
     g.z = 0.0;
     v.xy = (g.xy - before) / uDt;
@@ -590,6 +584,7 @@ uniform vec3 uStage, uResting, uAwake;
 uniform vec4 uTints[8];  // quatro por cordão: cor e soma das partes até ela
 uniform int uThreads;
 uniform float uGrain, uDark, uEnergy;
+uniform vec2 uShift, uBlot;  // para onde cai a sombra do cordão; tamanho e força da mancha de cada grão dele
 out vec3 vColor;
 out float vAlpha;
 
@@ -615,7 +610,13 @@ void main() {
     px += vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uStage.z * 0.42;
     size *= 1.0 + up * 3.0;
     vColor = vec3(0.0);
-    vAlpha = rides ? 0.0 : (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 26.0);
+    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 26.0);
+    if (rides) {
+      px += uShift;
+      size = uGrain * uBlot.x;
+      stretch = 1.0;
+      vAlpha = uBlot.y;
+    }
   } else {
     px.y -= up * uStage.z * 0.34;
     int first = gl_VertexID % uThreads * 4;
@@ -632,12 +633,12 @@ void main() {
 
         const val RIBBON_VERTEX = """
 layout(location = 0) in vec4 aPath;  // x, y, para que lado
-uniform vec2 uSize, uShift;
+uniform vec2 uSize;
 uniform vec3 uStage;
 uniform float uReach;
 out float vSide;
 void main() {
-  vec2 px = uStage.xy + aPath.xy * uStage.z + aPath.zw * uReach + uShift;
+  vec2 px = uStage.xy + aPath.xy * uStage.z + aPath.zw * uReach;
   vSide = (gl_VertexID & 1) == 0 ? -1.0 : 1.0;
   gl_Position = vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
 }
