@@ -69,7 +69,9 @@ class SoundPrint(val wave: FloatArray, val envelope: FloatArray) {
 fun rememberSoundPrint(timbre: String, mine: UserTimbre? = null): SoundPrint? {
     val context = LocalContext.current
     val print by produceState<SoundPrint?>(null, timbre, mine) {
-        value = withContext(Dispatchers.Default) { if (mine != null) SoundPrint.of(mine) else SoundPrint.all(context)[timbre] }
+        // Ler um arquivo não espera a vez das contas: medir timbres e montar músicas ocupam aquela fila por segundos.
+        value = if (mine != null) withContext(Dispatchers.Default) { SoundPrint.of(mine) }
+        else withContext(Dispatchers.IO) { SoundPrint.all(context)[timbre] }
     }
     return print
 }
