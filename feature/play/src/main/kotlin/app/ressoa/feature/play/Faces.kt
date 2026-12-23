@@ -42,7 +42,7 @@ internal object Faces {
 
     private fun FigureBuilder.eyes(x: Float, y: Float, r: Float) {
         part = EYES
-        both { side -> fill(side * x, y, r, r * 1.15f, 4.5f) }
+        both { side -> eye(side * x, y, r, r * 1.15f) }
         part = HEAD
     }
 
@@ -118,7 +118,7 @@ internal object Faces {
         part = EYES
         both { side ->
             arc(side * 0.29f, -0.08f, 0.13f, 0.12f)
-            fill(side * 0.29f, -0.08f, 0.03f, 0.10f, 4.5f)
+            eye(side * 0.29f, -0.08f, 0.045f, 0.105f, 0.13f, 0.12f)
         }
         part = HEAD
         weight = 0.75f
@@ -185,7 +185,7 @@ internal object Faces {
         part = EYES
         both { side ->
             arc(side * 0.46f, -0.46f, 0.16f, 0.16f)
-            fill(side * 0.46f, -0.46f, 0.12f, 0.045f, 3.2f)
+            eye(side * 0.46f, -0.46f, 0.12f, 0.06f, 0.16f, 0.16f)
         }
         part = HEAD
         weight = 0.55f
@@ -210,8 +210,8 @@ internal object Faces {
         }
         part = EYES
         both { side ->
-            arc(side * 0.29f, -0.27f, 0.14f, 0.145f)
-            fill(side * 0.29f, -0.27f, 0.10f, 0.105f, 3f)
+            arc(side * 0.29f, -0.27f, 0.155f, 0.16f)
+            eye(side * 0.29f, -0.27f, 0.105f, 0.11f, 0.155f, 0.16f)
         }
         part = HEAD
         weight = 0.7f
@@ -289,7 +289,7 @@ internal object Faces {
         line(-0.64f, -0.36f, -0.98f, -0.34f)
         line(-0.62f, -0.50f, -0.98f, -0.34f)
         part = EYES
-        fill(-0.30f, -0.44f, 0.075f, 0.085f, 5f)
+        eye(-0.30f, -0.44f, 0.075f, 0.085f)
         part = MOUTH
         line(-0.64f, -0.33f, -0.92f, -0.16f)
         line(-0.60f, -0.18f, -0.92f, -0.16f)

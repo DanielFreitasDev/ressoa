@@ -108,7 +108,7 @@ internal class Critter(figure: Figure, seed: Int, private val jawTop: Float, pri
 
     fun draw(mesh: GrainMesh, ink: Ink, midi: Int, speck: Float, dp: Float) {
         // Em tela grande a figura cresce e o grão cresce junto; senão a linha se abre em pontos soltos.
-        body.draw(mesh, mix(ink.grain, ink.note(midi), heat * 1.5f), speck * (radius / (72 * dp)).coerceIn(1f, 1.9f))
+        body.draw(mesh, mix(ink.grain, ink.note(midi), heat * 1.5f), speck * (radius / (72 * dp)).coerceIn(1f, 1.9f), ink.dark)
     }
 }
 

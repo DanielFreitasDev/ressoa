@@ -4,12 +4,20 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/** Em que placa um grão existe. O claro e o escuro trocam de lugar entre os dois temas, e nem todo desenho aguenta a troca. */
+internal enum class On {
+    BOTH, LIGHT, DARK;
+
+    fun shows(dark: Boolean) = this == BOTH || (this == DARK) == dark
+}
+
 /** Um desenho feito de grãos, em unidades próprias em volta da origem. Cada grão pertence a uma parte, que pode se mexer sozinha. */
-internal class Figure(val x: FloatArray, val y: FloatArray, val part: IntArray, val weight: FloatArray) {
+internal class Figure(val x: FloatArray, val y: FloatArray, val part: IntArray, val weight: FloatArray, val on: Array<On>) {
     val count: Int get() = x.size
 }
 
@@ -22,6 +30,7 @@ internal class FigureBuilder(private val dice: Dice, private val step: Float, pr
     private var y = FloatArray(256)
     private var parts = IntArray(256)
     private var weights = FloatArray(256)
+    private val plates = ArrayList<On>()
     private var count = 0
 
     /** Parte a que pertencem os próximos traços. */
@@ -29,6 +38,9 @@ internal class FigureBuilder(private val dice: Dice, private val step: Float, pr
 
     /** Brilho dos próximos grãos, de 0 a 1. */
     var weight = 1f
+
+    /** Em que placa os próximos grãos aparecem. */
+    var on = On.BOTH
 
     fun grain(px: Float, py: Float, strength: Float = weight) {
         if (count == x.size) {
@@ -41,6 +53,7 @@ internal class FigureBuilder(private val dice: Dice, private val step: Float, pr
         y[count] = py
         parts[count] = part
         weights[count] = strength
+        plates += on
         count++
     }
 
@@ -92,8 +105,10 @@ internal class FigureBuilder(private val dice: Dice, private val step: Float, pr
         }
     }
 
-    /** Uma mancha: [cover] é quanto dela fica coberto de grãos, de 0 a 1. */
-    fun fill(cx: Float, cy: Float, rx: Float, ry: Float, cover: Float, turn: Float = 0f) {
+    /** Uma mancha: [cover] é quanto dela fica coberto de grãos, de 0 a 1. Onde [hole] diz que sim, a placa fica limpa. */
+    fun fill(
+        cx: Float, cy: Float, rx: Float, ry: Float, cover: Float, turn: Float = 0f, hole: (Float, Float) -> Boolean = { _, _ -> false },
+    ) {
         val c = cos(turn * RAD)
         val s = sin(turn * RAD)
         repeat((PI.toFloat() * rx * ry / (step * step) * cover).roundToInt()) {
@@ -101,11 +116,31 @@ internal class FigureBuilder(private val dice: Dice, private val step: Float, pr
             val r = sqrt(dice.next())
             val px = rx * r * cos(a)
             val py = ry * r * sin(a)
-            grain(cx + px * c - py * s, cy + px * s + py * c)
+            val gx = cx + px * c - py * s
+            val gy = cy + px * s + py * c
+            if (!hole(gx, gy)) grain(gx, gy)
         }
     }
 
-    fun build() = Figure(x.copyOf(count), y.copyOf(count), parts.copyOf(count), weights.copyOf(count))
+    /**
+     * Um olho que olha para a criança nas duas placas. Na clara, a pupila é de limalha escura, com um brilho aberto nela. Na escura a
+     * areia é clara, e uma pupila cheia pareceria acesa: ali a areia faz o branco do olho, a pupila é a placa vazia e o brilho é de
+     * areia. [px] e [py] são os raios da pupila; [ix] e [iy], os do branco.
+     */
+    fun eye(cx: Float, cy: Float, px: Float, py: Float, ix: Float = px * 1.55f, iy: Float = py * 1.5f) {
+        val shine = min(px, py) * 0.36f
+        val sx = cx + px * 0.32f
+        val sy = cy - py * 0.36f
+        val before = on
+        on = On.LIGHT
+        fill(cx, cy, px, py, 4.5f) { x, y -> hypot(x - sx, y - sy) < shine }
+        on = On.DARK
+        fill(cx, cy, ix, iy, 3.4f) { x, y -> hypot((x - cx) / px, (y - cy) / py) < 1f }
+        fill(sx, sy, shine * 0.8f, shine * 0.8f, 5f)
+        on = before
+    }
+
+    fun build() = Figure(x.copyOf(count), y.copyOf(count), parts.copyOf(count), weights.copyOf(count), plates.toTypedArray())
 
     private companion object {
         const val RAD = (PI / 180).toFloat()
@@ -181,8 +216,8 @@ internal class SandBody(val figure: Figure, seed: Int, parts: Int = 1) {
         }
     }
 
-    fun draw(mesh: GrainMesh, argb: Int, size: Float, alpha: Float = 1f) {
-        for (i in px.indices) mesh.dot(px[i], py[i], size * grain[i], fade(argb, figure.weight[i] * alpha))
+    fun draw(mesh: GrainMesh, argb: Int, size: Float, dark: Boolean, alpha: Float = 1f) {
+        for (i in px.indices) if (figure.on[i].shows(dark)) mesh.dot(px[i], py[i], size * grain[i], fade(argb, figure.weight[i] * alpha))
     }
 }
 
