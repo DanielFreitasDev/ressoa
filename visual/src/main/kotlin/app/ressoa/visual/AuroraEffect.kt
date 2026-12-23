@@ -88,6 +88,7 @@ class AuroraEffect : GlEffect {
     private var beats = -1
     private var sections = -1
     private var pile = 0.35f
+    private var seeded = false
 
     override val resting: Boolean get() = !fresh && quiet > 4f && (head <= 0f || tail >= 1f)
 
@@ -140,6 +141,11 @@ class AuroraEffect : GlEffect {
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val loud = frame.level > 0.01f
         val calm = if (settings.reduced) 0.35f else 1f
+        if (loud && !seeded) {
+            // Cada música começa com as dobras dela. Antes do primeiro som não há véu, e ninguém vê a troca.
+            seeded = true
+            stir = ((frame.score?.song?.id?.hashCode() ?: (frame.leadMidi * 64).roundToInt()) * 0x9E3779B1.toInt() ushr 20) * 0.02f
+        }
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         hearNotes(frame, settings, dt)
@@ -308,7 +314,8 @@ class AuroraEffect : GlEffect {
         p.set("uSpan", (seenLeft + seenRight - left - right) / (right - left), (seenRight - seenLeft) / (right - left))
         p.set4("uTall", tall.size / 4, tall)
         p.set("uStir", stir)
-        p.set("uFold", 0.135f + 0.17f * tension * (if (s.reduced) 0.5f else 1f) + 0.05f * lift, tension, v.sway)
+        val fold = 0.135f + 0.17f * tension * (if (s.reduced) 0.5f else 1f) + 0.05f * lift
+        p.set("uFold", fold, tension, v.sway, pleat(fold, tension))
         p.set("uFall", fall)
         p.set("uCut", head, tail)
         p.set("uBefore", v.before)
@@ -356,7 +363,16 @@ class AuroraEffect : GlEffect {
         gl.deleteVertexArray(grainArray)
     }
 
-    private companion object {
+    internal companion object {
+        /**
+         * Até onde a dobra [fold] pode puxar a folha de lado. Mais que isso ela viraria de costas, e a parte virada aparece na tela como um
+         * triângulo duro. A dobra que sobra continua para a frente e para trás, no balanço da barra e na luz.
+         */
+        fun pleat(fold: Float, tension: Float) = min(fold, 0.88f / steepest(tension))
+
+        /** O máximo que a soma das três ondas de `sheetAt` muda de lado por unidade de folha. */
+        fun steepest(tension: Float) = 0.95f * 2.6f + 0.62f * 5.9f + 0.34f * tension * 0.7f * 12.5f
+
         const val VEILS = 4
         const val RAYS = 8
         const val ACROSS = 256
@@ -378,7 +394,7 @@ uniform vec4 uEdges;   // altura, chão, beira direita, beira esquerda
 uniform vec2 uSpan;    // meio e metade do trecho da folha que fica à vista
 uniform vec4 uTall[18];
 uniform float uStir, uFall, uLight, uAmount, uEnergy;
-uniform vec3 uFold;    // tamanho da dobra, tensão, balanço
+uniform vec4 uFold;    // tamanho da dobra, tensão, balanço, e quanto ela pode puxar a folha de lado
 uniform vec2 uCut;     // até onde a areia já caiu, e de onde ela parou de sair
 uniform vec3 uBefore, uTint;
 uniform vec2 uFront;
@@ -397,20 +413,20 @@ vec3 sheetAt(float along, float up, out vec2 facing) {
   float k = float(uVeil);
   float s = mix(uEdges.w, uEdges.z, along * 0.5 + 0.5);
   float hang = mix(1.0, 0.55, up);  // presa no alto, solta embaixo
-  float size = uFold.x * hang;
+  float size = uFold.x * hang, side = uFold.w * hang;
   float a = s * 2.6 + k * 2.1 + uStir * (1.0 + 0.2 * k);
   float b = s * 5.9 - uStir * 1.5 + k * 4.0 + up * 0.8;
   float c = s * 12.5 + uStir * 2.6 + k + up * 1.6;
   float fine = 0.34 * uFold.y;
   float push = uFold.z * 0.10 * sin(s * 1.7 + k * 1.3 + up * 2.0) * hang;
-  float x = s + size * (0.95 * sin(a + 1.2) + 0.62 * sin(b + 0.7) + fine * 0.7 * sin(c)) + push;
+  float x = s + side * (0.95 * sin(a + 1.2) + 0.62 * sin(b + 0.7) + fine * 0.7 * sin(c)) + push;
   float z = size * 1.5 * (sin(a) + 0.55 * sin(b) + fine * sin(c + 1.0)) + k * 0.34;
-  float dx = 1.0 + size * (0.95 * 2.6 * cos(a + 1.2) + 0.62 * 5.9 * cos(b + 0.7) + fine * 0.7 * 12.5 * cos(c));
+  float dx = 1.0 + side * (0.95 * 2.6 * cos(a + 1.2) + 0.62 * 5.9 * cos(b + 0.7) + fine * 0.7 * 12.5 * cos(c));
   float dz = size * 1.5 * (2.6 * cos(a) + 0.55 * 5.9 * cos(b) + fine * 12.5 * cos(c + 1.0));
   vec2 n = vec2(-dz, dx) / max(length(vec2(dx, dz)), 1e-3);
   n *= n.y < 0.0 ? -1.0 : 1.0;
   facing = vec2(clamp(0.42 + 0.62 * dot(n, normalize(vec2(0.85, 0.5))), 0.0, 1.0), clamp(1.0 / max(abs(dx), 0.22), 0.6, 3.2));
-  float near = 1.0 / (1.0 + z * 0.22);
+  float near = 1.0 / (1.0 + k * 0.34 * 0.22);
   float y = uEdges.y - up * uEdges.x * (0.30 + 0.70 * tallAt(along)) - (z - k * 0.34) * 0.36;
   vec2 at = vec2(x * near, y);
   // O dedo abre a cortina: a folha estica no meio da abertura, e a mesma areia fica rala ali.
