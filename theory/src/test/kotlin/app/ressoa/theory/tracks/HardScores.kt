@@ -12,7 +12,8 @@ import app.ressoa.theory.compose.Motion
 object HardScores {
     private const val STADIUM = "d5:4 bb4:2 d5:2 g5:6 f5:2 | eb5:6 d5:2 bb4:8 | d5:4 bb4:2 d5:2 f5:6 eb5:2 | c5:12 r:4 | " +
         "d5:4 bb4:2 d5:2 g5:6 a5:2 | bb5:8 g5:6 eb5:2 | f5:4 c5:2 f5:2 a5:6 f5:2 | g5:12 r:4"
-    private const val STOMP = "g4:3 g4:3 g4:2 bb4:2 g4:2 f4:2 g4:2 | g4:3 g4:3 d5:6 r:4 | bb4:3 bb4:3 bb4:2 d5:2 bb4:2 a4:2 bb4:2 | f4:3 f4:3 a4:2 c5:6 r:2 | " +
+    private const val STOMP = "g4:3 g4:3 g4:2 bb4:2 g4:2 f4:2 g4:2 | g4:3 g4:3 d5:6 r:4 | bb4:3 bb4:3 bb4:2 d5:2 bb4:2 a4:2 bb4:2 | " +
+        "f4:3 f4:3 a4:2 c5:6 r:2 | " +
         "g4:3 g4:3 g4:2 bb4:2 g4:2 f4:2 g4:2 | g4:3 bb4:3 f5:2 g5:6 r:2 | c5:3 a4:3 f4:2 a4:4 c5:4 | g4:3 g4:3 g4:8 r:2"
 
     val BIG_ROOM = Score(
@@ -62,7 +63,8 @@ object HardScores {
     private const val NEON = "a4:2 a4:1 c5:1 b4:2 a4:2 e5:2 r:2 d5:2 c5:2 | c5:2 c5:1 d5:1 c5:2 a4:2 f5:4 e5:4 | " +
         "e5:2 e5:1 f5:1 e5:2 d5:2 c5:2 r:2 d5:2 e5:2 | d5:6 b4:2 g4:6 r:2 | a4:2 a4:1 c5:1 b4:2 a4:2 e5:2 r:2 d5:2 c5:2 | " +
         "c5:2 c5:1 d5:1 f5:2 g5:2 a5:6 g5:2 | g5:2 g5:1 f5:1 e5:2 d5:2 b4:4 c5:2 d5:2 | c5:4 b4:4 a4:8"
-    private const val RAIN = "f5:6 e5:2 d5:8 | d5:6 c5:2 b4:8 | c5:6 d5:2 e5:8 | b4:12 r:4 | f5:6 e5:2 d5:8 | d5:6 g5:2 b5:8 | g5:6 f5:2 e5:8 | c5:4 b4:4 a4:8"
+    private const val RAIN = "f5:6 e5:2 d5:8 | d5:6 c5:2 b4:8 | c5:6 d5:2 e5:8 | b4:12 r:4 | f5:6 e5:2 d5:8 | d5:6 g5:2 b5:8 | " +
+        "g5:6 f5:2 e5:8 | c5:4 b4:4 a4:8"
 
     val EURODANCE = Score(
         14, "ea14-neon-na-chuva", "Néon na Chuva", "Neon Rain", ClubStyles.EURODANCE, 140, 9, ScaleKind.NATURAL_MINOR,
@@ -110,8 +112,8 @@ object HardScores {
         factEn = "Eurodance blended rap, techno and Euro disco in the late 1980s and took over radio in the next decade.",
     )
 
-    private const val THUNDER = "b4:4 e5:4 g5:3 f#5:3 e5:2 | f#5:4 d5:4 b4:8 | c5:4 e5:4 g5:3 a5:3 g5:2 | f#5:8 d5:4 a4:4 | " +
-        "b4:4 e5:4 g5:3 a5:3 b5:2 | c6:6 b5:2 a5:4 e5:4 | f#5:4 a5:4 d5:3 e5:3 f#5:2 | e5:12 r:4"
+    private const val THUNDER = "g5:3 f#5:3 e5:2 b4:4 b5:4 | f#5:3 d5:3 b4:2 f#5:8 | g5:3 f#5:3 e5:2 c5:4 a5:4 | f#5:8 d5:4 a4:4 | " +
+        "g5:3 f#5:3 e5:2 b5:4 g5:4 | c6:6 b5:2 a5:4 e5:4 | f#5:4 a5:4 d5:3 e5:3 f#5:2 | e5:12 r:4"
     private const val STORM = "e5:8 g5:8 | f#5:8 a5:8 | g5:12 e5:4 | d5:12 r:4 | e5:8 g5:8 | a5:8 d6:8 | b5:8 f#5:8 | g5:4 e5:12"
 
     val HARDSTYLE = Score(
@@ -125,7 +127,7 @@ object HardScores {
             "tema2" to THUNDER.vary(4 to "f#5:4 a5:4 d5:8", 6 to "c6:4 b5:4 e6:6 d6:2", 7 to "a5:4 f#5:4 d5:3 e5:3 f#5:2"),
             "tempestade" to STORM,
             "tempestade2" to STORM.vary(3 to "g5:8 b5:8", 4 to "f#5:12 r:4", 6 to "a5:6 d6:4 f#6:6", 7 to "d6:8 b5:8", 8 to "g5:4 e5:12"),
-            "fim" to "b4:4 e5:4 g5:3 f#5:3 e5:2 | e5:4 c5:4 a4:8 | a4:4 d5:4 f#5:4 r:4 | e5:16",
+            "fim" to "g5:3 f#5:3 e5:2 b4:4 b5:4 | e5:4 c5:4 a4:8 | a4:4 d5:4 f#5:4 r:4 | e5:16",
         ),
         form = """
             I 16 a
@@ -166,7 +168,8 @@ object HardScores {
 
     private const val ENGINE = "f5:4 c5:2 f5:2 ab5:4 g5:4 | f5:4 eb5:2 c5:10 | f5:4 db5:2 f5:2 ab5:4 f5:4 | g5:8 eb5:4 bb4:4 | " +
         "f5:4 c5:2 f5:2 ab5:4 g5:4 | f5:4 ab5:2 bb5:2 c6:8 | bb5:8 g5:4 eb5:4 | f5:12 r:4"
-    private const val PLAYGROUND = "ab4:2 db5:2 f5:2 db5:2 ab5:4 f5:4 | bb4:2 eb5:2 g5:2 eb5:2 bb4:4 eb5:4 | ab4:2 c5:2 f5:2 c5:2 ab5:4 f5:4 | eb5:6 c5:2 g4:8 | " +
+    private const val PLAYGROUND = "ab4:2 db5:2 f5:2 db5:2 ab5:4 f5:4 | bb4:2 eb5:2 g5:2 eb5:2 bb4:4 eb5:4 | " +
+        "ab4:2 c5:2 f5:2 c5:2 ab5:4 f5:4 | eb5:6 c5:2 g4:8 | " +
         "ab4:2 db5:2 f5:2 db5:2 ab5:4 f5:4 | bb4:2 eb5:2 g5:2 eb5:2 bb5:4 g5:4 | c5:2 e5:2 g5:2 e5:2 c6:4 bb5:4 | ab5:4 g5:4 f5:8"
 
     val HARDCORE = Score(

@@ -22,7 +22,8 @@ object TechnoScores {
         tunes = mapOf(
             "tema" to STARS,
             "tema2" to STARS.vary(6 to "a4:4 c#5:4 e5:4 c#6:4", 7 to "r:3 b5:3 g#5:4 e5:2 b4:4"),
-            "órbita" to "b4:4 g#4:4 e5:8 | b4:12 r:4 | b4:4 f#4:4 d#5:8 | c#5:12 r:4 | b4:4 g#4:4 b4:8 | f#5:4 d#5:4 b5:8 | g#5:8 e5:8 | c#5:4 a4:4 f#4:8",
+            "órbita" to "b4:4 g#4:4 e5:8 | b4:12 r:4 | b4:4 f#4:4 d#5:8 | c#5:12 r:4 | b4:4 g#4:4 b4:8 | f#5:4 d#5:4 b5:8 | " +
+                "g#5:8 e5:8 | c#5:4 a4:4 f#4:8",
             "fim" to "r:3 c#5:3 e5:4 c#5:2 b4:4 | a4:6 r:4 g#4:2 a4:4 | g#4:6 e4:6 r:4 | f#4:16",
         ),
         form = """
@@ -112,7 +113,8 @@ object TechnoScores {
         factEn = "Here the kick plays two roles: its distorted tail is the bass line itself.",
     )
 
-    private const val BEACON = "g4:6 c5:6 d5:4 | eb5:10 d5:2 c5:4 | g4:6 bb4:6 c5:4 | d5:12 r:4 | g4:6 c5:6 d5:4 | eb5:6 ab5:6 g5:4 | f5:6 d5:6 bb4:4 | c5:12 r:4"
+    private const val BEACON = "g4:6 c5:6 d5:4 | eb5:10 d5:2 c5:4 | g4:6 bb4:6 c5:4 | d5:12 r:4 | g4:6 c5:6 d5:4 | eb5:6 ab5:6 g5:4 | " +
+        "f5:6 d5:6 bb4:4 | c5:12 r:4"
 
     val MELODIC_TECHNO = Score(
         6, "ea06-farol", "Farol", "Lighthouse", ClubStyles.MELODIC_TECHNO, 124, 0, ScaleKind.NATURAL_MINOR,

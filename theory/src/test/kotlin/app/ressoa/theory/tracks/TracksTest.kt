@@ -109,7 +109,7 @@ class TracksTest {
 
     @Test
     fun `têm harmonia e forma próprias`() {
-        val shapes = songs.map { (_, s) -> s.sections.map { it.kind to it.tick } to s.key }
+        val shapes = songs.map { (_, s) -> s.sections.map { it.kind to it.tick } }
         assertEquals(30, shapes.distinct().size)
         val harmonies = songs.map { (_, s) -> s.key to s.chords.take(12).map { it.chord } }
         assertEquals(30, harmonies.distinct().size)
@@ -132,7 +132,8 @@ class TracksTest {
 
     private companion object {
         val FIELDS = listOf(
-            "numero", "id", "title", "composer", "year", "category", "curiosity", "source", "sourceLicense", "seconds", "key", "style", "bpm",
+            "numero", "id", "title", "composer", "year", "category", "curiosity", "source", "sourceLicense", "seconds", "key", "style",
+            "bpm",
         )
     }
 }

@@ -100,7 +100,8 @@ object HouseScores {
                 ),
                 use(Role.BASS, "bass-round", ".111 1111 22 . 1111 ... . 2222 22 11", velocity = 96),
                 use(Role.DRUMS, Kit.TR909.id, "ll.m mmmm mm # mmxx .tt # xxxx xx ml"),
-                perc(Kit.TR808, ".... ..mm mm . mmmm m.. . mmmm mm m.", Drum.RIM to "...o..o....o..o.", Drum.CONGA_LOW to "..........x..x..",
+                perc(Kit.TR808, ".... ..mm mm . mmmm m.. . mmmm mm m.", Drum.RIM to "...o..o....o..o.",
+                    Drum.CONGA_LOW to "..........x..x..",
                     gain = -9f),
                 use(Role.PAD, "pad-warm", "1111 .... 11 1 .... 111 1 1111 11 11"),
                 riff(
@@ -119,7 +120,8 @@ object HouseScores {
         "g4:1 g4:1 r:1 bb4:1 r:2 d5:1 c5:1 r:2 bb4:2 g4:2 f4:2 | g4:2 bb4:2 r:2 d5:2 g5:6 f5:2 | " +
         "d5:1 d5:1 r:1 f5:1 r:2 c5:1 a4:1 r:2 c5:2 a4:2 f4:2 | g4:8 r:8"
 
-    private const val SIREN = "g4:6 bb4:6 eb5:4 | eb5:12 d5:4 | c5:6 a4:6 f5:4 | c5:12 r:4 | g4:6 c5:6 eb5:4 | g5:12 f5:4 | f5:6 d5:6 c5:4 | bb4:4 a4:4 g4:8"
+    private const val SIREN = "g4:6 bb4:6 eb5:4 | eb5:12 d5:4 | c5:6 a4:6 f5:4 | c5:12 r:4 | g4:6 c5:6 eb5:4 | g5:12 f5:4 | " +
+        "f5:6 d5:6 c5:4 | bb4:4 a4:4 g4:8"
 
     val ACID = Score(
         3, "ea03-limao-eletrico", "Limão Elétrico", "Electric Lime", ClubStyles.ACID_HOUSE, 125, 7, ScaleKind.NATURAL_MINOR,
@@ -220,11 +222,13 @@ object HouseScores {
         factEn = "Progressive house emerged in the United Kingdom in the early 1990s, with layers that take their time.",
     )
 
-    private const val SPARK = "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:6 r:8 | f4:2 r:1 f4:1 ab4:2 r:1 g4:1 ab4:2 r:2 eb5:2 r:2 | " +
+    private const val SPARK = "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:6 r:8 | " +
+        "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 ab4:2 r:2 eb5:2 r:2 | " +
         "e5:3 c5:3 g4:8 r:2 | f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:4 eb5:2 f5:6 eb5:2 | e5:3 c5:3 bb4:2 g4:4 bb4:4 | " +
         "ab4:3 g4:3 f4:8 r:2"
 
-    private const val ALARM = "db5:4 bb4:4 f5:4 db5:4 | bb4:12 r:4 | c5:4 ab4:4 f5:4 c5:4 | c5:4 e5:10 r:2 | f5:4 db5:4 ab5:4 f5:4 | bb5:12 ab5:4 | " +
+    private const val ALARM = "db5:4 bb4:4 f5:4 db5:4 | bb4:12 r:4 | c5:4 ab4:4 f5:4 c5:4 | c5:4 e5:10 r:2 | f5:4 db5:4 ab5:4 f5:4 | " +
+        "bb5:12 ab5:4 | " +
         "g5:4 e5:4 c5:8 | ab4:4 g4:4 f4:8"
 
     val ELECTRO_HOUSE = Score(
@@ -273,10 +277,12 @@ object HouseScores {
         factEn = "In electro house the bass does the singing: a distorted sawtooth at 125 to 135 beats per minute.",
     )
 
-    private const val SUNDAY = "d5:3 f5:2 r:1 d5:2 r:2 c5:2 d5:4 | c5:3 e5:2 r:1 c5:2 r:2 a4:2 c5:4 | bb4:3 d5:2 r:1 bb4:2 r:2 a4:2 bb4:4 | " +
+    private const val SUNDAY = "d5:3 f5:2 r:1 d5:2 r:2 c5:2 d5:4 | c5:3 e5:2 r:1 c5:2 r:2 a4:2 c5:4 | " +
+        "bb4:3 d5:2 r:1 bb4:2 r:2 a4:2 bb4:4 | " +
         "g4:6 bb4:2 e5:6 r:2 | d5:3 f5:2 r:1 d5:2 r:2 f5:2 a5:4 | g5:3 e5:2 r:1 c5:2 r:2 d5:2 e5:4 | bb5:6 g5:2 e5:4 c5:4 | a4:4 g4:4 f4:8"
 
-    private const val AFTERNOON = "a4:8 d5:4 f5:4 | c5:12 a4:4 | bb4:8 d5:4 g5:4 | e5:12 r:4 | f5:8 d5:4 f5:4 | bb5:8 a5:4 g5:4 | g5:8 e5:4 g5:4 | f5:12 r:4"
+    private const val AFTERNOON = "a4:8 d5:4 f5:4 | c5:12 a4:4 | bb4:8 d5:4 g5:4 | e5:12 r:4 | f5:8 d5:4 f5:4 | bb5:8 a5:4 g5:4 | " +
+        "g5:8 e5:4 g5:4 | f5:12 r:4"
 
     val FRENCH = Score(
         13, "ea13-domingo-de-sol", "Domingo de Sol", "Sunny Sunday", ClubStyles.FRENCH_HOUSE, 124, 5, ScaleKind.MAJOR,
@@ -298,8 +304,8 @@ object HouseScores {
             D/A 16 a: tema tema2
             K 8 b: tarde
             U 8 a
-            D/A 16 a: tema tema2
-            D/B 16 b: tarde tarde2
+            D/A 24 a: tema tema2 tema
+            D/B 8 b: tarde
             O 8 a: _ fim
         """,
         layers = with(ClubStyles.FRENCH_HOUSE) {
@@ -332,7 +338,8 @@ object HouseScores {
         factEn = "French house of the 1990s takes a disco loop and slides a filter over it, opening little by little.",
     )
 
-    private const val BOARDWALK = "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 e5:1 d5:2 b4:6 r:4 | d5:3 d5:1 e5:2 d5:4 b4:2 g4:4 | a4:4 c#5:4 e5:8 | " +
+    private const val BOARDWALK = "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 e5:1 d5:2 b4:6 r:4 | d5:3 d5:1 e5:2 d5:4 b4:2 g4:4 | " +
+        "a4:4 c#5:4 e5:8 | " +
         "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 g5:1 a5:2 b5:6 g5:4 | a5:3 a5:1 e5:2 c#5:6 e5:4 | d5:3 c#5:3 b4:8 r:2"
 
     val BRAZILIAN_BASS = Score(
@@ -344,7 +351,8 @@ object HouseScores {
         tunes = mapOf(
             "tema" to BOARDWALK,
             "tema2" to BOARDWALK.vary(6 to "e5:3 g5:1 b5:2 e6:6 b5:4"),
-            "brisa" to "g4:2 b4:2 d5:4 g5:8 | e5:2 c#5:2 a4:4 e5:8 | g4:2 b4:2 e5:4 g5:8 | e5:4 c#5:4 a4:8 | g4:2 b4:2 d5:4 g5:8 | a4:2 c#5:2 e5:4 a5:8 | " +
+            "brisa" to "g4:2 b4:2 d5:4 g5:8 | e5:2 c#5:2 a4:4 e5:8 | g4:2 b4:2 e5:4 g5:8 | e5:4 c#5:4 a4:8 | g4:2 b4:2 d5:4 g5:8 | " +
+                "a4:2 c#5:2 e5:4 a5:8 | " +
                 "c#6:4 a5:4 f#5:8 | d5:4 c#5:4 b4:8",
             "fim" to "f#5:3 f#5:1 e5:2 d5:4 b4:2 d5:4 | e5:3 e5:1 d5:2 b4:6 r:4 | c#5:6 a4:6 r:4 | b4:16",
         ),

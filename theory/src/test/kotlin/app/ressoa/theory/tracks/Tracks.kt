@@ -90,7 +90,7 @@ fun main(args: Array<String>) {
         }
         val size = song.encode().length / 1024
         val time = "%.0f s".format(Tracks.seconds(song))
-        println("${score.id} | ${song.key.label()} | ${score.bpm} | $time | ${song.tracks.size} faixas | ${song.noteCount} notas | $size KB")
+        println("${score.id} | ${song.key.label()} | ${score.bpm} | $time | ${song.tracks.size} faixas | $size KB")
         if (picked.isNotEmpty()) {
             println(Sheet.print(song))
             println(Sheet.layers(song))

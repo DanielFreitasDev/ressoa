@@ -116,7 +116,8 @@ object StreetScores {
         factEn = "Jungle was born at British raves, joining chopped-up breaks to the bass of Jamaican sound systems.",
     )
 
-    private const val ARCADE = "e4:1 r:1 g4:2 a4:2 r:1 b4:1 r:2 a4:2 g4:2 e4:2 | d4:2 e4:6 r:8 | a4:1 r:1 c#5:2 e5:2 r:1 c#5:1 r:2 b4:2 a4:2 g4:2 | " +
+    private const val ARCADE = "e4:1 r:1 g4:2 a4:2 r:1 b4:1 r:2 a4:2 g4:2 e4:2 | d4:2 e4:6 r:8 | " +
+        "a4:1 r:1 c#5:2 e5:2 r:1 c#5:1 r:2 b4:2 a4:2 g4:2 | " +
         "f#4:6 a4:2 d5:6 r:2 | e4:1 r:1 g4:2 a4:2 r:1 b4:1 r:2 a4:2 g4:2 e4:2 | g4:1 r:1 b4:2 d5:2 r:1 e5:1 r:2 g5:4 e5:2 | " +
         "f#5:3 d5:3 a4:2 d5:4 b4:4 | g4:3 f#4:3 e4:8 r:2"
 
@@ -129,7 +130,8 @@ object StreetScores {
         tunes = mapOf(
             "tema" to ARCADE,
             "tema2" to ARCADE.vary(2 to "d4:2 e4:4 r:4 b3:2 d4:2 e4:2", 6 to "g4:1 r:1 b4:2 d5:2 r:1 e5:1 r:2 b5:4 g5:2"),
-            "bônus" to "c#5:8 a4:4 e5:4 | c#5:12 b4:4 | d5:8 b4:4 f#5:4 | a4:12 r:4 | c#5:8 e5:4 a5:4 | c#6:8 a5:8 | a5:8 f#5:4 d5:4 | e5:12 r:4",
+            "bônus" to "c#5:8 a4:4 e5:4 | c#5:12 b4:4 | d5:8 b4:4 f#5:4 | a4:12 r:4 | c#5:8 e5:4 a5:4 | c#6:8 a5:8 | " +
+                "a5:8 f#5:4 d5:4 | e5:12 r:4",
             "fim" to "e4:1 r:1 g4:2 a4:2 r:1 b4:1 r:2 a4:2 g4:2 e4:2 | d4:2 e4:6 r:8 | a4:4 f#4:4 d4:4 r:4 | e4:16",
         ),
         form = """
@@ -164,10 +166,12 @@ object StreetScores {
         factEn = "Much of breakbeat goes back to one 7-second drum pause recorded in 1969: the Amen break.",
     )
 
-    private const val TINT = "r:2 f5:1 r:1 f5:2 ab5:1 r:3 f5:2 eb5:2 db5:2 | r:2 bb4:1 r:1 db5:2 eb5:6 r:4 | r:2 db5:1 r:1 db5:2 f5:1 r:3 db5:2 c5:2 bb4:2 | " +
+    private const val TINT = "r:2 f5:1 r:1 f5:2 ab5:1 r:3 f5:2 eb5:2 db5:2 | r:2 bb4:1 r:1 db5:2 eb5:6 r:4 | " +
+        "r:2 db5:1 r:1 db5:2 f5:1 r:3 db5:2 c5:2 bb4:2 | " +
         "r:2 ab4:2 c5:2 eb5:8 r:2 | r:2 f5:1 r:1 f5:2 ab5:1 r:3 f5:2 eb5:2 db5:2 | r:2 bb5:1 r:1 ab5:2 gb5:6 eb5:4 | " +
         "r:2 c5:1 r:1 eb5:2 f5:1 r:3 eb5:2 c5:2 ab4:2 | r:2 c5:2 ab4:2 bb4:8 r:2"
-    private const val SMOKED = "f5:6 db5:10 | eb5:6 c5:10 | db5:6 bb4:6 gb4:4 | ab4:12 r:4 | f5:6 db5:6 f5:4 | ab5:6 c6:10 | ab5:6 eb5:6 c5:4 | db5:4 c5:4 bb4:8"
+    private const val SMOKED = "f5:6 db5:10 | eb5:6 c5:10 | db5:6 bb4:6 gb4:4 | ab4:12 r:4 | f5:6 db5:6 f5:4 | ab5:6 c6:10 | " +
+        "ab5:6 eb5:6 c5:4 | db5:4 c5:4 bb4:8"
 
     val UK_GARAGE = Score(
         20, "ea20-vidro-fume", "Vidro Fumê", "Tinted Glass", ClubStyles.UK_GARAGE, 132, 10, ScaleKind.NATURAL_MINOR,
@@ -218,9 +222,11 @@ object StreetScores {
         factEn = "UK garage sped American garage up to about 130 beats per minute and nudged the off-beats late.",
     )
 
-    private const val GIANT = "c5:6 f5:2 ab5:4 g5:4 | f5:6 c5:6 r:4 | db5:6 f5:2 ab5:4 f5:4 | g5:6 e5:2 c5:8 | c5:6 f5:2 ab5:4 g5:4 | f5:6 ab5:2 c6:8 | " +
+    private const val GIANT = "c5:6 f5:2 ab5:4 g5:4 | f5:6 c5:6 r:4 | db5:6 f5:2 ab5:4 f5:4 | g5:6 e5:2 c5:8 | c5:6 f5:2 ab5:4 g5:4 | " +
+        "f5:6 ab5:2 c6:8 | " +
         "g5:6 bb5:2 e5:8 | f5:12 r:4"
-    private const val STEPS = "f4:2 r:7 ab4:3 g4:2 e4:2 | f4:4 r:12 | gb4:2 r:7 bb4:3 ab4:2 gb4:2 | g4:4 e4:4 c5:8 | f4:2 r:7 ab4:3 g4:2 e4:2 | " +
+    private const val STEPS = "f4:2 r:7 ab4:3 g4:2 e4:2 | f4:4 r:12 | gb4:2 r:7 bb4:3 ab4:2 gb4:2 | g4:4 e4:4 c5:8 | " +
+        "f4:2 r:7 ab4:3 g4:2 e4:2 | " +
         "f4:2 r:6 c5:4 f5:4 | e5:6 c5:2 g4:8 | ab4:4 g4:4 f4:8"
 
     val DUBSTEP = Score(
@@ -244,7 +250,8 @@ object StreetScores {
             K 16 a: tema tema2
             U 8 a
             D/A 16 a: tema tema2
-            D/B 16 b: passos passos2
+            D/B 8 b: passos
+            D/A 8 a: tema2
             O 8 a: _ fim
         """,
         layers = with(ClubStyles.DUBSTEP) {
@@ -333,9 +340,11 @@ object StreetScores {
         factEn = "The trap bass is the kick of an 808 itself, tuned and stretched until it becomes a note.",
     )
 
-    private const val COTTON = "c5:2 eb5:2 ab5:4 r:2 g5:2 eb5:4 | eb5:2 f5:2 g5:8 r:4 | c5:2 eb5:2 ab5:4 r:2 bb5:2 ab5:4 | g5:6 eb5:2 bb4:8 | " +
+    private const val COTTON = "c5:2 eb5:2 ab5:4 r:2 g5:2 eb5:4 | eb5:2 f5:2 g5:8 r:4 | c5:2 eb5:2 ab5:4 r:2 bb5:2 ab5:4 | " +
+        "g5:6 eb5:2 bb4:8 | " +
         "c5:2 eb5:2 ab5:4 r:2 g5:2 eb5:4 | eb5:2 g5:2 bb5:4 c6:8 | bb5:6 g5:2 eb5:4 f5:4 | eb5:4 c5:4 ab4:8"
-    private const val CLOUD = "f5:6 ab5:10 | g5:6 eb5:10 | ab5:6 f5:10 | eb5:6 bb4:8 r:2 | f5:6 ab5:10 | bb5:6 eb6:10 | bb5:6 g5:10 | ab5:12 r:4"
+    private const val CLOUD = "f5:6 ab5:10 | g5:6 eb5:10 | ab5:6 f5:10 | eb5:6 bb4:8 r:2 | f5:6 ab5:10 | bb5:6 eb6:10 | bb5:6 g5:10 | " +
+        "ab5:12 r:4"
 
     val FUTURE_BASS = Score(
         23, "ea23-algodao-doce", "Algodão-Doce", "Cotton Candy", ClubStyles.FUTURE_BASS, 150, 8, ScaleKind.MAJOR,

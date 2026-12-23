@@ -10,7 +10,8 @@ import app.ressoa.theory.compose.Motion
 
 /** Do porta-malas de Miami à varanda sul-africana: cidades que inventaram o próprio balanço. */
 object WorldScores {
-    private const val RATTLE = "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 d5:2 b4:2 g4:4 r:2 b4:2 | e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 a5:2 | f#5:4 d5:4 a4:8 | " +
+    private const val RATTLE = "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 d5:2 b4:2 g4:4 r:2 b4:2 | " +
+        "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 a5:2 | f#5:4 d5:4 a4:8 | " +
         "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 e5:2 g5:2 b5:6 a5:2 | f#5:2 r:2 f#5:2 e5:2 d5:2 r:2 a4:2 b4:2 | g4:4 f#4:4 e4:8"
 
     val MIAMI = Score(
@@ -22,7 +23,8 @@ object WorldScores {
         tunes = mapOf(
             "tema" to RATTLE,
             "tema2" to RATTLE.vary(2 to "d5:2 r:2 d5:2 b4:2 d5:2 r:2 g4:2 b4:2", 6 to "d5:2 r:2 e5:2 b5:2 d6:6 b5:2"),
-            "passeio" to "c5:6 e5:6 g5:4 | e5:12 d5:4 | d5:6 f#5:6 a5:4 | f#5:12 r:4 | c5:6 e5:6 a5:4 | c6:6 g5:6 e5:4 | a5:6 f#5:6 d5:4 | e5:12 r:4",
+            "passeio" to "c5:6 e5:6 g5:4 | e5:12 d5:4 | d5:6 f#5:6 a5:4 | f#5:12 r:4 | c5:6 e5:6 a5:4 | c6:6 g5:6 e5:4 | " +
+                "a5:6 f#5:6 d5:4 | e5:12 r:4",
             "fim" to "e5:2 r:2 e5:2 d5:2 e5:2 r:2 g5:2 e5:2 | d5:2 r:2 d5:2 b4:2 g4:4 r:4 | f#4:4 a4:4 f#4:4 r:4 | e4:16",
         ),
         form = """
@@ -58,8 +60,10 @@ object WorldScores {
         factEn = "Miami bass holds the kick of the 808 drum machine until it becomes the bass itself.",
     )
 
-    private const val ROBOT = "c5:2 c5:2 r:2 g4:2 c5:2 eb5:2 d5:2 r:2 | c5:2 bb4:2 g4:6 r:6 | c5:2 c5:2 r:2 ab4:2 c5:2 eb5:2 f5:2 r:2 | d5:6 bb4:8 r:2 | " +
-        "c5:2 c5:2 r:2 g4:2 c5:2 eb5:2 d5:2 r:2 | eb5:2 eb5:2 r:2 c5:2 eb5:2 g5:4 f5:2 | f5:2 d5:2 r:2 bb4:2 d5:2 f5:2 d5:2 r:2 | c5:3 bb4:3 c5:8 r:2"
+    private const val ROBOT = "c5:2 c5:2 r:2 g4:2 c5:2 eb5:2 d5:2 r:2 | c5:2 bb4:2 g4:6 r:6 | " +
+        "c5:2 c5:2 r:2 ab4:2 c5:2 eb5:2 f5:2 r:2 | d5:6 bb4:8 r:2 | " +
+        "c5:2 c5:2 r:2 g4:2 c5:2 eb5:2 d5:2 r:2 | eb5:2 eb5:2 r:2 c5:2 eb5:2 g5:4 f5:2 | f5:2 d5:2 r:2 bb4:2 d5:2 f5:2 d5:2 r:2 | " +
+        "c5:3 bb4:3 c5:8 r:2"
 
     val ELECTRO = Score(
         25, "ea25-robo-dancarino", "Robô Dançarino", "Dancing Robot", ClubStyles.ELECTRO, 120, 0, ScaleKind.NATURAL_MINOR,
@@ -156,7 +160,8 @@ object WorldScores {
         factEn = "Synthwave looks back: it was inspired by the film and video game soundtracks of the 1980s.",
     )
 
-    private const val HILL = "r:2 d5:1 d5:1 r:2 d5:2 bb4:3 g4:3 a4:2 | g4:6 r:10 | r:2 d5:1 d5:1 r:2 f5:2 d5:3 bb4:3 c5:2 | a4:6 c5:2 f4:8 | " +
+    private const val HILL = "r:2 d5:1 d5:1 r:2 d5:2 bb4:3 g4:3 a4:2 | g4:6 r:10 | r:2 d5:1 d5:1 r:2 f5:2 d5:3 bb4:3 c5:2 | " +
+        "a4:6 c5:2 f4:8 | " +
         "r:2 d5:1 d5:1 r:2 d5:2 bb4:3 g4:3 c5:2 | r:2 f5:1 f5:1 r:2 g5:2 d5:3 f5:3 d5:2 | r:2 c5:1 c5:1 r:2 c5:2 a4:3 f4:3 g4:2 | g4:8 r:8"
 
     val FUNK = Score(
@@ -206,7 +211,8 @@ object WorldScores {
         factEn = "The tamborzão joined the electronic baile beat to the pattern of atabaque drums and became Rio funk's face.",
     )
 
-    private const val PORCH_LIGHTS = "r:4 d5:2 f5:2 a5:3 f5:3 d5:2 | r:4 d5:2 bb4:2 f5:6 r:2 | r:4 c5:2 eb5:2 g5:3 eb5:3 c5:2 | a4:6 c5:2 eb5:8 | " +
+    private const val PORCH_LIGHTS = "r:4 d5:2 f5:2 a5:3 f5:3 d5:2 | r:4 d5:2 bb4:2 f5:6 r:2 | r:4 c5:2 eb5:2 g5:3 eb5:3 c5:2 | " +
+        "a4:6 c5:2 eb5:8 | " +
         "r:4 d5:2 f5:2 a5:3 f5:3 d5:2 | r:4 f5:2 a5:2 bb5:6 a5:2 | r:4 a5:2 g5:2 eb5:3 c5:3 a4:2 | r:4 c5:2 d5:2 bb4:8"
     private const val TALK = "eb5:6 c5:2 g4:8 | f5:6 d5:2 a4:8 | g5:6 eb5:2 bb4:8 | a4:4 c5:4 f5:8 | eb5:6 c5:2 g4:8 | f5:6 d5:2 a5:8 | " +
         "c6:6 a5:2 eb5:8 | d5:4 c5:4 bb4:8"
@@ -248,7 +254,8 @@ object WorldScores {
                 use(Role.PAD, "pad-warm", "1111 .... 1 .... 11 1 1111 11 11"),
                 riff("synth-flute", ".... ..11 . .... .1 1 1111 11 ..", "r:16 | r:12 f5:2 a5:2 | r:16 | r:10 c6:2 a5:2 f5:2", gain = -9f,
                     delay = 0.4f, reverb = 0.4f, pan = -0.3f),
-                riff("log-drum", ".... .... . ..11 .. . ..11 .. ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | r:12 a3:2 f3:2 | " +
+                riff("log-drum", ".... .... . ..11 .. . ..11 .. ..", "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 g3:1 bb3:1 | " +
+                    "r:12 a3:2 f3:2 | " +
                         "r:12 bb3:1 r:1 d4:1 bb3:1 | r:16 | r:14 a3:1 c4:1 | r:12 bb3:2 f3:2",
                     gain = -6f, pan = 0f, reverb = 0.1f, delay = 0f),
             ) + fx("fx-sweep", "fx-downlifter", gain = -13f)
@@ -258,7 +265,8 @@ object WorldScores {
         factEn = "Amapiano was born in South Africa, and its name means \"the pianos\" in Zulu.",
     )
 
-    private const val WINDOW = "g4:4 b4:4 e5:6 d5:2 | b4:12 r:4 | a4:4 c5:4 e5:6 g5:2 | d5:12 r:4 | a4:4 c5:4 e5:6 f5:2 | g5:6 b5:6 a5:4 | " +
+    private const val WINDOW = "g4:4 b4:4 e5:6 d5:2 | b4:12 r:4 | a4:4 c5:4 e5:6 g5:2 | d5:12 r:4 | a4:4 c5:4 e5:6 f5:2 | " +
+        "g5:6 b5:6 a5:4 | " +
         "g5:6 f5:2 d5:4 c5:4 | e5:12 r:4"
     private const val WING = "r:4 c5:2 d5:2 e5:4 c5:4 | r:4 a4:2 c5:2 f5:4 e5:4 | r:4 d5:2 e5:2 f5:4 a5:4 | g5:4 f5:4 d5:8 | " +
         "r:4 c5:2 d5:2 e5:4 g5:4 | r:4 a5:2 b5:2 c6:4 a5:4 | b5:4 g5:4 d5:8 | e5:4 d5:4 c5:8"
