@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    id("ressoa.unit-tests")
+    id("ressoa.captures")
 }
 
 android {
@@ -36,6 +38,7 @@ android {
     // FLAC já é comprimido: guardado como está, abre mais depressa.
     androidResources.noCompress += "flac"
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 kotlin {
@@ -83,4 +86,8 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.serialization.json)
     implementation(libs.media3.session)
+
+    // A tela vazia em que os testes montam a interface precisa estar no manifesto do próprio app.
+    debugImplementation(platform(libs.compose.bom))
+    debugImplementation(libs.compose.test.manifest)
 }
