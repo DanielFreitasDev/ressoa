@@ -136,8 +136,14 @@ class NotesState(
     private var forgetting: Job? = null
     private var arriving: String? = null
 
+    /** O nome que a gravação em curso vai receber. */
+    private var naming = ""
+
     /** A fita que esta gravação tirou da tela: volta se ninguém tocar nada. */
     private var replaced: Draft? = null
+
+    /** Ids das fitas que estão no disco e ainda não entraram em Minhas músicas. */
+    private val stored = HashSet<String>()
 
     /** O que cada timbre pede ao teremim. Medir leva um instante, e a pessoa vai e volta entre os mesmos. */
     private val evenness = HashMap<String, Evenness>()
@@ -152,6 +158,7 @@ class NotesState(
         scope.launch {
             val saved = data.preferences.settings.first()
             restored = true
+            scope.launch { bringBack(saved.noteStand.tape) }
             // Quem já mexeu em algo antes de o disco responder fica com o que escolheu.
             if (touched) return@launch
             val stand = saved.noteStand
@@ -185,6 +192,7 @@ class NotesState(
         hub.warmUp()
         repeat(LiveNotes.CHANNELS) { hub.engine.live.setChannel(ChannelControl.REVERB, ROOM, LiveNotes.FIRST_CHANNEL + it) }
         voiceAll()
+        lay()
         coach.think()
         arriving?.let(::tryOut)
         arriving = null
@@ -200,9 +208,9 @@ class NotesState(
         hub.coolDown()
     }
 
-    /** A tela deixou de ser vista: nada fica soando, e o que "Completar" ainda ia tocar não começa sozinho. */
+    /** A tela deixou de ser vista: nada fica soando, a gravação vira fita, e o que "Completar" ainda ia tocar não começa sozinho. */
     internal fun rest() {
-        hush()
+        if (recording) endRecording() else hush()
         if (!completing) return
         shaping?.cancel()
         // Cancelado antes de começar, o trabalho não chega ao fim que desligaria isto.
@@ -452,17 +460,19 @@ class NotesState(
 
     /** Começa a gravar ou para. [title] é o nome que a gravação recebe. */
     fun toggleRecording(title: String) {
-        val running = recorder
-        if (running == null) {
-            if (deck.playing.value) hub.pause(deck)
-            shaping?.cancel()
-            replaced = draft
-            draft?.let(::remove)
-            val from = now()
-            recorder = Recorder(from)
-            recordedFrom = from
-            return
-        }
+        if (recording) return endRecording()
+        if (deck.playing.value) hub.pause(deck)
+        shaping?.cancel()
+        replaced = draft
+        draft?.let(::remove)
+        naming = title
+        val from = now()
+        recorder = Recorder(from)
+        recordedFrom = from
+    }
+
+    private fun endRecording() {
+        val running = recorder ?: return
         hush()
         recorder = null
         recordedFrom = null
@@ -475,11 +485,45 @@ class NotesState(
         shaping = scope.launch {
             val made = withContext(Dispatchers.Default) {
                 val groove = recorded.groove()
-                Draft(recorded.song(UUID.randomUUID().toString(), title, groove, 0f), recorded, groove, 0f)
+                Draft(recorded.song(UUID.randomUUID().toString(), naming, groove, 0f), recorded, groove, 0f)
             }
             draft = made
+            store()
             deck.open(made.song, play = false)
         }
+    }
+
+    /** A fita vai para o disco a cada mudança: se o Android encerrar o app, ela está lá na volta. A que não pode mais voltar sai dele. */
+    private fun store() {
+        draft?.song?.let {
+            data.songs.autosave(it, SongOrigin.RECORDED)
+            stored += it.id
+        }
+        val tape = (draft ?: replaced)?.song?.id
+        saveStand { it.copy(tape = tape) }
+        val lost = stored - listOfNotNull(draft, replaced, removed).mapTo(HashSet()) { it.song.id }
+        if (lost.isEmpty()) return
+        stored -= lost
+        scope.launch { lost.forEach { data.songs.discardDraft(it) } }
+    }
+
+    /** A fita [id], de quando o Android encerrou o app. Ela toca e vai para Criar, mas o tempo dela já não se ajusta. */
+    private suspend fun bringBack(id: String?) {
+        val song = id?.let { data.songs.load(it) }
+        if (song != null && draft == null && !recording) {
+            draft = Draft(song)
+            stored += song.id
+            if (shown) lay()
+        }
+        // As que ficaram no meio do caminho quando o app foi encerrado.
+        val lost = data.songs.observeDrafts().first().filter { it.origin == SongOrigin.RECORDED && it.id !in stored }
+        lost.forEach { data.songs.discardDraft(it.id) }
+    }
+
+    /** Põe a fita no tocador, se outra ainda está nele. A que veio do disco só abre com a área na tela: abrir carrega gravações. */
+    private fun lay() {
+        val song = draft?.song ?: return
+        if (deck.state.value.cue?.id != song.id) deck.open(song, play = false)
     }
 
     /** O quanto as notas vão para a grade, de 0 a 1. */
@@ -515,6 +559,7 @@ class NotesState(
             delay(40)
             val song = withContext(Dispatchers.Default) { recorded.song(next.song.id, next.song.title, groove, next.strength) }
             draft = next.copy(song = song)
+            store()
             deck.replace(song)
         }
     }
@@ -530,8 +575,9 @@ class NotesState(
             try {
                 val (song, from) = coach.complete(UUID.randomUUID().toString(), title, timbre) ?: return@launch
                 draft = Draft(song)
+                store()
                 deck.open(song, play = false)
-                deck.state.first { it.cue?.id == song.id && it.song != null && !it.loading }
+                if (deck.state.first { it.cue?.id == song.id && !it.loading }.failed) return@launch
                 deck.seekTick(from.toDouble())
                 hub.play(deck)
             } finally {
@@ -557,16 +603,19 @@ class NotesState(
     private fun remove(old: Draft) {
         draft = null
         removed = old
+        store()
         forgetting?.cancel()
         forgetting = scope.launch {
             delay(UNDO_MILLIS)
             removed = null
+            store()
         }
     }
 
     private fun restore(old: Draft) {
         forget()
         draft = old
+        store()
         deck.open(old.song, play = false)
     }
 
@@ -583,6 +632,7 @@ class NotesState(
         scope.launch {
             data.songs.save(withContext(Dispatchers.Default) { song.finished() }, SongOrigin.RECORDED)
             draft = null
+            store()
             onSaved(song.id)
         }
     }

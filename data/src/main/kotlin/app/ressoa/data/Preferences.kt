@@ -61,6 +61,8 @@ data class NoteStand(
     val bpm: Int = 110,
     /** Batidas da rajada em cada tempo. */
     val roll: Int = 4,
+    /** Id da gravação que está na fita e ainda não foi para Criar. */
+    val tape: String? = null,
 )
 
 data class Settings(

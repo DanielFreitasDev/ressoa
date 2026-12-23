@@ -8,10 +8,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.ressoa.design.RessoaTheme
+import app.ressoa.playback.SongDeck
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import kotlinx.coroutines.flow.first
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -249,6 +251,64 @@ class RecordingTest {
         state.leave()
         bench.waitFor("a fita") { state.draft != null }
         state.enter()
+    }
+
+    @Test
+    fun `sair do app no meio da gravacao faz dela a fita`() {
+        state.toggleRecording("Gravação")
+        listOf(60, 62, 64, 65).forEach { bench.play(it, 500) }
+        state.rest()
+        assertTrue(!state.recording)
+        bench.waitFor("a fita") { state.draft != null }
+        assertEquals("Gravação", state.draft!!.song.title)
+        assertEquals(listOf(60, 62, 64, 65), state.draft!!.song.tracks.single().notes.map { it.pitch })
+    }
+
+    // ---- o Android encerra o app ----
+
+    /** O app aberto de novo sobre o mesmo disco. */
+    private fun reopen(): NotesState {
+        val hub = bench.hub
+        val deck = SongDeck(hub, bench.scope, prepare = { hub.bank.prepare(it.song, it.transpose) }, sweetSpot = { 60.0 })
+        return NotesState(hub, deck, bench.data, bench.scope, bench.sounds)
+    }
+
+    private fun drafts() = bench.read { bench.data.songs.observeDrafts().first() }.map { it.id }
+
+    @Test
+    fun `a fita volta quando o app reabre, e so abre no tocador com a area na tela`() {
+        val song = record(60, 62, 64, 65).song
+        bench.waitFor("a fita no disco") { bench.settings().noteStand.tape == song.id }
+        val again = reopen()
+        bench.waitFor("a fita de volta") { again.draft != null }
+        assertEquals(song, again.draft!!.song)
+        assertNull(again.deck.state.value.cue)
+        again.enter()
+        bench.waitFor("a fita no tocador") { again.deck.state.value.song != null }
+        assertEquals(song.id, again.deck.state.value.cue?.id)
+        again.leave()
+    }
+
+    @Test
+    fun `a fita descartada sai do disco quando ja nao da para desfazer`() {
+        val first = record(60, 62, 64, 65).song.id
+        bench.waitFor("a fita no disco") { drafts() == listOf(first) }
+        state.discard()
+        bench.waitFor("a fita fora das escolhas") { bench.settings().noteStand.tape == null }
+        assertEquals(listOf(first), drafts(), "ainda dá para desfazer")
+        bench.pass(NotesState.UNDO_MILLIS + 100)
+        bench.waitFor("a fita fora do disco") { drafts().isEmpty() }
+    }
+
+    @Test
+    fun `a fita que vai para Criar deixa de ser rascunho e nao volta para Notas`() {
+        val id = record(60, 62, 64, 65).song.id
+        var sent: String? = null
+        state.send { sent = it }
+        bench.waitFor("Criar receber") { sent == id }
+        bench.waitFor("a fita fora das escolhas") { bench.settings().noteStand.tape == null }
+        bench.waitFor("a fila") { drafts().isEmpty() }
+        assertEquals(listOf(id), bench.read { bench.data.songs.observeSongs().first() }.map { it.id })
     }
 
     // ---- nove mil gestos sem ordem ----
