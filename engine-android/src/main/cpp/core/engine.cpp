@@ -22,7 +22,10 @@ Engine::Engine(std::unique_ptr<NoteRenderer> notes) : notes_(std::move(notes)), 
 
 Engine::~Engine() {
   Command c;
-  while (commands_.pop(c)) apply(c);
+  while (commands_.pop(c)) {
+    apply(c);
+    collect();
+  }
   for (int i = 0; i < retiredCount_; ++i) retired_[static_cast<size_t>(i)].drop(retired_[static_cast<size_t>(i)].ptr);
   for (const auto* t : drawn_) delete t;
   delete song_.score();
@@ -82,16 +85,17 @@ void Engine::collect() {
 
 void Engine::retire(void* ptr, Deleter drop) {
   if (ptr == nullptr) return;
-  // Uma troca de onda ainda mistura a antiga por alguns milissegundos: ela só vai embora meio segundo depois.
-  const Garbage g{ptr, drop, now_ + 24000};
+  const Garbage g{ptr, drop};
+  // Uma troca de onda ainda mistura a antiga por alguns milissegundos: ela só vai embora quando mais ninguém a usa.
+  if (!tone_.uses(ptr) && garbage_.push(g)) return;
+  // Sem lugar nas duas listas, fica na memória: vazar é ruim, mas apagar o que ainda soa derrubaria o app.
   if (retiredCount_ < static_cast<int>(retired_.size())) retired_[static_cast<size_t>(retiredCount_++)] = g;
-  else garbage_.push(g);
 }
 
 void Engine::sweep() {
   for (int i = 0; i < retiredCount_;) {
     auto& g = retired_[static_cast<size_t>(i)];
-    if (g.after <= now_ && garbage_.push(g)) g = retired_[static_cast<size_t>(--retiredCount_)];
+    if (!tone_.uses(g.ptr) && garbage_.push(g)) g = retired_[static_cast<size_t>(--retiredCount_)];
     else ++i;
   }
   for (int i = 0; i < leavingCount_;) {
@@ -178,7 +182,7 @@ void Engine::apply(const Command& c) {
       break;
     case Cmd::InstrumentRetire:
       // Sem lugar na lista, ele fica na memória: vazar é ruim, mas apagar o que ainda soa derrubaria o app.
-      if (leavingCount_ < static_cast<int>(leaving_.size())) leaving_[static_cast<size_t>(leavingCount_++)] = {c.ptr, c.drop, 0};
+      if (leavingCount_ < static_cast<int>(leaving_.size())) leaving_[static_cast<size_t>(leavingCount_++)] = {c.ptr, c.drop};
       break;
     case Cmd::FileAttach:
       retire(file_, dropFile);

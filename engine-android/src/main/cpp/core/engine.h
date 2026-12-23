@@ -105,7 +105,6 @@ class Engine {
   struct Garbage {
     void* ptr = nullptr;
     Deleter drop = nullptr;
-    int64_t after = 0;
   };
 
   void apply(const Command& c);

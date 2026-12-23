@@ -6,6 +6,7 @@ namespace {
 
 constexpr float kFadeSeconds = 0.025f;   // passagem de uma onda para outra
 constexpr float kCrossSeconds = 0.150f;  // passagem de uma cena para outra
+constexpr float kHurrySeconds = 0.050f;  // a mesma, quando outra cena já espera a vez
 constexpr float kPowerOff = 0.060f;
 
 uint32_t hash(uint32_t x) {
@@ -96,18 +97,51 @@ LayerParams defaultLayerParams() {
 
 // ---- camada ----
 
-ToneLayer::Source ToneLayer::sourceFor(Wave w) const {
+// A onda que os ajustes pedem agora.
+ToneLayer::Source ToneLayer::wanted() const {
   const auto& bank = WaveBank::shared();
+  const Wave w = static_cast<Wave>(std::clamp(static_cast<int>(p_[kWave]), 0, static_cast<int>(Wave::Count) - 1));
   if (w == Wave::Custom) return {w, custom_ != nullptr ? custom_ : bank.table(Wave::Sine)};
   if (w == Wave::Pulse) return {w, bank.table(Wave::SawUp)};
   return {w, isNoise(w) ? nullptr : bank.table(w)};
 }
 
+// Passa para a onda pedida por último. Uma passagem em andamento termina antes: cortá-la no meio daria um salto no som.
+void ToneLayer::follow() {
+  if (fade_ > 0.0f) return;
+  const Source next = wanted();
+  if (next == now_) return;
+  before_ = now_;
+  now_ = next;
+  fade_ = 1.0f;
+}
+
+// Calada, a camada chega de uma vez ao que foi pedido.
+void ToneLayer::settle() {
+  now_ = before_ = wanted();
+  fade_ = 0.0f;
+  fresh_ = true;
+  ampL_ = ampR_ = stepL_ = stepR_ = 0.0f;
+  for (Smoothed* s : {&logHz_, &gain_, &pan_, &width_, &vibDepth_, &tremDepth_, &filterLog_, &transpose_, &makeup_}) s->jump(s->target());
+}
+
+void ToneLayer::enter(const ToneLayer* lead) {
+  settle();
+  left_ = 0;
+  if (lead == nullptr) return;
+  seconds_ = lead->seconds_;
+  sweepPos_ = lead->sweepPos_;
+  vibPos_ = lead->vibPos_;
+  vib2Pos_ = lead->vib2Pos_;
+  tremPos_ = lead->tremPos_;
+  trem2Pos_ = lead->trem2Pos_;
+  filterPos_ = lead->filterPos_;
+  left_ = lead->left_;
+}
+
 void ToneLayer::load(const LayerParams& p, const WaveTable* custom, uint64_t seed) {
   p_ = p;
   custom_ = custom;
-  now_ = before_ = sourceFor(static_cast<Wave>(static_cast<int>(p_[kWave])));
-  fade_ = 0.0f;
   logHz_.jump(std::log2(std::clamp(static_cast<double>(p_[kFreq]), 0.01, 24000.0)));
   gain_.jump(p_[kGain]);
   pan_.jump(p_[kPan]);
@@ -122,10 +156,12 @@ void ToneLayer::load(const LayerParams& p, const WaveTable* custom, uint64_t see
 }
 
 void ToneLayer::restart(uint64_t seed) {
+  settle();
+  gate_.jump(gate_.target());
   rng_.reseed(seed);
   phase_ = p_[kPhase] - std::floor(p_[kPhase]);
   fmPhase_ = ringPhase_ = 0.0;
-  seconds_ = 0.0;
+  seconds_ = sweepPos_ = 0.0;
   vibPos_ = vib2Pos_ = tremPos_ = trem2Pos_ = filterPos_ = 0.0;
   untilStep_ = std::max(p_[kStepDelay], 0.0f);
   step_ = 0;
@@ -138,33 +174,17 @@ void ToneLayer::restart(uint64_t seed) {
   slide_ = driveMean_ = 0.0f;
   env_ = pitchEnv_ = filterEnv_ = stepSemis_ = semisTo_ = 0.0f;
   velocity_ = velocityTo_ = 1.0f;
-  ampL_ = ampR_ = stepL_ = stepR_ = 0.0f;
   left_ = 0;
   svf_.reset();
 }
 
-void ToneLayer::setCustom(const WaveTable* table) {
-  custom_ = table;
-  if (now_.wave == Wave::Custom) {
-    before_ = now_;
-    now_ = sourceFor(Wave::Custom);
-    fade_ = 1.0f;
-  }
-}
+// Quem desenha com o som ligado troca de onda a cada movimento do dedo: follow() pega sempre a última.
+void ToneLayer::setCustom(const WaveTable* table) { custom_ = table; }
 
 void ToneLayer::set(int id, float v) {
   if (id < 0 || id >= kLayerParamCount || !std::isfinite(v)) return;
   p_[static_cast<size_t>(id)] = v;
   switch (id) {
-    case kWave: {
-      const Wave w = static_cast<Wave>(std::clamp(static_cast<int>(v), 0, static_cast<int>(Wave::Count) - 1));
-      if (w != now_.wave) {
-        before_ = now_;
-        now_ = sourceFor(w);
-        fade_ = 1.0f;
-      }
-      break;
-    }
     case kFreq: logHz_.set(std::log2(std::clamp(static_cast<double>(v), 0.01, 24000.0))); break;
     case kGain: gain_.set(v); break;
     case kPan: pan_.set(std::clamp(v, -1.0f, 1.0f)); break;
@@ -175,9 +195,7 @@ void ToneLayer::set(int id, float v) {
     case kTranspose: transpose_.set(std::clamp(v, -60.0f, 60.0f)); break;
     case kMakeup: makeup_.set(std::max(v, 0.0f)); break;
     case kOn: gate_.set(v > 0.5f ? 1.0 : 0.0); break;
-    case kSweepMode:
-    case kSweepFrom:
-    case kSweepTo: seconds_ = 0.0; break;
+    case kSweepMode: sweepPos_ = 0.0; break;  // escolher o modo, mesmo que seja o de antes, começa a varredura
     default: break;
   }
 }
@@ -210,6 +228,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
     if (!s.settled()) for (int i = 0; i < kChunk; ++i) s.next();
     return s.value();
   };
+  follow();
 
   // passos
   const int steps = static_cast<int>(p_[kStepCount]);
@@ -260,7 +279,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
   double logHz = glide(logHz_);
   const auto mode = static_cast<SweepMode>(static_cast<int>(p_[kSweepMode]));
   if (mode != SweepMode::Off) {
-    double t = seconds_ / std::max(p_[kSweepTime], 0.02f);
+    double t = sweepPos_;
     if (mode == SweepMode::Once) t = std::min(t, 1.0);
     else if (mode == SweepMode::Loop) t -= std::floor(t);
     else t = 0.5 + 0.5 * idealWave(Wave::Triangle, t * 0.5 - 0.25);
@@ -277,7 +296,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
   if (steps > 0) semis += stepSemis_ + p_[kPitchEnv] * pitchEnv_;
   const double played = std::clamp(semis == 0.0f ? hz_ : hz_ * std::exp2(semis / 12.0), 0.01, 23000.0);
   const double nextInc = played / kSampleRate;
-  if (inc_ == 0.0) inc_ = nextInc;
+  if (fresh_) inc_ = nextInc;
   incStep_ = (nextInc - inc_) / kChunk;
 
   const double brightest = std::max(played, inc_ * kSampleRate) * (1.0 + p_[kFmIndex] * p_[kFmRatio]);
@@ -291,7 +310,11 @@ void ToneLayer::beginChunk(const Guard& guard) {
   if (fade_ > 0.0f) pick(before_, pa_, pb_, mixBefore_);
 
   // volume e lado
-  float amp = static_cast<float>(glide(gate_) * glide(gain_) * glide(makeup_)) * guard.gain(played);
+  const double spared = guard.gain(played);
+  if (fresh_) spared_.jump(spared);
+  else spared_.set(spared);
+  fresh_ = false;
+  float amp = static_cast<float>(glide(gate_) * glide(gain_) * glide(makeup_) * glide(spared_));
   if (steps > 0) amp *= env_ * velocity_;
   const float depth = static_cast<float>(glide(tremDepth_));
   if (depth > 0.0f) amp *= 1.0f - depth * (0.5f - 0.5f * lfo(static_cast<int>(p_[kTremShape]), tremPos_, p_[kTremRate], lfoAt_[2]));
@@ -313,6 +336,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
   }
 
   seconds_ += dt;
+  sweepPos_ += dt / std::max(p_[kSweepTime], 0.02f);
   vibPos_ += dt * p_[kVibRate];
   vib2Pos_ += dt * p_[kVib2Rate];
   tremPos_ += dt * p_[kTremRate];
@@ -356,6 +380,11 @@ void ToneLayer::render(const MixBus& bus, int n, float norm, float normStep, con
     }
     const int end = i + std::min(n - i, left_);
     left_ -= end - i;
+    if (fresh_) {  // entrou no meio de um pedaço das outras: começa com elas no próximo
+      norm += normStep * static_cast<float>(end - i);
+      i = end;
+      continue;
+    }
     const float gainNow = trim(now_.wave), gainBefore = trim(before_.wave);
     for (; i < end; ++i) {
       double ph = phase_;
@@ -417,16 +446,45 @@ ToneGenerator::ToneGenerator() {
 }
 
 void ToneGenerator::setParam(int layer, int id, float value) {
-  if (layer < 0 || layer >= ToneScene::kLayers) return;
-  banks_[static_cast<size_t>(active_)][static_cast<size_t>(layer)].set(id, value);
+  if (layer < 0 || layer >= ToneScene::kLayers || id < 0 || id >= kLayerParamCount || !std::isfinite(value)) return;
+  const auto at = static_cast<size_t>(layer);
+  if (waiting_) {
+    next_.layers[at][static_cast<size_t>(id)] = value;
+    return;
+  }
+  auto& bank = banks_[static_cast<size_t>(active_)];
+  const bool enters = id == kOn && value > 0.5f && !bank[at].audible();
+  bank[at].set(id, value);
+  if (!enters) return;
+  const auto lead = std::find_if(bank.begin(), bank.end(), [&](const ToneLayer& l) { return &l != &bank[at] && l.audible(); });
+  bank[at].enter(lead != bank.end() ? &*lead : nullptr);
 }
 
 void ToneGenerator::setCustom(int layer, const WaveTable* table) {
   if (layer < 0 || layer >= ToneScene::kLayers) return;
-  banks_[static_cast<size_t>(active_)][static_cast<size_t>(layer)].setCustom(table);
+  const auto at = static_cast<size_t>(layer);
+  if (waiting_) next_.custom[at] = table;
+  else banks_[static_cast<size_t>(active_)][at].setCustom(table);
+}
+
+bool ToneGenerator::uses(const void* table) const {
+  const auto in = [&](const Bank& bank) { return std::any_of(bank.begin(), bank.end(), [&](const ToneLayer& l) { return l.uses(table); }); };
+  if (in(banks_[static_cast<size_t>(active_)]) || (cross_ < 1.0f && in(banks_[static_cast<size_t>(active_ ^ 1)]))) return true;
+  return waiting_ && std::find(next_.custom.begin(), next_.custom.end(), table) != next_.custom.end();
 }
 
 void ToneGenerator::loadScene(const ToneScene& scene) {
+  if (cross_ < 1.0f && power_ > 0.0f) {
+    // Os dois bancos ainda soam, e tomar o lugar de um daria um estalo: a cena espera a passagem acabar, e só a última pedida entra.
+    next_ = scene;
+    waiting_ = true;
+    return;
+  }
+  enter(scene);
+}
+
+void ToneGenerator::enter(const ToneScene& scene) {
+  waiting_ = false;
   active_ ^= 1;
   auto& bank = banks_[static_cast<size_t>(active_)];
   float sum = 0.0f;
@@ -440,6 +498,8 @@ void ToneGenerator::loadScene(const ToneScene& scene) {
 
 void ToneGenerator::play(bool on) {
   if (on && !playing_ && power_ <= 0.0f) {
+    if (waiting_) enter(next_);
+    cross_ = 1.0f;  // a passagem que o silêncio interrompeu não continua
     auto& bank = banks_[static_cast<size_t>(active_)];
     for (size_t i = 0; i < bank.size(); ++i) bank[i].restart(i + 1);
   }
@@ -469,7 +529,7 @@ void ToneGenerator::render(const MixBus& bus, int n) {
   const float a = smoothstep(before) * levelBefore, b = smoothstep(power_) * static_cast<float>(level_.value());
 
   const float crossBefore = cross_;
-  cross_ = std::min(1.0f, cross_ + static_cast<float>(n) / (kCrossSeconds * kSampleRateF));
+  cross_ = std::min(1.0f, cross_ + static_cast<float>(n) / ((waiting_ ? kHurrySeconds : kCrossSeconds) * kSampleRateF));
   const auto on = static_cast<size_t>(active_), off = static_cast<size_t>(active_ ^ 1);
   renderBank(banks_[on], bus, n, a * std::sin(crossBefore * static_cast<float>(kPi) * 0.5f),
              b * std::sin(cross_ * static_cast<float>(kPi) * 0.5f), norm_[on]);
@@ -477,6 +537,7 @@ void ToneGenerator::render(const MixBus& bus, int n) {
     renderBank(banks_[off], bus, n, a * std::cos(crossBefore * static_cast<float>(kPi) * 0.5f),
                b * std::cos(cross_ * static_cast<float>(kPi) * 0.5f), norm_[off]);
   }
+  if (waiting_ && cross_ >= 1.0f) enter(next_);
 }
 
 }  // namespace ressoa

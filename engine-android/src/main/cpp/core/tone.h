@@ -93,6 +93,8 @@ class ToneLayer {
   void set(int id, float value);
   void setCustom(const WaveTable* table);
   void restart(uint64_t seed);
+  // Entra no meio do som. `lead` já soa: varredura, vibrato e tremolo das ondas de um mesmo som andam juntos.
+  void enter(const ToneLayer* lead);
   void render(const MixBus& bus, int n, float norm, float normStep, const Guard& guard);
   bool audible() const { return p_[kOn] > 0.5f || gate_.value() > 1.0e-5; }
   bool on() const { return p_[kOn] > 0.5f; }
@@ -103,27 +105,36 @@ class ToneLayer {
   float side() const { return ampL_ + ampR_ > 1.0e-6f ? (ampR_ - ampL_) / std::max(ampL_, ampR_) : 0.0f; }
   Wave wave() const { return now_.wave; }
   float loudness() const;
-  const WaveTable* custom() const { return custom_; }
+  bool uses(const void* table) const {
+    return table == custom_ || table == now_.table || (fade_ > 0.0f && table == before_.table);
+  }
 
  private:
   static constexpr int kChunk = 16;
-  struct Source { Wave wave = Wave::Sine; const WaveTable* table = nullptr; };
+  struct Source {
+    Wave wave = Wave::Sine;
+    const WaveTable* table = nullptr;
+    bool operator==(const Source&) const = default;
+  };
 
   void beginChunk(const Guard& guard);
   void trigger();
   float draw(int which) const;
   float sample(const Source& s, double phase, float width);
   float noise(Wave w);
-  Source sourceFor(Wave w) const;
+  Source wanted() const;
+  void follow();
+  void settle();
 
   LayerParams p_ = defaultLayerParams();
   const WaveTable* custom_ = nullptr;
   Source now_, before_;
-  float fade_ = 0.0f;  // 1 logo depois de trocar de onda, 0 quando só a nova soa
+  float fade_ = 0.0f;   // 1 logo depois de trocar de onda, 0 quando só a nova soa
+  bool fresh_ = true;   // ainda não soou desde que começou: nada a suavizar
   Rng rng_;
 
   Smoothed logHz_{0.012f}, gate_{0.050f}, gain_{0.020f}, pan_{0.020f}, width_{0.020f};
-  Smoothed vibDepth_{0.020f}, tremDepth_{0.020f}, filterLog_{0.015f}, transpose_{0.012f}, makeup_{0.020f};
+  Smoothed vibDepth_{0.020f}, tremDepth_{0.020f}, filterLog_{0.015f}, transpose_{0.012f}, makeup_{0.020f}, spared_{0.020f, 1.0};
   double hz_ = 60.0;
   double phase_ = 0.0, fmPhase_ = 0.0, ringPhase_ = 0.0;
   double inc_ = 0.0, incStep_ = 0.0;
@@ -131,6 +142,7 @@ class ToneLayer {
   float widthNow_ = 0.5f;
   int left_ = 0;
   double seconds_ = 0.0;
+  double sweepPos_ = 0.0;  // em passadas inteiras: mudar o tempo de uma passada não tira a altura do lugar
   double vibPos_ = 0.0, vib2Pos_ = 0.0, tremPos_ = 0.0, trem2Pos_ = 0.0, filterPos_ = 0.0;
   // níveis da tabela escolhidos para este pedaço
   WaveTable::Level la_, lb_, pa_, pb_;
@@ -164,6 +176,8 @@ class ToneGenerator {
   // Em caixa externa a subida é mais longa: dá tempo de tirar a mão do volume.
   void setRampSeconds(float on) { powerOn_ = std::clamp(on, 0.02f, 5.0f); }
   void render(const MixBus& bus, int n);
+  // Falso quando a onda desenhada não soa mais, nem na passagem de uma cena para outra: só então ela pode ser apagada.
+  bool uses(const void* table) const;
   bool playing() const { return playing_; }
   bool silent() const { return !playing_ && power_ <= 0.0f; }
   double mainHz() const { return banks_[active_][0].hz(); }
@@ -172,12 +186,15 @@ class ToneGenerator {
 
  private:
   using Bank = std::array<ToneLayer, ToneScene::kLayers>;
+  void enter(const ToneScene& scene);
   void renderBank(Bank& bank, const MixBus& bus, int n, float from, float to, float& norm);
 
   std::array<Bank, 2> banks_;
   std::array<float, 2> norm_{1.0f, 1.0f};
   int active_ = 0;
   float cross_ = 1.0f;  // 1: só o banco ativo soa
+  ToneScene next_;      // pedida enquanto a anterior ainda saía
+  bool waiting_ = false;
   bool playing_ = false;
   float power_ = 0.0f;  // posição na rampa de liga e desliga
   float powerOn_ = 0.350f;

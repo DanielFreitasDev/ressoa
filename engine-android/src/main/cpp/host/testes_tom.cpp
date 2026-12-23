@@ -254,27 +254,191 @@ CASO("quatro ondas somadas não estouram nem chamam o limitador") {
   CONFERE(pico <= 0.8661f, "pico %.3f", static_cast<double>(pico));
 }
 
-CASO("trocar de onda e de cena com o som ligado não estala") {
+namespace {
+
+// Uma cena de uma onda só.
+void trocaCena(Engine& e, double hz, double ganho = 1.0) {
+  auto cena = std::make_unique<ToneScene>();
+  for (auto& camada : cena->layers) camada = defaultLayerParams();
+  cena->layers[0][kOn] = 1.0f;
+  cena->layers[0][kFreq] = static_cast<float>(hz);
+  cena->layers[0][kGain] = static_cast<float>(ganho);
+  Command c;
+  c.type = Cmd::ToneScene;
+  c.ptr = cena.get();
+  if (e.post(c)) (void)cena.release();
+}
+
+// Um ciclo com a fundamental e um harmônico, como quem desenha a onda com o dedo.
+void desenha(Engine& e, int camada, double fundamental, double harmonico, int qual = 2) {
+  std::array<float, 256> ciclo{};
+  for (size_t i = 0; i < ciclo.size(); ++i) {
+    const double x = kTwoPi * static_cast<double>(i) / static_cast<double>(ciclo.size());
+    ciclo[i] = static_cast<float>(fundamental * std::sin(x) + harmonico * std::sin(qual * x));
+  }
+  auto tabela = WaveTable::fromCycle(ciclo.data(), static_cast<int>(ciclo.size()));
+  Command c;
+  c.type = Cmd::ToneWave;
+  c.a = camada;
+  c.ptr = tabela.get();
+  if (e.post(c)) (void)tabela.release();
+}
+
+}  // namespace
+
+CASO("trocar de cena com o som ligado não estala") {
   auto e = std::make_unique<Engine>();
   semProtecao(*e);
   param(*e, 0, kFreq, 60.0);
   toca(*e, true);
   Sinal s;
   grava(*e, s, 0.6);
-  for (int i = 0; i < 3; ++i) {
-    auto* cena = new ToneScene();
-    for (auto& camada : cena->layers) camada = defaultLayerParams();
-    cena->layers[0][kOn] = 1.0f;
-    cena->layers[0][kFreq] = i == 1 ? 60.0f : 45.0f;
+  for (const double hz : {45.0, 60.0, 45.0}) {
+    trocaCena(*e, hz);
+    grava(*e, s, 0.3);
+  }
+  const double pior = medidas::acimaDe(s.l, 10000.0);
+  std::printf("  pior janela: %.1f dBFS\n", pior);
+  CONFERE(pior < -80.0, "%.1f dBFS", pior);
+}
+
+CASO("cena pedida no meio da passagem de outra não estala, e a última é a que fica") {
+  double pior = -200.0;
+  for (const double intervalo : {0.008, 0.020, 0.040, 0.060, 0.080, 0.100, 0.120, 0.140}) {
+    auto e = std::make_unique<Engine>();
+    semProtecao(*e);
+    trocaCena(*e, 100.0, 0.5);
+    toca(*e, true);
+    Sinal s;
+    grava(*e, s, 0.6);
+    for (const double hz : {150.0, 200.0, 130.0, 170.0}) {
+      trocaCena(*e, hz, 0.5);
+      grava(*e, s, intervalo);
+    }
+    // Um ajuste logo depois do pedido vale para a cena que ainda espera.
+    param(*e, 0, kFreq, 180.0);
+    const size_t de = s.l.size();
+    grava(*e, s, 0.7);
+    pior = std::max(pior, medidas::acimaDe(s.l, 10000.0));
+    const auto m = medidas::ajusta(s.l, 180.0, de + 14400, s.l.size());
+    CONFERE(std::abs(m.hz - 180.0) < 0.01 && db(m.resto) < -80.0, "a cada %.0f ms ficou em %.2f Hz, resto %.1f dB", intervalo * 1000, m.hz,
+            db(m.resto));
+  }
+  std::printf("  pior janela: %.1f dBFS\n", pior);
+  CONFERE(pior < -80.0, "%.1f dBFS", pior);
+}
+
+CASO("desenhar a onda com o som ligado não estala, e o último desenho é o que fica") {
+  for (const int quadros : {384, 768, 4800}) {
+    auto e = std::make_unique<Engine>();
+    semProtecao(*e);
+    param(*e, 0, kFreq, 80.0);
+    param(*e, 0, kGain, 0.5);
+    param(*e, 0, kWave, static_cast<double>(Wave::Custom));
+    desenha(*e, 0, 0.9, 0.0);
+    toca(*e, true);
+    Sinal s;
+    grava(*e, s, 0.6);
+    for (int i = 1; i <= 24; ++i) {
+      desenha(*e, 0, 0.9 - 0.03 * i, 0.03 * i);
+      grava(*e, s, quadros / kSampleRate);
+    }
+    grava(*e, s, 0.7);
+    const double pior = medidas::acimaDe(s.l, 10000.0);
+    const double um = medidas::amplitudeEm(s.l, 80.0, s.l.size() - 24000, s.l.size());
+    const double dois = medidas::amplitudeEm(s.l, 160.0, s.l.size() - 24000, s.l.size());
+    std::printf("  a cada %3d ms: pior janela %.1f dBFS, harmônico em %.3f da fundamental\n", quadros / 48, pior, dois / um);
+    CONFERE(pior < -80.0, "a cada %d ms: %.1f dBFS", quadros / 48, pior);
+    CONFERE(std::abs(dois / um - 0.72 / 0.18) < 0.05, "ficou em %.3f", dois / um);
+  }
+}
+
+CASO("desenho trocado com o som parado, ou com a onda desligada, começa sozinho, sem nada do anterior") {
+  // O de antes já pode ter sido apagado: misturá-lo no começo leria memória solta, além de soar errado.
+  for (const bool desligada : {false, true}) {
+    auto e = std::make_unique<Engine>();
+    semProtecao(*e);
+    Command rampa;
+    rampa.type = Cmd::ToneRamp;
+    rampa.x = 0.02;
+    e->post(rampa);
+    param(*e, 0, kFreq, 400.0);
+    param(*e, 0, kWave, static_cast<double>(Wave::Custom));
+    desenha(*e, 0, 0.0, 0.9, 3);
+    toca(*e, true);
+    Sinal s;
+    grava(*e, s, 0.5);
+    if (desligada) param(*e, 0, kOn, 0.0);
+    else toca(*e, false);
+    grava(*e, s, 0.5);
+    desenha(*e, 0, 0.9, 0.0);
+    grava(*e, s, 1.0);
+    const size_t de = s.l.size() + static_cast<size_t>(Limiter::kLatency);
+    if (desligada) param(*e, 0, kOn, 1.0);
+    else toca(*e, true);
+    grava(*e, s, 0.1);
+    const double novo = medidas::amplitudeEm(s.l, 400.0, de, de + 1200), velho = medidas::amplitudeEm(s.l, 1200.0, de, de + 1200);
+    std::printf("  %s: nos primeiros 25 ms, o anterior em %.5f do novo\n", desligada ? "onda desligada" : "som parado", velho / novo);
+    CONFERE(novo > 0.01 && velho < 0.02 * novo, "anterior em %.4f, novo em %.4f", velho, novo);
+  }
+}
+
+CASO("ligar e desligar a proteção com um grave soando não estala") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 40.0);
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 0.6);
+  for (const double limite : {60.0, 0.0, 150.0, 0.0}) {
     Command c;
-    c.type = Cmd::ToneScene;
-    c.ptr = cena;
+    c.type = Cmd::Guard;
+    c.a = limite > 0.0 ? 1 : 0;
+    c.x = limite;
     e->post(c);
     grava(*e, s, 0.3);
   }
   const double pior = medidas::acimaDe(s.l, 10000.0);
   std::printf("  pior janela: %.1f dBFS\n", pior);
   CONFERE(pior < -80.0, "%.1f dBFS", pior);
+}
+
+CASO("onda que entra no meio de uma varredura com vibrato anda junto com as outras, e mexer no vibrato não a recomeça") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  for (int camada = 0; camada < 2; ++camada) {
+    param(*e, camada, kFreq, 100.0 * (1.0 + 0.5 * camada));
+    param(*e, camada, kGain, 0.4);
+    param(*e, camada, kSweepFrom, 100.0 * (1.0 + 0.5 * camada));
+    param(*e, camada, kSweepTo, 800.0 * (1.0 + 0.5 * camada));
+    param(*e, camada, kSweepTime, 4.0);
+    param(*e, camada, kSweepMode, static_cast<double>(SweepMode::PingPong));
+    param(*e, camada, kVibRate, 5.0);
+    param(*e, camada, kVibDepth, 1.0);
+  }
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 1.37);
+  param(*e, 1, kOn, 1.0);
+  double pior = 0.0, antes = 0.0, salto = 0.0;
+  for (int i = 0; i < 100; ++i) {
+    if (i == 50) {
+      param(*e, 0, kVibDepth, 0.9);
+      param(*e, 1, kVibDepth, 0.9);
+    }
+    grava(*e, s, 0.008);  // o intervalo entre duas fotografias
+    Snapshot foto;
+    e->snapshotAt(e->frames() + Limiter::kLatency, foto);
+    if (i < 5 || foto.count < 2) continue;  // a onda nova ainda abre
+    const double hz = static_cast<double>(foto.items[0].hz);
+    pior = std::max(pior, std::abs(std::log2(static_cast<double>(foto.items[1].hz) / hz / 1.5)) * 1200.0);
+    if (antes > 0.0) salto = std::max(salto, std::abs(std::log2(hz / antes)) * 1200.0);
+    antes = hz;
+  }
+  std::printf("  pior distância da quinta: %.4f cents; maior passo da altura em 8 ms: %.1f cents\n", pior, salto);
+  CONFERE(pior < 0.1, "%.3f cents", pior);
+  // O vibrato anda até 25 cents nesse tempo, e a varredura, 7. Recomeçar saltaria oitavas.
+  CONFERE(salto < 35.0, "%.1f cents", salto);
 }
 
 // Toca uma cena montada à mão, com o som ligado do começo.
