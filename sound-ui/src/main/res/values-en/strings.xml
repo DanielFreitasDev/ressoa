@@ -4,4 +4,6 @@
     <string name="mini_play">Play</string>
     <string name="mini_pause">Pause</string>
     <string name="mini_next">Next song</string>
+    <string name="tape_ribbon">Place in the song</string>
+    <string name="tape_time">%1$s of %2$s</string>
 </resources>

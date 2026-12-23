@@ -1,0 +1,52 @@
+package app.ressoa.sound.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaType
+import app.ressoa.design.Ribbon
+import app.ressoa.design.SongShape
+import app.ressoa.playback.SongDeck
+
+/** A fita da música aberta em [deck], com o tempo dos dois lados. */
+@Composable
+fun DeckTape(deck: SongDeck, glow: State<Color>, modifier: Modifier = Modifier) {
+    val english = Ressoa.english
+    val state by deck.state.collectAsStateWithLifecycle()
+    // Mexer no volume troca a música, mas não as notas: a fita só muda quando ela é compilada de novo.
+    val shape = remember(state.compiled, english) {
+        state.song?.let { SongShape.of(it, english) } ?: SongShape(FloatArray(1), FloatArray(1), emptyList())
+    }
+    val total = remember(state.compiled) { state.song?.seconds ?: 0.0 }
+    val place = deck.place.collectAsStateWithLifecycle()
+    val second = { place.value.seconds.coerceIn(0.0, total).toInt() }
+    Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Clock(second)
+        Ribbon(
+            shape, { if (total > 0) (place.value.seconds / total).toFloat() else 0f }, { deck.seek(it * total) }, { glow.value },
+            stringResource(R.string.tape_ribbon), stringResource(R.string.tape_time, clock(second()), clock(total.toInt())),
+            Modifier.weight(1f),
+        )
+        Text(clock(total.toInt()), style = RessoaType.narrow, color = Ressoa.material.resting, maxLines = 1)
+    }
+}
+
+/** Só este texto recompõe a cada segundo. */
+@Composable
+private fun Clock(seconds: () -> Int) = Text(clock(seconds()), style = RessoaType.narrow, color = Ressoa.material.grain, maxLines = 1)
+
+/** Minutos e segundos: 1:05. */
+fun clock(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)
