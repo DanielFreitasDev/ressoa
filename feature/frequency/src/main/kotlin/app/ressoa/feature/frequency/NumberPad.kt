@@ -3,6 +3,7 @@ package app.ressoa.feature.frequency
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,17 +35,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import app.ressoa.design.HzNumber
 import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.engine.ToneSettings
+import app.ressoa.visual.android.rememberStageIsland
+import app.ressoa.visual.android.stageIsland
 import java.text.DecimalFormatSymbols
 
 /** Digitação direta, com até duas casas. As teclas ficam onde estavam a roda e o botão, ao alcance do polegar. */
 @Composable
-internal fun NumberPad(current: Double, accent: State<Color>, onCancel: () -> Unit, onDone: (Double) -> Unit) {
+internal fun NumberPad(current: Double, accent: State<Color>, panel: Modifier, onCancel: () -> Unit, onDone: (Double) -> Unit) {
     val m = Ressoa.material
     val locale = LocalConfiguration.current.locales[0]
     val comma = remember(locale) { DecimalFormatSymbols.getInstance(locale).decimalSeparator }
@@ -88,31 +92,47 @@ internal fun NumberPad(current: Double, accent: State<Color>, onCancel: () -> Un
             },
     ) {
         val shown = typed.ifEmpty { formatHz(current, locale) }
-        Column(Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" }) {
-            // Enquanto nada foi digitado, o valor atual aparece apagado: digitar começa do zero.
-            val ink = remember(typed.isEmpty(), m) { mutableStateOf(m.resting) }
-            HzNumber({ shown }, { value?.coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ) ?: current }, if (typed.isEmpty()) ink else accent, m.resting, height = 82.dp)
-            Text(stringResource(R.string.freq_type_title), style = RessoaType.readout, color = if (typed.isEmpty() || valid) m.resting else m.warning)
+        // Enquanto nada foi digitado, o valor atual aparece apagado: digitar começa do zero.
+        val ink = remember(typed.isEmpty(), m) { mutableStateOf(m.resting) }
+        val island = rememberStageIsland()
+        HzNumber(
+            { shown }, { value?.coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ) ?: current }, if (typed.isEmpty()) ink else accent, m.resting,
+            Modifier.padding(horizontal = 20.dp).stageIsland(island).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" },
+            82.dp, island::resize,
+        )
+        Column(panel) {
+            Text(
+                stringResource(R.string.freq_type_title), Modifier.padding(horizontal = 20.dp), style = RessoaType.readout,
+                color = if (typed.isEmpty() || valid) m.resting else m.warning,
+            )
+            Keys(comma, ::press, onDelete = { typed = typed.dropLast(1) }, ::done)
         }
-        val rows = listOf("123", "456", "789")
-        Column(Modifier.padding(16.dp, 14.dp, 16.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            rows.forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { c -> PadKey(c.toString(), Modifier.weight(1f)) { press(c) } }
+    }
+}
+
+@Composable
+private fun Keys(comma: Char, onPress: (Char) -> Unit, onDelete: () -> Unit, onDone: () -> Unit) {
+    // As cinco fileiras dividem a altura que houver: deitado, nenhuma fica espremida.
+    BoxWithConstraints(Modifier.padding(16.dp, 14.dp, 16.dp, 12.dp)) {
+        val key = Modifier.height(if (constraints.hasBoundedHeight) min(50.dp, (maxHeight - GAP * 4) / 5) else 50.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+            listOf("123", "456", "789").forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                    row.forEach { c -> PadKey(c.toString(), key.weight(1f)) { onPress(c) } }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PadKey(comma.toString(), Modifier.weight(1f)) { press(comma) }
-                PadKey("0", Modifier.weight(1f)) { press('0') }
-                RepeatKey(
-                    "", stringResource(R.string.freq_type_clear), { typed = typed.dropLast(1) }, Modifier.weight(1f).height(50.dp), icon = RessoaIcons.Backspace,
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                PadKey(comma.toString(), key.weight(1f)) { onPress(comma) }
+                PadKey("0", key.weight(1f)) { onPress('0') }
+                RepeatKey("", stringResource(R.string.freq_type_clear), onDelete, key.weight(1f), icon = RessoaIcons.Backspace)
             }
-            RepeatKey(stringResource(R.string.freq_type_done), stringResource(R.string.freq_type_done), ::done, Modifier.fillMaxWidth().height(50.dp))
+            RepeatKey(stringResource(R.string.freq_type_done), stringResource(R.string.freq_type_done), onDone, key.fillMaxWidth())
         }
     }
 }
 
 @Composable
 private fun PadKey(label: String, modifier: Modifier, onPress: () -> Unit) =
-    RepeatKey(label, label, onPress, modifier.height(50.dp), RessoaType.material.titleLarge)
+    RepeatKey(label, label, onPress, modifier, RessoaType.material.titleLarge)
+
+private val GAP = 8.dp

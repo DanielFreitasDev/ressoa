@@ -72,6 +72,8 @@ fun FrequencyWheel(
     modifier: Modifier = Modifier,
     height: Dp = 74.dp,
     octaveWidth: Dp = 210.dp,
+    /** Altura que o som tem agora, quando ele anda sozinho: a roda gira junto. Nulo com o som parado em uma frequência. */
+    live: () -> Double? = { null },
 ) {
     val m = Ressoa.material
     val haptic = LocalHapticFeedback.current
@@ -115,7 +117,7 @@ fun FrequencyWheel(
                 orientation = Orientation.Horizontal,
                 startDragImmediately = motion?.isActive == true,
                 state = rememberDraggableState { dx -> turn(position - dx / octavePixels) },
-                onDragStarted = { motion?.cancel(); held = true },
+                onDragStarted = { motion?.cancel(); held = true; live()?.let { position = log2(it) } },
                 onDragStopped = { velocity ->
                     held = false
                     motion = scope.launch {
@@ -148,7 +150,8 @@ fun FrequencyWheel(
                     drawRect(shade)
                     drawLine(m.groove, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
                     drawLine(m.groove, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-                    drawScale(m, position, radius, octave) { exponent, digit ->
+                    val shown = if (held) position else live()?.let { log2(it.coerceAtLeast(ToneSettings.MIN_HZ)) } ?: position
+                    drawScale(m, shown, radius, octave) { exponent, digit ->
                         labels.getOrPut(exponent * 10 + digit) { measurer.measure(scaleLabel(exponent, digit), RessoaType.tiny) }
                     }
                     drawNeedle(notch, accent.value)
@@ -175,6 +178,9 @@ private inline fun DrawScope.drawScale(m: Material, position: Double, radius: Fl
         drawLine(ink, Offset(x, size.height - length), Offset(x, size.height - 1f), fine * if (tick.rank == 0) 1.6f else 1f)
         if (tick.rank == 0 && near > 0.35f) {
             val text = label(exponent, tick.digit)
+            // Com letra grande, os números do fim da década se encostariam: some o que não couber antes do vizinho.
+            val next = if (tick.digit == 9) label(exponent + 1, 1) else label(exponent, tick.digit + 1)
+            if (tick.digit > 1 && (text.size.width + next.size.width) / 2f + 5.dp.toPx() > octave * log2((tick.digit + 1f) / tick.digit)) continue
             drawText(text, ink.copy(alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f)), Offset(x - text.size.width / 2f, size.height * 0.24f))
         }
     }

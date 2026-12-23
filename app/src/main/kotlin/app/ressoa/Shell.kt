@@ -57,10 +57,12 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.RessoaType
 import app.ressoa.feature.frequency.FrequencyScreen
-import app.ressoa.feature.frequency.rememberAccent
+import app.ressoa.feature.frequency.rememberFrequencyGlow
 import app.ressoa.feature.frequency.stageTouch
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
+import app.ressoa.visual.android.StageEdge
+import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
 import kotlinx.serialization.Serializable
 
@@ -89,8 +91,7 @@ fun RessoaRoot(container: AppContainer) {
 private fun Shell(container: AppContainer) {
     val backStack = rememberNavBackStack(FrequencyKey)
     var full by rememberSaveable { mutableStateOf(false) }
-    val playing by container.hub.tonePlaying.collectAsStateWithLifecycle()
-    val accent = rememberAccent(playing, container.frequency.voice.hz)
+    val glow = rememberFrequencyGlow(container.frequency)
     val area = areas.indexOf(backStack.lastOrNull { it in areas }).coerceAtLeast(0)
     val tabs = listOf(
         AreaTab(stringResource(R.string.area_frequency), RessoaIcons.Frequency),
@@ -119,7 +120,7 @@ private fun Shell(container: AppContainer) {
                     popTransitionSpec = { crossfade() },
                     predictivePopTransitionSpec = { crossfade() },
                     entryProvider = entryProvider {
-                        entry<FrequencyKey> { FrequencyScreen(container.frequency, onFullScreen = { full = true }) }
+                        entry<FrequencyKey> { FrequencyScreen(container.frequency, glow, onFullScreen = { full = true }, onToNote = {}) }
                         entry<NotesKey> { Spacer(Modifier.fillMaxSize()) }
                         entry<CreateKey> { Spacer(Modifier.fillMaxSize()) }
                         entry<SongsKey> { Spacer(Modifier.fillMaxSize()) }
@@ -128,7 +129,7 @@ private fun Shell(container: AppContainer) {
             }
             if (vertical) {
                 Row(Modifier.fillMaxSize()) {
-                    AreaBar(tabs, area, ::open, accent, vertical = true)
+                    AreaBar(tabs, area, ::open, glow.color, vertical = true)
                     Column(Modifier.weight(1f)) {
                         TopBar()
                         screen(Modifier.weight(1f).fillMaxWidth())
@@ -138,7 +139,7 @@ private fun Shell(container: AppContainer) {
                 Column(Modifier.fillMaxSize()) {
                     TopBar()
                     screen(Modifier.weight(1f).fillMaxWidth())
-                    AreaBar(tabs, area, ::open, accent)
+                    AreaBar(tabs, area, ::open, glow.color)
                 }
             }
         }
@@ -152,10 +153,13 @@ private fun crossfade(): ContentTransform = fadeIn(tween(200)) togetherWith fade
 private fun TopBar() {
     val m = Ressoa.material
     Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Ressoa", style = RessoaType.wordmark, color = m.grain)
+        // A areia desvia do nome e dos botões até a borda de cima, para nada passar por baixo deles.
+        Text("Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START), style = RessoaType.wordmark, color = m.grain)
         Spacer(Modifier.weight(1f))
-        TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) {}
-        TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) {}
+        Row(Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.END)) {
+            TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) {}
+            TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) {}
+        }
     }
 }
 
