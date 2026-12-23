@@ -349,7 +349,7 @@ object HouseScores {
             "tema" to SPARK,
             "tema2" to SPARK.vary(2 to "b4:2 c5:4 r:2 f4:2 r:2 g4:2 ab4:2", 6 to "b4:2 c5:4 f5:2 ab5:6 g5:2", 8 to "ab4:3 g4:3 f4:8 r:2"),
             "alarme" to ALARM,
-            "alarme2" to ALARM.vary(2 to "bb4:6 db5:6 r:4", 6 to "bb5:6 db6:6 ab5:4", 8 to "ab4:4 g4:4 f4:8"),
+            "alarme2" to ALARM.vary(2 to "bb4:6 db5:6 r:4", 6 to "bb5:6 db6:6 ab5:4", 8 to "f5:4 ab5:4 f5:8"),
             "gancho" to SPARK_DROP,
             "gancho2" to SPARK_DROP.vary(
                 2 to "f5:1 r:1 f5:1 r:1 f5:1 r:1 c5:2 ab5:4 f5:4", 6 to "f5:1 r:1 f5:1 r:1 bb5:1 r:1 db6:6 r:4",
@@ -364,7 +364,7 @@ object HouseScores {
                 1 to "f5:1 f5:1 r:1 f5:1 c5:2 r:1 db5:1 c5:2 ab4:2 c5:2 f5:2", 2 to "ab5:1 r:1 ab5:1 r:1 ab5:1 ab5:1 bb5:2 c6:4 ab5:4",
                 3 to "eb5:1 eb5:1 r:1 eb5:1 c5:2 r:1 db5:1 c5:2 ab4:2 c5:2 eb5:2", 4 to "c5:1 c5:1 c5:1 r:1 e5:1 r:1 g5:6 e5:2 g5:2",
                 6 to "f5:1 f5:1 f5:1 r:1 bb5:1 r:1 db6:6 bb5:4",
-                7 to "c6:3 g5:3 e5:4 c5:2 e5:4", 8 to "ab5:1 ab5:1 r:1 g5:1 r:2 f5:8 r:2",
+                7 to "c6:3 g5:3 e5:4 c5:2 e5:4", 8 to "f5:1 f5:1 r:1 ab5:1 r:2 c6:8 r:2",
             ),
             "fim" to "f4:2 r:1 f4:1 ab4:2 r:1 g4:1 f4:2 r:2 c5:2 r:2 | b4:2 c5:6 r:8 | e4:3 g4:3 c5:6 r:4 | f4:16",
         ),
@@ -390,7 +390,7 @@ object HouseScores {
                 use(Role.SUB, "sub", ".. 1111 .. 1111 .... .. 1111 1111 11"),
                 use(Role.HARMONY, "square", ".. ..11 .. ..11 ..33 33 1111 ..22 ..", "x..x..x.........",
                     "x.x...x..x......|x.x...x..x.xx...", "x-......x-......"),
-                use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .... ## mmxx xxxx ml"),
+                use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .... ## mmxx mmxx ml"),
                 riff("chip-arp", ".. .... .. .... .... 11 ..11 ..22 ..",
                     "f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 | " +
                         "f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 f5:1 db5:1 bb4:1 db5:1 | " +
@@ -402,7 +402,7 @@ object HouseScores {
                         "f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1 f5:1 c5:1 ab4:1 c5:1", "r:14 f6:1 c6:1 | r:16",
                     gain = -13f, pan = 0.45f),
                 use(Role.PAD, "synth-strings", ".. .... 11 .... 1111 11 11.. .... 1."),
-                double("supersaw", ".. .... .. .... .... .. .... 1111 ..", semitones = 0, gain = -4f),
+                double("supersaw", ".. .... .. .... .... .. .... ..11 ..", semitones = 0, gain = -4f),
             ) + fx("fx-riser", "fx-impact", "fx-sweep")
         },
         factPt = "No electro house quem canta é o baixo: um dente de serra distorcido, entre 125 e 135 batidas por minuto.",

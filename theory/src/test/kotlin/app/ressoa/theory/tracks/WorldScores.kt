@@ -292,11 +292,11 @@ object WorldScores {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
                 use(Role.DRUMS, Kit.TAMBORZAO.id, "lm mmmm # mmmm .. # xxxx xx xxxx ml"),
-                perc(Kit.BRAZIL, ".. ..mm . ..mm .. . mm.. mm mmmm m.", Drum.AGOGO_HIGH to "x..x............|x..x......x.....",
+                perc(Kit.BRAZIL, ".. ..mm . ..mm .. . ..mm mm mmmm m.", Drum.AGOGO_HIGH to "x..x............|x..x......x.....",
                     Drum.AGOGO_LOW to "......x...x..x..|......x......x..", Drum.CUICA_HIGH to "................|..............x.",
                     gain = -9f, pan = 0.35f),
                 use(Role.BASS, "bass-808", ".. 1111 . 1122 .. . 2222 11 2233 11"),
-                use(Role.HARMONY, "synth-brass", ".. .... . 1111 .. . 22.. 33 ..22 1.", "x..x..x.........|................",
+                use(Role.HARMONY, "synth-brass", ".. .... . 1111 .. . ..22 33 ..22 1.", "x..x..x.........|................",
                     "x..x..x.........|...x..x.....x...", "x-----x---......"),
                 riff("synth-choir", ".. ..11 . .... .1 1 ..11 .. 1111 ..", "r:12 g4+d5:1 r:1 g4+d5:1 r:1 | r:16", gain = -7f,
                     reverb = 0.15f, pan = -0.25f),

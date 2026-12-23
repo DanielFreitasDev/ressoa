@@ -374,14 +374,14 @@ object TechnoScores {
         layers = with(ClubStyles.TRANCE) {
             listOf(
                 use(Role.MELODY, "supersaw"),
-                use(Role.ARPEGGIO, "pluck", "1111 11 22 2222 ..11 22 33.. 3333 1.", "0123012301230123",
+                use(Role.ARPEGGIO, "pluck", "1111 11 22 ..22 ..11 22 33.. 3333 1.", "0123012301230123",
                     "0121012301210123|0121012301230321", "0213021302130213|0213021303210213"),
                 use(Role.HARMONY, "synth-choir", ".... .. .1 .... 1111 11 .... 2222 ..", "x---------------", "x-------x-------"),
                 use(Role.BASS, "bass-gallop", "..11 .. .. 1111 .... .. 1111 1111 22"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm .. ## mmmm .... ## xxxx xxxx ml"),
                 perc(Kit.TR909, ".... .. .. ..mm .... .. ..mm ..mm ..", Drum.RIDE to "..x...x...x...x.",
                     Drum.SNARE to "............o..o|.......o........", gain = -10f),
-                use(Role.PAD, "synth-strings", ".... 11 11 1111 1111 11 1111 ..11 11"),
+                use(Role.PAD, "synth-strings", ".... 11 11 ..11 1111 11 1111 ..11 11"),
                 double("lead-sharp", ".... .. .. .... .... .. 1111 ..11 ..", semitones = 0, gain = -7f),
                 riff(
                     "bell", "..11 .. .. .... 11.. .. .... ..11 .1",
