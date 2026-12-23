@@ -16,6 +16,8 @@ android {
         // O emulador mede com folga e serve para comparar versões. O número que vale sai do celular.
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
+    // O motor entra na versão final dele: é ela que o teste de carga mede.
+    buildTypes.configureEach { matchingFallbacks += "release" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -28,6 +30,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":engine-android"))
     implementation(libs.benchmark.macro)
     implementation(libs.test.ext)
     implementation(libs.test.runner)
