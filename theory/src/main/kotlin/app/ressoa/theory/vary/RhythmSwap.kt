@@ -63,14 +63,16 @@ internal object RhythmSwap {
         }
         while (i < bars.size) {
             val fit = fits.getValue(bars[i].meter.key())
-            val pair = fit.bars == 2 && i + 1 < bars.size && bars[i + 1].meter == bars[i].meter && bars[i + 1].whole
-            // Compasso que sobra sem par ocupa o compasso novo inteiro: no fim da música, soa como uma parada.
-            val group = if (pair) listOf(bars[i], bars[i + 1]) else listOf(bars[i])
-            val beats = if (pair) fit.beatsPerBar else fit.beatsPerBar * fit.bars
-            group.forEach { bar ->
+            val group = bars.drop(i).take(fit.bars).takeWhile { it.meter == bars[i].meter && (it === bars[i] || it.whole) }
+            val groupEnd = at + fit.bars * fit.beatsPerBar * Song.PPQ
+            group.forEachIndexed { k, bar ->
+                // Grupo incompleto, no fim da música ou antes de outra fórmula: o último compasso se alarga, como uma parada.
+                val alone = k == group.lastIndex && group.size < fit.bars
+                val beats = if (alone) fit.beatsPerBar * 2 else fit.beatsPerBar
                 pieces += bestStretch(bar, beats, at, barTicks, song, melody)
                 at += beats * Song.PPQ
             }
+            at = groupEnd
             i += group.size
         }
         val warp = TimeWarp(pieces)
@@ -106,15 +108,15 @@ internal object RhythmSwap {
     private fun fit(meter: MeterMark, bpm: Double, style: Style): Fit {
         val pulse = Pulse.of(meter)
         val seconds = meter.barTicks * 60.0 / Song.PPQ / bpm * style.stretch
-        val options = listOf(1, 2).flatMap { bars -> listOf(1, 2, 4).map { bars to style.beats * it } }
-            .filter { (bars, beats) -> beats % bars == 0 && (bars == 1 || pulse.count <= 3) }
+        val options = listOf(1, 2, 4).flatMap { bars -> listOf(1, 2, 4).map { bars to style.beats * it } }
+            .filter { (bars, beats) -> beats % bars == 0 && (bars == 1 || bars * pulse.count <= 12) }
         return options.map { (bars, beats) ->
             val ideal = beats * 60.0 / (seconds * bars)
             val real = ideal.coerceIn(style.slowest, style.fastest)
             val even = shareBeats(pulse.count, beats / bars).distinct().size == 1
             // Entre andamentos parecidos, ganha a divisão que menos mexe no desenho das notas.
             val scaled = abs(log2(beats.toDouble() / bars / pulse.count)) * 0.3
-            Fit(bars, beats / bars, real) to abs(ln(ideal / real)) * 4 + scaled + (if (even) 0.0 else 0.3) + (if (bars == 2) 0.15 else 0.0)
+            Fit(bars, beats / bars, real) to abs(ln(ideal / real)) * 4 + scaled + (if (even) 0.0 else 0.3) + 0.15 * log2(bars.toDouble())
         }.minBy { it.second }.first
     }
 

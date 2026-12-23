@@ -170,7 +170,8 @@ class VaryTest {
         val song = base.copy(chords = roots.mapIndexed { i, r -> base.chords[i].copy(chord = Chord(r, qualities[i])) })
         val expected = listOf(
             Chord(0, ChordQuality.MINOR7), Chord(2, ChordQuality.HALF_DIMINISHED), Chord(3, ChordQuality.MAJOR7),
-            Chord(5, ChordQuality.MINOR7), Chord(7, ChordQuality.DOMINANT7), Chord(8, ChordQuality.MAJOR7), Chord(11, ChordQuality.DIMINISHED7),
+            Chord(5, ChordQuality.MINOR7), Chord(7, ChordQuality.DOMINANT7), Chord(8, ChordQuality.MAJOR7),
+            Chord(11, ChordQuality.DIMINISHED7),
         )
         assertEquals(expected, song.vary(Variation(mode = ModeChange.MINOR)).chords.map { it.chord })
     }
