@@ -80,7 +80,9 @@ class PlaySoundTest {
             rig.run(2f)
             val top = rig.state.arc.bottom + 10
             val spots = rig.state.world.spots.map { it.x to it.y }
-            val places = spots.ifEmpty { List(8) { rig.width * (0.12f + 0.76f * (it * 0.37f % 1f)) to top + (rig.height - top) * (0.08f + 0.12f * it) } }
+            val places = spots.ifEmpty {
+                List(8) { rig.width * (0.12f + 0.76f * (it * 0.37f % 1f)) to top + (rig.height - top) * (0.08f + 0.12f * it) }
+            }
             places.map { (x, y) -> rig.loudness(x, y).also { rig.run(1.5f) } }.sorted()
         }
         val report = levels.entries.joinToString("\n") { (place, all) ->

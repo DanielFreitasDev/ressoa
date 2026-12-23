@@ -31,7 +31,9 @@ class PlayShots {
 
     private lateinit var state: PlayState
 
-    private fun shoot(name: String, place: Place, looks: List<Look> = this.looks, reduced: Boolean = false, act: ComposeTestRule.() -> Unit) =
+    private fun shoot(
+        name: String, place: Place, looks: List<Look> = this.looks, reduced: Boolean = false, act: ComposeTestRule.() -> Unit,
+    ) =
         shots.take(name, looks, settle = 48, act = {
             state.go(place)
             wait(400)
