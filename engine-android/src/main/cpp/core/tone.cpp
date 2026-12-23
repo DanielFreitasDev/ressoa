@@ -319,19 +319,7 @@ void ToneLayer::beginChunk(const Guard& guard) {
 float ToneLayer::noise(Wave w) {
   const float white = rng_.bipolar();
   if (w == Wave::WhiteNoise) return white;
-  if (w == Wave::PinkNoise) {  // soma de filtros de Paul Kellet: -3 dB por oitava, com erro abaixo de 0,1 dB
-    b0_ = 0.99886f * b0_ + white * 0.0555179f;
-    b1_ = 0.99332f * b1_ + white * 0.0750759f;
-    b2_ = 0.96900f * b2_ + white * 0.1538520f;
-    b3_ = 0.86650f * b3_ + white * 0.3104856f;
-    b4_ = 0.55000f * b4_ + white * 0.5329522f;
-    b5_ = -0.7616f * b5_ - white * 0.0168980f;
-    const float pink = b0_ + b1_ + b2_ + b3_ + b4_ + b5_ + b6_ + white * 0.5362f;
-    b6_ = white * 0.115926f;
-    return pink * 0.16f;
-  }
-  brown_ = brown_ * 0.9975f + white * 0.045f;  // o pequeno vazamento impede que o som se afaste do zero
-  return brown_;
+  return w == Wave::PinkNoise ? color_.pink(white) : color_.brown(white);
 }
 
 inline float ToneLayer::sample(const Source& s, double phase, float width) {

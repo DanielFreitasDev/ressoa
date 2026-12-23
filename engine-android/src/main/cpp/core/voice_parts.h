@@ -49,7 +49,7 @@ class NoiseSource {
 
  private:
   Rng rng_;
-  float b0_ = 0, b1_ = 0, b2_ = 0, b3_ = 0, b4_ = 0, b5_ = 0, b6_ = 0, brown_ = 0;  // memórias dos filtros de cor
+  NoiseColor color_;
   float held_ = 0.0f, until_ = 0.0f;
 };
 

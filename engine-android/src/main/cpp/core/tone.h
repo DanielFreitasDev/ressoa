@@ -145,8 +145,7 @@ class ToneLayer {
   float driveMean_ = 0.0f;
   enum class Env { Idle, Attack, Hold, Decay } stage_ = Env::Idle;
   float env_ = 0.0f, velocity_ = 1.0f, velocityTo_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f, semisTo_ = 0.0f, slide_ = 0.0f;
-  // ruído rosa e marrom
-  float b0_ = 0, b1_ = 0, b2_ = 0, b3_ = 0, b4_ = 0, b5_ = 0, b6_ = 0, brown_ = 0;
+  NoiseColor color_;
   Svf svf_;
   SvfCoefs coefs_;
 };

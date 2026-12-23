@@ -33,20 +33,10 @@ void NoiseSource::render(Wave kind, float perSecond, float* out, int n) {
   } else {
     for (int i = 0; i < n; ++i) out[i] = rng_.bipolar();
   }
-  if (kind == Wave::PinkNoise) {  // soma de filtros de Paul Kellet: -3 dB por oitava
-    for (int i = 0; i < n; ++i) {
-      const float white = out[i];
-      b0_ = 0.99886f * b0_ + white * 0.0555179f;
-      b1_ = 0.99332f * b1_ + white * 0.0750759f;
-      b2_ = 0.96900f * b2_ + white * 0.1538520f;
-      b3_ = 0.86650f * b3_ + white * 0.3104856f;
-      b4_ = 0.55000f * b4_ + white * 0.5329522f;
-      b5_ = -0.7616f * b5_ - white * 0.0168980f;
-      out[i] = (b0_ + b1_ + b2_ + b3_ + b4_ + b5_ + b6_ + white * 0.5362f) * 0.16f;
-      b6_ = white * 0.115926f;
-    }
+  if (kind == Wave::PinkNoise) {
+    for (int i = 0; i < n; ++i) out[i] = color_.pink(out[i]);
   } else if (kind == Wave::BrownNoise) {
-    for (int i = 0; i < n; ++i) out[i] = brown_ = brown_ * 0.9975f + out[i] * 0.045f;
+    for (int i = 0; i < n; ++i) out[i] = color_.brown(out[i]);
   }
 }
 

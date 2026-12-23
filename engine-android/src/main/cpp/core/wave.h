@@ -29,6 +29,28 @@ inline bool isNoise(Wave w) { return w == Wave::WhiteNoise || w == Wave::PinkNoi
 // Um ciclo da onda ideal: `phase` de 0 a 1, resultado de -1 a 1. `width` só vale para Pulse.
 double idealWave(Wave w, double phase, double width = 0.5);
 
+// A cor dos ruídos. A mesma conta serve à área Frequência, aos timbres e ao desenho do símbolo.
+class NoiseColor {
+ public:
+  // Soma de filtros de Paul Kellet: -3 dB por oitava, com erro abaixo de 0,1 dB.
+  float pink(float white) {
+    b0_ = 0.99886f * b0_ + white * 0.0555179f;
+    b1_ = 0.99332f * b1_ + white * 0.0750759f;
+    b2_ = 0.96900f * b2_ + white * 0.1538520f;
+    b3_ = 0.86650f * b3_ + white * 0.3104856f;
+    b4_ = 0.55000f * b4_ + white * 0.5329522f;
+    b5_ = -0.7616f * b5_ - white * 0.0168980f;
+    const float sum = b0_ + b1_ + b2_ + b3_ + b4_ + b5_ + b6_ + white * 0.5362f;
+    b6_ = white * 0.115926f;
+    return sum * 0.16f;
+  }
+  // -6 dB por oitava. O pequeno vazamento impede que o som se afaste do zero.
+  float brown(float white) { return brown_ = brown_ * 0.9975f + white * 0.045f; }
+
+ private:
+  float b0_ = 0, b1_ = 0, b2_ = 0, b3_ = 0, b4_ = 0, b5_ = 0, b6_ = 0, brown_ = 0;
+};
+
 // Tabela de um ciclo em vários níveis de detalhe. Cada nível guarda só os harmônicos que cabem abaixo de 22 kHz
 // na sua faixa de altura. Sem isso, os harmônicos que passam da metade da taxa de amostragem voltam dobrados
 // como frequências estranhas (aliasing), o chiado metálico das quadradas e serras baratas.

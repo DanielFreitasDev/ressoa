@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../core/engine.h"
+#include "../core/voice_parts.h"
 
 using namespace ressoa;
 
@@ -81,16 +82,17 @@ ENGINE(void, idealWave)(JNIEnv* env, jobject, jint wave, jfloat width, jfloatArr
   const jsize n = env->GetArrayLength(out);
   std::vector<float> data(static_cast<size_t>(n));
   if (isNoise(static_cast<Wave>(wave))) {
-    Rng rng(static_cast<uint64_t>(wave) * 77 + 5);
-    float slow = 0.0f, peak = 0.0f;
-    for (auto& v : data) {
-      const float white = rng.bipolar();
-      const float keep = wave == static_cast<int>(Wave::WhiteNoise) ? 0.0f : (wave == static_cast<int>(Wave::PinkNoise) ? 0.6f : 0.93f);
-      slow = slow * keep + white * (1.0f - keep);
-      v = slow;
-      peak = std::max(peak, std::abs(v));
-    }
-    for (auto& v : data) v /= std::max(peak, 1.0e-6f);
+    NoiseSource noise;
+    noise.start(static_cast<uint64_t>(wave) * 77 + 5);
+    // Os filtros mais lentos precisam de tempo para chegar ao nível deles.
+    std::vector<float> before(8192);
+    noise.render(static_cast<Wave>(wave), 0.0f, before.data(), static_cast<int>(before.size()));
+    noise.render(static_cast<Wave>(wave), 0.0f, data.data(), n);
+    // Um pedaço curto de ruído marrom fica longe do zero: o desenho mostra a forma, centrada e na altura toda.
+    float mean = 0.0f, peak = 1.0e-6f;
+    for (const float v : data) mean += v / static_cast<float>(n);
+    for (auto& v : data) peak = std::max(peak, std::abs(v -= mean));
+    for (auto& v : data) v /= peak;
   } else {
     for (jsize i = 0; i < n; ++i) {
       data[static_cast<size_t>(i)] = static_cast<float>(idealWave(static_cast<Wave>(wave), static_cast<double>(i) / (n - 1) * 0.999999, static_cast<double>(width)));
