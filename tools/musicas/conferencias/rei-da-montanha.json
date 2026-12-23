@@ -1,0 +1,113 @@
+{
+ "fonte": "032-rei-da-montanha",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "4",
+   "ate": "100",
+   "em": 1920,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "100",
+   "ate": "196",
+   "em": 48000,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "196",
+   "ate": "352",
+   "em": 94080,
+   "transpoe": -12
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "melodia",
+   "motivo": "a redução troca uma nota do tema, que aparece certa nos compassos iguais e na segunda fonte",
+   "de": 81600,
+   "ate": 81601
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a redução troca uma nota do tema, que aparece certa nos compassos iguais e na segunda fonte",
+   "de": 84960,
+   "ate": 84961
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a redução troca uma nota do tema, que aparece certa nos compassos iguais e na segunda fonte",
+   "de": 113520,
+   "ate": 113521
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a redução troca uma nota do tema, que aparece certa nos compassos iguais e na segunda fonte",
+   "de": 121200,
+   "ate": 121201
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a redução troca uma nota do tema, que aparece certa nos compassos iguais e na segunda fonte",
+   "de": 129840,
+   "ate": 129841
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 162180,
+   "ate": 162181
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 162240,
+   "ate": 162301
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 162640,
+   "ate": 162721
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 162720,
+   "ate": 162801
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 167440,
+   "ate": 167521
+  },
+  {
+   "tipo": "melodia",
+   "motivo": "a apojatura foi escrita em cima do tempo e atrasou o acorde; ele volta para junto da mão esquerda",
+   "de": 167520,
+   "ate": 167601
+  },
+  {
+   "tipo": "andamento",
+   "motivo": "a peça termina acelerando, sem ritardando"
+  }
+ ]
+}

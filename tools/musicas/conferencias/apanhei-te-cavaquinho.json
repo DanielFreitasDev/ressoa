@@ -1,0 +1,197 @@
+{
+ "fonte": "089-apanhei-te-cavaquinho",
+ "trechos": [
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "131/4",
+   "em": 1560,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/4",
+   "ate": "123/4",
+   "em": 17280,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "131/4",
+   "ate": "139/4",
+   "em": 31680,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "139/4",
+   "ate": "259/4",
+   "em": 32640,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "259/4",
+   "ate": "267/4",
+   "em": 47040,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "139/4",
+   "ate": "259/4",
+   "em": 48000,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "267/4",
+   "ate": "275/4",
+   "em": 62400,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/4",
+   "ate": "123/4",
+   "em": 63360,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "275/4",
+   "ate": "283/4",
+   "em": 77760,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "283/4",
+   "ate": "403/4",
+   "em": 78720,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "403/4",
+   "ate": "411/4",
+   "em": 93120,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "283/4",
+   "ate": "403/4",
+   "em": 94080,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "411/4",
+   "ate": "419/4",
+   "em": 108480,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "3/4",
+   "ate": "123/4",
+   "em": 109440,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "419/4",
+   "ate": "427/4",
+   "em": 123840,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a edição do IMS dá Mi menor; os acordes de dominante com Sol# e Ré# confundem o detector",
+   "em": 32640
+  },
+  {
+   "tipo": "tom",
+   "motivo": "a edição do IMS muda a armadura para Dó maior no trio; a melodia insiste no Mi",
+   "em": 78720
+  }
+ ]
+}

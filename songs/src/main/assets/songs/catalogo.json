@@ -1,0 +1,128 @@
+[
+ {
+  "numero": 1,
+  "id": "fur-elise",
+  "title": {
+   "pt": "Für Elise",
+   "en": "Für Elise"
+  },
+  "composer": "Ludwig van Beethoven",
+  "year": "1810",
+  "category": "classicos",
+  "curiosity": {
+   "pt": "A peça só foi publicada em 1867, cerca de 40 anos depois da morte de Beethoven.",
+   "en": "It was only published in 1867, about 40 years after Beethoven's death."
+  },
+  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
+  "seconds": 142,
+  "key": {
+   "tonic": 9,
+   "minor": true
+  }
+ },
+ {
+  "numero": 21,
+  "id": "primavera",
+  "title": {
+   "pt": "Primavera, 1º movimento",
+   "en": "Spring, 1st movement"
+  },
+  "composer": "Antonio Vivaldi",
+  "year": "1725",
+  "category": "classicos",
+  "curiosity": {
+   "pt": "Vivaldi publicou os concertos acompanhados de sonetos que descrevem o que a música quer evocar em cada estação.",
+   "en": "Vivaldi published the concertos with sonnets describing what each season's music evokes."
+  },
+  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n01a.krn)",
+  "seconds": 172,
+  "key": {
+   "tonic": 4,
+   "minor": false
+  }
+ },
+ {
+  "numero": 32,
+  "id": "rei-da-montanha",
+  "title": {
+   "pt": "Na Gruta do Rei da Montanha",
+   "en": "In the Hall of the Mountain King"
+  },
+  "composer": "Edvard Grieg",
+  "year": "1875",
+  "category": "classicos",
+  "curiosity": {
+   "pt": "A peça foi escrita para a peça de teatro Peer Gynt, de Henrik Ibsen.",
+   "en": "Grieg wrote it for Henrik Ibsen's play Peer Gynt."
+  },
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
+  "seconds": 138,
+  "key": {
+   "tonic": 11,
+   "minor": true
+  }
+ },
+ {
+  "numero": 53,
+  "id": "noite-feliz",
+  "title": {
+   "pt": "Noite Feliz",
+   "en": "Silent Night"
+  },
+  "composer": "Franz Xaver Gruber",
+  "year": "1818",
+  "category": "natal",
+  "curiosity": {
+   "pt": "Gruber compôs a melodia em 1818 para o poema de Joseph Mohr, pensada para vozes e violão.",
+   "en": "Gruber wrote the tune in 1818 for a poem by Joseph Mohr, meant for voices and guitar."
+  },
+  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/GruberFX/stille_nacht/stille_nacht.mid); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
+  "seconds": 138,
+  "key": {
+   "tonic": 10,
+   "minor": false
+  }
+ },
+ {
+  "numero": 64,
+  "id": "ciranda-cirandinha",
+  "title": {
+   "pt": "Ciranda, Cirandinha",
+   "en": "Ciranda, Cirandinha (Brazilian ring song)"
+  },
+  "composer": "Tradicional brasileiro",
+  "year": "tradicional (data desconhecida)",
+  "category": "brasil-infantil",
+  "curiosity": {
+   "pt": "A ciranda, dança de roda que dá nome à cantiga, tem origem em Portugal e ficou popular em Pernambuco nas décadas de 1960 e 1970.",
+   "en": "The ciranda, the ring dance that names this song, came from Portugal and became popular in Pernambuco, Brazil, in the 1960s and 1970s."
+  },
+  "source": "Wikimedia Commons (imagem de partitura) (https://commons.wikimedia.org/wiki/File:Ciranda_cirandinha.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/ciranda--cirandinha-e-a-canoa-virou.jpg)",
+  "seconds": 48,
+  "key": {
+   "tonic": 7,
+   "minor": false
+  }
+ },
+ {
+  "numero": 89,
+  "id": "apanhei-te-cavaquinho",
+  "title": {
+   "pt": "Apanhei-te, Cavaquinho",
+   "en": "Apanhei-te, Cavaquinho (Caught you, little guitar)"
+  },
+  "composer": "Ernesto Nazareth",
+  "year": "1914",
+  "category": "brasil",
+  "curiosity": {
+   "pt": "A partitura traz o subtítulo \"muito própria para serenatas\".",
+   "en": "The sheet music carries the subtitle \"very suitable for serenades\"."
+  },
+  "source": "Ernesto Nazareth 150 Anos (Instituto Moreira Salles) (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_20/apanhei_te_cavaquinho_cifra.pdf); conferida com Musica Brasilis (cópia no Wikimedia Commons) (https://upload.wikimedia.org/wikipedia/commons/e/e8/Apanhei-te%2C_cavaquinho%21...%2C_Ernesto_Nazareth%2C_Musica_Brasilis.pdf)",
+  "seconds": 154,
+  "key": {
+   "tonic": 7,
+   "minor": false
+  }
+ }
+]

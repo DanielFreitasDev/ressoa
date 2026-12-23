@@ -1,0 +1,129 @@
+{
+ "fonte": "001-fur-elise",
+ "trechos": [
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "12",
+   "em": 0,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "11",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "12",
+   "ate": "77/4",
+   "em": 11040,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "77/4",
+   "ate": "87/4",
+   "em": 14520,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "87/4",
+   "ate": "33",
+   "em": 15720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "69/2",
+   "ate": "305/4",
+   "em": 21120,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "305/4",
+   "ate": "315/4",
+   "em": 41160,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "315/4",
+   "ate": "569/4",
+   "em": 42360,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0,
+    1
+   ],
+   "voz": null,
+   "linha": "todas",
+   "de": "569/4",
+   "ate": "579/4",
+   "em": 72840,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "579/4",
+   "ate": "315/2",
+   "em": 74040,
+   "transpoe": 0
+  }
+ ],
+ "excecoes": []
+}
