@@ -101,9 +101,12 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
     val playing by state.deck.playing.collectAsStateWithLifecycle()
     val drums = state.isDrums
     val rows = if (drums) state.rows() else emptyList()
-    val rulerPx = text.line * 2 + with(density) { 9.dp.roundToPx() }
     val keysWide = if (drums) PIECES else KEYS
 
+        val edge = with(density) { 9.dp.roundToPx() }
+        // Em uma placa baixa, a linha dos acordes vira linha de nota.
+        val chords = constraints.maxHeight >= text.line * 2 + edge + with(density) { (BoardView.LEAST_ROWS * BoardView.ROW).dp.roundToPx() }
+        val rulerPx = text.line * (if (chords) 2 else 1) + edge
     BoxWithConstraints(modifier) {
         val ruler = with(density) { rulerPx.toDp() }
         with(density) {
@@ -162,7 +165,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
         )
         Spacer(
             Modifier.padding(start = keysWide).fillMaxWidth().height(ruler).graphicsLayer { clip = true }.drawBehind {
-                if (view.scale > 0f) drawRuler(view, state.bars, text, m, paints)
+                if (view.scale > 0f) drawRuler(view, state.bars, text, m, paints, chords)
             },
         )
         Spacer(
@@ -222,7 +225,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
                 }
                 .boardInput(state, rulerPx.toFloat(), with(density) { keysWide.toPx() }, scope, haptic),
         )
-        if (drums) MorePieces(state, cutName = small, Modifier.size(PIECES, max(ruler, 48.dp)))
+        if (drums) MorePieces(state, cutName = small, chords, Modifier.size(PIECES, if (chords) max(ruler, 48.dp) else ruler))
         if (readerIsOn()) {
             if (drums) StepsForReader(state, now, keysWide, ruler)
             else NotesForReader(state, now, Modifier.padding(start = keysWide, top = ruler).fillMaxSize())
@@ -230,9 +233,9 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
     }
 }
 
-/** No canto da régua, em cima das peças: mostra as que a música não usa. */
+/** No canto da régua, em cima das peças: mostra as que a música não usa. Na régua de uma linha só cabe o desenho. */
 @Composable
-private fun MorePieces(state: EditorState, cutName: TextStyle, modifier: Modifier) {
+private fun MorePieces(state: EditorState, cutName: TextStyle, named: Boolean, modifier: Modifier) {
     val m = Ressoa.material
     val all = state.allDrums
     val spoken = stringResource(if (all) R.string.drums_less else R.string.drums_all)
@@ -242,7 +245,7 @@ private fun MorePieces(state: EditorState, cutName: TextStyle, modifier: Modifie
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
         Icon(if (all) RessoaIcons.Remove else RessoaIcons.Add, null, Modifier.size(18.dp), tint = m.grain)
-        Text(stringResource(R.string.drums), style = cutName, color = m.grain, maxLines = 1)
+        if (named) Text(stringResource(R.string.drums), style = cutName, color = m.grain, maxLines = 1)
     }
 }
 

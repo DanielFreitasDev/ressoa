@@ -1,5 +1,6 @@
 package app.ressoa.feature.editor
 
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +29,8 @@ class EditorShots {
             // Cada foto abre a tela de novo, e a música que não é da pessoa volta a ser a original.
             bench.waitFor("a música abrir") { bench.state.song?.id == id }
             act()
+            // Na primeira foto de um teste, ninguém avisa a tela do que mudou.
+            Snapshot.sendApplyNotifications()
         },
     ) { bench.Screen(id) }
 
@@ -102,6 +105,7 @@ class EditorShots {
             onNodeWithText("Melodia").performClick()
             // A página nova só existe depois de alguns quadros.
             repeat(6) {
+                Snapshot.sendApplyNotifications()
                 ShadowLooper.idleMainLooper()
                 mainClock.advanceTimeBy(100)
             }

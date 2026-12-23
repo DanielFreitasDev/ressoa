@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,9 +55,9 @@ import app.ressoa.design.PlateSheet
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.SheetColumn
 import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
-import app.ressoa.design.plateScroll
 import app.ressoa.design.softEdges
 import app.ressoa.sound.ui.TimbreGlyph
 import app.ressoa.theory.Kit
@@ -156,43 +157,48 @@ internal fun Desk(
     state: EditorState, tracks: List<Track>, glow: State<Color>, onOpen: (Int) -> Unit, onNew: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val m = Ressoa.material
-    // Com letra muito grande não cabe tudo na linha: o volume fica só na página da faixa.
-    val roomy = LocalDensity.current.fontScale < BIG_TEXT
-    Column(modifier.fillMaxWidth().plateScroll()) {
-        tracks.forEachIndexed { i, track ->
-            val name = trackName(track)
-            val silent = i in state.silent
-            Row(
-                Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.heightIn(min = 60.dp)
-                    .padding(start = 20.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val open = stringResource(R.string.track_open, name)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Com letra muito grande ou em uma janela estreita não cabe tudo na linha: o volume fica só na página da faixa.
+        val roomy = LocalDensity.current.fontScale < BIG_TEXT && maxWidth >= 340.dp
+        SheetColumn(Modifier.fillMaxWidth()) {
+            tracks.forEachIndexed { i, track ->
+                val name = trackName(track)
+                val silent = i in state.silent
                 Row(
-                    Modifier.weight(1f).heightIn(min = 56.dp).clickable(
-                        remember { MutableInteractionSource() }, null, onClickLabel = open, role = Role.Button
-                    ) { onOpen(i) },
+                    Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.heightIn(min = 60.dp)
+                        .padding(start = 20.dp, end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TimbreGlyph(
-                        track.timbre, { if (i == state.track) glow.value else m.resting }, Modifier.size(26.dp).struckOut(silent, m.grain),
-                        filled = i == state.track
-                    )
-                    Column(Modifier.weight(1f).padding(start = 12.dp, top = 6.dp, end = 8.dp, bottom = 6.dp)) {
-                        SnugText(name, RessoaType.titleCuts, if (silent) m.resting else m.grain)
-                        SnugText(trackDetail(track, name), RessoaType.detailCuts, m.resting)
+                    val open = stringResource(R.string.track_open, name)
+                    Row(
+                        Modifier.weight(1f).heightIn(min = 56.dp).clickable(
+                            remember { MutableInteractionSource() }, null, onClickLabel = open, role = Role.Button
+                        ) { onOpen(i) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TimbreGlyph(
+                            track.timbre, { if (i == state.track) glow.value else m.resting },
+                            Modifier.size(26.dp).struckOut(silent, m.grain),
+                            filled = i == state.track
+                        )
+                        Column(Modifier.weight(1f).padding(start = 12.dp, top = 6.dp, end = 8.dp, bottom = 6.dp)) {
+                            SnugText(name, RessoaType.titleCuts, if (silent) m.resting else m.grain)
+                            SnugText(trackDetail(track, name), RessoaType.detailCuts, m.resting)
+                        }
+                    }
+                    if (roomy) Gain(state, i, track, glow, Modifier.width(116.dp))
+                    Switch(
+                        RessoaIcons.Star, RessoaIcons.StarFilled, stringResource(R.string.track_alone, name), state.isAlone(i)
+                    ) { state.toggleAlone(i) }
+                    Switch(RessoaIcons.Volume, RessoaIcons.Mute, stringResource(R.string.track_silent, name), silent) {
+                        state.toggleSilent(i)
                     }
                 }
-                if (roomy) Gain(state, i, track, glow, Modifier.width(116.dp))
-                Switch(
-                    RessoaIcons.Star, RessoaIcons.StarFilled, stringResource(R.string.track_alone, name), state.isAlone(i)
-                ) { state.toggleAlone(i) }
-                Switch(RessoaIcons.Volume, RessoaIcons.Mute, stringResource(R.string.track_silent, name), silent) { state.toggleSilent(i) }
             }
+            if (state.editor?.canAddTrack == true) PlateRow(
+                stringResource(R.string.track_new_title), icon = RessoaIcons.Add, onClick = onNew, last = true, end = {}
+            )
         }
-        if (state.editor?.canAddTrack == true) PlateRow(
-            stringResource(R.string.track_new_title), icon = RessoaIcons.Add, onClick = onNew, last = true, end = {}
-        )
     }
 }
 
@@ -229,7 +235,7 @@ private fun TrackPage(
     onRemove: () -> Unit,
 ) {
     val m = Ressoa.material
-    Column(Modifier.fillMaxWidth().plateScroll()) {
+    SheetColumn(Modifier.fillMaxWidth()) {
         if (naming) TrackName(trackName(track)) { name ->
             state.renameTrack(index, name)
             onNamed()
@@ -288,7 +294,7 @@ private fun sideName(pan: Float): String {
 
 /** Uma faixa nova começa pelo que ela vai fazer; o timbre já vem escolhido e se troca depois. */
 @Composable
-private fun NewTrack(onRole: (TrackRole) -> Unit) = Column(Modifier.fillMaxWidth().plateScroll()) {
+private fun NewTrack(onRole: (TrackRole) -> Unit) = SheetColumn(Modifier.fillMaxWidth()) {
     val m = Ressoa.material
     for (role in TrackRole.entries) {
         Row(

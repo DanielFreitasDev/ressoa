@@ -9,6 +9,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
 import app.ressoa.design.FitText
@@ -98,23 +100,29 @@ private fun ChosenTools(state: EditorState, glow: State<Color>) {
         state.isDrums -> drumName(first.pitch, english)
         else -> Pitch.name(first.pitch, english)
     }
-    Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        FitText(name, RessoaType.readout.upTo(24.dp), m.grain, Modifier.widthIn(min = 44.dp, max = 92.dp).padding(end = 14.dp))
-        val force = chosen.sumOf { it.velocity } / chosen.size
-        Fader(
-            { force / 127f }, { state.setVelocity((it * 127).roundToInt()) }, stringResource(R.string.force), percent(force),
-            { glow.value }, Modifier.weight(1f),
-            onDone = {
-                state.endDrag()
-                state.chosen.firstOrNull()?.let { state.preview(it.pitch, it.velocity) }
-            },
-        )
-        LineButton(RessoaIcons.Copy, stringResource(R.string.copy)) {
-            state.copy()
-            state.clearSelection()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Em uma linha estreita, o deslizante de força fica com o lugar do nome: as notas escolhidas já aparecem na placa.
+        val named = maxWidth >= 340.dp
+        Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (named) {
+                FitText(name, RessoaType.readout.upTo(24.dp), m.grain, Modifier.widthIn(min = 44.dp, max = 92.dp).padding(end = 14.dp))
+            }
+            val force = chosen.sumOf { it.velocity } / chosen.size
+            Fader(
+                { force / 127f }, { state.setVelocity((it * 127).roundToInt()) }, stringResource(R.string.force), percent(force),
+                { glow.value }, Modifier.weight(1f),
+                onDone = {
+                    state.endDrag()
+                    state.chosen.firstOrNull()?.let { state.preview(it.pitch, it.velocity) }
+                },
+            )
+            LineButton(RessoaIcons.Copy, stringResource(R.string.copy)) {
+                state.copy()
+                state.clearSelection()
+            }
+            LineButton(RessoaIcons.Delete, stringResource(R.string.erase), state::eraseSelection)
+            LineButton(RessoaIcons.Close, stringResource(R.string.release), state::clearSelection)
         }
-        LineButton(RessoaIcons.Delete, stringResource(R.string.erase), state::eraseSelection)
-        LineButton(RessoaIcons.Close, stringResource(R.string.release), state::clearSelection)
     }
 }
 
@@ -136,9 +144,12 @@ private fun TouchedLine(state: EditorState) {
     }
 }
 
-/** O que a pessoa precisa saber sobre a música, em uma tira por cima do pé da placa: as ferramentas continuam à mão. */
+/**
+ * O que a pessoa precisa saber sobre a música, em uma tira por cima do pé da placa: as ferramentas continuam à mão. Com [snug], ela tem a
+ * altura de uma linha de teclas, e o texto se aperta.
+ */
 @Composable
-internal fun NoticeLine(state: EditorState, modifier: Modifier = Modifier) {
+internal fun NoticeLine(state: EditorState, snug: Boolean, modifier: Modifier = Modifier) {
     val m = Ressoa.material
     val notice = state.notice
     // Enquanto a tira sai, ela ainda diz o que dizia.
@@ -157,10 +168,12 @@ internal fun NoticeLine(state: EditorState, modifier: Modifier = Modifier) {
                 .padding(start = 20.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val style = RessoaType.material.bodyMedium
             Text(
                 stringResource(if ((notice ?: last) == Notice.JOINED) R.string.notice_joined else R.string.notice_copied),
-                Modifier.weight(1f).padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                style = RessoaType.material.bodyMedium, color = m.grain,
+                Modifier.weight(1f).padding(vertical = if (snug) 2.dp else 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                color = m.grain, style = if (snug) RessoaType.detailCuts.last().upTo(17.dp).copy(lineBreak = LineBreak.Heading) else style,
+                maxLines = if (snug) 2 else Int.MAX_VALUE,
             )
             LineButton(RessoaIcons.Check, stringResource(R.string.notice_ok)) { state.notice = null }
         }

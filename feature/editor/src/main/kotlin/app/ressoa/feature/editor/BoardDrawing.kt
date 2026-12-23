@@ -240,8 +240,8 @@ internal fun isBlack(pitch: Int): Boolean = when (pitch.mod(12)) {
 internal fun keyNames(english: Boolean, measurer: TextMeasurer, style: TextStyle): Array<TextLayoutResult> =
     Array(128) { measurer.measure(Pitch.name(it, english), style, maxLines = 1) }
 
-/** A régua: seções e compassos em cima, acordes embaixo. */
-internal fun DrawScope.drawRuler(view: BoardView, bars: Bars, text: RulerText, m: Material, p: Paints) {
+/** A régua: seções e compassos em cima, acordes embaixo. Sem [chords], fica só a linha de cima. */
+internal fun DrawScope.drawRuler(view: BoardView, bars: Bars, text: RulerText, m: Material, p: Paints, chords: Boolean = true) {
     val thin = 1.dp.toPx()
     val pad = 4.dp.toPx()
     val second = size.height - text.line - 2.dp.toPx()
@@ -273,6 +273,13 @@ internal fun DrawScope.drawRuler(view: BoardView, bars: Bars, text: RulerText, m
         if (place > size.width || bars.starts[bar] >= named) break
         drawBarNumber(text, bar, place, every, -1f, m, p)
     }
+    if (chords) drawChords(view, text, second, m)
+    drawLine(m.groove, Offset(0f, size.height - thin), Offset(size.width, size.height - thin), thin)
+    drawLine(p.bar, Offset(0f, size.height), Offset(size.width, size.height), thin)
+}
+
+private fun DrawScope.drawChords(view: BoardView, text: RulerText, y: Float, m: Material) {
+    val pad = 4.dp.toPx()
     var free = -1f
     val first = text.chordAt.binarySearch(view.left.toInt()).let { if (it >= 0) it else maxOf(-it - 2, 0) }
     for (i in first..text.chordAt.lastIndex) {
@@ -282,11 +289,9 @@ internal fun DrawScope.drawRuler(view: BoardView, bars: Bars, text: RulerText, m
         val label = text.chords[i]
         val at = maxOf(x + pad, pad).coerceAtMost(next - label.size.width - pad)
         if (at < x || at < free) continue
-        drawText(label, m.resting, Offset(at, second))
+        drawText(label, m.resting, Offset(at, y))
         free = at + label.size.width + pad
     }
-    drawLine(m.groove, Offset(0f, size.height - thin), Offset(size.width, size.height - thin), thin)
-    drawLine(p.bar, Offset(0f, size.height), Offset(size.width, size.height), thin)
 }
 
 private fun DrawScope.drawBarNumber(text: RulerText, bar: Int, x: Float, every: Int, taken: Float, m: Material, p: Paints) {
@@ -317,10 +322,13 @@ internal fun DrawScope.drawNeedle(x: Float, ruler: Float, color: Color, tip: Pat
     drawPath(tip, color)
 }
 
+/** A folga em cima e embaixo de um passo, menor quando a fileira é baixa. */
+private fun DrawScope.stepPad(view: BoardView): Float = minOf(5.dp.toPx(), view.stepRow * 0.12f)
+
 /** As casas dos passos: uma fileira de furos por peça, mais fundos no começo de cada tempo. */
 internal fun DrawScope.drawStepHoles(view: BoardView, bars: Bars, rows: Int, grid: Grid, m: Material, p: Paints) {
     val gap = 2.dp.toPx()
-    val pad = 5.dp.toPx()
+    val pad = stepPad(view)
     val round = CornerRadius(3.dp.toPx())
     val light = if (m.isDark) m.outline.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.9f)
     val strong = if (m.isDark) lerp(m.panel, m.outline, 0.55f) else lerp(m.outline, m.plate, 0.05f)
@@ -375,7 +383,7 @@ internal inline fun DrawScope.forEachStep(
 
 /** As batidas: um pino em cada furo, da altura da força. Duas batidas no mesmo passo dividem a casa. */
 internal fun DrawScope.drawHits(view: BoardView, bars: Bars, rows: List<Drum>, marks: Marks, grid: Grid, m: Material) {
-    val pad = 5.dp.toPx()
+    val pad = stepPad(view)
     val room = view.stepRow - pad * 2
     val round = CornerRadius(3.dp.toPx())
     val body = if (m.isDark) lerp(m.raised, m.grain, 0.72f) else lerp(m.grain, m.resting, 0.25f)
@@ -395,7 +403,7 @@ internal fun DrawScope.drawHits(view: BoardView, bars: Bars, rows: List<Drum>, m
 
 /** A batida que soa em [tick] enche a casa inteira, seja qual for a força. */
 internal fun DrawScope.drawStruck(view: BoardView, bars: Bars, rows: List<Drum>, marks: Marks, grid: Grid, tick: Double, m: Material) {
-    val pad = 4.dp.toPx()
+    val pad = stepPad(view) * 0.8f
     marks.between(tick - STRIKE, tick + 1) { i ->
         if (marks.start[i] <= tick && tick < marks.start[i] + STRIKE) {
             forHit(view, bars, rows, marks, grid, i) { x, y, wide ->
@@ -429,20 +437,21 @@ private inline fun DrawScope.forHit(
     each(x, y, (view.x(to) - view.x(start) - gap).coerceAtLeast(1.5.dp.toPx()))
 }
 
-/** A coluna das peças: o desenho de cada uma, visto de cima, e o nome. */
+/** A coluna das peças: o desenho de cada uma, visto de cima, e o nome. Em fileiras baixas só cabe o desenho; o toque diz o nome. */
 internal fun DrawScope.drawPieces(
     view: BoardView, rows: List<Drum>, names: List<TextLayoutResult>, m: Material, struck: (Drum) -> Boolean
 ) {
-    val glyph = 22.dp.toPx()
+    val glyph = minOf(22.dp.toPx(), view.stepRow * 0.8f)
     clipRect {
         rows.forEachIndexed { row, drum ->
             val y = row * view.stepRow - view.down
             if (y > -view.stepRow && y < size.height) {
                 val name = names[row]
-                val block = glyph + 1.dp.toPx() + name.size.height
+                val named = glyph + name.size.height < view.stepRow
+                val block = if (named) glyph + 1.dp.toPx() + name.size.height else glyph
                 val top = y + (view.stepRow - block) / 2
                 drawDrum(drum, Offset(size.width / 2, top + glyph / 2), glyph, if (struck(drum)) m.grain else m.resting)
-                drawText(
+                if (named) drawText(
                     name, if (struck(drum)) m.grain else m.resting, Offset((size.width - name.size.width) / 2, top + glyph + 1.dp.toPx())
                 )
                 if (row > 0) drawLine(m.outline.copy(alpha = 0.6f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())

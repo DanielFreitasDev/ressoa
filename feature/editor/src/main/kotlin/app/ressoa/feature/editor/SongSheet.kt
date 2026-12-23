@@ -30,9 +30,9 @@ import app.ressoa.design.PlateTabs
 import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
+import app.ressoa.design.SheetColumn
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
-import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
 import app.ressoa.design.stripScroll
@@ -47,7 +47,7 @@ import kotlin.math.roundToInt
 internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>, onShare: (Song) -> Unit, onDismiss: () -> Unit) {
     val song = state.song ?: return
     PlateSheet(visible, stringResource(R.string.song_title), onDismiss, share = 0.66f) {
-        Column(Modifier.fillMaxWidth().plateScroll().padding(bottom = 12.dp)) {
+        SheetColumn(Modifier.fillMaxWidth()) {
             Tempo(state, song, glow)
             Key(state, song, glow)
             Fader(
@@ -57,7 +57,8 @@ internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>,
             )
             PlateKey(
                 stringResource(R.string.share), { onDismiss(); onShare(song) },
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).heightIn(min = 52.dp), icon = RessoaIcons.Share,
+                Modifier.fillMaxWidth().padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 16.dp).heightIn(min = 52.dp),
+                icon = RessoaIcons.Share,
             )
         }
     }

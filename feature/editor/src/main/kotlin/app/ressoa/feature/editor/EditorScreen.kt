@@ -23,8 +23,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,7 +68,9 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.Ribbon
 import app.ressoa.design.SongShape
 import app.ressoa.design.StripCell
+import app.ressoa.design.StripScroll
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.isLow
 import app.ressoa.design.isWide
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
@@ -76,6 +80,7 @@ import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.sound.ui.timbreWave
 import app.ressoa.theory.Song
+import app.ressoa.design.R as DesignR
 
 /** A gaveta aberta por cima dos controles. */
 internal enum class Sheet { TRACKS, TRACK, NEW_TRACK, SONG }
@@ -167,11 +172,33 @@ private fun EditorState.shiftPitch(semitones: Int) {
     chosen.singleOrNull()?.let { preview(it.pitch, it.velocity) }
 }
 
+/** Menos que isso, e a placa não mostra a régua e seis linhas de nota em que o dedo acerta. */
+private val LEAST_PLATE = 150.dp
+
+/** Girar ou dividir a tela muda as peças de lugar sem recriar nenhuma: a rolagem, o aviso e o gesto em curso continuam. */
 @Composable
 private fun Workbench(state: EditorState, glow: State<Color>, onBack: () -> Unit, onSheet: (Sheet) -> Unit) {
-    val song = state.song ?: return
     val needle = rememberNeedle(state)
     val font = LocalDensity.current.fontScale
+    // Fica aqui fora porque a fila de faixas sai de uma tela baixa e volta.
+    val strip = rememberStripScroll(state.track)
+    val sheetNow by rememberUpdatedState(onSheet)
+    val board = remember(state, needle, glow) { movableContentOf { place: Modifier -> Board(state, needle, glow, place) } }
+    val notice = remember(state) { movableContentOf { snug: Boolean, place: Modifier -> NoticeLine(state, snug, place) } }
+    val tools = remember(state, glow) { movableContentOf { place: Modifier -> Tools(state, glow, place) } }
+    val tape = remember(state, glow) { movableContentOf { place: Modifier -> Tape(state, glow, place) } }
+    val tracks = remember(state, glow, strip) {
+        movableContentOf { place: Modifier -> TrackStrip(state, strip, glow, place) { sheetNow(it) } }
+    }
+    val disc = remember(state, glow) { movableContentOf { size: Dp, place: Modifier -> Disc(state, glow, size, place) } }
+    val title = state.song?.title ?: return
+
+    @Composable
+    fun Plate(modifier: Modifier) = Box(modifier) {
+        board(Modifier.fillMaxSize())
+        notice(false, Modifier.align(Alignment.BottomCenter))
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (isWide(maxWidth, maxHeight)) {
             val short = maxHeight < 560.dp
@@ -180,47 +207,83 @@ private fun Workbench(state: EditorState, glow: State<Color>, onBack: () -> Unit
             // Com folga dos dois lados, a mesa das faixas fica sempre à vista.
             val desk = !short && maxWidth >= 1_000.dp
             Column(Modifier.fillMaxSize()) {
-                PlateHeader(song.title, onBack) {
-                    Tools(state, glow, Modifier.width(room).height(48.dp))
+                PlateHeader(title, onBack) {
+                    tools(Modifier.width(room).height(48.dp))
                     History(state)
                 }
-                if (!short) Tape(state, state.sent ?: song, glow, Modifier.padding(bottom = 8.dp))
+                if (!short) tape(Modifier.padding(bottom = 8.dp))
                 Row(Modifier.weight(1f)) {
-                    Plate(state, needle, glow, Modifier.weight(1f).fillMaxHeight())
+                    Plate(Modifier.weight(1f).fillMaxHeight())
                     val side = if (short) 232.dp else if (desk) 380.dp else 280.dp
                     Column(Modifier.width(side).fillMaxHeight().padding(bottom = 10.dp), Arrangement.SpaceBetween) {
                         if (desk) {
                             Desk(
-                                state, song.tracks, glow, { if (it == state.track) onSheet(Sheet.TRACK) else state.show(it) },
+                                state, state.song?.tracks.orEmpty(), glow,
+                                { if (it == state.track) onSheet(Sheet.TRACK) else state.show(it) },
                                 { onSheet(Sheet.NEW_TRACK) }, Modifier.weight(1f)
                             )
                         } else {
-                            TrackStrip(state, song, glow, Modifier.height(sizes.strip), onSheet)
+                            tracks(Modifier.height(sizes.strip))
                         }
                         SideKeys(onSheet, state, !desk, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
-                        Disc(state, glow, sizes.pads, Modifier.align(Alignment.CenterHorizontally))
+                        disc(sizes.pads, Modifier.align(Alignment.CenterHorizontally))
                     }
                 }
             }
         } else {
             val sizes = PlateSizes(maxHeight, font)
-            Column(Modifier.fillMaxSize()) {
-                PlateHeader(song.title, onBack) { History(state) }
-                Tape(state, state.sent ?: song, glow)
-                TrackStrip(state, song, glow, Modifier.height(sizes.strip), onSheet)
-                Plate(state, needle, glow, Modifier.weight(1f).fillMaxWidth())
-                Tools(state, glow, Modifier.fillMaxWidth().height(maxOf(48.dp, sizes.tabs)))
-                Transport(state, glow, sizes, onSheet)
+            val line = maxOf(48.dp, sizes.tabs)
+            val rest = maxHeight - 52.dp - sizes.strip - line - sizes.pads - sizes.gap * 2
+            val strips = maxHeight - 48.dp - LOW_FOOT - sizes.strip >= LEAST_PLATE
+            if (isLow(maxHeight, font) || rest < LEAST_PLATE) {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                        LowLine(state, onBack, tools)
+                        notice(true, Modifier.matchParentSize())
+                    }
+                    if (strips) tracks(Modifier.height(sizes.strip))
+                    board(Modifier.weight(1f).fillMaxWidth())
+                    LowTransport(state, onSheet, disc)
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    PlateHeader(title, onBack) { History(state) }
+                    if (rest - tapeHeight() >= LEAST_PLATE) tape(Modifier)
+                    tracks(Modifier.height(sizes.strip))
+                    Plate(Modifier.weight(1f).fillMaxWidth())
+                    tools(Modifier.fillMaxWidth().height(line))
+                    Transport(state, sizes, onSheet, disc)
+                }
             }
         }
     }
 }
 
+/** Em uma tira de tela dividida: voltar, a linha de ferramentas e as teclas do compasso. Com notas escolhidas, a linha é toda delas. */
 @Composable
-private fun Plate(state: EditorState, needle: State<Double>, glow: State<Color>, modifier: Modifier) = Box(modifier) {
-    Board(state, needle, glow, Modifier.fillMaxSize())
-    NoticeLine(state, Modifier.align(Alignment.BottomCenter))
-}
+private fun LowLine(state: EditorState, onBack: () -> Unit, tools: @Composable (Modifier) -> Unit) =
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        val free = state.chosen.isEmpty()
+        if (free) HeaderButton(RessoaIcons.Back, stringResource(DesignR.string.go_back), true, onBack)
+        tools(Modifier.weight(1f).fillMaxHeight())
+        if (free) {
+            HeaderButton(RessoaIcons.Duplicate, stringResource(R.string.duplicate_spoken), true, state::duplicateBar)
+            HeaderButton(RessoaIcons.Paste, stringResource(R.string.paste_spoken), state.canPaste, state::paste)
+        }
+    }
+
+private val LOW_FOOT = 60.dp
+
+@Composable
+private fun LowTransport(state: EditorState, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit) =
+    Row(
+        Modifier.fillMaxWidth().height(LOW_FOOT).padding(horizontal = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
+        HeaderButton(RessoaIcons.Mixer, stringResource(R.string.tracks), true) { onSheet(Sheet.TRACKS) }
+        HeaderButton(RessoaIcons.Metronome, stringResource(R.string.song_spoken), true) { onSheet(Sheet.SONG) }
+        disc(56.dp, Modifier)
+        History(state)
+    }
 
 @Composable
 private fun History(state: EditorState) {
@@ -234,9 +297,13 @@ private fun HeaderButton(icon: ImageVector, description: String, enabled: Boolea
         Icon(icon, description, Modifier.size(26.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }, tint = Ressoa.material.grain)
     }
 
+@Composable
+private fun tapeHeight(): Dp = 24.dp + 16.dp * LocalDensity.current.fontScale
+
 /** A música inteira em uma fita: um toque leva a agulha e a placa para lá. */
 @Composable
-private fun Tape(state: EditorState, song: Song, glow: State<Color>, modifier: Modifier = Modifier) {
+private fun Tape(state: EditorState, glow: State<Color>, modifier: Modifier) {
+    val song = state.sent ?: state.song ?: return
     val english = Ressoa.english
     val shape = remember(song, english) { SongShape.of(song, english) }
     val progress = rememberDeckProgress(state.deck)
@@ -247,16 +314,16 @@ private fun Tape(state: EditorState, song: Song, glow: State<Color>, modifier: M
             state.view.following = true
             state.view.reveal(state.cursor())
         }, { glow.value },
-        stringResource(R.string.tape), place, modifier.padding(horizontal = 20.dp), height = 24.dp + 16.dp * LocalDensity.current.fontScale,
+        stringResource(R.string.tape), place, modifier.padding(horizontal = 20.dp), height = tapeHeight(),
     )
 }
 
 /** As faixas em fila, cada uma com a forma do timbre dela. Tocar na que já está à vista abre os ajustes. */
 @Composable
-private fun TrackStrip(state: EditorState, song: Song, glow: State<Color>, modifier: Modifier, onSheet: (Sheet) -> Unit) {
+private fun TrackStrip(state: EditorState, strip: StripScroll, glow: State<Color>, modifier: Modifier, onSheet: (Sheet) -> Unit) {
     val m = Ressoa.material
+    val song = state.song ?: return
     val group = stringResource(R.string.tracks)
-    val strip = rememberStripScroll(state.track)
     Row(
         modifier.fillMaxWidth().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
             .padding(horizontal = 12.dp),
@@ -285,7 +352,7 @@ internal fun Modifier.struckOut(on: Boolean, color: Color): Modifier = drawWithC
 }
 
 @Composable
-private fun Transport(state: EditorState, glow: State<Color>, sizes: PlateSizes, onSheet: (Sheet) -> Unit) {
+private fun Transport(state: EditorState, sizes: PlateSizes, onSheet: (Sheet) -> Unit, disc: @Composable (Dp, Modifier) -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
         verticalAlignment = Alignment.CenterVertically,
@@ -295,7 +362,7 @@ private fun Transport(state: EditorState, glow: State<Color>, sizes: PlateSizes,
             TracksKey(onSheet, key.weight(1f))
             SongKey(onSheet, key.weight(1f))
         }
-        Disc(state, glow, sizes.pads, Modifier.padding(horizontal = 12.dp))
+        disc(sizes.pads, Modifier.padding(horizontal = 12.dp))
         Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp)) {
             DuplicateKey(state, key.weight(1f))
             PasteKey(state, key.weight(1f))

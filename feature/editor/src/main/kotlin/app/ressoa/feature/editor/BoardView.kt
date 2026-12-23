@@ -46,6 +46,9 @@ internal class BoardView {
     /** Altura de um semitom. */
     var row by mutableFloatStateOf(0f)
         private set
+
+    /** A altura de semitom que a pessoa escolheu. Em uma placa baixa a de verdade é menor, e volta a esta quando houver lugar. */
+    private var wanted = 0f
     private var rollScale by mutableFloatStateOf(0f)
     private var stepScale by mutableFloatStateOf(0f)
 
@@ -63,6 +66,7 @@ internal class BoardView {
     private var unit = 1f
     private var end = 0
     private var aim: IntRange? = null
+    private var first: Int? = null
     private var fling: Job? = null
 
     /** Pixels por tique. */
@@ -81,17 +85,26 @@ internal class BoardView {
     fun resize(width: Float, height: Float, unit: Float, bar: Int) {
         val fresh = rollScale == 0f
         if (width == this.width && height == this.height && !fresh) return
+        // O que estava no meio continua no meio: girar o celular ou dividir a tela não pode levar as notas embora.
+        val middle = if (this.height > 0f) top - this.height / row / 2 else null
         this.unit = unit
         this.width = width
         this.height = height
         if (fresh) {
-            row = 18 * unit
+            wanted = ROW * unit
             rollScale = 0.13f * unit
             // Um compasso inteiro na tela, sem passos maiores que o dedo.
             stepScale = minOf(width / bar, 46 * unit / Grid.SIXTEENTH.ticks)
         }
+        fitRow()
+        if (middle != null) top = middle + height / row / 2
         aim?.let(::center)
         clamp()
+    }
+
+    /** Sempre há [LEAST_ROWS] linhas à vista, por mais baixa que a placa seja. */
+    private fun fitRow() {
+        row = minOf(wanted, maxOf(height / LEAST_ROWS, 7 * unit))
     }
 
     /** Outra música: do começo, no tamanho de sempre. */
@@ -108,8 +121,18 @@ internal class BoardView {
     fun bound(end: Int, stepRows: Int) {
         this.end = end
         this.stepRows = stepRows
-        if (stepRows > 0) stepRow = (height / stepRows).coerceIn(54 * unit, 88 * unit)
+        if (stepRows > 0) {
+            val before = stepRow
+            // Em uma placa baixa, as fileiras encolhem até ainda caberem umas quatro.
+            val least = minOf(54 * unit, maxOf(height / 4, 22 * unit))
+            stepRow = (height / stepRows).coerceIn(least, 88 * unit)
+            down *= stepRow / before
+        }
         clamp()
+        if (width > 0f) first?.let {
+            first = null
+            reveal(it)
+        }
     }
 
     /** Deixa as alturas [pitches] no meio. */
@@ -125,6 +148,17 @@ internal class BoardView {
     /** Traz [tick] para a vista, um pouco depois da borda. */
     fun reveal(tick: Int) {
         if (width > 0 && (tick < left || tick > right - width / scale * 0.1)) moveTo(tick - width / scale * 0.2)
+    }
+
+    /** O mesmo, ao abrir a música: se a placa ainda não tem tamanho, espera por ele. */
+    fun revealFirst(tick: Int) {
+        if (width > 0f) reveal(tick) else first = tick
+    }
+
+    /** Traz a fileira [index] da bateria inteira para a vista. */
+    fun revealStepRow(index: Int) {
+        down = down.coerceIn(minOf((index + 1) * stepRow - height, index * stepRow), index * stepRow)
+        clamp()
     }
 
     fun moveTo(left: Double) {
@@ -151,7 +185,8 @@ internal class BoardView {
     fun zoomPitch(by: Float, y: Float) {
         if (steps) return
         val held = top - y / row
-        row = (row * by).coerceIn(7 * unit, 44 * unit)
+        wanted = (row * by).coerceIn(7 * unit, 44 * unit)
+        fitRow()
         top = held + y / row
         clamp()
     }
@@ -185,8 +220,12 @@ internal class BoardView {
         down = down.coerceIn(0f, (stepRows * stepRow - height).coerceAtLeast(0f))
     }
 
-    private companion object {
+    companion object {
+        /** Altura de um semitom ao abrir, em dp. */
+        const val ROW = 18
+
         /** A nota mais aguda, na borda de cima. */
         const val PITCHES = 127f
+        const val LEAST_ROWS = 6
     }
 }
