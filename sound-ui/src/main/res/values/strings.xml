@@ -6,4 +6,11 @@
     <string name="mini_next">Próxima música</string>
     <string name="tape_ribbon">Lugar na música</string>
     <string name="tape_time">%1$s de %2$s</string>
+    <string name="timbres_title">Timbres</string>
+    <string name="timbres_kits">Baterias</string>
+    <string name="timbres_mine">Meus</string>
+    <string name="timbres_make">Criar timbre</string>
+    <string name="timbres_use">Usar</string>
+    <string name="timbres_use_this">Usar %1$s</string>
+    <string name="timbres_hear">Ouvir</string>
 </resources>

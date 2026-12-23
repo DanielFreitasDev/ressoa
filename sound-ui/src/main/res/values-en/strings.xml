@@ -6,4 +6,11 @@
     <string name="mini_next">Next song</string>
     <string name="tape_ribbon">Place in the song</string>
     <string name="tape_time">%1$s of %2$s</string>
+    <string name="timbres_title">Sounds</string>
+    <string name="timbres_kits">Drum kits</string>
+    <string name="timbres_mine">Mine</string>
+    <string name="timbres_make">New sound</string>
+    <string name="timbres_use">Use</string>
+    <string name="timbres_use_this">Use %1$s</string>
+    <string name="timbres_hear">Listen</string>
 </resources>
