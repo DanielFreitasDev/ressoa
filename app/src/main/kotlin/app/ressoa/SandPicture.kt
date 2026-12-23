@@ -50,7 +50,9 @@ object SandPicture {
 
     /** Capa de uma frequência: a figura que ela desenha na placa. */
     fun cover(tone: ToneSettings): ByteArray = cover(tone.hashCode()) { sand ->
-        figure(tone, COVER, COVER, 15_000, sand.random) { x, y -> sand.grain(x, y, 0f, StageTheme.DARK.frequency(tone.main.hz).toArgb(), 1f) }
+        figure(tone, COVER, COVER, 15_000, sand.random) { x, y ->
+            sand.grain(x, y, 0f, StageTheme.DARK.frequency(tone.main.hz).toArgb(), 1f)
+        }
     }
 
     /** A figura de uma frequência sem cor nenhuma: só a força de cada ponto, para o widget pintar com a cor do tema do celular. */
@@ -67,7 +69,9 @@ object SandPicture {
         val bitmap = Bitmap.createBitmap(COVER, COVER, Bitmap.Config.ARGB_8888)
         val sand = Sand(Canvas(bitmap).apply { drawColor(StageTheme.DARK.plate) }, Random(seed.toLong()), size = 1f)
         // Grãos parados, espalhados pela placa.
-        repeat(1_400) { sand.grain(sand.random.nextFloat() * COVER, sand.random.nextFloat() * COVER, 0f, StageTheme.DARK.grainResting, 0.3f) }
+        repeat(1_400) {
+            sand.grain(sand.random.nextFloat() * COVER, sand.random.nextFloat() * COVER, 0f, StageTheme.DARK.grainResting, 0.3f)
+        }
         draw(sand)
         return ByteArrayOutputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -88,7 +92,9 @@ object SandPicture {
         }
         modes.update(frame)
         val longest = maxOf(width, height)
-        val grid = Array(GRID + 1) { row -> FloatArray(GRID + 1) { modes.displacement(it * 2.0 / GRID - 1, row * 2.0 / GRID - 1).toFloat() } }
+        val grid = Array(GRID + 1) { row ->
+            FloatArray(GRID + 1) { modes.displacement(it * 2.0 / GRID - 1, row * 2.0 / GRID - 1).toFloat() }
+        }
         // Quanto mais fino o desenho, mais perto da linha parada os grãos precisam ficar para ele não borrar.
         val tight = 0.16f
         var placed = 0

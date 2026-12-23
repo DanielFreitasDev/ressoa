@@ -389,7 +389,9 @@ private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (
     val links = SettingsLinks(
         back = onBack, speaker = { onOpen(SpeakerKey) }, credits = { onOpen(CreditsKey) },
         language = {
-            context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+            )
         },
     )
     SettingsScreen(settings, container::change, speakers.size, BuildConfig.VERSION_NAME, links, Modifier.background(Ressoa.material.plate))
@@ -401,7 +403,10 @@ private fun TopBar(effect: EffectId?, onEffect: () -> Unit, onOpen: (NavKey) -> 
     val m = Ressoa.material
     Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         // A areia desvia do nome e dos botões até a borda de cima, para nada passar por baixo deles.
-        Text("Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START), style = RessoaType.wordmark, color = m.grain)
+        Text(
+            "Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START),
+            style = RessoaType.wordmark, color = m.grain,
+        )
         Spacer(Modifier.weight(1f))
         Row(Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.END)) {
             if (effect != null) EffectButton(effect, onEffect)

@@ -152,7 +152,11 @@ class AppContainer(app: RessoaApp) {
                 hub.tone.describe(title, detail, withContext(Dispatchers.Default) { SandPicture.cover(figure) })
             }
         }
-        scope.launch { combine(ready.map { it.favoriteTone }, hub.tonePlaying) { tone, on -> tone to on }.distinctUntilChanged().collect { refreshFavorite(app) } }
+        scope.launch {
+            combine(ready.map { it.favoriteTone }, hub.tonePlaying) { tone, on -> tone to on }
+                .distinctUntilChanged()
+                .collect { refreshFavorite(app) }
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 hub.eco = false

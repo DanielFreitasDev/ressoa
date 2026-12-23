@@ -49,7 +49,9 @@ fun refreshFavorite(context: Context) {
     val ids = manager.getAppWidgetIds(ComponentName(context, FavoriteWidget::class.java))
     if (ids.isNotEmpty()) {
         context.sendBroadcast(
-            Intent(context, FavoriteWidget::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
+            Intent(context, FavoriteWidget::class.java)
+                .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
         )
     }
     TileService.requestListeningState(context, ComponentName(context, FavoriteTile::class.java))
@@ -62,7 +64,8 @@ fun refreshFavorite(context: Context) {
 class FavoriteWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = draw(context, manager, ids)
 
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = draw(context, manager, intArrayOf(id))
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        draw(context, manager, intArrayOf(id))
 
     private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val app = context.applicationContext as RessoaApp
@@ -82,8 +85,14 @@ class FavoriteWidget : AppWidgetProvider() {
 
     private fun views(context: Context, favorite: Favorite, options: Bundle): RemoteViews {
         @Suppress("DEPRECATION")
-        val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty().ifEmpty { listOf(SizeF(160f, 160f)) }
-        return if (sizes.size == 1) views(context, favorite, sizes.single()) else RemoteViews(sizes.associateWith { views(context, favorite, it) })
+        val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            .orEmpty()
+            .ifEmpty { listOf(SizeF(160f, 160f)) }
+        return if (sizes.size == 1) {
+            views(context, favorite, sizes.single())
+        } else {
+            RemoteViews(sizes.associateWith { views(context, favorite, it) })
+        }
     }
 
     private fun views(context: Context, favorite: Favorite, size: SizeF): RemoteViews {
@@ -95,7 +104,10 @@ class FavoriteWidget : AppWidgetProvider() {
 
         // A figura ocupa a placa toda; a memória de um widget é pouca, então ela sai em meia resolução e só com a força de cada grão.
         val scale = density * 0.75f
-        views.setImageViewBitmap(R.id.widget_figure, SandPicture.mask(favorite.tone, (size.width * scale).toInt(), (size.height * scale).toInt()))
+        views.setImageViewBitmap(
+            R.id.widget_figure,
+            SandPicture.mask(favorite.tone, (size.width * scale).toInt(), (size.height * scale).toInt()),
+        )
         paint(R.id.widget_figure, light, dark)
         views.setImageViewBitmap(R.id.widget_hz, words(context, favorite.hz, 22f, "'wght' 720, 'wdth' 125, 'opsz' 30"))
         paint(R.id.widget_hz, StageTheme.LIGHT.grain, StageTheme.DARK.grain)
@@ -106,7 +118,9 @@ class FavoriteWidget : AppWidgetProvider() {
         views.setContentDescription(android.R.id.background, action)
         views.setOnClickPendingIntent(
             android.R.id.background,
-            PendingIntent.getForegroundService(context, 1, Favorite.toggle(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+            PendingIntent.getForegroundService(
+                context, 1, Favorite.toggle(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
         )
         return views
     }
@@ -138,7 +152,8 @@ class FavoriteTile : TileService() {
             tile.state = if (favorite.playing) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             tile.label = favorite.hz
             tile.subtitle = favorite.note
-            tile.contentDescription = getString(if (favorite.playing) R.string.favorite_stop else R.string.favorite_play, favorite.hz, favorite.note)
+            tile.contentDescription =
+                getString(if (favorite.playing) R.string.favorite_stop else R.string.favorite_play, favorite.hz, favorite.note)
             tile.updateTile()
         }
     }

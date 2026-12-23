@@ -50,7 +50,8 @@ class SoundService : MediaSessionService() {
                     .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
                     .setContentTitle(getString(R.string.app_name)).build()
                 ServiceCompat.startForeground(
-                    this, DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+                    this, DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
                 )
             }
             if (!fromBox) container.toggleFavorite { playing -> if (!playing) leave() }

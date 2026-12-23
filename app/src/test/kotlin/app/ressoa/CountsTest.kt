@@ -49,7 +49,10 @@ class CountsTest {
         println("CONTAGEM %-34s %5s %7s".format("", "tem", "pedido"))
         lines.forEach { println("CONTAGEM %-34s %5d %7d".format(it.name, it.has, it.asked)) }
         assertEquals(emptyList(), lines.filter { it.has < it.asked }.map { it.name })
-        for (ids in listOf(songs.map { it.id }, Timbres.all.map { it.id }, Toys.all.map { it.id }, Styles.all.map { it.id }, Effects.all.map { it.id })) {
+        val catalogs = listOf(
+            songs.map { it.id }, Timbres.all.map { it.id }, Toys.all.map { it.id }, Styles.all.map { it.id }, Effects.all.map { it.id },
+        )
+        for (ids in catalogs) {
             assertEquals(ids.size, ids.toSet().size, "há repetidos na conta")
         }
     }
