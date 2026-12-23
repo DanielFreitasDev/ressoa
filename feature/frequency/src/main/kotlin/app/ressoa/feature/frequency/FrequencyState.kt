@@ -102,6 +102,13 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         }
     }
 
+    /** Guarda já o som da tela, sem esperar a mão parar: depois que a pessoa sai, o Android pode encerrar o app sem aviso. */
+    fun flush() {
+        if (!changed) return
+        val last = waiting ?: tone
+        scope.launch { data.preferences.update { it.copy(lastTone = last) } }
+    }
+
     /** Volta ao som da última vez. Chega do disco um instante depois da tela, então quem já mexeu em algo fica com o que escolheu. */
     fun restore(last: ToneSettings) {
         if (!changed) apply(last)
