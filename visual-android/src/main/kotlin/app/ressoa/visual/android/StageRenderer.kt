@@ -50,7 +50,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     /** Os últimos usados ficam prontos para voltar na hora; os outros devolvem a memória. */
     private val effects = LinkedHashMap<EffectId, GlEffect>(8, 0.75f, true)
     private var dissolve: GlDissolve? = null
-    private var applied: StageRequest? = null
+    private val rest = StageRest()
     private var scheduled = false
     private var lastPresent = 0L
 
@@ -83,7 +83,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         this.width = width
         this.height = height
         effects.values.forEach { it.resize(width, height) }
-        applied = null
+        rest.forget()
         hidden = false
         // O primeiro quadro sai já, sem esperar a tela: assim o app nunca abre em preto.
         if (window != EGL14.EGL_NO_SURFACE) render(System.nanoTime() + 16_000_000L)
@@ -186,11 +186,15 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     private fun canSleep(effect: GlEffect) = effect.resting && isStill()
 
-    private fun isStill() =
-        controller.engine.idle && applied == controller.request && !controller.transition.at(System.nanoTime()).changing
+    private fun isStill(): Boolean {
+        val now = System.nanoTime()
+        return controller.engine.idle && rest.settled(controller.request, now) && !controller.transition.at(now).changing
+    }
 
     private val watch = object : Runnable {
         override fun run() {
+            // Sem superfície o app está fora da tela. Quem a devolver acorda esta thread.
+            if (window == EGL14.EGL_NO_SURFACE) return
             if (isStill()) handler.postDelayed(this, 60) else schedule()
         }
     }
@@ -198,10 +202,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se a camada em AGSL cobre tudo. */
     private fun render(present: Long): GlEffect? {
         val request = controller.request
-        if (request != applied) {
-            applied = request
-            request.applyTo(settings)
-        }
+        if (rest.takes(request, present)) request.applyTo(settings)
         val transition = controller.transition
         val scene = transition.at(present)
         val to = scene.to.takeUnless(Effects::isShader)

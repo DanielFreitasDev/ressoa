@@ -47,7 +47,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
     private val settings = StageSettings()
     private val governor = QualityGovernor()
     private val loaded = HashMap<EffectId, Loaded>()
-    private var applied: StageRequest? = null
+    private val rest = StageRest()
     private var sound: SoundFrame = probe.frame
     private var scene: StageTransition.Scene? = null
     private var present = 0L
@@ -56,7 +56,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
     private var announced: EffectId? = null
 
     private val wake: () -> Unit = { post { schedule() } }
-    private val watch = Runnable { if (asleep()) watchLater() else schedule() }
+    private val watch = Runnable { if (windowVisibility == VISIBLE && asleep()) watchLater() else schedule() }
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -117,10 +117,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
             if (!now.changing) governor.report()?.let { controller.stats = it }
         }
         val request = controller.request
-        if (request != applied) {
-            applied = request
-            request.applyTo(settings)
-        }
+        if (rest.takes(request, present)) request.applyTo(settings)
         sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
         if (Effects.isShader(now.to)) controller.direct(sound, present)
@@ -140,7 +137,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
     /** Em silêncio, com a matéria assentada, dá só uma olhada de vez em quando em vez de acordar 120 vezes por segundo. */
     private fun asleep(): Boolean {
         val s = scene ?: return false
-        return !s.changing && loaded[s.to]?.effect?.resting == true && controller.engine.idle && applied == controller.request
+        return !s.changing && loaded[s.to]?.effect?.resting == true && controller.engine.idle && rest.settled(controller.request, present)
     }
 
     private fun watchLater() {
