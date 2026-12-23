@@ -1,4 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="factory_title">Fábrica de timbres</string>
+    <string name="factory_unnamed">Meu timbre</string>
+    <string name="factory_wave">Desenho da onda do timbre</string>
+    <string name="factory_play">Ouvir o timbre</string>
+    <string name="factory_stop">Parar</string>
+    <string name="tab_harmonics">Harmônicos</string>
+    <string name="tab_envelope">Envelope</string>
+    <string name="tab_filter">Filtro</string>
+    <string name="tab_movement">Movimento</string>
+    <string name="tab_effects">Efeitos</string>
+    <string name="invent">Inventar</string>
+    <string name="vary">Variar</string>
+    <string name="vary_group">Quatro parentes deste timbre</string>
+    <string name="undo">Desfazer</string>
+    <string name="save">Guardar</string>
+    <string name="save_over">Trocar</string>
+    <string name="saved">Guardado</string>
+    <string name="save_name">Nome do timbre</string>
+    <string name="save_cancel">Cancelar</string>
+    <string name="mine">Meus</string>
+    <string name="mine_title">Meus timbres</string>
+    <string name="mine_empty">Guarde um timbre e ele aparece aqui. Ele também pode tocar as suas músicas.</string>
+    <string name="mine_newer">Feito em uma versão mais nova do app</string>
+    <string name="mine_rename">Renomear</string>
+    <string name="mine_duplicate">Duplicar</string>
+    <string name="mine_erase">Apagar</string>
+    <string name="mine_erased">%1$s foi apagado</string>
+    <string name="harmonic">Harmônico %1$d</string>
+    <string name="harmonic_now">Harmônico %1$d: %2$d%%</string>
+    <string name="envelope_let_go">solta a tecla</string>
+    <string name="semitones_short">%1$s semit.</string>
+    <string name="octaves_short">%1$s oit.</string>
+    <string name="unison_one">1 som</string>
+    <string name="unison_many">%1$d sons</string>
+    <string name="tone_text">Este som veio da Frequência e toca como lá. Para mexer nele, transforme em barras. Ele pode mudar um pouco.</string>
+    <string name="tone_reshape">Transformar em barras</string>
+    <string name="tone_still">%1$s em %2$s</string>
+    <!-- Na ordem das ondas do motor: senoidal, triangular, quadrada, serras, pulso, meia-onda, escada, ruídos e desenhada. -->
+    <string-array name="tone_nouns">
+        <item>Seno</item>
+        <item>Triângulo</item>
+        <item>Quadrada</item>
+        <item>Serra</item>
+        <item>Serra</item>
+        <item>Pulso</item>
+        <item>Meia-onda</item>
+        <item>Escada</item>
+        <item>Chiado branco</item>
+        <item>Chiado rosa</item>
+        <item>Chiado marrom</item>
+        <item>Onda minha</item>
+    </string-array>
+    <!-- Varredura, pulsação, vibrato, sobe e desce. -->
+    <string-array name="tone_moves">
+        <item>%s que varre</item>
+        <item>%s que pulsa</item>
+        <item>%s que treme</item>
+        <item>%s que balança</item>
+    </string-array>
 </resources>

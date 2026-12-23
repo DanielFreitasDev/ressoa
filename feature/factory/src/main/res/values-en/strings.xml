@@ -1,4 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="factory_title">Sound factory</string>
+    <string name="factory_unnamed">My sound</string>
+    <string name="factory_wave">Drawing of the sound wave</string>
+    <string name="factory_play">Hear the sound</string>
+    <string name="factory_stop">Stop</string>
+    <string name="tab_harmonics">Harmonics</string>
+    <string name="tab_envelope">Envelope</string>
+    <string name="tab_filter">Filter</string>
+    <string name="tab_movement">Movement</string>
+    <string name="tab_effects">Effects</string>
+    <string name="invent">Invent</string>
+    <string name="vary">Vary</string>
+    <string name="vary_group">Four relatives of this sound</string>
+    <string name="undo">Undo</string>
+    <string name="save">Save</string>
+    <string name="save_over">Replace</string>
+    <string name="saved">Saved</string>
+    <string name="save_name">Sound name</string>
+    <string name="save_cancel">Cancel</string>
+    <string name="mine">Mine</string>
+    <string name="mine_title">My sounds</string>
+    <string name="mine_empty">Save a sound and it shows up here. It can play your songs too.</string>
+    <string name="mine_newer">Made in a newer version of the app</string>
+    <string name="mine_rename">Rename</string>
+    <string name="mine_duplicate">Duplicate</string>
+    <string name="mine_erase">Delete</string>
+    <string name="mine_erased">%1$s was deleted</string>
+    <string name="harmonic">Harmonic %1$d</string>
+    <string name="harmonic_now">Harmonic %1$d: %2$d%%</string>
+    <string name="envelope_let_go">key released</string>
+    <string name="semitones_short">%1$s semit.</string>
+    <string name="octaves_short">%1$s oct.</string>
+    <string name="unison_one">1 voice</string>
+    <string name="unison_many">%1$d voices</string>
+    <string name="tone_text">This sound came from Frequency and plays just like there. To shape it, turn it into bars. It may change a little.</string>
+    <string name="tone_reshape">Turn into bars</string>
+    <string name="tone_still">%1$s in %2$s</string>
+    <string-array name="tone_nouns">
+        <item>Sine</item>
+        <item>Triangle</item>
+        <item>Square</item>
+        <item>Saw</item>
+        <item>Saw</item>
+        <item>Pulse</item>
+        <item>Half wave</item>
+        <item>Stairs</item>
+        <item>White noise</item>
+        <item>Pink noise</item>
+        <item>Brown noise</item>
+        <item>My wave</item>
+    </string-array>
+    <string-array name="tone_moves">
+        <item>Sweeping %s</item>
+        <item>Pulsing %s</item>
+        <item>Trembling %s</item>
+        <item>Swinging %s</item>
+    </string-array>
 </resources>
