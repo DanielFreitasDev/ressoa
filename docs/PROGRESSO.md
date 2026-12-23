@@ -58,10 +58,12 @@ tudo junto, e só depois `main` avança até `integra`.
 | 112 músicas: as 100 do Anexo A e 12 reservas | prontas, cada uma aprovada por um conferente que não a escreveu |
 | 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo, conferidas e corrigidas; segunda conferência em curso |
 | 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos e conferidos; falta provar no aparelho |
-| Os 12 efeitos, modo automático, vibração com o grave, qualidade automática | prontos, conferidos e corrigidos |
+| Os 12 efeitos, modo automático, vibração com o grave, qualidade automática | prontos, conferidos e corrigidos; as contas passam pelo compilador de referência do OpenGL ES e os quadros batem em duas placas (NVIDIA e AMD) |
+| Batida das músicas do celular | pronta: separa bumbo de baixo em duas etapas e atrasa a imagem junto com o som |
 | Assinatura, versão final otimizada, testes no GitHub Actions | prontos; o Actions só roda depois do primeiro envio |
 | Medidas de abertura e fluidez, Baseline Profile (`:benchmark`), provas no aparelho (`tools/aparelho.py`), 13 jornadas (`docs/jornadas/`) | escritas; falta rodar no emulador |
 | Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | prontos |
+| README nas duas línguas | texto pronto, com a capa, a animação da placa e os 12 efeitos (`tools/readme/imagens.py`); faltam a galeria do emulador e os resultados |
 
 ## O que falta lembrar
 

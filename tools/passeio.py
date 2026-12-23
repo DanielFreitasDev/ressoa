@@ -2,9 +2,10 @@
 
 Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/passeio.py <pasta> [começo do nome de uma parada ...]
 
-Sem nomes, faz o passeio inteiro. `--lista` mostra as paradas, `--claro` e `--escuro` fazem um tema só. Cada foto sai como
-`<parada>-<tema>.png`, no tamanho da tela. O app precisa estar instalado, no tema do celular e em português. O passeio só toca em textos que
-a pessoa vê ou que o leitor de tela lê: se um deles sumir, a parada falha e o passeio diz qual.
+Sem nomes, faz o passeio inteiro. `--lista` mostra as paradas, `--claro` e `--escuro` fazem um tema só, e `--limpo` apaga antes o que o app
+guardou, para as escolhas serem as de quem acabou de instalar. Cada foto sai como `<parada>-<tema>.png`, no tamanho da tela. O app precisa
+estar instalado, no tema do celular e em português. O passeio só toca em textos que a pessoa vê ou que o leitor de tela lê: se um deles
+sumir, a parada falha e o passeio diz qual.
 """
 
 import json
@@ -20,6 +21,9 @@ SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 PARADAS = {}
 DE_DEDO = set()
+
+# Dó, mi, sol e dó no teclado da tela, em partes da largura e da altura.
+DO_MAIOR = ((0.05, 0.86), (0.25, 0.86), (0.45, 0.86), (0.74, 0.86))
 
 # Por quanto as esperas são esticadas. Com a máquina ocupada, o emulador demora a responder, e isso não é defeito do app.
 folga = 1.0
@@ -44,7 +48,8 @@ def tela() -> tuple[int, int]:
 
 def pecas() -> list[dict]:
     """O que está na tela, em ordem, com texto, descrição e centro. A Android CLI não espera a tela parar: aqui ela nunca para."""
-    texto = subprocess.run(["android", "layout", "--no-idle", "--flat", f"--device={SERIAL}"], capture_output=True, text=True, check=False).stdout
+    comando = ["android", "layout", "--no-idle", "--flat", f"--device={SERIAL}"]
+    texto = subprocess.run(comando, capture_output=True, text=True, check=False).stdout
     achadas: list[dict] = []
 
     def anda(no) -> None:
@@ -111,12 +116,15 @@ def toca_se(texto: str, pausa: float = 0.7) -> bool:
 def rola_ate(texto: str, na_altura_de: str | None = None, vezes: int = 8) -> None:
     """Empurra a tela para cima, ou a faixa em que está [na_altura_de] para o lado, até [texto] aparecer inteiro."""
     largura, altura = tela()
+    # A faixa anda e a peça que marcava a altura sai da tela: o lugar dela só se procura uma vez.
+    faixa = acha(na_altura_de) if na_altura_de else None
+    if na_altura_de and not faixa:
+        raise Falta(na_altura_de)
     for _ in range(vezes):
         if acha(texto, espera=0.0):
             return
-        if na_altura_de:
-            y = (acha(na_altura_de) or (0, altura // 2))[1]
-            sh(f"input swipe {largura * 3 // 4} {y} {largura // 4} {y} 260")
+        if faixa:
+            sh(f"input swipe {largura * 3 // 4} {faixa[1]} {largura // 4} {faixa[1]} 260")
         else:
             sh(f"input swipe {largura // 2} {altura * 3 // 4} {largura // 2} {altura * 2 // 5} 260")
         espera_um_pouco(0.9)
@@ -132,6 +140,13 @@ def dedo(x: float, y: float, segundos: float = 0.0) -> None:
         time.sleep(0.5)
     else:
         sh(f"input tap {ponto}")
+
+
+def acorde(*pontos: tuple[float, float]) -> None:
+    """Toca em cada ponto, um logo depois do outro, e segura o último: as notas ainda soam juntas na hora da foto."""
+    largura, altura = tela()
+    sh("; ".join(f"input tap {int(x * largura)} {int(y * altura)}" for x, y in pontos[:-1]))
+    dedo(*pontos[-1], segundos=5)
 
 
 def abre() -> None:
@@ -253,16 +268,16 @@ def _():
 def _():
     area("Notas")
     toca("Teclado")
-    dedo(0.30, 0.80, 4)
-    time.sleep(0.9)
+    acorde(*DO_MAIOR)
+    time.sleep(0.4)
 
 
 @parada("notas-grade", segura=True)
 def _():
     area("Notas")
     toca("Grade")
-    dedo(0.42, 0.44, 4)
-    time.sleep(0.9)
+    acorde((0.26, 0.53), (0.42, 0.44), (0.58, 0.35), (0.74, 0.27))
+    time.sleep(0.4)
 
 
 @parada("notas-teremim", segura=True)
@@ -440,8 +455,8 @@ def nas_notas(nome: str):
         area("Notas")
         toca("Teclado")
         efeito(nome)
-        dedo(0.30, 0.80, 5)
-        time.sleep(1.5)
+        acorde(*DO_MAIOR)
+        time.sleep(0.6)
     return _
 
 
@@ -491,6 +506,9 @@ def main() -> int:
     temas = [t for t in ("escuro", "claro") if f"--{t}" in sys.argv] or ["escuro", "claro"]
     escolhidas = [n for n in PARADAS if not pedidos or any(n.startswith(p) for p in pedidos)]
     faltas = []
+    if "--limpo" in sys.argv:
+        sh(f"pm clear {APP}")
+        sh(f"cmd locale set-app-locales {APP} --locales pt-BR")
     for nome in escolhidas:
         for vez, tema in enumerate(temas):
             sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
