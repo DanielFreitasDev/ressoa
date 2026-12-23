@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Groove
 import app.ressoa.theory.compose.Mood
@@ -130,6 +131,7 @@ object StageVersions {
         factPt = "Quase toda companhia dança hoje a versão de 1895, de Petipa e Ivanov, e não a da estreia.",
         factEn = "Most companies today dance the 1895 version by Petipa and Ivanov, not the original staging.",
         mood = Mood.DREAMY,
+        levels = mapOf(SectionKind.INTRO to Level(1.5f, -4.5f)),
     )
 
     // Cada compasso de 2/4 enche um de 4/4: no meio tempo do trap, a pulsação (70) fica perto da do original (78).
@@ -188,6 +190,7 @@ object StageVersions {
         factEn = "Before the Sugar Plum Fairy, Tchaikovsky had already used the celesta in his symphonic ballad The Voyevoda.",
         bass = listOf("R-----R-R-------|..R---R-R-R-....", "R-----R-R-----R-|..R---R-R-R-R-.."),
         mood = Mood.MYSTERIOUS,
+        levels = mapOf(SectionKind.BUILD to Level(-4f, -3.5f)),
     )
 
     /** Galope em tercinas: três golpes por tempo, com o do meio calado, como os cavalos do original. */
@@ -254,7 +257,7 @@ object StageVersions {
         ),
         factPt = "No filme Apocalypse Now, de 1979, helicópteros atacam ao som da Cavalgada em alto-falantes.",
         factEn = "In the 1979 film Apocalypse Now, helicopters attack with the Ride playing on loudspeakers.",
-        bass = listOf("R.RR.RR..RRR", "R.RR.8R.RRR8"), groove = GALLOP, levels = mapOf('K' to -7f),
+        bass = listOf("R.RR.RR..RRR", "R.RR.8R.RRR8"), groove = GALLOP, levels = mapOf(SectionKind.BREAK to Level(-1f)),
     )
 
     private fun ride(from: Int, to: Int, upbeat: Double = 2.0) =
@@ -328,6 +331,7 @@ object StageVersions {
         factPt = "Em 1946 o besouro já tinha virado sucesso de pista: Bumble Boogie, no piano de Jack Fina.",
         factEn = "The bumblebee was already a dance hit in 1946: Bumble Boogie, with Jack Fina at the piano.",
         mood = Mood.RESTLESS,
+        levels = mapOf(SectionKind.INTRO to Level(1.5f, -4.5f), SectionKind.BREAK to Level(-1f), SectionKind.BUILD to Level(-4f, -3.5f)),
     )
 
     // Dois compassos de 2/4 por compasso. A pausa toca o galope na metade da velocidade: é a piada de Saint-Saëns com as tartarugas.
@@ -385,6 +389,7 @@ object StageVersions {
         factPt = "Saint-Saëns pôs este galope em câmera lenta para retratar tartarugas. A pausa desta versão faz o mesmo.",
         factEn = "Saint-Saëns slowed this galop right down to portray tortoises. The break in this version does the same.",
         mood = Mood.FUNNY,
+        levels = mapOf(SectionKind.INTRO to Level(1.5f, -4.5f), SectionKind.BREAK to Level(-1.5f), SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
     val all = listOf(MOUNTAIN, SWAN, SUGAR, VALKYRIES, BUMBLEBEE, CANCAN)

@@ -1,5 +1,6 @@
 package app.ressoa.theory.tracks
 
+import app.ressoa.theory.AutomationTarget
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Note
@@ -93,6 +94,22 @@ class VersionsTest {
         }
     }
 
+    /** A mistura só acerta o volume entre as camadas; quem faz o drop crescer é o recuo do que vem antes dele. */
+    @Test
+    fun `a parte A e a subida recuam antes do primeiro drop`() {
+        songs.forEach { (version, song) ->
+            val drop = song.sections.first { it.kind == SectionKind.DROP }.tick
+            song.tracks.filter { it.role != Role.EFFECTS }.forEach { t ->
+                val lane = assertNotNull(t.automation.firstOrNull { it.target == AutomationTarget.GAIN_DB }, "${version.id}, ${t.timbre}")
+                val full = lane.points.last { it.tick <= drop }.value
+                song.sections.zipWithNext().filter { (s, _) -> s.tick < drop && s.kind in HELD }.forEach { (s, next) ->
+                    val end = lane.points.last { it.tick < next.tick }.value
+                    assertTrue(end <= full - 1.9f, "${version.id}, ${t.timbre}: ${s.kind} termina em $end e o drop entra em $full")
+                }
+            }
+        }
+    }
+
     @Test
     fun `os acordes servem ao tema tão bem quanto os do original`() {
         val worse = mutableListOf<String>()
@@ -155,6 +172,8 @@ class VersionsTest {
     }
 
     private companion object {
+        val HELD = setOf(SectionKind.A, SectionKind.B, SectionKind.C, SectionKind.BUILD)
+
         /**
          * Estas regras julgam uma melodia inventada: motivo que se transforma, cadência a cada 4 compassos, salto compensado, um ápice por
          * trecho, contraste entre A e B, nota do acorde em todo tempo forte. Aqui a melodia é citação literal e não pode ser corrigida; no

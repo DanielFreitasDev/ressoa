@@ -61,8 +61,8 @@ class Version(
     private val swing: Float = 0f,
     private val swingGrid: Int = Song.PPQ / 4,
     master: MasterSound = base.master,
-    /** Volume de cada função de trecho, em dB. O que falta vem de [LEVELS]. */
-    private val levels: Map<Char, Float> = emptyMap(),
+    /** Volumes que esta versão quer diferentes de [LEVELS], por função de trecho. */
+    private val levels: Map<SectionKind, Level> = emptyMap(),
     /** Andamento no fim, quando a música acelera. */
     private val lastBpm: Int = bpm,
     /** Nome do estilo na tela, quando ele não está entre os do Compor. */
@@ -87,14 +87,18 @@ class Version(
             require(it.marks.length == blocks) { "$id: mapa '${it.marks}' para $blocks blocos" }
         }
         val shaped = plain.copy(
-            tracks = plain.tracks.map { shape(it, plain) }.sortedBy { it.role.ordinal }, tempos = tempos(plain), swingGrid = swingGrid,
+            tracks = plain.tracks.map { Finish.level(shape(it, plain), plain, LEVELS + levels) }.sortedBy { it.role.ordinal },
+            tempos = tempos(plain), swingGrid = swingGrid,
             composer = source.song.composer, year = source.song.year,
         )
         // A mistura sai da medida, como nas músicas do catálogo; o volume total mora em `volumes.json`.
         return AutoMix.mix(shaped, Places.CLUB, filters = false).copy(master = shaped.master)
     }
 
-    /** Pausa recolhida, primeiro drop um pouco contido, segundo com tudo: sem isso a mesa entrega os três no mesmo volume. */
+    /**
+     * Dá às vozes da versão o que o arranjador já faz com as camadas do estilo: pausa recolhida e tudo um pouco contido até o segundo
+     * drop. O recuo da parte A e da subida vem depois, igual para todas.
+     */
     private fun shape(track: Track, song: Song): Track {
         if (track.role == Role.EFFECTS || track.automation.any { it.target == AutomationTarget.GAIN_DB }) return track
         val points = mutableListOf<AutomationPoint>()
@@ -102,13 +106,13 @@ class Version(
         song.sections.forEachIndexed { i, mark ->
             val end = song.sections.getOrNull(i + 1)?.tick ?: song.lengthTicks
             if (mark.kind == SectionKind.DROP && song.sections.getOrNull(i - 1)?.kind != SectionKind.DROP) drops++
-            fun level(kind: SectionKind) = LETTERS.getValue(kind).let { if (it == 'D' && drops > 1) 'E' else it }
-                .let { levels[it] ?: LEVELS.getValue(it) }
-            val from = level(mark.kind)
-            // A subida cresce até o volume do drop que ela anuncia.
-            val to = if (mark.kind == SectionKind.BUILD) from + 2f else from
-            points += AutomationPoint(mark.tick, track.sound.gainDb + from)
-            points += AutomationPoint(end - 1, track.sound.gainDb + to)
+            val level = when {
+                mark.kind == SectionKind.BREAK -> BREAK
+                drops > 1 || mark.kind == SectionKind.OUTRO -> 0f
+                else -> HELD_BACK
+            }
+            points += AutomationPoint(mark.tick, track.sound.gainDb + level)
+            points += AutomationPoint(end - 1, track.sound.gainDb + level)
         }
         return track.copy(automation = track.automation + AutomationLane(AutomationTarget.GAIN_DB, points))
     }
@@ -121,11 +125,13 @@ class Version(
     }
 
     private companion object {
-        val LETTERS = mapOf(
-            SectionKind.INTRO to 'I', SectionKind.A to 'A', SectionKind.B to 'B', SectionKind.C to 'C', SectionKind.BRIDGE to 'C',
-            SectionKind.BUILD to 'U', SectionKind.DROP to 'D', SectionKind.BREAK to 'K', SectionKind.OUTRO to 'O',
-        )
-        val LEVELS = mapOf('I' to -3f, 'A' to -2.5f, 'B' to -2f, 'C' to -2.5f, 'U' to -3f, 'D' to -1f, 'E' to 0f, 'K' to -6f, 'O' to -2f)
+        /**
+         * A régua das originais, menos na abertura: aqui ela começa mais cheia e recua até a parte A, para não soar abaixo da pausa quando
+         * só há o tema e uma cama.
+         */
+        val LEVELS = Finish.LEVELS + (SectionKind.INTRO to Level(0f, -4f))
+        const val BREAK = -6f
+        const val HELD_BACK = -1f
     }
 }
 

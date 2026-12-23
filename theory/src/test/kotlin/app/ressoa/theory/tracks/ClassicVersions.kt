@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Groove
 import app.ressoa.theory.compose.Mood
@@ -77,7 +78,7 @@ object ClassicVersions {
         ),
         factPt = "Em 1940 a Tocata abriu o filme Fantasia, da Disney, em versão para orquestra de Leopold Stokowski.",
         factEn = "In 1940 the Toccata opened Disney's Fantasia, in Leopold Stokowski's version for orchestra.",
-        levels = mapOf('K' to -7f),
+        levels = mapOf(SectionKind.BREAK to Level(-1f)),
     )
 
     // Cada semínima do original vira mínima: os oito acordes do baixo enchem quatro compassos.
@@ -126,6 +127,7 @@ object ClassicVersions {
         factPt = "Em 1990 o grupo The Farm usou a sequência de acordes do Cânone em All Together Now: ele já rondava a pista.",
         factEn = "In 1990 The Farm built All Together Now on the Canon's chord sequence: it was already near the dance floor.",
         mood = Mood.HAPPY,
+        levels = mapOf(SectionKind.BREAK to Level(-0.5f), SectionKind.BUILD to Level(-3f, -2.5f)),
     )
 
     // O original é em três tempos: cada compasso ocupa três tempos do 4/4 e o quarto fica para a bateria. A velocidade das
@@ -184,6 +186,7 @@ object ClassicVersions {
         factPt = "O soneto que acompanha este movimento descreve o granizo cortando as espigas de trigo.",
         factEn = "The sonnet that goes with this movement describes hail cutting down the ears of wheat.",
         mood = Mood.RESTLESS,
+        levels = mapOf(SectionKind.INTRO to Level(1.5f, -4.5f)),
     )
 
     // Dois compassos do original (2/4) por compasso. As fermatas da abertura duram quase um compasso.
@@ -238,7 +241,7 @@ object ClassicVersions {
         ),
         factPt = "Em 1976 a Quinta já tinha virado disco: A Fifth of Beethoven, de Walter Murphy, foi 1º lugar nos Estados Unidos.",
         factEn = "The Fifth had already gone disco in 1976: Walter Murphy's A Fifth of Beethoven reached No. 1 in the US.",
-        bass = listOf("..R.R.R.R-------", "..R.R.R.R-R-R-R-"), levels = mapOf('K' to -7f),
+        bass = listOf("..R.R.R.R-------", "..R.R.R.R-R-R-R-"), levels = mapOf(SectionKind.BREAK to Level(-1f)),
     )
 
     /** Tercinas de colcheia, para a levada andar no passo do 3/8. */
@@ -302,6 +305,7 @@ object ClassicVersions {
         factPt = "Em Taiwan, caminhões de lixo tocam Für Elise para avisar que estão passando.",
         factEn = "In Taiwan, garbage trucks play Für Elise to announce that they are coming.",
         bass = listOf("R--..RR--.R.", "R--..RR-.R.5"), groove = SHUFFLE, mood = Mood.SAD,
+        levels = mapOf(SectionKind.INTRO to Level(1.5f, -4.5f), SectionKind.BREAK to Level(-1f), SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
     /** Tercinas no meio tempo de cada batida: a levada larga acompanha o arpejo do original. */
@@ -374,6 +378,7 @@ object ClassicVersions {
         factPt = "Beethoven dedicou a sonata, em 1802, à aluna Giulietta Guicciardi e a chamou de “quase uma fantasia”.",
         factEn = "In 1802 Beethoven dedicated the sonata to his pupil Giulietta Guicciardi and called it “almost a fantasy”.",
         bass = listOf("R.RR.RR.RR.R", "R.RR.8R.RR.8"), groove = MOONLIT, mood = Mood.DREAMY,
+        levels = mapOf(SectionKind.INTRO to Level(0f), SectionKind.BREAK to Level(-0.5f), SectionKind.BUILD to Level(-3f, -2.5f)),
     )
 
     // Dois compassos de 2/4 por compasso, na velocidade das semicolcheias do original. A segunda metade do último drop passa para
@@ -499,6 +504,7 @@ object ClassicVersions {
         factPt = "Quem completou o Lacrimosa depois da morte de Mozart foi Franz Xaver Süssmayr.",
         factEn = "It was Franz Xaver Süssmayr who completed the Lacrimosa after Mozart's death.",
         bass = listOf("R-----R--.R.", "R--R--R-R-R-"), groove = TOLL, mood = Mood.SAD,
+        levels = mapOf(SectionKind.BUILD to Level(-6f)),
     )
 
     val all = listOf(TOCCATA, CANON, SUMMER, FIFTH, ELISE, MOONLIGHT, RONDO, LACRIMOSA)

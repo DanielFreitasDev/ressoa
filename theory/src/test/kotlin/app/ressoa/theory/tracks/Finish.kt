@@ -18,6 +18,7 @@ class Level(val from: Float, val to: Float = from)
 /**
  * O acabamento das originais: o baixo que se arrasta, o volume de cada trecho e a mistura medida, como nas versões. O arranjador já
  * recolhe a pausa e segura o que vem antes do segundo drop; aqui a parte A e a subida recuam mais, para o primeiro drop também crescer.
+ * As versões usam a mesma régua de volumes.
  */
 object Finish {
     val LEVELS = mapOf(
@@ -41,7 +42,8 @@ object Finish {
         )
     }
 
-    private fun level(track: Track, song: Song, levels: Map<SectionKind, Level>): Track {
+    /** Soma os volumes de trecho aos que a faixa já tem. */
+    fun level(track: Track, song: Song, levels: Map<SectionKind, Level>): Track {
         val ends = song.sections.drop(1).map { it.tick } + song.lengthTicks
         return track.copy(
             automation = track.automation.map { lane ->

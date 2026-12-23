@@ -4,6 +4,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Groove
 import app.ressoa.theory.compose.Mood
@@ -73,6 +74,7 @@ object FolkVersions {
         factEn = "Joplin dedicated the piece to “James Brown and his Mandolin Club”: not the James Brown of funk.",
         bass = listOf("R...3...5...3...|R...8...5...a...", "R...8...5...3.5.|R...8.8.5...a..."),
         groove = SWING_HOUSE, mood = Mood.FUNNY, swing = 0.8f, swingGrid = 240,
+        levels = mapOf(SectionKind.INTRO to Level(-1f), SectionKind.BREAK to Level(-0.5f), SectionKind.BUILD to Level(-4.5f, -4f)),
     )
 
     // Bumbo de house e a caixa do reggaeton: 3 + 3 + 2, o mesmo passo da habanera.
@@ -137,6 +139,7 @@ object FolkVersions {
         factPt = "O moombahton nasceu em 2009, quando Dave Nada baixou um remix de house de 128 para 108 batidas por minuto.",
         factEn = "Moombahton was born in 2009, when Dave Nada slowed a house remix from 128 to 108 beats per minute.",
         bass = listOf("R--RR-R-R--RR-R-", "R--RR-R-R--RR-5-"), mood = Mood.MYSTERIOUS, groove = DEMBOW,
+        levels = mapOf(SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
     // O original é em três tempos: cada compasso ocupa três do 4/4, e o quarto é o espaço onde o acorde respira.
@@ -257,6 +260,7 @@ object FolkVersions {
         factPt = "O hardbass nasceu em São Petersburgo no fim dos anos 1990, na mesma Rússia desta canção de mascates.",
         factEn = "Hardbass was born in Saint Petersburg in the late 1990s, in the same Russia as this pedlars' song.",
         bass = listOf("..R...R...R...R.", "..R..RR...R..RR."), groove = HARDBASS,
+        levels = mapOf(SectionKind.BREAK to Level(-2f)),
     )
 
     // Bumbo de house, ganzá de semicolcheias e as peças da roda entrando por cima.
@@ -328,6 +332,7 @@ object FolkVersions {
         factPt = "O samba virou gênero de disco em 1917, com Pelo Telefone. O house só surgiria décadas depois, em Chicago.",
         factEn = "Samba became a recorded genre in 1917 with Pelo Telefone. House only came decades later, in Chicago.",
         mood = Mood.HAPPY, swing = 0.15f,
+        levels = mapOf(SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
     // Dois compassos de 2/4 por compasso, no tamborzão. O buraco depois de "gato-to" é onde a percussão responde.
@@ -384,6 +389,7 @@ object FolkVersions {
         factPt = "Antes do tamborzão, a base mais comum dos bailes era um trecho de 808 Volt, do DJ Battery Brain.",
         factEn = "Before the tamborzão, the most common beat at the parties was a loop of 808 Volt, by DJ Battery Brain.",
         mood = Mood.FUNNY,
+        levels = mapOf(SectionKind.INTRO to Level(2f, -4.5f), SectionKind.BREAK to Level(-1.5f), SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
     val all = listOf(ENTERTAINER, HABANERA, SHCHEDRYK, KOROBEINIKI, SAMBA_LELE, GATO)
