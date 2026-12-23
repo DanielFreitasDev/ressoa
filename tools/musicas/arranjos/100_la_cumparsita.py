@@ -4,6 +4,7 @@ Melodia, baixo e a voz do meio são os da partitura. O marcato do piano, o contr
 arranjo. Forma: a corrida do baixo, tema duas vezes, segunda parte, trio, tema com todos e os dois acordes do fim.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, corta, move, progressao, toca
@@ -17,7 +18,7 @@ SEGUNDA = "Gm | Gm | Gm7 | D7 | D7 | Gm/D D7 | D7 | Gm | Gm | Gm | Gm7 | Cm | Cm
 TRIO = "Gm | Gm | Cm | Gm | Gm | Gm | Cm | Gm | Gm | D7 | D7 | Gm | Gm | Dm | D7 | Gm"
 # o violino canta por cima do tema picado, em notas longas (uma linha para cada compasso de 2/4)
 CONTRACANTO = ("78:2  81:3/2 79:1/2  79:2  82:3/2 81:1/2  81:2  78:1 84:1  82:2  79:3/2 -:1/2  "
-               "75:2  79:1 84:1  82:3/2 81:1/2  79:2  81:2  78:1 84:1  82:1 79:1  79:1 -:1")
+               "75:2  84:2  82:3/2 81:1/2  82:2  81:2  78:1 84:1  82:1 79:1  79:1 -:1")
 
 
 def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
@@ -93,7 +94,10 @@ def monta() -> Arranjo:
     violino.poe([Som(a3 + 28, F(1), 79)])
 
     segundo.poe(segunda_voz(corta(partes[2], b, c - 1), harmonia, SOL_MENOR))
-    segundo.poe(segunda_voz(corta(partes[4], a3, fecho), harmonia, SOL_MENOR), forca=2)
+    # nas pontas das frases a sexta de baixo cai fora do acorde: Ré no lugar de Mi bemol e, no c. 79, Lá no lugar de Si bemol
+    ajusta = {(a3 + BARRA * k + F(3, 2), 63): 62 for k in (0, 2, 4, 6)} | {(a3 + 12 * BARRA + q, 70): 69 for q in (F(1, 2), F(3, 2))}
+    tema = segunda_voz(corta(partes[4], a3, fecho), harmonia, SOL_MENOR)
+    segundo.poe([replace(s, altura=ajusta.get((s.inicio, s.altura), s.altura)) for s in tema], forca=2)
 
     # cordas: colchão no trio e golpes de arco no último tema
     cordas.poe(sem_choques(camada(harmonia, b, c, (50, 65)), canto), forca=-4)
@@ -135,4 +139,5 @@ def monta() -> Arranjo:
     for t in (c + 8, c + 16, b + 16):
         a.respira(t, 0.88)
     a.desliza(fecho - 4, fecho + 1, 46)
+    a.acorde_final(2.2)
     return a

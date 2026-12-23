@@ -63,8 +63,8 @@ def monta() -> Arranjo:
 
     # doze badaladas não cabem: quatro bastam para dizer que é meia-noite
     sinos.poe([Som(F(2 * k), F(3), n, x) for k, (n, x) in enumerate(((77, 4), (72, 0), (69, 0), (65, 2)))])
-    sinos.poe([Som(refrao2 + 8 * k, F(4), n, 6) for k, n in enumerate((77, 77, 77, 77))])
-    sinos.poe([Som(refrao2 + 8 * k + 4, F(4), n, 0) for k, n in enumerate((72, 65, 72, 65))])
+    sinos.poe([Som(refrao2 + 8 * k, F(3), n, 6) for k, n in enumerate((77, 77, 77, 77))])
+    sinos.poe([Som(refrao2 + 8 * k + 4, F(3), n, 0) for k, n in enumerate((72, 65, 72, 65))])
     sinos.poe([Som(ultimo, F(4), 77, -8), Som(ultimo + 2, F(2), 65, -12)])
 
     # harpa: a mão esquerda toca o baixo da partitura, a direita abre o acorde

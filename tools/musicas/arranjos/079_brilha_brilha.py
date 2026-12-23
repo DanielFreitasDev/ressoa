@@ -41,7 +41,7 @@ def monta() -> Arranjo:
     harmonia = a.acordes(progressao("Eb", BARRA))
     harmonia += a.acordes(escrita, um)
     # segunda volta: o mesmo caminho, com paradas novas
-    a1 = "Eb Ab/C | Ab Eb/G | Fm7 Eb/G | Bb7 Eb"
+    a1 = "Eb Cm7 | Ab Eb/G | Fm7 Eb/G | Bb7 Eb"
     b1 = "Eb/G Ab | Eb Bb | Cm Fm7 | Eb/G Bb7"
     a2 = "Eb Cm | Ab Eb | Fm7 Cm | Bb7 Eb"
     harmonia += a.acordes(progressao(f"{a1} | {b1} | {a2} | Eb", BARRA), dois)
@@ -78,7 +78,7 @@ def monta() -> Arranjo:
         cello.poe(toca(baixo("hino", harmonia, de, ate, (36, 53)), fator))
 
     # estrelas: piscam enquanto a celesta segura a última nota de cada verso
-    brilhos = {um + FRASE: (91, 94, 99), um + 2 * FRASE: (94, 91, 87), dois: (91, 94, 99), dois + FRASE: (94, 98, 101), dois + 2 * FRASE: (94, 99, 103)}
+    brilhos = {um + FRASE: (91, 94, 99), um + 2 * FRASE: (94, 91, 87), dois: (91, 94, 99), dois + FRASE: (91, 94, 99), dois + 2 * FRASE: (94, 99, 103)}
     for t in (um + 4, dois + 4, dois + 2 * FRASE + 4):
         estrelas.poe([Som(t + F(5, 2) + F(k, 2), F(1), n, -3 * k) for k, n in enumerate((94, 99, 103))])
     for t, notas in brilhos.items():

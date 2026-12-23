@@ -106,4 +106,5 @@ def monta() -> Arranjo:
     a.respira(eco - ANACRUSE, 0.75, F(3, 2))
     a.andamento(eco - ANACRUSE, 60)
     a.desliza(eco, ultimo, 42)
+    a.acorde_final(4.8)
     return a

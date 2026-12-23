@@ -150,4 +150,5 @@ def monta() -> Arranjo:
     a.andamento(coda, 132)
     a.desliza(coda, coda + 6, 78)
     a.andamento(grito, 150)
+    a.acorde_final(2.2)
     return a

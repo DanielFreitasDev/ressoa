@@ -6,7 +6,7 @@ menos o trombone, que canta uma linha tirada dos acordes. No arpejo que sobe do 
 
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, acordes_das_notas, corta, menos, move, toca
+from arranjo import Arranjo, Fonte, Som, acordes_das_notas, cifra, corta, menos, move, toca
 from levadas import BLOCO, BUMBO, CAIXA, CHIMBAL, PRATO, contracanto, percussao
 
 PARTE = F(32)
@@ -64,7 +64,11 @@ def monta() -> Arranjo:
             sobe = 0 if min(s.altura for s in g) >= 60 else 12
             banjo.poe([Som(t, F(1, 4), s.altura + sobe) for s in g])
 
-    harmonia = a.acordes(acordes_das_notas(direita + esquerda, MEIA, 7 * PARTE, F(1)))
+    lidos = dict(acordes_das_notas(direita + esquerda, MEIA, 7 * PARTE, F(1)))
+    c = lambda n, tempo=0: MEIA + 2 * (n - 1) + F(tempo) - 2  # c. 1 é a anacruse
+    lidos |= {c(n, 1): cifra("Eb7") for n in (87, 103)}  # o Lá bemol da última semicolcheia é do acorde seguinte
+    lidos[c(45, 1)] = cifra("Ab")  # a descida em oitavas nuas não é acorde
+    harmonia = a.acordes(sorted(lidos.items(), key=lambda x: x[0]))
     dobra = lambda de, ate, sobe=0: [Som(s.inicio, s.duracao, s.altura + sobe) for s in canto if de <= s.inicio < ate and s.altura >= 60]
     xilofone.poe(toca(dobra(A2, B, 12), 0.6))
     xilofone.poe(toca(dobra(D2, a.fim, 12), 0.6), forca=2)
@@ -72,6 +76,9 @@ def monta() -> Arranjo:
     clarinete.poe(contracanto(harmonia, C + MEIA, D1 - 1, (60, 75), canto, F(1)), forca=-2)
     clarinete.poe(dobra(D2, a.fim), forca=1)
     trombone.poe(contracanto(harmonia, B + MEIA, A3 - 1, (48, 62), canto, F(1)))
+    # c. 45: Joplin escreve só oitavas; o trombone desce com elas
+    trombone.sons = [s for s in trombone.sons if not c(45) <= s.inicio < c(46)]
+    trombone.poe([Som(c(45) + F(k, 2), F(1, 2), n) for k, n in enumerate((56, 56, 55, 54))])
     trombone.poe(contracanto(harmonia, C + MEIA + 16, D1 - 1, (46, 60), canto, F(2)))
     trombone.poe(contracanto(harmonia, D1 + MEIA, fim, (46, 60), canto, F(1)))
 

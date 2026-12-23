@@ -174,4 +174,5 @@ def monta() -> Arranjo:
     a.andamento(fim_r3, 150)
     a.excecao("tom", "a armadura da fonte é a de Sol menor; o refrão fica 6 de cada 8 compassos na dominante, e o detector ouve Ré", em=0)
     a.excecao("andamento", "Kalinka acelera sem parar no último refrão e acaba no ponto mais rápido, com um golpe seco")
+    a.acorde_final(2.2)
     return a

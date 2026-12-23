@@ -27,7 +27,7 @@ def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
 
 
 VELAS = ("-:3  -:1 88:1/2 91:1/2 94:1  -:3  -:1 89:1/2 93:1/2 96:1  -:3  -:1 86:1/2 89:1/2 94:1  -:3  -:1 96:1/2 93:1/2 89:1")
-VIOLONCELO = "58:2 57:1  55:2 52:1  53:2 52:1  53:1 57:1 60:1  57:2 60:1  55:1 58:2  60:2 58:1  57:2 53:1"
+VIOLONCELO = "58:2 57:1  55:2 52:1  53:2 52:1  53:1 57:1 60:1  57:2 60:1  55:1 58:2  60:2 58:1  57:2 54:1"
 FANFARRA = "-:3  -:1 66:1/2 69:1/2 72:1  -:3  -:1 67:1/2 71:1/2 74:1  -:3  -:1 64:1/2 67:1/2 72:1  -:3  -:1 74:1/2 71:1/2 67:1"
 TENOR = "59:2 62:1  60:2 57:1  54:2 60:1  59:2 55:1  59:1 62:1 65:1  64:3  62:2 60:1  59:3"  # violoncelo na última volta
 
@@ -137,4 +137,5 @@ def monta() -> Arranjo:
     a.desliza(nome + 1, nome + 4, 134)
     a.andamento(ratimbum, 112)
     a.desliza(ratimbum + 1, ratimbum + 2, 84)
+    a.andamento(ratimbum + 2, 56)  # segura o último acorde
     return a

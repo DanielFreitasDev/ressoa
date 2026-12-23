@@ -4,6 +4,7 @@ A canção inteira, estrofe e refrão, vem da edição alemã (b.ly). No meio, a
 da edição francesa (a.ly), passado para violão e contrabaixo. Depois o baile recomeça um tom acima.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, acordes_das_notas, corta, inferior, progressao, toca
@@ -83,7 +84,7 @@ def monta() -> Arranjo:
         violao.poe(sem_choques(acordes("hino", h, max(de, um), ate, (50, 64), canto, ritmo=CHACOALHA), canto))
         grave.poe(toca(baixo("hino", h, max(de, um), ate, (33, 47)), 0.5))
     # a sala: o piano da edição francesa
-    violao.poe(toca(direita, 0.9), sala - MEIA)
+    violao.poe([s for s in toca(direita, 0.9) if s.inicio < tres - 1 - (sala - MEIA)], sala - MEIA)  # o último tempo já é a anacruse em Lá
     grave.poe(inferior(esquerda), sala - MEIA, forca=-4)
     segunda.poe(corta(segunda_voz(lenta, a.harmonia, SOL_MAIOR), sala + 15, tres - 1), forca=-4)
 
@@ -91,7 +92,11 @@ def monta() -> Arranjo:
     for k in (0, 4):
         sanfona.poe(camada(harmonia, dois + k * BARRA, dois + (k + 3) * BARRA, (59, 71), 2), forca=-6)
     sanfona.poe(frase(NO_RE, dois + 3 * BARRA) + frase(NO_SOL, dois + 7 * BARRA) + frase(NO_RE, dois + 11 * BARRA))
-    segunda.poe(segunda_voz(corta(segunda_volta, dois + REFRAO, sala), harmonia, SOL_MAIOR, 8))
+    refrao = segunda_voz(corta(segunda_volta, dois + REFRAO, sala), harmonia, SOL_MAIOR, 8)
+    # c. 32: o Dó sustenido do Lá com sétima cede ao Dó natural quando o acorde vira Ré com sétima
+    vira = dois + 11 * BARRA
+    refrao = [replace(s, duracao=F(2)) if s.inicio == vira and s.duracao > 2 else s for s in refrao]
+    segunda.poe(refrao + [Som(vira + 2, F(3, 4), 72)])
     sanfona.poe(camada(harmonia, dois + 12 * BARRA, sala, (57, 67), 2), forca=-4)
     segunda.poe(segunda_voz(terceira, danca, LA_MAIOR, 8))
     sanfona.poe(frase(NO_RE, tres + 3 * BARRA) + frase(NO_SOL, tres + 7 * BARRA) + frase(NO_RE, tres + 11 * BARRA), transpoe=2)
@@ -160,4 +165,5 @@ def monta() -> Arranjo:
     a.andamento(ultimo_refrao, 196)
     a.desliza(coda, fim_do_canto, 150)
     a.andamento(fim_do_canto, 170)
+    a.acorde_final(2.4)
     return a

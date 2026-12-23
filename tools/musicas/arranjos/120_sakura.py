@@ -118,4 +118,5 @@ def monta() -> Arranjo:
     a.respira(adeus, 0.7, F(3, 2))
     a.andamento(adeus, 63)
     a.desliza(adeus + 2 * BARRA, ultimo, 46)
+    a.acorde_final(4.8)
     return a

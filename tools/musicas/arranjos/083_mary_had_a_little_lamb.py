@@ -63,7 +63,7 @@ def monta() -> Arranjo:
     harmonia = a.acordes(progressao("C | G7", BARRA))
     harmonia += a.acordes(progressao(simples, BARRA), um)
     harmonia += a.acordes(progressao("C | C | G7/B | C | C | Am | Dm7 G7 | C", BARRA), dois)
-    harmonia += a.acordes(progressao("C | Am | Dm7 G7 | C | C | Am | Dm7 G7 | C G7", BARRA), tres)
+    harmonia += a.acordes(progressao("C | Am | Dm7 G7 | C | C | Am | Dm7 G7 | C", BARRA), tres)
     harmonia += a.acordes(progressao("Dm7 G7 | C", BARRA), coda)
 
     onda = [(F(k, 2), F(4) - F(k, 2), i, 0 if k % 2 == 0 else -4) for k, i in enumerate([0, 1, 2, 3, 2, 1, 2, 1])]

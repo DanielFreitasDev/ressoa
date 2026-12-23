@@ -7,7 +7,7 @@ no ar, a caixa chama e a banda dispara. Seguem quatro refrões, o último em Si 
 from dataclasses import replace
 from fractions import Fraction as F
 
-from arranjo import Arranjo, Fonte, Som, move, progressao, toca
+from arranjo import Arranjo, Fonte, Som, move, progressao, toca, uma_voz
 from levadas import BUMBO, CAIXA, CHIMBAL, PRATO, acordes, baixo, segunda_voz, sem_choques
 
 BARRA = F(4)
@@ -122,7 +122,9 @@ def monta() -> Arranjo:
     trombone.poe(balanca(frase(CHEIO_TROMBONE, r[3])), transpoe=3, forca=2)
     sax.poe(balanca(frase(RESPOSTA_SAX, r[2])), forca=2)
     ultima_volta = [s for s in canto if s.inicio >= r[3] - 3]
-    sax.poe(segunda_voz([s for s in ultima_volta if s.inicio < ultimo], final, SI_BEMOL, 4))
+    # a anacruse ainda está no Fá com sétima do refrão anterior; e o sax, uma voz só, larga a nota longa quando a frase seguinte entra
+    da_anacruse = [x for x in harmonia if x[0] >= r[3] - BARRA]
+    sax.poe(uma_voz(segunda_voz([s for s in ultima_volta if s.inicio < ultimo], da_anacruse, SI_BEMOL, 4)))
 
     # tuba em dois; no fim do terceiro refrão e no último ela anda em quatro
     anda = ("34 38 41 43 46 43 41 38 34 38 41 43 46 44 43 41 34 36 38 41 46 41 43 47 48 43 40 36 41 45 48 45 "
@@ -206,4 +208,5 @@ def monta() -> Arranjo:
     a.desliza(lento - 3, lento, 128)
     a.desliza(lento, ultimo, 104)
     a.andamento(ultimo, 132)
+    a.acorde_final(2.2)
     return a

@@ -74,7 +74,8 @@ def monta() -> Arranjo:
 
     fagote.poe(frase("60:1 55:1 52:1 48:1  50:1 53:1 55:1 59:1", F(0)))  # sobe até a nota em que a melodia entra
     fagote.poe(frase(f"{FAGOTE} 52:1 48:2", dois))
-    fagote.poe(frase(f"{FAGOTE} 52:1 48:3", tres), transpoe=2)
+    # aqui o segundo compasso é Ré com Fá sustenido, e não Lá menor: o fagote entra pela quinta
+    fagote.poe(frase(f"{FAGOTE.replace('57:2 60:1', '55:2 60:1')} 52:1 48:3", tres), transpoe=2)
     fagote.poe(frase("55:2 57:2 50:4", coda))
     trompas.poe(sem_choques(camada(harmonia, tres, ultimo, (54, 69)), canto) + [Som(ultimo, BARRA, n) for n in (57, 62, 66)])
 

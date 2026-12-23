@@ -4,6 +4,7 @@ Melodia, baixo e acordes são os da partitura, com as paradas em fermata. A mús
 última, sem repetições e com o clarinete uma oitava acima. As segundas vozes, o trombone e a bateria são deste arranjo.
 """
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from arranjo import Arranjo, Fonte, Som, acordes_das_notas, corta, inferior, progressao, toca
@@ -17,6 +18,17 @@ LEVADAS["hora"] = Levada(F(4), acorde=[(F(k) + MEIA, QUARTO, 0 if k % 2 == 0 els
 # de onde vem cada parte na fonte, com as repetições: "hava nagila" 0, "hava neranena" 32, "uru" 64, "uru achim" 72 e 80, paradas 88
 INTEIRA = [(0, 16), (16, 32), (32, 48), (48, 64), (64, 72), (72, 80), (80, 88), (88, 100)]
 CURTA = [(0, 16), (32, 48), (64, 72), (72, 80), (80, 88), (88, 100)]
+
+
+def cede(sons: list[Som], harmonia: list) -> list[Som]:
+    """O Fá sustenido preso sobe para Sol enquanto a harmonia passa por Dó menor, e volta com o Ré maior."""
+    saida = []
+    for s in sons:
+        trocas = [t for t, _ in harmonia if s.inicio < t < s.fim] if s.altura % 12 == 6 else []
+        for de, ate in zip([s.inicio, *trocas], [*trocas, s.fim]):
+            acorde = [x for t, x in harmonia if t <= de][-1]
+            saida.append(replace(s, inicio=de, duracao=ate - de, altura=s.altura + (acorde.raiz == 0)))
+    return saida
 
 
 def monta() -> Arranjo:
@@ -97,7 +109,7 @@ def monta() -> Arranjo:
             violino.poe([Som(s.inicio, s.duracao, s.altura - 12) for s in notas], forca=2)
             violino.poe(segunda_voz(notas, harmonia, escala, 4))
         if (v, de) not in ((0, 0), (0, 16), (1, 32)):
-            trombone.poe(sem_choques(contracanto(harmonia, t, fim, (50, 62), canto, F(2)), canto))
+            trombone.poe(cede(sem_choques(contracanto(harmonia, t, fim, (50, 62), canto, F(2)), canto), harmonia))
         if de >= 64:  # "uru, achim!": o coro acorda
             coro.poe(sem_choques(acordes("hino", harmonia, t, fim, (50, 65), canto, 3, [(F(0), F(3, 2), 2), (F(2), F(3, 2), 0)]), canto))
         elif v == 2 or (v, de) == (1, 48):
@@ -150,4 +162,5 @@ def monta() -> Arranjo:
             a.andamento(parada + q, bpm)
     a.respira(inicio[0, 32], 0.86)
     a.respira(inicio[1, 0], 0.85)
+    a.acorde_final(2.2)
     return a
