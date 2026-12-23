@@ -17,12 +17,16 @@ import app.ressoa.visual.EffectId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class PreferencesTest {
@@ -56,7 +60,7 @@ class PreferencesTest {
             bassVibration = false,
             lastArea = AppArea.CREATE,
             bench = Bench(listOf("a", "b"), 0, "techno", Mood.SAD, 200, setOf("BASS"), setOf("DRUMS")),
-            noteStand = NoteStand("THEREMIN", "violin", 0.9f, "kit-808", 96, 6),
+            noteStand = NoteStand("THEREMIN", "violin", 0.9f, "kit-808", 96, 6, tape = "fita"),
         )
         val session = Session()
         session.data.preferences.update { chosen }
@@ -91,6 +95,22 @@ class PreferencesTest {
             Settings(effects = mapOf(AppArea.NOTES to EffectId.WATER), speakerProtection = false, lastArea = AppArea.SONGS),
             read(),
         )
+    }
+
+    @Test
+    fun diskErrorShowsTheDefaultsAndKeepsTrying() = runBlocking {
+        // Uma pasta no lugar do arquivo: existe, e ler dá erro.
+        val file = context.preferencesDataStoreFile("settings")
+        assertTrue(file.mkdirs())
+        val session = Session()
+        val seen = Channel<Settings>(Channel.UNLIMITED)
+        val watching = launch { session.data.preferences.settings.collect(seen::send) }
+        assertEquals(Settings(), withTimeout(20_000) { seen.receive() })
+        assertTrue(file.delete())
+        session.data.preferences.update { it.copy(reduceEffects = true) }
+        assertEquals(true, withTimeout(20_000) { seen.receive() }.reduceEffects)
+        watching.cancel()
+        session.close()
     }
 
     @Test

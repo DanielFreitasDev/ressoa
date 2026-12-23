@@ -12,10 +12,11 @@ import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.compose.Mood
 import app.ressoa.visual.EffectId
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
@@ -85,7 +86,13 @@ data class Settings(
 
 class Preferences internal constructor(private val store: DataStore<Stored>) {
     val settings: Flow<Settings> = store.data
-        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .retryWhen { e, attempt ->
+            if (e !is IOException) return@retryWhen false
+            // O app abre com o padrão e segue tentando: desistir deixaria os ajustes surdos até ele reabrir.
+            if (attempt == 0L) emit(emptyPreferences())
+            delay(RETRY_MILLIS)
+            true
+        }
         .map(::read)
         .distinctUntilChanged()
 
@@ -152,6 +159,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
     private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? = enumValues<E>().firstOrNull { it.name == name }
 
     private companion object {
+        const val RETRY_MILLIS = 1_000L
         val json = Json { ignoreUnknownKeys = true }
         val effectsSerializer = MapSerializer(String.serializer(), String.serializer())
 
