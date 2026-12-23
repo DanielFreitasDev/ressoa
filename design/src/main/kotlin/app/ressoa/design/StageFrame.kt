@@ -41,7 +41,11 @@ import app.ressoa.visual.android.stageFocus
  * grande só crescem as que têm texto.
  */
 @Immutable
-class PlateSizes(room: Dp, font: Float) {
+class PlateSizes(
+    room: Dp, font: Float,
+    /** Celular deitado: não há altura para tudo, e o que for menos importante sai. */
+    val short: Boolean = false,
+) {
     private val scale = (room / 660.dp).coerceIn(0.80f, 1.25f)
 
     /** O assunto da tela, em letra grande. */
@@ -80,7 +84,7 @@ fun StageFrame(modifier: Modifier = Modifier, stage: @Composable (Modifier) -> U
                         .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
                 ) {
                     controls(
-                        PlateSizes(maxOf(this@BoxWithConstraints.maxHeight * 1.9f, 520.dp), font),
+                        PlateSizes(maxOf(this@BoxWithConstraints.maxHeight * 1.9f, 520.dp), font, short = !tall),
                         if (tall) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
                     )
                 }

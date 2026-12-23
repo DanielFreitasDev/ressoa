@@ -37,9 +37,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -73,10 +75,13 @@ fun rememberStripScroll(selected: Any?): StripScroll {
 /** Diz à faixa onde fica a casa [key], a mesma chave que ela recebe como escolhida. */
 fun Modifier.stripPlace(strip: StripScroll, key: Any): Modifier = onGloballyPositioned { strip.place(key, it.boundsInParent()) }
 
-/** Abas gravadas na placa: só palavras, com um risco embaixo da escolhida que corre de uma para outra. */
+/**
+ * Abas gravadas na placa: só palavras, com um risco embaixo da escolhida que corre de uma para outra. Quando não cabem, as letras se
+ * estreitam; se ainda assim faltar lugar, a fileira rola e some na beirada da placa, a [margin] do texto.
+ */
 @Composable
 fun PlateTabs(
-    labels: List<String>, selected: Int, onSelect: (Int) -> Unit, accent: () -> Color, modifier: Modifier = Modifier, height: Dp = 40.dp,
+    labels: List<String>, selected: Int, onSelect: (Int) -> Unit, accent: () -> Color, modifier: Modifier = Modifier, height: Dp = 40.dp, margin: Dp = 20.dp,
 ) {
     val m = Ressoa.material
     val bounds = remember(labels.size) { mutableStateListOf<Rect>().apply { repeat(labels.size) { add(Rect.Zero) } } }
@@ -84,14 +89,24 @@ fun PlateTabs(
     val left by animateFloatAsState(bounds.getOrElse(selected) { Rect.Zero }.left, motion, label = "esquerda")
     val right by animateFloatAsState(bounds.getOrElse(selected) { Rect.Zero }.right, motion, label = "direita")
     val strip = rememberStripScroll(selected)
+    val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
+        val room = with(LocalDensity.current) { (maxWidth - margin * 2 - (TAB_SIDE * 2 + TAB_GAP) * labels.size).toPx() }
+        val snug = remember(labels, room, measurer) {
+            RessoaType.tabCuts.firstOrNull { cut -> labels.sumOf { measurer.measure(it, cut, maxLines = 1).size.width } <= room }
+        }
         Row(
-            // Com letra grande as palavras não cabem: a fileira passa a rolar.
-            Modifier.horizontalScroll(strip.state).widthIn(min = maxWidth).fillMaxHeight().selectableGroup().drawBehind {
-                val y = size.height - 1.5.dp.toPx()
-                engravedLine(m, y)
-                if (right > left) drawLine(accent(), Offset(left, y), Offset(right, y), 3.dp.toPx(), StrokeCap.Round)
-            },
+            Modifier
+                .horizontalScroll(strip.state)
+                .widthIn(min = maxWidth)
+                .padding(horizontal = margin)
+                .fillMaxHeight()
+                .selectableGroup()
+                .drawBehind {
+                    val y = size.height - 1.5.dp.toPx()
+                    engravedLine(m, y)
+                    if (right > left) drawLine(accent(), Offset(left, y), Offset(right, y), 3.dp.toPx(), StrokeCap.Round)
+                },
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -99,20 +114,23 @@ fun PlateTabs(
                 val on = i == selected
                 Box(
                     Modifier
-                        .padding(end = if (i < labels.lastIndex) 14.dp else 0.dp)
+                        .padding(end = if (i == labels.lastIndex) 0.dp else if (snug != null) TAB_GAP else TAB_GAP * 2)
                         .fillMaxHeight()
                         .stripPlace(strip, i)
                         .onGloballyPositioned { bounds[i] = it.boundsInParent() }
                         .selectable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(i) }
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = TAB_SIDE),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, style = RessoaType.material.labelLarge, color = if (on) m.grain else m.resting, maxLines = 1)
+                    Text(label, style = snug ?: RessoaType.tabCuts.first(), color = if (on) m.grain else m.resting, maxLines = 1)
                 }
             }
         }
     }
 }
+
+private val TAB_SIDE = 4.dp
+private val TAB_GAP = 7.dp
 
 /** Uma casa das faixas roláveis: desenho em cima, nome embaixo. Alarga se o nome precisar. */
 @Composable

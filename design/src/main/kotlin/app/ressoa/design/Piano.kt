@@ -134,6 +134,8 @@ fun Piano(
     val english = Ressoa.english
     val haptic = LocalHapticFeedback.current
     val measurer = rememberTextMeasurer()
+    // "Sol#4" cabe em uma tecla de 38 dp com esta letra; maior que isso, os nomes se encostam.
+    val nameStyle = RessoaType.tiny.upTo(keyWidth * 0.36f)
     val scope = rememberCoroutineScope()
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
@@ -215,7 +217,7 @@ fun Piano(
                         version
                         drawKeys(m, state, { midi -> maxOf(held[midi], lit(midi)) }, hints) { midi ->
                             if (names || midi.mod(12) == 0) {
-                                labels.getOrPut(midi) { measurer.measure(Pitch.name(midi, english), RessoaType.tiny, maxLines = 1) }
+                                labels.getOrPut(midi) { measurer.measure(Pitch.name(midi, english), nameStyle, maxLines = 1) }
                             } else {
                                 null
                             }

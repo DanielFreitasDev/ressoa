@@ -39,6 +39,16 @@ object RessoaType {
     val key = style(15.sp, 18.sp, 600, 110f, 14f)
     val tiny = style(11.sp, 13.sp, 500, 100f, 9f, 0.01.em)
 
+    /**
+     * Do largo ao estreito, com letras da mesma altura: um nome comprido se aperta em vez de ser cortado. A largura sozinha quase não
+     * aperta em corpo pequeno; é o corpo óptico que também encosta as letras.
+     */
+    val titleCuts = listOf(110f to 18f, 95f to 28f, 85f to 40f, 72f to 48f, 60f to 48f).map { (width, optical) -> style(16.sp, 21.sp, 640, width, optical) }
+    val tabCuts = listOf(106f to 14f, 95f to 28f, 85f to 40f, 74f to 48f, 62f to 48f).map { (width, optical) -> style(14.sp, 18.sp, 600, width, optical) }
+
+    /** Números de lista: estreitos, para o título ficar com o espaço. */
+    val narrow = style(15.sp, 20.sp, 480, 62f, 14f)
+
     val material = Typography(
         displayLarge = style(56.sp, 60.sp, 750, 130f, 96f, (-0.02).em),
         displayMedium = style(44.sp, 48.sp, 750, 130f, 72f, (-0.02).em),

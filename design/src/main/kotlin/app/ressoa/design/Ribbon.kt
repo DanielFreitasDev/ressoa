@@ -38,6 +38,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import kotlin.math.abs
@@ -53,7 +54,7 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
     fun nearestBar(at: Float): Float = bars.minByOrNull { abs(it - at) } ?: at
 
     companion object {
-        fun of(song: Song): SongShape {
+        fun of(song: Song, english: Boolean = false): SongShape {
             val map = TempoMap(song)
             val total = map.seconds(song.lengthTicks).coerceAtLeast(0.001)
             fun part(tick: Int) = (map.seconds(tick) / total).toFloat().coerceIn(0f, 1f)
@@ -72,11 +73,24 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
                 FloatArray(starts.size) { sqrt(weight[it] / top) },
                 marks.mapIndexed { i, mark ->
                     val end = marks.getOrNull(i + 1)?.let { part(it.tick) } ?: 1f
-                    Section(mark.label.ifEmpty { mark.kind.name.take(1) }, part(mark.tick), end)
+                    Section(if (english || mark.label.isEmpty()) mark.kind.title(english) else mark.label, part(mark.tick), end)
                 },
             )
         }
     }
+}
+
+/** O nome da seção quando a música não traz um próprio, que é sempre em português. */
+private fun SectionKind.title(english: Boolean): String = when (this) {
+    SectionKind.INTRO -> "Intro"
+    SectionKind.A -> "A"
+    SectionKind.B -> "B"
+    SectionKind.C -> "C"
+    SectionKind.BRIDGE -> if (english) "Bridge" else "Ponte"
+    SectionKind.BUILD -> if (english) "Build" else "Subida"
+    SectionKind.DROP -> "Drop"
+    SectionKind.BREAK -> if (english) "Break" else "Pausa"
+    SectionKind.OUTRO -> if (english) "Ending" else "Final"
 }
 
 /**

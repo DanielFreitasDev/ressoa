@@ -167,9 +167,11 @@ fun PlateKey(
     }
 }
 
-/** Ação de apoio, sem relevo: ícone e palavra direto na placa. */
+/** Ação de apoio, sem relevo: ícone e palavra direto na placa. Sem lugar para a palavra ([bare]), fica só o ícone, e o leitor de tela a diz. */
 @Composable
-fun QuietAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, tint: () -> Color = { Color.Unspecified }) {
+fun QuietAction(
+    label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, bare: Boolean = false, tint: () -> Color = { Color.Unspecified },
+) {
     val m = Ressoa.material
     val color = tint().let { if (it == Color.Unspecified) m.grain else it }
     Row(
@@ -177,11 +179,14 @@ fun QuietAction(label: String, icon: ImageVector, onClick: () -> Unit, modifier:
             .defaultMinSize(48.dp, 40.dp)
             .clickable(remember { MutableInteractionSource() }, ripple(bounded = false, radius = 48.dp), role = Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(20.dp), tint = color)
-        Spacer(Modifier.width(5.dp))
-        Text(label, style = RessoaType.material.labelLarge, color = color, maxLines = 1)
+        Icon(icon, if (bare) label else null, Modifier.size(if (bare) 28.dp else 20.dp), tint = color)
+        if (!bare) {
+            Spacer(Modifier.width(5.dp))
+            Text(label, style = RessoaType.material.labelLarge, color = color, maxLines = 1)
+        }
     }
 }
 
