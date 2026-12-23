@@ -111,7 +111,8 @@ void SimpleNotes::describe(Snapshot& shot) const {
     if (v.channel < 0 || shot.count >= Snapshot::kMax) continue;
     const float age = static_cast<float>(v.age) / kSampleRateF;
     const auto hz = static_cast<float>(midiToHz(static_cast<double>(v.pitch + bend_[static_cast<size_t>(v.channel)])));
-    shot.items[static_cast<size_t>(shot.count++)] = {v.id, static_cast<int16_t>(v.channel), 0, hz, v.velocity * v.level, 0.0f, v.held ? age : -age};
+    shot.items[static_cast<size_t>(shot.count++)] = {
+        v.id, static_cast<int16_t>(v.channel), 0, hz, v.velocity * v.level, 0.0f, v.held ? age : -age};
   }
 }
 

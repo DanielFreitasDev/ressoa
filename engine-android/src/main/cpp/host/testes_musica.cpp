@@ -98,9 +98,12 @@ CASO("andamento no áudio igual ao declarado, com mudança no meio e em três ve
     const auto e = estalos(p.grava(36.0 / velocidade, 480).l);
     CONFERE(e.size() == 64, "%zu batidas", e.size());
     if (e.size() != 64) continue;
-    const auto bpm = [&](size_t de, size_t ate) { return 60.0 * kSampleRate * static_cast<double>(ate - de) / static_cast<double>(e[ate] - e[de]); };
+    const auto bpm = [&](size_t de, size_t ate) {
+      return 60.0 * kSampleRate * static_cast<double>(ate - de) / static_cast<double>(e[ate] - e[de]);
+    };
     const double antes = bpm(0, 32), depois = bpm(32, 63);
-    std::printf("  velocidade %3.0f%%: %.4f e %.4f BPM (pedido %.1f e %.1f)\n", velocidade * 100, antes, depois, 126.0 * velocidade, 98.0 * velocidade);
+    std::printf("  velocidade %3.0f%%: %.4f e %.4f BPM (pedido %.1f e %.1f)\n", velocidade * 100, antes, depois, 126.0 * velocidade,
+                98.0 * velocidade);
     CONFERE(std::abs(antes / (126.0 * velocidade) - 1.0) < 1.0e-5, "%.5f BPM", antes);
     CONFERE(std::abs(depois / (98.0 * velocidade) - 1.0) < 1.0e-5, "%.5f BPM", depois);
   }

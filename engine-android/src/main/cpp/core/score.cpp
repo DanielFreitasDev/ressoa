@@ -57,7 +57,8 @@ std::unique_ptr<const Score> Score::build(const ScoreSource& source) {
   for (const auto& n : source.notes) {
     if (n.track < 0 || n.track >= trackCount || n.tick < 0 || n.tick >= s.length || !(n.velocity > 0.0f)) continue;
     const int32_t end = n.length < s.length - n.tick ? n.tick + std::max(n.length, 1) : s.length;
-    s.notes.push_back({n.tick, end, static_cast<int16_t>(n.track), static_cast<int16_t>(std::clamp(n.pitch, 0, 127)), std::min(n.velocity, 1.0f)});
+    s.notes.push_back(
+        {n.tick, end, static_cast<int16_t>(n.track), static_cast<int16_t>(std::clamp(n.pitch, 0, 127)), std::min(n.velocity, 1.0f)});
     s.longest = std::max(s.longest, end - n.tick);
   }
   std::sort(s.notes.begin(), s.notes.end(), [](const Note& a, const Note& b) {

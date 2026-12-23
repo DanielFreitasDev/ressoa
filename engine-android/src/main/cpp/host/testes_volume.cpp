@@ -41,7 +41,8 @@ Medida ffmpeg(const Gravacao& g) {
     if (std::sscanf(linha, "lavfi.r128.I=%lf", &v) == 1) m.integrado = v;
     else if (std::sscanf(linha, "lavfi.r128.M=%lf", &v) == 1) m.momentaneo = v;
     else if (std::sscanf(linha, "lavfi.r128.S=%lf", &v) == 1) m.curto = v;
-    else if (std::sscanf(linha, "lavfi.r128.true_peaks_ch0=%lf", &v) == 1 || std::sscanf(linha, "lavfi.r128.true_peaks_ch1=%lf", &v) == 1) m.pico = std::max(m.pico, db(v));
+    else if (std::sscanf(linha, "lavfi.r128.true_peaks_ch0=%lf", &v) == 1 || std::sscanf(linha, "lavfi.r128.true_peaks_ch1=%lf", &v) == 1)
+      m.pico = std::max(m.pico, db(v));
   }
   pclose(saida);
   std::remove(nome);
@@ -57,7 +58,8 @@ void compara(const char* nome, const Gravacao& g, bool pico = true) {
     at += static_cast<size_t>(n);
   }
   const auto certo = ffmpeg(g);
-  const double i = static_cast<double>(medidor.integrated()), m = static_cast<double>(medidor.momentary()), s = static_cast<double>(medidor.shortTerm());
+  const double i = static_cast<double>(medidor.integrated()), m = static_cast<double>(medidor.momentary()),
+               s = static_cast<double>(medidor.shortTerm());
   const double p = static_cast<double>(medidor.truePeakDb());
   std::printf("  %-22s integrado %6.2f (%6.2f)  0,4 s %6.2f (%6.2f)  3 s %6.2f (%6.2f)  pico %6.2f (%6.2f)\n", nome, i, certo.integrado, m,
               certo.momentaneo, s, certo.curto, p, certo.pico);

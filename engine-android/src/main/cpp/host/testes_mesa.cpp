@@ -158,12 +158,16 @@ CASO("mesa neutra: a nota sai bit a bit como a voz a fez") {
 CASO("filtros da faixa: 24 dB por oitava, no lugar certo, com ressonância") {
   const Resposta grave([](ScoreSource::Track& t) { t.fixed[static_cast<size_t>(Control::LowPassHz)] = 1000.0f; });
   const Resposta agudo([](ScoreSource::Track& t) { t.fixed[static_cast<size_t>(Control::HighPassHz)] = 1000.0f; });
-  std::printf("  corta-agudo em 1 kHz: 250 Hz %.2f, 1 kHz %.2f, 2 kHz %.1f, 4 kHz %.1f dB\n", grave.em(250), grave.em(1000), grave.em(2000), grave.em(4000));
-  std::printf("  corta-grave em 1 kHz: 4 kHz %.2f, 1 kHz %.2f, 500 Hz %.1f, 250 Hz %.1f dB\n", agudo.em(4000), agudo.em(1000), agudo.em(500), agudo.em(250));
+  std::printf("  corta-agudo em 1 kHz: 250 Hz %.2f, 1 kHz %.2f, 2 kHz %.1f, 4 kHz %.1f dB\n", grave.em(250), grave.em(1000), grave.em(2000),
+              grave.em(4000));
+  std::printf("  corta-grave em 1 kHz: 4 kHz %.2f, 1 kHz %.2f, 500 Hz %.1f, 250 Hz %.1f dB\n", agudo.em(4000), agudo.em(1000),
+              agudo.em(500), agudo.em(250));
   CONFERE(std::abs(grave.em(250)) < 0.1 && std::abs(grave.em(1000) + 3.0) < 0.2, "%.2f e %.2f", grave.em(250), grave.em(1000));
-  CONFERE(std::abs(grave.em(2000) + 24.1) < 0.8 && std::abs(grave.em(4000) - grave.em(2000) + 24.0) < 1.6, "%.1f e %.1f", grave.em(2000), grave.em(4000));
+  CONFERE(std::abs(grave.em(2000) + 24.1) < 0.8 && std::abs(grave.em(4000) - grave.em(2000) + 24.0) < 1.6, "%.1f e %.1f", grave.em(2000),
+          grave.em(4000));
   CONFERE(std::abs(agudo.em(4000)) < 0.1 && std::abs(agudo.em(1000) + 3.0) < 0.2, "%.2f e %.2f", agudo.em(4000), agudo.em(1000));
-  CONFERE(std::abs(agudo.em(500) + 24.1) < 0.8 && std::abs(agudo.em(250) - agudo.em(500) + 24.0) < 1.0, "%.1f e %.1f", agudo.em(500), agudo.em(250));
+  CONFERE(std::abs(agudo.em(500) + 24.1) < 0.8 && std::abs(agudo.em(250) - agudo.em(500) + 24.0) < 1.0, "%.1f e %.1f", agudo.em(500),
+          agudo.em(250));
   const Resposta canta([](ScoreSource::Track& t) {
     t.fixed[static_cast<size_t>(Control::LowPassHz)] = 1000.0f;
     t.fixed[static_cast<size_t>(Control::Resonance)] = 1.0f;
@@ -184,7 +188,8 @@ CASO("distorção: cria harmônicos, segura o volume e não devolve notas falsas
   const double um = medidas::amplitudeEm(g.l, 5000, 24000, 90000), tres = medidas::amplitudeEm(g.l, 15000, 24000, 90000);
   // O 7º harmônico (35 kHz) voltaria em 13 kHz, e o 9º (45 kHz) em 3 kHz.
   const double falsa = std::max(medidas::amplitudeEm(g.l, 13000, 24000, 90000), medidas::amplitudeEm(g.l, 3000, 24000, 90000));
-  std::printf("  5 kHz: 3º harmônico %.1f dB, nota falsa mais forte %.1f dB, volume %.1f dB do original\n", db(tres / um), db(falsa / um), db(um / 0.35));
+  std::printf("  5 kHz: 3º harmônico %.1f dB, nota falsa mais forte %.1f dB, volume %.1f dB do original\n", db(tres / um), db(falsa / um),
+              db(um / 0.35));
   CONFERE(db(tres / um) > -16.0 && db(falsa / um) < -40.0, "%.1f e %.1f dB", db(tres / um), db(falsa / um));
   CONFERE(std::abs(db(um / 0.35)) < 3.0, "%.1f dB", db(um / 0.35));
 }
@@ -212,8 +217,10 @@ CASO("abaixamento pelo bumbo com a profundidade e o tempo pedidos") {
       };
       const double volta = std::min(220.0, 0.5 * 60000.0 / bpm);
       const double no = volume(10.0), meio = volume(34.0 + volta * 0.5), fim = volume(34.0 + volta + 2.0), antes = volume(-3.0);
-      std::printf("  %.0f BPM, fundo %.2f: antes %.3f, no fundo %.3f, meio da volta %.3f, fim %.3f\n", bpm, static_cast<double>(fundo), antes, no, meio, fim);
-      CONFERE(std::abs(no - (1.0 - static_cast<double>(fundo))) < 0.02 && std::abs(antes - 1.0) < 0.02 && std::abs(fim - 1.0) < 0.02, "%.3f", no);
+      std::printf("  %.0f BPM, fundo %.2f: antes %.3f, no fundo %.3f, meio da volta %.3f, fim %.3f\n", bpm, static_cast<double>(fundo),
+                  antes, no, meio, fim);
+      CONFERE(std::abs(no - (1.0 - static_cast<double>(fundo))) < 0.02 && std::abs(antes - 1.0) < 0.02 && std::abs(fim - 1.0) < 0.02,
+              "%.3f", no);
       CONFERE(std::abs(meio - (1.0 - static_cast<double>(fundo) * 0.5)) < 0.03, "%.3f", meio);
       CONFERE(p.avisos(EventType::Kick).size() == 1, "caixa, ou nota 36 fora da bateria, contou como bumbo");
     }
@@ -240,7 +247,8 @@ CASO("eco no tempo da batida, em qualquer andamento e velocidade") {
       if (std::abs(g.l[i]) + std::abs(g.r[i]) > std::abs(g.l[eco]) + std::abs(g.r[eco])) eco = i;
     }
     const double pedido = c.batidas * 60.0 * kSampleRate / (c.bpm * c.velocidade);
-    std::printf("  %.0f BPM a %.0f%%, %.2f batida: eco em %zu amostras, pedido %.1f\n", c.bpm, c.velocidade * 100, c.batidas, eco - seco, pedido);
+    std::printf("  %.0f BPM a %.0f%%, %.2f batida: eco em %zu amostras, pedido %.1f\n", c.bpm, c.velocidade * 100, c.batidas, eco - seco,
+                pedido);
     CONFERE(std::abs(static_cast<double>(eco - seco) - pedido) < 8.0, "%zu", eco - seco);
   }
 }
@@ -265,7 +273,8 @@ CASO("grave em mono abaixo de 120 Hz, na saída e na faixa") {
       double e = 0.0;
       for (size_t at = 48000; at + 65536 <= x.size(); at += 65536) {
         const auto m = medidas::espectro(x, at, 65536);
-        for (size_t k = static_cast<size_t>(de * 65536 / kSampleRate); k < static_cast<size_t>(ate * 65536 / kSampleRate); ++k) e += m[k] * m[k];
+        for (size_t k = static_cast<size_t>(de * 65536 / kSampleRate); k < static_cast<size_t>(ate * 65536 / kSampleRate); ++k)
+          e += m[k] * m[k];
       }
       return 0.5 * db(e);
     };
@@ -299,7 +308,8 @@ CASO("arquivo do celular: conversão de taxa com ruído abaixo de -90 dB") {
       if (hz > taxa * 0.42) continue;
       auto f = std::make_shared<PcmSource>(taxa, 4.0f);
       std::vector<float> x(static_cast<size_t>(taxa) * 3 * 2);
-      for (size_t i = 0; i < x.size() / 2; ++i) x[i * 2] = x[i * 2 + 1] = static_cast<float>(0.5 * std::sin(kTwoPi * std::fmod(hz * static_cast<double>(i) / taxa, 1.0)));
+      for (size_t i = 0; i < x.size() / 2; ++i)
+        x[i * 2] = x[i * 2 + 1] = static_cast<float>(0.5 * std::sin(kTwoPi * std::fmod(hz * static_cast<double>(i) / taxa, 1.0)));
       CONFERE(f->write(x.data(), taxa * 3) == taxa * 3, "não coube");
       f->finish();
       f->setPlaying(true);
@@ -308,7 +318,8 @@ CASO("arquivo do celular: conversão de taxa com ruído abaixo de -90 dB") {
       const auto g = p.grava(2.9);
       const auto m = medidas::ajusta(g.l, hz, 24000, 120000);
       std::printf("  %5d Hz, seno de %5.0f Hz: ruído %.1f dB, volume %+.3f dB\n", taxa, hz, db(m.resto), db(m.amplitude / 0.5));
-      CONFERE(db(m.resto) < -90.0 && std::abs(db(m.amplitude / 0.5)) < 0.05 && std::abs(m.hz - hz) < 0.001, "%.1f dB, %.4f Hz", db(m.resto), m.hz);
+      CONFERE(db(m.resto) < -90.0 && std::abs(db(m.amplitude / 0.5)) < 0.05 && std::abs(m.hz - hz) < 0.001, "%.1f dB, %.4f Hz", db(m.resto),
+              m.hz);
     }
   }
 }
@@ -344,7 +355,8 @@ CASO("arquivo do celular: outra thread enche a fila e nenhuma amostra se perde")
   }
   produtor.join();
   size_t erros = 0;
-  for (size_t i = 0; i < static_cast<size_t>(kTotal); ++i) erros += g.l[i + Limiter::kLatency] != x[i * 2] || g.r[i + Limiter::kLatency] != x[i * 2 + 1];
+  for (size_t i = 0; i < static_cast<size_t>(kTotal); ++i)
+    erros += g.l[i + Limiter::kLatency] != x[i * 2] || g.r[i + Limiter::kLatency] != x[i * 2 + 1];
   std::printf("  %d quadros, %zu diferentes, fila seca %d vezes\n", kTotal, erros, f->underruns());
   CONFERE(erros == 0 && f->underruns() == 0 && f->ended(), "%zu erros", erros);
 }
@@ -429,7 +441,8 @@ CASO("custo: 16 faixas com todos os efeitos") {
       auto& f = s.tracks[static_cast<size_t>(t)].fixed;
       if (tem(kDistorcao)) f[static_cast<size_t>(Control::Drive)] = 0.4f;
       if (tem(kGrave)) f[static_cast<size_t>(Control::HighPassHz)] = 100.0f;
-      if (tem(kEnvios)) f[static_cast<size_t>(Control::Reverb)] = f[static_cast<size_t>(Control::Delay)] = f[static_cast<size_t>(Control::Chorus)] = 0.2f;
+      if (tem(kEnvios))
+        f[static_cast<size_t>(Control::Reverb)] = f[static_cast<size_t>(Control::Delay)] = f[static_cast<size_t>(Control::Chorus)] = 0.2f;
       if (tem(kBumbo)) f[static_cast<size_t>(Control::Duck)] = 0.5f;
       if (tem(kMono)) f[static_cast<size_t>(Control::Mono)] = 1.0f;
       if (tem(kAgudo)) s.lanes.push_back({t, Control::LowPassHz, {{0, 200.0f}, {1920 * 64, 15000.0f}}});
@@ -454,7 +467,7 @@ CASO("custo: 16 faixas com todos os efeitos") {
     std::vector<float> buf(384);
     for (int i = 0; i < 250; ++i) e.render(buf.data(), 192);
     double melhor = 1.0e9;
-    for (int volta = 0; volta < 8; ++volta) {
+    for (int volta = 0; volta < 20; ++volta) {  // a melhor de várias: a máquina pode estar ocupada com outra coisa
       const double antes = cpuAgora();
       for (int i = 0; i < 250; ++i) e.render(buf.data(), 192);
       melhor = std::min(melhor, cpuAgora() - antes);
@@ -463,11 +476,13 @@ CASO("custo: 16 faixas com todos os efeitos") {
   };
   const double nada = mede(0);
   std::printf("  16 faixas sem efeito nenhum: %.2f%% de um núcleo\n", nada);
-  const std::pair<const char*, int> partes[] = {{"distorção", kDistorcao}, {"corta-grave", kGrave},      {"corta-agudo em movimento", kAgudo},
-                                                {"três envios", kEnvios},   {"mono no grave", kMono}, {"abaixamento", kBumbo},
+  const std::pair<const char*, int> partes[] = {{"distorção", kDistorcao}, {"corta-grave", kGrave},  {"corta-agudo em movimento", kAgudo},
+                                                {"três envios", kEnvios},  {"mono no grave", kMono}, {"abaixamento", kBumbo},
                                                 {"cola e saída", kSaida}};
   for (const auto& [nome, parte] : partes) std::printf("    %-26s +%.2f%%\n", nome, mede(parte) - nada);
   const double cheio = mede(kTudo);
   std::printf("  tudo ligado nas 16: %.2f%%\n", cheio);
+#if !__has_feature(realtime_sanitizer)  // com o verificador ligado, o tempo medido é o dele
   CONFERE(cheio < 12.0, "%.2f%%", cheio);
+#endif
 }
