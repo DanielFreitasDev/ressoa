@@ -32,7 +32,7 @@ object Effects {
         EffectEntry(EffectId.SHAPES, withNotes, gl = ::ShapesEffect),
         EffectEntry(EffectId.RIVER, withSongs),
         EffectEntry(EffectId.AURORA, withSongs),
-        EffectEntry(EffectId.DUNES, withSongs),
+        EffectEntry(EffectId.DUNES, withSongs, gl = ::DunesEffect),
         EffectEntry(EffectId.CONSTELLATION, withSongs),
         EffectEntry(EffectId.FIREWORKS, withNotes, gl = ::FireworksEffect),
     )
