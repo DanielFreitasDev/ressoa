@@ -130,6 +130,7 @@ void VoicePool::adopt(Slot& slot, const NoteStart& note, const Instrument& instr
   slot.gain = slot.left = slot.right = 1.0f;
   slot.choke = 0;
   slot.oneShot = slot.decays = false;
+  slot.bends = true;
   slot.peakL = slot.peakR = 0.0f;
   slot.fade = 1.0f;
   slot.quiet = 0;
@@ -228,6 +229,8 @@ bool VoicePool::beginPiece(const NoteStart& note, const Instrument& instrument, 
   }
   adopt(*slot, note, instrument);
   slot->choke = static_cast<int16_t>(piece->choke);
+  // A curva de altura da faixa afina o bumbo com a harmonia; caixa e pratos não têm nota para acompanhar.
+  slot->bends = drum == 35 || drum == 36;
   slot->gain = piece->gain;
   slot->left = std::min(1.0f, 1.0f - piece->pan);
   slot->right = std::min(1.0f, 1.0f + piece->pan);
@@ -328,7 +331,8 @@ OwnSends VoicePool::sends(int channel) const {
 bool VoicePool::mix(Slot& slot, BusBlock& out, int frames, PieceSends* pieces) {
   float* l = voice_.l.data();
   float* r = voice_.r.data();
-  const ChannelMotion& motion = motion_[static_cast<size_t>(slot.channel)];
+  ChannelMotion motion = motion_[static_cast<size_t>(slot.channel)];
+  if (!slot.bends) motion.bendFrom = motion.bendTo = 0.0f;
   bool alive = slot.sampled ? slot.sample.render(l, r, frames, motion) : slot.synth.render(l, r, frames, motion, scratch_);
   // Uma conta que explodiu fica nos filtros para sempre: a última amostra basta para descobrir.
   if (!(std::abs(l[frames - 1]) < 100.0f && std::abs(r[frames - 1]) < 100.0f)) return false;

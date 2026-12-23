@@ -55,7 +55,7 @@ class NoteRenderer {
   virtual void releaseAll(int channel) = 0;  // solta tudo, com a cauda natural
   virtual void silence(int channel) = 0;     // cala em poucos milissegundos, sem estalo; -1 vale para todos
   virtual void slide(int channel, int32_t id, float pitch, float seconds) = 0;  // teremim: a nota que soa anda até outra altura
-  virtual void setBend(int channel, float semitones) = 0;
+  virtual void setBend(int channel, float semitones) = 0;  // em um conjunto de bateria, só o bumbo acompanha
   virtual void setModulation(int channel, float amount) = 0;  // 0 a 1: pressão da caneta, eixo vertical do teremim, automação
   virtual void setLegato(int channel, bool on) = 0;           // nota nova sobre nota presa desliza sem novo ataque
   virtual void setBeat(double beatsPerSecond, double beat) = 0;  // para movimentos presos ao andamento

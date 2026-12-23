@@ -663,6 +663,27 @@ CASO("vozes: acento soa mais forte, mais aberto e mais curto") {
   CONFERE(cedo > 5.0 && tarde < cedo - 6.0 && db(agudos(forte) / agudos(comum)) > 6.0, "acento fraco");
 }
 
+CASO("vozes: na bateria a curva de altura afina só o bumbo") {
+  const auto golpe = [](int numero, float curva) {
+    Palco p;
+    auto conjunto = Instrument::kit(ajustesDe({}), 0);
+    KitPiece k;
+    k.patch = patchDe(parado({}));
+    k.note = 31.0f;
+    conjunto->setPiece(numero, std::move(k));
+    p.da(0, std::move(conjunto));
+    p.vozes.setBend(0, curva);
+    p.toca(0, 1, static_cast<float>(numero));
+    return p.grava(1.0);
+  };
+  const double parada = midiToHz(31.0), subida = midiToHz(35.0);
+  for (const int numero : {36, 38}) {
+    const auto s = golpe(numero, 4.0f);
+    const double nova = medidas::amplitudeEm(s.l, subida, 9600, 38400), velha = medidas::amplitudeEm(s.l, parada, 9600, 38400);
+    CONFERE(numero == 36 ? nova > 10.0 * velha : velha > 10.0 * nova, "peça %d: %.3f na nota dela, %.3f na da curva", numero, velha, nova);
+  }
+}
+
 CASO("vozes: cada peça da bateria manda o seu envio, no volume do canal") {
   Palco p;
   auto conjunto = Instrument::kit(ajustesDe({}), 0);

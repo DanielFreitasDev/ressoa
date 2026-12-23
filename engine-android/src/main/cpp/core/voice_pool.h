@@ -51,6 +51,7 @@ class VoicePool final : public NoteRenderer {
     bool sampled = false;
     bool oneShot = false;  // toca até o fim, mesmo depois de solta
     bool decays = false;   // morre sozinha: silêncio prolongado quer dizer que acabou
+    bool bends = true;     // segue a curva de altura do canal; na bateria, só o bumbo
     int16_t channel = 0, choke = 0;
     int32_t id = 0;
     const Instrument* instrument = nullptr;
