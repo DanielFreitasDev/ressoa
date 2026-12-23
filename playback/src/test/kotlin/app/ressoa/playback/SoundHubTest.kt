@@ -3,6 +3,7 @@ package app.ressoa.playback
 import android.app.Application
 import android.media.AudioManager
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
@@ -32,7 +33,29 @@ class SoundHubTest {
     private val audio = shadowOf(app.getSystemService(AudioManager::class.java))
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
     private val bank = SoundBank({ error("sem gravações") })
-    private val hub = SoundHub(app, scope, bank, ::MuteOutput)
+    private lateinit var output: Output
+    private val hub = SoundHub(app, scope, bank) { engine -> Output(MuteOutput(engine)).also { output = it } }
+
+    /** Uma saída que o Android pode tomar. Guarda em que modo cada abertura foi pedida. */
+    private class Output(private val real: MuteOutput) : EngineOutput by real {
+        val modes = mutableListOf<Boolean>()
+        var lost = false
+        override val running get() = real.running && !lost
+
+        override fun start(live: Boolean): Boolean {
+            if (modes.lastOrNull() != live) modes += live
+            return !lost && real.start(live)
+        }
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) {
+        val limit = System.nanoTime() + 20_000_000_000
+        while (!condition()) {
+            assertTrue(System.nanoTime() < limit, "não aconteceu: $what")
+            Thread.sleep(2)
+            ShadowLooper.idleMainLooper(10, TimeUnit.MILLISECONDS)
+        }
+    }
 
     @After
     fun fecha() {
@@ -90,6 +113,34 @@ class SoundHubTest {
         assertFalse(hub.tonePlaying.value)
         quiet(12)
         assertNotNull(audio.lastAbandonedAudioFocusRequest)
+    }
+
+    @Test
+    fun `com o app fora da tela, um tom longo passa para a saida que gasta menos e volta`() {
+        hub.playTone(true)
+        waitFor("a saída") { output.running }
+        hub.eco = true
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
+        assertEquals(listOf(true), output.modes, "uma espiada em outro app não pode cortar o som")
+        waitFor("a saída econômica") { output.modes == listOf(true, false) }
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+        assertTrue(peak() > 0.01f, "o tom voltou depois da troca")
+        hub.eco = false
+        waitFor("a saída rápida") { output.modes == listOf(true, false, true) }
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+        assertTrue(peak() > 0.01f, "o tom voltou depois da segunda troca")
+    }
+
+    @Test
+    fun `a saida que o Android tomou para de fingir que toca`() {
+        hub.playTone(true)
+        waitFor("a saída") { output.running }
+        output.lost = true
+        waitFor("a tela parar") { !hub.tonePlaying.value }
+        // A caixinha voltou: o próximo toque soa.
+        output.lost = false
+        hub.playTone(true)
+        waitFor("a saída de novo") { output.running && hub.tonePlaying.value }
     }
 
     private companion object {

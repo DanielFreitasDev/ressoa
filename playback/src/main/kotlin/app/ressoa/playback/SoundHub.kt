@@ -18,13 +18,17 @@ import app.ressoa.engine.SpeakerGuard
 import app.ressoa.engine.android.AudioOutput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,12 +73,28 @@ class SoundHub(
     /** Telas de tocar com o dedo que estão abertas. */
     private var instruments = 0
 
-    /** App fora da tela: o motor para de guardar o que só o visual usa, e as contas ficam mais espaçadas. */
+    /**
+     * App fora da tela: o motor para de guardar o que só o visual usa, as contas ficam mais espaçadas e a próxima saída a abrir é a que
+     * gasta menos. Trocar de saída cala o som por um instante, então a música só troca na virada para a próxima.
+     */
     var eco = false
         set(value) {
             field = value
             engine.setEco(value)
             _awake.value = !value && output.running
+            changing?.cancel()
+            changing = scope.launch { changeUnderTone() }
+        }
+    private var changing: Job? = null
+
+    /** A saída aberta é a de resposta rápida, que gasta mais. */
+    private var quick = true
+
+    /** Quanto do tom se ouve: o sono abaixa aos poucos, e a troca de saída cala por um instante. */
+    private var toneLevel = 1f
+        set(value) {
+            field = value
+            engine.setToneLevel(value)
         }
 
     private val _awake = MutableStateFlow(false)
@@ -136,9 +156,43 @@ class SoundHub(
         }
     }
 
+    /** Um tom pode soar a noite inteira sem virada nenhuma: ele abaixa, troca de saída e volta. */
+    private suspend fun changeUnderTone() {
+        // Quem só espia uma mensagem e volta não ouve troca nenhuma.
+        if (eco) delay(5_000)
+        if (!tonePlaying.value || quick != eco) return
+        engine.setToneLevel(0f)
+        try {
+            delay(120)
+            start()
+        } finally {
+            engine.setToneLevel(toneLevel)
+        }
+    }
+
+    private suspend fun start(): Boolean {
+        val live = !eco
+        return withContext(door) { output.start(live) }.also { if (it) quick = live }
+    }
+
+    /**
+     * O Android pode tomar a saída, como quando a caixinha some, e ela nem sempre reabre sozinha. Com algo tocando, tenta outra vez; se não
+     * der, a tela mostra que parou, em vez de fingir que toca.
+     */
+    private suspend fun keepOpen() {
+        while (true) {
+            delay(1_000)
+            if (!output.running && !start()) silence()
+        }
+    }
+
     init {
         ContextCompat.registerReceiver(app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
         scope.launch { route.collect(::protect) }
+        scope.launch {
+            @OptIn(ExperimentalCoroutinesApi::class)
+            current.flatMapLatest { it?.playing ?: flowOf(false) }.collectLatest { on -> if (on) keepOpen() }
+        }
     }
 
     /** Amostra do motor que está sendo ouvida em [nanos]; o visual desenha a partir dela. */
@@ -194,14 +248,14 @@ class SoundHub(
                 delay(minutes * 60_000L)
                 for (step in FADE_STEPS downTo 0) {
                     val left = step / FADE_STEPS.toFloat()
-                    engine.setToneLevel(left * left)
+                    toneLevel = left * left
                     engine.setOutput(OutputParam.MUSIC_GAIN_DB, if (step == 0) -90f else 40f * log10(left))
                     delay(FADE_MILLIS / FADE_STEPS)
                 }
                 _current.value?.let(::pause)
                 delay(400)
             } finally {
-                engine.setToneLevel(1f)
+                toneLevel = 1f
                 engine.setOutput(OutputParam.MUSIC_GAIN_DB, 0f)
                 _sleepAt.value = null
             }
@@ -233,7 +287,7 @@ class SoundHub(
     /** O motor já está pronto para soar: o som começa quando a saída pedir as primeiras amostras. */
     private fun open() {
         scope.launch {
-            if (withContext(door) { output.start(live = !eco) }) _awake.value = !eco else silence()
+            if (start()) _awake.value = !eco else silence()
         }
     }
 
