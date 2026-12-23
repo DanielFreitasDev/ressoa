@@ -67,6 +67,10 @@ class LissajousEffect : GlEffect {
     private var depth = 0f
     private val shape = floatArrayOf(1f, 0f, 0f, 0f)
     private val colors = Array(3) { LinearColor(1f, 1f, 1f) }
+
+    /** A última nota da melodia, ou -1: numa música rápida a figura não troca a cada nota, mas a cor dela, sim. */
+    private var singing = -1
+    private var sungFor = 0f
     private var painted = 0f
 
     private var flow = 0f
@@ -133,6 +137,10 @@ class LissajousEffect : GlEffect {
     /** Guarda cada altura por meio segundo: um arpejo ou uma melodia rápida também formam um intervalo no ouvido. */
     private fun remember(frame: SoundFrame, dt: Float) {
         for (h in heard) h.level = 0f
+        // Entre uma nota e a próxima a cor espera, para não piscar.
+        sungFor += dt
+        if (sungFor > 0.5f) singing = -1
+        var loudest = 0.05f
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
             if (v.noise > 0.5f || v.role == Role.DRUMS || v.role == Role.EFFECTS || v.level < 0.01f) continue
@@ -144,6 +152,11 @@ class LissajousEffect : GlEffect {
                     break
                 }
                 if (spot == null || h.weight < spot.weight) spot = h
+            }
+            if (v.role == Role.MELODY && !v.tone && !v.releasing && v.level > loudest && frame.score != null) {
+                loudest = v.level
+                singing = midi
+                sungFor = 0f
             }
             val h = spot!!
             if (h.midi != midi) {
@@ -253,7 +266,7 @@ class LissajousEffect : GlEffect {
         sway += moving * 0.36f * calm
         clock += moving * (0.7f + 1.6f * unrest) * calm
 
-        val wanted = 0.58f + 0.32f * drive + 0.05f * punch * calm - 0.10f * frame.build
+        val wanted = 0.57f + 0.27f * drive + 0.04f * punch * calm - 0.10f * frame.build
         size += (wanted - size) * (1f - exp(-dt / 0.09f))
         val low = if (notes[0] < 0) 55 else notes[0]
         // Grave é grosso, agudo é fino; e a areia é sempre a mesma: figura mais comprida, cordão mais fino.
@@ -267,7 +280,14 @@ class LissajousEffect : GlEffect {
             if (h.midi == notes[1] || notes[1] < 0 && h.midi == notes[0]) for (k in 0..3) shape[k] += (h.shape[k] - shape[k]) * ease
         }
         for (k in 0..2) {
-            val midi = if (notes[k] >= 0) notes[k] else notes[0]
+            val own = if (notes[k] >= 0) notes[k] else notes[0]
+            // A melodia fica no eixo que mais se vê; se a nota dela já era a do fundo, as duas trocam de lugar.
+            val midi = when {
+                singing < 0 || singing == notes[0] -> own
+                k == 1 -> singing
+                k == 2 && singing == notes[2] && notes[1] >= 0 -> notes[1]
+                else -> own
+            }
             // Rápido: entre duas cores opostas do círculo, o meio do caminho é cinza.
             if (midi >= 0) colors[k] = colors[k].mix(settings.theme.note(midi.toDouble()), 1f - exp(-dt / 0.06f))
         }
@@ -408,7 +428,8 @@ void main() {
   vec3 at, way;
   curve(t, at, way);
   vec3 share = way * way;
-  // Ao quadrado: cada trecho tem a cor de uma nota só, e a passagem entre duas é curta, sem lama no meio.
+  // Cada trecho fica quase todo com uma nota: um décimo da cor oposta já deixaria o amarelo e o verde cinzentos.
+  share *= share;
   share *= share;
   share /= share.x + share.y + share.z + 1e-4;
   at *= uReach;
