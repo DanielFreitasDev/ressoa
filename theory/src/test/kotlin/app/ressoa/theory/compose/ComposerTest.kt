@@ -144,6 +144,32 @@ class ComposerTest {
         copy(tracks = tracks.map { if (it.role == Role.MELODY) it.copy(notes = change(it.notes)) else it })
 
     @Test
+    fun `sem melodia, parecidas e refazer escrevem uma para a base que sobrou`() {
+        Styles.all.forEachIndexed { i, style ->
+            val request = request(style, i)
+            val full = Composer.compose(request)
+            val firstA = full.sections.first { it.label.startsWith("A") }.tick
+            val wounds = mapOf(
+                "faixa vazia" to full.withMelody { emptyList() },
+                "sem a faixa" to full.copy(tracks = full.tracks.filter { it.role != Role.MELODY }),
+                "uma nota só" to full.withMelody { it.take(1) },
+                "sem o primeiro compasso" to full.withMelody { notes -> notes.filter { it.start >= firstA + style.cellTicks } },
+            )
+            // Os quatro cortes em cada estilo dariam minutos de teste: cada um pega dois.
+            wounds.entries.filterIndexed { k, _ -> k % 2 == i % 2 }.forEach { (wound, song) ->
+                val siblings = Composer.similar(request, song, 2)
+                assertEquals(2, siblings.map { melody(it) }.distinct().size, "${style.id}, $wound")
+                siblings.forEach { assertApproved(it, 60) }
+            }
+            val base = full.tracks.filter { it.role != Role.MELODY }
+            val again = Composer.recompose(wounds.getValue("faixa vazia"), request, full.tracks.map { it.role }.toSet(), 5)
+            assertTrue(melody(again).size > 4, style.id)
+            assertEquals(base, again.tracks.filter { it.role != Role.MELODY }, style.id)
+            assertApproved(again, 60)
+        }
+    }
+
+    @Test
     fun `parecidas têm o mesmo estilo, notas diferentes e ficam mais perto que as outras`() {
         var near = 0.0
         var far = 0.0

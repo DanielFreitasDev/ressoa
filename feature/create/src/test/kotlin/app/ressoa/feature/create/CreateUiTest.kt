@@ -253,4 +253,17 @@ class CreateUiTest {
         }
     }
 
+    @Test
+    fun `sem melodia, refazer continua ligado mesmo com o resto travado`() {
+        app.deck.replace(app.song.run { copy(tracks = tracks.map { if (it.role == Role.MELODY) it.copy(notes = emptyList()) else it }) })
+        app.ready()
+        tap("Camadas")
+        Layer.entries.filter { it.isIn(app.song) }.forEach { state.lock(it, true) }
+        settle()
+        node("Refazer escreve a melodia")
+        val before = app.song.id
+        tap("Refazer")
+        wait("refazer") { state.song?.id != before }
+        assertTrue(app.song.track(Role.MELODY)!!.notes.isNotEmpty())
+    }
 }

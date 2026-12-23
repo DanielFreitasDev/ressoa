@@ -60,6 +60,7 @@
     <string name="layer_lock">Lock %1$s</string>
     <string name="layer_timbre">Change the %1$s sound</string>
     <string name="layers_hint">Lock what stays</string>
+    <string name="layers_hint_melody">Redo writes the melody</string>
     <string name="layers_hint_all">All locked</string>
     <string name="layers_hint_fixed">Editing only</string>
     <string name="similar_use">Keep this one</string>

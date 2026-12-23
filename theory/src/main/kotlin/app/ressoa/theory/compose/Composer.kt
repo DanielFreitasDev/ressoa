@@ -29,18 +29,23 @@ object Composer {
 
     /**
      * Refaz as camadas que não estão em [keep]. A harmonia, a forma e o andamento ficam: é o que garante que o novo
-     * combine com o travado. Sem nada travado, sai uma música nova.
+     * combine com o travado. Sem nada travado, sai uma música nova. Uma melodia sem notas não conta como travada: é escrita outra.
      */
     fun recompose(song: Song, request: ComposeRequest, keep: Set<Role>, seed: Long): Song {
         val fresh = request.copy(seed = seed)
-        val kept = song.tracks.filter { it.role in keep }
+        val kept = song.tracks.filter { it.role in keep && (it.role != Role.MELODY || it.notes.isNotEmpty()) }
         if (kept.isEmpty()) return compose(fresh)
         val plan = Blueprint.of(song, request.style, request.mood)
         return bestOf(Rng(seed).fork("refazer"), fresh.seconds) { rng -> render(fresh, plan, rng, kept, song, null, emptyMap()) }
     }
 
-    /** Músicas irmãs de [liked]: mesmo estilo, desenho de melodia e densidade próximos, notas diferentes. */
-    fun similar(request: ComposeRequest, liked: Song, count: Int): List<Song> {
+    /**
+     * Músicas irmãs de [base]: mesmo estilo, desenho de melodia e densidade próximos, notas diferentes. Se a melodia de [base] foi
+     * apagada, primeiro nasce uma para a base que sobrou, e as irmãs saem dela.
+     */
+    fun similar(request: ComposeRequest, base: Song, count: Int): List<Song> {
+        val accompaniment = Role.entries.toSet() - Role.MELODY
+        val liked = if (Likenesses.hears(base, request.style)) base else recompose(base, request, accompaniment, request.seed)
         val likeness = Likenesses.of(liked, request.style)
         val sounds = liked.tracks.associate { it.role to it.timbre }
         val seeds = Rng(request.seed).fork("parecidas")
@@ -184,20 +189,37 @@ object Composer {
 
 /** Compara melodias pelo que se percebe de ouvido: desenho e quantidade de notas. */
 object Likenesses {
+    /** Há melodia bastante na primeira parte A para servir de modelo. A pessoa pode ter apagado um pedaço, ou tudo, no editor. */
+    fun hears(song: Song, style: Style): Boolean {
+        val section = song.sections.firstOrNull { it.label.startsWith("A") } ?: return false
+        val stop = song.sections.firstOrNull { it.tick > section.tick }?.tick ?: song.lengthTicks
+        val melody = song.track(Role.MELODY)?.notes.orEmpty().filter { it.start in section.tick until stop }
+        return opening(melody, section.tick, style) != null
+    }
+
+    /** Onde começa a primeira célula com um motivo, que precisa de duas notas ou mais. */
+    private fun opening(melody: List<Note>, start: Int, style: Style): Int? =
+        melody.groupBy { (it.start - start) / style.cellTicks }.filterValues { cell -> cell.distinctBy { it.start }.size >= 2 }
+            .keys.minOrNull()?.let { start + it * style.cellTicks }
+
+    /** Só vale para uma música em que [hears] ouviu a melodia. */
     fun of(song: Song, style: Style): Likeness {
         val section = song.sections.first { it.label.startsWith("A") }
         val stop = song.sections.firstOrNull { it.tick > section.tick }?.tick ?: song.lengthTicks
         val melody = song.track(Role.MELODY)!!.notes.filter { it.start in section.tick until stop }
-        val first = melody.filter { it.start < section.tick + style.cellTicks }
+        val from = checkNotNull(opening(melody, section.tick, style)) { "sem melodia para imitar" }
+        // Se a pessoa empilhou notas, a de cima é a que se canta.
+        val first = melody.filter { it.start in from until from + style.cellTicks }.sortedWith(compareBy({ it.start }, { -it.pitch }))
+            .distinctBy { it.start }
         val kind = style.modes.filter { it.kind.minorish == song.key.minor }.ifEmpty { style.modes }
             .maxBy { m -> melody.count { (it.pitch - song.key.tonic).mod(12) in m.kind.steps } }.kind
         val scale = Scale(song.key.pitchClass, kind)
         val degrees = first.map { scale.degree(scale.snap(it.pitch))!! }
         val notes = first.mapIndexed { i, n ->
-            val next = first.getOrNull(i + 1)?.start ?: (section.tick + style.cellTicks)
+            val next = first.getOrNull(i + 1)?.start ?: (from + style.cellTicks)
             // A nota soa menos que o escrito; volta ao valor cheio da grade.
             val length = minOf(next - n.start, ((n.length + 119) / 120) * 120)
-            MotifNote(n.start - section.tick, length, degrees[i] - degrees.first())
+            MotifNote(n.start - from, length, degrees[i] - degrees.first())
         }
         return Likeness(Motif(style.cellTicks, notes), melody.size / ((stop - section.tick) / 480.0), melody.map { it.pitch }.average())
     }

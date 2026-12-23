@@ -60,6 +60,7 @@
     <string name="layer_lock">Travar %1$s</string>
     <string name="layer_timbre">Trocar o timbre de %1$s</string>
     <string name="layers_hint">Trave o que fica</string>
+    <string name="layers_hint_melody">Refazer escreve a melodia</string>
     <string name="layers_hint_all">Tudo travado</string>
     <string name="layers_hint_fixed">Só dá para editar</string>
     <string name="similar_use">Ficar com esta</string>

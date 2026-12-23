@@ -384,4 +384,25 @@ class CreateStateTest {
     }
 
     @Test
+    fun `sem melodia, refazer escreve uma e as parecidas aparecem`() {
+        app.enter()
+        val base = compose()
+        val mute = base.copy(tracks = base.tracks.map { if (it.role == Role.MELODY) it.copy(notes = emptyList()) else it })
+        app.deck.replace(mute)
+        app.ready()
+        state.findSimilar()
+        val found = state.similar!!
+        waitFor("as quatro") { found.options.indices.all { found.options[it] != null || found.missing[it] } }
+        assertTrue(found.missing.none { it }, "alguma parecida não saiu")
+        state.closeSimilar()
+
+        Layer.entries.forEach { state.lock(it, true) }
+        state.recompose()
+        waitFor("refazer") { state.song?.id != base.id }
+        app.ready()
+        assertFalse(state.failed)
+        assertTrue(app.song.track(Role.MELODY)!!.notes.size > 4)
+        assertEquals(base.layer(Layer.BASS), app.song.layer(Layer.BASS))
+    }
+
 }

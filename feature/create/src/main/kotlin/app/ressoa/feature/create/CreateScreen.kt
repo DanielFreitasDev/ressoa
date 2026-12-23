@@ -264,6 +264,7 @@ private fun SupportLine(state: CreateState, sizes: PlateSizes, liked: Boolean, o
         deck.failed -> stringResource(R.string.failed_open)
         opening -> stringResource(R.string.opening)
         state.panel == CreatePanel.LAYERS && recipe == null -> stringResource(R.string.layers_hint_fixed)
+        state.panel == CreatePanel.LAYERS && !song.hasMelody -> stringResource(R.string.layers_hint_melody)
         state.panel == CreatePanel.LAYERS && state.locked.isEmpty() -> stringResource(R.string.layers_hint)
         state.panel == CreatePanel.LAYERS && !song.canRedo(state.locked) -> stringResource(R.string.layers_hint_all)
         style == null -> song.composer
@@ -380,8 +381,10 @@ private fun Transport(
     )
 }
 
-/** Sobrou alguma camada destravada para refazer. */
-private fun Song.canRedo(locked: Set<Layer>) = Layer.entries.any { it.isIn(this) && it !in locked }
+/** Sobrou alguma camada destravada para refazer, ou falta a melodia, que "Refazer" escreve de qualquer jeito. */
+private fun Song.canRedo(locked: Set<Layer>) = !hasMelody || Layer.entries.any { it.isIn(this) && it !in locked }
+
+private val Song.hasMelody: Boolean get() = track(SongRole.MELODY)?.notes?.isNotEmpty() == true
 
 /** Anda na lista a partir da música aberta. */
 @Composable
