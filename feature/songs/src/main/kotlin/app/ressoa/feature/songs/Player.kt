@@ -324,11 +324,14 @@ private fun SupportLine(
             value = true
         }
     }
+    val big = LocalDensity.current.fontScale > 1.4f
     val skipped = briefly(deck.skipped)
     val text = when {
         deck.failed -> stringResource(R.string.player_failed)
         skipped != null -> stringResource(R.string.player_skipped, skipped.title)
         slow -> stringResource(R.string.player_loading)
+        // Com letra grande, autor, estilo e andamento não cabem juntos. O autor continua na lista e na Ficha.
+        song != null && song.bpm > 0 && big -> stringResource(R.string.songs_detail_beat, styleName(song.style), song.bpm)
         song != null -> detail(song, Ressoa.english)
         else -> deck.cue?.artist.orEmpty()
     }
@@ -344,7 +347,7 @@ private fun SupportLine(
         }
         // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
         val action = Modifier.wrapContentHeight(unbounded = true)
-        val bare = LocalDensity.current.fontScale > 1.4f || sizes.low
+        val bare = big || sizes.low
         when {
             panel == PlayerPanel.VARY && deck.variation != null -> KeepAction(state, deck, title, bare, action)
             panel == PlayerPanel.ALONG -> {
