@@ -242,4 +242,15 @@ class CreateUiTest {
         wait("o nome curto") { app.library.single().title == long.take(12).trim() }
     }
 
+    @Test
+    fun `o caminho para todos os estilos fica a vista com qualquer estilo escolhido`() {
+        for (style in listOf(Styles.songs.last(), ClubStyles.all.last(), Styles.songs.first())) {
+            state.choose(style)
+            // A faixa anda sozinha até a casa escolhida.
+            repeat(4) { settle() }
+            compose.onNodeWithText(style.pt).assertIsDisplayed()
+            compose.onNodeWithContentDescription("Ver todos os estilos").assertIsDisplayed()
+        }
+    }
+
 }

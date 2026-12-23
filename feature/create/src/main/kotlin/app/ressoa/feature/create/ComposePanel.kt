@@ -28,7 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
@@ -108,18 +111,27 @@ private fun StyleStrip(state: CreateState, accent: () -> Color, modifier: Modifi
     val group = stringResource(R.string.styles)
     val spoken = stringResource(R.string.styles_all_spoken)
     val strip = rememberStripScroll(state.style.id)
-    Row(
-        modifier.fillMaxWidth().horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }
-            .padding(horizontal = 8.dp),
-    ) {
+    Row(modifier.fillMaxWidth().padding(start = 8.dp)) {
+        // Fora da rolagem: a faixa anda sozinha até o estilo escolhido, e o caminho para os outros 47 sumiria com ela.
         StripCell(
             stringResource(R.string.styles_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button,
         ) {
             Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
         }
-        for (style in Styles.songs) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
         Divider()
-        for (style in ClubStyles.all) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
+        Row(
+            Modifier.weight(1f).drawWithContent {
+                drawContent()
+                // Junto do risco, um nome cortado ao meio parece defeito: ele some aos poucos.
+                val fade = minOf(32.dp.toPx(), strip.state.value.toFloat())
+                val veil = listOf(m.plate, m.plate.copy(alpha = 0f))
+                if (fade > 0) drawRect(Brush.horizontalGradient(veil, endX = fade), size = Size(fade, size.height))
+            }.horizontalScroll(strip.state).selectableGroup().semantics { contentDescription = group }.padding(end = 8.dp),
+        ) {
+            for (style in Styles.songs) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
+            Divider()
+            for (style in ClubStyles.all) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
+        }
     }
 }
 
