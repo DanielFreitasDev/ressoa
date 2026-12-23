@@ -27,7 +27,7 @@ object Effects {
         EffectEntry(EffectId.SCOPE, everywhere, gl = ::ScopeEffect),
         EffectEntry(EffectId.WATER, everywhere, shader = ::WaterEffect),
         EffectEntry(EffectId.SPEAKER, everywhere, gl = ::SpeakerEffect),
-        EffectEntry(EffectId.LISSAJOUS, withNotes),
+        EffectEntry(EffectId.LISSAJOUS, withNotes, gl = ::LissajousEffect),
         EffectEntry(EffectId.STRINGS, withNotes, gl = ::StringsEffect),
         EffectEntry(EffectId.SHAPES, withNotes),
         EffectEntry(EffectId.RIVER, withSongs),
