@@ -28,7 +28,7 @@ object Effects {
         EffectEntry(EffectId.WATER, everywhere, shader = ::WaterEffect),
         EffectEntry(EffectId.SPEAKER, everywhere, gl = ::SpeakerEffect),
         EffectEntry(EffectId.LISSAJOUS, withNotes),
-        EffectEntry(EffectId.STRINGS, withNotes),
+        EffectEntry(EffectId.STRINGS, withNotes, gl = ::StringsEffect),
         EffectEntry(EffectId.SHAPES, withNotes),
         EffectEntry(EffectId.RIVER, withSongs),
         EffectEntry(EffectId.AURORA, withSongs),
