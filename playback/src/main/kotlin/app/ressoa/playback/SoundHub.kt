@@ -85,6 +85,7 @@ class SoundHub(
             field = value
             engine.setEco(value)
             _awake.value = !value && output.running
+            restInstruments()
             changing?.cancel()
             changing = scope.launch { changeUnderTone() }
         }
@@ -245,6 +246,16 @@ class SoundHub(
         if (instruments == 0) closeWhenQuiet()
     }
 
+    /**
+     * Com o app fora da tela, ninguém toca com o dedo: a saída pode fechar. Na volta, ela abre antes da primeira nota. O que já está
+     * tocando fica como está, porque trocar de saída cortaria o som.
+     */
+    private fun restInstruments() {
+        if (instruments == 0 || _current.value?.playing?.value == true) return
+        closing?.cancel()
+        if (eco) closeWhenQuiet() else open()
+    }
+
     /** Daqui a [minutes] minutos o som some devagar e para. Nulo desiste. */
     fun sleepIn(minutes: Int?) {
         sleeping?.cancel()
@@ -302,8 +313,11 @@ class SoundHub(
         closing?.cancel()
         closing = scope.launch {
             delay(1_500)
-            while (!engine.idle || instruments > 0 && !eco) delay(250)
-            delay(2_500)
+            var quiet = 0
+            while (quiet < QUIET_CHECKS) {
+                delay(250)
+                quiet = if (engine.idle && (eco || instruments == 0)) quiet + 1 else 0
+            }
             withContext(door) { output.stop() }
             _awake.value = false
             if (hasFocus) audio.abandonAudioFocusRequest(focusRequest)
@@ -346,6 +360,9 @@ class SoundHub(
         const val HARMONICS = 0.6f
         const val FADE_STEPS = 100
         const val FADE_MILLIS = 12_000L
+
+        /** Dois segundos e meio de silêncio seguido. */
+        const val QUIET_CHECKS = 10
     }
 }
 

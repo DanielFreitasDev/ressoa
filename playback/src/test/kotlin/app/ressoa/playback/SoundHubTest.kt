@@ -167,6 +167,19 @@ class SoundHubTest {
     }
 
     @Test
+    fun `a saida dos instrumentos fecha com o app fora da tela e abre na volta`() {
+        hub.warmUp()
+        waitFor("a saída") { output.running }
+        quiet(12)
+        assertTrue(output.running, "com a tela aberta, a primeira nota não espera")
+        hub.eco = true
+        quiet(12)
+        waitFor("a saída fechar") { !output.running }
+        hub.eco = false
+        waitFor("a saída de volta") { output.running }
+    }
+
+    @Test
     fun `com o app fora da tela, um tom longo passa para a saida que gasta menos e volta`() {
         hub.playTone(true)
         waitFor("a saída") { output.running }
