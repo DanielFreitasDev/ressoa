@@ -5,6 +5,8 @@ import android.os.PerformanceHintManager
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -19,11 +21,14 @@ fun Stage(controller: StageController, theme: StageTheme, reduced: Boolean, modi
     LaunchedEffect(controller, theme, reduced, density) {
         controller.update { it.copy(theme = theme, reduced = reduced, density = density) }
     }
-    AndroidView(
-        factory = { context -> StageView(context, controller) },
-        modifier = modifier,
-        onRelease = { it.release() },
-    )
+    Box(modifier) {
+        AndroidView(
+            factory = { context -> StageView(context, controller) },
+            modifier = Modifier.fillMaxSize(),
+            onRelease = { it.release() },
+        )
+        AndroidView(factory = { context -> ShaderLayer(context, controller) }, modifier = Modifier.fillMaxSize())
+    }
 }
 
 private class StageView(context: Context, controller: StageController) : SurfaceView(context), SurfaceHolder.Callback2 {

@@ -19,7 +19,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.engine.AudioEngine
 import app.ressoa.visual.EffectId
+import app.ressoa.visual.Effects
+import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
+import app.ressoa.visual.StageTransition
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** O que a interface pede ao palco. Cada mudança publica um pedido novo inteiro, que a thread do desenho lê sem trava. */
 data class StageRequest(
@@ -37,7 +41,27 @@ data class StageRequest(
     val touchForce: Float = 0f,
     /** Outra tela cobre o palco inteiro: ele para de desenhar até ela sair. */
     val paused: Boolean = false,
-)
+) {
+    /** Copia para [settings], que cada camada reaproveita entre os quadros. */
+    internal fun applyTo(settings: StageSettings) {
+        settings.theme = theme
+        settings.reduced = reduced
+        settings.density = density
+        copy(focus, settings.focus)
+        settings.coveredCount = covered.size
+        covered.forEachIndexed { i, rect -> copy(rect, settings.covered[i]) }
+        settings.touchX = touchX
+        settings.touchY = touchY
+        settings.touchForce = touchForce
+    }
+
+    private fun copy(from: Rect?, to: FloatArray) {
+        to[0] = from?.left ?: 0f
+        to[1] = from?.top ?: 0f
+        to[2] = from?.right ?: 0f
+        to[3] = from?.bottom ?: 0f
+    }
+}
 
 /**
  * Liga a interface ao palco, que é uma superfície só atrás do app inteiro.
@@ -51,7 +75,11 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var request = StageRequest()
         private set
 
-    internal var onChange: (() -> Unit)? = null
+    /** As duas camadas do palco, que dormem quando nada se move, são acordadas por aqui. */
+    internal val listeners = CopyOnWriteArrayList<() -> Unit>()
+
+    /** Quem está em cena, para as duas camadas trocarem de efeito juntas. */
+    internal val transition = StageTransition(EffectId.PLATE)
 
     /** Efeito escolhido, para a interface mostrar. */
     var effect by mutableStateOf(EffectId.PLATE)
@@ -69,11 +97,14 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         val next = change(request)
         if (next == request) return
         request = next
-        onChange?.invoke()
+        wake()
     }
+
+    internal fun wake() = listeners.forEach { it() }
 
     fun show(effect: EffectId) {
         this.effect = effect
+        transition.request(Effects.shown(effect))
         update { it.copy(effect = effect) }
     }
 

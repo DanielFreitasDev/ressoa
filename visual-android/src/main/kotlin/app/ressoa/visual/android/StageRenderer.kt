@@ -13,13 +13,13 @@ import android.os.Process
 import android.util.Log
 import android.view.Choreographer
 import android.view.Surface
-import androidx.compose.ui.geometry.Rect
 import app.ressoa.visual.EffectId
+import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
-import app.ressoa.visual.PlateEffect
 import app.ressoa.visual.SoundProbe
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.gl.Gl
+import app.ressoa.visual.gl.GlDissolve
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit
 internal class StageRenderer(private val controller: StageController, hints: PerformanceHintManager?) {
     private val thread = HandlerThread("palco", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val handler = Handler(thread.looper)
+    private val wake: () -> Unit = { handler.post { schedule() } }
     private lateinit var choreographer: Choreographer
     private val probe = SoundProbe(controller.engine)
     private val settings = StageSettings()
@@ -46,10 +47,15 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     private var width = 0
     private var height = 0
 
-    private val effects = HashMap<EffectId, GlEffect>()
+    /** Os últimos usados ficam prontos para voltar na hora; os outros devolvem a memória. */
+    private val effects = LinkedHashMap<EffectId, GlEffect>(8, 0.75f, true)
+    private var dissolve: GlDissolve? = null
     private var applied: StageRequest? = null
     private var scheduled = false
     private var lastPresent = 0L
+
+    /** Escondida pela camada em AGSL e já com a cor da placa por baixo. */
+    private var hidden = false
     private var hintSession: PerformanceHintManager.Session? = null
 
     init {
@@ -57,7 +63,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
             choreographer = Choreographer.getInstance()
             hintSession = runCatching { hints?.createHintSession(intArrayOf(Process.myTid()), 1_000_000_000L / 120) }.getOrNull()
         }
-        controller.onChange = { handler.post { schedule() } }
+        controller.listeners += wake
     }
 
     fun attach(surface: Surface) = handler.post {
@@ -78,6 +84,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         this.height = height
         effects.values.forEach { it.resize(width, height) }
         applied = null
+        hidden = false
         // O primeiro quadro sai já, sem esperar a tela: assim o app nunca abre em preto.
         if (window != EGL14.EGL_NO_SURFACE) render(System.nanoTime() + 16_000_000L)
         schedule()
@@ -105,11 +112,13 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     }
 
     fun release() {
-        controller.onChange = null
+        controller.listeners -= wake
         handler.post {
             if (window != EGL14.EGL_NO_SURFACE || context != EGL14.EGL_NO_CONTEXT) {
                 effects.values.forEach { it.destroy() }
                 effects.clear()
+                dissolve?.delete()
+                dissolve = null
                 EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
                 if (window != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, window)
                 EGL14.eglDestroyContext(display, context)
@@ -163,67 +172,93 @@ internal class StageRenderer(private val controller: StageController, hints: Per
             settings.quality = governor.frame(interval, spent)
             governor.report()?.let { controller.stats = it }
         }
-        if (effect.resting && controller.engine.idle && applied == controller.request) {
-            // Nada se move: dá uma olhada de vez em quando em vez de acordar 120 vezes por segundo.
-            lastPresent = 0L
-            handler.postDelayed(watch, 60)
-        } else {
-            schedule()
+        when {
+            // Uma camada em AGSL cobre tudo: desenhar embaixo dela só gastaria bateria. Quem a tirar de cena acorda esta thread.
+            effect == null -> lastPresent = 0L
+            canSleep(effect) -> {
+                // Nada se move: dá uma olhada de vez em quando em vez de acordar 120 vezes por segundo.
+                lastPresent = 0L
+                handler.postDelayed(watch, 60)
+            }
+            else -> schedule()
         }
     }
+
+    private fun canSleep(effect: GlEffect) = effect.resting && isStill()
+
+    private fun isStill() =
+        controller.engine.idle && applied == controller.request && !controller.transition.at(System.nanoTime()).changing
 
     private val watch = object : Runnable {
         override fun run() {
-            if (controller.engine.idle && applied == controller.request) handler.postDelayed(this, 60) else schedule()
+            if (isStill()) handler.postDelayed(this, 60) else schedule()
         }
     }
 
-    private fun render(present: Long): GlEffect {
+    /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se a camada em AGSL cobre tudo. */
+    private fun render(present: Long): GlEffect? {
         val request = controller.request
-        if (request != applied) apply(request)
+        if (request != applied) {
+            applied = request
+            request.applyTo(settings)
+        }
+        val transition = controller.transition
+        val scene = transition.at(present)
+        val to = scene.to.takeUnless(Effects::isShader)
+        val from = scene.from?.takeUnless(Effects::isShader)
+        val main = to ?: from
+        if (main == null) {
+            if (hidden) return null
+            hidden = true
+            clearToPlate()
+            swap(present)
+            return null
+        }
+        hidden = false
         val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
         lastPresent = present
         val sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
-        val effect = effect(request.effect)
-        effect.draw(sound, settings, 0)
-        EGLExt.eglPresentationTimeANDROID(display, window, present)
-        if (!EGL14.eglSwapBuffers(display, window)) Log.w(TAG, "quadro perdido: 0x${EGL14.eglGetError().toString(16)}")
+        val effect = effect(main)
+        if (to != null && from != null) {
+            val pass = dissolve ?: GlDissolve(gl).also { dissolve = it }
+            pass.draw(effect(from), effect, transition.progress(scene, present), sound, settings, width, height, 0)
+        } else {
+            effect.draw(sound, settings, 0)
+            dissolve?.release()
+        }
+        swap(present)
+        if (to != null && scene.changing && scene.startNanos == 0L) {
+            transition.ready(to, System.nanoTime())
+            controller.wake()
+        }
         return effect
     }
 
+    /** A superfície precisa de algum conteúdo mesmo escondida: sem ele, o Android mostraria preto na abertura e na rotação. */
+    private fun clearToPlate() {
+        val c = settings.theme.plate
+        gl.bindFramebuffer(Gl.FRAMEBUFFER, 0)
+        gl.clearColor(((c shr 16) and 0xFF) / 255f, ((c shr 8) and 0xFF) / 255f, (c and 0xFF) / 255f, 1f)
+        gl.clear(Gl.COLOR_BUFFER_BIT)
+    }
+
+    private fun swap(present: Long) {
+        EGLExt.eglPresentationTimeANDROID(display, window, present)
+        if (!EGL14.eglSwapBuffers(display, window)) Log.w(TAG, "quadro perdido: 0x${EGL14.eglGetError().toString(16)}")
+    }
+
     private fun effect(id: EffectId): GlEffect = effects.getOrPut(id) {
-        val created = when (id) {
-            EffectId.PLATE -> PlateEffect()
-            else -> PlateEffect()
+        if (effects.size >= KEPT) effects.remove(effects.keys.first())?.destroy()
+        Effects.createGl(id).also {
+            it.create(gl)
+            it.resize(width, height)
         }
-        created.create(gl)
-        created.resize(width, height)
-        created
-    }
-
-    private fun apply(r: StageRequest) {
-        applied = r
-        settings.theme = r.theme
-        settings.reduced = r.reduced
-        settings.density = r.density
-        copy(r.focus, settings.focus)
-        settings.coveredCount = r.covered.size
-        r.covered.forEachIndexed { i, rect -> copy(rect, settings.covered[i]) }
-        settings.touchX = r.touchX
-        settings.touchY = r.touchY
-        settings.touchForce = r.touchForce
-    }
-
-    private fun copy(from: Rect?, to: FloatArray) {
-        to[0] = from?.left ?: 0f
-        to[1] = from?.top ?: 0f
-        to[2] = from?.right ?: 0f
-        to[3] = from?.bottom ?: 0f
     }
 
     private companion object {
         const val TAG = "Ressoa"
+        const val KEPT = 3
     }
 }
 
