@@ -110,7 +110,13 @@ fun rememberFrequencyGlow(state: FrequencyState): FrequencyGlow {
  * esquerda e os controles à direita.
  */
 @Composable
-fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: () -> Unit, onToNote: () -> Unit, modifier: Modifier = Modifier) {
+fun FrequencyScreen(
+    state: FrequencyState,
+    glow: FrequencyGlow,
+    onFullScreen: () -> Unit,
+    onToNote: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val playing by state.playing.collectAsStateWithLifecycle()
     val accent = glow.color
     val stage = LocalStage.current
@@ -149,14 +155,16 @@ fun FrequencyScreen(state: FrequencyState, glow: FrequencyGlow, onFullScreen: ()
 
 @Composable
 private fun Controls(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit, onAllToys: () -> Unit,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, typing: Boolean, onTyping: (Boolean) -> Unit,
+    onAllToys: () -> Unit,
     onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
     AnimatedContent(
         typing,
         transitionSpec = {
             val move = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.85f, stiffness = 500f)
-            (slideInVertically(move) { it / 3 } + fadeIn(tween(160))) togetherWith (slideOutVertically(move) { it / 3 } + fadeOut(tween(90)))
+            (slideInVertically(move) { it / 3 } + fadeIn(tween(160))) togetherWith
+                (slideOutVertically(move) { it / 3 } + fadeOut(tween(90)))
         },
         label = "digitar",
     ) { open ->
@@ -175,14 +183,17 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
     val moving = playing && state.wanders
     LaunchedEffect(moving) {
         if (!moving) hz.doubleValue = Double.NaN
-        while (moving) withFrameNanos { now -> hz.doubleValue = if (now - state.touchedAt < 900_000_000L) Double.NaN else state.soundingHz() }
+        while (moving) withFrameNanos { now ->
+            hz.doubleValue = if (now - state.touchedAt < 900_000_000L) Double.NaN else state.soundingHz()
+        }
     }
     return remember { { hz.doubleValue.takeIf { it.isFinite() && it > 0 } } }
 }
 
 @Composable
 private fun Instrument(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onAllToys: () -> Unit, onToNote: () -> Unit,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onAllToys: () -> Unit,
+    onToNote: () -> Unit,
     onFullScreen: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -239,7 +250,10 @@ private fun Disc(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, m
     val shape = remember(state.voice.wave, state.voice.drawing, portrait) {
         if (portrait != null) TimbreShape.of(portrait) else TimbreShape.of(state.voice.wave, state.voice.drawing)
     }
-    PlayDisc(playing, shape, glow.color, stringResource(if (playing) R.string.freq_stop else R.string.freq_play), state::toggle, modifier, size)
+    PlayDisc(
+        playing, shape, glow.color, stringResource(if (playing) R.string.freq_stop else R.string.freq_play), state::toggle,
+        modifier, size,
+    )
 }
 
 @Composable
@@ -247,7 +261,8 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
     val accent = glow.color
     val locale = LocalConfiguration.current.locales[0]
     val tabs = listOf(
-        stringResource(R.string.freq_wave), stringResource(R.string.freq_mix), stringResource(R.string.freq_motion), stringResource(R.string.freq_toys),
+        stringResource(R.string.freq_wave), stringResource(R.string.freq_mix), stringResource(R.string.freq_motion),
+        stringResource(R.string.freq_toys),
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         PlateTabs(tabs, state.panel.ordinal, { state.panel = Panel.entries[it] }, { accent.value }, height = sizes.tabs)
@@ -282,7 +297,14 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
  * fica logo acima.
  */
 @Composable
-private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow, height: Dp, onType: () -> Unit, modifier: Modifier = Modifier) {
+private fun Readout(
+    state: FrequencyState,
+    playing: Boolean,
+    glow: FrequencyGlow,
+    height: Dp,
+    onType: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val m = Ressoa.material
     val english = Ressoa.english
     val locale = LocalConfiguration.current.locales[0]
@@ -297,7 +319,9 @@ private fun Readout(state: FrequencyState, playing: Boolean, glow: FrequencyGlow
     val spoken = stringResource(R.string.freq_hertz_spoken, formatHz(state.shownHz, locale), Pitch.nearest(state.shownHz).label(english))
     val warning = if (playing) soundWarning(state) else null
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)) {
-        AnimatedVisibility(warning != null, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(120)) + shrinkVertically()) {
+        AnimatedVisibility(
+            warning != null, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(120)) + shrinkVertically(),
+        ) {
             DisposableEffect(Unit) { onDispose { fit(1, 0f) } }
             // O texto fica guardado para não sumir antes da animação de saída.
             val text = remember { mutableStateOf("") }.apply { if (warning != null) value = warning }
@@ -379,7 +403,9 @@ private fun FavoriteStar(state: FrequencyState) {
         if (on) RessoaIcons.StarFilled else RessoaIcons.Star, description,
         Modifier
             .wrapContentHeight(unbounded = true)
-            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) { state.toggleFavorite(name) }
+            .toggleable(on, remember { MutableInteractionSource() }, ripple(bounded = false, radius = 24.dp), role = Role.Checkbox) {
+                state.toggleFavorite(name)
+            }
             .padding(horizontal = 12.dp, vertical = 14.dp)
             .size(20.dp),
         tint = if (on) m.grain else m.resting,

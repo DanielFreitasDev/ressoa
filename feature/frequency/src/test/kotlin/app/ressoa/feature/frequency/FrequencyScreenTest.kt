@@ -199,7 +199,10 @@ class FrequencyScreenTest {
         // O banco responde de outra linha de execução: é preciso deixar o relógio do Android andar enquanto se espera.
         val limit = System.nanoTime() + 20_000_000_000
         while (state.drawings.value.isEmpty()) {
-            assertTrue(System.nanoTime() < limit, "não guardou; ainda pede o nome: ${compose.onAllNodesWithText("Serra da vovó").fetchSemanticsNodes().size}")
+            assertTrue(
+                System.nanoTime() < limit,
+                "não guardou; ainda pede o nome: ${compose.onAllNodesWithText("Serra da vovó").fetchSemanticsNodes().size}",
+            )
             Thread.sleep(2)
             ShadowLooper.idleMainLooper()
         }

@@ -38,7 +38,8 @@ class FrequencyShots {
 
     private fun state() = FrequencyState(muteHub(context, scope), data, scope)
 
-    private fun shoot(name: String, looks: List<Look> = Look.main, state: FrequencyState = state()) = shots.take(name, looks) { Screen(state) }
+    private fun shoot(name: String, looks: List<Look> = Look.main, state: FrequencyState = state()) =
+        shots.take(name, looks) { Screen(state) }
 
     @Composable
     private fun Screen(state: FrequencyState) =
@@ -76,7 +77,9 @@ class FrequencyShots {
             data.drawings.save("Sino da igreja", List(256) { i -> sin(i / 256f * 2 * PI).toFloat() * cos(i / 256f * 14 * PI).toFloat() })
         }
         val state = state()
-        shots.take("guardadas", settle = 1500, act = { runOnIdle { state.drawings.value.firstOrNull()?.let(state::setDrawing) } }) { Screen(state) }
+        shots.take("guardadas", settle = 1500, act = { runOnIdle { state.drawings.value.firstOrNull()?.let(state::setDrawing) } }) {
+            Screen(state)
+        }
     }
 
     @Test
@@ -98,7 +101,9 @@ class FrequencyShots {
     fun `todas as brincadeiras`() {
         portraits()
         val state = state().apply { panel = Panel.TOYS; play(Toys["terremoto"]!!) }
-        shots.take("brincadeiras-todas", act = { onNodeWithContentDescription("Ver todas as brincadeiras").performClick() }) { Screen(state) }
+        shots.take("brincadeiras-todas", act = { onNodeWithContentDescription("Ver todas as brincadeiras").performClick() }) {
+            Screen(state)
+        }
     }
 
     /** Os retratos se fazem em outra thread, que o relógio da foto não espera. */
@@ -121,7 +126,9 @@ class FrequencyShots {
     @Test
     fun `teclado numerico com a tela dividida`() {
         val state = state()
-        shots.take("dividida-digitar", Look.split, act = { onNodeWithContentDescription("60", substring = true).performClick() }) { Screen(state) }
+        shots.take("dividida-digitar", Look.split, act = { onNodeWithContentDescription("60", substring = true).performClick() }) {
+            Screen(state)
+        }
     }
 
     /** O fim da parte que rola: a roda e as teclas de oitava continuam ao alcance. */

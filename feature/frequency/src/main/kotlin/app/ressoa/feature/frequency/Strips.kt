@@ -96,7 +96,10 @@ internal fun MixStrip(state: FrequencyState, accent: State<Color>) {
             StripCell(names[i], on, { state.select(i) }, Modifier.weight(1f), words = names) {
                 WaveGlyph(
                     voice.wave, { if (on) accent.value else m.resting },
-                    Modifier.size(52.dp, 26.dp).graphicsLayer { scaleY = 0.12f + 0.88f * voice.gain; translationX = voice.pan * 8.dp.toPx() },
+                    Modifier.size(52.dp, 26.dp).graphicsLayer {
+                        scaleY = 0.12f + 0.88f * voice.gain
+                        translationX = voice.pan * 8.dp.toPx()
+                    },
                     width = voice.width, drawing = voice.drawing, stroke = if (on) 3.dp else 1.8.dp,
                 )
             }
@@ -116,13 +119,17 @@ internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
     val m = Ressoa.material
     val group = stringResource(R.string.freq_motion)
     val names = listOf(
-        stringResource(R.string.motion_sweep), stringResource(R.string.motion_pulse), stringResource(R.string.motion_vibrato), stringResource(R.string.motion_swing),
+        stringResource(R.string.motion_sweep), stringResource(R.string.motion_pulse),
+        stringResource(R.string.motion_vibrato), stringResource(R.string.motion_swing),
     )
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         MotionKind.entries.forEach { kind ->
             val on = state.toy == null && state.tone.motion.has(kind)
             StripCell(names[kind.ordinal], on, { state.tapMotion(kind) }, Modifier.weight(1f), role = Role.Switch, words = names) {
-                MotionGlyph(kind, state.tone.motion, { if (on) accent.value else m.resting }, Modifier.size(52.dp, 26.dp), if (on) 3.dp else 1.8.dp)
+                MotionGlyph(
+                    kind, state.tone.motion, { if (on) accent.value else m.resting }, Modifier.size(52.dp, 26.dp),
+                    if (on) 3.dp else 1.8.dp,
+                )
             }
         }
     }
@@ -165,11 +172,15 @@ internal fun MotionGlyph(kind: MotionKind, motion: Motion, color: () -> Color, m
                         if (k == 0) path.lineTo(x + w / 2f, if (falls) inset else inset + h)
                     }
                 }
-                MotionKind.PULSE -> plot(160) { t -> sin(t * 2 * PI.toFloat() * 11f) * (1f - depth * (0.5f + 0.5f * cos(t * 2 * PI.toFloat() * 2f))) }
+                MotionKind.PULSE -> plot(160) { t ->
+                    sin(t * 2 * PI.toFloat() * 11f) * (1f - depth * (0.5f + 0.5f * cos(t * 2 * PI.toFloat() * 2f)))
+                }
                 MotionKind.VIBRATO -> plot(96) { t -> sin(t * 2 * PI.toFloat() * 4f) * depth }
                 MotionKind.SWING -> plot(64) { t -> -cos(t * 2 * PI.toFloat() * 1.5f) * depth }
             }
-            val style = Stroke(if (kind == MotionKind.PULSE) stroke.toPx() * 0.7f else stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val style = Stroke(
+                if (kind == MotionKind.PULSE) stroke.toPx() * 0.7f else stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round,
+            )
             onDrawBehind { drawPath(path, color(), style = style) }
         },
     )

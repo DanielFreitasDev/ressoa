@@ -50,7 +50,14 @@ import java.text.DecimalFormatSymbols
 
 /** Digitação direta, com até duas casas. As teclas ficam onde estavam a roda e o botão, ao alcance do polegar. */
 @Composable
-internal fun NumberPad(current: Double, accent: State<Color>, sizes: PlateSizes, panel: Modifier, onCancel: () -> Unit, onDone: (Double) -> Unit) {
+internal fun NumberPad(
+    current: Double,
+    accent: State<Color>,
+    sizes: PlateSizes,
+    panel: Modifier,
+    onCancel: () -> Unit,
+    onDone: (Double) -> Unit,
+) {
     val m = Ressoa.material
     val locale = LocalConfiguration.current.locales[0]
     val comma = remember(locale) { DecimalFormatSymbols.getInstance(locale).decimalSeparator }
@@ -105,7 +112,8 @@ internal fun NumberPad(current: Double, accent: State<Color>, sizes: PlateSizes,
         HzNumber(
             { shown }, { value?.coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ) ?: current },
             if (typed.isEmpty() || wrong && sizes.low) ink else accent, m.resting,
-            Modifier.padding(horizontal = 20.dp).stageIsland(island).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" },
+            Modifier.padding(horizontal = 20.dp).stageIsland(island)
+                .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" },
             if (sizes.low) 44.dp else 82.dp, island::resize,
         )
         BoxWithConstraints(panel) {
@@ -115,7 +123,8 @@ internal fun NumberPad(current: Double, accent: State<Color>, sizes: PlateSizes,
                 if (hint) {
                     Text(
                         // A vírgula do número grande desce abaixo da linha dele.
-                        stringResource(R.string.freq_type_title), Modifier.padding(start = 20.dp, end = 20.dp, top = if (sizes.low) 3.dp else 6.dp),
+                        stringResource(R.string.freq_type_title),
+                        Modifier.padding(start = 20.dp, end = 20.dp, top = if (sizes.low) 3.dp else 6.dp),
                         style = if (sizes.low) RessoaType.readout.upTo(17.dp) else RessoaType.readout,
                         color = if (typed.isEmpty() || valid) m.resting else m.warning, maxLines = if (sizes.low) 1 else Int.MAX_VALUE,
                     )

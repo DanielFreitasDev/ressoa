@@ -207,7 +207,9 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         }
         when {
             sweep == null -> change { it.copy(hz = exact) }
-            editsSweep -> retune(tone.motion.copy(sweep = if (sweepEnd == SweepEnd.FROM) sweep.copy(fromHz = exact) else sweep.copy(toHz = exact)))
+            editsSweep -> retune(
+                tone.motion.copy(sweep = if (sweepEnd == SweepEnd.FROM) sweep.copy(fromHz = exact) else sweep.copy(toHz = exact)),
+            )
             // Quem segura a roda no meio de uma varredura quer parar ali.
             else -> apply(tone.copy(motion = tone.motion.copy(sweep = null), voices = voicesWith { it.copy(hz = exact) }))
         }
@@ -227,7 +229,11 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     fun addVoice() {
         if (tone.voices.size >= ToneSettings.MAX_VOICES) return
         // A onda nova entra uma quinta acima: combina com a primeira e já mostra a diferença.
-        apply(tone.copy(voices = tone.voices + ToneVoice(wave = voice.wave, hz = (voice.hz * 1.5).exact(), gain = 0.8f, drawing = voice.drawing)))
+        apply(
+            tone.copy(
+                voices = tone.voices + ToneVoice(wave = voice.wave, hz = (voice.hz * 1.5).exact(), gain = 0.8f, drawing = voice.drawing),
+            ),
+        )
         selected = tone.voices.lastIndex
     }
 
@@ -251,7 +257,8 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     fun retune(motion: Motion) {
         remembered = Motion(
-            motion.sweep ?: remembered.sweep, motion.pulse ?: remembered.pulse, motion.vibrato ?: remembered.vibrato, motion.swing ?: remembered.swing,
+            motion.sweep ?: remembered.sweep, motion.pulse ?: remembered.pulse,
+            motion.vibrato ?: remembered.vibrato, motion.swing ?: remembered.swing,
         )
         apply(tone.copy(motion = motion))
     }
@@ -262,7 +269,11 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     }
 
     fun startDrawing() {
-        if (voice.drawing == null) change { it.copy(drawing = it.wave.takeIf { w -> !w.isNoise && w != WaveKind.DRAWN }.orSine().cycle(DRAWN_POINTS, it.width).toList()) }
+        if (voice.drawing == null) {
+            change {
+                it.copy(drawing = it.wave.takeIf { w -> !w.isNoise && w != WaveKind.DRAWN }.orSine().cycle(DRAWN_POINTS, it.width).toList())
+            }
+        }
         setWave(WaveKind.DRAWN)
         drawing = true
         play()

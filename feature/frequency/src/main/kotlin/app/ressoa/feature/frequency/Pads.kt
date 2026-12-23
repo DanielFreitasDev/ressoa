@@ -64,7 +64,9 @@ private fun WideKeys(state: FrequencyState, left: Boolean, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val key = Modifier.weight(1f).fillMaxHeight()
         if (left) {
-            RepeatKey(stringResource(R.string.freq_octave_down_short), stringResource(R.string.freq_octave_down), { state.octave(false) }, key)
+            RepeatKey(
+                stringResource(R.string.freq_octave_down_short), stringResource(R.string.freq_octave_down), { state.octave(false) }, key,
+            )
             RepeatKey("−10", stringResource(R.string.freq_minus, "10"), { state.step(-10.0) }, key)
         } else {
             RepeatKey("+10", stringResource(R.string.freq_plus, "10"), { state.step(10.0) }, key)
@@ -92,7 +94,8 @@ private fun FineKeys(state: FrequencyState, left: Boolean, modifier: Modifier) {
 private fun PulseWidth(state: FrequencyState, accent: State<Color>, modifier: Modifier) {
     val width = state.voice.width
     Fader(
-        { (width - 0.02f) / 0.48f }, { state.setWidth(0.02f + 0.48f * it) }, stringResource(R.string.freq_width), "${(width * 100).roundToInt()}%",
+        { (width - 0.02f) / 0.48f }, { state.setWidth(0.02f + 0.48f * it) },
+        stringResource(R.string.freq_width), "${(width * 100).roundToInt()}%",
         { accent.value }, modifier,
     )
 }
@@ -103,7 +106,8 @@ private fun MixFader(state: FrequencyState, accent: State<Color>, left: Boolean,
     if (left) {
         // O ouvido sente o volume em proporção, e não em soma: a raiz deixa o curso mais uniforme.
         Fader(
-            { voice.gain.pow(0.5f) }, { state.setGain(it * it) }, stringResource(R.string.freq_volume), "${(voice.gain.pow(0.5f) * 100).roundToInt()}%",
+            { voice.gain.pow(0.5f) }, { state.setGain(it * it) },
+            stringResource(R.string.freq_volume), "${(voice.gain.pow(0.5f) * 100).roundToInt()}%",
             { accent.value }, modifier,
         )
     } else {
@@ -112,7 +116,10 @@ private fun MixFader(state: FrequencyState, accent: State<Color>, left: Boolean,
             voice.pan < 0 -> stringResource(R.string.pan_left, (-voice.pan * 100).roundToInt())
             else -> stringResource(R.string.pan_right, (voice.pan * 100).roundToInt())
         }
-        Fader({ voice.pan / 2 + 0.5f }, { state.setPan(it * 2 - 1) }, stringResource(R.string.freq_side), side, { accent.value }, modifier, center = true)
+        Fader(
+            { voice.pan / 2 + 0.5f }, { state.setPan(it * 2 - 1) }, stringResource(R.string.freq_side), side, { accent.value },
+            modifier, center = true,
+        )
     }
 }
 
@@ -172,7 +179,8 @@ private fun MotionFader(state: FrequencyState, motion: Motion, accent: State<Col
                 time, seconds(swing.seconds, locale), color, row,
             )
             else Fader(
-                { SWING_WIDTH.of(swing.semitones) }, { at -> state.tune { it.copy(swing = it.swing?.copy(semitones = SWING_WIDTH.at(at))) } },
+                { SWING_WIDTH.of(swing.semitones) },
+                { at -> state.tune { it.copy(swing = it.swing?.copy(semitones = SWING_WIDTH.at(at))) } },
                 amount, semitones(swing.semitones, locale), color, row,
             )
         }
@@ -186,7 +194,10 @@ private fun FrequencyState.tune(edit: (Motion) -> Motion) = retune(edit(tone.mot
 /** Escolhe a ponta da varredura que a roda muda. */
 @Composable
 private fun EndKey(state: FrequencyState, end: SweepEnd, label: String, accent: () -> Color, modifier: Modifier) =
-    PlateKey(label, { state.sweepEnd = end }, modifier, selected = state.sweepEnd == end, accent = accent, style = RessoaType.material.labelLarge)
+    PlateKey(
+        label, { state.sweepEnd = end }, modifier, selected = state.sweepEnd == end, accent = accent,
+        style = RessoaType.material.labelLarge,
+    )
 
 /** Faixa em que cada passo do controle multiplica o valor, como o ouvido espera de velocidade e tempo. */
 internal class Curve(private val low: Float, private val high: Float) {
@@ -205,4 +216,5 @@ private fun seconds(value: Float, locale: Locale) = String.format(locale, if (va
 private fun rate(value: Float, locale: Locale) = String.format(locale, if (value < 10) "%.1f/s" else "%.0f/s", value)
 
 @Composable
-private fun semitones(value: Float, locale: Locale) = stringResource(R.string.semitones_short, String.format(locale, if (value < 10) "%.1f" else "%.0f", value))
+private fun semitones(value: Float, locale: Locale) =
+    stringResource(R.string.semitones_short, String.format(locale, if (value < 10) "%.1f" else "%.0f", value))

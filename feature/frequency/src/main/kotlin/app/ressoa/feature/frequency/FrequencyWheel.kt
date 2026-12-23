@@ -95,7 +95,9 @@ fun FrequencyWheel(
         motion?.cancel()
         val target = log2(outside)
         if (abs(target - position) < 1e-4) return@LaunchedEffect
-        AnimationState(position.toFloat()).animateTo(target.toFloat(), spring(dampingRatio = 0.75f, stiffness = 260f)) { position = this.value.toDouble() }
+        AnimationState(position.toFloat()).animateTo(target.toFloat(), spring(dampingRatio = 0.75f, stiffness = 260f)) {
+            position = this.value.toDouble()
+        }
         position = target
     }
 
@@ -128,7 +130,8 @@ fun FrequencyWheel(
                     held = false
                     motion = scope.launch {
                         val perSecond = -velocity / octavePixels
-                        AnimationState(position.toFloat(), perSecond).animateDecay(exponentialDecay(frictionMultiplier = 1.5f, absVelocityThreshold = 0.02f)) {
+                        val decay = exponentialDecay<Float>(frictionMultiplier = 1.5f, absVelocityThreshold = 0.02f)
+                        AnimationState(position.toFloat(), perSecond).animateDecay(decay) {
                             // Outro número escolhido durante o impulso manda: a roda larga o embalo.
                             if (hz() != known[0]) return@animateDecay cancelAnimation()
                             turn(this.value.toDouble())
@@ -188,7 +191,8 @@ private inline fun DrawScope.drawScale(m: Material, position: Double, radius: Fl
             val text = label(exponent, tick.digit)
             // Com letra grande, os números do fim da década se encostariam: some o que não couber antes do vizinho.
             val next = if (tick.digit == 9) label(exponent + 1, 1) else label(exponent, tick.digit + 1)
-            if (tick.digit > 1 && (text.size.width + next.size.width) / 2f + text.size.height * 0.4f > octave * log2((tick.digit + 1f) / tick.digit)) continue
+            val needed = (text.size.width + next.size.width) / 2f + text.size.height * 0.4f
+            if (tick.digit > 1 && needed > octave * log2((tick.digit + 1f) / tick.digit)) continue
             // A letra grande sobe, para a agulha não entrar no número.
             val y = minOf(size.height * 0.24f, size.height * 0.48f - text.size.height)
             drawText(text, ink.copy(alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f)), Offset(x - text.size.width / 2f, y))

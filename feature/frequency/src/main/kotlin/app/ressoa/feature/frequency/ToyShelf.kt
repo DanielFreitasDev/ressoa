@@ -138,7 +138,8 @@ internal fun ToysSheet(state: FrequencyState, accent: State<Color>, visible: Boo
             for (shelf in ToyGroup.entries) {
                 item(shelf.name, { GridItemSpan(maxLineSpan) }, "nome") {
                     Text(
-                        if (english) shelf.en else shelf.pt, Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp).semantics { heading() },
+                        if (english) shelf.en else shelf.pt,
+                        Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp).semantics { heading() },
                         style = RessoaType.material.titleSmall, color = Ressoa.material.resting,
                     )
                 }

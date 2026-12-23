@@ -137,7 +137,10 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
                 if (same == null) {
                     PlateKey(word, { naming = true }, description = stringResource(R.string.draw_save), icon = icon)
                 } else {
-                    PlateKey("", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
+                    PlateKey(
+                        "", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name),
+                        icon = RessoaIcons.Delete,
+                    )
                 }
                 Spacer(Modifier.weight(1f))
                 PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
