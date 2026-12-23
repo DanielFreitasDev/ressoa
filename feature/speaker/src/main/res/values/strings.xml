@@ -1,4 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="speaker_title">Caixinha</string>
+    <string name="hertz">%1$s Hz</string>
+    <string name="muted">O volume do celular está no zero</string>
+
+    <string name="none_title">Nenhuma caixinha ligada</string>
+    <string name="none_text">Ligue a caixinha, conecte-a no Bluetooth do celular e volte aqui.</string>
+    <string name="none_bluetooth">Abrir o Bluetooth</string>
+
+    <string name="tab_spot">Ponto</string>
+    <string name="tab_shake">Treme-caixa</string>
+    <string name="tab_guard">Proteção</string>
+    <string name="tab_sync">Sincronia</string>
+    <string name="tab_saved">Guardadas</string>
+
+    <string name="reach_announced">Alcança até %1$s Hz, diz o fabricante</string>
+    <string name="reach_measured">Alcança até uns %1$s Hz, pela medida</string>
+    <string name="reach_typed">Alcança até %1$s Hz, como você disse</string>
+    <string name="reach_unknown">Ainda não sei até onde vai o grave dela</string>
+    <string name="reach_change">Mudar</string>
+    <string name="reach_tell">Dizer</string>
+    <string name="reach_hint">É o menor número da “resposta de frequência”, na embalagem ou no site. De 20 a 300 Hz.</string>
+    <string name="reach_reset">Usar o do fabricante: %1$s Hz</string>
+    <string name="pad_clear">Apagar um algarismo</string>
+    <string name="pad_done">Pronto</string>
+
+    <string name="relief_empty">Relevo do tremor, ainda sem medida</string>
+    <string name="relief_spot">Relevo do tremor. Ela treme mais em %1$s Hz.</string>
+
+    <string name="spot_title">Onde ela treme mais?</string>
+    <string name="spot_how">Deite o celular em cima dela, deixe o volume no meio e toque no disco. Leva 40 segundos.</string>
+    <string name="spot_first">Subindo: primeira passada</string>
+    <string name="spot_second">Descendo: segunda passada</string>
+    <string name="spot_bumped_now">O celular se mexeu. Não encoste nele.</string>
+    <string name="spot_here">É aqui!</string>
+    <string name="spot_start">Procurar o ponto</string>
+    <string name="spot_again">Medir de novo</string>
+    <string name="spot_stop">Parar de procurar</string>
+    <string name="spot_saved">É aqui que ela treme mais. Para medir de novo, toque no disco.</string>
+    <string name="spot_found">Achei: é aqui que ela treme mais. Já está guardado.</string>
+    <string name="spot_found_far">Achei e guardei. Neste agudo o celular sente menos, então confira com a mão.</string>
+    <string name="spot_found_bumped">Achei e guardei, mas o celular se mexeu. Se tiver dúvida, meça de novo.</string>
+    <string name="spot_by_hand">Guardado: o ponto é onde você sentiu.</string>
+    <string name="spot_weak">Quase não senti tremor. Aumente o volume e deixe o celular deitado em cima dela.</string>
+    <string name="spot_moved">O celular se mexeu demais. Apoie de novo e toque no disco.</string>
+    <string name="spot_disagree">As duas passadas deram pontos diferentes. Apoie bem o celular e tente de novo.</string>
+    <string name="spot_unclear">Ela treme quase igual em tudo. Tente de novo e toque em “É aqui!” quando sentir mais.</string>
+    <string name="spot_no_sensor">Este celular não sente o tremor. Tente de novo com a mão nela e toque em “É aqui!”.</string>
+    <string name="spot_interrupted">O som parou no meio. Toque no disco para recomeçar.</string>
+
+    <string name="shake_play">Tocar o treme-caixa</string>
+    <string name="shake_stop">Parar</string>
+    <string name="shake_on_spot">No ponto dela</string>
+    <string name="shake_no_spot">Ponto ainda não achado</string>
+    <string name="shake_back">Voltar</string>
+    <string name="shake_keep">Guardar</string>
+    <string name="shake_less">Menos %1$s hertz</string>
+    <string name="shake_more">Mais %1$s hertz</string>
+    <string name="shake_guarded">A proteção baixa o volume aqui</string>
+    <string name="shake_songs">Músicas no ponto dela</string>
+    <string name="shake_songs_detail">Na roupagem Treme-caixa, o baixo vai para a oitava mais perto</string>
+    <string name="shake_harmonics">Completar o grave</string>
+    <string name="shake_harmonics_detail">O grave que ela não alcança ganha sons que ela alcança</string>
+
+    <string name="guard_from">O volume baixa daqui para o grave</string>
+    <string name="guard_off">A proteção está desligada</string>
+    <string name="guard_toggle">Proteger a caixinha</string>
+    <string name="guard_why">Abaixo do que ela alcança, o alto-falante se mexe demais, quase não soa e pode estragar</string>
+    <string name="guard_ask">Sem a proteção, um grave forte pode estragar o alto-falante.</string>
+    <string name="guard_keep">Deixar ligada</string>
+    <string name="guard_turn_off">Desligar</string>
+    <string name="guard_unknown">Até onde ela alcança?</string>
+    <string name="guard_unknown_text">Sem saber isso, só os agudos ficam protegidos. Ache o ponto ou diga o número da embalagem.</string>
+    <string name="guard_tell">Dizer o número</string>
+
+    <string name="sync_stage">Bola que bate na placa junto com a palma</string>
+    <string name="sync_how">Toque no disco e ajuste até a bola bater junto com a palma.</string>
+    <string name="sync_reported">Além do seu ajuste, o celular já desconta %1$d ms desta caixinha.</string>
+    <string name="sync_fader">Imagem</string>
+    <string name="sync_sooner">mais cedo</string>
+    <string name="sync_later">mais tarde</string>
+    <string name="sync_same">sem ajuste</string>
+    <string name="sync_less">Adiantar %1$d milissegundos</string>
+    <string name="sync_more">Atrasar %1$d milissegundos</string>
+    <string name="sync_play">Bater palmas</string>
+    <string name="sync_stop">Parar as palmas</string>
+    <string name="sync_blind">Só de ouvido</string>
+    <string name="sync_blind_stop">Sair</string>
+    <string name="sync_blind_how">Toque aqui junto com cada palma</string>
+    <plurals name="sync_blind_left">
+        <item quantity="one">Falta %1$d toque</item>
+        <item quantity="many">Faltam %1$d toques</item>
+        <item quantity="other">Faltam %1$d toques</item>
+    </plurals>
+    <string name="sync_blind_failed">Os toques ficaram espalhados. Escute umas palmas antes e tente de novo.</string>
+
+    <string name="saved_none">Nenhuma guardada ainda. Ache o ponto de uma caixinha e ela aparece aqui.</string>
+    <string name="saved_forgotten">%1$s foi esquecida</string>
+    <string name="saved_undo">Desfazer</string>
+    <string name="saved_name">Nome da caixinha</string>
+    <string name="saved_rename">Renomear</string>
+    <string name="saved_again">Medir de novo</string>
+    <string name="saved_forget">Esquecer</string>
+    <string name="saved_open">Aberta</string>
+    <string name="saved_closed">Fechada</string>
+    <string name="fact_connected">Ligada agora</string>
+    <string name="fact_spot">treme em %1$s Hz</string>
+    <string name="fact_reach">grave até %1$s Hz</string>
+    <string name="fact_sync">ajuste de %1$s ms</string>
 </resources>

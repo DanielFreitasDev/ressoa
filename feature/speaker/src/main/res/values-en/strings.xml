@@ -1,4 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="speaker_title">Speaker</string>
+    <string name="hertz">%1$s Hz</string>
+    <string name="muted">The phone volume is at zero</string>
+
+    <string name="none_title">No speaker connected</string>
+    <string name="none_text">Turn your speaker on, pair it with the phone and come back here.</string>
+    <string name="none_bluetooth">Open Bluetooth</string>
+
+    <string name="tab_spot">Spot</string>
+    <string name="tab_shake">Shaker</string>
+    <string name="tab_guard">Protection</string>
+    <string name="tab_sync">Sync</string>
+    <string name="tab_saved">Saved</string>
+
+    <string name="reach_announced">Reaches down to %1$s Hz, says the maker</string>
+    <string name="reach_measured">Reaches down to about %1$s Hz, as measured</string>
+    <string name="reach_typed">Reaches down to %1$s Hz, as you said</string>
+    <string name="reach_unknown">I don\'t know yet how low it goes</string>
+    <string name="reach_change">Change</string>
+    <string name="reach_tell">Tell me</string>
+    <string name="reach_hint">It is the lowest “frequency response” number, on the box or the website. From 20 to 300 Hz.</string>
+    <string name="reach_reset">Use the maker\'s: %1$s Hz</string>
+    <string name="pad_clear">Delete one digit</string>
+    <string name="pad_done">Done</string>
+
+    <string name="relief_empty">Shake relief, not measured yet</string>
+    <string name="relief_spot">Shake relief. It shakes the most at %1$s Hz.</string>
+
+    <string name="spot_title">Where does it shake most?</string>
+    <string name="spot_how">Lay the phone on top of it, set the volume halfway and tap the disc. It takes 40 seconds.</string>
+    <string name="spot_first">Going up: first pass</string>
+    <string name="spot_second">Going down: second pass</string>
+    <string name="spot_bumped_now">The phone moved. Don\'t touch it.</string>
+    <string name="spot_here">Right here!</string>
+    <string name="spot_start">Look for the spot</string>
+    <string name="spot_again">Measure again</string>
+    <string name="spot_stop">Stop looking</string>
+    <string name="spot_saved">This is where it shakes the most. Tap the disc to measure again.</string>
+    <string name="spot_found">Found it: this is where it shakes the most. Already saved.</string>
+    <string name="spot_found_far">Found and saved. The phone feels less this high, so check it with your hand.</string>
+    <string name="spot_found_bumped">Found and saved, but the phone moved. If in doubt, measure again.</string>
+    <string name="spot_by_hand">Saved: the spot is where you felt it.</string>
+    <string name="spot_weak">I barely felt it shake. Turn the volume up and lay the phone on top of it.</string>
+    <string name="spot_moved">The phone moved too much. Lay it down again and tap the disc.</string>
+    <string name="spot_disagree">The two passes gave different spots. Rest the phone firmly and try again.</string>
+    <string name="spot_unclear">It shakes about the same everywhere. Try again and tap “Right here!” when you feel it most.</string>
+    <string name="spot_no_sensor">This phone can\'t feel the shaking. Try again with your hand on it and tap “Right here!”.</string>
+    <string name="spot_interrupted">The sound stopped halfway. Tap the disc to start over.</string>
+
+    <string name="shake_play">Play the shaker</string>
+    <string name="shake_stop">Stop</string>
+    <string name="shake_on_spot">Right on its spot</string>
+    <string name="shake_no_spot">Spot not found yet</string>
+    <string name="shake_back">Go back</string>
+    <string name="shake_keep">Save</string>
+    <string name="shake_less">Down %1$s hertz</string>
+    <string name="shake_more">Up %1$s hertz</string>
+    <string name="shake_guarded">Protection lowers the volume here</string>
+    <string name="shake_songs">Songs on its spot</string>
+    <string name="shake_songs_detail">In the Speaker shaker style, the bass moves to the nearest octave</string>
+    <string name="shake_harmonics">Fill in the bass</string>
+    <string name="shake_harmonics_detail">Bass it can\'t reach gains sounds it can</string>
+
+    <string name="guard_from">The volume drops from here down</string>
+    <string name="guard_off">Protection is off</string>
+    <string name="guard_toggle">Protect the speaker</string>
+    <string name="guard_why">Below its reach, the driver moves too much, barely sounds and may be damaged</string>
+    <string name="guard_ask">Without protection, strong bass may damage the driver.</string>
+    <string name="guard_keep">Keep it on</string>
+    <string name="guard_turn_off">Turn off</string>
+    <string name="guard_unknown">How low does it go?</string>
+    <string name="guard_unknown_text">Without that, only the highs are protected. Find the spot or type the number on the box.</string>
+    <string name="guard_tell">Type the number</string>
+
+    <string name="sync_stage">Ball that hits the plate along with the clap</string>
+    <string name="sync_how">Tap the disc and adjust until the ball hits along with the clap.</string>
+    <string name="sync_reported">Besides your adjustment, the phone already makes up for %1$d ms on this speaker.</string>
+    <string name="sync_fader">Picture</string>
+    <string name="sync_sooner">sooner</string>
+    <string name="sync_later">later</string>
+    <string name="sync_same">none</string>
+    <string name="sync_less">%1$d milliseconds sooner</string>
+    <string name="sync_more">%1$d milliseconds later</string>
+    <string name="sync_play">Start clapping</string>
+    <string name="sync_stop">Stop clapping</string>
+    <string name="sync_blind">By ear only</string>
+    <string name="sync_blind_stop">Leave</string>
+    <string name="sync_blind_how">Tap here along with each clap</string>
+    <plurals name="sync_blind_left">
+        <item quantity="one">%1$d tap left</item>
+        <item quantity="other">%1$d taps left</item>
+    </plurals>
+    <string name="sync_blind_failed">The taps were too scattered. Listen to a few claps first and try again.</string>
+
+    <string name="saved_none">None saved yet. Find a speaker\'s spot and it shows up here.</string>
+    <string name="saved_forgotten">%1$s was forgotten</string>
+    <string name="saved_undo">Undo</string>
+    <string name="saved_name">Speaker name</string>
+    <string name="saved_rename">Rename</string>
+    <string name="saved_again">Measure again</string>
+    <string name="saved_forget">Forget</string>
+    <string name="saved_open">Open</string>
+    <string name="saved_closed">Closed</string>
+    <string name="fact_connected">Connected now</string>
+    <string name="fact_spot">shakes at %1$s Hz</string>
+    <string name="fact_reach">bass down to %1$s Hz</string>
+    <string name="fact_sync">adjusted %1$s ms</string>
 </resources>
