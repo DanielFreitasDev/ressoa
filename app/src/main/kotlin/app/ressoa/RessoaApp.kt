@@ -120,7 +120,10 @@ class AppContainer(app: RessoaApp) {
 
     init {
         val ready = settings.filterNotNull()
-        scope.launch { frequency.restore(ready.first().lastTone) }
+        scope.launch {
+            frequency.restore(ready.first().lastTone)
+            stage.update { it.copy(idleHz = frequency.tone.main.hz) }
+        }
         scope.launch { ready.map { it.speakerProtection }.distinctUntilChanged().collect { hub.protection = it } }
         scope.launch { ready.map { it.bassHarmonics }.distinctUntilChanged().collect { hub.bassHarmonics = it } }
         scope.launch { ready.collect { haptics.enabled.value = it.bassVibration } }
@@ -149,6 +152,8 @@ class AppContainer(app: RessoaApp) {
                 // A roda muda a frequência muitas vezes por segundo: a figura espera ela parar.
                 delay(300)
                 val figure = if (toy == null) tone else ToneSettings(listOf(ToneVoice(hz = hz)))
+                // Se a placa precisar nascer de novo em silêncio, nasce com a última figura que soou.
+                stage.update { it.copy(idleHz = figure.main.hz) }
                 hub.tone.describe(title, detail, withContext(Dispatchers.Default) { SandPicture.cover(figure) })
             }
         }

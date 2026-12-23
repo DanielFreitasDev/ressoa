@@ -25,6 +25,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 
 - [Baixar só a largura da Roboto Flex quase não estreita a letra](docs/learning/gotcha-largura-da-roboto-flex.md): suba o tamanho óptico junto.
 - [Duas cópias resolveram a mesma coisa, e juntas a tela ficou errada](docs/learning/gotcha-juntar-copias.md): regrave e abra as capturas depois de juntar.
+- [Efeito visto só com a área livre parada esconde a prateleira de areia](docs/learning/gotcha-palco-muda-em-silencio.md): mude `focus` e `covered` no roteiro.
 
 ## Ambiente e bibliotecas
 

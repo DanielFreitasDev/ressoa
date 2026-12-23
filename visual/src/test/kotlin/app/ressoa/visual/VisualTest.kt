@@ -10,6 +10,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class VisualTest {
@@ -57,18 +58,44 @@ class VisualTest {
     fun `quanto mais agudo mais linhas tem a placa`() {
         val lines = listOf(30.0, 60.0, 250.0, 1000.0, 4000.0, 16_000.0).map { hz ->
             val modes = PlateModes()
-            val frame = SoundFrame().apply {
-                playing = true
-                voiceCount = 1
-                level = 0.8f
-                voices[0].apply { this.hz = hz; level = 0.8f; sine = 1f }
-            }
-            frame.delta = 1f / 60
+            val frame = sounding(hz)
             repeat(300) { modes.update(frame) }
             assertTrue(modes.count in 1..PlateModes.SELECTED, "$hz Hz ativou ${modes.count} modos")
             crossings(modes)
         }
         lines.zipWithNext().forEach { (a, b) -> assertTrue(b > a, "linhas por frequência: $lines") }
+    }
+
+    private fun sounding(hz: Double) = SoundFrame().apply {
+        playing = true
+        voiceCount = 1
+        level = 0.8f
+        voices[0].apply { this.hz = hz; level = 0.8f; sine = 1f }
+        delta = 1f / 60
+    }
+
+    @Test
+    fun `a placa abre com a figura da ultima vez e depois fica com a ultima que soou`() {
+        val modes = PlateModes()
+        val silence = SoundFrame().apply { delta = 1f / 60; idleHz = 0.0 }
+        repeat(3) { modes.update(silence) }
+        assertTrue(modes.blank, "a frequência ainda não foi lida: não há figura para mostrar")
+
+        silence.idleHz = 1000.0
+        modes.update(silence)
+        assertTrue(modes.changedAtRest && !modes.blank)
+        val opening = crossings(modes)
+        modes.update(silence)
+        assertFalse(modes.changedAtRest, "a figura só muda uma vez")
+
+        val heard = sounding(1000.0)
+        repeat(300) { modes.update(heard) }
+        assertEquals(opening, crossings(modes), "a figura de abertura é a mesma que o som desenha")
+
+        silence.idleHz = 60.0
+        repeat(60) { modes.update(silence) }
+        assertFalse(modes.changedAtRest)
+        assertEquals(opening, crossings(modes), "girar a roda em silêncio não mexe na areia")
     }
 
     /** Conta quantas linhas paradas uma volta em diagonal pela placa atravessa. */

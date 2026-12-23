@@ -73,13 +73,26 @@ class PlateModes {
     var figureAge = 0f
         private set
 
+    /** A frequência da figura de antes do primeiro som, ou nulo depois dele: a partir daí fica a última que soou. */
+    private var idleHz: Double? = 0.0
+
+    /** A figura mudou neste quadro sem som nenhum: a areia não tem como andar até ela. */
+    var changedAtRest = false
+        private set
+
+    /** Ainda não se sabe que figura mostrar: nada soou, e a frequência da última vez não chegou. */
+    val blank: Boolean get() = idleHz == 0.0
+
     fun update(frame: SoundFrame) {
         target.fill(0f)
         lead.update(frame)
         val energy = if (lead.active) followMusic(frame) else followVoices(frame)
         if (energy > 0f) for (i in target.indices) target[i] = target[i] / energy
-        if (energy == 0f && count == 0) {
-            excite(frame.idleHz, 1f)
+        if (energy > 0f) idleHz = null
+        changedAtRest = idleHz != null && frame.idleHz != idleHz
+        if (changedAtRest) {
+            idleHz = frame.idleHz
+            if (frame.idleHz > 0) excite(frame.idleHz, 1f)
             target.copyInto(weight)
         }
         val rubs = if (frame.score != null || frame.fromFile) frame.tension else discord(frame)

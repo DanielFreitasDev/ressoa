@@ -89,6 +89,47 @@ class MatterEffectsTest {
         }
     }
 
+    /** Parte de cada linha da tela com areia por cima: onde ela difere da placa vazia. */
+    private fun sand(image: BufferedImage, empty: BufferedImage) = List(image.height) { y ->
+        (0 until image.width).count { x ->
+            val p = image.getRGB(x, y)
+            val q = empty.getRGB(x, y)
+            abs((p shr 8 and 255) - (q shr 8 and 255)) > 12
+        } / image.width.toFloat()
+    }
+
+    @Test
+    fun `um painel que abre em silencio nao amontoa a areia na borda e fechar devolve a figura`() {
+        for (theme in StageTheme.entries) for (hz in listOf(60.0, 220.0, 1500.0)) Scene(EffectId.PLATE, theme).use { scene ->
+            fun panel(top: Int) = scene.settings.run {
+                floatArrayOf(0f, 0f, 270f, top.toFloat()).copyInto(focus)
+                floatArrayOf(0f, top.toFloat(), 270f, 585f).copyInto(covered[0])
+                coveredCount = 1
+            }
+            fun wait(idle: Double): BufferedImage {
+                repeat(FPS) { scene.draw(SoundFrame().apply { delta = 1f / FPS; idleHz = idle }) }
+                return scene.image()
+            }
+            panel(top = 190)
+            val empty = wait(idle = 0.0)
+            panel(top = 330)
+            val before = wait(hz)
+            panel(top = 190)
+            val rows = sand(wait(hz), empty)
+            val stage = rows.subList(20, 140).average()
+            // A areia pode parar um pouco para dentro do painel, e era ali que ela se amontoava.
+            val edge = (140..225 step 5).maxOf { rows.subList(it, it + 10).average() }
+            val under = rows.subList(240, 585).average()
+            println("$theme, $hz Hz: areia em %.3f do palco, %.3f na borda, %.4f sob o painel".format(stage, edge, under))
+            assertTrue(stage in 0.05..0.85, "o palco ficou sem areia, ou ela o cobriu inteiro: $stage")
+            assertTrue(edge < stage * 2, "a areia varrida virou uma prateleira na borda do painel: $edge contra $stage")
+            assertTrue(under < 0.001, "sobrou areia sob o texto")
+
+            panel(top = 330)
+            assertTrue(different(before, wait(hz)) < 0.001f, "fechar o painel não devolve a figura")
+        }
+    }
+
     @Test
     fun `nem o drop passa de tres claroes por segundo`() {
         for (id in effects) for (theme in StageTheme.entries) play(TestSongs.electronic()).use { source ->

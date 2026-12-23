@@ -123,7 +123,6 @@ fun FrequencyScreen(
     val focus = remember { FocusRequester() }
     var typing by rememberSaveable { mutableStateOf(false) }
     var allToys by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(stage) { stage?.update { it.copy(idleHz = state.tone.main.hz) } }
     // Um campo e uma gaveta tomam o foco e o levam embora ao fechar: sem ele, os atalhos do teclado físico não valem.
     val free = !typing && !allToys && !state.drawing
     LaunchedEffect(free) { if (free) focus.requestFocus() }

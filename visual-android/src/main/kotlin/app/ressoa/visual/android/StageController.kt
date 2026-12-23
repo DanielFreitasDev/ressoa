@@ -40,7 +40,8 @@ data class StageRequest(
     val focus: Rect? = null,
     /** Áreas com texto, de que a matéria desvia. */
     val covered: List<Rect> = emptyList(),
-    val idleHz: Double = 60.0,
+    /** Frequência da figura de antes do primeiro som. Zero enquanto o app não leu a da última vez: a placa espera sem areia. */
+    val idleHz: Double = 0.0,
     val touchX: Float = 0f,
     val touchY: Float = 0f,
     val touchForce: Float = 0f,

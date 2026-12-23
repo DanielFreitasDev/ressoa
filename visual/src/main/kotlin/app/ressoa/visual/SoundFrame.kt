@@ -76,7 +76,7 @@ class SoundFrame {
     /** De 0 (repouso) a 1 (pede resolução). */
     var tension: Float = 0f
 
-    /** Frequência escolhida na tela, mesmo em silêncio: a placa abre com a figura dela já assentada. */
+    /** Frequência da última vez: a placa abre com a figura dela já assentada. Zero é sem figura. */
     var idleHz: Double = 60.0
 
     /** Altura que dá a cor da tela, em número MIDI com fração. */
