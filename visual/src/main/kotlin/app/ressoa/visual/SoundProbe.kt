@@ -1,6 +1,7 @@
 package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.BeatDetector
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import kotlin.math.PI
@@ -22,6 +23,9 @@ class SoundProbe(private val engine: AudioEngine) {
 
     private val snapshot = FloatArray(AudioEngine.SNAPSHOT_MAX * AudioEngine.SNAPSHOT_STRIDE)
     private val meter = WaveMeter(frame)
+    private val song = SongSense(engine, frame)
+    private val heard = HeardNotes(frame)
+    private var last = 0L
 
     /** Atualiza [frame] para a amostra [audible] do motor. */
     fun update(audible: Long, delta: Float): SoundFrame {
@@ -29,8 +33,15 @@ class SoundProbe(private val engine: AudioEngine) {
         f.delta = delta
         f.seconds = audible.toDouble() / AudioEngine.SAMPLE_RATE
         engine.history(audible, f.waveLeft, f.waveRight, SoundFrame.WAVE_SIZE)
+        song.update(audible, delta)
         readVoices(audible)
-        meter.measure(delta)
+        meter.measure((audible - last).coerceIn(0L, SoundFrame.WAVE_SIZE.toLong()).toInt(), delta)
+        last = audible
+        song.beat(audible, meter.kick, delta)
+        if (f.fromFile && f.voiceCount == 0) {
+            heard.update(meter.magnitude, WaveMeter.HZ_PER_BIN, meter.kick, meter.tick, delta)
+            chooseLead()
+        }
         f.playing = f.voiceCount > 0 || f.level > 0.002f
         return f
     }
@@ -38,7 +49,7 @@ class SoundProbe(private val engine: AudioEngine) {
     private fun readVoices(audible: Long) {
         val f = frame
         val n = engine.snapshot(audible, snapshot)
-        var loudest = 0f
+        val roles = f.score?.roles
         for (i in 0 until n) {
             val at = i * AudioEngine.SNAPSHOT_STRIDE
             val v = f.voices[i]
@@ -51,12 +62,27 @@ class SoundProbe(private val engine: AudioEngine) {
             v.age = abs(snapshot[at + 6])
             v.releasing = snapshot[at + 6] < 0f
             VoiceForms.describe(v, snapshot[at + 2].toInt())
-            if (!v.releasing && v.level > loudest && v.noise < 0.5f && v.role != Role.DRUMS) {
-                loudest = v.level
+            // Os primeiros canais são as faixas da música; os outros, notas ao vivo, que ficam como melodia.
+            val channel = snapshot[at + 1].toInt()
+            if (roles != null && channel in roles.indices && v.role != Role.DRUMS) v.role = roles[channel]
+        }
+        f.voiceCount = n
+        chooseLead()
+    }
+
+    /** A cor da tela é a da melodia; sem ela, a da nota mais forte. Bateria não tem cor. */
+    private fun chooseLead() {
+        val f = frame
+        var loudest = 0f
+        for (i in 0 until f.voiceCount) {
+            val v = f.voices[i]
+            if (v.releasing || v.noise >= 0.5f || v.role == Role.DRUMS) continue
+            val weight = if (v.role == Role.MELODY) v.level * 4f else v.level
+            if (weight > loudest) {
+                loudest = weight
                 f.leadMidi = Pitch.hzToMidi(v.hz)
             }
         }
-        f.voiceCount = n
     }
 
     companion object {
@@ -65,27 +91,52 @@ class SoundProbe(private val engine: AudioEngine) {
     }
 }
 
-/** Mede volume, faixas de frequência e batida a partir da janela de áudio que já está em [frame]. */
-class WaveMeter(private val frame: SoundFrame) {
+/** Mede volume, faixas de frequência e batidas a partir da janela de áudio que já está em [frame]. */
+internal class WaveMeter(private val frame: SoundFrame) {
     private val fft = RealFft(SoundFrame.WAVE_SIZE)
     private val window = FloatArray(SoundFrame.WAVE_SIZE) { (0.5 - 0.5 * cos(2 * PI * it / SoundFrame.WAVE_SIZE)).toFloat() }
     private val scratch = FloatArray(SoundFrame.WAVE_SIZE)
-    private val magnitude = FloatArray(SoundFrame.WAVE_SIZE / 2)
+
+    /** O espectro do último [measure], uma amplitude a cada [HZ_PER_BIN]. */
+    val magnitude = FloatArray(SoundFrame.WAVE_SIZE / 2)
+
+    private val drum = BeatDetector.kick()
+    private val cymbal = BeatDetector.cymbal()
+
+    /** Força do bumbo e do prato ouvidos no último [measure], ou 0. */
+    var kick = 0f
+        private set
+    var tick = 0f
+        private set
+
     private val edges = IntArray(SoundFrame.BANDS + 1) {
         (SoundProbe.bandHz(it) / HZ_PER_BIN).toInt().coerceIn(1, SoundFrame.WAVE_SIZE / 2 - 1)
     }
-    private var bassSlow = 0f
 
-    /** As vozes de [frame] precisam estar atualizadas: a mais grave define o trecho em que o volume é medido. */
-    fun measure(delta: Float) {
+    /**
+     * As vozes de [frame] precisam estar atualizadas: a mais grave define o trecho em que o volume é medido. [fresh] é quantas amostras
+     * da janela ainda não foram ouvidas por aqui.
+     */
+    fun measure(fresh: Int, delta: Float) {
         measureLevel()
         measureSpectrum(delta)
+        hearBeats(fresh)
+    }
+
+    private fun hearBeats(fresh: Int) {
+        kick = 0f
+        tick = 0f
+        for (i in SoundFrame.WAVE_SIZE - fresh until SoundFrame.WAVE_SIZE) {
+            val x = (frame.waveLeft[i] + frame.waveRight[i]) * 0.5
+            kick = max(kick, drum.next(x))
+            tick = max(tick, cymbal.next(x))
+        }
     }
 
     private fun measureLevel() {
         val f = frame
         // A janela acompanha o grave: medir 20 Hz em 25 ms daria um volume que sobe e desce com a própria onda.
-        var lowest = 200.0
+        var lowest = if (f.fromFile) 45.0 else 200.0
         for (i in 0 until f.voiceCount) lowest = minOf(lowest, f.voices[i].hz)
         val count = (AudioEngine.SAMPLE_RATE * 1.5 / lowest).toInt().coerceIn(1200, SoundFrame.WAVE_SIZE)
         var sum = 0.0
@@ -116,10 +167,6 @@ class WaveMeter(private val frame: SoundFrame) {
         f.bass = average(0, 21)
         f.mid = average(21, 52)
         f.treble = average(52, SoundFrame.BANDS)
-        // Batida provisória: grave que cresce mais depressa que a própria média. O sequenciador avisa a exata.
-        bassSlow += (f.bass - bassSlow) * (1f - exp(-delta / 0.25f))
-        val jump = ((f.bass - bassSlow) * 5f).coerceIn(0f, 1f)
-        f.beat = max(jump, f.beat * exp(-delta / 0.12f))
     }
 
     private fun average(from: Int, to: Int): Float {
@@ -128,7 +175,7 @@ class WaveMeter(private val frame: SoundFrame) {
         return s / (to - from)
     }
 
-    private companion object {
+    companion object {
         const val HZ_PER_BIN = AudioEngine.SAMPLE_RATE.toDouble() / SoundFrame.WAVE_SIZE
     }
 }

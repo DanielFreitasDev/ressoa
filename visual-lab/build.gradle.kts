@@ -21,3 +21,8 @@ application {
     mainClass = "app.ressoa.visual.lab.MainKt"
     applicationDefaultJvmArgs = listOf("-Xmx1g", "-XX:+UseSerialGC", "--enable-native-access=ALL-UNNAMED")
 }
+
+// As músicas do catálogo tocam com os sons de verdade, lidos das pastas do projeto.
+tasks.test {
+    systemProperty("ressoa.root", rootProject.rootDir.absolutePath)
+}

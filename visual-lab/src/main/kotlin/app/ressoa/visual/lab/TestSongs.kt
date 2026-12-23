@@ -11,16 +11,20 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
+import app.ressoa.theory.mix.AutoMix
 
-/** Duas músicas curtas, escritas só para olhar os efeitos: uma calma, de três camadas, e uma eletrônica com subida e drop. */
+/**
+ * Duas músicas curtas, escritas só para olhar os efeitos: uma calma, de três camadas, e uma eletrônica com subida e drop. Usam só timbres
+ * de síntese, para tocarem também nos testes, que não têm as gravações.
+ */
 object TestSongs {
     private const val BEAT = Song.PPQ
     private const val BAR = BEAT * 4
 
-    fun named(name: String): Song = when (name) {
+    fun named(name: String): Song? = when (name) {
         "calma" -> calm()
         "eletronica" -> electronic()
-        else -> error("música desconhecida: $name (existem calma e eletronica)")
+        else -> null
     }
 
     private val calmChords = listOf(
@@ -35,7 +39,7 @@ object TestSongs {
                 "0:80:1.5 1.5:76:1.5 3:71:1 | 0:69:4",
             88,
         )
-        return Song(
+        val song = Song(
             id = "teste-calma",
             title = "Calma",
             lengthTicks = 8 * BAR,
@@ -43,18 +47,19 @@ object TestSongs {
             sections = listOf(SectionMark(0, SectionKind.A), SectionMark(4 * BAR, SectionKind.B)),
             chords = calmChords.mapIndexed { i, c -> ChordMark(i * BAR, c) },
             tracks = listOf(
-                Track(Role.MELODY, "flauta", melody, sound = TrackSound(pan = 0.1f)),
+                Track(Role.MELODY, "synth-flute", melody, sound = TrackSound(pan = 0.1f)),
                 Track(
                     Role.HARMONY,
-                    "piano",
+                    "fm-keys",
                     calmChords.flatMapIndexed { i, c -> chord(c, 55, i * BAR, BAR - 20, 62) },
                     sound = TrackSound(pan = -0.25f),
                 ),
-                Track(Role.BASS, "contrabaixo", calmChords.flatMapIndexed { i, c ->
+                Track(Role.BASS, "bass-round", calmChords.flatMapIndexed { i, c ->
                     listOf(note(low(c, 33), i * BAR, BEAT * 5 / 2, 86), note(low(c, 33) + 7, i * BAR + BEAT * 5 / 2, BEAT * 3 / 2 - 20, 70))
                 }),
             ),
         )
+        return AutoMix.mix(song)
     }
 
     /** 126 batidas por minuto: 2 compassos de entrada, 4 de tema, 4 de subida, 8 de drop e 2 de saída, cerca de 38 segundos. */
@@ -101,7 +106,7 @@ object TestSongs {
             }
             if (drop) lead += hook.filter { it.start / BAR == bar % 2 }.map { it.copy(start = it.start % BAR + at) }
         }
-        return Song(
+        val song = Song(
             id = "teste-eletronica",
             title = "Eletrônica",
             lengthTicks = 20 * BAR,
@@ -112,13 +117,14 @@ object TestSongs {
             ),
             chords = (0 until 20).map { ChordMark(it * BAR, loop[it % 4]) },
             tracks = listOf(
-                Track(Role.DRUMS, "eletronica", (kicks + drums).sortedBy { it.start }),
-                Track(Role.BASS, "baixo", bass, sound = TrackSound(mono = true)),
-                Track(Role.PAD, "cordas", pad),
-                Track(Role.ARPEGGIO, "arpejo", arpeggio, sound = TrackSound(pan = 0.35f)),
-                Track(Role.MELODY, "solo", lead, sound = TrackSound(pan = -0.1f)),
+                Track(Role.DRUMS, "kit-909", (kicks + drums).sortedBy { it.start }),
+                Track(Role.BASS, "bass-pluck", bass, sound = TrackSound(mono = true)),
+                Track(Role.PAD, "synth-strings", pad),
+                Track(Role.ARPEGGIO, "pluck", arpeggio, sound = TrackSound(pan = 0.35f)),
+                Track(Role.MELODY, "supersaw", lead, sound = TrackSound(pan = -0.1f)),
             ),
         )
+        return AutoMix.mix(song)
     }
 
     private fun note(pitch: Int, start: Int, length: Int, velocity: Int) = Note(start, length, pitch, velocity)

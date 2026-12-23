@@ -1,5 +1,7 @@
 package app.ressoa.visual
 
+import app.ressoa.engine.SongPhase
+import app.ressoa.engine.SongScore
 import app.ressoa.theory.Chord
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
@@ -24,10 +26,31 @@ class SoundFrame {
     var mid: Float = 0f
     var treble: Float = 0f
 
-    /** Salta para 1 em cada bumbo ou batida e cai sozinho. */
+    /** Salta para perto de 1 em cada bumbo ou batida e cai sozinho. Em música com bumbo, sai na hora exata da nota. */
     var beat: Float = 0f
 
-    /** Quanto a subida antes do drop já cresceu, de 0 a 1. */
+    /** Conta as batidas: quem guarda o valor anterior solta uma coisa por batida, sem procurar o salto em [beat]. */
+    var beatCount: Int = 0
+
+    /**
+     * A música carregada, com todas as notas, inclusive as que ainda vão chegar. Continua aqui em pausa e depois do fim; é nula nas ondas,
+     * nas notas ao vivo e nos arquivos do celular.
+     */
+    var score: SongScore? = null
+
+    /** Onde a música está, em tiques de [score], e a velocidade de agora em batidas por minuto. */
+    var tick: Double = 0.0
+    var bpm: Double = 0.0
+    var phase: SongPhase = SongPhase.STOPPED
+
+    /** Faixas que o usuário calou (um bit por faixa) e quantos semitons ele subiu ou desceu. */
+    var mutedTracks: Int = 0
+    var transpose: Int = 0
+
+    /** Toca um arquivo do celular: as vozes saem do espectro, são até [HeardNotes.MAX], e não há partitura. */
+    var fromFile: Boolean = false
+
+    /** Quanto a subida antes do drop já cresceu, de 0 a 1. Como [section], [chord] e [tension], só existe com a música soando. */
     var build: Float = 0f
     var section: SectionKind? = null
 

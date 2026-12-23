@@ -17,11 +17,13 @@ import javax.imageio.ImageIO
 /**
  * Desenha um efeito com som de verdade e salva quadros, folha de contato e vídeo.
  *
- * Som: por padrão, as ondas do motor, comandadas pelo roteiro. Com `--song calma`, `--song eletronica` ou `--song arquivo.ressoa`, uma
- * música, sem o motor.
+ * Som, sempre pelo motor do app: por padrão, as ondas, comandadas pelo roteiro. `--song` toca uma música: `calma` e `eletronica` são
+ * curtas e feitas para teste, `fur-elise` ou outro id é do catálogo, e um caminho abre um `.ressoa`. `--file` toca um arquivo de áudio
+ * qualquer, como os do celular. `--from 60` pula para esse segundo da música antes de começar.
  *
- * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Ações: play, stop, hz, wave, gain, pan
- * (com 2, 3 ou 4 no fim para as outras ondas, como hz2), effect (troca de efeito), touch (x,y,força; 0,0,0 solta) e reduced (0 ou 1).
+ * O roteiro (`--script`) é uma lista de `segundo ação valor`, separada por ponto e vírgula. Para todos: effect (troca de efeito), touch
+ * (x,y,força; 0,0,0 solta) e reduced (0 ou 1). Nas ondas: play, stop, hz, wave, gain, pan (com 2, 3 ou 4 no fim para as outras ondas,
+ * como hz2). Nas músicas: play, pause, stop, seek (segundos), mute e unmute (número da faixa). Nos arquivos: play e pause.
  *
  * Saídas em `--out`: um PNG por instante de `--at` (desligue com `--png 0`; `1..3/9` são 9 instantes de 1 a 3 s); `--sheet 5` junta
  * todos em uma folha de 5 colunas; `--video 1` grava um MP4 do começo até o último instante; `--skia 1` põe na folha, ao lado de cada
@@ -35,7 +37,7 @@ fun main(args: Array<String>) {
     val unknown = options.keys - OPTIONS
     require(unknown.isEmpty()) { "opções desconhecidas: $unknown (existem $OPTIONS)" }
     options["live"]?.let { LiveShaders.load(File(it)) }
-    val lines = options["script"] ?: if ("song" in options) "" else "0 hz 60; 0.2 play"
+    val lines = options["script"] ?: if ("song" in options || "file" in options) "" else "0 hz 60; 0.2 play"
     val script = lines.split(";").map { it.trim() }.filter { it.isNotEmpty() }.map {
         val parts = it.split(Regex("\\s+"))
         Action(parts[0].toDouble(), parts[1], parts.getOrNull(2))
@@ -49,9 +51,8 @@ fun main(args: Array<String>) {
 }
 
 private val OPTIONS = setOf(
-    "effect", "theme", "size", "focus", "covered", "script", "song", "at", "fps", "quality", "density", "reduced", "out", "name", "png",
-    "sheet", "cell",
-    "video", "longest", "live", "skia",
+    "effect", "theme", "size", "focus", "covered", "script", "song", "file", "from", "at", "fps", "quality", "density", "reduced",
+    "out", "name", "png", "sheet", "cell", "video", "longest", "live", "skia",
 )
 
 private class Action(val at: Double, val what: String, val value: String?)
@@ -134,10 +135,12 @@ private class Session(private val gl: Gl, private val options: Map<String, Strin
         surface.makeImageSnapshot().use { image -> ImageIO.read(image.encodeToData()!!.bytes.inputStream()) }
     }
 
-    private fun source(): SoundSource = when (val song = options["song"]) {
-        null -> ToneSource()
-        "calma", "eletronica" -> SongSource(TestSongs.named(song))
-        else -> SongSource(Song.decode(File(song).readText()))
+    private fun source(): SoundSource {
+        options["file"]?.let { return FileSource.open(File(it)) }
+        val name = options["song"] ?: return ToneSource()
+        val catalogue = File(System.getProperty("ressoa.root"), "songs/src/main/assets/songs/$name.json")
+        val song = TestSongs.named(name) ?: Song.decode((if (catalogue.exists()) catalogue else File(name)).readText())
+        return SongSource(song).also { source -> options["from"]?.let { source.act("seek", it) } }
     }
 
     private fun act(stage: LabStage, sound: SoundSource, action: Action) {
