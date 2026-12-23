@@ -141,6 +141,27 @@ class EditorStateTest {
     }
 
     @Test
+    fun `arrastar logo depois de mexer em um controle nao corta o arrasto no meio`() {
+        bench.open(ELISE)
+        state.show(1)
+        val note = checkNotNull(state.current).notes.first()
+        state.select(listOf(note))
+        state.setVelocity(40)
+        state.startDrag()
+        state.move(240, 2)
+        // O controle contava o tempo de fechar o passo dele: passando agora, ele fecharia este arrasto.
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
+        state.move(480, 2)
+        state.endDrag()
+        val moved = state.chosen.single()
+        assertEquals(note.start + 480 to note.pitch + 2, moved.start to moved.pitch)
+        state.undo()
+        assertTrue(note.copy(velocity = 40) in checkNotNull(state.current).notes, "o primeiro desfazer volta só o arrasto")
+        state.undo()
+        assertTrue(note in checkNotNull(state.current).notes, "o segundo volta a força")
+    }
+
+    @Test
     fun `rascunho em que a pessoa mexeu entra em minhas musicas e nao se descarta`() {
         val draft = bench.song(ELISE).copy(id = "rascunho", title = "Do app")
         bench.data.songs.autosave(draft, SongOrigin.COMPOSED)

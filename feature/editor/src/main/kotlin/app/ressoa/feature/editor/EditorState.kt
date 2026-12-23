@@ -273,6 +273,8 @@ class EditorState(
     internal fun redo() = editor?.let { put(it.redo()) } ?: Unit
 
     internal fun startDrag() {
+        // Um controle que ainda esperava parar termina aqui: contando depois, ele encerraria este arrasto no meio.
+        if (settling?.isActive == true) endDrag()
         makeCopy()
         editor?.let { put(it.beginDrag()) }
     }
