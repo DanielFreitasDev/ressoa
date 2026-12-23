@@ -65,5 +65,6 @@ class SongCatalogTest {
     fun `toda musica tem o volume medido nas seis roupagens`() = runTest {
         val missing = catalog.songs().filter { song -> Skin.entries.any { catalog.level(song.id, it) == null } }.map { it.id }
         assertTrue(missing.isEmpty(), "sem volume: $missing")
+        assertEquals(catalog.level("fur-elise", Skin.INSTRUMENTS), catalog.load("fur-elise").master.gainDb)
     }
 }

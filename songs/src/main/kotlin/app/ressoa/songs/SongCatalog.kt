@@ -72,7 +72,11 @@ class SongCatalog(private val open: (path: String) -> InputStream) {
         LISTS.flatMap { list -> Song.json.decodeFromString(ListSerializer(CatalogSong.serializer()), text("$FOLDER/$list.json")) }.also { read = it }
     }
 
-    suspend fun load(id: String): Song = withContext(Dispatchers.IO) { Song.decode(text("$FOLDER/$id.json")) }
+    /** A música já vem no volume medido com os instrumentos dela: assim ela sai igual do tocador, do editor e de um arquivo exportado. */
+    suspend fun load(id: String): Song = withContext(Dispatchers.IO) {
+        val song = Song.decode(text("$FOLDER/$id.json"))
+        song.copy(master = song.master.copy(gainDb = level(id, Skin.INSTRUMENTS) ?: song.master.gainDb))
+    }
 
     /** Quantos dB somar à música [id] para ela soar tão forte quanto as outras nesta roupagem. Medido por `tools/estudio.sh volumes`. */
     suspend fun level(id: String, skin: Skin): Float? {
