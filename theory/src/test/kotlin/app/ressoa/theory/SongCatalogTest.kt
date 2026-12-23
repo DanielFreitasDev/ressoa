@@ -13,7 +13,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** As músicas prontas vêm de tools/musicas, e as eletrônicas, do compositor; aqui o app prova que consegue ler cada uma. */
 class SongCatalogTest {
     private val folder = File("../songs/src/main/assets/songs")
-    private val songs = folder.listFiles { file -> file.extension == "json" && file.name !in CATALOGS }.orEmpty()
+    private val songs = folder.listFiles { file -> file.extension == "json" && file.name !in CATALOGS + "volumes.json" }.orEmpty()
         .sortedBy { it.name }
         .associate { it.nameWithoutExtension to Song.decode(it.readText()) }
     private val catalog = CATALOGS.flatMap { Song.json.parseToJsonElement(File(folder, it).readText()).jsonArray }.map { it.jsonObject }

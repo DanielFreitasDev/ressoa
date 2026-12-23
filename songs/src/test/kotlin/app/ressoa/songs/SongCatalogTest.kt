@@ -4,6 +4,7 @@ import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Timbres
+import app.ressoa.theory.skins.Skin
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import kotlin.math.abs
@@ -55,7 +56,14 @@ class SongCatalogTest {
     @Test
     fun `nenhum arquivo de musica fica fora do catalogo`() = runTest {
         val listed = catalog.songs().map { "${it.id}.json" }.toSet()
-        val files = File(folder, "songs").list()!!.toSet() - setOf("catalogo.json", "eletronica.json")
+        val files = File(folder, "songs").list()!!.toSet() - setOf("catalogo.json", "eletronica.json", "volumes.json")
         assertEquals(files, listed)
+    }
+
+    /** Sem a medida, uma música nova tocaria mais forte ou mais fraca que as outras. Quem mede é `tools/estudio.sh volumes`. */
+    @Test
+    fun `toda musica tem o volume medido nas seis roupagens`() = runTest {
+        val missing = catalog.songs().filter { song -> Skin.entries.any { catalog.level(song.id, it) == null } }.map { it.id }
+        assertTrue(missing.isEmpty(), "sem volume: $missing")
     }
 }

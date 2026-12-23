@@ -110,6 +110,16 @@ class SongDeckTest {
     }
 
     @Test
+    fun `cada roupagem toca no volume medido para ela`() {
+        val song = song("a", bars = 4)
+        deck.open(listOf(Cue(song.id, song.title, song.composer, { if (it == Skin.CHIPTUNE) -9f else -3f }) { song }), 0)
+        ready("a")
+        assertEquals(-3f, deck.state.value.song!!.master.gainDb)
+        deck.setSkin(Skin.CHIPTUNE)
+        waitFor("a roupagem") { deck.state.value.let { !it.loading && it.song!!.master.gainDb == -9f } }
+    }
+
+    @Test
     fun `trocar a roupagem, variar ou editar continua do mesmo ponto, com o mesmo trecho e as mesmas camadas`() {
         deck.open(listOf(song("a", bars = 8)).map { s -> Cue(s.id, s.title, s.composer) { s } }, 0)
         ready("a")

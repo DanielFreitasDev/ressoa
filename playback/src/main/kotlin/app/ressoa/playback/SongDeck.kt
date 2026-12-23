@@ -25,8 +25,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Uma música na fila. [open] lê do disco, e só é chamada na hora de tocar. */
-class Cue(val id: String, val title: String, val artist: String, val open: suspend () -> Song)
+/**
+ * Uma música na fila. [open] lê do disco, e só é chamada na hora de tocar. [level] diz quantos dB somar em cada roupagem para todas
+ * soarem com a mesma força; nulo deixa o volume que a música traz.
+ */
+class Cue(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val level: suspend (Skin) -> Float? = { null },
+    val open: suspend () -> Song,
+)
 
 /** As camadas que a pessoa liga, desliga e trava. Cada uma junta as faixas com o mesmo papel no ouvido. */
 enum class Layer(val roles: Set<Role>) {
@@ -270,7 +279,10 @@ class SongDeck(
         val (song, compiled) = withContext(Dispatchers.Default) {
             val varied = now.variation?.let(original::vary) ?: original
             val dressed = now.skin.dress(varied, SkinContext(sweetSpot()))
-            dressed to SongCompiler.compile(dressed)
+            val measured = if (now.variation?.rewritesBacking == true) null else now.cue?.level?.invoke(now.skin)
+            val level = measured ?: dressed.master.gainDb
+            val leveled = dressed.copy(master = dressed.master.copy(gainDb = level))
+            leveled to SongCompiler.compile(leveled)
         }
         prepare(song)
         val held = holds

@@ -3,11 +3,14 @@ package app.ressoa.songs
 import android.content.res.AssetManager
 import app.ressoa.theory.Key
 import app.ressoa.theory.Song
+import app.ressoa.theory.skins.Skin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import java.io.InputStream
 
 /** Texto nas duas línguas do app. */
@@ -62,11 +65,22 @@ class SongCatalog(private val open: (path: String) -> InputStream) {
     @Volatile
     private var read: List<CatalogSong>? = null
 
+    @Volatile
+    private var levels: Map<String, List<Float>>? = null
+
     suspend fun songs(): List<CatalogSong> = read ?: withContext(Dispatchers.IO) {
         LISTS.flatMap { list -> Song.json.decodeFromString(ListSerializer(CatalogSong.serializer()), text("$FOLDER/$list.json")) }.also { read = it }
     }
 
     suspend fun load(id: String): Song = withContext(Dispatchers.IO) { Song.decode(text("$FOLDER/$id.json")) }
+
+    /** Quantos dB somar à música [id] para ela soar tão forte quanto as outras nesta roupagem. Medido por `tools/estudio.sh volumes`. */
+    suspend fun level(id: String, skin: Skin): Float? {
+        val all = levels ?: withContext(Dispatchers.IO) {
+            Song.json.decodeFromString(MapSerializer(String.serializer(), ListSerializer(Float.serializer())), text("$FOLDER/volumes.json"))
+        }.also { levels = it }
+        return all[id]?.getOrNull(skin.ordinal)
+    }
 
     private fun text(path: String) = open(path).bufferedReader().use { it.readText() }
 
