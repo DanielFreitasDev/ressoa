@@ -5,9 +5,9 @@ package app.ressoa.visual
  * aqui quem está em cena e quanto da troca já passou, e por isso andam juntas.
  *
  * O relógio da troca só começa quando o efeito novo avisa em [ready] que já desenhou: compilar um shader leva um tempo, e até lá o
- * antigo continua na tela.
+ * antigo continua na tela. Quem vai entrar pode estar na camada que dorme: [onStart] avisa a cada troca que começa, para acordá-la.
  */
-class StageTransition(first: EffectId, private val durationNanos: Long = 800_000_000L) {
+class StageTransition(first: EffectId, private val durationNanos: Long = 800_000_000L, private val onStart: () -> Unit = {}) {
     /** Quem está em cena. [from] só existe durante a troca; [startNanos] vale zero enquanto o novo se prepara. */
     class Scene internal constructor(val from: EffectId?, val to: EffectId, val startNanos: Long, internal val order: Order?) {
         val changing: Boolean get() = from != null
@@ -29,7 +29,12 @@ class StageTransition(first: EffectId, private val durationNanos: Long = 800_000
         val duration = if (cut) durationNanos / 4 else durationNanos
         val order = Order(effect, if (endNanos == 0L) 0L else endNanos - duration, duration)
         wanted = order
-        if (!scene.changing && scene.to != effect) scene = Scene(scene.to, effect, 0L, order)
+        if (!scene.changing && scene.to != effect) start(order)
+    }
+
+    private fun start(order: Order) {
+        scene = Scene(scene.to, order.effect, 0L, order)
+        onStart()
     }
 
     /** O efeito novo já desenhou pelo menos um quadro. */
@@ -44,7 +49,7 @@ class StageTransition(first: EffectId, private val durationNanos: Long = 800_000
     fun at(nanos: Long): Scene {
         val s = scene
         if (s.changing && s.startNanos != 0L && nanos - s.startNanos >= s.order!!.duration) {
-            scene = if (wanted.effect == s.to) Scene(null, s.to, 0L, null) else Scene(s.to, wanted.effect, 0L, wanted)
+            if (wanted.effect == s.to) scene = Scene(null, s.to, 0L, null) else start(wanted)
         }
         return scene
     }

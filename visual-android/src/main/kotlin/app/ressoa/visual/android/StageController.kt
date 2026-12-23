@@ -84,7 +84,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     internal val listeners = CopyOnWriteArrayList<() -> Unit>()
 
     /** Quem está em cena, para as duas camadas trocarem de efeito juntas. */
-    internal val transition = StageTransition(EffectId.PLATE)
+    internal val transition = StageTransition(EffectId.PLATE, onStart = ::wake)
 
     /** O efeito em cena ou que está entrando, para a interface mostrar. */
     var effect by mutableStateOf(EffectId.PLATE)

@@ -147,4 +147,19 @@ class DirectorTest {
         assertEquals(0f, t.progress(t.at(6_000), 6_000), "atrasou para ficar pronta: a passagem começa agora, sem pular")
         assertEquals(0.5f, t.progress(t.at(6_400), 6_400), 0.01f)
     }
+
+    @Test
+    fun `cada troca que comeca avisa, para a camada que dorme acordar`() {
+        var calls = 0
+        val t = StageTransition(EffectId.PLATE, durationNanos = 800, onStart = { calls++ })
+        t.request(EffectId.PLATE)
+        assertEquals(0, calls)
+        t.request(EffectId.WATER)
+        assertEquals(1, calls)
+        t.ready(EffectId.WATER, 1_000)
+        t.request(EffectId.DUNES)
+        assertEquals(1, calls, "a troca em andamento termina antes")
+        assertEquals(EffectId.DUNES, t.at(1_800).to)
+        assertEquals(2, calls)
+    }
 }
