@@ -41,8 +41,11 @@ def monta() -> Arranjo:
     f = Fonte("068-cai-cai-balao")
     a = Arranjo(68, "cai-cai-balao", "Cai, Cai, Balão", "Cai, Cai, Balão (Fall, Fall, Balloon)", "brasil-infantil",
                 tom=(2, False), formula=(2, 4), bpm=98, fonte=f,
-                curiosidade_en="Releasing hot-air paper balloons that can start fires, like those of the June festivals, has been a crime in Brazil "
-                               "since the 1998 environmental law.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Hoje, soltar balão que possa causar incêndio, como os das festas juninas, é crime no Brasil, por uma lei de "
+                            "1998.",
+                curiosidade_en="Today, releasing balloons that can start fires, like those of the June festivals, is a crime in Brazil "
+                               "under a 1998 law.")
     um = 4 * BARRA
     dois = um + VOLTA
     refrao = dois + VOLTA

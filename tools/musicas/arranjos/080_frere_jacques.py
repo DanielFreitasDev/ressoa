@@ -19,7 +19,11 @@ def monta() -> Arranjo:
     f = Fonte("080-frere-jacques")
     a = Arranjo(80, "frere-jacques", "Frère Jacques", "Frère Jacques (Are You Sleeping?)", "mundo-infantil",
                 tom=(7, False), formula=(4, 4), bpm=126, fonte=f,
-                curiosidade_en="It is traditionally sung as a round and tells of a friar who overslept and has to ring the bell for matins.")
+                ano="c. 1780", pais=("França", "France"),
+                curiosidade="É cantada tradicionalmente em cânone e fala de um frade que dormiu demais e precisa tocar o sino das "
+                            "matinas.",
+                curiosidade_en="It is traditionally sung as a round and tells of a friar who overslept and has to ring the bell for "
+                               "matins.")
     um = 2 * BARRA
     canone = um + VOLTA
     cheio = canone + 3 * ENTRADA  # a quarta voz entra e o cânone está completo

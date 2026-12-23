@@ -38,7 +38,10 @@ def reataca(a: Arranjo, t: F, dura: F, altura: int) -> None:
 def monta() -> Arranjo:
     f = Fonte("095-amazing-grace")
     a = Arranjo(95, "amazing-grace", "Amazing Grace", "Amazing Grace", "mundo", tom=(7, False), formula=(1, 4), bpm=68, fonte=f,
-                curiosidade_en="John Newton, who wrote the words published in 1779, had worked in the slave trade and later became an abolitionist.")
+                ano="1829", pais=("Estados Unidos", "United States"),
+                curiosidade="John Newton, autor da letra, trabalhou no tráfico de escravizados antes de virar pastor e abolicionista.",
+                curiosidade_en="John Newton, who wrote the words, worked in the slave trade before he became a clergyman and an "
+                               "abolitionist.")
     a.formula(F(1), 3, 4)
     um, dois, tres, coda = F(0), VOLTA, 2 * VOLTA, 3 * VOLTA  # o tempo da anacruse de cada volta
     ultimo = coda + 7  # a última sílaba, na barra

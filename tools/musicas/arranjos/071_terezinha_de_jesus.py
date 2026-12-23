@@ -37,7 +37,9 @@ def monta() -> Arranjo:
     f = Fonte("071-terezinha-de-jesus")
     a = Arranjo(71, "terezinha-de-jesus", "Terezinha de Jesus", "Terezinha de Jesus (Little Teresa of Jesus)", "brasil-infantil",
                 tom=(9, True), formula=(3, 4), bpm=104, fonte=f,
-                curiosidade_en="A songbook from around 1911 already recorded “Therezinha de Jesus” as sung in Rio and in Minas Gerais.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Villa-Lobos abriu com esta cantiga as suas Cirandas para piano, de 1926.",
+                curiosidade_en="Villa-Lobos opened his Cirandas for piano, from 1926, with this song.")
     um = 4 * BARRA
     dois, tres = um + ESTROFE, um + 2 * ESTROFE
     maos_dadas = um + 3 * ESTROFE

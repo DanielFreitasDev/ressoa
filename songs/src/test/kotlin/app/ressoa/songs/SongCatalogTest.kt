@@ -33,12 +33,40 @@ class SongCatalogTest {
             song.tracks.forEach { assertNotNull(Timbres[it.timbre] ?: Kit.byId(it.timbre), "${entry.id}: timbre ${it.timbre}") }
             for (text in listOf(entry.title, entry.curiosity)) assertTrue(text.pt.isNotBlank() && text.en.isNotBlank(), entry.id)
             val electronic = entry.category == SongCategory.ELECTRONIC
-            assertTrue(entry.composer.isNotBlank() && (electronic || entry.source.isNotBlank()), entry.id)
+            assertTrue(entry.composer.pt.isNotBlank() && entry.composer.en.isNotBlank() && (electronic || entry.source.isNotBlank()), entry.id)
             assertEquals(electronic, entry.style.isNotBlank() && entry.bpm > 0, entry.id)
             if (!electronic) assertEquals(2, entry.sources.size, "${entry.id}: partitura e conferência em ${entry.source}")
             assertTrue(entry.sources.none { "http" in it || it.isBlank() }, "${entry.id}: a ficha mostraria ${entry.sources}")
             outline(entry, song)
         }
+    }
+
+    /** A lista mostra autor, país e ano numa linha só, em português e em inglês. */
+    @Test
+    fun `autor pais e ano servem para as duas linguas`() = runTest {
+        for (entry in catalog.songs()) {
+            for (year in listOf(entry.year.pt, entry.year.en)) assertTrue(year.isEmpty() || YEAR.matches(year), "${entry.id}: ano $year")
+            val nobody = entry.composer.pt == "Tradicional"
+            assertEquals(nobody, entry.composer.en == "Traditional", entry.id)
+            // Hava Nagila e o canto dos marinheiros não têm um país só.
+            assertEquals(nobody && entry.id !in setOf("hava-nagila", "drunken-sailor"), entry.country != null, "${entry.id}: país só sem autor")
+            for (english in listOf(false, true)) {
+                val credit = entry.credit(english)
+                assertTrue(credit.length <= 48 && "(" !in credit, "${entry.id}: $credit")
+                assertTrue(entry.curiosity.get(english).length <= 170, "${entry.id}: curiosidade com ${entry.curiosity.get(english).length} letras")
+            }
+            assertTrue(entry.sources.none { WORDS_IN_ONE_LANGUAGE.containsMatchIn(it) }, "${entry.id}: a fonte aparece igual nas duas línguas: ${entry.sources}")
+        }
+    }
+
+    @Test
+    fun `a linha da lista mostra so o que se sabe`() = runTest {
+        val songs = catalog.songs().associateBy { it.id }
+        assertEquals("Edvard Grieg, 1875", songs.getValue("amanhecer").credit(false))
+        assertEquals("Edvard Grieg, 1875", songs.getValue("amanhecer").credit(true))
+        assertEquals("Tradicional, Brasil", songs.getValue("cai-cai-balao").credit(false))
+        assertEquals("Traditional, Brazil", songs.getValue("cai-cai-balao").credit(true))
+        assertEquals("Traditional, England, 1580", songs.getValue("greensleeves").credit(true))
     }
 
     /** O contorno é gravado à parte: aqui aparece se a música mudou e ele ficou velho. Quem refaz é tools/musicas/contorno.py. */
@@ -66,5 +94,11 @@ class SongCatalogTest {
         val missing = catalog.songs().filter { song -> Skin.entries.any { catalog.level(song.id, it) == null } }.map { it.id }
         assertTrue(missing.isEmpty(), "sem volume: $missing")
         assertEquals(catalog.level("fur-elise", Skin.INSTRUMENTS), catalog.load("fur-elise").master.gainDb)
+    }
+
+    private companion object {
+        /** "1808", "c. 1700" ou "1788–1790": sem palavra para traduzir. */
+        val YEAR = Regex("""(c\. )?\d{4}(–\d{4})?""")
+        val WORDS_IN_ONE_LANGUAGE = Regex("""\(|Wikipédia|Biblioteca do|acervo de""")
     }
 }

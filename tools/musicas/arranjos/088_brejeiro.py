@@ -39,8 +39,11 @@ E,[G,B,E]2[G,B,E] D,[G,^B,F]2[G,B,F] | C,[G,CE]2[G,CE] A,,[A,CF]2[A,CF] | B,,[G,
 def monta() -> Arranjo:
     f = Fonte("088-brejeiro")
     a = Arranjo(88, "brejeiro", "Brejeiro", "Brejeiro (The Mischievous One)", "brasil", tom=(9, False), formula=(2, 4), bpm=80, fonte=f,
-                curiosidade_en="Published in 1893, Brejeiro was given lyrics by Catulo da Paixão Cearense and was recorded in 1904 as "
-                               "\"O sertanejo enamorado\" (The Backlander in Love).")
+                compositor="Ernesto Nazareth", ano="1893",
+                curiosidade="Em 1904, Mário Pinheiro gravou Brejeiro com letra de Catulo da Paixão Cearense e outro nome: “O sertanejo "
+                            "enamorado”.",
+                curiosidade_en="In 1904, Mário Pinheiro recorded Brejeiro with words by Catulo da Paixão Cearense and a new title: “O "
+                               "sertanejo enamorado”.")
     c = f.compasso
     tema, alto, trio, volta, volta_alta, coda = (BARRA * k for k in (4, 20, 36, 52 + 4, 52 + 20, 52 + 35))
     inicio_volta = BARRA * 52

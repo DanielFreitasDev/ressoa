@@ -17,6 +17,8 @@ MAOS_ALTERNADAS = [(F(77, 4), F(87, 4)), (F(305, 4), F(315, 4)), (F(569, 4), F(5
 def monta() -> Arranjo:
     f = Fonte("001-fur-elise")
     a = Arranjo(1, "fur-elise", "Für Elise", "Für Elise", "classicos", tom=(9, True), formula=(1, 8), bpm=70, fonte=f,
+                compositor="Ludwig van Beethoven", ano="1810",
+                curiosidade="A peça só foi publicada em 1867, cerca de 40 anos depois da morte de Beethoven.",
                 curiosidade_en="It was only published in 1867, about 40 years after Beethoven's death.")
     a.formula(F(1, 2), 3, 8)  # a anacruse é um compasso de 1/8
     a.fim = F(167)

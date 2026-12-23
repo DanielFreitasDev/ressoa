@@ -19,7 +19,11 @@ ONDA = {9: (57, 64, 69, 64), 4: (59, 64, 71, 64), 5: (60, 65, 69, 65), 2: (57, 6
 def monta() -> Arranjo:
     f = Fonte("120-sakura")
     a = Arranjo(120, "sakura", "Sakura Sakura", "Sakura Sakura (Cherry Blossoms)", "mundo", tom=(9, True), formula=(4, 4), bpm=66, fonte=f,
-                curiosidade_en="It is a city song from Japan's Edo period, and its melody uses the pentatonic scale known as the in scale.")
+                ano="1888", pais=("Japão", "Japan"),
+                curiosidade="Não é tão antiga quanto parece: era canção das cidades no período Edo e foi publicada em 1888 para alunos "
+                            "de koto.",
+                curiosidade_en="It is not as ancient as it seems: it was a city song of the Edo period, and it was published in 1888 for "
+                               "koto students.")
     c = f.compasso
     petalas = 14 * BARRA
     segunda = petalas + 2 * BARRA  # volta sem os c. 1-2

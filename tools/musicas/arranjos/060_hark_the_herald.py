@@ -19,7 +19,11 @@ TIMPANO = {5: 41, 0: 48}
 def monta() -> Arranjo:
     f = Fonte("060-hark-the-herald")
     a = Arranjo(60, "hark-the-herald", "Hark! The Herald Angels Sing", "Hark! The Herald Angels Sing", "natal", tom=(5, False), formula=(4, 4),
-                bpm=108, fonte=f, curiosidade_en="The tune comes from a cantata Mendelssohn wrote in 1840 for the 400th anniversary of Gutenberg's printing press.")
+                bpm=108, fonte=f, compositor="Felix Mendelssohn", ano="1840",
+                curiosidade="A melodia vem de uma cantata de 1840 que festejava os 400 anos da imprensa. William Cummings a juntou ao "
+                            "hino em 1855.",
+                curiosidade_en="The tune comes from an 1840 cantata celebrating 400 years of printing. William Cummings joined it to the "
+                               "hymn in 1855.")
     um = 2 * C
     dois = um + VOLTA
     ultimo = dois + VOLTA

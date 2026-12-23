@@ -28,7 +28,9 @@ def c(k: int, tempo=0) -> F:
 def monta() -> Arranjo:
     f = Fonte("044-danca-hungara-5")
     a = Arranjo(44, "danca-hungara-5", "Dança Húngara nº 5", "Hungarian Dance No. 5", "classicos", tom=(7, True), formula=(2, 4), bpm=136, fonte=f,
-                curiosidade_en="An 1889 recording survives of Brahms himself playing Hungarian Dance No. 1, from the same set.")
+                compositor="Johannes Brahms", ano="1869",
+                curiosidade="Brahms achava que a melodia era folclórica, mas ela vinha de uma csárdás do compositor húngaro Béla Kéler.",
+                curiosidade_en="Brahms thought the tune was a folk song, but it came from a csárdás by the Hungarian composer Béla Kéler.")
     a.fim = c(128)
     a.faixa("MELODY", "violin", "Violinos", gainDb=1, pan=-0.2, reverb=0.25)
     clarinete = a.faixa("COUNTER", "clarinet", "Clarinetes", nivel=4, pan=0.2, reverb=0.25)

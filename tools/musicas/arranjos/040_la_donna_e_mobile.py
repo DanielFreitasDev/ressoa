@@ -21,7 +21,11 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("040-la-donna-e-mobile")
     a = Arranjo(40, "la-donna-e-mobile", "La donna è mobile (Rigoletto)", "La donna è mobile (Rigoletto)", "classicos", tom=(11, False), formula=(3, 8), bpm=70,
-                fonte=f, curiosidade_en="Before the Venice premiere the aria was rehearsed in secret, and the tenor swore not to sing or whistle it outside rehearsals.")
+                fonte=f, compositor="Giuseppe Verdi", ano="1851",
+                curiosidade="Antes da estreia em Veneza, a ária foi ensaiada em sigilo, e o tenor jurou não cantá-la nem assobiá-la fora "
+                            "dos ensaios.",
+                curiosidade_en="Before the Venice premiere the aria was rehearsed in secret, and the tenor swore not to sing or whistle "
+                               "it outside rehearsals.")
     a.fim = c(91)
     a.faixa("MELODY", "cello", "Violoncelo, no lugar do tenor", nivel=2, reverb=0.25)
     violinos = a.faixa("COUNTER", "string-ensemble", "Primeiros violinos", pan=-0.35, reverb=0.3)

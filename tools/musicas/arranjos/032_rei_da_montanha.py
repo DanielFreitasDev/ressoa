@@ -17,7 +17,11 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("032-rei-da-montanha")
     a = Arranjo(32, "rei-da-montanha", "Na Gruta do Rei da Montanha", "In the Hall of the Mountain King", "classicos", tom=(11, True),
-                formula=(4, 4), bpm=126, fonte=f, curiosidade_en="Grieg wrote it for Henrik Ibsen's play Peer Gynt.")
+                formula=(4, 4), bpm=126, fonte=f, compositor="Edvard Grieg", ano="1875",
+                curiosidade="Grieg dizia que não aguentava ouvir esta música, de tão exagerada. Esperava que o público percebesse a "
+                            "ironia.",
+                curiosidade_en="Grieg said he could not bear to hear this piece, it was so over the top. He hoped people would notice "
+                               "the irony.")
     a.fim = c(88)
     mel = a.faixa("MELODY", "pizzicato", "Tema em pizzicato", reverb=0.25)
     fagote = a.faixa("COUNTER", "bassoon", "Fagotes", nivel=1, pan=0.25, reverb=0.3)

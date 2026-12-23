@@ -21,7 +21,11 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("034-habanera")
     a = Arranjo(34, "habanera", "Habanera (Carmen)", "Habanera (Carmen)", "classicos", tom=(2, True), formula=(2, 4), bpm=72, fonte=f,
-                curiosidade_en="Bizet adapted the tune from El arreglito, a song by the Spanish composer Sebastián Iradier, thinking it was a folk song.")
+                compositor="Georges Bizet", ano="1875",
+                curiosidade="Bizet adaptou a melodia da canção El arreglito, do compositor espanhol Sebastián Iradier, achando que era "
+                            "folclórica.",
+                curiosidade_en="Bizet adapted the tune from El arreglito, a song by the Spanish composer Sebastián Iradier, thinking it "
+                               "was a folk song.")
     volta = c(48) - c(4)  # a segunda estrofe entra depois de dois compassos só de acompanhamento
     refrao, estrofe2, refrao2 = c(28), c(4) + volta, c(28) + volta
     cadencia = c(43) + volta

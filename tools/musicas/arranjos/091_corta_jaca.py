@@ -56,8 +56,11 @@ def le(texto: str) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("091-corta-jaca")
     a = Arranjo(91, "corta-jaca", "Gaúcho (O Corta-jaca)", "Gaúcho (The Corta-jaca)", "brasil", tom=(2, True), formula=(2, 4), bpm=77, fonte=f,
-                curiosidade_en="In 1914 Brazil's first lady, Nair de Teffé, played the Corta-jaca on the guitar at the presidential "
-                               "Catete Palace and caused a scandal.")
+                compositor="Chiquinha Gonzaga", ano="1895",
+                curiosidade="Em 1914, a primeira-dama Nair de Teffé tocou o Corta-jaca ao violão no Palácio do Catete. Rui Barbosa "
+                            "protestou no Senado.",
+                curiosidade_en="In 1914, first lady Nair de Teffé played it on the guitar at Brazil's presidential palace. A senator, "
+                               "Rui Barbosa, protested in the Senate.")
     c = f.compasso
     em = lambda k: BARRA * k
     # (de, até, onde): 1-24, coro com casa 1, coro com casa 2, da capo

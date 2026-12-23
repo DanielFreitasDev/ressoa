@@ -17,6 +17,8 @@ def monta() -> Arranjo:
     f = Fonte("046-clair-de-lune")
     a = Arranjo(46, "clair-de-lune", "Clair de Lune (Suite Bergamasque, nº 3)", "Clair de Lune (Suite bergamasque, No. 3)", "classicos",
                 tom=(1, False), formula=(9, 8), bpm=68, fonte=f,
+                compositor="Claude Debussy", ano="1905",
+                curiosidade="O título, \"luar\" em francês, vem de um poema de Paul Verlaine.",
                 curiosidade_en="The title, French for \"moonlight\", comes from a poem by Paul Verlaine.")
     lugar: dict[int, F] = {}  # compasso da obra -> quando toca aqui
     for de, ate in CORTES:

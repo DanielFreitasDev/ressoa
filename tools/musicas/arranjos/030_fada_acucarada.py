@@ -16,7 +16,11 @@ def c(k: int, tempo=0) -> F:
 def monta() -> Arranjo:
     f = Fonte("030-fada-acucarada")
     a = Arranjo(30, "fada-acucarada", "Dança da Fada Açucarada", "Dance of the Sugar Plum Fairy", "classicos", tom=(4, True), formula=(2, 4),
-                bpm=78, fonte=f, curiosidade_en="The Nutcracker became known for its use of the celesta, a keyboard that sounds like tiny bells.")
+                bpm=78, fonte=f, compositor=("Piotr Ilitch Tchaikovsky", "Pyotr Ilyich Tchaikovsky"), ano="1892",
+                curiosidade="Tchaikovsky conheceu a celesta em Paris, em 1891, e quis guardar segredo para ser o primeiro a usá-la na "
+                            "Rússia.",
+                curiosidade_en="Tchaikovsky discovered the celesta in Paris in 1891 and tried to keep it secret, so he could be the "
+                               "first to use it in Russia.")
     a.fim = c(55)  # um compasso a mais para o acorde final soar
     a.faixa("MELODY", "celesta", "Celesta", reverb=0.35)
     acorde = a.faixa("HARMONY", "celesta", "Celesta, notas de dentro", nivel=1, reverb=0.35)

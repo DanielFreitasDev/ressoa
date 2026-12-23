@@ -22,7 +22,10 @@ def monta() -> Arranjo:
     f = Fonte("078-alecrim-dourado", "b.abc")
     a = Arranjo(78, "alecrim-dourado", "Alecrim Dourado", "Alecrim Dourado (Golden Rosemary)", "brasil-infantil",
                 tom=(TOM, False), formula=(2, 4), bpm=102, fonte=f,
-                curiosidade_en="The song has lesser-known verses that sing of \"tiny rosemary\" and \"bunches of rosemary\".")
+                pais=("Brasil", "Brazil"),
+                curiosidade="A cantiga virou gíria: “alecrim dourado” é quem se acha melhor do que todo mundo.",
+                curiosidade_en="The song became slang: in Brazil, a “golden rosemary” is someone who thinks they are better than "
+                               "everyone else.")
     um = 2 * BARRA
     flor = um + 22  # "Foi meu amor que me disse assim"
     dois = um + 44

@@ -34,6 +34,8 @@ def repica(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     g = Fonte("003-quinta-sinfonia", "b.mid")
     a = Arranjo(3, "quinta-sinfonia", "5ª Sinfonia, 1º movimento", "Symphony No. 5, 1st movement", "classicos", tom=(0, True), formula=(2, 4), bpm=212, fonte=g,
+                compositor="Ludwig van Beethoven", ano="1808",
+                curiosidade="A estreia foi em 22 de dezembro de 1808, em Viena, regida pelo próprio Beethoven.",
                 curiosidade_en="Beethoven himself conducted the premiere, in Vienna on 22 December 1808.")
     a.fim = c(aqui(508))
     tema = a.faixa("MELODY", "string-ensemble", "Violinos I", pan=-0.15, reverb=0.3, gainDb=1.5)

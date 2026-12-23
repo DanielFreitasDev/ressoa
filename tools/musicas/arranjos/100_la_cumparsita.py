@@ -35,7 +35,9 @@ def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("100-la-cumparsita")
     a = Arranjo(100, "la-cumparsita", "La Cumparsita", "La Cumparsita", "mundo", tom=(7, True), formula=(2, 4), bpm=63, fonte=f,
-                curiosidade_en="It began as a march, written in 1916 by an 18-year-old architecture student from Uruguay.")
+                compositor="Gerardo Matos Rodríguez", ano="1916",
+                curiosidade="Nasceu como marcha de carnaval, composta por um estudante de arquitetura de 18 anos, em Montevidéu.",
+                curiosidade_en="It began as a carnival march, written by an 18-year-old architecture student in Montevideo.")
     a1, a2, b, c, a3 = (2 * BARRA + k * PARTE for k in range(5))
     a.fim = a3 + PARTE
     fecho = a.fim - BARRA  # os dois acordes secos

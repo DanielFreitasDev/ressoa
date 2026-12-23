@@ -23,7 +23,9 @@ def por_ataque(sons: list[Som]) -> dict[F, list[Som]]:
 def monta() -> Arranjo:
     f = Fonte("101-maple-leaf-rag")
     a = Arranjo(101, "maple-leaf-rag", "Maple Leaf Rag", "Maple Leaf Rag", "mundo", tom=(8, False), formula=(1, 8), bpm=94, fonte=f,
-                curiosidade_en="According to Joplin's first biographer, the sheet music sold 75,000 copies in its first six months.")
+                compositor="Scott Joplin", ano="1899",
+                curiosidade="Joplin assinou um contrato raro para a época: ganhava um centavo de dólar por cópia vendida.",
+                curiosidade_en="Joplin signed a contract that paid him a royalty of one cent on every copy sold.")
     a.formula(MEIA, 2, 4)
     A1, A2, B, A3, C, D1, D2 = (PARTE * k for k in range(7))
     a.fim = 7 * PARTE + F(5, 2)

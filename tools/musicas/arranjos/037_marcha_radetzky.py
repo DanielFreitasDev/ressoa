@@ -25,6 +25,8 @@ def c(k: int, tempo=0) -> F:
 def monta() -> Arranjo:
     f = Fonte("037-marcha-radetzky")
     a = Arranjo(37, "marcha-radetzky", "Marcha Radetzky", "Radetzky March", "classicos", tom=(2, False), formula=(4, 4), bpm=196, fonte=f,
+                compositor="Johann Strauss I", ano="1848",
+                curiosidade="A marcha encerra o Concerto de Ano-Novo de Viena, com o público batendo palmas no ritmo.",
                 curiosidade_en="The march traditionally closes Vienna's New Year's Concert, with the audience clapping along to the beat.")
     a.fim = c(88)
     a.faixa("MELODY", "trumpet", "Trompetes", reverb=0.25)

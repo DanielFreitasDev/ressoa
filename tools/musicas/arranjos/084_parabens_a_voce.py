@@ -35,8 +35,11 @@ TENOR = "59:2 62:1  60:2 57:1  54:2 60:1  59:2 55:1  59:1 62:1 65:1  64:3  62:2 
 def monta() -> Arranjo:
     f = Fonte("084-parabens-a-voce")
     a = Arranjo(84, "parabens-a-voce", "Parabéns a Você", "Happy Birthday to You", "mundo-infantil", tom=(5, False), formula=(3, 4),
-                bpm=130, fonte=f, curiosidade_en="The tune comes from \"Good Morning to All\", and in 2015 a US court ruled that the "
-                                                 "copyright claim on the song was invalid.")
+                bpm=130, fonte=f, compositor=("Mildred e Patty Hill", "Mildred and Patty Hill"), ano="1893",
+                curiosidade="A melodia nasceu como “Good Morning to All”. Só em 2015 a Justiça dos EUA derrubou a cobrança de direitos "
+                            "sobre a canção.",
+                curiosidade_en="The tune began as “Good Morning to All”. Only in 2015 did a US court strike down the copyright claim on "
+                               "the song.")
     um = 2 * BARRA
     dois, tres, quatro = um + VOLTA, um + 2 * VOLTA, um + 3 * VOLTA
     pique = um + 4 * VOLTA

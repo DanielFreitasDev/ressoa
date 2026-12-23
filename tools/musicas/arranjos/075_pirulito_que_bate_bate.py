@@ -24,8 +24,9 @@ def monta() -> Arranjo:
     f = Fonte("075-pirulito-que-bate-bate")
     a = Arranjo(75, "pirulito-que-bate-bate", "Pirulito que Bate Bate", "Pirulito que Bate Bate (Brazilian clapping song)", "brasil-infantil",
                 tom=(0, False), formula=(2, 4), bpm=78, fonte=f,
-                curiosidade_en="The second verse recorded by UNIRIO, a university in Rio de Janeiro, is a sad one: it tells of a beloved girl who "
-                               "\"has already died\".")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Apesar do ritmo alegre, a segunda estrofe é triste: conta que a menina amada já morreu.",
+                curiosidade_en="Despite the cheerful beat, the second verse is sad: it says the beloved girl has died.")
     um = BARRA
     dois, triste, corre = um + VOLTA, um + 2 * VOLTA, um + 3 * VOLTA
     eco = corre + VOLTA

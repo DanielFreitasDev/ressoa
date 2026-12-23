@@ -37,7 +37,10 @@ def grave(s: Som) -> Som:
 def monta() -> Arranjo:
     f = Fonte("035-toreador")
     a = Arranjo(35, "toreador", "Canção do Toreador (Carmen)", "Toreador Song (Carmen)", "classicos", tom=(5, False), formula=(2, 4), bpm=114, fonte=f,
-                curiosidade_en="The tune of the Toreador Song's refrain is first heard in the prelude that opens the opera Carmen.")
+                compositor="Georges Bizet", ano="1875",
+                curiosidade="A melodia do refrão aparece antes da ária: ela está no meio do prelúdio que abre a ópera.",
+                curiosidade_en="The tune of the refrain is heard before the aria itself: it is in the middle of the prelude that opens "
+                               "the opera.")
     a.fim = BARRA * 104
     a.faixa("MELODY", "trumpet", "Trompete", reverb=0.25)
     flautas = a.faixa("COUNTER", "flute", "Flautas e flautim", nivel=-2, pan=0.3, reverb=0.3)

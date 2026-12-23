@@ -16,9 +16,9 @@ def monta() -> Arranjo:
     f = Fonte("052-the-entertainer")
     c = f.compasso
     a = Arranjo(52, "the-entertainer", "The Entertainer", "The Entertainer", "classicos", tom=(0, False), formula=(2, 4), bpm=75, fonte=f,
+                compositor="Scott Joplin", ano="1902",
+                curiosidade="Em 1974 chegou ao 3º lugar das paradas dos Estados Unidos, como tema do filme Golpe de Mestre, de 1973.",
                 curiosidade_en="In 1974 it reached No. 3 on the US charts as the theme of the 1973 film The Sting.")
-    # a ficha da fonte diz 1973, que é o ano do filme; a gravação de Marvin Hamlisch chegou às paradas em 1974
-    a.curiosidade = "Em 1974 chegou ao 3º lugar das paradas dos Estados Unidos, como tema do filme Golpe de Mestre, de 1973."
     tema, repete, segunda, oitava, volta, fim = c(5), c(21), c(37), c(53), c(69), c(85)
     a.fim = fim + BARRA
     piano = dict(reverb=0.16)

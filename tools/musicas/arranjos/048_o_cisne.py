@@ -32,7 +32,10 @@ def monta() -> Arranjo:
     f = Fonte("048-o-cisne")
     a = Arranjo(48, "o-cisne", "O Cisne (O Carnaval dos Animais)", "The Swan (The Carnival of the Animals)", "classicos", tom=(7, False),
                 formula=(6, 4), bpm=70, fonte=f,
-                curiosidade_en="It was the only movement of The Carnival of the Animals that Saint-Saëns allowed to be played in public in his lifetime.")
+                compositor="Camille Saint-Saëns", ano="1886",
+                curiosidade="Foi o único número do Carnaval dos Animais que Saint-Saëns deixou tocar em público enquanto viveu.",
+                curiosidade_en="It was the only movement of The Carnival of the Animals that Saint-Saëns allowed to be played in public "
+                               "in his lifetime.")
     a.fim = c(29)
     mel = a.faixa("MELODY", "cello", "Violoncelo", pan=-0.05, reverb=0.35)
     harpa = a.faixa("ARPEGGIO", "harp", "Harpa", nivel=2, pan=0.3, reverb=0.4)

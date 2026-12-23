@@ -16,6 +16,8 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     coro, cordas = Fonte("013-lacrimosa"), Fonte("013-lacrimosa", "b.ly")
     a = Arranjo(13, "lacrimosa", "Lacrimosa (Réquiem)", "Lacrimosa (Requiem)", "classicos", tom=(2, True), formula=(12, 8), bpm=61, fonte=coro,
+                compositor="Wolfgang Amadeus Mozart", ano="1791",
+                curiosidade="Mozart só escreveu os oito primeiros compassos do Lacrimosa. O resto foi completado depois da sua morte.",
                 curiosidade_en="Mozart left only the first eight bars of the Lacrimosa; the movement was completed after his death.")
     a.fim = c(29)
     a.faixa("MELODY", "synth-choir", "Sopranos", reverb=0.45, gainDb=1.5)

@@ -49,6 +49,8 @@ def _canto_da_trompa(em: F) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("054-jingle-bells")
     a = Arranjo(54, "jingle-bells", "Jingle Bells", "Jingle Bells", "natal", tom=(7, False), formula=(2, 4), bpm=106, fonte=f,
+                compositor="James Lord Pierpont", ano="1857",
+                curiosidade="Em 16 de dezembro de 1965, astronautas da Gemini 6 tocaram Jingle Bells com gaita e guizos no espaço.",
                 curiosidade_en="On 16 December 1965, the Gemini 6 astronauts played Jingle Bells in space on harmonica and sleigh bells.")
     refrao1 = 4 * BARRA
     estrofe1, refrao2, estrofe2, refrao3, coda = (refrao1 + k * PARTE for k in range(1, 6))

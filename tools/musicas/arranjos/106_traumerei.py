@@ -24,7 +24,9 @@ def monta() -> Arranjo:
     f = Fonte("106-traumerei")
     a = Arranjo(106, "traumerei", "Träumerei (Cenas Infantis, Op. 15 nº 7)", "Träumerei (Scenes from Childhood, Op. 15 No. 7)", "classicos",
                 tom=(5, False), formula=(1, 4), bpm=56, fonte=f,
-                curiosidade_en="It is the seventh of the thirteen pieces in Scenes from Childhood (Kinderszenen), which Schumann wrote in 1838.")
+                compositor="Robert Schumann", ano="1838",
+                curiosidade="Na Rússia, uma versão para coro toca todos os anos no minuto de silêncio do Dia da Vitória.",
+                curiosidade_en="In Russia, a choral version is played every year during the minute of silence on Victory Day.")
     a.formula(1, 4, 4)  # a anacruse é um compasso de 1/4
     t = lambda n: f.compasso(n) + 32  # compasso 9 em diante; o começo se repete
     repete, meio, volta = F(33), t(9), t(17)

@@ -34,7 +34,11 @@ def cede(sons: list[Som], harmonia: list) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("119-hava-nagila")
     a = Arranjo(119, "hava-nagila", "Hava Nagila", "Hava Nagila", "mundo", tom=(7, True), formula=(4, 4), bpm=88, fonte=f,
-                curiosidade_en="The melody comes from a Hasidic nigun, and the song was put together in 1918 to celebrate the Balfour Declaration.")
+                ano="1918",
+                curiosidade="A melodia era um nigun, canto religioso hassídico. A versão com letra em hebraico nasceu em Jerusalém, em "
+                            "1918.",
+                curiosidade_en="The tune was a nigun, a Hasidic religious melody. The version with Hebrew words was born in Jerusalem in "
+                               "1918.")
     voltas = [(2 * BARRA, INTEIRA, 0), (2 * BARRA + 100, INTEIRA, 0), (2 * BARRA + 200, CURTA, 12)]
     golpe = voltas[2][0] + sum(y - x for x, y in CURTA)
     a.fim = golpe + BARRA

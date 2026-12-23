@@ -21,8 +21,11 @@ def monta() -> Arranjo:
     f = Fonte("067-se-essa-rua-fosse-minha")
     a = Arranjo(67, "se-essa-rua-fosse-minha", "Se Essa Rua Fosse Minha", "Se Essa Rua Fosse Minha (If This Street Were Mine)", "brasil-infantil",
                 tom=(11, True), formula=(4, 4), bpm=86, fonte=f,
-                curiosidade_en="The folklorist Oneyda Alvarenga considered “Nesta Rua” one of the most widespread children's ring songs created "
-                               "in Brazil, with the feel of a modinha, a sentimental Brazilian song.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Para a folclorista Oneyda Alvarenga, esta é uma das cantigas de roda criadas no Brasil mais difundidas, com "
+                            "jeito de modinha.",
+                curiosidade_en="The folklorist Oneyda Alvarenga saw it as one of the best-known ring songs created in Brazil, in the "
+                               "style of a sentimental modinha.")
     um = BARRA
     dois = um + ESTROFE
     longe = dois + ESTROFE

@@ -13,7 +13,7 @@ from fractions import Fraction as F
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import valida  # noqa: E402
-from arranjo import Acorde, Arranjo, Som, cifra, pedal, progressao, separa_baixo, uma_voz  # noqa: E402
+from arranjo import Acorde, Arranjo, Som, cifra, nome_da_fonte, pedal, progressao, separa_baixo, uma_voz  # noqa: E402
 from levadas import LEVADAS, acordes, baixo, camada, contracanto, dedilhado, percussao, segue_acorde, sem_choques  # noqa: E402
 
 
@@ -73,11 +73,34 @@ class Piano(unittest.TestCase):
         self.assertEqual([s.altura for s in resto], [52])
 
 
+class Fichas(unittest.TestCase):
+    def test_o_nome_da_fonte_serve_as_duas_linguas(self):
+        for site, nome in (("Wikipédia (en)", "Wikipedia"), ("Wikipédia em inglês", "Wikipedia"), ("craigsapp (GitHub)", "GitHub craigsapp"),
+                           ("Internet Archive (imagem, piano)", "Internet Archive"), ("GitHub, coleção de John Chambers", "John Chambers ABC")):
+            self.assertEqual(nome_da_fonte(site), nome)
+
+    def test_autor_e_pais_so_se_repetem_quando_mudam_de_lingua(self):
+        class Fonte:
+            ficha = {"a": {"site": "A", "url": "a"}, "b": {"site": "B", "url": "b"}}
+        dados = (0, "teste", "", "", "mundo", (0, False), (4, 4), 60, "", "", Fonte())
+        conhecido = Arranjo(*dados, compositor="Scott Joplin", ano="1899").ficha()
+        self.assertEqual((conhecido["composer"], conhecido["year"], "country" in conhecido), ("Scott Joplin", "1899", False))
+        popular = Arranjo(*dados, pais=("Brasil", "Brazil")).ficha()
+        self.assertEqual((popular["composer"], popular["year"], popular["country"]),
+                         ({"pt": "Tradicional", "en": "Traditional"}, "", {"pt": "Brasil", "en": "Brazil"}))
+
+    def test_toda_curiosidade_tem_fonte(self):
+        pasta = pathlib.Path(__file__).resolve().parent
+        fontes = json.loads((pasta / "curiosidades.json").read_text(encoding="utf-8"))
+        catalogo = json.loads((valida.MUSICAS / "catalogo.json").read_text(encoding="utf-8"))
+        self.assertEqual({m["id"] for m in catalogo}, set(fontes))
+        for id, lista in fontes.items():
+            self.assertTrue(lista and all(f["nome"] and f["endereco"].startswith("https://") for f in lista), id)
+
+
 class AcordeFinal(unittest.TestCase):
     def arranjo(self, dura: F) -> Arranjo:
-        class Fonte:
-            ficha = {"compositor": "", "ano": "", "curiosidade": ""}
-        a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 60, "", Fonte())
+        a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 60, "", "", None)
         a.fim = F(4) + max(F(4), dura)
         for papel, altura in (("MELODY", 72), ("BASS", 36)):
             a.faixa(papel, "piano", papel).poe([Som(F(0), F(4), altura), Som(F(4), dura, altura)])
@@ -99,9 +122,7 @@ class AcordeFinal(unittest.TestCase):
 
 class Enfeites(unittest.TestCase):
     def setUp(self):
-        class Fonte:
-            ficha = {"compositor": "", "ano": "", "curiosidade": ""}
-        self.a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 100, "", Fonte())
+        self.a = Arranjo(0, "teste", "", "", "mundo", (0, False), (4, 4), 100, "", "", None)
         self.f = self.a.faixa("MELODY", "piano", "Melodia")
         self.f.poe([Som(F(0), F(1), 60), Som(F(1), F(1), 64)])
 

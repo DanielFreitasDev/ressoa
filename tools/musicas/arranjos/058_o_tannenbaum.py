@@ -36,7 +36,9 @@ def _linha(notas: list, em: F) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("058-o-tannenbaum")
     a = Arranjo(58, "o-tannenbaum", "O Tannenbaum", "O Christmas Tree (O Tannenbaum)", "natal", tom=(7, False), formula=(3, 4), bpm=88, fonte=f,
-                curiosidade_en="In the German lyrics, Christmas only appears from the second verse on; the first is just about the evergreen fir tree.")
+                ano="1824", pais=("Alemanha", "Germany"),
+                curiosidade="A letra alemã nasceu de uma canção popular que não tinha nada a ver com o Natal.",
+                curiosidade_en="The German lyrics grew out of a folk song that had nothing to do with Christmas.")
     um = 2 * BARRA
     dois, tres = um + VOLTA, um + 2 * VOLTA
     despedida = um + 3 * VOLTA

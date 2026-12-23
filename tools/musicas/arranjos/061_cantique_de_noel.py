@@ -36,6 +36,8 @@ def monta() -> Arranjo:
     f = Fonte("061-cantique-de-noel")
     a = Arranjo(61, "cantique-de-noel", "Cantique de Noël (O Holy Night)", "O Holy Night (Cantique de Noël)", "natal", tom=(0, False),
                 formula=(4, 4), bpm=70, fonte=f,
+                compositor="Adolphe Adam", ano="1847",
+                curiosidade="Placide Cappeau escreveu o poema em 3 de dezembro de 1847, numa viagem de diligência entre Mâcon e Dijon.",
                 curiosidade_en="Placide Cappeau wrote the poem on 3 December 1847, on a stagecoach ride between Mâcon and Dijon.")
     a.fim = c(33)
 

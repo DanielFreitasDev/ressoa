@@ -23,6 +23,8 @@ ESCALA = [7, 9, 11, 0, 2, 4, 6]
 def monta() -> Arranjo:
     f = Fonte("020-minueto-em-sol")
     a = Arranjo(20, "minueto-em-sol", "Minueto em Sol", "Minuet in G", "classicos", tom=(7, False), formula=(3, 4), bpm=132, fonte=f,
+                compositor="Christian Petzold", ano="c. 1725",
+                curiosidade="Por muito tempo foi atribuído a Bach, mas é de Christian Petzold.",
                 curiosidade_en="It was long attributed to Bach, but the composer is Christian Petzold.")
     a.fim = F(195)
     a.faixa("MELODY", "harpsichord", "Cravo", reverb=0.2)

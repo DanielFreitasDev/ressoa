@@ -42,7 +42,9 @@ CORRIDA = [60, 64, 67, 72, 71, 67, 64, 67, 69, 64, 60, 64, 69, 71, 72, 69, 65, 6
 def monta() -> Arranjo:
     f = Fonte("083-mary-had-a-little-lamb")
     a = Arranjo(83, "mary-had-a-little-lamb", "Mary Had a Little Lamb", "Mary Had a Little Lamb", "mundo-infantil", tom=(0, False),
-                formula=(4, 4), bpm=118, fonte=f, curiosidade_en="The words were published in Boston in 1830 by Sarah Josepha Hale.")
+                formula=(4, 4), bpm=118, fonte=f, ano="1867", pais=("Estados Unidos", "United States"),
+                curiosidade="Em 1877, Thomas Edison recitou estes versos para testar o fonógrafo, que tinha acabado de inventar.",
+                curiosidade_en="In 1877, Thomas Edison recited these verses to test the phonograph, which he had just invented.")
     um, dois, tres = 2 * BARRA, 10 * BARRA, 18 * BARRA
     coda = tres + 8 * BARRA
     ultimo = coda + BARRA

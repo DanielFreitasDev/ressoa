@@ -31,7 +31,11 @@ def n(k: int, volta: int = 0) -> F:
 def monta() -> Arranjo:
     f = Fonte("039-can-can")
     a = Arranjo(39, "can-can", "Can-Can (Orfeu no Inferno)", "Can-Can (Orpheus in the Underworld)", "classicos", tom=(2, False), formula=(2, 4), bpm=156,
-                fonte=f, curiosidade_en="The famous can-can is the Infernal Galop from the 1858 operetta Orpheus in the Underworld.")
+                fonte=f, compositor="Jacques Offenbach", ano="1858",
+                curiosidade="Saint-Saëns brincou com este galope no Carnaval dos Animais: tocado bem devagar, ele virou a dança das "
+                            "tartarugas.",
+                curiosidade_en="Saint-Saëns made fun of this galop in The Carnival of the Animals: played very slowly, it became the "
+                               "dance of the tortoises.")
     a.fim = BARRA * 134
     a.faixa("MELODY", "accordion", "Sanfona", reverb=0.18)
     xilofone = a.faixa("COUNTER", "xylophone", "Xilofone", nivel=-3, pan=0.3, reverb=0.2)

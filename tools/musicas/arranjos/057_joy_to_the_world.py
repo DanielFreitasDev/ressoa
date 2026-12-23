@@ -19,7 +19,11 @@ TIMPANO = {2: 50, 9: 45}
 def monta() -> Arranjo:
     f = Fonte("057-joy-to-the-world")
     a = Arranjo(57, "joy-to-the-world", "Joy to the World", "Joy to the World", "natal", tom=(2, False), formula=(2, 4), bpm=76, fonte=f,
-                curiosidade_en="The words are by Isaac Watts, from 1719; the tune, Antioch, is credited to Handel in Lowell Mason's arrangement.")
+                compositor="Lowell Mason", ano="1836",
+                curiosidade="A letra é de Isaac Watts, de 1719. Mason publicou a melodia como sendo de Händel, mas os estudiosos não "
+                            "confirmam.",
+                curiosidade_en="The words are by Isaac Watts, from 1719. Mason published the tune as \"from Handel\", but scholars doubt "
+                               "it.")
     um = 2 * BARRA
     dois, tres = um + VOLTA, um + 2 * VOLTA
     fim_das_voltas = um + 3 * VOLTA

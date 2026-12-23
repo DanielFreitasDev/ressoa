@@ -28,7 +28,11 @@ def sem_notinhas(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f, g = Fonte("009-pequena-serenata-noturna"), Fonte("009-pequena-serenata-noturna", "b.mid")
     a = Arranjo(9, "pequena-serenata-noturna", "Pequena Serenata Noturna", "Eine kleine Nachtmusik", "classicos", tom=(SOL, False), formula=(4, 4), bpm=138, fonte=f,
-                curiosidade_en="Mozart entered the finished work in his own catalogue on 10 August 1787, calling it 'a little night music'.")
+                compositor="Wolfgang Amadeus Mozart", ano="1787",
+                curiosidade="O título é só uma descrição: Mozart anotou a obra no seu catálogo, em 10 de agosto de 1787, como uma "
+                            "pequena serenata.",
+                curiosidade_en="The title is just a description: Mozart entered the piece in his catalogue on 10 August 1787 as “a "
+                               "little serenade”.")
     a.fim = c(FIM)
     a.faixa("MELODY", "violin", "Violinos I", pan=-0.2, reverb=0.25, gainDb=1.5)
     segundos = a.faixa("COUNTER", "string-ensemble", "Violinos II", nivel=1, pan=-0.4, reverb=0.25)

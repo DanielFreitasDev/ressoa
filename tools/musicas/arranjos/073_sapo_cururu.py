@@ -20,8 +20,11 @@ def monta() -> Arranjo:
     f = Fonte("073-sapo-cururu")
     a = Arranjo(73, "sapo-cururu", "Sapo Cururu", "Sapo Cururu (The Cururu Toad)", "brasil-infantil",
                 tom=(TOM, False), formula=(2, 4), bpm=90, fonte=f,
-                curiosidade_en="Mário de Andrade published the tune in 1928 in his Essay on Brazilian Music, noting that it had been collected "
-                               "in Araraquara, in the state of São Paulo.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Mário de Andrade publicou a melodia em 1928, no Ensaio sobre a Música Brasileira. Ela tinha sido recolhida "
+                            "em Araraquara (SP).",
+                curiosidade_en="Mário de Andrade published the tune in 1928, in his Essay on Brazilian Music. It had been collected in "
+                               "Araraquara, São Paulo.")
     volta = 16 * BARRA
     um = 2 * BARRA
     dois = um + volta

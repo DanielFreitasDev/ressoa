@@ -29,7 +29,9 @@ def monta() -> Arranjo:
     f = Fonte("089-apanhei-te-cavaquinho")
     a = Arranjo(89, "apanhei-te-cavaquinho", "Apanhei-te, Cavaquinho", "Apanhei-te, Cavaquinho (Caught you, little guitar)", "brasil",
                 tom=(7, False), formula=(2, 4), bpm=104, fonte=f,
-                curiosidade_en="The sheet music carries the subtitle \"very suitable for serenades\".")
+                compositor="Ernesto Nazareth", ano="1914",
+                curiosidade="O próprio Nazareth gravou esta peça ao piano, em 1930.",
+                curiosidade_en="Nazareth himself recorded this piece at the piano, in 1930.")
     ini = [INTRO + k * PARTE for k in range(9)]
     a.fim = ini[8] + BARRA
     a.faixa("MELODY", "flute", "Flauta", reverb=0.18)

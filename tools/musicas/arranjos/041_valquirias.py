@@ -63,7 +63,10 @@ def dobra_frases(sons: list[Som], baixo: int, alto: int) -> list[Som]:
 def monta() -> Arranjo:
     f, orquestra = Fonte("041-valquirias"), Fonte("041-valquirias", "b.mid")
     a = Arranjo(41, "valquirias", "Cavalgada das Valquírias", "Ride of the Valkyries", "classicos", tom=(11, True), formula=(9, 8), bpm=141,
-                fonte=f, curiosidade_en="Wagner once forbade the Ride from being performed apart from the opera.")
+                fonte=f, compositor="Richard Wagner", ano="1870",
+                curiosidade="Wagner não queria a Cavalgada tocada fora da ópera. Mesmo assim, a partitura foi impressa e vendida à parte.",
+                curiosidade_en="Wagner did not want the Ride performed apart from the opera. Even so, the score was printed and sold "
+                               "separately.")
     a.fim = BARRA * len(COMPASSOS)
     a.faixa("MELODY", "trumpet", "Trompetes", nivel=2, reverb=0.3)
     trompas = a.faixa("HARMONY", "horn", "Trompas", nivel=4, pan=-0.25, reverb=0.35)

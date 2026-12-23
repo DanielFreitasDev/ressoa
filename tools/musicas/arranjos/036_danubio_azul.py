@@ -22,6 +22,8 @@ def monta() -> Arranjo:
     f = Fonte("036-danubio-azul")
     tema, final = Fonte("036-danubio-azul", "b.abc"), Fonte("036-danubio-azul", "c-mutopia.mid")
     a = Arranjo(36, "danubio-azul", "Danúbio Azul", "The Blue Danube", "classicos", tom=(2, False), formula=(3, 4), bpm=156, fonte=f,
+                compositor="Johann Strauss II", ano="1866",
+                curiosidade="A valsa estreou em 1867 numa versão para coro masculino.",
                 curiosidade_en="The waltz premiered in 1867 in a version for men's choir.")
     a.fim = F(366)
     a.faixa("MELODY", "violin", "Violinos", pan=-0.2, reverb=0.3)

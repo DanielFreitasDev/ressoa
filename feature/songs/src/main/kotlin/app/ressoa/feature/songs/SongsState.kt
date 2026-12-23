@@ -125,7 +125,7 @@ class SongsState(
         if (now.cue?.id != list[index].id || now.failed) {
             setLive(OutputParam.DJ_FILTER, 0f)
             val cues = list.map { song ->
-                Cue(song.id, song.title.get(english), song.composer, { catalog.level(song.id, it) }) { catalog.load(song.id) }
+                Cue(song.id, song.title.get(english), song.composer.get(english), { catalog.level(song.id, it) }) { catalog.load(song.id) }
             }
             deck.open(cues, index)
         } else if (!deck.playing.value) {

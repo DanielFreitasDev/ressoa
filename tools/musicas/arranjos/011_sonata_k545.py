@@ -18,8 +18,11 @@ def monta() -> Arranjo:
     f = Fonte("011-sonata-k545")
     c = lambda compasso, t=0: f.compasso(compasso) + F(t)
     a = Arranjo(11, "sonata-k545", "Sonata em Dó maior, K. 545", "Sonata in C major, K. 545", "classicos", tom=(0, False), formula=(4, 4), bpm=132, fonte=f,
-                curiosidade_en="Mozart entered it in his own catalogue as \"a little sonata for beginners\"; it was only published in 1805, "
-                               "after his death.")
+                compositor="Wolfgang Amadeus Mozart", ano="1788",
+                curiosidade="Mozart a anotou no seu catálogo como \"uma pequena sonata para principiantes\". Ela só foi publicada em 1805, "
+                            "depois da morte dele.",
+                curiosidade_en="Mozart entered it in his own catalogue as \"a little sonata for beginners\"; it was only published in "
+                               "1805, after his death.")
     a.fim = f.fim
     mel = a.faixa("MELODY", "clarinet", "Clarinete", reverb=0.2)
     violino = a.faixa("COUNTER", "violin", "Violino, dobra e segunda voz", nivel=-2, pan=-0.3, reverb=0.2)

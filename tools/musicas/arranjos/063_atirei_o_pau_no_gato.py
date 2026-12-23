@@ -29,7 +29,10 @@ def monta() -> Arranjo:
     f = Fonte("063-atirei-o-pau-no-gato")
     a = Arranjo(63, "atirei-o-pau-no-gato", "Atirei o Pau no Gato", "Atirei o Pau no Gato (I Threw a Stick at the Cat)", "brasil-infantil",
                 tom=(0, False), formula=(2, 4), bpm=114, fonte=f,
-                curiosidade_en="By 1928, the composer Luciano Gallet already had a piece called “Atirei um pau no gato” in his catalogue.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Em 1928, o compositor Luciano Gallet já tinha uma peça sobre esta cantiga, com o nome “Atirei um pau no "
+                            "gato”.",
+                curiosidade_en="In 1928, the composer Luciano Gallet already had a piece named after this song, “Atirei um pau no gato”.")
     um = 2 * BARRA
     dois, tres = um + VOLTA, um + 2 * VOLTA
     fim_das_voltas = tres + VOLTA

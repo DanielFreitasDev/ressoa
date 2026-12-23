@@ -285,11 +285,16 @@ def _tique(t: F) -> int:
 
 class Arranjo:
     def __init__(self, numero: int, id: str, titulo: str, titulo_en: str, categoria: str, tom: tuple[int, bool],
-                 formula: tuple[int, int], bpm: float, curiosidade_en: str, fonte: Fonte):
-        ficha = fonte.ficha
+                 formula: tuple[int, int], bpm: float, curiosidade: str, curiosidade_en: str, fonte: Fonte,
+                 compositor: str | tuple[str, str] = ("Tradicional", "Traditional"), ano: str = "", pais: tuple[str, str] | None = None):
+        """`compositor` é só quem fez a música; `ano`, o da obra ou do registro mais antigo, vazio se ninguém sabe; `pais`, só sem autor.
+
+        O que muda de uma língua para a outra vem como par (português, inglês). A fonte de cada curiosidade está em `curiosidades.json`.
+        """
         self.numero, self.id, self.titulo, self.titulo_en, self.categoria = numero, id, titulo, titulo_en, categoria
-        self.compositor, self.ano, self.fonte = ficha["compositor"], ficha["ano"], fonte
-        self.curiosidade, self.curiosidade_en = ficha["curiosidade"], curiosidade_en
+        self.compositor = (compositor, compositor) if isinstance(compositor, str) else compositor
+        self.ano, self.pais, self.fonte = ano, pais, fonte
+        self.curiosidade, self.curiosidade_en = curiosidade, curiosidade_en
         self.tons = [(F(0), tom)]
         self.formulas = [(F(0), formula)]
         self.faixas: list[Faixa] = []
@@ -525,7 +530,7 @@ class Arranjo:
             "keys": [{"tick": _tique(t), "key": {"tonic": k, "minor": m}} for t, (k, m) in sorted(self.tons)],
             "sections": [{"tick": _tique(t), "kind": k} | ({"label": r} if r else {}) for t, k, r in sorted(self.secoes)],
             "chords": [{"tick": _tique(t), "chord": a.json()} for t, a in harmonia],
-            "composer": self.compositor, "year": self.ano,
+            "composer": self.compositor[0], "year": self.ano,
         }
         return d | ({"master": self.mestre} if self.mestre else {})
 
@@ -557,9 +562,27 @@ class Arranjo:
     def ficha(self) -> dict:
         """A linha da música no catálogo; `seconds` e `key` são preenchidos por gera.py a partir do JSON."""
         a, b = self.fonte.ficha["a"], self.fonte.ficha["b"]
-        return {"numero": self.numero, "id": self.id, "title": {"pt": self.titulo, "en": self.titulo_en}, "composer": self.compositor,
-                "year": self.ano, "category": self.categoria, "curiosity": {"pt": self.curiosidade, "en": self.curiosidade_en},
-                "source": f"{a['site']} ({a['url']}); conferida com {b['site']} ({b['url']})", "sourceLicense": a.get("licenca") or "não informada"}
+        return {"numero": self.numero, "id": self.id, "title": {"pt": self.titulo, "en": self.titulo_en}, "composer": _palavras(self.compositor),
+                "year": self.ano} | ({"country": _palavras(self.pais)} if self.pais else {}) | {
+                "category": self.categoria, "curiosity": {"pt": self.curiosidade, "en": self.curiosidade_en},
+                "source": f"{nome_da_fonte(a['site'])} ({a['url']}); conferida com {nome_da_fonte(b['site'])} ({b['url']})", "sourceLicense": a.get("licenca") or "não informada"}
+
+
+def _palavras(par: tuple[str, str]) -> str | dict[str, str]:
+    """Texto simples quando as duas línguas dizem o mesmo; senão, um texto para cada uma."""
+    return par[0] if par[0] == par[1] else {"pt": par[0], "en": par[1]}
+
+
+NOMES_DE_FONTE = {"GitHub, coleção de John Chambers": "John Chambers ABC", "coleção ABC de Henrik Norbeck": "Henrik Norbeck ABC",
+                  "corpus do music21": "music21 corpus", "Mutopia Project": "Mutopia"}
+
+
+def nome_da_fonte(site: str) -> str:
+    """O nome da fonte como a ficha do app mostra nas duas línguas: sem a observação em português que acompanha o endereço."""
+    nome = re.sub(r"\s*\([^)]*\)", "", site).strip()
+    if nome.startswith(("Wikipédia", "Wikipedia")):
+        return "Wikipedia"
+    return NOMES_DE_FONTE.get(nome, f"GitHub {nome}" if "(GitHub)" in site else nome)
 
 
 def _interpola(pontos: list[tuple[F, float]], t: F) -> float:

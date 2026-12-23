@@ -28,6 +28,8 @@ def monta() -> Arranjo:
     f = Fonte("015-jesus-alegria-dos-homens")
     a = Arranjo(15, "jesus-alegria-dos-homens", "Jesus, Alegria dos Homens", "Jesu, Joy of Man's Desiring", "classicos", tom=(7, False),
                 formula=(3, 4), bpm=69, fonte=f,
+                compositor="Johann Sebastian Bach", ano="1723",
+                curiosidade="O coral pertence à cantata BWV 147, escrita para a festa da Visitação de Maria.",
                 curiosidade_en="The chorale belongs to the cantata BWV 147, written for the feast of the Visitation of Mary.")
     a.fim = FIM
     a.faixa("MELODY", "oboe", "Oboé", pan=-0.1, reverb=0.35)

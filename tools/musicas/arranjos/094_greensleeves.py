@@ -31,7 +31,10 @@ def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("094-greensleeves")
     a = Arranjo(94, "greensleeves", "Greensleeves", "Greensleeves", "mundo", tom=(9, True), formula=(3, 4), bpm=120, fonte=f,
-                curiosidade_en="A ballad called Greensleeves was registered in London in September 1580.")
+                ano="1580", pais=("Inglaterra", "England"),
+                curiosidade="Diz a lenda que o autor foi o rei Henrique VIII, mas o estilo da música só chegou à Inglaterra depois da "
+                            "morte dele.",
+                curiosidade_en="Legend says King Henry VIII wrote it, but the style of the music only reached England after his death.")
     v1 = 4 * BARRA
     r1, v2, r2, adeus = (v1 + k * PARTE for k in (1, 2, 3, 4))
     ultimo = adeus + 8 * BARRA - BARRA  # o último Lá do canto

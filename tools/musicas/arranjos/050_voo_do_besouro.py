@@ -34,7 +34,10 @@ VOO = [(1, 1, "flauta", 0), (2, 3, "clarinete", 0), (6, 7, "flauta", 12), (8, 9,
 def monta() -> Arranjo:
     f = Fonte("050-voo-do-besouro")
     a = Arranjo(50, "voo-do-besouro", "O Voo do Besouro", "Flight of the Bumblebee", "classicos", tom=(2, True), formula=(4, 4), bpm=150, fonte=f,
-                curiosidade_en="It is an interlude from the opera The Tale of Tsar Saltan, when the prince is turned into an insect to visit his father.")
+                compositor="Nikolai Rimsky-Korsakov", ano="1900",
+                curiosidade="Na ópera O Conto do Czar Saltan, esta música toca quando o príncipe vira inseto para visitar o pai.",
+                curiosidade_en="In the opera The Tale of Tsar Saltan, this music plays when the prince is turned into an insect to visit "
+                               "his father.")
     a.fim = BARRA * 51
     a.faixa("MELODY", "violin", "Violino", nivel=1, reverb=0.18)
     flauta = a.faixa("COUNTER", "flute", "Flauta", nivel=8, pan=0.35, reverb=0.22)

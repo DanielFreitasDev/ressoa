@@ -21,6 +21,8 @@ MORDENTES = [(12, -1), (13, -1), (16, -1), (17, -1), (56, -2), (57, -2), (60, -2
 def monta() -> Arranjo:
     f = Fonte("018-badinerie")
     a = Arranjo(18, "badinerie", "Badinerie", "Badinerie", "classicos", tom=(11, True), formula=(2, 4), bpm=122, fonte=f,
+                compositor="Johann Sebastian Bach", ano="c. 1738",
+                curiosidade="\"Badinerie\" vem do francês e quer dizer brincadeira, gracejo.",
                 curiosidade_en="\"Badinerie\" comes from French and means banter or playful teasing.")
     a.fim = FIM_DA_OBRA + 2
     a.faixa("MELODY", "flute", "Flauta", reverb=0.2)

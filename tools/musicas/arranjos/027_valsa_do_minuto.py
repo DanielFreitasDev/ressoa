@@ -27,7 +27,11 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("027-valsa-do-minuto")
     a = Arranjo(27, "valsa-do-minuto", "Valsa do Minuto (Op. 64 nº 1)", "Minute Waltz (Op. 64 No. 1)", "classicos", tom=(1, False), formula=(3, 4),
-                bpm=215, fonte=f, curiosidade_en="It is also known as the “Waltz of the Little Dog”.")
+                bpm=215, fonte=f, compositor="Frédéric Chopin", ano="1847",
+                curiosidade="O \"minuto\" do apelido queria dizer pequeno, uma valsa em miniatura. Chopin não esperava que a tocassem em "
+                            "um minuto.",
+                curiosidade_en="The \"minute\" in the nickname meant small, a miniature waltz. Chopin never meant it to be played in one "
+                               "minute.")
     a.fim = c(141)
     mel = a.faixa("MELODY", "flute", "Flauta", pan=-0.1, reverb=0.25)
     clarinete = a.faixa("COUNTER", "clarinet", "Clarinete", nivel=-1, pan=0.3, reverb=0.25)

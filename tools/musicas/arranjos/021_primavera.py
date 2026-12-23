@@ -16,7 +16,9 @@ def barra(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("021-primavera")
     a = Arranjo(21, "primavera", "Primavera, 1º movimento", "Spring, 1st movement", "classicos", tom=(4, False), formula=(1, 8), bpm=115,
-                fonte=f, curiosidade_en="Vivaldi published the concertos with sonnets describing what each season's music evokes.")
+                fonte=f, compositor="Antonio Vivaldi", ano="1725",
+                curiosidade="Vivaldi publicou As Quatro Estações com quatro sonetos, que contam em versos o que a música mostra.",
+                curiosidade_en="Vivaldi published The Four Seasons with four sonnets, which tell in verse what the music portrays.")
     a.formula(F(1, 2), 4, 4)
     a.fim = barra(82)
     a.faixa("MELODY", "violin", "Violino solo", pan=-0.1, reverb=0.25)

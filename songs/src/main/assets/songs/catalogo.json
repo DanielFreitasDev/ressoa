@@ -13,9 +13,9 @@
    "pt": "A peça só foi publicada em 1867, cerca de 40 anos depois da morte de Beethoven.",
    "en": "It was only published in 1867, about 40 years after Beethoven's death."
   },
-  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
+  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 142,
+  "seconds": 144,
   "key": {
    "tonic": 9,
    "minor": true
@@ -36,7 +36,7 @@
    "pt": "A melodia foi adotada como Hino da Europa em 1972 pelo Conselho da Europa.",
    "en": "The Council of Europe adopted the melody as the Anthem of Europe in 1972."
   },
-  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/ode/ode.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Ode_to_Joy)",
+  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/ode/ode.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/Ode_to_Joy)",
   "sourceLicense": "CC0-1.0",
   "seconds": 135,
   "key": {
@@ -79,10 +79,10 @@
   "year": "1801",
   "category": "classicos",
   "curiosity": {
-   "pt": "O apelido \"Luar\" não é de Beethoven: vem de uma imagem do crítico e poeta Ludwig Rellstab.",
+   "pt": "O apelido \"ao Luar\" não é de Beethoven: vem de uma imagem usada pelo crítico e poeta Ludwig Rellstab.",
    "en": "The nickname isn't Beethoven's: it comes from an image used by the critic and poet Ludwig Rellstab."
   },
-  "source": "DCMLab (GitHub) (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com craigsapp (GitHub) (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
+  "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
   "seconds": 171,
   "key": {
@@ -105,7 +105,7 @@
    "pt": "O título \"Pathétique\" foi dado pelo editor, com a aprovação de Beethoven.",
    "en": "The title \"Pathétique\" was given by the publisher, with Beethoven's approval."
   },
-  "source": "DCMLab (GitHub) (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/08-2.mscx); conferida com craigsapp (GitHub) (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata08-2.krn)",
+  "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/08-2.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata08-2.krn)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
   "seconds": 157,
   "key": {
@@ -125,12 +125,12 @@
   "year": "1811",
   "category": "classicos",
   "curiosity": {
-   "pt": "A melodia inspirou \"The Elephant Never Forgets\", tema de abertura do seriado Chaves.",
-   "en": "Its tune inspired \"The Elephant Never Forgets\", the opening theme of the Mexican TV sitcom El Chavo del Ocho."
+   "pt": "Uma versão eletrônica desta marcha, \"The Elephant Never Forgets\", de 1970, virou o tema de abertura do seriado Chaves.",
+   "en": "An electronic version of this march, \"The Elephant Never Forgets\", from 1970, became the theme of the Mexican TV sitcom El Chavo del Ocho."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O76/Six_Variations_Opus76/Six_Variations_Opus76.mid); conferida com GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmaDy1wZKQJisDP2X19NeopgNQMuxN4BbDg9zXxoWQJmUd.abc)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 99,
+  "seconds": 101,
   "key": {
    "tonic": 10,
    "minor": false
@@ -151,7 +151,7 @@
    "pt": "Na estreia, o público gostou tanto deste movimento que pediu bis.",
    "en": "At the premiere, the audience liked this movement so much that they demanded an encore."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O92/Symphony7_2/Symphony7_2.mid); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Symphony_No._7_(Beethoven))",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O92/Symphony7_2/Symphony7_2.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/Symphony_No._7_(Beethoven))",
   "sourceLicense": "CC0-1.0",
   "seconds": 168,
   "key": {
@@ -176,7 +176,7 @@
   },
   "source": "GitHub craigsapp/mozart-piano-sonatas (https://raw.githubusercontent.com/craigsapp/mozart-piano-sonatas/HEAD/kern/sonata11-3.krn); conferida com Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurcaNotes.ly)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
-  "seconds": 128,
+  "seconds": 130,
   "key": {
    "tonic": 9,
    "minor": true
@@ -194,12 +194,12 @@
   "year": "1787",
   "category": "classicos",
   "curiosity": {
-   "pt": "Mozart anotou a conclusão da obra no seu catálogo em 10 de agosto de 1787, chamando-a de 'uma pequena serenata'.",
-   "en": "Mozart entered the finished work in his own catalogue on 10 August 1787, calling it 'a little night music'."
+   "pt": "O título é só uma descrição: Mozart anotou a obra no seu catálogo, em 10 de agosto de 1787, como uma pequena serenata.",
+   "en": "The title is just a description: Mozart entered the piece in his catalogue on 10 August 1787 as “a little serenade”."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV525/MozartWA-KV525/MozartWA-KV525-mids.zip); conferida com Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1.mid)",
   "sourceLicense": "Public Domain",
-  "seconds": 159,
+  "seconds": 161,
   "key": {
    "tonic": 7,
    "minor": false
@@ -217,12 +217,12 @@
   "year": "1788",
   "category": "classicos",
   "curiosity": {
-   "pt": "Mozart a registrou no próprio catálogo como 'uma pequena sonata para principiantes'; ela só foi publicada em 1805, depois da sua morte.",
+   "pt": "Mozart a anotou no seu catálogo como \"uma pequena sonata para principiantes\". Ela só foi publicada em 1805, depois da morte dele.",
    "en": "Mozart entered it in his own catalogue as \"a little sonata for beginners\"; it was only published in 1805, after his death."
   },
   "source": "GitHub DCMLab/mozart_piano_sonatas (https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/HEAD/MS3/K545-1.mscx); conferida com GitHub craigsapp/mozart-piano-sonatas (https://raw.githubusercontent.com/craigsapp/mozart-piano-sonatas/HEAD/kern/sonata15-1.krn)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
-  "seconds": 133,
+  "seconds": 136,
   "key": {
    "tonic": 0,
    "minor": false
@@ -240,8 +240,8 @@
   "year": "1791",
   "category": "classicos",
   "curiosity": {
-   "pt": "A ária é famosa por levar a soprano até o Fá agudíssimo (F6).",
-   "en": "The aria is famous for taking the soprano up to a very high F (F6)."
+   "pt": "Mozart escreveu a ária sob medida para a cunhada, Josepha Hofer, que alcançava notas agudíssimas, até o F6.",
+   "en": "Mozart tailored the aria to his sister-in-law, Josepha Hofer, who could sing extremely high notes, up to F6."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV620/magicflute-14-aria/magicflute-14-aria-mids.zip); conferida com GitHub ccoors/lilypond-arrangements (https://raw.githubusercontent.com/ccoors/lilypond-arrangements/HEAD/Wolfgang%20Amadeus%20Mozart/der_hoelle_rache.ly)",
   "sourceLicense": "Public Domain",
@@ -263,12 +263,12 @@
   "year": "1791",
   "category": "classicos",
   "curiosity": {
-   "pt": "Mozart deixou só os primeiros oito compassos do Lacrimosa; o movimento foi completado depois da sua morte.",
+   "pt": "Mozart só escreveu os oito primeiros compassos do Lacrimosa. O resto foi completado depois da sua morte.",
    "en": "Mozart left only the first eight bars of the Lacrimosa; the movement was completed after his death."
   },
   "source": "GitHub gredin/SheetMusic (https://raw.githubusercontent.com/gredin/SheetMusic/HEAD/Mozart,%20Wolfgang%20Amadeus/Requiem%20(KV%20626)/Lacrimosa.ly); conferida com GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vl,%20Vl,%20Vlc,%20Kl/Mozart,%20Wolfgang%20Amadeus/Lacrimosa/mozart_lacrimosa.ly)",
   "sourceLicense": "sem licença declarada no repositório; obra em domínio público",
-  "seconds": 168,
+  "seconds": 166,
   "key": {
    "tonic": 2,
    "minor": true
@@ -286,10 +286,10 @@
   "year": "c. 1704",
   "category": "classicos",
   "curiosity": {
-   "pt": "A autoria de Bach para esta peça é contestada por alguns estudiosos desde a década de 1980.",
-   "en": "Since the 1980s, some scholars have disputed that Bach wrote this piece."
+   "pt": "Em 1981, o musicólogo Peter Williams pôs em dúvida se a obra é mesmo de Bach. O debate continua até hoje.",
+   "en": "In 1981, the musicologist Peter Williams questioned whether Bach really wrote this piece. The debate is still open."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (cópia em automata/ana-music) (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
   "sourceLicense": "CC0-1.0",
   "seconds": 172,
   "key": {
@@ -312,9 +312,9 @@
    "pt": "O coral pertence à cantata BWV 147, escrita para a festa da Visitação de Maria.",
    "en": "The chorale belongs to the cantata BWV 147, written for the feast of the Visitation of Mary."
   },
-  "source": "GitHub Buschke/sheet-music (https://github.com/Buschke/sheet-music/blob/HEAD/Bach%2C%20Johann%20Sebastian/00_ToBeSorted/Johann-Sebastian-Bach-Jesu-bleibet-meine-Freude-Choral-aus-Kantate-Nr-147.ly); conferida com LilyPondWiki (cópia no GitHub SBurrell23/Sheets) (https://raw.githubusercontent.com/SBurrell23/Sheets/main/sources/jesu-joy/lilypondwiki-jesu-bleibet-meine-freude.ly)",
+  "source": "GitHub Buschke/sheet-music (https://github.com/Buschke/sheet-music/blob/HEAD/Bach%2C%20Johann%20Sebastian/00_ToBeSorted/Johann-Sebastian-Bach-Jesu-bleibet-meine-Freude-Choral-aus-Kantate-Nr-147.ly); conferida com LilyPondWiki (https://raw.githubusercontent.com/SBurrell23/Sheets/main/sources/jesu-joy/lilypondwiki-jesu-bleibet-meine-freude.ly)",
   "sourceLicense": "não informada",
-  "seconds": 152,
+  "seconds": 148,
   "key": {
    "tonic": 7,
    "minor": false
@@ -332,12 +332,12 @@
   "year": "1722",
   "category": "classicos",
   "curiosity": {
-   "pt": "É a primeira peça do primeiro livro do Cravo Bem Temperado.",
-   "en": "It is the opening piece of Book One of The Well-Tempered Clavier."
+   "pt": "Mais de um século depois, Charles Gounod compôs a sua Ave Maria por cima deste prelúdio.",
+   "en": "More than a century later, Charles Gounod composed his Ave Maria on top of this prelude."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.mid); conferida com corpus do music21 (https://github.com/cuthbertLab/music21/tree/master/music21/corpus/bach/bwv846.mxl)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.mid); conferida com music21 corpus (https://github.com/cuthbertLab/music21/tree/master/music21/corpus/bach/bwv846.mxl)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 132,
+  "seconds": 127,
   "key": {
    "tonic": 0,
    "minor": false
@@ -355,7 +355,7 @@
   "year": "c. 1730",
   "category": "classicos",
   "curiosity": {
-   "pt": "O apelido \"na corda Sol\" vem do arranjo de August Wilhelmj (1871), em que o violino toca tudo na corda mais grave.",
+   "pt": "O apelido vem do arranjo de August Wilhelmj, de 1871, em que o violino toca a melodia inteira na corda mais grave, a de Sol.",
    "en": "The nickname comes from August Wilhelmj's 1871 arrangement, in which the violin plays the whole melody on its lowest string."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach-air/bach-air-lys/); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach_air_bmv_1068/bach_air_bmv_1068.mid)",
@@ -381,14 +381,14 @@
    "pt": "\"Badinerie\" vem do francês e quer dizer brincadeira, gracejo.",
    "en": "\"Badinerie\" comes from French and means banter or playful teasing."
   },
-  "source": "GitHub cellist/Lilypond-Sheet-Music (https://github.com/cellist/Lilypond-Sheet-Music/tree/master/Fl%2C%20Vl%2C%20Vl%2C%20Vla%2C%20Vlc/Bach%2C%20Johann%20Sebastian/Badinerie); conferida com coleção ABC de Henrik Norbeck (cópia em syntithenai/abc2book) (https://github.com/syntithenai/abc2book/blob/master/abcresources/norbeck/abc_tune_norbeck_2919.abc)",
+  "source": "GitHub cellist/Lilypond-Sheet-Music (https://github.com/cellist/Lilypond-Sheet-Music/tree/master/Fl%2C%20Vl%2C%20Vl%2C%20Vla%2C%20Vlc/Bach%2C%20Johann%20Sebastian/Badinerie); conferida com Henrik Norbeck ABC (https://github.com/syntithenai/abc2book/blob/master/abcresources/norbeck/abc_tune_norbeck_2919.abc)",
   "sourceLicense": "não informada",
-  "seconds": 81,
+  "seconds": 82,
   "key": {
    "tonic": 11,
    "minor": true
   },
-  "outline": [0,2,83,2,1,86,3,1,83,4,2,78,6,1,83,7,1,78,8,2,74,10,1,78,11,1,74,12,4,71,16,1,66,17,1,71,18,1,74,19,1,71,20,1,73,21,1,71,22,1,73,23,1,71,24,1,70,25,1,73,26,1,76,27,1,73,28,2,74,30,2,71,32,2,83,34,1,86,35,1,83,36,2,78,38,1,83,39,1,78,40,2,74,42,1,78,43,1,74,44,3,71,48,1,74,49,1,74,50,2,74,52,1,74,53,1,74,54,2,74,56,2,83,58,2,74,60,2,74,62,2,73]
+  "outline": [0,2,83,2,1,86,3,1,83,4,2,78,6,1,83,7,1,78,8,2,74,10,1,78,11,1,74,12,4,71,16,1,66,17,1,71,18,1,74,19,1,71,20,1,73,21,1,71,22,1,73,23,1,71,24,1,70,25,1,73,26,1,76,27,1,73,28,2,74,30,2,71,32,2,83,34,1,86,35,1,83,36,2,78,38,1,83,39,1,78,40,2,74,42,1,78,43,1,74,44,3,71,48,1,74,49,1,73,50,2,74,52,1,74,53,1,73,54,2,74,56,2,83,58,2,74,60,2,74,62,2,73]
  },
  {
   "numero": 19,
@@ -401,12 +401,12 @@
   "year": "c. 1720",
   "category": "classicos",
   "curiosity": {
-   "pt": "As seis suítes ficaram muito mais conhecidas depois que Pablo Casals passou a tocá-las e as gravou no século XX.",
-   "en": "The six suites became far better known after Pablo Casals took them up and recorded them in the 20th century."
+   "pt": "As suítes eram pouco conhecidas até Pablo Casals achar uma partitura delas num sebo de Barcelona, em 1889, aos 13 anos.",
+   "en": "The suites were little known until Pablo Casals, aged 13, found a copy of the score in a Barcelona thrift shop in 1889."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1007/bwv1007/bwv1007-mids.zip); conferida com KernScores (cópia em automata/ana-music) (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/cello/bwv1007-01.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1007/bwv1007/bwv1007-mids.zip); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/cello/bwv1007-01.krn)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 144,
+  "seconds": 139,
   "key": {
    "tonic": 7,
    "minor": false
@@ -427,7 +427,7 @@
    "pt": "Por muito tempo foi atribuído a Bach, mas é de Christian Petzold.",
    "en": "It was long attributed to Bach, but the composer is Christian Petzold."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.mid); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor)",
   "sourceLicense": "CC0-1.0",
   "seconds": 91,
   "key": {
@@ -447,12 +447,12 @@
   "year": "1725",
   "category": "classicos",
   "curiosity": {
-   "pt": "Vivaldi publicou os concertos acompanhados de sonetos que descrevem o que a música quer evocar em cada estação.",
-   "en": "Vivaldi published the concertos with sonnets describing what each season's music evokes."
+   "pt": "Vivaldi publicou As Quatro Estações com quatro sonetos, que contam em versos o que a música mostra.",
+   "en": "Vivaldi published The Four Seasons with four sonnets, which tell in verse what the music portrays."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n01a.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n01a.krn)",
   "sourceLicense": "CC-BY-SA-3.0",
-  "seconds": 172,
+  "seconds": 173,
   "key": {
    "tonic": 4,
    "minor": false
@@ -470,12 +470,12 @@
   "year": "1725",
   "category": "classicos",
   "curiosity": {
-   "pt": "Cada um dos quatro concertos tem três movimentos, e cada soneto que os acompanha se divide em três partes correspondentes.",
-   "en": "Each of the four concertos has three movements, and the sonnet that goes with it falls into three matching parts."
+   "pt": "Este movimento é uma tempestade: no soneto que acompanha o concerto, há trovões, raios e granizo que derruba o trigo.",
+   "en": "This movement is a storm: the sonnet that goes with the concerto tells of thunder, lightning and hail that cuts down the grain."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
   "sourceLicense": "CC-BY-SA-3.0",
-  "seconds": 157,
+  "seconds": 159,
   "key": {
    "tonic": 7,
    "minor": true
@@ -493,10 +493,10 @@
   "year": "1725",
   "category": "classicos",
   "curiosity": {
-   "pt": "As Quatro Estações foram publicadas em 1725, em Amsterdã, na coleção Il cimento dell'armonia e dell'inventione.",
-   "en": "The Four Seasons came out in Amsterdam in 1725, in the collection Il cimento dell'armonia e dell'inventione."
+   "pt": "O soneto deste concerto fala de vento terrível, de pés batendo no chão e de dentes que rangem de frio.",
+   "en": "The sonnet for this concerto describes a terrible wind, stamping feet and teeth chattering from the cold."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n04a.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n04a.krn)",
   "sourceLicense": "CC-BY-SA-3.0",
   "seconds": 150,
   "key": {
@@ -513,13 +513,13 @@
    "en": "Canon in D"
   },
   "composer": "Johann Pachelbel",
-  "year": "c. 1680",
+  "year": "1680–1706",
   "category": "classicos",
   "curiosity": {
-   "pt": "Uma gravação de 1968 da orquestra de câmara de Jean-François Paillard ajudou a tornar o Cânone famoso.",
-   "en": "A 1968 recording by Jean-François Paillard's chamber orchestra helped make the Canon famous."
+   "pt": "O Cânone ficou esquecido por séculos. A fama veio com uma gravação de 1968, da orquestra de Jean-François Paillard.",
+   "en": "The Canon was forgotten for centuries. Fame came with a 1968 recording by Jean-François Paillard's chamber orchestra."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipédia em francês (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
   "sourceLicense": "CC-BY-4.0",
   "seconds": 141,
   "key": {
@@ -535,14 +535,17 @@
    "pt": "Aleluia (O Messias)",
    "en": "Hallelujah Chorus (Messiah)"
   },
-  "composer": "Georg Friedrich Händel",
+  "composer": {
+   "pt": "Georg Friedrich Händel",
+   "en": "George Frideric Handel"
+  },
   "year": "1741",
   "category": "classicos",
   "curiosity": {
    "pt": "Händel compôs a música de O Messias inteiro em 24 dias, e a estreia foi em Dublin, em 1742.",
    "en": "Handel wrote the music for the whole of Messiah in 24 days, and it was first performed in Dublin in 1742."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/HandelGF/HWV56/Messiah/Messiah-mids.zip); conferida com Mutopia Project (https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-mids.zip)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/HandelGF/HWV56/Messiah/Messiah-mids.zip); conferida com Mutopia (https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-mids.zip)",
   "sourceLicense": "CC-BY-3.0",
   "seconds": 176,
   "key": {
@@ -562,10 +565,10 @@
   "year": "1832",
   "category": "classicos",
   "curiosity": {
-   "pt": "É dedicado a Marie Pleyel, como os outros dois noturnos do Op. 9.",
-   "en": "It is dedicated to Marie Pleyel, like the other two nocturnes of Op. 9."
+   "pt": "Chopin tinha pouco mais de 20 anos quando escreveu os três noturnos do Op. 9, os primeiros que publicou.",
+   "en": "Chopin was in his early twenties when he wrote the three nocturnes of Op. 9, the first ones he published."
   },
-  "source": "Mutopia (MIDI gerado do LilyPond) (https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2.mid); conferida com NIFC (Humdrum) (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/009_1et2-1a-W-002.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2.mid); conferida com NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/009_1et2-1a-W-002.krn)",
   "sourceLicense": "CC-BY-SA-3.0",
   "seconds": 150,
   "key": {
@@ -585,12 +588,12 @@
   "year": "1847",
   "category": "classicos",
   "curiosity": {
-   "pt": "Também é conhecida como “Valsa do cachorrinho”.",
-   "en": "It is also known as the “Waltz of the Little Dog”."
+   "pt": "O \"minuto\" do apelido queria dizer pequeno, uma valsa em miniatura. Chopin não esperava que a tocassem em um minuto.",
+   "en": "The \"minute\" in the nickname meant small, a miniature waltz. Chopin never meant it to be played in one minute."
   },
-  "source": "Mutopia (MIDI gerado do LilyPond) (https://www.mutopiaproject.org/ftp/ChopinFF/O64/chopin_valse_op64_no1/chopin_valse_op64_no1.mid); conferida com NIFC (Humdrum) (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/064_1-1-BR-001.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/ChopinFF/O64/chopin_valse_op64_no1/chopin_valse_op64_no1.mid); conferida com NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/064_1-1-BR-001.krn)",
   "sourceLicense": "domínio público / CC0-1.0",
-  "seconds": 102,
+  "seconds": 103,
   "key": {
    "tonic": 1,
    "minor": false
@@ -611,7 +614,7 @@
    "pt": "A marcha foi tocada no enterro do próprio Chopin, em 1849, em versão para orquestra.",
    "en": "The march was played at Chopin's own funeral, in 1849, in an orchestral version."
   },
-  "source": "NIFC (Humdrum) (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/035-1b-BH-003.krn); conferida com ASAP dataset (MusicXML) (https://raw.githubusercontent.com/fosfrancesco/asap-dataset/master/Chopin/Sonata_2/3rd/xml_score.musicxml)",
+  "source": "NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/035-1b-BH-003.krn); conferida com ASAP dataset (https://raw.githubusercontent.com/fosfrancesco/asap-dataset/master/Chopin/Sonata_2/3rd/xml_score.musicxml)",
   "sourceLicense": "licença não declarada em SPDX no repositório (NIFC); conferir antes de redistribuir o arquivo",
   "seconds": 175,
   "key": {
@@ -627,7 +630,10 @@
    "pt": "O Lago dos Cisnes (Cena, Ato II)",
    "en": "Swan Lake (Scene, Act II)"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1876",
   "category": "classicos",
   "curiosity": {
@@ -650,12 +656,15 @@
    "pt": "Dança da Fada Açucarada",
    "en": "Dance of the Sugar Plum Fairy"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1892",
   "category": "classicos",
   "curiosity": {
-   "pt": "O balé O Quebra-Nozes ficou conhecido pelo uso da celesta, um teclado de som de sininhos.",
-   "en": "The Nutcracker became known for its use of the celesta, a keyboard that sounds like tiny bells."
+   "pt": "Tchaikovsky conheceu a celesta em Paris, em 1891, e quis guardar segredo para ser o primeiro a usá-la na Rússia.",
+   "en": "Tchaikovsky discovered the celesta in Paris in 1891 and tried to keep it secret, so he could be the first to use it in Russia."
   },
   "source": "GitHub musetrainer/library (https://raw.githubusercontent.com/musetrainer/library/master/scores/Dance_of_the_sugar_plum_fairy.mxl); conferida com Internet Archive (https://archive.org/download/31761034106393/31761034106393.pdf)",
   "sourceLicense": "declarado domínio público pelo repositório; origem MuseScore.com",
@@ -673,16 +682,19 @@
    "pt": "Valsa das Flores",
    "en": "Waltz of the Flowers"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1892",
   "category": "classicos",
   "curiosity": {
-   "pt": "No balé, a valsa costuma ser seguida pelo grande pas de deux.",
-   "en": "In the ballet, the waltz is usually followed by the grand pas de deux."
+   "pt": "A valsa foi ouvida em concerto antes do balé: a suíte estreou em março de 1892, e quase todos os números foram bisados.",
+   "en": "The waltz was heard in concert before the ballet: the suite premiered in March 1892, and almost every number was encored."
   },
   "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.abc); conferida com Internet Archive (https://archive.org/download/31761034106393/31761034106393.pdf)",
   "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por mim",
-  "seconds": 136,
+  "seconds": 137,
   "key": {
    "tonic": 2,
    "minor": false
@@ -700,10 +712,10 @@
   "year": "1875",
   "category": "classicos",
   "curiosity": {
-   "pt": "A peça foi escrita para a peça de teatro Peer Gynt, de Henrik Ibsen.",
-   "en": "Grieg wrote it for Henrik Ibsen's play Peer Gynt."
+   "pt": "Grieg dizia que não aguentava ouvir esta música, de tão exagerada. Esperava que o público percebesse a ironia.",
+   "en": "Grieg said he could not bear to hear this piece, it was so over the top. He hoped people would notice the irony."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
   "sourceLicense": "CC0-1.0",
   "seconds": 138,
   "key": {
@@ -723,10 +735,10 @@
   "year": "1875",
   "category": "classicos",
   "curiosity": {
-   "pt": "Na peça Peer Gynt a música retrata o nascer do sol no deserto do Marrocos, e não na Noruega.",
-   "en": "In the play Peer Gynt, the music depicts sunrise in the Moroccan desert, not in Norway."
+   "pt": "Parece um amanhecer na Noruega, mas a cena é no Marrocos: na peça Peer Gynt, o herói acorda abandonado no deserto.",
+   "en": "It sounds like dawn in Norway, but the scene is Morocco: in the play Peer Gynt, the hero is stranded in the desert."
   },
-  "source": "GitHub cellist/Lilypond-Sheet-Music (https://github.com/cellist/Lilypond-Sheet-Music/tree/master/Vl%2C%20Vl%2C%20Vlc/Grieg%2C%20Edvard/Morgenstimmung); conferida com Internet Archive (imagem da partitura orquestral) (https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood)",
+  "source": "GitHub cellist/Lilypond-Sheet-Music (https://github.com/cellist/Lilypond-Sheet-Music/tree/master/Vl%2C%20Vl%2C%20Vlc/Grieg%2C%20Edvard/Morgenstimmung); conferida com Internet Archive (https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood)",
   "sourceLicense": "sem licença declarada no repositório",
   "seconds": 93,
   "key": {
@@ -749,7 +761,7 @@
    "pt": "Bizet adaptou a melodia da canção El arreglito, do compositor espanhol Sebastián Iradier, achando que era folclórica.",
    "en": "Bizet adapted the tune from El arreglito, a song by the Spanish composer Sebastián Iradier, thinking it was a folk song."
   },
-  "source": "Internet Archive (imagem, canto e piano) (https://archive.org/details/lamour-est-un-oiseau-rebelle-habanera-from-carmen-by-georges-bizet); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/Habanera_(aria))",
+  "source": "Internet Archive (https://archive.org/details/lamour-est-un-oiseau-rebelle-habanera-from-carmen-by-georges-bizet); conferida com Wikipedia (https://en.wikipedia.org/wiki/Habanera_(aria))",
   "sourceLicense": "domínio público (obra); licença da gravação da partitura não declarada",
   "seconds": 150,
   "key": {
@@ -769,12 +781,12 @@
   "year": "1875",
   "category": "classicos",
   "curiosity": {
-   "pt": "A melodia do refrão do Toureador já aparece no prelúdio que abre a ópera Carmen.",
-   "en": "The tune of the Toreador Song's refrain is first heard in the prelude that opens the opera Carmen."
+   "pt": "A melodia do refrão aparece antes da ária: ela está no meio do prelúdio que abre a ópera.",
+   "en": "The tune of the refrain is heard before the aria itself: it is in the middle of the prelude that opens the opera."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly); conferida com Internet Archive (imagem, canto e piano) (https://archive.org/details/b89792737)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly); conferida com Internet Archive (https://archive.org/details/b89792737)",
   "sourceLicense": "CC-BY-SA-4.0",
-  "seconds": 109,
+  "seconds": 110,
   "key": {
    "tonic": 5,
    "minor": false
@@ -795,7 +807,7 @@
    "pt": "A valsa estreou em 1867 numa versão para coro masculino.",
    "en": "The waltz premiered in 1867 in a version for men's choir."
   },
-  "source": "Wikipedia (ja) (https://ja.wikipedia.org/wiki/美しく青きドナウ); conferida com Internet Archive (imagem, piano) (https://archive.org/details/onbeautifulblued00stra)",
+  "source": "Wikipedia (https://ja.wikipedia.org/wiki/美しく青きドナウ); conferida com Internet Archive (https://archive.org/details/onbeautifulblued00stra)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 129,
   "key": {
@@ -815,10 +827,10 @@
   "year": "1848",
   "category": "classicos",
   "curiosity": {
-   "pt": "A marcha costuma encerrar o Concerto de Ano Novo de Viena, com o público batendo palmas no ritmo.",
+   "pt": "A marcha encerra o Concerto de Ano-Novo de Viena, com o público batendo palmas no ritmo.",
    "en": "The march traditionally closes Vienna's New Year's Concert, with the audience clapping along to the beat."
   },
-  "source": "PDMX (partitura do MuseScore) via GitHub (https://github.com/GiowGiow/nes-genetic-arranger/blob/main/data/catalog/abc/pdmx/QmXoyqoicW7nxZHo.abc); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/Radetzky_March)",
+  "source": "PDMX via GitHub (https://github.com/GiowGiow/nes-genetic-arranger/blob/main/data/catalog/abc/pdmx/QmXoyqoicW7nxZHo.abc); conferida com Wikipedia (https://en.wikipedia.org/wiki/Radetzky_March)",
   "sourceLicense": "CC0-1.0 (partitura); conversão PDMX CC-BY-4.0",
   "seconds": 108,
   "key": {
@@ -838,10 +850,10 @@
   "year": "1829",
   "category": "classicos",
   "curiosity": {
-   "pt": "O final da abertura, um galope, virou o tema do seriado The Lone Ranger (O Cavaleiro Solitário).",
-   "en": "This galop later became famous as the theme of The Lone Ranger on American radio and television."
+   "pt": "O galope final virou o tema do Cavaleiro Solitário (The Lone Ranger) no rádio, na TV e no cinema.",
+   "en": "The closing galop became the theme of The Lone Ranger on radio, television and film."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/10/QmZAKKQbxEPJBN87mZ32wwdu4kQ4R9qDcGoSSqGev4kBku.mxl); conferida com GitHub, coleção de John Chambers (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201226581.abc)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/10/QmZAKKQbxEPJBN87mZ32wwdu4kQ4R9qDcGoSSqGev4kBku.mxl); conferida com John Chambers ABC (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201226581.abc)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 155,
   "key": {
@@ -861,12 +873,12 @@
   "year": "1858",
   "category": "classicos",
   "curiosity": {
-   "pt": "O famoso cancã é o Galope Infernal da opereta Orfeu no Inferno, de 1858.",
-   "en": "The famous can-can is the Infernal Galop from the 1858 operetta Orpheus in the Underworld."
+   "pt": "Saint-Saëns brincou com este galope no Carnaval dos Animais: tocado bem devagar, ele virou a dança das tartarugas.",
+   "en": "Saint-Saëns made fun of this galop in The Carnival of the Animals: played very slowly, it became the dance of the tortoises."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (Zenodo) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
-  "seconds": 101,
+  "seconds": 102,
   "key": {
    "tonic": 2,
    "minor": false
@@ -887,7 +899,7 @@
    "pt": "Antes da estreia em Veneza, a ária foi ensaiada em sigilo, e o tenor jurou não cantá-la nem assobiá-la fora dos ensaios.",
    "en": "Before the Venice premiere the aria was rehearsed in secret, and the tenor swore not to sing or whistle it outside rehearsals."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl); conferida com GitHub, coleção de John Chambers (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201241449.abc)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl); conferida com John Chambers ABC (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201241449.abc)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 120,
   "key": {
@@ -907,10 +919,10 @@
   "year": "1870",
   "category": "classicos",
   "curiosity": {
-   "pt": "Wagner chegou a proibir que a Cavalgada fosse tocada separada da ópera.",
-   "en": "Wagner once forbade the Ride from being performed apart from the opera."
+   "pt": "Wagner não queria a Cavalgada tocada fora da ópera. Mesmo assim, a partitura foi impressa e vendida à parte.",
+   "en": "Wagner did not want the Ride performed apart from the opera. Even so, the score was printed and sold separately."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (Zenodo) (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 148,
   "key": {
@@ -933,7 +945,7 @@
    "pt": "A marcha ficou popular em casamentos depois que a princesa Vitória, filha da rainha Vitória, a escolheu para o seu, em 1858.",
    "en": "The march became a wedding favorite after Queen Victoria's daughter, Princess Victoria, chose it for her own wedding in 1858."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.mid); conferida com PDMX (Zenodo) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/0/6/Qma77qqWqEbxmUmx6qkwevfLLo56u5T1ZGUqZqjrfkiHCF.mxl)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.mid); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/0/6/Qma77qqWqEbxmUmx6qkwevfLLo56u5T1ZGUqZqjrfkiHCF.mxl)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 156,
   "key": {
@@ -958,7 +970,7 @@
   },
   "source": "OpenScore Lieder (https://raw.githubusercontent.com/OpenScore/Lieder/main/scores/Brahms%2C_Johannes/5_Lieder%2C_Op.49/4_Wiegenlied/lc5701612.mxl); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-mids.zip)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 110,
+  "seconds": 106,
   "key": {
    "tonic": 3,
    "minor": false
@@ -976,12 +988,12 @@
   "year": "1869",
   "category": "classicos",
   "curiosity": {
-   "pt": "Há uma gravação de 1889 do próprio Brahms tocando a Dança Húngara nº 1, da mesma série.",
-   "en": "An 1889 recording survives of Brahms himself playing Hungarian Dance No. 1, from the same set."
+   "pt": "Brahms achava que a melodia era folclórica, mas ela vinha de uma csárdás do compositor húngaro Béla Kéler.",
+   "en": "Brahms thought the tune was a folk song, but it came from a csárdás by the Hungarian composer Béla Kéler."
   },
-  "source": "baobach/abc_search (GitHub) (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmZ1qBZMSQgS2kxTEPFhG8vgskcJMtMCPd7umwvjjCDgP4.abc); conferida com baobach/abc_search (GitHub) (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmQXdFdtf9HoqCu4QjmtTaojujBNwc1BjAgd25yTZokJU7.abc)",
+  "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmZ1qBZMSQgS2kxTEPFhG8vgskcJMtMCPd7umwvjjCDgP4.abc); conferida com GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmQXdFdtf9HoqCu4QjmtTaojujBNwc1BjAgd25yTZokJU7.abc)",
   "sourceLicense": "não informada (transcrição de usuário em acervo agregado; a obra é de domínio público)",
-  "seconds": 121,
+  "seconds": 122,
   "key": {
    "tonic": 7,
    "minor": true
@@ -1002,7 +1014,7 @@
    "pt": "A peça nasceu de uma canção sobre o poema \"O lieb, so lang du lieben kannst\", de Ferdinand Freiligrath.",
    "en": "The piece grew out of a song on the poem \"O lieb, so lang du lieben kannst\" by Ferdinand Freiligrath."
   },
-  "source": "baobach/abc_search (GitHub) (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmXVDzZEQFK4udkxBwDnRhVyFodUByGiwQN9AicG3YAobk.abc); conferida com Internet Archive (https://archive.org/details/b10311816)",
+  "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmXVDzZEQFK4udkxBwDnRhVyFodUByGiwQN9AicG3YAobk.abc); conferida com Internet Archive (https://archive.org/details/b10311816)",
   "sourceLicense": "não informada (transcrição de usuário em acervo agregado; a obra é de domínio público)",
   "seconds": 178,
   "key": {
@@ -1045,10 +1057,10 @@
   "year": "1888",
   "category": "classicos",
   "curiosity": {
-   "pt": "Em 1897 Debussy orquestrou a primeira e a terceira Gymnopédies e trocou a numeração entre elas.",
-   "en": "In 1897 Debussy orchestrated the first and third Gymnopédies and swapped their numbers."
+   "pt": "Debussy orquestrou a primeira e a terceira Gymnopédies em 1897. Ao publicá-las, trocou os números: a primeira virou terceira.",
+   "en": "Debussy orchestrated the first and third Gymnopédies in 1897. When he published them, he swapped the numbers: the first became the third."
   },
-  "source": "GitHub TimoWintz/piano-practice (de Mutopia) (https://raw.githubusercontent.com/TimoWintz/piano-practice/HEAD/repertoire/scores/satie-gymnopedie-1.musicxml); conferida com Wikimedia Commons (https://commons.wikimedia.org/wiki/Special:FilePath/IMSLP03213-Satie-GymnopediesOrEd.pdf)",
+  "source": "GitHub TimoWintz/piano-practice (https://raw.githubusercontent.com/TimoWintz/piano-practice/HEAD/repertoire/scores/satie-gymnopedie-1.musicxml); conferida com Wikimedia Commons (https://commons.wikimedia.org/wiki/Special:FilePath/IMSLP03213-Satie-GymnopediesOrEd.pdf)",
   "sourceLicense": "CC0-1.0",
   "seconds": 163,
   "key": {
@@ -1068,10 +1080,10 @@
   "year": "1886",
   "category": "classicos",
   "curiosity": {
-   "pt": "Foi o único número do Carnaval dos Animais que Saint-Saëns permitiu tocar em público enquanto vivia.",
+   "pt": "Foi o único número do Carnaval dos Animais que Saint-Saëns deixou tocar em público enquanto viveu.",
    "en": "It was the only movement of The Carnival of the Animals that Saint-Saëns allowed to be played in public in his lifetime."
   },
-  "source": "baobach/abc_search (GitHub) (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmPEfheDWypCP4hacSjNuj6SUuor2Ccv9soyPYKw8va4su.abc); conferida com Internet Archive (https://archive.org/details/lecygneextraitdu1980sain)",
+  "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/main/database/abc/QmPEfheDWypCP4hacSjNuj6SUuor2Ccv9soyPYKw8va4su.abc); conferida com Internet Archive (https://archive.org/details/lecygneextraitdu1980sain)",
   "sourceLicense": "não informada (transcrição de usuário em acervo agregado; a obra é de domínio público)",
   "seconds": 146,
   "key": {
@@ -1114,12 +1126,12 @@
   "year": "1900",
   "category": "classicos",
   "curiosity": {
-   "pt": "A peça é um interlúdio da ópera O Conto do Czar Saltan, quando o príncipe é transformado em inseto para visitar o pai.",
-   "en": "It is an interlude from the opera The Tale of Tsar Saltan, when the prince is turned into an insect to visit his father."
+   "pt": "Na ópera O Conto do Czar Saltan, esta música toca quando o príncipe vira inseto para visitar o pai.",
+   "en": "In the opera The Tale of Tsar Saltan, this music plays when the prince is turned into an insect to visit his father."
   },
-  "source": "GitHub willysunny/StarboundTW (https://github.com/willysunny/StarboundTW/blob/HEAD/user/songs/%E6%AD%8C%E6%89%8B/Rimsky-Korsakov%20-%20Flight%20of%20the%20Bumble%20Bee.abc); conferida com Wikifonia (cópia no GitHub) (https://github.com/oriolcolomefont/The-Sound-of-AI-workshop/blob/HEAD/wikifonia-dataset/original-abc/NikolaiRimskyKorsakovFlightOfTheBumblebee.abc)",
+  "source": "GitHub willysunny/StarboundTW (https://github.com/willysunny/StarboundTW/blob/HEAD/user/songs/%E6%AD%8C%E6%89%8B/Rimsky-Korsakov%20-%20Flight%20of%20the%20Bumble%20Bee.abc); conferida com Wikifonia (https://github.com/oriolcolomefont/The-Sound-of-AI-workshop/blob/HEAD/wikifonia-dataset/original-abc/NikolaiRimskyKorsakovFlightOfTheBumblebee.abc)",
   "sourceLicense": "desconhecida",
-  "seconds": 81,
+  "seconds": 83,
   "key": {
    "tonic": 2,
    "minor": true
@@ -1183,12 +1195,12 @@
   "year": "1818",
   "category": "natal",
   "curiosity": {
-   "pt": "Gruber compôs a melodia em 1818 para o poema de Joseph Mohr, pensada para vozes e violão.",
-   "en": "Gruber wrote the tune in 1818 for a poem by Joseph Mohr, meant for voices and guitar."
+   "pt": "Gruber compôs a melodia na véspera do Natal de 1818, com acompanhamento de violão, para a missa daquela noite.",
+   "en": "Gruber wrote the tune on Christmas Eve 1818, with guitar accompaniment, for that night's mass."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/GruberFX/stille_nacht/stille_nacht.mid); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GruberFX/stille_nacht/stille_nacht.mid); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 138,
+  "seconds": 134,
   "key": {
    "tonic": 10,
    "minor": false
@@ -1209,7 +1221,7 @@
    "pt": "Em 16 de dezembro de 1965, astronautas da Gemini 6 tocaram Jingle Bells com gaita e guizos no espaço.",
    "en": "On 16 December 1965, the Gemini 6 astronauts played Jingle Bells in space on harmonica and sleigh bells."
   },
-  "source": "Musikpiraten (GitHub) (https://raw.githubusercontent.com/Musikpiraten/public-domain-season-songs/master/jingle_bells.ly); conferida com GitHub MikeiLL/uumusic (https://raw.githubusercontent.com/MikeiLL/uumusic/master/jinglebells.ly)",
+  "source": "GitHub Musikpiraten (https://raw.githubusercontent.com/Musikpiraten/public-domain-season-songs/master/jingle_bells.ly); conferida com GitHub MikeiLL/uumusic (https://raw.githubusercontent.com/MikeiLL/uumusic/master/jinglebells.ly)",
   "sourceLicense": "domínio público",
   "seconds": 103,
   "key": {
@@ -1226,15 +1238,15 @@
    "en": "O Come, All Ye Faithful (Adeste Fideles)"
   },
   "composer": "John Francis Wade",
-  "year": "c. 1744",
+  "year": "c. 1743",
   "category": "natal",
   "curiosity": {
-   "pt": "A cópia manuscrita mais antiga conhecida do hino é atribuída a John Francis Wade, copista inglês que vivia na França.",
-   "en": "The oldest known manuscript copy of the hymn is attributed to John Francis Wade, an English copyist living in France."
+   "pt": "Os manuscritos mais antigos do hino têm a assinatura de John Francis Wade, inglês que vivia de copiar partituras na França.",
+   "en": "The oldest known manuscripts of the hymn are signed by John Francis Wade, an Englishman who made a living copying music in France."
   },
   "source": "GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/013-O%20Come%20All%20Ye%20Faithful.ly); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
   "sourceLicense": "domínio público (hinário antigo); repositório bbloomf/christmas-carols sem licença padrão identificada",
-  "seconds": 126,
+  "seconds": 122,
   "key": {
    "tonic": 9,
    "minor": false
@@ -1248,12 +1260,19 @@
    "pt": "Deck the Halls",
    "en": "Deck the Halls"
   },
-  "composer": "tradicional do País de Gales",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1794",
+  "country": {
+   "pt": "País de Gales",
+   "en": "Wales"
+  },
   "category": "natal",
   "curiosity": {
-   "pt": "A melodia galesa, chamada Nos Galan (véspera de Ano-Novo), foi publicada em 1794 pelo harpista Edward Jones.",
-   "en": "The Welsh tune, called Nos Galan (New Year's Eve), was published in 1794 by the harpist Edward Jones."
+   "pt": "A melodia é de Nos Galan, canto galês de Ano-Novo. A letra de Natal em inglês só foi escrita em 1862.",
+   "en": "The tune comes from Nos Galan, a Welsh New Year's Eve song. The English Christmas words were only written in 1862."
   },
   "source": "GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/112-Deck%20the%20Hall.ly); conferida com GitHub kjpye/Songs (https://raw.githubusercontent.com/kjpye/Songs/master/Carols/DeckTheHalls.ly)",
   "sourceLicense": "domínio público (hinário antigo); repositório bbloomf/christmas-carols sem licença padrão identificada",
@@ -1271,16 +1290,16 @@
    "pt": "Joy to the World",
    "en": "Joy to the World"
   },
-  "composer": "Lowell Mason (sobre motivos atribuídos a Händel)",
+  "composer": "Lowell Mason",
   "year": "1836",
   "category": "natal",
   "curiosity": {
-   "pt": "A letra é de Isaac Watts, de 1719, e a melodia 'Antioch' é atribuída a Händel no arranjo de Lowell Mason.",
-   "en": "The words are by Isaac Watts, from 1719; the tune, Antioch, is credited to Handel in Lowell Mason's arrangement."
+   "pt": "A letra é de Isaac Watts, de 1719. Mason publicou a melodia como sendo de Händel, mas os estudiosos não confirmam.",
+   "en": "The words are by Isaac Watts, from 1719. Mason published the tune as \"from Handel\", but scholars doubt it."
   },
   "source": "GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/014-Joy%20to%20the%20World.ly); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
   "sourceLicense": "domínio público (hinário antigo); repositório bbloomf/christmas-carols sem licença padrão identificada",
-  "seconds": 104,
+  "seconds": 102,
   "key": {
    "tonic": 2,
    "minor": false
@@ -1294,16 +1313,23 @@
    "pt": "O Tannenbaum",
    "en": "O Christmas Tree (O Tannenbaum)"
   },
-  "composer": "tradicional da Alemanha",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1824",
+  "country": {
+   "pt": "Alemanha",
+   "en": "Germany"
+  },
   "category": "natal",
   "curiosity": {
-   "pt": "Na letra alemã, o Natal só aparece a partir da segunda estrofe; a primeira fala apenas do pinheiro sempre verde.",
-   "en": "In the German lyrics, Christmas only appears from the second verse on; the first is just about the evergreen fir tree."
+   "pt": "A letra alemã nasceu de uma canção popular que não tinha nada a ver com o Natal.",
+   "en": "The German lyrics grew out of a folk song that had nothing to do with Christmas."
   },
-  "source": "Wikipédia em alemão (https://de.wikipedia.org/w/index.php?title=O_Tannenbaum&action=raw); conferida com GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/111-O%20Tannenbaum.ly)",
+  "source": "Wikipedia (https://de.wikipedia.org/w/index.php?title=O_Tannenbaum&action=raw); conferida com GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/111-O%20Tannenbaum.ly)",
   "sourceLicense": "CC-BY-SA-4.0",
-  "seconds": 93,
+  "seconds": 89,
   "key": {
    "tonic": 7,
    "minor": false
@@ -1324,7 +1350,7 @@
    "pt": "Leontovych construiu toda a peça sobre um motivo de apenas quatro notas.",
    "en": "Leontovych built the whole piece on a motif of just four notes."
   },
-  "source": "Wikipédia em inglês (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
+  "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 79,
   "key": {
@@ -1340,14 +1366,14 @@
    "pt": "Hark! The Herald Angels Sing",
    "en": "Hark! The Herald Angels Sing"
   },
-  "composer": "Felix Mendelssohn (adaptação de William H. Cummings)",
+  "composer": "Felix Mendelssohn",
   "year": "1840",
   "category": "natal",
   "curiosity": {
-   "pt": "A melodia vem de uma cantata que Mendelssohn escreveu em 1840 para os 400 anos da imprensa de Gutenberg.",
-   "en": "The tune comes from a cantata Mendelssohn wrote in 1840 for the 400th anniversary of Gutenberg's printing press."
+   "pt": "A melodia vem de uma cantata de 1840 que festejava os 400 anos da imprensa. William Cummings a juntou ao hino em 1855.",
+   "en": "The tune comes from an 1840 cantata celebrating 400 years of printing. William Cummings joined it to the hymn in 1855."
   },
-  "source": "Wikipédia em inglês (https://en.wikipedia.org/w/index.php?title=Hark!_The_Herald_Angels_Sing&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
+  "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Hark!_The_Herald_Angels_Sing&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 107,
   "key": {
@@ -1370,7 +1396,7 @@
    "pt": "Placide Cappeau escreveu o poema em 3 de dezembro de 1847, numa viagem de diligência entre Mâcon e Dijon.",
    "en": "Placide Cappeau wrote the poem on 3 December 1847, on a stagecoach ride between Mâcon and Dijon."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/AdamA/minuit_chretiens/minuit_chretiens.mid); conferida com GitHub kjpye/Songs (https://raw.githubusercontent.com/kjpye/Songs/master/Carols/OHolyNight.ly)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/AdamA/minuit_chretiens/minuit_chretiens.mid); conferida com GitHub kjpye/Songs (https://raw.githubusercontent.com/kjpye/Songs/master/Carols/OHolyNight.ly)",
   "sourceLicense": "CC0-1.0",
   "seconds": 110,
   "key": {
@@ -1386,14 +1412,21 @@
    "pt": "Angels We Have Heard on High (Les Anges dans nos campagnes)",
    "en": "Angels We Have Heard on High (Les Anges dans nos campagnes)"
   },
-  "composer": "tradicional da França",
-  "year": "séc. XIX",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "1842",
+  "country": {
+   "pt": "França",
+   "en": "France"
+  },
   "category": "natal",
   "curiosity": {
-   "pt": "A publicação mais antiga conhecida do canto com o título Les Anges dans nos campagnes, com letra e música, é de 1842.",
-   "en": "The oldest known publication of the carol as Les Anges dans nos campagnes, with words and music, dates from 1842."
+   "pt": "A publicação mais antiga que se conhece, com letra e música, é francesa e de 1842.",
+   "en": "The oldest known publication with words and music is French and dates from 1842."
   },
-  "source": "Wikipédia em inglês (https://en.wikipedia.org/w/index.php?title=Angels_We_Have_Heard_on_High&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
+  "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Angels_We_Have_Heard_on_High&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 111,
   "key": {
@@ -1409,16 +1442,23 @@
    "pt": "Atirei o Pau no Gato",
    "en": "Atirei o Pau no Gato (I Threw a Stick at the Cat)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Em 1928, o compositor Luciano Gallet já tinha no catálogo uma peça chamada “Atirei um pau no gato”.",
-   "en": "By 1928, the composer Luciano Gallet already had a piece called “Atirei um pau no gato” in his catalogue."
+   "pt": "Em 1928, o compositor Luciano Gallet já tinha uma peça sobre esta cantiga, com o nome “Atirei um pau no gato”.",
+   "en": "In 1928, the composer Luciano Gallet already had a piece named after this song, “Atirei um pau no gato”."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/atirei-o-pau-no-gato-v-5.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/atirei-o-pau-no-gato.jpg)",
   "sourceLicense": "não informada (imagem de demonstração pública do site)",
-  "seconds": 58,
+  "seconds": 60,
   "key": {
    "tonic": 0,
    "minor": false
@@ -1432,14 +1472,21 @@
    "pt": "Ciranda, Cirandinha",
    "en": "Ciranda, Cirandinha (Brazilian ring song)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "A ciranda, dança de roda que dá nome à cantiga, tem origem em Portugal e ficou popular em Pernambuco nas décadas de 1960 e 1970.",
-   "en": "The ciranda, the ring dance that names this song, came from Portugal and became popular in Pernambuco, Brazil, in the 1960s and 1970s."
+   "pt": "A ciranda, a dança de roda da cantiga, veio de Portugal e ganhou fama em Pernambuco nas décadas de 1960 e 1970.",
+   "en": "The ciranda, the ring dance in the song, came from Portugal and became famous in Pernambuco, Brazil, in the 1960s and 1970s."
   },
-  "source": "Wikimedia Commons (imagem de partitura) (https://commons.wikimedia.org/wiki/File:Ciranda_cirandinha.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/ciranda--cirandinha-e-a-canoa-virou.jpg)",
+  "source": "Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Ciranda_cirandinha.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/ciranda--cirandinha-e-a-canoa-virou.jpg)",
   "sourceLicense": "CC BY-SA 3.0",
   "seconds": 48,
   "key": {
@@ -1455,14 +1502,21 @@
    "pt": "Marcha Soldado",
    "en": "Marcha Soldado (March, Soldier)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
    "pt": "Em 1927, o compositor Luciano Gallet já tinha no catálogo uma peça chamada “Marcha, soldado”.",
-   "en": "By 1927, the composer Luciano Gallet already had a piece called “Marcha, soldado” in his catalogue."
+   "en": "In 1927, the composer Luciano Gallet already had a piece called “Marcha, soldado” in his catalogue."
   },
-  "source": "GitHub noggyamamoto/Flutter_App (MusicXML) (https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/marcha_soldado.musicxml); conferida com Portal Brasil Sonoro (PDF) (https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf)",
+  "source": "GitHub noggyamamoto/Flutter_App (https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/marcha_soldado.musicxml); conferida com Portal Brasil Sonoro (https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf)",
   "sourceLicense": "GPL-3.0 (licença do repositório)",
   "seconds": 56,
   "key": {
@@ -1478,14 +1532,21 @@
    "pt": "O Cravo e a Rosa",
    "en": "O Cravo e a Rosa (The Carnation and the Rose)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Um livro de Alexina de Magalhães Pinto, de por volta de 1911, já trazia a partitura desta cantiga, com a melodia um pouco diferente da de hoje.",
-   "en": "A book by Alexina de Magalhães Pinto, from around 1911, already printed this song, with a tune slightly different from the one sung today."
+   "pt": "Por volta de 1911, a cantiga já estava num livro de Alexina de Magalhães Pinto, com a melodia um pouco diferente da de hoje.",
+   "en": "Around 1911 the song was already in a book by Alexina de Magalhães Pinto, with a tune slightly different from today's."
   },
-  "source": "Clave de C (imagem de partitura) (https://clavedec.com.br/2020/04/o-cravo-brigou-com-a-rosa-partitura/); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/o-cravo.jpg)",
+  "source": "Clave de C (https://clavedec.com.br/2020/04/o-cravo-brigou-com-a-rosa-partitura/); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/o-cravo.jpg)",
   "sourceLicense": "não informada",
   "seconds": 58,
   "key": {
@@ -1501,14 +1562,21 @@
    "pt": "Se Essa Rua Fosse Minha",
    "en": "Se Essa Rua Fosse Minha (If This Street Were Mine)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "A folclorista Oneyda Alvarenga via “Nesta Rua” como uma das rodas infantis criadas no Brasil mais difundidas, com jeito de modinha.",
-   "en": "The folklorist Oneyda Alvarenga considered “Nesta Rua” one of the most widespread children's ring songs created in Brazil, with the feel of a modinha, a sentimental Brazilian song."
+   "pt": "Para a folclorista Oneyda Alvarenga, esta é uma das cantigas de roda criadas no Brasil mais difundidas, com jeito de modinha.",
+   "en": "The folklorist Oneyda Alvarenga saw it as one of the best-known ring songs created in Brazil, in the style of a sentimental modinha."
   },
-  "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/nesta-rua-v-3.jpg); conferida com Portal Partituras (prévia pública) (https://www.portalpartituras.com.br/br/partitura/teclado/songs-for-children-temas-infantis/se-esta-rua-fosse-minha)",
+  "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/nesta-rua-v-3.jpg); conferida com Portal Partituras (https://www.portalpartituras.com.br/br/partitura/teclado/songs-for-children-temas-infantis/se-esta-rua-fosse-minha)",
   "sourceLicense": "não informada (página de livro digitalizada; usar só para conferência)",
   "seconds": 58,
   "key": {
@@ -1524,16 +1592,23 @@
    "pt": "Cai, Cai, Balão",
    "en": "Cai, Cai, Balão (Fall, Fall, Balloon)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Soltar balões que possam causar incêndio, como os das festas juninas, é crime no Brasil pela lei ambiental de 1998.",
-   "en": "Releasing hot-air paper balloons that can start fires, like those of the June festivals, has been a crime in Brazil since the 1998 environmental law."
+   "pt": "Hoje, soltar balão que possa causar incêndio, como os das festas juninas, é crime no Brasil, por uma lei de 1998.",
+   "en": "Today, releasing balloons that can start fires, like those of the June festivals, is a crime in Brazil under a 1998 law."
   },
-  "source": "GitHub noggyamamoto/Flutter_App (MusicXML) (https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/cai_cai_balao.musicxml); conferida com Mama Lisa's World (MIDI e imagem) (https://www.mamalisa.com/midi/cai_cai_balao.mid)",
+  "source": "GitHub noggyamamoto/Flutter_App (https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/cai_cai_balao.musicxml); conferida com Mama Lisa's World (https://www.mamalisa.com/midi/cai_cai_balao.mid)",
   "sourceLicense": "GPL-3.0 (licença do repositório)",
-  "seconds": 55,
+  "seconds": 57,
   "key": {
    "tonic": 2,
    "minor": false
@@ -1547,16 +1622,23 @@
    "pt": "Escravos de Jó",
    "en": "Escravos de Jó (Job's Slaves, a stone-passing game)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
    "pt": "Villa-Lobos harmonizou esta cantiga no seu Guia Prático, nos anos 1930.",
    "en": "Villa-Lobos harmonized this song in his Guia Prático (Practical Guide), in the 1930s."
   },
-  "source": "Wikimedia Commons (imagem de partitura) (https://commons.wikimedia.org/wiki/File:Escravos_de_j%C3%B3.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/escravos-de-jo-e-joao-balalao.jpg)",
+  "source": "Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Escravos_de_j%C3%B3.JPG); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/escravos-de-jo-e-joao-balalao.jpg)",
   "sourceLicense": "CC BY-SA 3.0",
-  "seconds": 59,
+  "seconds": 60,
   "key": {
    "tonic": 10,
    "minor": false
@@ -1570,14 +1652,21 @@
    "pt": "Peixe Vivo",
    "en": "Peixe Vivo (Living Fish)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "“Peixe Vivo” é a cantiga que marcou a vida do presidente Juscelino Kubitschek.",
-   "en": "“Peixe Vivo” is the folk song that marked the life of the Brazilian president Juscelino Kubitschek."
+   "pt": "Em 1976, a multidão cantou Peixe Vivo no enterro de Juscelino Kubitschek, em Brasília. Era a música que o identificava.",
+   "en": "In 1976, the crowd sang Peixe Vivo at the funeral of former president Juscelino Kubitschek, in Brasília. It was the song people linked with him."
   },
-  "source": "Portal Brasil Sonoro (PDF) (https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/peixe-vivo.jpg)",
+  "source": "Portal Brasil Sonoro (https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/peixe-vivo.jpg)",
   "sourceLicense": "não informada (álbum didático distribuído de graça)",
   "seconds": 58,
   "key": {
@@ -1593,12 +1682,19 @@
    "pt": "Terezinha de Jesus",
    "en": "Terezinha de Jesus (Little Teresa of Jesus)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Um livro de cantigas de por volta de 1911 já registrava “Therezinha de Jesus” cantada no Rio e em Minas.",
-   "en": "A songbook from around 1911 already recorded “Therezinha de Jesus” as sung in Rio and in Minas Gerais."
+   "pt": "Villa-Lobos abriu com esta cantiga as suas Cirandas para piano, de 1926.",
+   "en": "Villa-Lobos opened his Cirandas for piano, from 1926, with this song."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-4.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-5.jpg)",
   "sourceLicense": "não informada (página de livro digitalizada; usar só para conferência)",
@@ -1616,12 +1712,19 @@
    "pt": "A Canoa Virou",
    "en": "A Canoa Virou (The Canoe Tipped Over)"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Na brincadeira de roda, o nome de uma criança entra na letra como a pessoa que não soube remar.",
-   "en": "In this ring game, a child's name is slipped into the lyrics as the one who didn't know how to row."
+   "pt": "Na brincadeira de roda, a criança que tem o nome cantado vira de costas para o centro, até a roda toda virar.",
+   "en": "In the ring game, the child whose name is sung turns to face outwards, until the whole circle has turned."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/a-canoa-virou.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/a-canoa-virou-v-4.jpg)",
   "sourceLicense": "não informada (imagem de demonstração pública do site)",
@@ -1639,16 +1742,23 @@
    "pt": "Sapo Cururu",
    "en": "Sapo Cururu (The Cururu Toad)"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "A melodia foi publicada em 1928 no Ensaio sobre a Música Brasileira, de Mário de Andrade, com a indicação de que foi recolhida em Araraquara (SP).",
-   "en": "Mário de Andrade published the tune in 1928 in his Essay on Brazilian Music, noting that it had been collected in Araraquara, in the state of São Paulo."
+   "pt": "Mário de Andrade publicou a melodia em 1928, no Ensaio sobre a Música Brasileira. Ela tinha sido recolhida em Araraquara (SP).",
+   "en": "Mário de Andrade published the tune in 1928, in his Essay on Brazilian Music. It had been collected in Araraquara, São Paulo."
   },
   "source": "UNIRIO, Canções do Brasil, Tomo III (https://www.unirio.br/cla/ivl/publicacoes/cancoes_do_brasil_tomo3.pdf); conferida com Mama Lisa's World (https://www.mamalisa.com/images/scores/sapo_jururu.gif)",
   "sourceLicense": "não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público",
-  "seconds": 52,
+  "seconds": 54,
   "key": {
    "tonic": 5,
    "minor": false
@@ -1662,12 +1772,19 @@
    "pt": "Samba Lelê",
    "en": "Samba Lelê (Brazilian samba song)"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Uma das partituras consultadas, creditada a Oneyda Alvarenga, traz um refrão diferente do mais difundido: \"Pisa, pisa, pisa mulata\".",
-   "en": "One of the scores consulted, credited to Oneyda Alvarenga, has a different chorus from the best-known one: \"Pisa, pisa, pisa mulata\"."
+   "pt": "Em 1932, Villa-Lobos fez um arranjo desta cantiga para piano, no Guia Prático.",
+   "en": "In 1932, Villa-Lobos arranged this song for piano in his Guia Prático (Practical Guide)."
   },
   "source": "UNIRIO, Canções do Brasil, Tomo I (https://www.unirio.br/cla/ivl/publicacoes/cancoes_do_brasil_tomo1.pdf); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/sambalele-v-2.jpg)",
   "sourceLicense": "não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público",
@@ -1685,12 +1802,19 @@
    "pt": "Pirulito que Bate Bate",
    "en": "Pirulito que Bate Bate (Brazilian clapping song)"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "A segunda estrofe registrada pela UNIRIO é triste: fala de uma menina amada que \"já morreu\".",
-   "en": "The second verse recorded by UNIRIO, a university in Rio de Janeiro, is a sad one: it tells of a beloved girl who \"has already died\"."
+   "pt": "Apesar do ritmo alegre, a segunda estrofe é triste: conta que a menina amada já morreu.",
+   "en": "Despite the cheerful beat, the second verse is sad: it says the beloved girl has died."
   },
   "source": "UNIRIO, Canções do Brasil, Tomo IV (https://www.unirio.br/cla/ivl/publicacoes/serie_orff_tomo_4_ivl_unirio.pdf); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/pirulito-que-bate-bate.jpg)",
   "sourceLicense": "não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público",
@@ -1708,12 +1832,19 @@
    "pt": "Boi da Cara Preta",
    "en": "Boi da Cara Preta (Brazilian lullaby)"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "O folclorista e compositor Aloysio de Alencar Pinto harmonizou esta melodia numa série de 17 acalantos brasileiros.",
-   "en": "The folklorist and composer Aloysio de Alencar Pinto harmonized this melody in a series of 17 Brazilian lullabies."
+   "pt": "Dorival Caymmi aproveitou o boi da cara preta em “Acalanto”, canção que fez para ninar a filha Nana.",
+   "en": "The songwriter Dorival Caymmi borrowed the black-faced ox for “Acalanto”, the lullaby he wrote for his daughter Nana."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/boi-da-cara-preta-v-3.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/boi-da-cara-preta.jpg)",
   "sourceLicense": "não declarada (envio de usuário do site); melodia tradicional em domínio público",
@@ -1731,12 +1862,19 @@
    "pt": "Alecrim Dourado",
    "en": "Alecrim Dourado (Golden Rosemary)"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
   "category": "brasil-infantil",
   "curiosity": {
-   "pt": "Há estrofes menos conhecidas da cantiga que falam em \"alecrim miúdo\" e \"alecrim aos molhos\".",
-   "en": "The song has lesser-known verses that sing of \"tiny rosemary\" and \"bunches of rosemary\"."
+   "pt": "A cantiga virou gíria: “alecrim dourado” é quem se acha melhor do que todo mundo.",
+   "en": "The song became slang: in Brazil, a “golden rosemary” is someone who thinks they are better than everyone else."
   },
   "source": "UNIRIO, Canções do Brasil, Tomo IV (https://www.unirio.br/cla/ivl/publicacoes/serie_orff_tomo_4_ivl_unirio.pdf); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/alecrim-dourado.jpg)",
   "sourceLicense": "não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público",
@@ -1754,14 +1892,21 @@
    "pt": "Brilha, Brilha, Estrelinha",
    "en": "Twinkle, Twinkle, Little Star (Ah! vous dirai-je, maman)"
   },
-  "composer": "tradicional francesa",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1761",
+  "country": {
+   "pt": "França",
+   "en": "France"
+  },
   "category": "mundo-infantil",
   "curiosity": {
-   "pt": "A melodia foi publicada em 1761 e Mozart escreveu doze variações sobre ela.",
-   "en": "The tune was published in 1761, and Mozart wrote twelve variations on it."
+   "pt": "A melodia é de uma canção francesa, “Ah! vous dirai-je, maman”. Mozart escreveu doze variações sobre ela.",
+   "en": "The tune is from a French song, “Ah! vous dirai-je, maman”. Mozart wrote twelve variations on it."
   },
-  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Twinkle%2C_Twinkle%2C_Little_Star)",
+  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipedia (https://en.wikipedia.org/wiki/Twinkle%2C_Twinkle%2C_Little_Star)",
   "sourceLicense": "domínio público (declarado no arquivo)",
   "seconds": 58,
   "key": {
@@ -1777,14 +1922,21 @@
    "pt": "Frère Jacques",
    "en": "Frère Jacques (Are You Sleeping?)"
   },
-  "composer": "tradicional francesa",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "c. 1780",
+  "country": {
+   "pt": "França",
+   "en": "France"
+  },
   "category": "mundo-infantil",
   "curiosity": {
    "pt": "É cantada tradicionalmente em cânone e fala de um frade que dormiu demais e precisa tocar o sino das matinas.",
    "en": "It is traditionally sung as a round and tells of a friar who overslept and has to ring the bell for matins."
   },
-  "source": "Wikibooks (de) Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Bruder_Jakob_f%C3%BCr_Gitarre); conferida com Digital Tradition (cópia no GitHub yetist/music-score) (https://raw.githubusercontent.com/yetist/music-score/HEAD/abc/abc_dtrad/FRERJACQ.abc)",
+  "source": "Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Bruder_Jakob_f%C3%BCr_Gitarre); conferida com Digital Tradition (https://raw.githubusercontent.com/yetist/music-score/HEAD/abc/abc_dtrad/FRERJACQ.abc)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 59,
   "key": {
@@ -1800,14 +1952,21 @@
    "pt": "Seu Lobato tinha um sítio",
    "en": "Old MacDonald Had a Farm"
   },
-  "composer": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1917",
+  "country": {
+   "pt": "Inglaterra",
+   "en": "England"
+  },
   "category": "mundo-infantil",
   "curiosity": {
-   "pt": "Uma das versões mais antigas conhecidas está numa ópera de Thomas d'Urfey de 1706.",
-   "en": "One of the earliest known versions appears in a 1706 opera by Thomas d'Urfey."
+   "pt": "A versão mais antiga que se conhece é de uma ópera inglesa de 1706, de Thomas d'Urfey.",
+   "en": "The oldest known version comes from a 1706 English opera by Thomas d'Urfey."
   },
-  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipédia (fr) (https://fr.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm)",
+  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm)",
   "sourceLicense": "domínio público (declarado no arquivo)",
   "seconds": 58,
   "key": {
@@ -1823,14 +1982,21 @@
    "pt": "A Ponte de Londres",
    "en": "London Bridge Is Falling Down"
   },
-  "composer": "tradicional inglesa",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1879",
+  "country": {
+   "pt": "Inglaterra",
+   "en": "England"
+  },
   "category": "mundo-infantil",
   "curiosity": {
-   "pt": "A melodia atual só foi registrada no fim do século XIX, embora a brincadeira possa vir do fim da Idade Média.",
-   "en": "The modern melody was first recorded only in the late 19th century, though the game may date back to the late Middle Ages."
+   "pt": "A melodia de hoje só foi registrada em 1879, embora a brincadeira possa vir do fim da Idade Média.",
+   "en": "Today's tune was first recorded in print only in 1879, though the game may go back to the late Middle Ages."
   },
-  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipédia (ja) (https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E6%A9%8B%E8%90%BD%E3%81%A1%E3%81%9F)",
+  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc); conferida com Wikipedia (https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E6%A9%8B%E8%90%BD%E3%81%A1%E3%81%9F)",
   "sourceLicense": "domínio público (declarado no arquivo)",
   "seconds": 58,
   "key": {
@@ -1846,14 +2012,21 @@
    "pt": "Mary Had a Little Lamb",
    "en": "Mary Had a Little Lamb"
   },
-  "composer": "Lowell Mason (melodia tradicional)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1867",
+  "country": {
+   "pt": "Estados Unidos",
+   "en": "United States"
+  },
   "category": "mundo-infantil",
   "curiosity": {
-   "pt": "A letra foi publicada em Boston em 1830 por Sarah Josepha Hale.",
-   "en": "The words were published in Boston in 1830 by Sarah Josepha Hale."
+   "pt": "Em 1877, Thomas Edison recitou estes versos para testar o fonógrafo, que tinha acabado de inventar.",
+   "en": "In 1877, Thomas Edison recited these verses to test the phonograph, which he had just invented."
   },
-  "source": "GitHub jcowgar/easynotes (https://raw.githubusercontent.com/jcowgar/easynotes/HEAD/easymary.abc); conferida com GitHub syntithenai/abc2book (coleção ABC \"jc\") (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201307679.abc)",
+  "source": "GitHub jcowgar/easynotes (https://raw.githubusercontent.com/jcowgar/easynotes/HEAD/easymary.abc); conferida com GitHub syntithenai/abc2book (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201307679.abc)",
   "sourceLicense": "não declarada (melodia em domínio público)",
   "seconds": 57,
   "key": {
@@ -1869,16 +2042,19 @@
    "pt": "Parabéns a Você",
    "en": "Happy Birthday to You"
   },
-  "composer": "Mildred e Patty Hill",
+  "composer": {
+   "pt": "Mildred e Patty Hill",
+   "en": "Mildred and Patty Hill"
+  },
   "year": "1893",
   "category": "mundo-infantil",
   "curiosity": {
-   "pt": "A melodia vem de \"Good Morning to All\", e em 2015 a Justiça dos EUA declarou inválida a cobrança de direitos sobre a canção.",
-   "en": "The tune comes from \"Good Morning to All\", and in 2015 a US court ruled that the copyright claim on the song was invalid."
+   "pt": "A melodia nasceu como “Good Morning to All”. Só em 2015 a Justiça dos EUA derrubou a cobrança de direitos sobre a canção.",
+   "en": "The tune began as “Good Morning to All”. Only in 2015 did a US court strike down the copyright claim on the song."
   },
-  "source": "GitHub Bill-Gray/abc (https://raw.githubusercontent.com/Bill-Gray/abc/HEAD/happy.abc); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Happy_Birthday_to_You)",
+  "source": "GitHub Bill-Gray/abc (https://raw.githubusercontent.com/Bill-Gray/abc/HEAD/happy.abc); conferida com Wikipedia (https://en.wikipedia.org/wiki/Happy_Birthday_to_You)",
   "sourceLicense": "não declarada (melodia em domínio público)",
-  "seconds": 53,
+  "seconds": 54,
   "key": {
    "tonic": 5,
    "minor": false
@@ -1919,10 +2095,10 @@
   "year": "1909",
   "category": "brasil",
   "curiosity": {
-   "pt": "O título homenageia o Cine Odeon, no Rio, onde Nazareth tocava piano na sala de espera.",
-   "en": "The title honors the Cine Odeon in Rio de Janeiro, where Nazareth played the piano in the waiting room."
+   "pt": "O título homenageia o Cinema Odeon, no Rio, onde Nazareth tocava piano na sala de espera.",
+   "en": "The title honors the Cinema Odeon in Rio de Janeiro, where Nazareth played the piano in the waiting room."
   },
-  "source": "GitHub rodrigoborgesdeoliveira/sheet-music-and-chords (https://raw.githubusercontent.com/rodrigoborgesdeoliveira/sheet-music-and-chords/HEAD/ernesto-nazareth/odeon/odeon.musicxml); conferida com Musica Brasilis (cópia no Wikimedia Commons) (https://upload.wikimedia.org/wikipedia/commons/6/6b/Odeon%2C_Ernesto_Nazareth%2C_Piano%2C_Musica_Brasilis.pdf)",
+  "source": "GitHub rodrigoborgesdeoliveira/sheet-music-and-chords (https://raw.githubusercontent.com/rodrigoborgesdeoliveira/sheet-music-and-chords/HEAD/ernesto-nazareth/odeon/odeon.musicxml); conferida com Musica Brasilis (https://upload.wikimedia.org/wikipedia/commons/6/6b/Odeon%2C_Ernesto_Nazareth%2C_Piano%2C_Musica_Brasilis.pdf)",
   "sourceLicense": "não declarada no repositório",
   "seconds": 153,
   "key": {
@@ -1942,10 +2118,10 @@
   "year": "1893",
   "category": "brasil",
   "curiosity": {
-   "pt": "Publicado em 1893, Brejeiro ganhou letra de Catulo da Paixão Cearense e foi gravado em 1904 como \"O sertanejo enamorado\".",
-   "en": "Published in 1893, Brejeiro was given lyrics by Catulo da Paixão Cearense and was recorded in 1904 as \"O sertanejo enamorado\" (The Backlander in Love)."
+   "pt": "Em 1904, Mário Pinheiro gravou Brejeiro com letra de Catulo da Paixão Cearense e outro nome: “O sertanejo enamorado”.",
+   "en": "In 1904, Mário Pinheiro recorded Brejeiro with words by Catulo da Paixão Cearense and a new title: “O sertanejo enamorado”."
   },
-  "source": "Ernesto Nazareth 150 Anos (Instituto Moreira Salles) (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_31/brejeiro_cifra.pdf); conferida com Musica Brasilis (https://musicabrasilis.org.br/media/en_brejeiro.pdf)",
+  "source": "Ernesto Nazareth 150 Anos (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_31/brejeiro_cifra.pdf); conferida com Musica Brasilis (https://musicabrasilis.org.br/media/en_brejeiro.pdf)",
   "sourceLicense": "não declarada na partitura (obra em domínio público; edição © IMS)",
   "seconds": 134,
   "key": {
@@ -1965,12 +2141,12 @@
   "year": "1914",
   "category": "brasil",
   "curiosity": {
-   "pt": "A partitura traz o subtítulo \"muito própria para serenatas\".",
-   "en": "The sheet music carries the subtitle \"very suitable for serenades\"."
+   "pt": "O próprio Nazareth gravou esta peça ao piano, em 1930.",
+   "en": "Nazareth himself recorded this piece at the piano, in 1930."
   },
-  "source": "Ernesto Nazareth 150 Anos (Instituto Moreira Salles) (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_20/apanhei_te_cavaquinho_cifra.pdf); conferida com Musica Brasilis (cópia no Wikimedia Commons) (https://upload.wikimedia.org/wikipedia/commons/e/e8/Apanhei-te%2C_cavaquinho%21...%2C_Ernesto_Nazareth%2C_Musica_Brasilis.pdf)",
+  "source": "Ernesto Nazareth 150 Anos (https://ernestonazareth150anos.com.br/files/uploads/work_elements/work_20/apanhei_te_cavaquinho_cifra.pdf); conferida com Musica Brasilis (https://upload.wikimedia.org/wikipedia/commons/e/e8/Apanhei-te%2C_cavaquinho%21...%2C_Ernesto_Nazareth%2C_Musica_Brasilis.pdf)",
   "sourceLicense": "não declarada na partitura (obra em domínio público; edição © IMS)",
-  "seconds": 154,
+  "seconds": 155,
   "key": {
    "tonic": 7,
    "minor": false
@@ -1988,8 +2164,8 @@
   "year": "1899",
   "category": "brasil",
   "curiosity": {
-   "pt": "Composta em 1899 para o cordão Rosa de Ouro, é considerada a primeira marcha de carnaval.",
-   "en": "Written in 1899 for the Rosa de Ouro carnival group, it is considered the first carnival march."
+   "pt": "Feita para o cordão Rosa de Ouro, é considerada a primeira marcha de carnaval da história.",
+   "en": "Written for a carnival group called Rosa de Ouro, it is considered the first carnival march in history."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/o-abre-alas.jpg); conferida com Musica Brasilis (https://musicabrasilis.org.br/media/cg_o_abre_alas.pdf)",
   "sourceLicense": "não informada (imagem de demonstração pública); usar só as notas da obra, que está em domínio público",
@@ -2011,10 +2187,10 @@
   "year": "1895",
   "category": "brasil",
   "curiosity": {
-   "pt": "Em 1914 a primeira-dama Nair de Teffé tocou o Corta-jaca ao violão no Palácio do Catete e causou escândalo.",
-   "en": "In 1914 Brazil's first lady, Nair de Teffé, played the Corta-jaca on the guitar at the presidential Catete Palace and caused a scandal."
+   "pt": "Em 1914, a primeira-dama Nair de Teffé tocou o Corta-jaca ao violão no Palácio do Catete. Rui Barbosa protestou no Senado.",
+   "en": "In 1914, first lady Nair de Teffé played it on the guitar at Brazil's presidential palace. A senator, Rui Barbosa, protested in the Senate."
   },
-  "source": "Acervo Digital Chiquinha Gonzaga (https://chiquinhagonzaga.com/acervo/partituras/gaucho_ca-e-la_piano_cifra.pdf); conferida com Musica Brasilis (cópia no Wikimedia Commons) (https://upload.wikimedia.org/wikipedia/commons/d/df/Ga%C3%BAcho%2C_Chiquinha_Gonzaga%2C_Musica_Brasilis.pdf)",
+  "source": "Acervo Digital Chiquinha Gonzaga (https://chiquinhagonzaga.com/acervo/partituras/gaucho_ca-e-la_piano_cifra.pdf); conferida com Musica Brasilis (https://upload.wikimedia.org/wikipedia/commons/d/df/Ga%C3%BAcho%2C_Chiquinha_Gonzaga%2C_Musica_Brasilis.pdf)",
   "sourceLicense": "© 2011 Acervo Digital Chiquinha Gonzaga (obra em domínio público)",
   "seconds": 124,
   "key": {
@@ -2034,8 +2210,8 @@
   "year": "1877",
   "category": "brasil",
   "curiosity": {
-   "pt": "Foi a primeira composição publicada de Chiquinha, em 1877, nascida de um improviso em uma roda de choro na casa do compositor Henrique Alves de Mesquita.",
-   "en": "It was Chiquinha's first published piece, in 1877, born from an improvisation at a choro gathering in the home of the composer Henrique Alves de Mesquita."
+   "pt": "Nasceu numa roda de choro, na casa do compositor Henrique Alves de Mesquita, e foi publicada em fevereiro de 1877.",
+   "en": "It was born at a choro gathering in the home of the composer Henrique Alves de Mesquita, and published in February 1877."
   },
   "source": "Acervo Digital Chiquinha Gonzaga (https://chiquinhagonzaga.com/acervo/partituras/atraente_alma-brasileira_piano_cifra.pdf); conferida com Acervo Digital Chiquinha Gonzaga (https://chiquinhagonzaga.com/acervo/partituras/atraente_alma-brasileira_flauta_cifra.pdf)",
   "sourceLicense": "© 2011 Acervo Digital Chiquinha Gonzaga (obra em domínio público)",
@@ -2053,16 +2229,16 @@
    "pt": "Luar do Sertão",
    "en": "Luar do Sertão (Moonlight of the Backlands)"
   },
-  "composer": "João Pernambuco e Catulo da Paixão Cearense",
+  "composer": "João Pernambuco",
   "year": "1914",
   "category": "brasil",
   "curiosity": {
-   "pt": "A autoria é motivo de disputa: a letra é reconhecida como de Catulo, mas João Pernambuco é amplamente apontado como o verdadeiro autor da melodia.",
-   "en": "The lyrics are by Catulo da Paixão Cearense, but João Pernambuco is widely named as the true author of the melody."
+   "pt": "A letra é de Catulo da Paixão Cearense, que ficou com todos os direitos. A melodia só mais tarde foi creditada a João Pernambuco.",
+   "en": "The words are by Catulo da Paixão Cearense, who got all the royalties. João Pernambuco was only later credited with the tune."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/luar-do-sertao-v-2.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/luar-do-sertao.jpg)",
   "sourceLicense": "não informada (imagem de demonstração pública); usar só as notas da obra, que está em domínio público",
-  "seconds": 158,
+  "seconds": 156,
   "key": {
    "tonic": 0,
    "minor": false
@@ -2076,12 +2252,19 @@
    "pt": "Greensleeves",
    "en": "Greensleeves"
   },
-  "composer": "tradicional inglesa",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1580",
+  "country": {
+   "pt": "Inglaterra",
+   "en": "England"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "Uma balada chamada Greensleeves foi registrada em Londres em setembro de 1580.",
-   "en": "A ballad called Greensleeves was registered in London in September 1580."
+   "pt": "Diz a lenda que o autor foi o rei Henrique VIII, mas o estilo da música só chegou à Inglaterra depois da morte dele.",
+   "en": "Legend says King Henry VIII wrote it, but the style of the music only reached England after his death."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/Traditional/GreensleevesAcc/GreensleevesAcc.ly); conferida com Mutopia (https://www.mutopiaproject.org/ftp/Traditional/greensleeves/greensleeves.mid)",
   "sourceLicense": "CC0-1.0",
@@ -2099,14 +2282,21 @@
    "pt": "Amazing Grace",
    "en": "Amazing Grace"
   },
-  "composer": "James P. Carrell e David L. Clayton (atribuído); letra de John Newton",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1829",
+  "country": {
+   "pt": "Estados Unidos",
+   "en": "United States"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "John Newton, autor da letra publicada em 1779, tinha trabalhado no tráfico de escravizados e depois se tornou abolicionista.",
-   "en": "John Newton, who wrote the words published in 1779, had worked in the slave trade and later became an abolitionist."
+   "pt": "John Newton, autor da letra, trabalhou no tráfico de escravizados antes de virar pastor e abolicionista.",
+   "en": "John Newton, who wrote the words, worked in the slave trade before he became a clergyman and an abolitionist."
   },
-  "source": "GitHub adamborecki/duets (Open Hymnal Project) (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/hymns/amazing-grace.abc); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Amazing_Grace)",
+  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/hymns/amazing-grace.abc); conferida com Wikipedia (https://en.wikipedia.org/wiki/Amazing_Grace)",
   "sourceLicense": "domínio público",
   "seconds": 127,
   "key": {
@@ -2122,14 +2312,21 @@
    "pt": "Auld Lang Syne",
    "en": "Auld Lang Syne"
   },
-  "composer": "tradicional escocesa (letra de Robert Burns)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1799",
+  "country": {
+   "pt": "Escócia",
+   "en": "Scotland"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "A letra foi escrita por Robert Burns em 1788 e a melodia atual foi associada a ela em 1799.",
-   "en": "Robert Burns wrote the words in 1788, and today's tune was joined to them in 1799."
+   "pt": "Robert Burns escreveu a letra em 1788. A melodia de hoje só foi juntada a ela em 1799.",
+   "en": "Robert Burns wrote the words in 1788. Today's tune was only joined to them in 1799."
   },
-  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Kl/Traditional/Auld%20Lang%20Syne/traditional_auld_lang_syne.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Auld_Lang_Syne)",
+  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Kl/Traditional/Auld%20Lang%20Syne/traditional_auld_lang_syne.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/Auld_Lang_Syne)",
   "sourceLicense": "não declarada no repositório",
   "seconds": 101,
   "key": {
@@ -2145,16 +2342,23 @@
    "pt": "When the Saints Go Marching In",
    "en": "When the Saints Go Marching In"
   },
-  "composer": "tradicional afro-americana",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1923",
+  "country": {
+   "pt": "Estados Unidos",
+   "en": "United States"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "A primeira gravação conhecida é de 1923, pelos Paramount Jubilee Singers.",
-   "en": "The first known recording dates from 1923, by the Paramount Jubilee Singers."
+   "pt": "Em Nova Orleans, é tradição tocá-la nos funerais com banda de jazz. A primeira gravação conhecida é de 1923.",
+   "en": "In New Orleans, it is traditionally played at jazz funerals. The first known recording dates from 1923."
   },
-  "source": "GitHub adamborecki/duets (Nottingham Music Database) (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/folk/when-the-saints-go-marching-in.abc); conferida com Wikipédia (de) (https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In)",
+  "source": "GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/folk/when-the-saints-go-marching-in.abc); conferida com Wikipedia (https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In)",
   "sourceLicense": "domínio público (declarado no arquivo)",
-  "seconds": 115,
+  "seconds": 117,
   "key": {
    "tonic": 7,
    "minor": false
@@ -2168,16 +2372,23 @@
    "pt": "Korobeiniki",
    "en": "Korobeiniki"
   },
-  "composer": "tradicional russa (poema de Nekrasov)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1861",
+  "country": {
+   "pt": "Rússia",
+   "en": "Russia"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "Fora da Rússia a canção é conhecida como o tema do jogo Tetris.",
-   "en": "Outside Russia the song is known as the theme of the video game Tetris."
+   "pt": "Fora da Rússia, ficou famosa como o tema do jogo Tetris. A letra vem de um poema de Nikolai Nekrasov, de 1861.",
+   "en": "Outside Russia, it is famous as the theme of the game Tetris. The words come from an 1861 poem by Nikolay Nekrasov."
   },
   "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vl%2C%20Vlc/Traditional/Korobeiniki/traditional_korobeiniki.ly); conferida com The Session (https://thesession.org/tunes/13747#setting24502)",
   "sourceLicense": "não declarada no repositório",
-  "seconds": 101,
+  "seconds": 102,
   "key": {
    "tonic": 2,
    "minor": true
@@ -2191,16 +2402,23 @@
    "pt": "La Cucaracha",
    "en": "La Cucaracha"
   },
-  "composer": "tradicional mexicana",
-  "year": "c. 1910 (popularização)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "",
+  "country": {
+   "pt": "México",
+   "en": "Mexico"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "Tem origem espanhola, mas ficou famosa na Revolução Mexicana, na década de 1910.",
-   "en": "It has Spanish origins, but it became famous during the Mexican Revolution, in the 1910s."
+   "pt": "A canção tem origem espanhola, mas ficou famosa na Revolução Mexicana, na década de 1910.",
+   "en": "The song has Spanish origins, but it became famous during the Mexican Revolution, in the 1910s."
   },
-  "source": "GitHub syntithenai/abc2book (origem musicaviva.com) (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201358365.abc); conferida com Folkwiki (cópia no GitHub ztime/polska) (https://raw.githubusercontent.com/ztime/polska/HEAD/data/original_data/folkwiki/La_Cucaracha_35cfec.abc)",
+  "source": "GitHub syntithenai/abc2book (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201358365.abc); conferida com Folkwiki (https://raw.githubusercontent.com/ztime/polska/HEAD/data/original_data/folkwiki/La_Cucaracha_35cfec.abc)",
   "sourceLicense": "não declarada (melodia em domínio público)",
-  "seconds": 98,
+  "seconds": 100,
   "key": {
    "tonic": 2,
    "minor": false
@@ -2218,12 +2436,12 @@
   "year": "1916",
   "category": "mundo",
   "curiosity": {
-   "pt": "Começou como uma marcha composta em 1916 por um estudante de arquitetura uruguaio de 18 anos.",
-   "en": "It began as a march, written in 1916 by an 18-year-old architecture student from Uruguay."
+   "pt": "Nasceu como marcha de carnaval, composta por um estudante de arquitetura de 18 anos, em Montevidéu.",
+   "en": "It began as a carnival march, written by an 18-year-old architecture student in Montevideo."
   },
-  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Vlc%2C%20Vlc/Rodr%C3%ADguez%2C%20Gerardo%20Hernan%20Matos/La%20Cumparsita/rodr%C3%ADguez_la_cumparsita.ly); conferida com GitHub adamborecki/duets (OpenEWLD) (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/oldies/la-cumparsita.abc)",
+  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Vlc%2C%20Vlc/Rodr%C3%ADguez%2C%20Gerardo%20Hernan%20Matos/La%20Cumparsita/rodr%C3%ADguez_la_cumparsita.ly); conferida com GitHub adamborecki/duets (https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/oldies/la-cumparsita.abc)",
   "sourceLicense": "não declarada no repositório",
-  "seconds": 155,
+  "seconds": 158,
   "key": {
    "tonic": 7,
    "minor": true
@@ -2241,8 +2459,8 @@
   "year": "1899",
   "category": "mundo",
   "curiosity": {
-   "pt": "Segundo o primeiro biógrafo de Joplin, a partitura vendeu 75 mil cópias nos primeiros seis meses.",
-   "en": "According to Joplin's first biographer, the sheet music sold 75,000 copies in its first six months."
+   "pt": "Joplin assinou um contrato raro para a época: ganhava um centavo de dólar por cópia vendida.",
+   "en": "Joplin signed a contract that paid him a royalty of one cent on every copy sold."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/JoplinS/maple/maple.mid); conferida com GitHub craigsapp/joplin (https://raw.githubusercontent.com/craigsapp/joplin/main/kern/mapleleaf.krn)",
   "sourceLicense": "domínio público",
@@ -2260,16 +2478,19 @@
    "pt": "Dança Russa (Trepak)",
    "en": "Russian Dance (Trepak)"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1892",
   "category": "classicos",
   "curiosity": {
-   "pt": "O trepak é uma dança folclórica russa e ucraniana.",
-   "en": "The trepak is a Russian and Ukrainian folk dance."
+   "pt": "O trepak é uma dança popular russa e ucraniana. Em muitas montagens do balé, quem o dança são bengalas doces.",
+   "en": "The trepak is a Russian and Ukrainian folk dance. In many stagings of the ballet, candy canes dance it."
   },
   "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmbmidSUocFqPzYBPUaauFruS1yUNw9gaHioi4HUTh1yKz.abc); conferida com Internet Archive (https://archive.org/download/31761034106393/31761034106393.pdf)",
   "sourceLicense": "sem licença conferida (acervo de dados PDMX/MuseScore)",
-  "seconds": 64,
+  "seconds": 65,
   "key": {
    "tonic": 7,
    "minor": false
@@ -2287,10 +2508,10 @@
   "year": "1901",
   "category": "classicos",
   "curiosity": {
-   "pt": "Nos Estados Unidos, o trecho lento da Marcha nº 1 é a música tradicional de entrada em formaturas.",
-   "en": "In the United States, the slow section of March No. 1 is the traditional entrance music at graduation ceremonies."
+   "pt": "Nos Estados Unidos, este trecho é a música tradicional de entrada nas formaturas.",
+   "en": "In the United States, this section is the traditional entrance music at graduation ceremonies."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/2/QmZ3N6yxphkmVUyKA5UzacKGxnmJgi7m3y2hDFUas5UH72.mxl); conferida com GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Kl/Elgar%2C%20Edward%20William/Marsch/elgar_marsch.midi)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/2/QmZ3N6yxphkmVUyKA5UzacKGxnmJgi7m3y2hDFUas5UH72.mxl); conferida com GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Kl/Elgar%2C%20Edward%20William/Marsch/elgar_marsch.midi)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 141,
   "key": {
@@ -2310,12 +2531,12 @@
   "year": "1825",
   "category": "classicos",
   "curiosity": {
-   "pt": "A música nasceu como uma canção sobre um poema de Walter Scott, em que a personagem Ellen reza à Virgem Maria.",
-   "en": "It began as a song on a poem by Walter Scott, in which the character Ellen prays to the Virgin Mary."
+   "pt": "Nasceu como canção sobre versos de Walter Scott, em que a personagem Ellen reza à Virgem Maria.",
+   "en": "It began as a song on verses by Walter Scott, in which the character Ellen prays to the Virgin Mary."
   },
-  "source": "OpenScore Lieder (https://raw.githubusercontent.com/OpenScore/Lieder/HEAD/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mscx); conferida com Mutopia Project (transcrito do PDF) (https://www.mutopiaproject.org/ftp/SchubertF/D839/SchubertF-D839_AveMaria/SchubertF-D839_AveMaria-a4.pdf)",
+  "source": "OpenScore Lieder (https://raw.githubusercontent.com/OpenScore/Lieder/HEAD/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mscx); conferida com Mutopia (https://www.mutopiaproject.org/ftp/SchubertF/D839/SchubertF-D839_AveMaria/SchubertF-D839_AveMaria-a4.pdf)",
   "sourceLicense": "CC0-1.0",
-  "seconds": 152,
+  "seconds": 148,
   "key": {
    "tonic": 10,
    "minor": false
@@ -2333,10 +2554,10 @@
   "year": "1838",
   "category": "classicos",
   "curiosity": {
-   "pt": "É a sétima das treze peças das Cenas Infantis (Kinderszenen), escritas por Schumann em 1838.",
-   "en": "It is the seventh of the thirteen pieces in Scenes from Childhood (Kinderszenen), which Schumann wrote in 1838."
+   "pt": "Na Rússia, uma versão para coro toca todos os anos no minuto de silêncio do Dia da Vitória.",
+   "en": "In Russia, a choral version is played every year during the minute of silence on Victory Day."
   },
-  "source": "DCMLab (https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/HEAD/MS3/n07.mscx); conferida com Mutopia Project (transcrito do PDF) (https://www.mutopiaproject.org/ftp/SchumannR/O15/SchumannOp15No07/SchumannOp15No07-a4.pdf)",
+  "source": "DCMLab (https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/HEAD/MS3/n07.mscx); conferida com Mutopia (https://www.mutopiaproject.org/ftp/SchumannR/O15/SchumannOp15No07/SchumannOp15No07-a4.pdf)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
   "seconds": 142,
   "key": {
@@ -2356,10 +2577,10 @@
   "year": "1874",
   "category": "classicos",
   "curiosity": {
-   "pt": "O poema sinfônico nasceu de uma canção de Saint-Saëns sobre versos do poeta Henri Cazalis.",
-   "en": "Saint-Saëns first wrote it as a song for voice and piano, on a poem by Henri Cazalis."
+   "pt": "O xilofone imita ossos chacoalhando, e o violino solo tem uma corda afinada mais grave, para soar dissonante.",
+   "en": "The xylophone imitates rattling bones, and the solo violin has one string tuned lower, to sound dissonant."
   },
-  "source": "Le Concert (via web.archive.org) (https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/st-saens/166-stsaens-dansemacabre-00-lys.zip); conferida com Internet Archive (imagem, piano) (https://archive.org/details/31761041546243)",
+  "source": "Le Concert (https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/st-saens/166-stsaens-dansemacabre-00-lys.zip); conferida com Internet Archive (https://archive.org/details/31761041546243)",
   "sourceLicense": "CC-BY-NC-SA-3.0",
   "seconds": 173,
   "key": {
@@ -2379,12 +2600,12 @@
   "year": "1860",
   "category": "mundo",
   "curiosity": {
-   "pt": "Foi escrita em 1860 por Larionov e estreada em Saratov dentro de um espetáculo dele.",
-   "en": "Larionov wrote it in 1860, and it was first performed in Saratov as part of a show of his."
+   "pt": "Larionov a escreveu para um espetáculo de teatro, em Saratov, na Rússia.",
+   "en": "Larionov wrote it for a theatrical show in Saratov, Russia."
   },
   "source": "GitHub arnost/budovatel (https://raw.githubusercontent.com/arnost/budovatel/HEAD/noty/lylipond/Kalinka.ly); conferida com GitHub avnerdorman/abc-solfege-tool (https://raw.githubusercontent.com/avnerdorman/abc-solfege-tool/HEAD/songs/Kalinka_Em.abc)",
   "sourceLicense": "não declarada no repositório",
-  "seconds": 137,
+  "seconds": 139,
   "key": {
    "tonic": 7,
    "minor": true
@@ -2398,16 +2619,19 @@
    "pt": "Hava Nagila",
    "en": "Hava Nagila"
   },
-  "composer": "tradicional (adaptação atribuída a Idelsohn)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1918",
   "category": "mundo",
   "curiosity": {
-   "pt": "A melodia vem de um nigun hassídico e a canção foi montada em 1918 para celebrar a Declaração Balfour.",
-   "en": "The melody comes from a Hasidic nigun, and the song was put together in 1918 to celebrate the Balfour Declaration."
+   "pt": "A melodia era um nigun, canto religioso hassídico. A versão com letra em hebraico nasceu em Jerusalém, em 1918.",
+   "en": "The tune was a nigun, a Hasidic religious melody. The version with Hebrew words was born in Jerusalem in 1918."
   },
-  "source": "Wikipédia (en) (https://en.wikipedia.org/wiki/Hava_Nagila); conferida com Wikibooks (de) Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Hawa_nagila)",
+  "source": "Wikipedia (https://en.wikipedia.org/wiki/Hava_Nagila); conferida com Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Hawa_nagila)",
   "sourceLicense": "CC-BY-SA-4.0",
-  "seconds": 132,
+  "seconds": 133,
   "key": {
    "tonic": 7,
    "minor": true
@@ -2421,14 +2645,21 @@
    "pt": "Sakura Sakura",
    "en": "Sakura Sakura (Cherry Blossoms)"
   },
-  "composer": "tradicional japonesa",
-  "year": "período Edo",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "1888",
+  "country": {
+   "pt": "Japão",
+   "en": "Japan"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "É uma melodia urbana do período Edo, usando a escala pentatônica in.",
-   "en": "It is a city song from Japan's Edo period, and its melody uses the pentatonic scale known as the in scale."
+   "pt": "Não é tão antiga quanto parece: era canção das cidades no período Edo e foi publicada em 1888 para alunos de koto.",
+   "en": "It is not as ancient as it seems: it was a city song of the Edo period, and it was published in 1888 for koto students."
   },
-  "source": "Essen Folksong Collection (corpus do music21) (https://github.com/cuthbertLab/music21/blob/master/music21/corpus/essenFolksong/test0.abc); conferida com Wikipédia (zh) (https://zh.wikipedia.org/wiki/%E6%A8%B1%E8%8A%B1_%28%E6%B0%91%E8%B0%A3%29)",
+  "source": "Essen Folksong Collection (https://github.com/cuthbertLab/music21/blob/master/music21/corpus/essenFolksong/test0.abc); conferida com Wikipedia (https://zh.wikipedia.org/wiki/%E6%A8%B1%E8%8A%B1_%28%E6%B0%91%E8%B0%A3%29)",
   "sourceLicense": "uso acadêmico (coleção Essen)",
   "seconds": 163,
   "key": {
@@ -2448,12 +2679,12 @@
   "year": "1848",
   "category": "mundo",
   "curiosity": {
-   "pt": "Foster ganhou apenas 100 dólares pela canção, mas o sucesso fez dele um compositor profissional.",
-   "en": "Foster earned only 100 dollars from the song, but its success made him a professional songwriter."
+   "pt": "Foster ganhou só 100 dólares pela canção, que vendeu mais de 100 mil cópias da partitura.",
+   "en": "Foster earned just 100 dollars from the song, which sold more than 100,000 copies of sheet music."
   },
-  "source": "Wikipédia (fr) (https://fr.wikipedia.org/wiki/Oh%21_Susanna_%28chanson%29); conferida com Wikibooks (de) Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Oh_Susanna)",
+  "source": "Wikipedia (https://fr.wikipedia.org/wiki/Oh%21_Susanna_%28chanson%29); conferida com Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Oh_Susanna)",
   "sourceLicense": "CC-BY-SA-4.0",
-  "seconds": 107,
+  "seconds": 109,
   "key": {
    "tonic": 7,
    "minor": false
@@ -2467,14 +2698,21 @@
    "pt": "Londonderry Air",
    "en": "Londonderry Air"
   },
-  "composer": "tradicional irlandesa",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
   "year": "1855",
+  "country": {
+   "pt": "Irlanda",
+   "en": "Ireland"
+  },
   "category": "mundo",
   "curiosity": {
-   "pt": "A melodia foi publicada em 1855, recolhida por Jane Ross em Limavady.",
-   "en": "The tune was published in 1855, after Jane Ross collected it in Limavady, in the north of Ireland."
+   "pt": "A irlandesa Jane Ross recolheu a melodia em Limavady. Mais tarde, ela ganhou a letra de “Danny Boy”.",
+   "en": "Jane Ross collected the tune in Limavady, in the north of Ireland. Later, it was given the words of “Danny Boy”."
   },
-  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Kl/Traditional/Londonderry%20Air/traditional_londonderry_air.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/Londonderry_Air)",
+  "source": "GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Kl/Traditional/Londonderry%20Air/traditional_londonderry_air.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/Londonderry_Air)",
   "sourceLicense": "não declarada no repositório",
   "seconds": 145,
   "key": {
@@ -2490,14 +2728,17 @@
    "pt": "Drunken Sailor",
    "en": "Drunken Sailor"
   },
-  "composer": "tradicional (canto de trabalho naval)",
-  "year": "década de 1830",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "year": "1839",
   "category": "mundo",
   "curiosity": {
-   "pt": "Já era cantada em navios pelo menos desde a década de 1830.",
-   "en": "It has been sung aboard ships since at least the 1830s."
+   "pt": "Marinheiros a cantavam para puxar cabos juntos. O registro mais antigo é de uma viagem de baleeiro, em 1839.",
+   "en": "Sailors sang it while hauling ropes together. The oldest record is from a whaling voyage in 1839."
   },
-  "source": "Wikibooks (de) Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_What_shall_we_do_with_the_drunken_sailor); conferida com Wikipédia (fr) (https://fr.wikipedia.org/wiki/Drunken_Sailor)",
+  "source": "Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_What_shall_we_do_with_the_drunken_sailor); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Drunken_Sailor)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 111,
   "key": {

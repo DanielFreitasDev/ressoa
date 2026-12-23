@@ -63,7 +63,11 @@ def monta() -> Arranjo:
     f = Fonte("031-valsa-das-flores")
     p = Partitura(f)
     a = Arranjo(31, "valsa-das-flores", "Valsa das Flores", "Waltz of the Flowers", "classicos", tom=(2, False), formula=(3, 4), bpm=172, fonte=f,
-                curiosidade_en="In the ballet, the waltz is usually followed by the grand pas de deux.")
+                compositor=("Piotr Ilitch Tchaikovsky", "Pyotr Ilyich Tchaikovsky"), ano="1892",
+                curiosidade="A valsa foi ouvida em concerto antes do balé: a suíte estreou em março de 1892, e quase todos os números "
+                            "foram bisados.",
+                curiosidade_en="The waltz was heard in concert before the ballet: the suite premiered in March 1892, and almost every "
+                               "number was encored.")
     a.fim = c(FIM)
     a.faixa("MELODY", "violin", "Violinos", pan=-0.2, reverb=0.3)
     trompas = a.faixa("COUNTER", "horn", "Trompas", nivel=7, gainDb=2, pan=0.3, reverb=0.35)

@@ -15,6 +15,8 @@ VOLTA = 16  # o tema, da anacruse ao fim da casa 1, toca duas vezes
 def monta() -> Arranjo:
     f = Fonte("008-rondo-alla-turca")
     a = Arranjo(8, "rondo-alla-turca", "Rondo alla Turca", "Rondo alla Turca", "classicos", tom=(9, True), formula=(1, 4), bpm=126, fonte=f,
+                compositor="Wolfgang Amadeus Mozart", ano="c. 1783",
+                curiosidade="O apelido vem do refrão, que imita as bandas militares turcas dos janízaros.",
                 curiosidade_en="The nickname comes from the refrain, which imitates the Turkish military bands of the Janissaries.")
     trechos = [(0, VOLTA, 0), (0, f.fim, VOLTA)]
     c = lambda compasso, t=0: VOLTA + f.compasso(compasso) + F(t)  # compasso da obra, já no tempo da música

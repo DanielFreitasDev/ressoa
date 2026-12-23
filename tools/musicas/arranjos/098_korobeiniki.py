@@ -37,7 +37,11 @@ def tremulo(sons: list[Som], figura: F = F(1, 4)) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("098-korobeiniki")
     a = Arranjo(98, "korobeiniki", "Korobeiniki", "Korobeiniki", "mundo", tom=(2, True), formula=(4, 4), bpm=132, fonte=f,
-                curiosidade_en="Outside Russia the song is known as the theme of the video game Tetris.")
+                ano="1861", pais=("Rússia", "Russia"),
+                curiosidade="Fora da Rússia, ficou famosa como o tema do jogo Tetris. A letra vem de um poema de Nikolai Nekrasov, de "
+                            "1861.",
+                curiosidade_en="Outside Russia, it is famous as the theme of the game Tetris. The words come from an 1861 poem by "
+                               "Nikolay Nekrasov.")
     p = [2 * BARRA + k * PARTE for k in range(8)]
     coda = p[7]
     a.fim = coda + 3 * BARRA

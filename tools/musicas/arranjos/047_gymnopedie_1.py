@@ -19,7 +19,11 @@ def monta() -> Arranjo:
     f = Fonte("047-gymnopedie-1")
     inteira = Fonte("047-gymnopedie-1", "a.ly")
     a = Arranjo(47, "gymnopedie-1", "Gymnopédie nº 1", "Gymnopédie No. 1", "classicos", tom=(2, False), formula=(3, 4), bpm=74, fonte=f,
-                curiosidade_en="In 1897 Debussy orchestrated the first and third Gymnopédies and swapped their numbers.")
+                compositor="Erik Satie", ano="1888",
+                curiosidade="Debussy orquestrou a primeira e a terceira Gymnopédies em 1897. Ao publicá-las, trocou os números: a "
+                            "primeira virou terceira.",
+                curiosidade_en="Debussy orchestrated the first and third Gymnopédies in 1897. When he published them, he swapped the "
+                               "numbers: the first became the third.")
     volta = f.compasso(40)  # a segunda volta começa onde acaba o c. 39
     um = lambda n, t=0: f.compasso(n) + F(t)
     dois = lambda n, t=0: volta + (f.compasso(n) - f.compasso(13) if n < 40 else f.compasso(n) - f.compasso(40) + 19 * COMPASSO) + F(t)

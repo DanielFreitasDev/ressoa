@@ -143,7 +143,7 @@ private fun SongRow(
             number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow, color = Ressoa.material.resting,
             textAlign = TextAlign.End, maxLines = 1,
         )
-        TwoLines(song.title.get(english), detail(song), Modifier.weight(1f).padding(start = 12.dp, end = 10.dp))
+        TwoLines(song.title.get(english), detail(song, english), Modifier.weight(1f).padding(start = 12.dp, end = 10.dp))
         Contour(remember(song) { song.contour() }, Modifier.size(if (big) 56.dp else 84.dp, 28.dp), 2.2.dp, progress)
         FavoriteStar(favorite, onFavorite)
     }
@@ -187,14 +187,11 @@ internal fun TwoLines(title: String, detail: String, modifier: Modifier) {
     }
 }
 
-/** Compositor e ano; nas eletrônicas, também o andamento, que é como quem dança escolhe. */
+/** Autor, país e ano; nas eletrônicas, também o andamento, que é como quem dança escolhe. */
 @Composable
-internal fun detail(song: CatalogSong): String = when {
-    song.bpm > 0 -> stringResource(R.string.songs_detail_electronic, song.composer, styleName(song.style), song.bpm)
-    // "Tradicional brasileiro" já diz que não se sabe quando nasceu.
-    "tradicional" in song.year -> song.composer
-    else -> stringResource(R.string.songs_detail, song.composer, song.year)
-}
+internal fun detail(song: CatalogSong, english: Boolean): String =
+    if (song.bpm > 0) stringResource(R.string.songs_detail_electronic, song.composer.get(english), styleName(song.style), song.bpm)
+    else song.credit(english)
 
 @Composable
 internal fun FavoriteStar(on: Boolean, onChange: () -> Unit, modifier: Modifier = Modifier) {

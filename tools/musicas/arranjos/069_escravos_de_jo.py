@@ -48,6 +48,8 @@ def monta() -> Arranjo:
     f = Fonte("069-escravos-de-jo")
     a = Arranjo(69, "escravos-de-jo", "Escravos de Jó", "Escravos de Jó (Job's Slaves, a stone-passing game)", "brasil-infantil",
                 tom=(10, False), formula=(2, 4), bpm=101, fonte=f,
+                pais=("Brasil", "Brazil"),
+                curiosidade="Villa-Lobos harmonizou esta cantiga no seu Guia Prático, nos anos 1930.",
                 curiosidade_en="Villa-Lobos harmonized this song in his Guia Prático (Practical Guide), in the 1930s.")
     um = 4 * BARRA
     dois = um + RODADA

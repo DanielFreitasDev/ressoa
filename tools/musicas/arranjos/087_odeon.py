@@ -60,7 +60,9 @@ def no_grave(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f, tema = Fonte("087-odeon"), Fonte("087-odeon", "b.abc")
     a = Arranjo(87, "odeon", "Odeon", "Odeon", "brasil", tom=(1, True), formula=(1, 4), bpm=75, fonte=f,
-                curiosidade_en="The title honors the Cine Odeon in Rio de Janeiro, where Nazareth played the piano in the waiting room.")
+                compositor="Ernesto Nazareth", ano="1909",
+                curiosidade="O título homenageia o Cinema Odeon, no Rio, onde Nazareth tocava piano na sala de espera.",
+                curiosidade_en="The title honors the Cinema Odeon in Rio de Janeiro, where Nazareth played the piano in the waiting room.")
     a.formula(UM, 2, 4)
     em = lambda k: UM + BARRA * k
     A1, B, A2, T1, T2, A3, FIM = (em(k) for k in (0, 16, 32, 48, 64, 80, 95))

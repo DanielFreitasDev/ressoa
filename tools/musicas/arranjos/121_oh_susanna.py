@@ -38,7 +38,9 @@ NO_SOL = "-:1 71:1/2 69:1/2 67:1/2 64:1/2 62:1"
 def monta() -> Arranjo:
     fa, fb = Fonte("121-oh-susanna"), Fonte("121-oh-susanna", "b.ly")
     a = Arranjo(121, "oh-susanna", "Oh! Susanna", "Oh! Susanna", "mundo", tom=(7, False), formula=(4, 4), bpm=186, fonte=fa,
-                curiosidade_en="Foster earned only 100 dollars from the song, but its success made him a professional songwriter.")
+                compositor="Stephen Foster", ano="1848",
+                curiosidade="Foster ganhou só 100 dólares pela canção, que vendeu mais de 100 mil cópias da partitura.",
+                curiosidade_en="Foster earned just 100 dollars from the song, which sold more than 100,000 copies of sheet music.")
     um, dois = 4 * BARRA, 20 * BARRA
     sala = 36 * BARRA
     tres = sala + 32  # 16 compassos de 2/4

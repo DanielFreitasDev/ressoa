@@ -49,7 +49,11 @@ def tremula(alturas: tuple[int, ...], de: F, ate: F, passo: F, de_forca: int = 0
 def monta() -> Arranjo:
     f = Fonte("086-o-guarani")
     a = Arranjo(86, "o-guarani", "O Guarani (abertura)", "Il Guarany (Overture)", "brasil", tom=(9, False), formula=(4, 4), bpm=66, fonte=f,
-                curiosidade_en="Generations of Brazilians know this overture as the opening of the national radio program A Voz do Brasil.")
+                compositor="Carlos Gomes", ano="1870",
+                curiosidade="A abertura de O Guarani ficou conhecida de gerações de brasileiros por abrir o programa de rádio A Voz do "
+                            "Brasil.",
+                curiosidade_en="Generations of Brazilians know this overture as the opening of the national radio program A Voz do "
+                               "Brasil.")
     c = f.compasso
     em = lambda k: BARRA * k
     CANTO_1, CANTO_2, VOLTA, CODA = em(8), em(24), em(45), em(49)

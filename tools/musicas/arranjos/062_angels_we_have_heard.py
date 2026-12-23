@@ -19,7 +19,9 @@ def monta() -> Arranjo:
     f = Fonte("062-angels-we-have-heard")
     a = Arranjo(62, "angels-we-have-heard", "Angels We Have Heard on High (Les Anges dans nos campagnes)",
                 "Angels We Have Heard on High (Les Anges dans nos campagnes)", "natal", tom=(5, False), formula=(4, 4), bpm=114, fonte=f,
-                curiosidade_en="The oldest known publication of the carol as Les Anges dans nos campagnes, with words and music, dates from 1842.")
+                ano="1842", pais=("França", "France"),
+                curiosidade="A publicação mais antiga que se conhece, com letra e música, é francesa e de 1842.",
+                curiosidade_en="The oldest known publication with words and music is French and dates from 1842.")
     um = 2 * C
     dois = um + VOLTA
     ultimo = dois + VOLTA

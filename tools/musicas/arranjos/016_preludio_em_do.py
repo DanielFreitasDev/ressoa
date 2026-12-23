@@ -20,7 +20,9 @@ FIM = c(37)
 def monta() -> Arranjo:
     f = Fonte("016-preludio-em-do")
     a = Arranjo(16, "preludio-em-do", "Prelúdio em Dó", "Prelude in C", "classicos", tom=(0, False), formula=(4, 4), bpm=67, fonte=f,
-                curiosidade_en="It is the opening piece of Book One of The Well-Tempered Clavier.")
+                compositor="Johann Sebastian Bach", ano="1722",
+                curiosidade="Mais de um século depois, Charles Gounod compôs a sua Ave Maria por cima deste prelúdio.",
+                curiosidade_en="More than a century later, Charles Gounod composed his Ave Maria on top of this prelude.")
     a.fim = FIM
     a.faixa("MELODY", "harp", "Harpa, mão direita", pan=0.1, reverb=0.45)
     tenor = a.faixa("HARMONY", "harp", "Harpa, mão esquerda", nivel=6, pan=-0.1, reverb=0.45)

@@ -25,7 +25,10 @@ def monta() -> Arranjo:
     f = Fonte("077-boi-da-cara-preta")
     a = Arranjo(77, "boi-da-cara-preta", "Boi da Cara Preta", "Boi da Cara Preta (Brazilian lullaby)", "brasil-infantil",
                 tom=(10, False), formula=(2, 4), bpm=80, fonte=f,
-                curiosidade_en="The folklorist and composer Aloysio de Alencar Pinto harmonized this melody in a series of 17 Brazilian lullabies.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Dorival Caymmi aproveitou o boi da cara preta em “Acalanto”, canção que fez para ninar a filha Nana.",
+                curiosidade_en="The songwriter Dorival Caymmi borrowed the black-faced ox for “Acalanto”, the lullaby he wrote for his "
+                               "daughter Nana.")
     um = 2 * BARRA
     dois = um + VOLTA
     eco = dois + VOLTA

@@ -20,6 +20,8 @@ def monta() -> Arranjo:
     f = Fonte("002-ode-a-alegria")
     b = Fonte("002-ode-a-alegria", "b.ly")
     a = Arranjo(2, "ode-a-alegria", "Ode à Alegria", "Ode to Joy", "classicos", tom=(2, False), formula=(4, 4), bpm=126, fonte=f,
+                compositor="Ludwig van Beethoven", ano="1824",
+                curiosidade="A melodia foi adotada como Hino da Europa em 1972 pelo Conselho da Europa.",
                 curiosidade_en="The Council of Europe adopted the melody as the Anthem of Europe in 1972.")
     graves, violas, violinos, todos = (F(VOLTA * k) for k in range(4))
     de_novo = todos + VOLTA  # segunda metade do tema outra vez, como na sinfonia

@@ -35,7 +35,9 @@ def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("124-drunken-sailor")
     a = Arranjo(124, "drunken-sailor", "Drunken Sailor", "Drunken Sailor", "mundo", tom=(2, True), formula=(4, 4), bpm=104, fonte=f,
-                curiosidade_en="It has been sung aboard ships since at least the 1830s.")
+                ano="1839",
+                curiosidade="Marinheiros a cantavam para puxar cabos juntos. O registro mais antigo é de uma viagem de baleeiro, em 1839.",
+                curiosidade_en="Sailors sang it while hauling ropes together. The oldest record is from a whaling voyage in 1839.")
     v = [2 * BARRA + k * VOLTA for k in range(6)]
     coda = v[5] + VOLTA
     a.fim = coda + 2 * BARRA

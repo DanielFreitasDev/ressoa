@@ -27,6 +27,9 @@ def aqui(k: int) -> int:
 def monta() -> Arranjo:
     f = Fonte("049-novo-mundo")
     a = Arranjo(49, "novo-mundo", "Sinfonia do Novo Mundo, 4º movimento", "New World Symphony, 4th movement", "classicos", tom=(4, True), formula=(4, 4), bpm=152, fonte=f,
+                compositor="Antonín Dvořák", ano="1893",
+                curiosidade="O astronauta Neil Armstrong levou uma gravação desta sinfonia na missão Apollo 11, a primeira a pousar na "
+                            "Lua.",
                 curiosidade_en="Neil Armstrong took a recording of this symphony on Apollo 11, the first mission to land on the Moon.")
     a.fim = c(aqui(349))
     tema = a.faixa("MELODY", "string-ensemble", "Violinos I e o tema", pan=-0.1, reverb=0.3, gainDb=1.0)

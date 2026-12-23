@@ -41,6 +41,8 @@ def monta() -> Arranjo:
     f, canto = Fonte("045-sonho-de-amor", "a.abc"), Fonte("045-sonho-de-amor")
     a = Arranjo(45, "sonho-de-amor", "Sonho de Amor (Liebestraum nº 3)", "Liebestraum No. 3 (Dream of Love)", "classicos", tom=(8, False),
                 formula=(1, 4), bpm=116, fonte=f,
+                compositor="Franz Liszt", ano="1850",
+                curiosidade="A peça nasceu de uma canção sobre o poema \"O lieb, so lang du lieben kannst\", de Ferdinand Freiligrath.",
                 curiosidade_en="The piece grew out of a song on the poem \"O lieb, so lang du lieben kannst\" by Ferdinand Freiligrath.")
     a.formula(F(1), 6, 4)
     a.fim = c(89)

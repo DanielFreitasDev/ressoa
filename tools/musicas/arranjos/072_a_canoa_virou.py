@@ -22,7 +22,10 @@ def monta() -> Arranjo:
     f = Fonte("072-a-canoa-virou")
     a = Arranjo(72, "a-canoa-virou", "A Canoa Virou", "A Canoa Virou (The Canoe Tipped Over)", "brasil-infantil",
                 tom=(TOM, False), formula=(2, 4), bpm=102, fonte=f,
-                curiosidade_en="In this ring game, a child's name is slipped into the lyrics as the one who didn't know how to row.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Na brincadeira de roda, a criança que tem o nome cantado vira de costas para o centro, até a roda toda "
+                            "virar.",
+                curiosidade_en="In the ring game, the child whose name is sung turns to face outwards, until the whole circle has turned.")
     um = 2 * BARRA
     refrao = 7 * BARRA  # a estrofe tem sete compassos; no oitavo, "Siri pra cá"
     dois = um + 16 * BARRA

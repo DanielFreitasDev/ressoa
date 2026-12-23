@@ -32,7 +32,11 @@ def monta() -> Arranjo:
     f = Fonte("042-marcha-nupcial")
     a = Arranjo(42, "marcha-nupcial", "Marcha Nupcial (Sonho de uma Noite de Verão)", "Wedding March (A Midsummer Night's Dream)", "classicos", tom=(0, False),
                 formula=(4, 4), bpm=132, fonte=f,
-                curiosidade_en="The march became a wedding favorite after Queen Victoria's daughter, Princess Victoria, chose it for her own wedding in 1858.")
+                compositor="Felix Mendelssohn", ano="1842",
+                curiosidade="A marcha ficou popular em casamentos depois que a princesa Vitória, filha da rainha Vitória, a escolheu "
+                            "para o seu, em 1858.",
+                curiosidade_en="The march became a wedding favorite after Queen Victoria's daughter, Princess Victoria, chose it for her "
+                               "own wedding in 1858.")
     a.fim = BARRA * 83
     a.faixa("MELODY", "pipe-organ", "Órgão, teclado de cima", nivel=2, reverb=0.35)
     manual = a.faixa("HARMONY", "pipe-organ", "Órgão, teclado de baixo", nivel=0, pan=-0.1, reverb=0.35)

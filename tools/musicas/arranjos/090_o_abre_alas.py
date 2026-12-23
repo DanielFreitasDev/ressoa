@@ -27,7 +27,9 @@ def le(texto: str) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("090-o-abre-alas")
     a = Arranjo(90, "o-abre-alas", "Ó Abre Alas", "Ó Abre Alas (Make Way)", "brasil", tom=(9, True), formula=(2, 4), bpm=120, fonte=f,
-                curiosidade_en="Written in 1899 for the Rosa de Ouro carnival group, it is considered the first carnival march.")
+                compositor="Chiquinha Gonzaga", ano="1899",
+                curiosidade="Feita para o cordão Rosa de Ouro, é considerada a primeira marcha de carnaval da história.",
+                curiosidade_en="Written for a carnival group called Rosa de Ouro, it is considered the first carnival march in history.")
     em = lambda k: BARRA * k
     c = f.compasso
     V1, V2, PONTE_1, V3, PONTE_2, V4, FIM = em(4), em(20), em(36), em(40), em(56), em(60), em(76)

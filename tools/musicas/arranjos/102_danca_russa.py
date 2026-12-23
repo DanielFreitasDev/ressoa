@@ -29,7 +29,10 @@ def c(k: int, tempo=0) -> F:
 def monta() -> Arranjo:
     f, orquestra = Fonte("102-danca-russa"), Fonte("102-danca-russa", "b.abc")
     a = Arranjo(102, "danca-russa", "Dança Russa (Trepak)", "Russian Dance (Trepak)", "classicos", tom=(7, False), formula=(2, 4), bpm=156, fonte=f,
-                curiosidade_en="The trepak is a Russian and Ukrainian folk dance.")
+                compositor=("Piotr Ilitch Tchaikovsky", "Pyotr Ilyich Tchaikovsky"), ano="1892",
+                curiosidade="O trepak é uma dança popular russa e ucraniana. Em muitas montagens do balé, quem o dança são bengalas "
+                            "doces.",
+                curiosidade_en="The trepak is a Russian and Ukrainian folk dance. In many stagings of the ballet, candy canes dance it.")
     a.fim = c(86)
     a.faixa("MELODY", "violin", "Violinos", gainDb=1, pan=-0.2, reverb=0.2)
     flauta = a.faixa("COUNTER", "flute", "Flautas", nivel=5, pan=-0.4, reverb=0.25)

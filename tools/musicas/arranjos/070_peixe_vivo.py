@@ -34,7 +34,11 @@ def monta() -> Arranjo:
     f = Fonte("070-peixe-vivo")
     a = Arranjo(70, "peixe-vivo", "Peixe Vivo", "Peixe Vivo (Living Fish)", "brasil-infantil",
                 tom=(7, False), formula=(2, 4), bpm=102, fonte=f,
-                curiosidade_en="“Peixe Vivo” is the folk song that marked the life of the Brazilian president Juscelino Kubitschek.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Em 1976, a multidão cantou Peixe Vivo no enterro de Juscelino Kubitschek, em Brasília. Era a música que o "
+                            "identificava.",
+                curiosidade_en="In 1976, the crowd sang Peixe Vivo at the funeral of former president Juscelino Kubitschek, in Brasília. "
+                               "It was the song people linked with him.")
     um = 2 * BARRA
     refrao = um + 8 * BARRA
     dois = refrao + 9 * BARRA

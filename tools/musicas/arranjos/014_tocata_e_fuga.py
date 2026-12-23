@@ -32,7 +32,10 @@ def monta() -> Arranjo:
     # O leitor junta as fusas mais rápidas do MIDI; nestes dois lugares a linha vem da outra edição, que as escreve por extenso.
     exata = Fonte("014-tocata-e-fuga", "b.krn")
     a = Arranjo(14, "tocata-e-fuga", "Tocata e Fuga em Ré menor", "Toccata and Fugue in D minor", "classicos", tom=(2, True), formula=(4, 4),
-                bpm=24, fonte=f, curiosidade_en="Since the 1980s, some scholars have disputed that Bach wrote this piece.")
+                bpm=24, fonte=f, compositor="Johann Sebastian Bach", ano="c. 1704",
+                curiosidade="Em 1981, o musicólogo Peter Williams pôs em dúvida se a obra é mesmo de Bach. O debate continua até hoje.",
+                curiosidade_en="In 1981, the musicologist Peter Williams questioned whether Bach really wrote this piece. The debate is "
+                               "still open.")
     a.fim = FIM
     a.mestre = {"reverbSize": 0.9, "reverbDamp": 0.35}
     a.faixa("MELODY", "pipe-organ", "Órgão, primeiro teclado", reverb=0.4)

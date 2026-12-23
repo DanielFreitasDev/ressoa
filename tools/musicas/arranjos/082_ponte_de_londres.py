@@ -35,7 +35,10 @@ def monta() -> Arranjo:
     f = Fonte("082-ponte-de-londres")
     a = Arranjo(82, "ponte-de-londres", "A Ponte de Londres", "London Bridge Is Falling Down", "mundo-infantil", tom=(0, False),
                 formula=(4, 4), bpm=126, fonte=f,
-                curiosidade_en="The modern melody was first recorded only in the late 19th century, though the game may date back to the late Middle Ages.")
+                ano="1879", pais=("Inglaterra", "England"),
+                curiosidade="A melodia de hoje só foi registrada em 1879, embora a brincadeira possa vir do fim da Idade Média.",
+                curiosidade_en="Today's tune was first recorded in print only in 1879, though the game may go back to the late Middle "
+                               "Ages.")
     um, dois = 2 * BARRA, 10 * BARRA
     queda, tres = 18 * BARRA, 20 * BARRA
     coda = tres + 8 * BARRA

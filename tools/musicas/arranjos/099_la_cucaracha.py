@@ -37,7 +37,9 @@ def frase(texto: str, em: F, forca: int = 0) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("099-la-cucaracha")
     a = Arranjo(99, "la-cucaracha", "La Cucaracha", "La Cucaracha", "mundo", tom=(2, False), formula=(4, 4), bpm=150, fonte=f,
-                curiosidade_en="It has Spanish origins, but it became famous during the Mexican Revolution, in the 1910s.")
+                pais=("México", "Mexico"),
+                curiosidade="A canção tem origem espanhola, mas ficou famosa na Revolução Mexicana, na década de 1910.",
+                curiosidade_en="The song has Spanish origins, but it became famous during the Mexican Revolution, in the 1910s.")
     p = [2 * BARRA + k * PARTE for k in range(8)]
     ordem = "RRVRVRR"
     coda = p[7]

@@ -55,7 +55,9 @@ def harpejo(sons: list[Som], trechos: list[tuple[F, F]], base: int, teto: int) -
 def monta() -> Arranjo:
     f = Fonte("029-lago-dos-cisnes")
     a = Arranjo(29, "lago-dos-cisnes", "O Lago dos Cisnes (Cena, Ato II)", "Swan Lake (Scene, Act II)", "classicos", tom=(11, True),
-                formula=(4, 4), bpm=82, fonte=f, curiosidade_en="The ballet premiered at the Bolshoi Theatre in Moscow in 1877.")
+                formula=(4, 4), bpm=82, fonte=f, compositor=("Piotr Ilitch Tchaikovsky", "Pyotr Ilyich Tchaikovsky"), ano="1876",
+                curiosidade="O balé estreou no Teatro Bolshoi, em Moscou, em 1877.",
+                curiosidade_en="The ballet premiered at the Bolshoi Theatre in Moscow in 1877.")
     a.fim = c(71)
     a.faixa("MELODY", "oboe", "Oboé", pan=-0.05, reverb=0.35)
     violinos = a.faixa("COUNTER", "violin", "Violinos", nivel=4, pan=-0.35, reverb=0.35)

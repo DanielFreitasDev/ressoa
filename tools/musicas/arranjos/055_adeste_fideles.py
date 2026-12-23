@@ -24,7 +24,11 @@ def monta() -> Arranjo:
     f = Fonte("055-adeste-fideles")
     a = Arranjo(55, "adeste-fideles", "Adeste Fideles", "O Come, All Ye Faithful (Adeste Fideles)", "natal", tom=(9, False), formula=(4, 4),
                 bpm=98, fonte=f,
-                curiosidade_en="The oldest known manuscript copy of the hymn is attributed to John Francis Wade, an English copyist living in France.")
+                compositor="John Francis Wade", ano="c. 1743",
+                curiosidade="Os manuscritos mais antigos do hino têm a assinatura de John Francis Wade, inglês que vivia de copiar "
+                            "partituras na França.",
+                curiosidade_en="The oldest known manuscripts of the hymn are signed by John Francis Wade, an Englishman who made a "
+                               "living copying music in France.")
     segunda = VOLTA                          # quanto somar ao tempo da partitura na segunda volta
     ultimo = CANTO + 2 * VOLTA - REFRAO      # e no refrão final
     final = ultimo + 80

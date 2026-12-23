@@ -15,7 +15,9 @@ def monta() -> Arranjo:
     f = Fonte("104-pompa-e-circunstancia")
     a = Arranjo(104, "pompa-e-circunstancia", "Pompa e Circunstância nº 1 (trio)", "Pomp and Circumstance March No. 1 (trio)", "classicos",
                 tom=(7, False), formula=(2, 4), bpm=84, fonte=f,
-                curiosidade_en="In the United States, the slow section of March No. 1 is the traditional entrance music at graduation ceremonies.")
+                compositor="Edward Elgar", ano="1901",
+                curiosidade="Nos Estados Unidos, este trecho é a música tradicional de entrada nas formaturas.",
+                curiosidade_en="In the United States, this section is the traditional entrance music at graduation ceremonies.")
     c = f.compasso
     escada = c(118) - c(76)  # onde a escada cromática entra na música
     salto = escada - c(219)

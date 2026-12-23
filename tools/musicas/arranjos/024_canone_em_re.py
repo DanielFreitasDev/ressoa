@@ -28,7 +28,11 @@ def prende(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("024-canone-em-re")
     a = Arranjo(24, "canone-em-re", "Cânone em Ré", "Canon in D", "classicos", tom=(2, False), formula=(4, 4), bpm=60, fonte=f,
-                curiosidade_en="A 1968 recording by Jean-François Paillard's chamber orchestra helped make the Canon famous.")
+                compositor="Johann Pachelbel", ano="1680–1706",
+                curiosidade="O Cânone ficou esquecido por séculos. A fama veio com uma gravação de 1968, da orquestra de Jean-François "
+                            "Paillard.",
+                curiosidade_en="The Canon was forgotten for centuries. Fame came with a 1968 recording by Jean-François Paillard's "
+                               "chamber orchestra.")
     a.fim = c(36)
     a.faixa("MELODY", "violin", "Violino I", pan=-0.35, reverb=0.3)
     segundo = a.faixa("COUNTER", "violin", "Violino II", nivel=7, pan=0.35, reverb=0.3)

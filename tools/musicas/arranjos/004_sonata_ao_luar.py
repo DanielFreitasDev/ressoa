@@ -17,6 +17,8 @@ def monta() -> Arranjo:
     f = Fonte("004-sonata-ao-luar")
     a = Arranjo(4, "sonata-ao-luar", "Sonata ao Luar, 1º movimento", "Moonlight Sonata, 1st movement", "classicos", tom=(1, True),
                 formula=(2, 2), bpm=54, fonte=f,
+                compositor="Ludwig van Beethoven", ano="1801",
+                curiosidade="O apelido \"ao Luar\" não é de Beethoven: vem de uma imagem usada pelo crítico e poeta Ludwig Rellstab.",
                 curiosidade_en="The nickname isn't Beethoven's: it comes from an image used by the critic and poet Ludwig Rellstab.")
     trechos = [(f.compasso(1), f.compasso(29), 0), (f.compasso(60), f.fim, CORTE)]
     a.fim = F(CORTE) + f.fim - f.compasso(60)

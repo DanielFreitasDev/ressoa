@@ -32,7 +32,10 @@ def desfia(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("012-rainha-da-noite")
     a = Arranjo(12, "rainha-da-noite", "Ária da Rainha da Noite", "Queen of the Night Aria (Der Hölle Rache)", "classicos", tom=(2, True), formula=(4, 4), bpm=144,
-                fonte=f, curiosidade_en="The aria is famous for taking the soprano up to a very high F (F6).")
+                fonte=f, compositor="Wolfgang Amadeus Mozart", ano="1791",
+                curiosidade="Mozart escreveu a ária sob medida para a cunhada, Josepha Hofer, que alcançava notas agudíssimas, até o F6.",
+                curiosidade_en="Mozart tailored the aria to his sister-in-law, Josepha Hofer, who could sing extremely high notes, up to "
+                               "F6.")
     a.fim = c(100)
     voz = a.faixa("MELODY", "flute", "Flauta, a voz da rainha", reverb=0.25, gainDb=2.0)
     violinos = a.faixa("COUNTER", "string-ensemble", "Violinos I", nivel=-1, pan=-0.35, reverb=0.25)

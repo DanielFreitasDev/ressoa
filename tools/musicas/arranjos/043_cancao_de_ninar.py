@@ -38,7 +38,9 @@ def le_harmonia(sons: list[Som], trechos: list[tuple]) -> list[tuple[F, Acorde]]
 def monta() -> Arranjo:
     f = Fonte("043-cancao-de-ninar")
     a = Arranjo(43, "cancao-de-ninar", "Canção de Ninar (Wiegenlied)", "Brahms's Lullaby (Wiegenlied)", "classicos", tom=(3, False), formula=(3, 4), bpm=78,
-                fonte=f, curiosidade_en="Brahms wrote the song in 1868 and dedicated it to Bertha Faber to celebrate the birth of her second son.")
+                fonte=f, compositor="Johannes Brahms", ano="1868",
+                curiosidade="Brahms compôs a canção em 1868 e a dedicou a Bertha Faber pelo nascimento do segundo filho dela.",
+                curiosidade_en="Brahms wrote the song in 1868 and dedicated it to Bertha Faber to celebrate the birth of her second son.")
     a.fim = BARRA * 45
     a.faixa("MELODY", "viola", "Viola", nivel=2, reverb=0.3)
     harpa = a.faixa("ARPEGGIO", "harp", "Harpa", nivel=3, pan=-0.25, reverb=0.3)

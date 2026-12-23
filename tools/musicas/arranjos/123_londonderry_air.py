@@ -21,7 +21,10 @@ COLORIDA = ("G G7/F | C/E Am7 | G/D Em7 | A7 D7 | G G7/F | C/E D7 | G/D D7 | G |
 def monta() -> Arranjo:
     f = Fonte("123-londonderry-air")
     a = Arranjo(123, "londonderry-air", "Londonderry Air", "Londonderry Air", "mundo", tom=(5, False), formula=(4, 4), bpm=66, fonte=f,
-                curiosidade_en="The tune was published in 1855, after Jane Ross collected it in Limavady, in the north of Ireland.")
+                ano="1855", pais=("Irlanda", "Ireland"),
+                curiosidade="A irlandesa Jane Ross recolheu a melodia em Limavady. Mais tarde, ela ganhou a letra de “Danny Boy”.",
+                curiosidade_en="Jane Ross collected the tune in Limavady, in the north of Ireland. Later, it was given the words of "
+                               "“Danny Boy”.")
     c = lambda n: ANACRUSE + 4 * (n - 1)  # as barras do arquivo ficam deslocadas pela anacruse
     um = 2 * BARRA
     ponte = um + 16 * BARRA

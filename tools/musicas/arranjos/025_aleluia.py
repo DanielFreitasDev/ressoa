@@ -22,6 +22,8 @@ def b(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("025-aleluia")
     a = Arranjo(25, "aleluia", "Aleluia (O Messias)", "Hallelujah Chorus (Messiah)", "classicos", tom=(2, False), formula=(4, 4), bpm=118, fonte=f,
+                compositor=("Georg Friedrich Händel", "George Frideric Handel"), ano="1741",
+                curiosidade="Händel compôs a música de O Messias inteiro em 24 dias, e a estreia foi em Dublin, em 1742.",
                 curiosidade_en="Handel wrote the music for the whole of Messiah in 24 days, and it was first performed in Dublin in 1742.")
     a.fim = b(95)
     mel = a.faixa("MELODY", "synth-choir", "Sopranos", pan=-0.1, reverb=0.4)

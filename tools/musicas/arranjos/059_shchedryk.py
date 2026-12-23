@@ -18,7 +18,9 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("059-shchedryk")
     a = Arranjo(59, "shchedryk", "Shchedryk (Carol of the Bells)", "Shchedryk (Carol of the Bells)", "natal", tom=(7, True), formula=(3, 4),
-                bpm=158, fonte=f, curiosidade_en="Leontovych built the whole piece on a motif of just four notes.")
+                bpm=158, fonte=f, compositor="Mykola Leontovych", ano="1916",
+                curiosidade="Leontovych construiu toda a peça sobre um motivo de apenas quatro notas.",
+                curiosidade_en="Leontovych built the whole piece on a motif of just four notes.")
     a.fim = c(70)
 
     a.faixa("MELODY", "violin", "Violino", reverb=0.35)

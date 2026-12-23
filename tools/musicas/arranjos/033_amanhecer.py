@@ -23,7 +23,11 @@ def c(k: int, tempo=0) -> F:
 def monta() -> Arranjo:
     f = Fonte("033-amanhecer")
     a = Arranjo(33, "amanhecer", "Amanhecer", "Morning Mood", "classicos", tom=(4, False), formula=(6, 8), bpm=86, fonte=f,
-                curiosidade_en="In the play Peer Gynt, the music depicts sunrise in the Moroccan desert, not in Norway.")
+                compositor="Edvard Grieg", ano="1875",
+                curiosidade="Parece um amanhecer na Noruega, mas a cena é no Marrocos: na peça Peer Gynt, o herói acorda abandonado no "
+                            "deserto.",
+                curiosidade_en="It sounds like dawn in Norway, but the scene is Morocco: in the play Peer Gynt, the hero is stranded in "
+                               "the desert.")
     a.fim = c(44)  # um compasso a mais para o último acorde
     a.faixa("MELODY", "flute", "Flauta", pan=-0.1, reverb=0.35)
     oboe = a.faixa("COUNTER", "oboe", "Oboé", nivel=8, gainDb=3, pan=0.2, reverb=0.35)

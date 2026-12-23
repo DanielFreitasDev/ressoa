@@ -30,7 +30,9 @@ C Fm | Bbm7 Eb7 | Ab7M Db | Gm7b5 C7 | Fm Gm7b5/Bb | C7 Fm | Gm7b5/Bb C7 | Fm
 def monta() -> Arranjo:
     f = Fonte("023-inverno")
     a = Arranjo(23, "inverno", "Inverno, 1º movimento", "Winter, 1st movement", "classicos", tom=(5, True), formula=(4, 4), bpm=104, fonte=f,
-                curiosidade_en="The Four Seasons came out in Amsterdam in 1725, in the collection Il cimento dell'armonia e dell'inventione.")
+                compositor="Antonio Vivaldi", ano="1725",
+                curiosidade="O soneto deste concerto fala de vento terrível, de pés batendo no chão e de dentes que rangem de frio.",
+                curiosidade_en="The sonnet for this concerto describes a terrible wind, stamping feet and teeth chattering from the cold.")
     a.fim = c(64)
     mel = a.faixa("MELODY", "violin", "Violino solo", pan=-0.1, reverb=0.3)
     primeiro = a.faixa("COUNTER", "string-ensemble", "Violinos I", nivel=-3, pan=-0.4, reverb=0.3)

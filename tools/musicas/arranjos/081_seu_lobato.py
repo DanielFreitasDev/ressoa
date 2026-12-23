@@ -36,7 +36,9 @@ AQUI, LA, SO_RESPOSTA, POR_TODO_LADO = "X.X.....", "X.X..X.X", "..X...X.", "....
 def monta() -> Arranjo:
     f = Fonte("081-seu-lobato")
     a = Arranjo(81, "seu-lobato", "Seu Lobato tinha um sítio", "Old MacDonald Had a Farm", "mundo-infantil", tom=(7, False), formula=(4, 4),
-                bpm=150, fonte=f, curiosidade_en="One of the earliest known versions appears in a 1706 opera by Thomas d'Urfey.")
+                bpm=150, fonte=f, ano="1917", pais=("Inglaterra", "England"),
+                curiosidade="A versão mais antiga que se conhece é de uma ópera inglesa de 1706, de Thomas d'Urfey.",
+                curiosidade_en="The oldest known version comes from a 1706 English opera by Thomas d'Urfey.")
     c = f.compasso
     um, dois = 2 * BARRA, 18 * BARRA
     pato, todos, volta, coda = dois + 4 * BARRA, dois + 8 * BARRA, dois + 12 * BARRA, dois + 16 * BARRA

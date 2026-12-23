@@ -30,7 +30,9 @@ def voz_de_cima(melodia: list[Som], harmonia: list) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("096-auld-lang-syne")
     a = Arranjo(96, "auld-lang-syne", "Auld Lang Syne", "Auld Lang Syne", "mundo", tom=(5, False), formula=(4, 4), bpm=80, fonte=f,
-                curiosidade_en="Robert Burns wrote the words in 1788, and today's tune was joined to them in 1799.")
+                ano="1799", pais=("Escócia", "Scotland"),
+                curiosidade="Robert Burns escreveu a letra em 1788. A melodia de hoje só foi juntada a ela em 1799.",
+                curiosidade_en="Robert Burns wrote the words in 1788. Today's tune was only joined to them in 1799.")
     um = 2 * BARRA  # a barra; a anacruse vem um tempo antes
     refrao1, dois = um + PARTE, um + VOLTA
     refrao2, adeus = dois + PARTE, dois + VOLTA

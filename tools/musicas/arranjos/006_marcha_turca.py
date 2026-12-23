@@ -28,7 +28,11 @@ def monta() -> Arranjo:
     f = Fonte("006-marcha-turca")
     a = Arranjo(6, "marcha-turca", "Marcha Turca de As Ruínas de Atenas", "Turkish March from The Ruins of Athens", "classicos",
                 tom=(10, False), formula=(2, 4), bpm=120, fonte=f,
-                curiosidade_en="Its tune inspired \"The Elephant Never Forgets\", the opening theme of the Mexican TV sitcom El Chavo del Ocho.")
+                compositor="Ludwig van Beethoven", ano="1811",
+                curiosidade="Uma versão eletrônica desta marcha, \"The Elephant Never Forgets\", de 1970, virou o tema de abertura do "
+                            "seriado Chaves.",
+                curiosidade_en="An electronic version of this march, \"The Elephant Never Forgets\", from 1970, became the theme of the "
+                               "Mexican TV sitcom El Chavo del Ocho.")
     longe = F(4)
     variacao = longe + 4 * OITO
     todos = variacao + 2 * OITO

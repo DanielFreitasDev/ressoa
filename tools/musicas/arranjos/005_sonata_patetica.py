@@ -13,6 +13,8 @@ def monta() -> Arranjo:
     f = Fonte("005-sonata-patetica")
     a = Arranjo(5, "sonata-patetica", "Sonata Patética, 2º movimento", "Pathétique Sonata, 2nd movement", "classicos", tom=(8, False),
                 formula=(2, 4), bpm=33, fonte=f,
+                compositor="Ludwig van Beethoven", ano="1799",
+                curiosidade="O título \"Pathétique\" foi dado pelo editor, com a aprovação de Beethoven.",
                 curiosidade_en="The title \"Pathétique\" was given by the publisher, with Beethoven's approval.")
     trechos = [(f.compasso(1), f.compasso(29), 0), (f.compasso(59), f.fim, VOLTA)]
     naquele = lambda compasso, t=F(0): VOLTA + f.compasso(compasso) - f.compasso(59) + t  # compasso da obra, depois do corte

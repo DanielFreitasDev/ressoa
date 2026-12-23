@@ -16,8 +16,11 @@ def monta() -> Arranjo:
     f = Fonte("064-ciranda-cirandinha")
     a = Arranjo(64, "ciranda-cirandinha", "Ciranda, Cirandinha", "Ciranda, Cirandinha (Brazilian ring song)", "brasil-infantil",
                 tom=(7, False), formula=(2, 4), bpm=94, fonte=f,
-                curiosidade_en="The ciranda, the ring dance that names this song, came from Portugal and became popular in Pernambuco, "
-                               "Brazil, in the 1960s and 1970s.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="A ciranda, a dança de roda da cantiga, veio de Portugal e ganhou fama em Pernambuco nas décadas de 1960 e "
+                            "1970.",
+                curiosidade_en="The ciranda, the ring dance in the song, came from Portugal and became famous in Pernambuco, Brazil, in "
+                               "the 1960s and 1970s.")
     um, dois = 2 * BARRA, 18 * BARRA
     eco = dois + 16 * BARRA
     a.fim = eco + 3 * BARRA

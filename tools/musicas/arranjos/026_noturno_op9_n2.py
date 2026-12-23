@@ -33,7 +33,9 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("026-noturno-op9-n2")
     a = Arranjo(26, "noturno-op9-n2", "Noturno Op. 9 nº 2", "Nocturne Op. 9 No. 2", "classicos", tom=(3, False), formula=(1, 8), bpm=70, fonte=f,
-                curiosidade_en="It is dedicated to Marie Pleyel, like the other two nocturnes of Op. 9.")
+                compositor="Frédéric Chopin", ano="1832",
+                curiosidade="Chopin tinha pouco mais de 20 anos quando escreveu os três noturnos do Op. 9, os primeiros que publicou.",
+                curiosidade_en="Chopin was in his early twenties when he wrote the three nocturnes of Op. 9, the first ones he published.")
     a.formula(F(1, 2), 12, 8)
     a.fim = c(38)
     sala = dict(reverb=0.3)

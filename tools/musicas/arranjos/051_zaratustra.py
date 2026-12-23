@@ -26,7 +26,9 @@ def rufo(de: F, ate: F, altura: int, forca: int, chega: int, figura: F = F(1, 6)
 def monta() -> Arranjo:
     f = Fonte("051-zaratustra")
     a = Arranjo(51, "zaratustra", "Assim Falou Zaratustra, abertura", "Also sprach Zarathustra, opening", "classicos", tom=(0, False), formula=(4, 4), bpm=69,
-                fonte=f, curiosidade_en="The fanfare became famous worldwide through the 1968 film 2001: A Space Odyssey.")
+                fonte=f, compositor="Richard Strauss", ano="1896",
+                curiosidade="A fanfarra ficou mundialmente conhecida pelo filme 2001: Uma Odisseia no Espaço, de 1968.",
+                curiosidade_en="The fanfare became famous worldwide through the 1968 film 2001: A Space Odyssey.")
     a.fim = c(22)
     cordas = a.faixa("MELODY", "string-ensemble", "Violinos e madeiras", pan=-0.15, reverb=0.4)
     trompetes = a.faixa("COUNTER", "trumpet", "Trompetes", nivel=10, pan=0.1, reverb=0.4)

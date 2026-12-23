@@ -28,7 +28,9 @@ def c(k: int) -> F:
 def monta() -> Arranjo:
     f = Fonte("028-marcha-funebre")
     a = Arranjo(28, "marcha-funebre", "Marcha Fúnebre (Sonata nº 2)", "Funeral March (Sonata No. 2)", "classicos", tom=(10, True), formula=(4, 4),
-                bpm=57, fonte=f, curiosidade_en="The march was played at Chopin's own funeral, in 1849, in an orchestral version.")
+                bpm=57, fonte=f, compositor="Frédéric Chopin", ano="1839",
+                curiosidade="A marcha foi tocada no enterro do próprio Chopin, em 1849, em versão para orquestra.",
+                curiosidade_en="The march was played at Chopin's own funeral, in 1849, in an orchestral version.")
     a.fim = c(43)
     mel = a.faixa("MELODY", "clarinet", "Clarinetes", pan=-0.15, reverb=0.35)
     trompas = a.faixa("COUNTER", "horn", "Trompas", nivel=5, pan=0.25, reverb=0.4)

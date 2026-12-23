@@ -27,7 +27,9 @@ def tremulo(sons: list[Som], figura: F = F(1, 8)) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("116-kalinka")
     a = Arranjo(116, "kalinka", "Kalinka", "Kalinka", "mundo", tom=(7, True), formula=(2, 4), bpm=58, fonte=f,
-                curiosidade_en="Larionov wrote it in 1860, and it was first performed in Saratov as part of a show of his.")
+                compositor="Ivan Larionov", ano="1860",
+                curiosidade="Larionov a escreveu para um espetáculo de teatro, em Saratov, na Rússia.",
+                curiosidade_en="Larionov wrote it for a theatrical show in Saratov, Russia.")
     # na fonte: chamada 0, quatro voltas do refrão 2, "Ech!" 64, estrofe 68 a 102
     r1, ech1, v1, r2 = F(2), F(64), F(68), F(102)
     ech2, v2 = r2 + 30, r2 + 34

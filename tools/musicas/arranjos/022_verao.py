@@ -38,7 +38,11 @@ Gm/Bb | Cm6 | D | Gm | Cm6 | D | Gm | % | % | %
 def monta() -> Arranjo:
     f = Fonte("022-verao")
     a = Arranjo(22, "verao", "Verão, 3º movimento", "Summer, 3rd movement", "classicos", tom=(7, True), formula=(3, 4), bpm=150, fonte=f,
-                curiosidade_en="Each of the four concertos has three movements, and the sonnet that goes with it falls into three matching parts.")
+                compositor="Antonio Vivaldi", ano="1725",
+                curiosidade="Este movimento é uma tempestade: no soneto que acompanha o concerto, há trovões, raios e granizo que "
+                            "derruba o trigo.",
+                curiosidade_en="This movement is a storm: the sonnet that goes with the concerto tells of thunder, lightning and hail "
+                               "that cuts down the grain.")
     a.fim = c(131)
     mel = a.faixa("MELODY", "violin", "Violino solo", pan=-0.1, reverb=0.25)
     primeiro = a.faixa("COUNTER", "string-ensemble", "Violinos I", nivel=-2, pan=-0.4, reverb=0.25)

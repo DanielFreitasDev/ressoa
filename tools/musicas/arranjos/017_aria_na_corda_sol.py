@@ -24,8 +24,11 @@ ACORDES_SUBIDA = {F(69): "Bm7/D", F(139, 2): "E7", F(73): "G", F(82): "D", F(87)
 def monta() -> Arranjo:
     f = Fonte("017-aria-na-corda-sol")
     a = Arranjo(17, "aria-na-corda-sol", "Ária na Corda Sol", "Air on the G String", "classicos", tom=(2, False), formula=(4, 4), bpm=37,
-                fonte=f, curiosidade_en="The nickname comes from August Wilhelmj's 1871 arrangement, "
-                                        "in which the violin plays the whole melody on its lowest string.")
+                fonte=f, compositor="Johann Sebastian Bach", ano="c. 1730",
+                curiosidade="O apelido vem do arranjo de August Wilhelmj, de 1871, em que o violino toca a melodia inteira na corda mais "
+                            "grave, a de Sol.",
+                curiosidade_en="The nickname comes from August Wilhelmj's 1871 arrangement, in which the violin plays the whole melody "
+                               "on its lowest string.")
     a.fim = FIM
     a.faixa("MELODY", "violin", "Violino I", pan=-0.1, reverb=0.35)
     oboe = a.faixa("COUNTER", "oboe", "Oboé", nivel=-3, pan=0.2, reverb=0.4)

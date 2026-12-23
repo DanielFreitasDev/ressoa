@@ -62,8 +62,11 @@ def baixos(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("092-atraente")
     a = Arranjo(92, "atraente", "Atraente", "Atraente (Attractive)", "brasil", tom=(5, False), formula=(2, 4), bpm=BPM, fonte=f,
-                curiosidade_en="It was Chiquinha's first published piece, in 1877, born from an improvisation at a choro gathering in the "
-                               "home of the composer Henrique Alves de Mesquita.")
+                compositor="Chiquinha Gonzaga", ano="1877",
+                curiosidade="Nasceu numa roda de choro, na casa do compositor Henrique Alves de Mesquita, e foi publicada em fevereiro "
+                            "de 1877.",
+                curiosidade_en="It was born at a choro gathering in the home of the composer Henrique Alves de Mesquita, and published "
+                               "in February 1877.")
     c = f.compasso
     em = lambda k: BARRA * k
     A1, A2, B, A3, T1, T2, A4, FIM = (em(k) for k in (5, 21, 37, 56, 72, 88, 104, 119))

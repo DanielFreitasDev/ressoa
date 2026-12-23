@@ -27,8 +27,11 @@ def monta() -> Arranjo:
     f = Fonte("019-preludio-violoncelo")
     a = Arranjo(19, "preludio-violoncelo", "Prelúdio da Suíte para Violoncelo nº 1", "Prelude from Cello Suite No. 1", "classicos",
                 tom=(7, False), formula=(4, 4), bpm=74, fonte=f,
-                curiosidade_en="The six suites became far better known after Pablo Casals took them up and recorded them "
-                               "in the 20th century.")
+                compositor="Johann Sebastian Bach", ano="c. 1720",
+                curiosidade="As suítes eram pouco conhecidas até Pablo Casals achar uma partitura delas num sebo de Barcelona, em 1889, "
+                            "aos 13 anos.",
+                curiosidade_en="The suites were little known until Pablo Casals, aged 13, found a copy of the score in a Barcelona "
+                               "thrift shop in 1889.")
     a.fim = FIM
     a.faixa("MELODY", "cello", "Violoncelo solo", reverb=0.35)
     dobra = a.faixa("HARMONY", "cello", "Violoncelo, cordas dobradas", nivel=12, reverb=0.35)

@@ -15,7 +15,10 @@ VOLTA = 12 * BARRA
 def monta() -> Arranjo:
     f = Fonte("053-noite-feliz")
     a = Arranjo(53, "noite-feliz", "Noite Feliz", "Silent Night", "natal", tom=(10, False), formula=(6, 8), bpm=54, fonte=f,
-                curiosidade_en="Gruber wrote the tune in 1818 for a poem by Joseph Mohr, meant for voices and guitar.")
+                compositor="Franz Xaver Gruber", ano="1818",
+                curiosidade="Gruber compôs a melodia na véspera do Natal de 1818, com acompanhamento de violão, para a missa daquela "
+                            "noite.",
+                curiosidade_en="Gruber wrote the tune on Christmas Eve 1818, with guitar accompaniment, for that night's mass.")
     um, dois, tres = 2 * BARRA, 2 * BARRA + VOLTA, 2 * BARRA + 2 * VOLTA
     fim_das_voltas = 2 * BARRA + 3 * VOLTA
     a.fim = fim_das_voltas + 3 * BARRA

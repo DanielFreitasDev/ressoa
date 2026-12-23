@@ -36,8 +36,11 @@ def monta() -> Arranjo:
     f = Fonte("066-o-cravo-e-a-rosa")
     a = Arranjo(66, "o-cravo-e-a-rosa", "O Cravo e a Rosa", "O Cravo e a Rosa (The Carnation and the Rose)", "brasil-infantil",
                 tom=(9, False), formula=(3, 4), bpm=128, fonte=f,
-                curiosidade_en="A book by Alexina de Magalhães Pinto, from around 1911, already printed this song, with a tune slightly different "
-                               "from the one sung today.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Por volta de 1911, a cantiga já estava num livro de Alexina de Magalhães Pinto, com a melodia um pouco "
+                            "diferente da de hoje.",
+                curiosidade_en="Around 1911 the song was already in a book by Alexina de Magalhães Pinto, with a tune slightly different "
+                               "from today's.")
     um = 4 * BARRA
     dois, tres, quatro = um + ESTROFE, um + 2 * ESTROFE, um + 3 * ESTROFE
     casados = um + 4 * ESTROFE

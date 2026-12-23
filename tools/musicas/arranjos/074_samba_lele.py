@@ -32,8 +32,9 @@ def monta() -> Arranjo:
     f = Fonte("074-samba-lele")
     a = Arranjo(74, "samba-lele", "Samba Lelê", "Samba Lelê (Brazilian samba song)", "brasil-infantil",
                 tom=(TOM, False), formula=(2, 2), bpm=184, fonte=f,
-                curiosidade_en="One of the scores consulted, credited to Oneyda Alvarenga, has a different chorus from the best-known one: "
-                               "\"Pisa, pisa, pisa mulata\".")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Em 1932, Villa-Lobos fez um arranjo desta cantiga para piano, no Guia Prático.",
+                curiosidade_en="In 1932, Villa-Lobos arranged this song for piano in his Guia Prático (Practical Guide).")
     um = 2 * BARRA
     refrao = 8 * BARRA
     dois = um + 16 * BARRA

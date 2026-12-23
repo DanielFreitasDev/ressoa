@@ -32,7 +32,10 @@ def _tambor(de: F, ate: F, cheio: bool) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("056-deck-the-halls")
     a = Arranjo(56, "deck-the-halls", "Deck the Halls", "Deck the Halls", "natal", tom=(5, False), formula=(4, 4), bpm=132, fonte=f,
-                curiosidade_en="The Welsh tune, called Nos Galan (New Year's Eve), was published in 1794 by the harpist Edward Jones.")
+                ano="1794", pais=("País de Gales", "Wales"),
+                curiosidade="A melodia é de Nos Galan, canto galês de Ano-Novo. A letra de Natal em inglês só foi escrita em 1862.",
+                curiosidade_en="The tune comes from Nos Galan, a Welsh New Year's Eve song. The English Christmas words were only "
+                               "written in 1862.")
     um = 2 * C
     dois, tres = um + VOLTA, um + 2 * VOLTA
     despedida = tres + VOLTA

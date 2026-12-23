@@ -29,7 +29,9 @@ def monta() -> Arranjo:
     f = Fonte("105-ave-maria")
     a = Arranjo(105, "ave-maria", "Ave Maria (Ellens dritter Gesang, D. 839)", "Ave Maria (Ellen's Third Song, D. 839)", "classicos",
                 tom=(10, False), formula=(4, 4), bpm=37, fonte=f,
-                curiosidade_en="It began as a song on a poem by Walter Scott, in which the character Ellen prays to the Virgin Mary.")
+                compositor="Franz Schubert", ano="1825",
+                curiosidade="Nasceu como canção sobre versos de Walter Scott, em que a personagem Ellen reza à Virgem Maria.",
+                curiosidade_en="It began as a song on verses by Walter Scott, in which the character Ellen prays to the Virgin Mary.")
     c = f.compasso
     estrofe = BARRA
     volta = estrofe + c(16) - c(3)  # depois da ponte (c. 14-15), a segunda metade do canto volta

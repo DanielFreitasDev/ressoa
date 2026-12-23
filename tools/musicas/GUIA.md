@@ -27,6 +27,9 @@ tools/g.sh :theory:test --rerun --console=plain -q   # o app consegue ler? (o Gr
 
 3. Ache os tempos: `Fonte.compasso(n)` diz onde o compasso `n` começa. O tempo é em semínimas (`Fraction`), do começo
    do arquivo. O compasso 0 existe quando há anacruse. Em MIDI com anacruse as barras do arquivo ficam deslocadas: some à mão.
+   A ficha também mora no script: `compositor` (só quem fez a música), `ano`, `pais` (só quando não há autor) e a curiosidade
+   nas duas línguas, até umas 160 letras. O que muda de uma língua para a outra vai em par. A fonte de cada curiosidade entra em
+   `curiosidades.json`; fato sem fonte não entra.
 4. Escreva `monta()`, gere, valide e **olhe as imagens**. O validador não sabe se ficou bonito.
 
 ## As peças

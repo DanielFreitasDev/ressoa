@@ -50,7 +50,9 @@ def monta() -> Arranjo:
     f = Fonte("065-marcha-soldado")
     a = Arranjo(65, "marcha-soldado", "Marcha Soldado", "Marcha Soldado (March, Soldier)", "brasil-infantil",
                 tom=(5, False), formula=(2, 4), bpm=112, fonte=f,
-                curiosidade_en="By 1927, the composer Luciano Gallet already had a piece called “Marcha, soldado” in his catalogue.")
+                pais=("Brasil", "Brazil"),
+                curiosidade="Em 1927, o compositor Luciano Gallet já tinha no catálogo uma peça chamada “Marcha, soldado”.",
+                curiosidade_en="In 1927, the composer Luciano Gallet already had a piece called “Marcha, soldado” in his catalogue.")
     um = 4 * BARRA
     dois, fogo = um + ESTROFE, um + 2 * ESTROFE
     chamada = fogo + ESTROFE

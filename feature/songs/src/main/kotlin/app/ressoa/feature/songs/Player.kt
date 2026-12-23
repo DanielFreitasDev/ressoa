@@ -227,7 +227,7 @@ private fun SupportLine(state: SongsState, deck: DeckState, song: CatalogSong?, 
     val text = when {
         deck.failed -> stringResource(R.string.player_failed)
         slow -> stringResource(R.string.player_loading)
-        song != null -> detail(song)
+        song != null -> detail(song, Ressoa.english)
         else -> deck.cue?.artist.orEmpty()
     }
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {

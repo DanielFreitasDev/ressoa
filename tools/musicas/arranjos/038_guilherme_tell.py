@@ -24,7 +24,9 @@ def monta() -> Arranjo:
     f = Fonte("038-guilherme-tell")
     c = f.compasso
     a = Arranjo(38, "guilherme-tell", "Guilherme Tell, galope da abertura", "William Tell Overture: Finale", "classicos", tom=(4, False), formula=(4, 4), bpm=156, fonte=f,
-                curiosidade_en="This galop later became famous as the theme of The Lone Ranger on American radio and television.")
+                compositor="Gioachino Rossini", ano="1829",
+                curiosidade="O galope final virou o tema do Cavaleiro Solitário (The Lone Ranger) no rádio, na TV e no cinema.",
+                curiosidade_en="The closing galop became the theme of The Lone Ranger on radio, television and film.")
     a.fim = f.fim
     for k in (46, 50, 76):  # três compassos de dois tempos
         a.formula(c(k), 2, 4)

@@ -30,6 +30,8 @@ def uma_por_vez(sons: list[Som]) -> list[Som]:
 def monta() -> Arranjo:
     f = Fonte("007-setima-sinfonia")
     a = Arranjo(7, "setima-sinfonia", "7ª Sinfonia, 2º movimento", "Symphony No. 7, 2nd movement", "classicos", tom=(9, True), formula=(2, 4), bpm=76, fonte=f,
+                compositor="Ludwig van Beethoven", ano="1812",
+                curiosidade="Na estreia, o público gostou tanto deste movimento que pediu bis.",
                 curiosidade_en="At the premiere, the audience liked this movement so much that they demanded an encore.")
     a.fim = c(FIM)
 

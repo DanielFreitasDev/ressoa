@@ -18,7 +18,9 @@ def monta() -> Arranjo:
     f = Fonte("079-brilha-brilha")
     a = Arranjo(79, "brilha-brilha", "Brilha, Brilha, Estrelinha", "Twinkle, Twinkle, Little Star (Ah! vous dirai-je, maman)", "mundo-infantil",
                 tom=(TOM, False), formula=(4, 4), bpm=112, fonte=f,
-                curiosidade_en="The tune was published in 1761, and Mozart wrote twelve variations on it.")
+                ano="1761", pais=("França", "France"),
+                curiosidade="A melodia é de uma canção francesa, “Ah! vous dirai-je, maman”. Mozart escreveu doze variações sobre ela.",
+                curiosidade_en="The tune is from a French song, “Ah! vous dirai-je, maman”. Mozart wrote twelve variations on it.")
     um = BARRA
     dois = um + 3 * FRASE
     ultimo = dois + 3 * FRASE - 2  # a última nota escrita, "és tu"

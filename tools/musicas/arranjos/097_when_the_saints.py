@@ -75,7 +75,9 @@ CHEIA = "G | G | G | G7 | G | G E7 | A7 | D7 | G | G7/B | C | Cm | G/D E7 | A7 D
 def monta() -> Arranjo:
     f = Fonte("097-when-the-saints")
     a = Arranjo(97, "when-the-saints", "When the Saints Go Marching In", "When the Saints Go Marching In", "mundo", tom=(7, False), formula=(4, 4),
-                bpm=88, fonte=f, curiosidade_en="The first known recording dates from 1923, by the Paramount Jubilee Singers.")
+                bpm=88, fonte=f, ano="1923", pais=("Estados Unidos", "United States"),
+                curiosidade="Em Nova Orleans, é tradição tocá-la nos funerais com banda de jazz. A primeira gravação conhecida é de 1923.",
+                curiosidade_en="In New Orleans, it is traditionally played at jazz funerals. The first known recording dates from 1923.")
     chamada = 9 * BARRA
     r = [chamada + BARRA + k * VOLTA for k in range(4)]
     fecho = r[3] + VOLTA

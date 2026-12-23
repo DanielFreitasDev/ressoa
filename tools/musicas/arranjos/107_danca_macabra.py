@@ -23,7 +23,11 @@ CELO = 21
 def monta() -> Arranjo:
     f = Fonte("107-danca-macabra")
     a = Arranjo(107, "danca-macabra", "Dança Macabra", "Danse Macabre", "classicos", tom=(7, True), formula=(3, 4), bpm=196, fonte=f,
-                curiosidade_en="Saint-Saëns first wrote it as a song for voice and piano, on a poem by Henri Cazalis.")
+                compositor="Camille Saint-Saëns", ano="1874",
+                curiosidade="O xilofone imita ossos chacoalhando, e o violino solo tem uma corda afinada mais grave, para soar "
+                            "dissonante.",
+                curiosidade_en="The xylophone imitates rattling bones, and the solo violin has one string tuned lower, to sound "
+                               "dissonant.")
     c = lambda n: F(3 * (n - 1))  # tudo em 3/4; o `compasso` da fonte para no c. 437, onde acaba a parte do flautim
     comeca = {}
     conta = BADALADAS

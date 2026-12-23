@@ -31,7 +31,11 @@ def monta() -> Arranjo:
     f = Fonte("093-luar-do-sertao")
     a = Arranjo(93, "luar-do-sertao", "Luar do Sertão", "Luar do Sertão (Moonlight of the Backlands)", "brasil", tom=(0, False), formula=(4, 4),
                 bpm=132, fonte=f,
-                curiosidade_en="The lyrics are by Catulo da Paixão Cearense, but João Pernambuco is widely named as the true author of the melody.")
+                compositor="João Pernambuco", ano="1914",
+                curiosidade="A letra é de Catulo da Paixão Cearense, que ficou com todos os direitos. A melodia só mais tarde foi "
+                            "creditada a João Pernambuco.",
+                curiosidade_en="The words are by Catulo da Paixão Cearense, who got all the royalties. João Pernambuco was only later "
+                               "credited with the tune.")
     c = f.compasso
     em = lambda k: BARRA * k
     # (de, até, onde): cada trecho começa na barra da anacruse
