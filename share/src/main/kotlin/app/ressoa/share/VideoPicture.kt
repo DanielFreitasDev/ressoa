@@ -2,8 +2,8 @@ package app.ressoa.share
 
 import app.ressoa.engine.AudioEngine
 import app.ressoa.visual.EffectId
+import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
-import app.ressoa.visual.PlateEffect
 import app.ressoa.visual.SoundProbe
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.gl.FullScreen
@@ -14,9 +14,9 @@ import java.nio.ByteBuffer
 /** Letreiro já desenhado: só a força de cada ponto, com a primeira linha no alto, e o lugar dele no quadro. */
 class Caption(val x: Int, val y: Int, val width: Int, val height: Int, val alpha: ByteBuffer)
 
-/** O efeito que o vídeo desenha. Trocar ou acrescentar um é mexer só aqui. */
-@Suppress("UNUSED_PARAMETER")
-internal fun videoEffect(id: EffectId): GlEffect = PlateEffect()
+/** O mesmo efeito do palco, em OpenGL. */
+internal fun videoEffect(id: EffectId): GlEffect =
+    if (Effects.isShader(id)) ShaderPicture(Effects.createShader(id)) else Effects.createGl(id)
 
 /** Um quadro do vídeo: o efeito na tela inteira e o letreiro no canto, de que a matéria desvia. */
 class VideoPicture(
