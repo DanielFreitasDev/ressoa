@@ -160,3 +160,27 @@ unidas em 8, e um aviso explica. Abrir para olhar não enche "Minhas músicas" d
 
 ## D40. Calar uma faixa no editor não muda a música
 Ouvir só uma faixa ou calar outra serve para trabalhar. O volume da faixa é que faz parte da música.
+
+## D41. O teto de volume de Brincar mora no limitador
+Um ganho menor não segura dez dedos juntos: a soma encosta no máximo do mesmo jeito. No modo infantil o próprio limitador do motor
+passa a parar no teto escolhido, então nenhum acúmulo de notas passa dele.
+
+## D42. De Brincar se sai pelos dois cantos de cima
+Embaixo ficam as mãos e o gesto do Android. O gesto de voltar não sai: só mostra os cantos que é preciso segurar. Quem usa leitor de
+tela tem um botão de sair, porque dois cantos ao mesmo tempo não funcionam com ele.
+
+## D43. Cada música composta guarda o pedido que a gerou
+Refazer uma camada e pedir parecidas exigem estilo, humor, tom, notas dadas e semente. O pedido fica ao lado da música no banco. Música
+sem pedido (importada, gravada ou muito editada) toca e se edita, mas não oferece essas duas teclas.
+
+## D44. "Gostei" também salva
+Marcar que gostou de uma composição e perdê-la ao pedir outra seria uma surpresa ruim.
+
+## D45. "Virar nota" guarda o som como ele é
+O som da Frequência vira um timbre guardado, com nome, e a Fábrica abre com ele. Só vira barras quando a pessoa pede, com o aviso de
+que pode mudar um pouco: onda desenhada, várias ondas somadas e movimento não cabem inteiros em 32 harmônicos.
+
+## D46. Toque de celular é partitura
+Os 40 toques são guardados como notas e viram som na hora de salvar no celular, pelo mesmo motor. O arquivo que repete é gravado depois
+de uma volta de aquecimento, e o começo recebe a cauda do fim em 20 ms: a emenda não se ouve. A melodia mora entre 500 Hz e 4 kHz, onde
+o alto-falante do celular fala.

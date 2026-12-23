@@ -78,6 +78,11 @@ composição. É isso que mantém 120 quadros por segundo.
 - `Modifier.stageTouch()`: o dedo empurra a areia, sem tomar o gesto.
 - São quatro áreas limpas no máximo, e a casca já usa duas (nome e atalhos). Sobram duas para a tela.
 
+## Bordas de lista
+
+Toda lista que rola some aos poucos na beirada em que continua (`plateScroll`, `softEdges`). Perto do fim a faixa se estreita, para não
+apagar a última linha.
+
 ## Movimento
 
 Molas: `spring(dampingRatio = 0.72..0.85, stiffness = 400..700)`. Conteúdo que troca entra em 160 a 200 ms e sai em 90 a
@@ -140,6 +145,10 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
   camada. "Refazer" muda só o que está destravado.
 - **Minhas músicas:** lista gravada na placa, com contorno, nome, estilo e data. Tocar, renomear, duplicar, editar, compartilhar e
   apagar, com desfazer.
+- **Fábrica de timbres:** tela própria. No alto, o nome do timbre e um ciclo da onda, grande, desenhado com o som. No meio, cinco abas:
+  Harmônicos (32 colunas de grãos que se desenham com o dedo), Envelope e Filtro (curvas que se puxam pelos pontos), Movimento e
+  Efeitos. Embaixo, o piano, o disco com a forma do timbre, Inventar, Variar, Desfazer e Meus. Variar troca as barras por quatro
+  parentes, cada um com a sua forma.
 - **Editor:** tela própria, deitada ou em pé. Piano roll com blocos na cor da nota, altura do bloco igual à da tecla da esquerda;
   bateria em passos, uma linha com desenho por peça. Pinça para aproximar, até 8 faixas, andamento, tom, suingue, volumes, desfazer e
   refazer. Os avisos ficam em uma faixa no pé da placa, sem cobrir as ferramentas.
@@ -163,9 +172,13 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 
 ### Brincar
 
-Para uma criança que ainda não lê. Tela cheia, sem palavra nenhuma. Nove figuras pequenas em um arco no alto trocam de cenário
-ou jogo; o resto é palco. Cada dedo faz um som e uma forma. Sai segurando dois cantos por 2 segundos: um anel enche em cada
-canto enquanto segura.
+Para uma criança que ainda não lê. Tela cheia, até as bordas, sem palavra nenhuma. Nove figuras em arco no alto trocam de cenário (seis,
+por fora) ou de jogo (três, por dentro); o resto é palco. Cada dedo faz um som e uma forma. Sai segurando os dois cantos de cima por 2
+segundos: um anel enche em cada canto enquanto segura.
+
+- As figuras são de areia, como na placa. Na placa escura a areia é clara: o olho dos bichos é branco de areia com a pupila vazia. Na
+  clara, a pupila é a areia escura. Pupila acesa assusta.
+- O volume de um toque é parecido em todas as cenas, medido pelo ouvido (LUFS), e não pelo pico.
 
 ### Caixinha
 

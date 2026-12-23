@@ -33,8 +33,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`. Faltam nela: aba Brincadeiras, seletor de
   efeito e "Virar nota", que dependem de entregas da etapa 3 e 5.
 - [ ] 3. Motor completo, timbres, fontes de músicas e sons (ver a tabela abaixo)
-- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Músicas, Caixinha e Editor prontos; os outros em andamento, cada um em um módulo com
-  lugar já ligado no app (`Shell.kt`).
+- [ ] 4. Notas, Criar, Músicas, Brincar, Caixinha. Falta só Notas, em andamento. Cada tela mora em um módulo e é ligada no app em
+  `Shell.kt`.
 - [ ] 5. Os 12 efeitos. Placa pronta; Osciloscópio, Água e Alto-falante em andamento.
 - [ ] 6. Revisão visual
 - [ ] 7. Testes da seção 12
@@ -53,17 +53,18 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
 | Dados, `.ressoa`, preferências (`:data`) | na main |
 | Frequência, Ajustes, Músicas, tela bloqueada, widget e botão rápido | na main |
 | 51 timbres e 11 baterias de síntese, 5 efeitos de transição | na main; conferidos por outro agente, defeitos corrigidos |
-| Motor da Fábrica de timbres, inventor e "Virar nota" | na main; tela em `tela-fabrica` |
+| Fábrica de timbres, inventor e "Virar nota" | na main |
 | 30 estilos e 30 faixas eletrônicas originais | na main; conferidas por outro agente; segunda versão em `eletronica2` |
 | Mistura automática, volume por música e estúdio de medida (`:studio`) | na main; volumes ainda estimados, medir no fim |
 | 109 músicas do Anexo A | na main, cada uma aprovada por um conferente que não a escreveu |
 | Polimento das 109 e auditoria das curiosidades (`polimento`) | em andamento desde 23/12/2026, 6 h |
 | 20 versões eletrônicas de clássicos (`versoes`) | em andamento desde 23/12/2026, 6 h |
-| Editor e Caixinha | na main; falta a conferência independente (`rev-telas`) |
+| Editor, Caixinha, Criar e Brincar | na main; em conferência independente (`rev-telas`, `rev-criar`, `rev-brincar`) |
+| 40 toques de celular | na main; em conferência; falta a aba Toques e gravar no celular (`exportar`) |
 | Dois tocadores sobre o mesmo motor e peças de tela comuns (`:playback`, `:sound-ui`) | na main |
 | Osciloscópio, Água, Alto-falante (`efeitos`) | em andamento |
 | Lissajous, Cordas, Formas, Rio de notas, Aurora, Dunas, Constelação, Fogos | espera a base de `efeitos` |
-| Notas (`tela-notas`), Criar (`tela-criar`), Brincar (`tela-brincar`), tela da Fábrica (`tela-fabrica`), compartilhar (`exportar`), 40 toques (`toques`) | em andamento desde 23/12/2026, 4 h |
+| Notas (`tela-notas`) e compartilhar (`exportar`) | em andamento desde 23/12/2026, 4 h |
 | Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` (`creditos`) | a fazer |
 
 ## O que falta lembrar
@@ -73,9 +74,13 @@ Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branc
   com os números em `docs/RESULTADOS.md`. Quem mexe em timbre roda `tools/estudio.sh timbres`.
 - `tools/musicas/gera.py --valida` regrava as 109 músicas, o catálogo e os contornos. Só rode os testes de `:theory` e `:songs` depois
   de ele terminar.
-- Ao juntar as telas: "Virar nota" (Frequência → Notas), gravação de Notas abre em Criar, timbres da pessoa entram no banco de sons,
-  aba Toques em Músicas, aba Brincadeiras em Frequência, seletor de efeitos em todas as áreas. Gravação que vira música recebe
-  `master.gainDb = AutoMix.level(song)`.
+- Ao juntar as telas: gravação de Notas abre em Criar, aba Toques em Músicas, aba Brincadeiras em Frequência, seletor de efeitos em
+  todas as áreas, botão Compartilhar. Gravação que vira música recebe `master.gainDb = AutoMix.level(song)`.
+- Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
+  960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).
+- Músicas ainda tem cópias próprias do desenho das camadas e da fita: usar as de `:sound-ui` (`LayerGlyph`, `DeckTape`).
+- O compositor só dá nomes em português, mesmo com o app em inglês.
+- Brincar: falta testar com dez dedos de verdade, a 120 fps, com leitor de tela e com "Reduzir efeitos", e contar os clarões.
 - `tools/musicas/contorno.py` precisa rodar depois de qualquer mudança em `eletronica.json`.
 - No editor: aceitar timbres criados pela pessoa e trocar o papel de uma faixa (`SongEditor` ainda não faz nenhum dos dois).
 - O wrapper do Gradle ainda é o do modelo do Android CLI: rodar `gradlew wrapper` e conferir a soma do jar 9.9.4 antes de publicar.
