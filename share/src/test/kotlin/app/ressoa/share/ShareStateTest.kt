@@ -1,6 +1,9 @@
 package app.ressoa.share
 
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Looper
 import android.provider.MediaStore
@@ -11,6 +14,8 @@ import app.ressoa.data.RessoaData
 import app.ressoa.data.RessoaFile
 import app.ressoa.data.RessoaFileError
 import app.ressoa.engine.AudioEngine
+import app.ressoa.playback.Changes
+import app.ressoa.playback.Heard
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -60,6 +66,7 @@ internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), 
 }
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "pt-rBR")
 class ShareStateTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val data = RessoaData(context, scope)
@@ -67,7 +74,8 @@ class ShareStateTest {
 
     private fun state(
         codecs: Codecs = SlowCodecs(), clock: () -> Long = System::currentTimeMillis, free: (File) -> Long = File::getUsableSpace,
-    ) = ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs, clock = clock, free = free)
+        away: () -> Boolean = { false },
+    ) = ShareState(context, scope, data.exchange, synthBank(), { null }, { VideoLook() }, codecs, clock = clock, free = free, away = away)
 
     private fun ShareState.finish(job: ShareJob): Phase {
         waitFor("o arquivo ${job.format}") { !job.active }
@@ -196,6 +204,36 @@ class ShareStateTest {
         media.delete(kept)
         assertNotEquals(kept, run(tune(2), ShareFormat.MIDI, Goal.Keep))
         assertEquals(5, media.rows.size)
+    }
+
+    @Test
+    fun `terminado com o app fora da tela, um aviso abre a folha daquela musica`() {
+        shadowOf(context.packageManager).run {
+            val screen = ComponentName(context, "app.ressoa.Tela")
+            addActivityIfNotPresent(screen)
+            addIntentFilterForActivity(screen, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        var away = false
+        val state = state(away = { away })
+        state.show(Heard(tune(2), Changes(speed = 0.8)))
+        state.finish(state.start(tune(2), ShareFormat.AUDIO, Goal.Send))
+        assertEquals(0, manager.activeNotifications.size, "com o app aberto, a folha já mostra")
+        away = true
+        val job = state.start(tune(2), ShareFormat.AUDIO, Goal.Send)
+        state.finish(job)
+        waitFor("o aviso") { manager.activeNotifications.isNotEmpty() }
+        val shown = manager.activeNotifications.single().notification
+        assertEquals("Pronto: Baião da caixinha", shown.extras.getString("android.title"))
+        assertEquals("Toque aqui para enviar.", shown.extras.getString("android.text"))
+
+        state.show(Heard(tune(3), Changes()))
+        state.hide()
+        state.receive(shadowOf(shown.contentIntent).savedIntent)
+        assertEquals(tune(2), state.open)
+        assertEquals(Changes(speed = 0.8), state.changes)
+        assertEquals(job, state.of(tune(2)))
+        assertEquals(0, manager.activeNotifications.size)
     }
 
     @Test

@@ -1,8 +1,10 @@
 package app.ressoa.share
 
+import android.Manifest
 import android.content.Context
-import android.content.res.Resources
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -295,6 +297,31 @@ private fun Working(state: ShareState, job: ShareJob) {
         if (!waiting) Text("$percent%", style = RessoaType.material.headlineMedium, color = m.grain)
     }
     PlateKey(stringResource(R.string.cancel), { state.cancel(job) }, Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp))
+    if (job.slow && state.alerts.unasked) AskAlerts(state.alerts)
+}
+
+/** Oferece o aviso do Android na primeira vez em que há o que esperar. Quem não quiser ignora: o arquivo sai do mesmo jeito. */
+@Composable
+private fun AskAlerts(alerts: Alerts) {
+    val m = Ressoa.material
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { alerts.answer() }
+    val onAsk = { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    val frame = Modifier.fillMaxWidth().padding(top = 16.dp).drawBehind { engravedLine(m, 0f) }.padding(top = 12.dp)
+    val question = @Composable { modifier: Modifier ->
+        Text(stringResource(R.string.alerts_ask), modifier, style = RessoaType.material.bodyMedium, color = m.grain)
+    }
+    val key = Modifier.heightIn(min = 48.dp)
+    if (LocalDensity.current.fontScale > 1.4f) {
+        Column(frame, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            question(Modifier)
+            PlateKey(stringResource(R.string.alerts_allow), onAsk, key.fillMaxWidth())
+        }
+    } else {
+        Row(frame, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            question(Modifier.weight(1f))
+            PlateKey(stringResource(R.string.alerts_allow), onAsk, key)
+        }
+    }
 }
 
 /** O fim de um arquivo aberto de fora: a música guardada segue para [onSong]; o que não abriu diz por quê. */
@@ -353,30 +380,4 @@ private val RessoaFileError?.reason: Int
         RessoaFileError.DAMAGED -> R.string.refused_damaged
         RessoaFileError.NEWER_VERSION -> R.string.refused_newer
         RessoaFileError.TOO_LARGE, RessoaFileError.OUT_OF_LIMITS -> R.string.refused_limits
-    }
-
-/** O que dizer de um pedido terminado. No envio que deu certo não há o que dizer: a lista de aplicativos se abre. */
-private fun ShareJob.news(words: Resources): String? = when (val end = phase) {
-    is Phase.Failed -> words.getString(if (end.noRoom) R.string.failed_room else R.string.failed)
-    is Phase.Ready -> when (goal) {
-        Goal.Send -> null
-        Goal.Keep -> words.getString(R.string.kept, format.folder)
-        is Goal.Ringtone -> words.getString(if (goal.use) goal.kind.done else R.string.ringtone_listed)
-    }
-    else -> null
-}
-
-/** Como o Android mostra a pasta no gerenciador de arquivos. */
-private val ShareFormat.folder: String
-    get() = when (this) {
-        ShareFormat.VIDEO -> "Movies/Ressoa"
-        ShareFormat.RESSOA -> "Download/Ressoa"
-        else -> "Music/Ressoa"
-    }
-
-private val RingtoneKind.done: Int
-    get() = when (this) {
-        RingtoneKind.CALL -> R.string.ringtone_set_call
-        RingtoneKind.NOTIFICATION -> R.string.ringtone_set_notification
-        RingtoneKind.ALARM -> R.string.ringtone_set_alarm
     }

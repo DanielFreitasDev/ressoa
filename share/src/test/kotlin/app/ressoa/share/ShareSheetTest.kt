@@ -1,7 +1,9 @@
 package app.ressoa.share
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
 import android.provider.Settings
@@ -45,6 +47,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+private const val QUESTION = "Quer um aviso quando ficar pronto?"
 
 /** "Alterar ajustes do sistema", que no Robolectric já nasce liberada. */
 private fun allowSettings(on: Boolean) = shadowOf(context.getSystemService(AppOpsManager::class.java)).setMode(
@@ -256,6 +260,34 @@ class ShareSheetTest {
         assertFalse(state.start(long, ShareFormat.VIDEO, Goal.Send).also { state.cancel(it) }.clip)
         state.clip = true
         assertFalse(state.start(song, ShareFormat.VIDEO, Goal.Send).also { state.cancel(it) }.clip, "curta demais para escolher")
+    }
+
+    @Test
+    fun `no primeiro arquivo demorado, oferece o aviso do Android uma vez so`() {
+        shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val gate = CountDownLatch(1)
+        val scene = Scene(SlowCodecs(gate))
+        val busy = scene.state.start(tune(3), ShareFormat.AUDIO, Goal.Send)
+        compose.setContent { RessoaTheme { ShareSheet(scene.state, song, onDismiss = {}, Modifier.fillMaxSize()) } }
+        scene.state.start(song, ShareFormat.AUDIO, Goal.Send)
+        compose.waitForIdle()
+        compose.onNodeWithText(QUESTION).assertDoesNotExist()
+        scene.state.cancel(scene.state.of(song)!!)
+        scene.state.start(song, ShareFormat.WAV, Goal.Send)
+        compose.waitForIdle()
+        compose.onNodeWithText(QUESTION).assertExists()
+        tap("Avisar")
+        val asked = shadowOf(compose.activity).lastRequestedPermission
+        assertEquals(listOf(Manifest.permission.POST_NOTIFICATIONS), asked.requestedPermissions.toList())
+        val denied = intArrayOf(PackageManager.PERMISSION_DENIED)
+        compose.runOnUiThread { compose.activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, denied) }
+        compose.waitForIdle()
+        compose.onNodeWithText(QUESTION).assertDoesNotExist()
+        assertFalse(Alerts(context).unasked, "a resposta vale para sempre")
+        compose.onNodeWithContentDescription("Cancelar").assertExists()
+        scene.state.cancel(busy)
+        gate.countDown()
+        scene.scope.cancel()
     }
 
     @Test

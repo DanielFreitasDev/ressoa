@@ -52,9 +52,14 @@
     <string name="working_video">Desenhando o vídeo</string>
     <string name="working_ringtone">Preparando o toque</string>
     <string name="working_leave">Pode sair do app: ele continua.</string>
+    <string name="alerts_ask">Quer um aviso quando ficar pronto?</string>
+    <string name="alerts_allow">Avisar</string>
     <string name="failed">Não deu certo. Tente de novo.</string>
     <string name="failed_room">Falta espaço no celular.</string>
     <string name="channel_export">Arquivos em preparo</string>
+    <string name="channel_ready">Arquivos prontos</string>
+    <string name="ready_title">Pronto: %1$s</string>
+    <string name="ready_send">Toque aqui para enviar.</string>
     <string name="refused_title">O arquivo não abriu</string>
     <string name="refused_read">Não deu para ler o arquivo. Baixe de novo e tente outra vez.</string>
     <string name="refused_not_ressoa">Este arquivo não é uma música do Ressoa.</string>

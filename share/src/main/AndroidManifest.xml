@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Com a tela apagada, o processador dormiria no meio do vídeo. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Pedida no primeiro vídeo ou WAV, para mostrar o andamento e avisar quando ficar pronto. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Permissão especial: a pessoa liga à mão, só se quiser que o app troque o toque por ela. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 

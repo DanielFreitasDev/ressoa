@@ -78,8 +78,6 @@ class ExportService : Service() {
     }
 
     private fun notification(job: ShareJob?): Notification {
-        val open = packageManager.getLaunchIntentForPackage(packageName)
-            ?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
         val stop = Intent(this, ExportService::class.java).setAction(ACTION_CANCEL)
         val cancel = PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(this, CHANNEL)
@@ -87,7 +85,7 @@ class ExportService : Service() {
             .setContentTitle(job?.song?.title ?: getString(R.string.channel_export))
             .setContentText(getString(R.string.working))
             .setProgress(100, ((job?.progress ?: 0f) * 100).toInt(), job?.phase != Phase.Working)
-            .setContentIntent(open)
+            .setContentIntent(share.alerts.screen(job))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(0, getString(R.string.cancel), cancel)

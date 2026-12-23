@@ -83,6 +83,9 @@ class ShareJob internal constructor(
 
     val active: Boolean get() = phase == Phase.Waiting || phase == Phase.Working
 
+    /** Demora tanto que a pessoa sai para fazer outra coisa. */
+    internal val slow: Boolean get() = goal !is Goal.Ringtone && (format == ShareFormat.VIDEO || format == ShareFormat.WAV)
+
     /** MIDI e `.ressoa` saem na hora; o resto pode levar minutos. */
     internal val long: Boolean get() = goal is Goal.Ringtone || format != ShareFormat.MIDI && format != ShareFormat.RESSOA
 }
@@ -114,8 +117,10 @@ class ShareState(
     private val look: () -> VideoLook,
     codecs: Codecs = AndroidCodecs(context),
     internal val delivery: Delivery = Delivery(context),
+    internal val alerts: Alerts = Alerts(context),
     private val clock: () -> Long = System::currentTimeMillis,
     private val free: (File) -> Long = File::getUsableSpace,
+    private val away: () -> Boolean = ::outOfSight,
 ) {
     private val exporter = Exporter(codecs, bank, cover, ::pack)
     private val kept = Kept(context)
@@ -170,7 +175,7 @@ class ShareState(
 
     fun start(song: Song, format: ShareFormat, goal: Goal): ShareJob {
         asking = null
-        of(song)?.let { if (it.active) return it else list.remove(it) }
+        of(song)?.let { if (it.active) return it else drop(it) }
         val job = ShareJob(song, format, goal, clips(song, format), if (song == open) changes else Changes())
         list += job
         job.work = scope.launch {
@@ -186,6 +191,7 @@ class ShareState(
                 Log.w("Ressoa", "o arquivo não ficou pronto", e)
                 job.phase = Phase.Failed(noRoom = e is NoRoom)
             }
+            if (job.long && away()) alerts.show(job)
         }
         if (job.long) ExportService.start(context)
         return job
@@ -209,7 +215,12 @@ class ShareState(
     /** A folha de [song] se fechou: o aviso já foi lido. O que ainda está em preparo continua, e a folha o encontra ao abrir de novo. */
     fun close(song: Song) {
         asking = null
-        of(song)?.takeIf { !it.active }?.let(list::remove)
+        of(song)?.takeIf { !it.active }?.let(::drop)
+    }
+
+    private fun drop(job: ShareJob) {
+        list.remove(job)
+        alerts.clear(job)
     }
 
     /** Cancelar vale até o arquivo aparecer como pronto: o que já tinha sido entregue ao Android é desfeito. */
@@ -305,9 +316,16 @@ class ShareState(
     private suspend fun pack(song: Song): RessoaFile =
         exchange.export(song.id)?.copy(song = song) ?: RessoaFile(song.copy(id = UUID.randomUUID().toString()))
 
-    /** Trata um arquivo aberto de fora do app. O resultado sai em [arrival]. */
+    /** Trata um arquivo aberto de fora do app, com o resultado em [arrival], ou o toque no aviso de um pedido. */
     fun receive(intent: Intent?) {
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == Alerts.ACTION_OPEN) {
+            val job = list.find { it.folder == intent.getStringExtra(Alerts.EXTRA_JOB) } ?: return
+            alerts.clear(job)
+            format = job.format
+            if (job.format == ShareFormat.VIDEO) clip = job.clip
+            return show(Heard(job.song, job.changes))
+        }
         val uri = intent.data ?: return
         // Só endereço de conteúdo: um "file:" poderia apontar para dentro do próprio Ressoa.
         if (intent.action != Intent.ACTION_VIEW || uri.scheme != "content") return
