@@ -1,0 +1,124 @@
+package app.ressoa.feature.notes
+
+import android.app.Application
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.RessoaData
+import app.ressoa.data.Settings
+import app.ressoa.engine.OutputParam
+import app.ressoa.engine.SpeakerGuard
+import app.ressoa.playback.SongDeck
+import app.ressoa.shots.muteHub
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.robolectric.shadows.ShadowLooper
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.log10
+import kotlin.math.log2
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.test.assertTrue
+
+/** A área Notas montada com o motor de verdade e a saída muda. */
+internal class Bench {
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    val scope = CoroutineScope(Dispatchers.Main + Job())
+    val data = RessoaData(context, scope)
+    val hub = muteHub(context, scope)
+    val deck = SongDeck(hub, scope, prepare = {}, sweetSpot = { 60.0 })
+    val state = NotesState(hub, deck, data, scope)
+
+    init {
+        waitFor("ler as escolhas") { state.restored }
+        // No alto-falante do celular, o motor soma harmônicos aos graves: aqui se mede o que os dedos fazem, e não a ajuda.
+        hub.engine.setOutput(OutputParam.BASS_HARMONICS, 0f)
+        hub.engine.setGuard(SpeakerGuard(enabled = false))
+    }
+
+    fun waitFor(what: String, condition: () -> Boolean) {
+        val limit = System.nanoTime() + 30_000_000_000
+        while (true) {
+            ShadowLooper.idleMainLooper()
+            if (condition()) return
+            assertTrue(System.nanoTime() < limit, "não aconteceu: $what")
+            Thread.sleep(2)
+        }
+    }
+
+    /** O que [block] lê do disco. Esperar parado travaria: a resposta volta por esta mesma thread. */
+    fun <T : Any> read(block: suspend () -> T): T {
+        var out: T? = null
+        scope.launch { out = block() }
+        waitFor("a leitura") { out != null }
+        return out!!
+    }
+
+    fun settings(): Settings = read { data.preferences.settings.first() }
+
+    fun hear(seconds: Double) = Sound(hub.engine.render((seconds * Sound.RATE).toInt()))
+
+    /** Espera o que ainda soa acabar. */
+    fun quiet() {
+        hub.engine.render(Sound.RATE * 6)
+    }
+
+    @Composable
+    fun Screen(onToCreate: (String) -> Unit = {}, onFactory: () -> Unit = {}) =
+        NotesScreen(state, rememberNotesGlow(state), {}, onToCreate, onFactory, Modifier.fillMaxSize())
+}
+
+/** O que os testes medem em um som de dois canais intercalados, a 48 kHz. Tempos em segundos. */
+internal class Sound(val raw: FloatArray) {
+    val seconds = raw.size / 2.0 / RATE
+
+    private fun middle(i: Int) = (raw[i * 2] + raw[i * 2 + 1]) / 2
+
+    private fun span(from: Double, to: Double) = (from * RATE).toInt() to (minOf(to, seconds) * RATE).toInt()
+
+    fun db(from: Double = 0.0, to: Double = seconds): Double {
+        val (a, b) = span(from, to)
+        var sum = 0.0
+        for (i in a until b) sum += middle(i).toDouble().let { it * it }
+        return 20 * log10(sqrt(sum / (b - a)) + 1e-9)
+    }
+
+    /** Amplitude em [hz], com janela, em dB. */
+    fun tone(hz: Double, from: Double = 0.0, to: Double = seconds): Double {
+        val (a, b) = span(from, to)
+        val n = b - a
+        var re = 0.0
+        var im = 0.0
+        for (i in 0 until n) {
+            val w = 0.5 - 0.5 * cos(2 * PI * i / n)
+            re += w * middle(a + i) * cos(2 * PI * hz * i / RATE)
+            im += w * middle(a + i) * sin(2 * PI * hz * i / RATE)
+        }
+        return 20 * log10(sqrt(re * re + im * im) * 4 / n + 1e-9)
+    }
+
+    /** A altura mais forte perto de [near], como nota MIDI com fração. A busca vai um semitom e meio para cada lado. */
+    fun pitch(near: Double, from: Double = 0.0, to: Double = seconds): Double {
+        fun at(midi: Double) = tone(440 * Math.pow(2.0, (midi - 69) / 12), from, to)
+        val coarse = (-30..30).map { near + it * 0.05 }.maxBy(::at)
+        return (-10..10).map { coarse + it * 0.005 }.maxBy(::at)
+    }
+
+    /** O maior salto de volume entre dois pedaços vizinhos de 5 ms, em dB. Uma escadinha aparece aqui. */
+    fun roughest(from: Double, to: Double): Double {
+        val step = 0.005
+        return generateSequence(from) { it + step }.takeWhile { it + 2 * step <= to }
+            .maxOf { abs(db(it, it + step) - db(it + step, it + 2 * step)) }
+    }
+
+    companion object {
+        const val RATE = 48_000
+        fun midi(hz: Double) = 69 + 12 * log2(hz / 440)
+    }
+}

@@ -1,0 +1,307 @@
+package app.ressoa.feature.notes
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionTracer
+import androidx.compose.runtime.Composer
+import androidx.compose.runtime.InternalComposeTracingApi
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import app.ressoa.data.SongOrigin
+import app.ressoa.design.RessoaTheme
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Kit
+import app.ressoa.theory.Role
+import app.ressoa.theory.Scale
+import app.ressoa.theory.ScaleKind
+import kotlinx.coroutines.flow.first
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.time.Duration
+import kotlin.math.abs
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Bateria, sugestões, gravação e o que a tela lembra. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "pt-rBR-w384dp-h832dp-port-night-hdpi")
+class PlayingTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val bench = Bench()
+    private val state = bench.state
+    private var sent: String? = null
+
+    @Before
+    fun abre() {
+        state.choose("organ")
+        compose.setContent { RessoaTheme { bench.Screen(onToCreate = { sent = it }) } }
+        compose.waitForIdle()
+        bench.waitFor("o timbre") { !state.loading }
+        bench.quiet()
+    }
+
+    /** Deixa o relógio dos toques andar. */
+    private fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, java.util.concurrent.TimeUnit.MILLISECONDS)
+
+    private fun play(midi: Int, millis: Long, gap: Long = 0, force: Float = 0.8f) {
+        state.hand.press(1, midi, force)
+        pass(millis - gap)
+        state.hand.lift(1)
+        pass(gap)
+    }
+
+    // ---- bateria ----
+
+    @Test
+    fun `todo conjunto tem doze pecas diferentes e todas soam`() {
+        for (kit in Kit.entries) assertEquals(12, pieces(kit).toSet().size, kit.id)
+        state.show(NotesTab.DRUMS)
+        for (kit in Kit.entries - app.ressoa.engine.SoundBank.RECORDED) {
+            state.choose(kit.id)
+            pieces(kit).forEachIndexed { i, drum ->
+                bench.quiet()
+                state.hit(i.toLong(), drum, 0.9f)
+                assertTrue(bench.hear(0.15).db() > -50, "${kit.id} ${drum.pt}")
+                state.beats.lift(i.toLong())
+            }
+        }
+    }
+
+    @Test
+    fun `dois dedos batem duas pecas e segurar faz a rajada no andamento`() {
+        state.choose("organ")
+        compose.onNodeWithText("Bateria").performClick()
+        compose.waitForIdle()
+        state.choose(Kit.TR808.id)
+        state.pace(120)
+        state.rollBy(4)
+        val before = state.hits
+        val snare = compose.onNodeWithContentDescription("Caixa").fetchSemanticsNode().boundsInRoot
+        val kick = compose.onNodeWithContentDescription("Bumbo").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithContentDescription("Bumbo").performTouchInput { down(0, center); down(1, snare.center - kick.topLeft) }
+        assertEquals(before + 2, state.hits)
+        compose.onNodeWithContentDescription("Bumbo").performTouchInput { up(0) }
+        // A 120, quatro por tempo são oito batidas por segundo.
+        pass(1010)
+        val rolled = state.hits - before - 2
+        assertTrue(rolled in 7..8, "$rolled batidas da rajada em um segundo")
+        compose.onNodeWithContentDescription("Bumbo").performTouchInput { up(1) }
+        val after = state.hits
+        pass(1000)
+        assertEquals(after, state.hits, "soltar para a rajada")
+        bench.quiet()
+        assertTrue(bench.hub.engine.idle)
+    }
+
+    // ---- sugestões ----
+
+    @Test
+    fun `depois de uma nota, as proximas acendem em menos de um decimo de segundo`() {
+        assertTrue(state.coach.hints.isEmpty())
+        // As primeiras contas esquentam o código, como em um app já aberto.
+        repeat(20) { play(60 + it % 5, 50); bench.waitFor("aquecer") { state.coach.hints.isNotEmpty() } }
+        pass(6000)
+        state.hand.press(1, 60, 0.8f)
+        val start = System.nanoTime()
+        val old = state.coach.hints
+        bench.waitFor("as próximas notas") { state.coach.hints !== old }
+        val millis = (System.nanoTime() - start) / 1e6
+        assertTrue(millis < 100, "$millis ms")
+        assertTrue(state.coach.hints.size in 3..5)
+        state.hand.lift(1)
+        pass(400)
+        bench.waitFor("os acordes") { state.coach.chords.size == 4 }
+        assertEquals(4, state.coach.chords.map { it.chord.root }.toSet().size)
+    }
+
+    @Test
+    fun `na grade as sugestoes ficam na escala`() {
+        state.tune(Scale(9, ScaleKind.HIRAJOSHI))
+        state.show(NotesTab.GRID)
+        play(69, 200)
+        bench.waitFor("as notas") { state.coach.hints.isNotEmpty() }
+        assertTrue(state.coach.hints.all { it in state.scale }, "${state.coach.hints}")
+    }
+
+    @Test
+    fun `o acorde da faixa toca as notas dele e acaba sozinho`() {
+        bench.waitFor("os acordes") { state.coach.chords.size == 4 }
+        val first = state.coach.chords.first()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription(first.chord.label(), substring = true).performClick()
+        assertEquals(first.voicing.toSet(), state.lit)
+        bench.hear(0.2)
+        assertTrue(bench.hear(0.3).db() > -50)
+        pass(1000)
+        assertTrue(state.lit.isEmpty())
+        bench.quiet()
+        assertTrue(bench.hub.engine.idle)
+    }
+
+    @Test
+    fun `completar escreve quatro compassos depois do que foi tocado e toca dali`() {
+        listOf(60, 62, 64, 65, 67, 67, 69, 67).forEach { play(it, 500, 40) }
+        state.complete("Ideia")
+        bench.waitFor("a continuação") { state.draft != null && state.deck.playing.value }
+        val song = state.draft!!.song
+        val bar = song.meters.first().barTicks
+        val played = song.tracks.first { it.role == Role.MELODY }.notes
+        assertEquals(listOf(60, 62, 64, 65, 67, 67, 69, 67), played.take(8).map { it.pitch }, "o que foi tocado continua lá")
+        val from = played[7].end
+        assertTrue(song.lengthTicks - from >= 3 * bar && played.any { it.start >= song.lengthTicks - bar }, "a melodia anda pelos compassos novos")
+        assertTrue(state.deck.place.value.tick >= from - bar / 2, "começa a ouvir pela parte nova")
+        assertNotNull(song.track(Role.HARMONY))
+        state.discard()
+        assertNull(state.draft)
+    }
+
+    // ---- gravar ----
+
+    @Test
+    fun `uma frase gravada volta com as mesmas notas e o tempo se acerta`() {
+        val phrase = listOf(60, 60, 67, 67, 69, 69, 67)
+        // Tocada a 120, com a mão um pouco solta.
+        val late = listOf(0L, 18, -14, 22, -9, 15, 0)
+        compose.onNodeWithContentDescription("Gravar").performClick()
+        assertTrue(state.recording)
+        pass(700)
+        phrase.forEachIndexed { i, midi ->
+            val length = 500 + (late.getOrElse(i + 1) { 0 } - late[i])
+            play(midi, length, 60)
+        }
+        compose.onNodeWithContentDescription("Parar de gravar").performClick()
+        bench.waitFor("a gravação") { state.draft != null }
+        compose.waitForIdle()
+        val loose = state.draft!!
+        assertEquals(phrase, loose.song.tracks.single().notes.map { it.pitch })
+        assertEquals("organ", loose.song.tracks.single().timbre)
+        val grid = { draft: Draft -> draft.song.tracks.single().notes.map { note -> note.start % 240 }.map { minOf(it, 240 - it) } }
+        assertTrue(grid(loose).any { it > 5 }, "solta, guarda o jeito de quem tocou")
+
+        state.tighten(1f)
+        bench.waitForSong { state.draft!!.strength == 1f && state.draft!!.song !== loose.song }
+        assertTrue(grid(state.draft!!).all { it == 0 }, "acertada, cada nota cai na grade: ${grid(state.draft!!)}")
+
+        val tempo = state.draft!!.song.tempos.first().bpm
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Contar no dobro do andamento").performClick()
+        bench.waitForSong { abs(state.draft!!.song.tempos.first().bpm - tempo * 2) < 0.01 }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Contar na metade do andamento").performClick()
+        bench.waitForSong { abs(state.draft!!.song.tempos.first().bpm - tempo) < 0.01 }
+
+        val id = state.draft!!.song.id
+        compose.waitForIdle()
+        compose.onNodeWithText("Mandar para Criar").performClick()
+        bench.waitFor("guardar") { sent != null }
+        assertEquals(id, sent)
+        val saved = bench.read { bench.data.songs.load(id)!! }
+        assertEquals(phrase, saved.tracks.single().notes.map { it.pitch })
+        assertEquals(SongOrigin.RECORDED, bench.read { bench.data.songs.observeSongs().first() }.single { it.id == id }.origin)
+        assertNull(state.draft)
+    }
+
+    private fun Bench.waitForSong(condition: () -> Boolean) {
+        pass(60)
+        waitFor("a música refeita", condition)
+    }
+
+    @Test
+    fun `a gravacao junta teclado, teremim e bateria no mesmo tempo`() {
+        state.toggleRecording("Tudo")
+        repeat(4) { play(60 + it, 500, 50) }
+        state.show(NotesTab.DRUMS)
+        repeat(4) { state.hit(1, if (it % 2 == 0) Drum.KICK else Drum.SNARE, 0.9f); pass(100); state.beats.lift(1); pass(400) }
+        state.show(NotesTab.THEREMIN)
+        state.theremin.press(1, 67.1f, 0.5f, 1f, state.seconds())
+        pass(300)
+        // Sobe até o Lá, demorando nele, e só o que durou vira nota.
+        listOf(67.8f, 68.4f, 69f).forEach { state.theremin.move(1, it, 0.5f, state.seconds()); pass(10) }
+        pass(300)
+        state.theremin.lift(1, state.seconds())
+        state.toggleRecording("Tudo")
+        bench.waitFor("a gravação") { state.draft != null }
+        val song = state.draft!!.song
+        val drums = assertNotNull(song.track(Role.DRUMS))
+        assertEquals(listOf(36, 38, 36, 38), drums.notes.map { it.pitch })
+        assertEquals(listOf(60, 61, 62, 63), song.tracks.first { it.timbre == "organ" }.notes.map { it.pitch })
+        assertEquals(listOf(67, 69), song.tracks.first { it.timbre == "theremin" }.notes.map { it.pitch })
+        assertTrue(drums.notes.first().start >= song.tracks.first { it.timbre == "organ" }.notes.last().start)
+    }
+
+    @Test
+    fun `gravar sem tocar nada nao deixa fita`() {
+        state.toggleRecording("Vazia")
+        pass(500)
+        state.toggleRecording("Vazia")
+        pass(500)
+        assertNull(state.draft)
+    }
+
+    // ---- o que a tela lembra ----
+
+    @Test
+    fun `as escolhas voltam na proxima abertura`() {
+        state.choose("harp")
+        state.tune(Scale(5, ScaleKind.BLUES))
+        state.show(NotesTab.DRUMS)
+        state.choose(Kit.TRAP.id)
+        state.show(NotesTab.THEREMIN)
+        state.choose("violin")
+        state.snapTo(0.8f)
+        state.settle()
+        bench.waitFor("gravar as escolhas") { bench.settings().noteStand.snap == 0.8f }
+        val again = NotesState(bench.hub, bench.deck, bench.data, bench.scope)
+        bench.waitFor("ler as escolhas") { again.tab == NotesTab.THEREMIN }
+        assertEquals("harp", again.timbre)
+        assertEquals("violin", again.thereminTimbre)
+        assertEquals(Kit.TRAP, again.kit)
+        assertEquals(Scale(5, ScaleKind.BLUES), again.scale)
+        assertEquals(0.8f, again.snap)
+    }
+
+    // ---- desempenho ----
+
+    @OptIn(InternalComposeTracingApi::class)
+    @Test
+    fun `tocar depressa nao recompoe a tela inteira`() {
+        val counts = HashMap<String, Int>()
+        val spots = listOf("Dó4", "Mi4", "Sol4").map { compose.onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot }
+        Composer.setTracer(object : CompositionTracer {
+            override fun isTraceInProgress() = true
+            override fun traceEventEnd() = Unit
+            override fun traceEventStart(key: Int, dirty1: Int, dirty2: Int, info: String) {
+                val name = info.substringBefore(" (")
+                counts[name] = (counts[name] ?: 0) + 1
+            }
+        })
+        try {
+            repeat(30) { i ->
+                compose.onNodeWithContentDescription("Dó4").performTouchInput {
+                    val spot = spots[i % 3].let { Offset(it.center.x, it.bottom - 20) } - spots[0].topLeft
+                    down(0, spot); advanceEventTime(30); up(0)
+                }
+                compose.waitForIdle()
+            }
+        } finally {
+            Composer.setTracer(null)
+        }
+        fun times(name: String) = counts.filterKeys { it.endsWith(".$name") }.values.sum()
+        assertTrue(counts.isNotEmpty(), "o contador está ligado")
+        for (name in listOf("NotesScreen", "Headline", "StageFrame", "PlateTabs", "PianoMap")) {
+            assertTrue(times(name) <= 2, "$name recompôs ${times(name)} vezes em 30 notas: $counts")
+        }
+    }
+}

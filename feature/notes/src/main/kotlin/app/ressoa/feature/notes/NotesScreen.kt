@@ -1,22 +1,297 @@
 package app.ressoa.feature.notes
 
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.Fader
+import app.ressoa.design.FitText
+import app.ressoa.design.Piano
+import app.ressoa.design.PianoMap
+import app.ressoa.design.PianoState
+import app.ressoa.design.PlateKey
+import app.ressoa.design.PlateSizes
+import app.ressoa.design.PlateTabs
 import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaIcons
+import app.ressoa.design.RessoaType
+import app.ressoa.design.ShapeDisc
+import app.ressoa.design.StageArea
+import app.ressoa.design.StageFrame
+import app.ressoa.design.TimbreShape
+import app.ressoa.design.isWide
+import app.ressoa.design.rememberPianoState
+import app.ressoa.design.upTo
+import app.ressoa.sound.ui.TimbreGlyph
+import app.ressoa.sound.ui.TimbreSheet
+import app.ressoa.sound.ui.clock
+import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.sound.ui.timbreName
+import app.ressoa.sound.ui.timbreWave
+import app.ressoa.theory.Timbres
+import app.ressoa.visual.android.LocalStage
+import app.ressoa.visual.android.StageEdge
+import app.ressoa.visual.android.rememberStageIsland
+import app.ressoa.visual.android.stageClear
+import app.ressoa.visual.android.stageFocus
+import app.ressoa.visual.android.stageIsland
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import java.text.DateFormat
+import java.util.Date
 
 /** Teclado, Grade, Teremim e Bateria. [onToCreate] recebe o id da gravação que vai para a área Criar. */
 @Composable
 fun NotesScreen(
     state: NotesState, glow: State<Color>, onFullScreen: () -> Unit, onToCreate: (String) -> Unit, onFactory: () -> Unit, modifier: Modifier = Modifier,
 ) {
-    Spacer(modifier.fillMaxSize())
+    DisposableEffect(state) {
+        state.enter()
+        onDispose { state.leave() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { state.hush() }
+    var timbres by rememberSaveable { mutableStateOf(false) }
+    var scales by rememberSaveable { mutableStateOf(false) }
+    val accent = { glow.value }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // Celular deitado: não há altura para tudo empilhado.
+        val low = maxHeight < 560.dp && isWide(maxWidth, maxHeight)
+        if (low && state.tab == NotesTab.KEYS && state.draft == null) {
+            LongKeyboard(state, glow, PlateSizes(maxHeight * 1.9f, LocalDensity.current.fontScale, short = true), onFullScreen) { timbres = true }
+        } else {
+            StageFrame(
+                stage = { place ->
+                    when {
+                        state.tab == NotesTab.GRID -> GridPad(state, place.padding(horizontal = 6.dp))
+                        state.tab == NotesTab.THEREMIN -> ThereminPad(state, place)
+                        state.tab == NotesTab.DRUMS && low -> DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp))
+                        else -> StageArea(onFullScreen, place)
+                    }
+                },
+            ) { sizes, panel ->
+                Headline(state, glow, sizes, Modifier.fillMaxWidth()) { timbres = true }
+                Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Tabs(state, accent, sizes)
+                    Instrument(state, glow, sizes, low, { scales = true }, onToCreate)
+                }
+            }
+        }
+        TimbreSheet(
+            timbres, state.current, state.mine, accent, state::tryOut, state::choose, { timbres = false },
+            onFactory = { timbres = false; onFactory() }, kits = state.tab == NotesTab.DRUMS,
+        )
+        ScaleSheet(state, scales, accent) { scales = false }
+    }
 }
 
-/** A cor da última nota tocada. Em silêncio, a do grão. */
 @Composable
-fun rememberNotesGlow(state: NotesState): State<Color> = rememberUpdatedState(Ressoa.material.grain)
+private fun Tabs(state: NotesState, accent: () -> Color, sizes: PlateSizes, modifier: Modifier = Modifier) {
+    val labels = listOf(
+        stringResource(R.string.notes_keys), stringResource(R.string.notes_grid), stringResource(R.string.notes_theremin), stringResource(R.string.notes_drums),
+    )
+    PlateTabs(labels, state.tab.ordinal, { state.show(NotesTab.entries[it]) }, accent, modifier, sizes.tabs)
+}
+
+/** A faixa da aba e o que se toca ou se ajusta embaixo dela; depois de gravar, a fita no lugar dos dois. */
+@Composable
+private fun Instrument(state: NotesState, glow: State<Color>, sizes: PlateSizes, low: Boolean, onScale: () -> Unit, onToCreate: (String) -> Unit) {
+    val accent = { glow.value }
+    val surface = if (low) 132.dp else sizes.pads * 2 + sizes.wheel
+    state.draft?.let { draft ->
+        DraftPanel(state, draft, glow, sizes.pads * 0.86f, onToCreate, Modifier.height(sizes.strip + surface))
+        return
+    }
+    Box(Modifier.fillMaxWidth().height(sizes.strip)) {
+        when (state.tab) {
+            NotesTab.KEYS -> ChordStrip(state)
+            NotesTab.GRID -> GridStrip(state, onScale)
+            NotesTab.THEREMIN -> ThereminStrip(state, accent, onScale)
+            NotesTab.DRUMS -> KitStrip(state, accent)
+        }
+    }
+    when (state.tab) {
+        NotesTab.KEYS -> KeyBoard(state, accent, Modifier.height(surface))
+        NotesTab.DRUMS -> {
+            if (!low) DrumPads(state, Modifier.fillMaxWidth().height(surface).padding(horizontal = 8.dp))
+            RollControls(state, accent, sizes)
+        }
+        else -> Spacer(Modifier.height(sizes.gap))
+    }
+}
+
+/** Deitado, o teclado vai de ponta a ponta da tela, e os controles se juntam em duas linhas por cima dele. */
+@Composable
+private fun LongKeyboard(state: NotesState, glow: State<Color>, sizes: PlateSizes, onFullScreen: () -> Unit, onTimbres: () -> Unit) {
+    val accent = { glow.value }
+    val piano = rememberPianoState(3)
+    RevealTimbre(state, piano)
+    Column(Modifier.fillMaxSize()) {
+        StageArea(onFullScreen, Modifier.weight(1f).fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Headline(state, glow, sizes, Modifier.weight(1f), onTimbres)
+            Tabs(state, accent, sizes, Modifier.weight(1f))
+        }
+        Column(Modifier.stageClear(LocalStage.current, StageEdge.BOTTOM, StageEdge.START, StageEdge.END)) {
+            Row(Modifier.height(sizes.strip), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { ChordStrip(state) }
+                Map(state, piano, accent, Modifier.weight(1f))
+            }
+            Keys(state, piano, Modifier.height(152.dp))
+        }
+    }
+}
+
+/** A forma e o nome do timbre, pousados na areia, e o disco que grava. */
+@Composable
+private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, modifier: Modifier, onTimbres: () -> Unit) {
+    val m = Ressoa.material
+    val name = timbreName(state.current, state.mine, Ressoa.english)
+    val island = rememberStageIsland()
+    val spoken = stringResource(R.string.notes_timbre_spoken, name)
+    Row(modifier.padding(start = 20.dp, end = 16.dp).height(sizes.number + 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).stageIsland(island)) {
+            Row(
+                Modifier
+                    .onSizeChanged { island.resize(it.width.toFloat()) }
+                    .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onTimbres)
+                    .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onTimbres(); true } }
+                    .height(sizes.number),
+                Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+            ) {
+                TimbreGlyph(state.current, { glow.value }, Modifier.size(32.dp), filled = true)
+                FitText(name, RessoaType.material.headlineMedium.upTo(40.dp), m.grain, Modifier.weight(1f, fill = false), smallest = 15.dp)
+                Icon(RessoaIcons.Down, null, Modifier.size(20.dp), tint = m.resting)
+            }
+        }
+        if (state.recording) RecordClock()
+        val title = stringResource(R.string.notes_recording_title, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date()))
+        val red = m.warning
+        ShapeDisc(
+            state.recording, TimbreShape.of(timbreWave(state.current)), glow,
+            stringResource(if (state.recording) R.string.notes_record_stop else R.string.notes_record), { state.toggleRecording(title) }, size = sizes.number,
+        ) { lit, reach, ink ->
+            // O ponto de gravar vira o quadrado de parar.
+            val half = reach * (0.62f - 0.08f * lit)
+            drawRoundRect(
+                if (lit < 0.5f) red else ink, center - Offset(half, half), Size(half * 2, half * 2), CornerRadius(half * (1 - 0.8f * lit)),
+            )
+        }
+    }
+}
+
+/** Só este texto recompõe a cada segundo. */
+@Composable
+private fun RecordClock() {
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            seconds++
+        }
+    }
+    Text(clock(seconds), Modifier.padding(end = 10.dp), Ressoa.material.grain, style = RessoaType.readout, maxLines = 1)
+}
+
+@Composable
+private fun KeyBoard(state: NotesState, accent: () -> Color, modifier: Modifier) {
+    val piano = rememberPianoState(4)
+    RevealTimbre(state, piano)
+    Column(modifier) {
+        Map(state, piano, accent)
+        Keys(state, piano, Modifier.weight(1f))
+    }
+}
+
+/** Um baixo ou uma flauta soam mal na região do piano: o teclado vai para onde o timbre mora. */
+@Composable
+private fun RevealTimbre(state: NotesState, piano: PianoState) = LaunchedEffect(state.timbre) {
+    val info = Timbres[state.timbre] ?: return@LaunchedEffect
+    val middle = (info.low + info.high) / 2
+    if (middle !in 54..78) piano.reveal(middle.coerceIn(36, 90))
+}
+
+@Composable
+private fun Map(state: NotesState, piano: PianoState, accent: () -> Color, modifier: Modifier = Modifier) = PianoMap(
+    piano, accent, stringResource(R.string.notes_map), modifier.padding(horizontal = 16.dp, vertical = 4.dp), lit = { if (it in state.lit) 1f else 0f },
+)
+
+/** Só isto recompõe quando as sugestões mudam. */
+@Composable
+private fun Keys(state: NotesState, piano: PianoState, modifier: Modifier) = Piano(
+    piano, state.hand::press, { finger, _ -> state.hand.lift(finger) }, modifier, { finger, _, to, force -> state.hand.slide(finger, to, force) },
+    lit = { if (it in state.lit) 0.6f else 0f }, hints = state.coach.hints,
+)
+
+/** O andamento e quantas batidas a rajada dá em cada tempo. */
+@Composable
+private fun RollControls(state: NotesState, accent: () -> Color, sizes: PlateSizes) {
+    val span = (NotesState.FASTEST - NotesState.SLOWEST).toFloat()
+    val next = NotesState.ROLLS[(NotesState.ROLLS.indexOf(state.roll) + 1) % NotesState.ROLLS.size]
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = sizes.gap), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Fader(
+            { (state.bpm - NotesState.SLOWEST) / span }, { state.pace((NotesState.SLOWEST + it * span + 0.5f).toInt()) },
+            stringResource(R.string.notes_tempo), state.bpm.toString(), accent, Modifier.weight(1f), onDone = state::settle,
+        )
+        PlateKey(
+            stringResource(R.string.notes_roll, state.roll), { state.rollBy(next) }, Modifier.weight(1f),
+            description = stringResource(R.string.notes_roll_spoken, state.roll),
+        )
+    }
+}
+
+/**
+ * A cor da última nota tocada. Em silêncio, a do grão. Ela anda fora da composição: tocar depressa não refaz a tela, nem a casca do app,
+ * que usa a mesma cor.
+ */
+@Composable
+fun rememberNotesGlow(state: NotesState): State<Color> {
+    val m = Ressoa.material
+    val hand = remember(m) { Animatable(m.grain) }
+    LaunchedEffect(m, state) { snapshotFlow { state.heard }.collectLatest { hand.animateTo(it?.let(m::note) ?: m.grain, tween(140)) } }
+    val playing = state.deck.playing.collectAsStateWithLifecycle()
+    val deck = rememberDeckGlow(state.deck)
+    return remember(hand, deck) { derivedStateOf { if (playing.value && state.heard == null) deck.value else hand.value } }
+}

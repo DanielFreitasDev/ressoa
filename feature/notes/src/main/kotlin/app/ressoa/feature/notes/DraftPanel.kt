@@ -1,0 +1,141 @@
+package app.ressoa.feature.notes
+
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.design.Fader
+import app.ressoa.design.PlateKey
+import app.ressoa.design.PlayDisc
+import app.ressoa.design.Ressoa
+import app.ressoa.design.RessoaType
+import app.ressoa.design.TimbreShape
+import app.ressoa.design.upTo
+import app.ressoa.sound.ui.rememberDeckProgress
+import app.ressoa.sound.ui.timbreWave
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import kotlin.math.roundToInt
+
+/** A fita com o que foi tocado e o que fazer com ela. */
+@Composable
+internal fun DraftPanel(state: NotesState, draft: Draft, glow: State<Color>, disc: Dp, onToCreate: (String) -> Unit, modifier: Modifier = Modifier) {
+    val m = Ressoa.material
+    val playing by state.deck.playing.collectAsStateWithLifecycle()
+    Column(modifier.padding(horizontal = 16.dp)) {
+        val groove = draft.groove
+        NoteTape(draft.song, rememberDeckProgress(state.deck), { state.deck.seek(it * draft.song.seconds) }, Modifier.weight(1f).fillMaxWidth())
+        if (groove != null) {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                Fader(
+                    { draft.strength }, state::tighten, stringResource(R.string.notes_tighten), "${(draft.strength * 100).roundToInt()}%", { glow.value },
+                    Modifier.weight(1f),
+                )
+                PlateKey(
+                    stringResource(R.string.notes_half), state::halfTime, Modifier.width(72.dp),
+                    description = stringResource(R.string.notes_half_spoken), enabled = groove.bpm > 50 && groove.grid % 2 == 0,
+                )
+                // Entre "Metade" e "Dobro", o número que os dois mudam.
+                val spoken = stringResource(R.string.notes_bpm, groove.bpm.roundToInt())
+                Text(groove.bpm.roundToInt().toString(), Modifier.semantics { contentDescription = spoken }, m.grain, style = RessoaType.narrow.upTo(20.dp), maxLines = 1)
+                PlateKey(
+                    stringResource(R.string.notes_double), state::doubleTime, Modifier.width(72.dp),
+                    description = stringResource(R.string.notes_double_spoken), enabled = groove.bpm < 200,
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            PlateKey(stringResource(R.string.notes_discard), state::discard, Modifier.weight(1f).height(48.dp))
+            PlayDisc(
+                playing, TimbreShape.of(timbreWave(draft.song.tracks.first().timbre)), glow,
+                stringResource(if (playing) R.string.notes_pause else R.string.notes_play), state.deck::toggle, Modifier.padding(horizontal = 10.dp), disc,
+            )
+            PlateKey(
+                stringResource(R.string.notes_to_create), { state.send(onToCreate) }, Modifier.weight(1f).height(48.dp), selected = true, accent = { glow.value },
+            )
+        }
+    }
+}
+
+/** As notas na cor delas, com os compassos riscados: dá para ver cada uma ir para o lugar quando o tempo é acertado. */
+@Composable
+private fun NoteTape(song: Song, progress: () -> Float, onSeek: (Float) -> Unit, modifier: Modifier) {
+    val m = Ressoa.material
+    val description = stringResource(R.string.notes_tape)
+    val pitched = remember(song) { song.tracks.filter { it.role != Role.DRUMS }.flatMap { it.notes } }
+    val drums = remember(song) { song.tracks.filter { it.role == Role.DRUMS }.flatMap { it.notes } }
+    Spacer(
+        modifier
+            .semantics {
+                contentDescription = description
+                progressBarRangeInfo = ProgressBarRangeInfo(progress(), 0f..1f)
+                setProgress { onSeek(it.coerceIn(0f, 1f)); true }
+            }
+            .pointerInput(onSeek) { detectTapGestures { onSeek((it.x / size.width).coerceIn(0f, 1f)) } }
+            .pointerInput(onSeek) { detectHorizontalDragGestures { change, _ -> change.consume(); onSeek((change.position.x / size.width).coerceIn(0f, 1f)) } }
+            .drawWithCache {
+                val low = pitched.minOfOrNull { it.pitch } ?: 60
+                val spread = maxOf((pitched.maxOfOrNull { it.pitch } ?: 72) - low, 11)
+                // A bateria fica em uma linha por peça, embaixo da melodia.
+                val rows = drums.map { it.pitch }.distinct().sorted()
+                val share = if (pitched.isEmpty()) 1f else if (rows.isEmpty()) 0f else 0.34f
+                val floor = size.height * (1 - share)
+                val beat = Song.PPQ * size.width / song.lengthTicks
+                val bar = song.meters.first().beats
+                onDrawBehind {
+                    drawRoundRect(m.groove, cornerRadius = CornerRadius(4.dp.toPx()))
+                    for (i in 1 until (song.lengthTicks / Song.PPQ)) {
+                        val strong = i % bar == 0
+                        if (!strong && beat < 5.dp.toPx()) continue
+                        drawLine(if (strong) m.resting.copy(alpha = 0.7f) else m.outline.copy(alpha = 0.7f), Offset(i * beat, 0f), Offset(i * beat, size.height), (if (strong) 1.4.dp else 0.8.dp).toPx())
+                    }
+                    val margin = 6.dp.toPx()
+                    val step = (floor - margin * 2) / (spread + 1)
+                    val thick = step.coerceIn(3.dp.toPx(), 9.dp.toPx())
+                    pitched.forEach {
+                        val x = it.start * size.width / song.lengthTicks
+                        val wide = (it.length * size.width / song.lengthTicks - 1.dp.toPx()).coerceAtLeast(3.dp.toPx())
+                        val y = floor - margin - (it.pitch - low + 0.5f) * step
+                        drawRoundRect(m.note(it.pitch), Offset(x, y - thick / 2), Size(wide, thick), CornerRadius(thick / 3), alpha = 0.55f + 0.45f * it.velocity / 127f)
+                    }
+                    val row = (size.height - floor - margin) / rows.size.coerceAtLeast(1)
+                    drums.forEach {
+                        val x = it.start * size.width / song.lengthTicks
+                        val y = size.height - margin / 2 - (rows.indexOf(it.pitch) + 0.5f) * row
+                        drawCircle(m.note(it.pitch), minOf(row * 0.42f, 4.dp.toPx()) * (0.6f + 0.4f * it.velocity / 127f), Offset(x.coerceAtLeast(3.dp.toPx()), y))
+                    }
+                    val at = progress() * size.width
+                    drawLine(m.grain, Offset(at, 0f), Offset(at, size.height), 2.dp.toPx(), StrokeCap.Round)
+                }
+            },
+    )
+}
