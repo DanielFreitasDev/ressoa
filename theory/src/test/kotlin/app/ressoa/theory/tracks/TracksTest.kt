@@ -49,9 +49,11 @@ class TracksTest {
     fun `o catálogo segue o contrato do app e bate com as faixas`() {
         val saved = catalog(File(folder, Tracks.CATALOG).readText()).associateBy { it.getValue("id") }
         catalog(Tracks.files().getValue(Tracks.CATALOG)).forEach { wanted ->
-            assertEquals(FIELDS, wanted.keys.toList())
+            // Só as versões de músicas sem autor dizem o país.
+            assertEquals(FIELDS, wanted.keys.toList() - "country")
             val id = wanted.getValue("id")
-            assertEquals<Map<String, JsonElement>>(wanted, assertNotNull(saved[id], "$id fora do catálogo").filterKeys { it in FIELDS })
+            // O contorno é gravado depois, por tools/musicas/contorno.py, e tem teste próprio em `:songs`.
+            assertEquals<Map<String, JsonElement>>(wanted, assertNotNull(saved[id], "$id fora do catálogo") - "outline")
         }
     }
 

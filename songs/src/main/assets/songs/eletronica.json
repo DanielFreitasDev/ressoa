@@ -763,7 +763,7 @@
    "pt": "Em 1940 a Tocata abriu o filme Fantasia, da Disney, em versão para orquestra de Leopold Stokowski.",
    "en": "In 1940 the Toccata opened Disney's Fantasia, in Leopold Stokowski's version for orchestra."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (cópia em automata/ana-music) (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
   "sourceLicense": "CC0-1.0",
   "seconds": 192,
   "key": {
@@ -782,13 +782,13 @@
    "en": "Canon in D Trance"
   },
   "composer": "Johann Pachelbel",
-  "year": "c. 1680",
+  "year": "1680–1706",
   "category": "eletronica",
   "curiosity": {
    "pt": "Em 1990 o grupo The Farm usou a sequência de acordes do Cânone em All Together Now: ele já rondava a pista.",
    "en": "In 1990 The Farm built All Together Now on the Canon's chord sequence: it was already near the dance floor."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipédia em francês (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
   "sourceLicense": "CC-BY-4.0",
   "seconds": 195,
   "key": {
@@ -813,7 +813,7 @@
    "pt": "O soneto que acompanha este movimento descreve o granizo cortando as espigas de trigo.",
    "en": "The sonnet that goes with this movement describes hail cutting down the ears of wheat."
   },
-  "source": "Mutopia Project (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (cópia no GitHub shanahdt/corpus-studies-class) (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
   "sourceLicense": "CC-BY-SA-3.0",
   "seconds": 166,
   "key": {
@@ -863,7 +863,7 @@
    "pt": "Em Taiwan, caminhões de lixo tocam Für Elise para avisar que estão passando.",
    "en": "In Taiwan, garbage trucks play Für Elise to announce that they are coming."
   },
-  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipédia (en) (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
+  "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
   "sourceLicense": "CC0-1.0",
   "seconds": 212,
   "key": {
@@ -888,7 +888,7 @@
    "pt": "Beethoven dedicou a sonata, em 1802, à aluna Giulietta Guicciardi e a chamou de “quase uma fantasia”.",
    "en": "In 1802 Beethoven dedicated the sonata to his pupil Giulietta Guicciardi and called it “almost a fantasy”."
   },
-  "source": "DCMLab (GitHub) (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com craigsapp (GitHub) (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
+  "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
   "sourceLicense": "CC-BY-NC-SA-4.0",
   "seconds": 192,
   "key": {
@@ -963,7 +963,7 @@
    "pt": "Grieg dizia não suportar ouvir esta peça, que para ele cheirava a esterco de vaca.",
    "en": "Grieg said he could not bear to hear this piece, which to him reeked of cowpats."
   },
-  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
+  "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
   "sourceLicense": "CC0-1.0",
   "seconds": 192,
   "key": {
@@ -981,7 +981,10 @@
    "pt": "O Lago dos Cisnes Progressive House",
    "en": "Swan Lake Progressive House"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1876",
   "category": "eletronica",
   "curiosity": {
@@ -1006,7 +1009,10 @@
    "pt": "Dança da Fada Açucarada Trap",
    "en": "Dance of the Sugar Plum Fairy Trap"
   },
-  "composer": "Piotr Ilitch Tchaikovsky",
+  "composer": {
+   "pt": "Piotr Ilitch Tchaikovsky",
+   "en": "Pyotr Ilyich Tchaikovsky"
+  },
   "year": "1892",
   "category": "eletronica",
   "curiosity": {
@@ -1038,7 +1044,7 @@
    "pt": "No filme Apocalypse Now, de 1979, helicópteros atacam ao som da Cavalgada em alto-falantes.",
    "en": "In the 1979 film Apocalypse Now, helicopters attack with the Ride playing on loudspeakers."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (Zenodo) (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 203,
   "key": {
@@ -1063,7 +1069,7 @@
    "pt": "Em 1946 o besouro já tinha virado sucesso de pista: Bumble Boogie, no piano de Jack Fina.",
    "en": "The bumblebee was already a dance hit in 1946: Bumble Boogie, with Jack Fina at the piano."
   },
-  "source": "GitHub willysunny/StarboundTW (https://github.com/willysunny/StarboundTW/blob/HEAD/user/songs/%E6%AD%8C%E6%89%8B/Rimsky-Korsakov%20-%20Flight%20of%20the%20Bumble%20Bee.abc); conferida com Wikifonia (cópia no GitHub) (https://github.com/oriolcolomefont/The-Sound-of-AI-workshop/blob/HEAD/wikifonia-dataset/original-abc/NikolaiRimskyKorsakovFlightOfTheBumblebee.abc)",
+  "source": "GitHub willysunny/StarboundTW (https://github.com/willysunny/StarboundTW/blob/HEAD/user/songs/%E6%AD%8C%E6%89%8B/Rimsky-Korsakov%20-%20Flight%20of%20the%20Bumble%20Bee.abc); conferida com Wikifonia (https://github.com/oriolcolomefont/The-Sound-of-AI-workshop/blob/HEAD/wikifonia-dataset/original-abc/NikolaiRimskyKorsakovFlightOfTheBumblebee.abc)",
   "sourceLicense": "desconhecida",
   "seconds": 163,
   "key": {
@@ -1088,7 +1094,7 @@
    "pt": "Saint-Saëns pôs este galope em câmera lenta para retratar tartarugas. A pausa desta versão faz o mesmo.",
    "en": "Saint-Saëns slowed this galop right down to portray tortoises. The break in this version does the same."
   },
-  "source": "PDMX (Zenodo, partituras públicas do MuseScore) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (Zenodo) (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
+  "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
   "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
   "seconds": 192,
   "key": {
@@ -1138,7 +1144,7 @@
    "pt": "O moombahton nasceu em 2009, quando Dave Nada baixou um remix de house de 128 para 108 batidas por minuto.",
    "en": "Moombahton was born in 2009, when Dave Nada slowed a house remix from 128 to 108 beats per minute."
   },
-  "source": "Internet Archive (imagem, canto e piano) (https://archive.org/details/lamour-est-un-oiseau-rebelle-habanera-from-carmen-by-georges-bizet); conferida com Wikipedia (en) (https://en.wikipedia.org/wiki/Habanera_(aria))",
+  "source": "Internet Archive (https://archive.org/details/lamour-est-un-oiseau-rebelle-habanera-from-carmen-by-georges-bizet); conferida com Wikipedia (https://en.wikipedia.org/wiki/Habanera_(aria))",
   "sourceLicense": "domínio público (obra); licença da gravação da partitura não declarada",
   "seconds": 196,
   "key": {
@@ -1163,7 +1169,7 @@
    "pt": "A letra original não fala de sinos nem de Natal: uma andorinha anuncia um ano de fartura.",
    "en": "The original lyrics have no bells or Christmas: a swallow announces a year of plenty."
   },
-  "source": "Wikipédia em inglês (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
+  "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
   "sourceLicense": "CC-BY-SA-4.0",
   "seconds": 179,
   "key": {
@@ -1181,7 +1187,14 @@
    "pt": "Korobeiniki Hardbass",
    "en": "Korobeiniki Hardbass"
   },
-  "composer": "tradicional russa (poema de Nekrasov)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "country": {
+   "pt": "Rússia",
+   "en": "Russia"
+  },
   "year": "1861",
   "category": "eletronica",
   "curiosity": {
@@ -1206,8 +1219,15 @@
    "pt": "Samba Lelê Samba House",
    "en": "Samba Lelê Samba House"
   },
-  "composer": "Tradicional (Brasil)",
-  "year": "tradicional",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
+  "year": "",
   "category": "eletronica",
   "curiosity": {
    "pt": "O samba virou gênero de disco em 1917, com Pelo Telefone. O house só surgiria décadas depois, em Chicago.",
@@ -1231,8 +1251,15 @@
    "pt": "Atirei o Pau no Gato Funk Carioca",
    "en": "Atirei o Pau no Gato Baile Funk"
   },
-  "composer": "Tradicional brasileiro",
-  "year": "tradicional (data desconhecida)",
+  "composer": {
+   "pt": "Tradicional",
+   "en": "Traditional"
+  },
+  "country": {
+   "pt": "Brasil",
+   "en": "Brazil"
+  },
+  "year": "",
   "category": "eletronica",
   "curiosity": {
    "pt": "Antes do tamborzão, a base mais comum dos bailes era um trecho de 808 Volt, do DJ Battery Brain.",

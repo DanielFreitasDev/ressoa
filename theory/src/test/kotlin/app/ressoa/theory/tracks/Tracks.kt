@@ -32,24 +32,21 @@ object Tracks {
 
     private val pretty = Json { prettyPrint = true }
 
-    /** O que o catálogo diz de uma faixa. As versões creditam a partitura de onde veio o tema. */
+    /** O que o catálogo diz de uma faixa. A versão herda autor, país, ano e partitura da ficha da música de origem, [origin]. */
     class Entry(
         val number: Int, val id: String, val pt: String, val en: String, val factPt: String, val factEn: String, val style: String,
-        val bpm: Int, val source: String, val license: String, val song: Song,
+        val bpm: Int, val song: Song, val origin: JsonObject? = null,
     )
 
     val entries: List<Entry> by lazy {
-        // Composição própria: não há partitura de origem para creditar.
-        all.map { Entry(it.number, it.id, it.pt, it.en, it.factPt, it.factEn, it.style.id, it.bpm, "", "", it.song()) } + versions()
+        all.map { Entry(it.number, it.id, it.pt, it.en, it.factPt, it.factEn, it.style.id, it.bpm, it.song()) } + versions()
     }
 
     fun versions(picked: List<Version> = Versions.all): List<Entry> {
         val origins = Json.parseToJsonElement(File(folder, "catalogo.json").readText()).jsonArray.map { it.jsonObject }
-        fun JsonObject.text(field: String) = getValue(field).jsonPrimitive.content
         return picked.map { v ->
-            val origin = origins.first { it.text("id") == v.from }
-            Entry(v.number, v.id, v.pt, v.en, v.factPt, v.factEn, v.genre, v.bpm, origin.text("source"), origin.text("sourceLicense"),
-                v.song())
+            val origin = origins.first { it.getValue("id").jsonPrimitive.content == v.from }
+            Entry(v.number, v.id, v.pt, v.en, v.factPt, v.factEn, v.genre, v.bpm, v.song(), origin)
         }
     }
 
@@ -68,12 +65,13 @@ object Tracks {
                     put("numero", JsonPrimitive(entry.number))
                     put("id", JsonPrimitive(entry.id))
                     put("title", both(entry.pt, entry.en))
-                    put("composer", JsonPrimitive(song.composer))
+                    put("composer", entry.origin?.get("composer") ?: JsonPrimitive(song.composer))
+                    entry.origin?.get("country")?.let { put("country", it) }
                     put("year", JsonPrimitive(song.year))
                     put("category", JsonPrimitive("eletronica"))
                     put("curiosity", both(entry.factPt, entry.factEn))
-                    put("source", JsonPrimitive(entry.source))
-                    put("sourceLicense", JsonPrimitive(entry.license))
+                    // Composição própria: não há partitura de origem para creditar.
+                    for (field in listOf("source", "sourceLicense")) put(field, entry.origin?.get(field) ?: JsonPrimitive(""))
                     put("seconds", JsonPrimitive(seconds(song).roundToInt()))
                     put(
                         "key",
