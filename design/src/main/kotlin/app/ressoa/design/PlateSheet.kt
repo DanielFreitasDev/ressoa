@@ -1,0 +1,125 @@
+package app.ressoa.design
+
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
+
+/**
+ * Gaveta que sobe da borda de baixo para uma escolha longa. Não escurece a tela nem tapa o palco: dá para ver e ouvir o efeito de cada
+ * escolha antes de fechar.
+ *
+ * Fecha com o botão, puxando para baixo ou com o gesto de voltar, que ela acompanha. [panel] recebe os ajustes de quem chama, como a
+ * área de onde a areia desvia.
+ */
+@Composable
+fun PlateSheet(
+    visible: Boolean,
+    title: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    panel: Modifier = Modifier,
+    share: Float = 0.52f,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    // 0 é aberta; 1, toda fora da tela.
+    val away = remember { Animatable(1f) }
+    var shown by remember { mutableStateOf(false) }
+    var height by remember { mutableIntStateOf(0) }
+    var pull by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(visible) {
+        if (visible) shown = true
+        pull = 0f
+        away.animateTo(if (visible) 0f else 1f, spring(dampingRatio = 0.86f, stiffness = 480f))
+        if (!visible) shown = false
+    }
+    if (!shown) return
+
+    PredictiveBackHandler(visible) { progress ->
+        try {
+            progress.collect { away.snapTo(it.progress * 0.25f) }
+            onDismiss()
+        } catch (cancelled: CancellationException) {
+            scope.launch { away.animateTo(0f, spring()) }
+            throw cancelled
+        }
+    }
+    val m = Ressoa.material
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Column(
+            panel
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .heightIn(max = maxHeight * share)
+                .onSizeChanged { height = it.height }
+                .graphicsLayer { translationY = away.value * height + pull }
+                .drawBehind {
+                    drawRect(m.plate)
+                    engravedLine(m, 0.5.dp.toPx())
+                }
+                // Toques na gaveta não podem chegar ao que está atrás dela.
+                .pointerInput(Unit) {}
+                .semantics { paneTitle = title; isTraversalGroup = true },
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .draggable(
+                        rememberDraggableState { pull = (pull + it).coerceAtLeast(0f) },
+                        Orientation.Vertical,
+                        onDragStopped = { speed -> if (pull > height * 0.3f || speed > 1200f) onDismiss() else scope.launch { Animatable(pull).animateTo(0f, spring()) { pull = value } } },
+                    )
+                    .padding(start = 20.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, Modifier.weight(1f).semantics { heading() }, style = RessoaType.readout, color = m.grain, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                actions()
+                IconButton(onDismiss) { Icon(RessoaIcons.Down, stringResource(R.string.sheet_close), Modifier.size(24.dp), tint = m.grain) }
+            }
+            Box(Modifier.weight(1f, fill = false)) { Column(content = content) }
+        }
+    }
+}

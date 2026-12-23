@@ -9,4 +9,5 @@ dependencies {
     api(project(":visual"))
     api(libs.graphics.shapes)
     implementation(libs.core.ktx)
+    implementation(libs.activity.compose)
 }
