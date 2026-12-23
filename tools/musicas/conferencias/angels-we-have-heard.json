@@ -1,0 +1,42 @@
+{
+ "fonte": "062-angels-we-have-heard",
+ "trechos": [
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "84",
+   "em": 3840,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "84",
+   "em": 44160,
+   "transpoe": 12
+  },
+  {
+   "arquivo": "a.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "56",
+   "ate": "84",
+   "em": 84480,
+   "transpoe": 12
+  }
+ ],
+ "excecoes": []
+}
