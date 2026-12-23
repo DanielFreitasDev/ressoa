@@ -333,11 +333,13 @@ object WorldScores {
             "tema2" to PORCH_LIGHTS.vary(4 to "a4:4 c5:4 eb5:8", 6 to "r:4 g5:2 bb5:2 d6:6 bb5:2"),
             "prosa" to TALK,
             "gancho" to PORCH_DROP,
-            "gancho2" to PORCH_DROP.vary(2 to "r:4 eb5:2 g5:2 c5:6 eb5:2", 6 to "r:4 g5:2 c6:2 eb6:6 c6:2"),
+            "gancho2" to PORCH_DROP.vary(2 to "r:4 eb5:2 g5:2 c5:6 eb5:2", 6 to "r:4 g5:2 c6:2 eb6:6 c6:2",
+                8 to "r:4 c5:2 d5:2 f5:8"),
             "volta" to PORCH_DROP.vary(
                 1 to "d5:1 r:3 d5:2 bb4:2 g4:3 bb4:3 d5:1 d5:1", 2 to "eb5:1 r:3 eb5:2 c5:2 g5:4 eb5:2 c5:2",
                 3 to "d5:1 r:3 d5:2 bb4:2 a4:3 bb4:3 d5:1 f5:1", 4 to "a4:2 c5:2 eb5:2 c5:2 f5:6 c5:2",
                 6 to "eb5:2 g5:2 g5:2 bb5:2 c6:4 bb5:2 g5:2", 7 to "a5:3 f5:3 eb5:2 c5:3 eb5:3 a4:2",
+                8 to "r:4 d5:2 bb4:2 d5:8",
             ),
             "volta2" to PORCH_DROP.vary(
                 1 to "d5:1 r:3 d5:2 bb4:2 g4:3 bb4:3 d5:1 d5:1", 2 to "g5:1 r:3 g5:2 eb5:2 c5:4 eb5:2 g5:2",
@@ -412,7 +414,7 @@ object WorldScores {
             "tema2" to WINDOW.vary(2 to "b4:8 d5:4 r:4", 6 to "g5:4 b5:4 d6:6 b5:2"),
             "asa" to WING,
             "gancho" to WINDOW_DROP,
-            "gancho2" to WINDOW_DROP.vary(2 to "b4:4 e5:4 g5:6 e5:2", 6 to "g5:4 b5:4 d6:6 b5:2"),
+            "gancho2" to WINDOW_DROP.vary(2 to "b4:4 e5:4 g5:6 e5:2", 6 to "g5:4 b5:4 d6:6 b5:2", 8 to "d5:4 c5:8 r:4"),
             "volta" to WINDOW_DROP.vary(
                 1 to "e5:4 c5:2 e5:2 a4:4 c5:2 b4:2", 2 to "b4:2 d5:2 e5:2 g5:6 d5:4", 3 to "e5:4 c5:2 e5:2 a4:4 e5:2 c5:2",
                 4 to "d5:6 b4:2 d5:4 g5:4", 6 to "e5:2 g5:2 b5:2 g5:6 e5:4", 7 to "g5:4 f5:2 d5:2 f5:4 d5:2 c5:2",
@@ -420,6 +422,7 @@ object WorldScores {
             "volta2" to WINDOW_DROP.vary(
                 1 to "a5:4 e5:2 a5:2 c5:4 e5:2 a5:2", 2 to "g5:2 b5:2 g5:2 e5:6 d5:4", 3 to "c5:2 e5:2 a5:2 e5:6 c5:4",
                 4 to "d5:4 g5:4 b5:6 r:2", 6 to "g5:2 b5:2 e6:2 b5:6 g5:4", 7 to "g5:4 f5:2 d5:2 f5:4 d5:2 c5:2",
+                8 to "e5:4 g5:8 r:4",
             ),
             "fim" to "a4:4 c5:4 e5:6 f5:2 | e5:6 b4:6 r:4 | c5:4 d5:4 g4:4 r:4 | c5:16",
         ),

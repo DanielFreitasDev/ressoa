@@ -187,6 +187,18 @@ class TracksTest {
         }
     }
 
+    @Test
+    fun `as frases não terminam quase todas do mesmo jeito`() {
+        val same = songs.mapNotNull { (score, song) ->
+            // As três últimas notas de cada frase, em graus: é o que faz duas frases parecerem a mesma.
+            val endings = blocks(song).map { span -> melody(song).filter { it.start in span } }.filter { it.size >= 6 }
+                .map { phrase -> phrase.takeLast(3).map { (it.pitch - song.key.tonic).mod(12) } }
+            val top = endings.groupingBy { it }.eachCount().maxBy { it.value }
+            if (top.value > 0.6 * endings.size) "${score.id}: ${top.value} de ${endings.size} frases em ${top.key}" else null
+        }
+        assertTrue(same.isEmpty(), same.joinToString("\n"))
+    }
+
     private companion object {
         /** Tiques de um compasso: as eletrônicas são todas em quatro por quatro. */
         const val BAR = 1920
