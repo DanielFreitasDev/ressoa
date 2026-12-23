@@ -21,6 +21,13 @@ ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/
 PARADAS = {}
 DE_DEDO = set()
 
+# Por quanto as esperas são esticadas. Com a máquina ocupada, o emulador demora a responder, e isso não é defeito do app.
+folga = 1.0
+
+
+def espera_um_pouco(segundos: float) -> None:
+    time.sleep(segundos * folga)
+
 
 def adb(*partes: str) -> bytes:
     return subprocess.run([ADB, "-s", SERIAL, *partes], capture_output=True, check=False).stdout
@@ -71,7 +78,7 @@ def centro(todas: list[dict], texto: str, vez: int = 0) -> tuple[int, int] | Non
 
 
 def acha(texto: str, vez: int = 0, espera: float = 8.0) -> tuple[int, int] | None:
-    fim = time.monotonic() + espera
+    fim = time.monotonic() + espera * folga
     while True:
         lugar = centro(pecas(), texto, vez)
         if lugar:
@@ -90,14 +97,14 @@ def toca(texto: str, vez: int = 0, espera: float = 8.0, pausa: float = 0.7) -> N
     if not lugar:
         raise Falta(texto)
     sh(f"input tap {lugar[0]} {lugar[1]}")
-    time.sleep(pausa)
+    espera_um_pouco(pausa)
 
 
 def toca_se(texto: str, pausa: float = 0.7) -> bool:
     lugar = acha(texto, espera=0.0)
     if lugar:
         sh(f"input tap {lugar[0]} {lugar[1]}")
-        time.sleep(pausa)
+        espera_um_pouco(pausa)
     return bool(lugar)
 
 
@@ -112,7 +119,7 @@ def rola_ate(texto: str, na_altura_de: str | None = None, vezes: int = 8) -> Non
             sh(f"input swipe {largura * 3 // 4} {y} {largura // 4} {y} 260")
         else:
             sh(f"input swipe {largura // 2} {altura * 3 // 4} {largura // 2} {altura * 2 // 5} 260")
-        time.sleep(0.9)
+        espera_um_pouco(0.9)
     raise Falta(texto)
 
 
@@ -455,6 +462,22 @@ for _nome, _funcao in {
     parada(_nome, segura=_funcao.__qualname__.startswith("nas_notas"))(_funcao)
 
 
+def vai(nome: str) -> str | None:
+    """Faz a parada e devolve o que faltou. A segunda tentativa, com mais folga, separa a tela lenta da tela errada."""
+    global folga
+    falta = None
+    for folga in (1.0, 2.5):
+        try:
+            PARADAS[nome]()
+            falta = None
+            break
+        except Falta as erro:
+            falta = str(erro)
+            print(f"  {nome}: não achei \"{falta}\" com folga {folga}", flush=True)
+    folga = 1.0
+    return falta
+
+
 def main() -> int:
     argumentos = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "--lista" in sys.argv:
@@ -471,13 +494,9 @@ def main() -> int:
     for nome in escolhidas:
         for vez, tema in enumerate(temas):
             sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
-            try:
-                # O segundo tema troca com a tela aberta e o som tocando, como o celular faz ao anoitecer.
-                if vez == 0 or nome in DE_DEDO:
-                    PARADAS[nome]()
-                else:
-                    time.sleep(2.5)
-            except Falta as falta:
+            # O segundo tema troca com a tela aberta e o som tocando, como o celular faz ao anoitecer.
+            falta = vai(nome) if vez == 0 or nome in DE_DEDO else espera_um_pouco(2.5)
+            if falta:
                 faltas.append(f"{nome} ({tema}): não achei \"{falta}\"")
                 print("  FALTA", faltas[-1], flush=True)
             with open(os.path.join(pasta, f"{nome}-{tema}.png"), "wb") as arquivo:
