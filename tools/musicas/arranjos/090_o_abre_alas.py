@@ -53,6 +53,9 @@ def monta() -> Arranjo:
         for t, acorde in f.cifras(de, ate):
             if t >= BARRA:
                 troca[onde + t] = acorde.transpoe(sobe)
+        for barra in (14, 30):  # Mi, Si, Mi: a dominante já está aqui no Acervo (Dó com sétima em Fá menor) e em Rescala; c.abc a atrasa
+            if de <= c(barra) < ate:
+                troca[onde + c(barra) - de] = cifra("E7").transpoe(sobe)
     pontes = [(F(0), 0), (PONTE_1, 0), (PONTE_2, SOBE)]
     for t, sobe in pontes:
         for k in range(2):
