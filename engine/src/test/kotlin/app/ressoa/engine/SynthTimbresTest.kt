@@ -39,8 +39,8 @@ class SynthTimbresTest {
     }
 
     @Test
-    fun `os 45 existem e cabem nos parametros do motor`() {
-        assertEquals(45, timbres.size)
+    fun `todos existem e cabem nos parametros do motor`() {
+        assertEquals(46, timbres.size)
         each { fail -> SynthTimbres[id]!!.outOfRange().forEach(fail) }
     }
 
@@ -216,8 +216,8 @@ class SynthTimbresTest {
         /** Metais, teclas, dedilhados, sinos e os baixos de filtro ou FM: neles, tocar forte também abre o som. */
         val BRIGHTENS = setOf(
             "synth-brass", "fm-keys", "house-organ", "chord-stab", "pluck", "string-pluck", "bell", "glass", "mallet", "steel-pan",
-            "toy-box", "bass-pluck", "bass-acid", "bass-gallop", "bass-synthwave", "bass-slap-house", "log-drum", "donk", "supersaw",
-            "lead-soft", "lead-sharp",
+            "toy-box", "music-box", "bass-pluck", "bass-acid", "bass-gallop", "bass-synthwave", "bass-slap-house", "log-drum", "donk",
+            "supersaw", "lead-soft", "lead-sharp",
         )
 
         /** Notas em que os pares são comparados. */

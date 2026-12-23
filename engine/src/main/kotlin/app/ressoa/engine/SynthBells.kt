@@ -75,22 +75,51 @@ internal object SynthBells {
         gain = 4.1f
     }
 
-    /** Dente de metal preso em uma ponta (modos em 1, 6,27 e 17,55), com o tique da lingueta que o puxa. */
+    /**
+     * Brinquedo de plástico, sem fingir metal: FM em quatro vezes a nota, que acende só os harmônicos ímpares, uma oitava que some
+     * antes, o estalo oco da carcaça e a mola gasta, que faz a afinação balançar de leve.
+     */
     private val toyBox = patch {
-        osc(0) { wave = OscWave.WHITE_NOISE; level = 0.7f; decay = 0.006f; sustain = 0f; velocity = 0.6f }
-        modal {
-            level = 1f; route = SourceRoute.DIRECT; velocity = 0.6f; key = 0.4f
-            partial(1f, 1f, 3.6f)
-            partial(2.003f, 0.1f, 1.8f)
-            partial(3.01f, 0.05f, 1.2f)
-            partial(6.27f, 0.28f, 0.7f)
-            partial(17.55f, 0.06f, 0.12f)
-        }
-        filter(0) { kind = VoiceFilter.BAND_PASS; cut = 4_200f; res = 0.15f }
-        amp { attack = 0.0005f; decay = 10f; sustain = 0f; release = 1.2f; curve = 0f }
-        reverb = 0.08f
-        gain = 3.8f
+        osc(0) { fixedPhase(); level = 0.62f; route = SourceRoute.DIRECT }
+        osc(1) { semis = 24f; fixedPhase(); decay = 0.5f; sustain = 0.12f; velocity = 0.7f }
+        osc(2) { semis = 12f; fixedPhase(); level = 0.3f; decay = 0.35f; sustain = 0f; route = SourceRoute.DIRECT }
+        osc(3) { wave = OscWave.WHITE_NOISE; level = 1.1f; decay = 0.012f; sustain = 0f; velocity = 0.6f }
+        fm(from = 1, to = 0, index = 1.25f)
+        fmKey = 0.4f
+        filter(0) { kind = VoiceFilter.BAND_PASS; cut = 1_350f; res = 0.4f }
+        lfo(0) { hz = 5.3f }
+        link(ModSource.LFO0, ModDest.PITCH, 0.035f)
+        amp { attack = 0.001f; decay = 1.5f; sustain = 0f; release = 0.3f; curve = 0.7f }
+        reverb = 0.06f
+        gain = 7.5f
     }
 
-    val all = mapOf("bell" to bell, "glass" to glass, "mallet" to mallet, "steel-pan" to steelPan, "toy-box" to toyBox)
+    /**
+     * Caixa de dois pentes de metal. Um dente preso em uma ponta vibra em 1, 6,27 e 17,55 vezes a nota; aqui cada nota são dois
+     * dentes afinados com um fio de diferença, e o par bate devagar enquanto some. O puxão também acorda a madeira da caixa, em
+     * 380 Hz, que dá corpo às notas agudas.
+     */
+    private val musicBox = patch {
+        osc(0) { wave = OscWave.WHITE_NOISE; level = 1.6f; decay = 0.03f; sustain = 0f; velocity = 0.5f; route = SourceRoute.FILTER0 }
+        osc(1) { wave = OscWave.WHITE_NOISE; level = 0.35f; decay = 0.005f; sustain = 0f; velocity = 0.8f; route = SourceRoute.FILTER1 }
+        modal {
+            level = 1f; route = SourceRoute.DIRECT; velocity = 0.6f; key = 0.35f
+            partial(0.9994f, 0.8f, 5.5f)
+            partial(1.0014f, 0.55f, 4.8f)
+            partial(2.004f, 0.12f, 2.2f)
+            partial(3.012f, 0.05f, 1.3f)
+            partial(6.27f, 0.17f, 0.8f)
+            partial(6.284f, 0.12f, 0.7f)
+            partial(17.55f, 0.03f, 0.1f)
+        }
+        filter(0) { kind = VoiceFilter.BAND_PASS; cut = 380f; res = 0.3f }
+        filter(1) { kind = VoiceFilter.BAND_PASS; cut = 5_200f; res = 0.1f }
+        amp { attack = 0.0005f; decay = 12f; sustain = 0f; release = 1.6f; curve = 0f }
+        reverb = 0.12f
+        gain = 2.4f
+    }
+
+    val all = mapOf(
+        "bell" to bell, "glass" to glass, "mallet" to mallet, "steel-pan" to steelPan, "toy-box" to toyBox, "music-box" to musicBox,
+    )
 }
