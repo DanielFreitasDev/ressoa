@@ -56,6 +56,9 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     /** Escondida pela camada em AGSL e já com a cor da placa por baixo. */
     private var hidden = false
+
+    /** A placa de vídeo reiniciou e levou tudo o que o app tinha nela. */
+    private var lost = false
     private var hintSession: PerformanceHintManager.Session? = null
 
     init {
@@ -68,15 +71,41 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     fun attach(surface: Surface) = handler.post {
         this.surface = surface
-        if (display == EGL14.EGL_NO_DISPLAY) createContext()
+        open(surface)
+    }
+
+    private fun open(surface: Surface) {
+        if (context == EGL14.EGL_NO_CONTEXT) createContext()
         window = EGL14.eglCreateWindowSurface(display, config, surface, intArrayOf(EGL14.EGL_NONE), 0)
         if (window == EGL14.EGL_NO_SURFACE) {
             Log.w(TAG, "a superfície não abriu: 0x${EGL14.eglGetError().toString(16)}")
-            return@post
+            return
         }
         EGL14.eglMakeCurrent(display, window, window, context)
         EGL14.eglSwapInterval(display, 1)
         lastPresent = 0L
+    }
+
+    private fun closeContext() {
+        effects.values.forEach { it.destroy() }
+        effects.clear()
+        dissolve?.delete()
+        dissolve = null
+        EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+        if (window != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, window)
+        window = EGL14.EGL_NO_SURFACE
+        EGL14.eglDestroyContext(display, context)
+        context = EGL14.EGL_NO_CONTEXT
+    }
+
+    /** Monta tudo de novo na mesma superfície: sem isto o palco ficaria parado até o app reabrir. */
+    private fun recover() {
+        lost = false
+        closeContext()
+        surface?.let(::open)
+        rest.forget()
+        hidden = false
+        schedule()
     }
 
     fun resize(width: Int, height: Int) = handler.post {
@@ -114,14 +143,8 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     fun release() {
         controller.listeners -= wake
         handler.post {
-            if (window != EGL14.EGL_NO_SURFACE || context != EGL14.EGL_NO_CONTEXT) {
-                effects.values.forEach { it.destroy() }
-                effects.clear()
-                dissolve?.delete()
-                dissolve = null
-                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
-                if (window != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, window)
-                EGL14.eglDestroyContext(display, context)
+            if (context != EGL14.EGL_NO_CONTEXT) {
+                closeContext()
                 EGL14.eglReleaseThread()
             }
             hintSession?.close()
@@ -166,6 +189,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         val interval = if (lastPresent == 0L) 0L else present - lastPresent
         val start = System.nanoTime()
         val effect = render(present)
+        if (lost) return recover()
         val spent = System.nanoTime() - start
         hintSession?.reportActualWorkDuration(spent.coerceAtLeast(1L))
         if (interval > 0) {
@@ -247,7 +271,10 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     private fun swap(present: Long) {
         EGLExt.eglPresentationTimeANDROID(display, window, present)
-        if (!EGL14.eglSwapBuffers(display, window)) Log.w(TAG, "quadro perdido: 0x${EGL14.eglGetError().toString(16)}")
+        if (EGL14.eglSwapBuffers(display, window)) return
+        val error = EGL14.eglGetError()
+        lost = error == EGL14.EGL_CONTEXT_LOST
+        Log.w(TAG, "quadro perdido: 0x${error.toString(16)}")
     }
 
     private fun effect(id: EffectId): GlEffect = effects.getOrPut(id) {
