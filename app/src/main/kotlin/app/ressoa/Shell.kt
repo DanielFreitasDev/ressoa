@@ -64,6 +64,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import app.ressoa.data.AppArea
 import app.ressoa.data.Settings
+import app.ressoa.data.UserTimbre
 import app.ressoa.design.AreaBar
 import app.ressoa.design.AreaTab
 import app.ressoa.design.Ressoa
@@ -248,7 +249,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                             val toNote = rememberToNote(container.factory) { id ->
                                 // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
                                 if (backStack.last() == FrequencyKey) {
-                                    container.notes.choose(id)
+                                    container.notes.welcome(id)
                                     open(areas.indexOf(NotesKey))
                                 }
                             }
@@ -264,7 +265,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                                     create.play(it)
                                     open(areas.indexOf(CreateKey))
                                 },
-                                onFactory = { push(FactoryKey()) },
+                                onFactory = { push(FactoryKey(container.notes.current.takeIf { it.startsWith(UserTimbre.ID_PREFIX) })) },
                             )
                         }
                         entry<CreateKey> {

@@ -134,6 +134,7 @@ class NotesState(
     private var trying: Job? = null
     private var shaping: Job? = null
     private var forgetting: Job? = null
+    private var arriving: String? = null
 
     /** A fita que esta gravação tirou da tela: volta se ninguém tocar nada. */
     private var replaced: Draft? = null
@@ -185,6 +186,8 @@ class NotesState(
         repeat(LiveNotes.CHANNELS) { hub.engine.live.setChannel(ChannelControl.REVERB, ROOM, LiveNotes.FIRST_CHANNEL + it) }
         voiceAll()
         coach.think()
+        arriving?.let(::tryOut)
+        arriving = null
     }
 
     internal fun leave() {
@@ -263,6 +266,12 @@ class NotesState(
             }
         }
         voiceAll()
+    }
+
+    /** Um timbre que chegou de outra área: fica escolhido e, com a tela aberta, se apresenta em três notas. */
+    fun welcome(id: String) {
+        choose(id)
+        if (shown) tryOut(id) else arriving = id
     }
 
     /** Uma amostra de [id], sem trocar o timbre da tela. */

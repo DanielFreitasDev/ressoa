@@ -13,6 +13,9 @@ import androidx.compose.ui.test.performTouchInput
 import app.ressoa.data.SongOrigin
 import app.ressoa.design.RessoaTheme
 import app.ressoa.engine.SoundBank
+import app.ressoa.engine.ToneSettings
+import app.ressoa.engine.factory.SavedTimbre
+import app.ressoa.engine.factory.ToneTimbre
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
@@ -252,6 +255,27 @@ class PlayingTest {
     }
 
     // ---- o que a tela lembra ----
+
+    @Test
+    fun `um timbre que chega de outra area se apresenta uma vez`() {
+        state.leave()
+        bench.quiet()
+        val id = bench.read { bench.data.timbres.save("Zumbido", SavedTimbre.TONE, ToneTimbre.toJson(ToneSettings())) }
+        state.show(NotesTab.DRUMS)
+        state.welcome(id)
+        assertEquals(NotesTab.KEYS, state.tab)
+        assertEquals(id, state.current)
+        assertTrue(bench.hear(0.5).db() < -80, "tocou antes de a tela abrir")
+        state.enter()
+        bench.waitFor("a primeira nota") { state.heard != null }
+        assertTrue(bench.hear(0.2).db() > -40, "chegou mudo")
+        bench.waitFor("as três notas") { bench.pass(50); state.heard == null }
+        bench.quiet()
+        state.leave()
+        state.enter()
+        bench.pass(500)
+        assertTrue(bench.hear(0.5).db() < -80, "tocou de novo ao voltar para a tela")
+    }
 
     @Test
     fun `as escolhas voltam na proxima abertura`() {
