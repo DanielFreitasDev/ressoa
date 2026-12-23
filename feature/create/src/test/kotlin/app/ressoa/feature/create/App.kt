@@ -8,6 +8,7 @@ import app.ressoa.shots.muteHub
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -47,6 +48,14 @@ class App(seed: Int = 7) {
 
     fun ready(what: String = "a música") = waitFor("$what ficar pronta") {
         state.writing == null && deck.state.value.let { !it.loading && it.song != null && it.original == state.song }
+    }
+
+    /** Lê do disco. Quem salva e quem lê dividem a linha principal: presa esperando, ela travaria os dois para sempre. */
+    fun <T> await(block: suspend RessoaData.() -> T): T {
+        val work = scope.async { data.block() }
+        waitFor("o disco responder") { work.isCompleted }
+        @OptIn(ExperimentalCoroutinesApi::class)
+        return work.getCompleted()
     }
 
     /** O prazo do autossalvamento, com folga. O relógio dele é o de verdade. */

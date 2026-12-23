@@ -27,7 +27,6 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -218,7 +217,7 @@ class CreateUiTest {
         wait("salvar") { app.library.isNotEmpty() }
         assertEquals(listOf(named to "A de antes"), app.library.map { it.id to it.title })
         assertEquals(fresh, app.song.title)
-        assertNotNull(runBlocking { app.data.songs.recipe(named) })
+        assertNotNull(app.await { songs.recipe(named) })
     }
 
     @Test

@@ -12,7 +12,6 @@ import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.NoMelody
 import app.ressoa.theory.compose.Styles
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,7 +81,7 @@ class CreateStateTest {
     fun `o pedido guardado da a mesma musica`() {
         app.enter()
         val song = compose("samba", Mood.SAD)
-        val recipe = runBlocking { app.data.songs.recipe(song.id) }!!
+        val recipe = app.await { songs.recipe(song.id) }!!
         assertEquals(song, Composer.compose(recipe.request()!!))
     }
 
@@ -250,7 +249,7 @@ class CreateStateTest {
         app.enter()
         waitFor("a lista") { state.library.value != null }
         assertEquals(listOf("Praia"), app.library.map { it.title })
-        assertNull(runBlocking { app.data.songs.load(copy.id) })
+        assertNull(app.await { songs.load(copy.id) })
     }
 
     @Test
@@ -266,7 +265,7 @@ class CreateStateTest {
         val open = app.song
         val recipe = state.recipe
         waitFor("a mesa no disco") {
-            runBlocking { app.data.preferences.settings.first() }.bench.let { it.locked.isNotEmpty() && it.silent.isNotEmpty() }
+            app.await { preferences.settings.first() }.bench.let { it.locked.isNotEmpty() && it.silent.isNotEmpty() }
         }
         // O volume vai para o disco sozinho, meio segundo depois de o dedo sair.
         app.settle()
@@ -282,7 +281,7 @@ class CreateStateTest {
 
         // A bateria calada era daquela música: a próxima nasce inteira, e continua assim depois de reabrir.
         val third = compose("samba")
-        waitFor("a mesa no disco") { runBlocking { app.data.preferences.settings.first() }.bench.silent.isEmpty() }
+        waitFor("a mesa no disco") { app.await { preferences.settings.first() }.bench.silent.isEmpty() }
         restart()
         app.enter()
         assertEquals(third.id, app.song.id)
@@ -302,8 +301,8 @@ class CreateStateTest {
         state.save("Fica")
         waitFor("salvar") { app.library.isNotEmpty() }
         repeat(CreateState.TRAIL + 1) { compose() }
-        waitFor("a primeira sair") { runBlocking { app.data.songs.load(opening) } == null }
-        assertNotNull(runBlocking { app.data.songs.load(saved.id) })
+        waitFor("a primeira sair") { app.await { songs.load(opening) } == null }
+        assertNotNull(app.await { songs.load(saved.id) })
     }
 
     @Test
@@ -315,7 +314,7 @@ class CreateStateTest {
         waitFor("entrar em Minhas músicas") { app.library.any { it.id == touched.id } }
         repeat(CreateState.TRAIL + 1) { compose() }
         app.settle()
-        val kept = assertNotNull(runBlocking { app.data.songs.load(touched.id) })
+        val kept = assertNotNull(app.await { songs.load(touched.id) })
         assertEquals(-13f, kept.gain(Layer.BASS), 0.01f)
     }
 
