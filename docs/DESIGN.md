@@ -61,6 +61,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
 | `PlateSheet` | gaveta para escolhas longas, sem véu, com o palco à vista; em tela larga toma o lugar dos controles, à direita |
+| `SheetColumn` | as linhas de uma gaveta: se não couberem todas, a parte à vista termina no fim de uma linha e some aos poucos |
 | `Modifier.plateScroll()`, `Modifier.softEdges(lista)` | rolagem que some aos poucos onde a lista continua, sem texto cortado ao meio |
 | `Ribbon` | a fita da música: seções, compassos e a agulha do agora |
 | `Contour` | o contorno da melodia, na cor das notas |
@@ -167,10 +168,12 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 - **Fábrica de timbres:** tela própria. No alto, o nome do timbre e um ciclo da onda, grande, desenhado com o som. No meio, cinco abas:
   Harmônicos (32 colunas de grãos que se desenham com o dedo), Envelope e Filtro (curvas que se puxam pelos pontos), Movimento e
   Efeitos. Embaixo, o piano, o disco com a forma do timbre, Inventar, Variar, Desfazer e Meus. Variar troca as barras por quatro
-  parentes, cada um com a sua forma.
+  parentes, cada um com a sua forma. Em uma tira, ficam as abas, o painel e o disco entre as quatro teclas só com desenho; a onda e o
+  piano entram conforme sobra altura.
 - **Editor:** tela própria, deitada ou em pé. Piano roll com blocos na cor da nota, altura do bloco igual à da tecla da esquerda;
   bateria em passos, uma linha com desenho por peça. Pinça para aproximar, até 8 faixas, andamento, tom, suingue, volumes, desfazer e
-  refazer. Os avisos ficam em uma faixa no pé da placa, sem cobrir as ferramentas.
+  refazer. Os avisos ficam em uma faixa no pé da placa, sem cobrir as ferramentas. Há sempre pelo menos seis linhas de nota à vista: em
+  uma tira, a fita e as faixas saem, e as ferramentas viram uma linha só.
 
 ### Músicas
 
@@ -205,7 +208,8 @@ segundos: um anel enche em cada canto enquanto segura.
 
 Tela própria, com o nome da caixinha no alto e cinco abas: Ponto (varredura com a curva de tremor desenhada como relevo de areia),
 Treme-caixa, Proteção (a curva do volume por cima do relevo), Sincronia (clarão e palma, com um `Fader`, e o teste só de ouvido) e
-Guardadas. O aviso de proteção aparece na cor `warning`, com texto.
+Guardadas. O aviso de proteção aparece na cor `warning`, com texto. Em uma tira saem o relevo e o desenho; medindo, "É aqui!" fica ao
+lado do disco.
 
 ### Ajustes
 
