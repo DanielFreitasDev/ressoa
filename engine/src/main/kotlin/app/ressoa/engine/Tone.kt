@@ -110,6 +110,13 @@ object ToneParam {
     const val DRIVE = 47
     const val SEND_REVERB = 48
     const val SEND_DELAY = 49
+    const val STEP_DELAY = 50
+    const val STEP_WARP = 51
+    const val STEP_GAIN_RANDOM = 52
+    const val STEP_SEED = 53
+    const val LFO_RESTART = 54
+    const val TRANSPOSE = 55
+    const val MAKEUP = 56
     const val STEP_VELOCITY = 64
     const val STEP_PITCH = 80
     const val COUNT = 96

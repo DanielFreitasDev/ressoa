@@ -275,6 +275,136 @@ CASO("trocar de onda e de cena com o som ligado não estala") {
   CONFERE(pior < -80.0, "%.1f dBFS", pior);
 }
 
+// Toca uma cena montada à mão, com o som ligado do começo.
+Sinal cena(const std::vector<LayerParams>& camadas, double segundos) {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  auto* nova = new ToneScene();
+  for (auto& c : nova->layers) c = defaultLayerParams();
+  for (size_t i = 0; i < camadas.size(); ++i) {
+    nova->layers[i] = camadas[i];
+    nova->layers[i][kOn] = 1.0f;
+  }
+  Command c;
+  c.type = Cmd::ToneScene;
+  c.ptr = nova;
+  e->post(c);
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, segundos);
+  return s;
+}
+
+LayerParams batida(double porSegundo) {
+  LayerParams p = defaultLayerParams();
+  p[kFreq] = 1000.0f;
+  p[kGain] = 0.5f;
+  p[kStepCount] = 1.0f;
+  p[kStepRate] = static_cast<float>(porSegundo);
+  p[kEnvAttack] = 0.001f;
+  p[kEnvDecay] = 0.03f;
+  return p;
+}
+
+// Instantes, em segundos, em que o som sai do silêncio.
+std::vector<double> comecos(const std::vector<float>& x) {
+  std::vector<double> out;
+  size_t quieto = 48000;
+  for (size_t i = 0; i < x.size(); ++i) {
+    if (std::abs(x[i]) > 0.01f) {
+      if (quieto > 960) out.push_back(static_cast<double>(i) / kSampleRate);
+      quieto = 0;
+    } else {
+      ++quieto;
+    }
+  }
+  return out;
+}
+
+CASO("passos: atraso, aceleração dentro da volta e sorteio de força") {
+  LayerParams p = batida(4.0);
+  p[kStepCount] = 4.0f;
+  p[kStepWarp] = 2.0f;
+  p[kStepDelay] = 0.5f;
+  const auto t = comecos(cena({p}, 3.0).l);
+  CONFERE(t.size() >= 6, "%zu batidas", t.size());
+  if (t.size() < 6) return;
+  CONFERE(std::abs(t[0] - 0.5) < 0.01, "começou em %.3f s", t[0]);
+  // De 4 a 8 batidas por segundo ao longo da volta, e de novo 4 na volta seguinte.
+  const double esperado[] = {0.25, 0.25 / std::exp2(1.0 / 3.0), 0.25 / std::exp2(2.0 / 3.0), 0.125, 0.25};
+  for (size_t i = 0; i < 5; ++i) CONFERE(std::abs(t[i + 1] - t[i] - esperado[i]) < 0.002, "intervalo %zu: %.4f s", i, t[i + 1] - t[i]);
+
+  LayerParams q = batida(10.0);
+  q[kStepGainRandom] = 0.8f;
+  const auto s = cena({q}, 6.0);
+  float menor = 1.0f, maior = 0.0f;
+  for (size_t b = 10; b < 58; ++b) {
+    float pico = 0.0f;
+    for (size_t i = b * 4800; i < (b + 1) * 4800; ++i) pico = std::max(pico, std::abs(s.l[i]));
+    menor = std::min(menor, pico);
+    maior = std::max(maior, pico);
+  }
+  CONFERE(maior > 0.4f && maior < 0.51f && menor > 0.09f && menor < 0.2f, "de %.3f a %.3f", static_cast<double>(menor), static_cast<double>(maior));
+}
+
+CASO("camadas com a mesma semente batem juntas, mesmo com ruído e passos pulados") {
+  LayerParams a = batida(3.0), b = batida(3.0);
+  a[kStepJitter] = b[kStepJitter] = 0.6f;
+  a[kStepSeed] = b[kStepSeed] = 7.0f;
+  a[kPan] = -1.0f;
+  b[kPan] = 1.0f;
+  b[kWave] = static_cast<float>(Wave::WhiteNoise);
+  b[kStepCount] = 2.0f;
+  b[kStepVelocity + 1] = 0.0f;
+  const auto juntas = cena({a, b}, 10.0);
+  const auto ta = comecos(juntas.l), tb = comecos(juntas.r);
+  CONFERE(ta.size() > 20 && tb.size() >= ta.size() / 2, "%zu e %zu batidas", ta.size(), tb.size());
+  double pior = 0.0;
+  for (const double b2 : tb) {
+    double perto = 1.0;
+    for (const double a1 : ta) perto = std::min(perto, std::abs(a1 - b2));
+    pior = std::max(pior, perto);
+  }
+  CONFERE(pior < 0.002, "desencontro de %.4f s", pior);
+}
+
+CASO("transposição muda altura e filtro sem recomeçar nem estalar") {
+  auto e = std::make_unique<Engine>();
+  semProtecao(*e);
+  param(*e, 0, kFreq, 60.0);
+  param(*e, 0, kGain, 0.5);
+  toca(*e, true);
+  Sinal s;
+  grava(*e, s, 1.0);
+  param(*e, 0, kTranspose, 12.0);
+  grava(*e, s, 1.0);
+  param(*e, 0, kMakeup, 0.5);
+  grava(*e, s, 1.0);
+  CONFERE(std::abs(medidas::ajusta(s.l, 120.0, 72000, 95000).hz - 120.0) < 0.001, "não foi para 120 Hz");
+  CONFERE(std::abs(medidas::ajusta(s.l, 120.0, 120000, 143000).amplitude - 0.25) < 0.001, "volume final errado");
+  CONFERE(medidas::acimaDe(s.l, 10000.0) < -80.0, "%.1f dBFS", medidas::acimaDe(s.l, 10000.0));
+}
+
+CASO("recomeçar o vibrato a cada passo repete o mesmo desenho de altura") {
+  LayerParams p = batida(3.0);
+  p[kEnvHold] = 0.1f;
+  p[kVibRate] = 5.3f;
+  p[kVibDepth] = 12.0f;
+  p[kLfoRestart] = 1.0f;
+  const auto s = cena({p}, 3.0);
+  // Cruzamentos por zero nos 50 ms depois de cada começo: iguais em todas as batidas.
+  const auto t = comecos(s.l);
+  int menor = 1 << 20, maior = 0;
+  for (size_t b = 1; b + 1 < t.size(); ++b) {
+    const auto de = static_cast<size_t>(t[b] * kSampleRate);
+    int cruza = 0;
+    for (size_t i = de; i < de + 2400; ++i) cruza += s.l[i] < 0.0f && s.l[i + 1] >= 0.0f;
+    menor = std::min(menor, cruza);
+    maior = std::max(maior, cruza);
+  }
+  CONFERE(maior - menor <= 1 && maior > 60, "de %d a %d ciclos", menor, maior);
+}
+
 CASO("histórico e avisos dizem a mesma hora que a saída") {
   auto e = std::make_unique<Engine>();
   semProtecao(*e);

@@ -36,6 +36,13 @@ enum LayerParam : int {
   kEnvAttack, kEnvHold, kEnvDecay,
   kFilterType, kFilterHz, kFilterQ, kFilterLfoRate, kFilterLfoDepth, kFilterLfoShape, kFilterEnv, kFilterEnvTime,
   kDrive, kSendReverb, kSendDelay,
+  kStepDelay,       // segundos até o primeiro passo
+  kStepWarp,        // quantas vezes mais rápido fica o último passo da sequência em relação ao primeiro
+  kStepGainRandom,  // quanto a força de cada passo pode cair no sorteio, de 0 a 1
+  kStepSeed,        // camadas com o mesmo número (acima de 0) sorteiam igual e batem juntas
+  kLfoRestart,      // 1: vibrato, tremolo e filtro recomeçam do zero a cada passo
+  kTranspose,       // semitons somados à altura, ao anel e ao filtro, sem recomeçar nada
+  kMakeup,          // volume depois do filtro, fora da divisão de espaço entre as camadas
   kStepVelocity = 64,  // 16 valores
   kStepPitch = 80,     // 16 valores, em semitons
   kLayerParamCount = 96
@@ -100,6 +107,7 @@ class ToneLayer {
 
   void beginChunk(const Guard& guard);
   void trigger();
+  float draw(int which) const;
   float sample(const Source& s, double phase, float width);
   float noise(Wave w);
   Source sourceFor(Wave w) const;
@@ -111,7 +119,7 @@ class ToneLayer {
   Rng rng_;
 
   Smoothed logHz_{0.012f}, gate_{0.050f}, gain_{0.020f}, pan_{0.020f}, width_{0.020f};
-  Smoothed vibDepth_{0.020f}, tremDepth_{0.020f}, filterLog_{0.015f};
+  Smoothed vibDepth_{0.020f}, tremDepth_{0.020f}, filterLog_{0.015f}, transpose_{0.012f}, makeup_{0.020f};
   double hz_ = 60.0;
   double phase_ = 0.0, fmPhase_ = 0.0, ringPhase_ = 0.0;
   double inc_ = 0.0, incStep_ = 0.0;
@@ -126,6 +134,9 @@ class ToneLayer {
   // passos (batidas do coração, estalos do grilo...)
   double untilStep_ = 0.0;
   int step_ = 0;
+  int64_t drawn_ = 0;  // passos já sorteados
+  uint32_t stepSeed_ = 0;
+  float ringInc_ = 0.0f;
   enum class Env { Idle, Attack, Hold, Decay } stage_ = Env::Idle;
   float env_ = 0.0f, velocity_ = 1.0f, holdLeft_ = 0.0f, pitchEnv_ = 0.0f, filterEnv_ = 0.0f, stepSemis_ = 0.0f;
   // ruído rosa e marrom
