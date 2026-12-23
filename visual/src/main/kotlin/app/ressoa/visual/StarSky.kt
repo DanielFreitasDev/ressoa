@@ -512,7 +512,7 @@ void main() {
     at += d / max(r, 1e-3) * push * 0.040;
     wave += push;
   }
-  vec2 loose = vec2(cos(r3 * 6.2831853), sin(r3 * 6.2831853)) * (1.0 - come) * mix(1.0, 11.0, r1 * r1) * (runner ? 0.3 : 1.0);
+  vec2 loose = vec2(cos(r3 * 6.2831853), sin(r3 * 6.2831853)) * (1.0 - come) * mix(1.0, 11.0, r1 * r1) * (seed ? 0.0 : runner ? 0.3 : 1.0);
   // O bumbo faz a placa pular: cada grão sobe um pouco, e os soltos mais.
   float up = uHop * r1 * r1 * (kind < 2 ? 0.050 : 0.014) + (seed || runner ? 0.0 : (1.0 - come) * 0.03);
   vec2 d = at + off * uDensity / uStage.z - uTouch.xy;
