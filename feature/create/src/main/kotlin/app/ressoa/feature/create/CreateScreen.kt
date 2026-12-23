@@ -35,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -65,8 +66,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
 import app.ressoa.design.FitText
-import app.ressoa.design.Outline
 import app.ressoa.design.KeyGroup
+import app.ressoa.design.Outline
 import app.ressoa.design.PlateField
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSizes
@@ -107,13 +108,15 @@ fun CreateScreen(
     var picking by rememberSaveable { mutableStateOf(false) }
     // A música que está ganhando nome.
     var naming by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     DisposableEffect(state) {
         state.enter()
         onDispose(state::leave)
     }
     val library by state.library.collectAsStateWithLifecycle()
     val picker = state.picker
+    // Um campo, uma gaveta e as quatro notas tomam o foco e o levam embora ao fechar: sem ele, os atalhos do teclado físico não valem.
+    val free = naming == null && picker == null && !allStyles && !picking && state.similar == null
+    LaunchedEffect(free) { if (free) focus.requestFocus() }
     val actions = SongActions({ naming = it.id }, onEdit, onShare)
     Box(modifier.fillMaxSize()) {
         StageFrame(
@@ -139,9 +142,12 @@ fun CreateScreen(
                         val others = library.orEmpty().filter { it.id != target }.map { it.title }
                         library.orEmpty().firstOrNull { it.id == target }?.title ?: freeTitle(song?.title.orEmpty(), others)
                     }
-                    NameField(initial, { naming = null }) { name ->
-                        state.rename(target, name)
-                        naming = null
+                    // Pedir o nome de outra com o campo aberto começa outro campo: o texto de uma não serve à outra.
+                    key(target) {
+                        NameField(initial, { naming = null }) { name ->
+                            state.rename(target, name)
+                            naming = null
+                        }
                     }
                 } else {
                     Title(song?.title.orEmpty(), sizes)

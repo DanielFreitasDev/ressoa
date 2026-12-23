@@ -106,8 +106,9 @@ class NotePicker(private val hub: SoundHub, private val scope: CoroutineScope, s
 
     val notes: List<Int>? get() = picks.mapNotNull { it?.midi }.takeIf { it.size == COUNT }
 
-    private var filled = -1
-    private val held = HashMap<Long, Int>()
+    /** A nota que o dedo faz soar e a casa que ele preencheu. */
+    private class Held(val note: Int, val slot: Int)
+    private val held = HashMap<Long, Held>()
     private var tour: Job? = null
 
     init {
@@ -127,21 +128,21 @@ class NotePicker(private val hub: SoundHub, private val scope: CoroutineScope, s
 
     fun press(finger: Long, midi: Int, force: Float) {
         stop()
-        held[finger] = sound(Pitch.midiToHz(midi), force)
+        held[finger] = Held(sound(Pitch.midiToHz(midi), force), slot)
         picks[slot] = Pick(midi)
-        filled = slot
         advance()
     }
 
     /** O dedo escorregou: a nota escolhida é a de onde ele parar. */
     fun slide(finger: Long, midi: Int, force: Float) {
+        val slot = held[finger]?.slot ?: return
         release(finger)
-        held[finger] = sound(Pitch.midiToHz(midi), force)
-        if (filled >= 0) picks[filled] = Pick(midi)
+        held[finger] = Held(sound(Pitch.midiToHz(midi), force), slot)
+        picks[slot] = Pick(midi)
     }
 
     fun release(finger: Long) {
-        held.remove(finger)?.let(hub.engine.live::release)
+        held.remove(finger)?.let { hub.engine.live.release(it.note) }
     }
 
     fun digit(c: Char) {

@@ -209,20 +209,27 @@ class CreateState(
 
     /** Refaz o que está destravado e segue do mesmo ponto. Com nada travado, sai uma música inteira nova. */
     fun recompose() = work(Writing.LAYERS) {
-        val base = deck.state.value.original ?: return@work
+        val id = deck.state.value.original?.id
         val recipe = recipe ?: return@work
-        val roles = locked.flatMapTo(HashSet()) { it.roles }
-        val keepsAny = base.tracks.any { it.role in roles }
-        // As camadas novas se acertam pelo volume das travadas.
-        base.tracks.forEach { sounds.measure(it.timbre) }
-        val (song, seed) = withContext(Dispatchers.Default) {
-            attempt { seed ->
-                val request = recipe.copy(seed = seed).request(english()) ?: return@withContext null
-                Composer.recompose(base, request, roles, seed).withGainsOf(base) to seed
-            }
-        } ?: return@work
-        keep(song, recipe.copy(seed = seed))
-        if (keepsAny) deck.replace(song) else deck.open(song)
+        while (true) {
+            // Quem abriu outra música enquanto esta era escrita desistiu de refazê-la.
+            val base = deck.state.value.original?.takeIf { it.id == id } ?: return@work
+            val kept = locked
+            val roles = kept.flatMapTo(HashSet()) { it.roles }
+            // As camadas novas se acertam pelo volume das travadas.
+            base.tracks.forEach { sounds.measure(it.timbre) }
+            val (song, seed) = withContext(Dispatchers.Default) {
+                attempt { seed ->
+                    val request = recipe.copy(seed = seed).request(english()) ?: return@withContext null
+                    Composer.recompose(base, request, roles, seed).withGainsOf(base) to seed
+                }
+            } ?: return@work
+            // Um volume, um timbre ou um cadeado mudou nesse meio-tempo: a escrita recomeça do que a pessoa quer agora.
+            if (deck.state.value.original !== base || locked != kept) continue
+            keep(song, recipe.copy(seed = seed))
+            if (base.tracks.any { it.role in roles }) deck.replace(song) else deck.open(song)
+            return@work
+        }
     }
 
     /** O motor de escrever roda sempre fora da thread da tela. */

@@ -112,6 +112,34 @@ class CreateStateTest {
     }
 
     @Test
+    fun `o volume mexido enquanto a musica e refeita entra na nova`() {
+        app.enter()
+        val before = compose("samba")
+        state.lock(Layer.MELODY, true)
+        state.recompose()
+        // A escrita só volta para cá quando a linha principal anda: a mudança cai sempre no meio dela.
+        state.setGain(Layer.MELODY, -20f)
+        state.gainDone(Layer.MELODY)
+        waitFor("refazer") { state.song?.id != before.id }
+        app.ready()
+        assertEquals(-20f, app.song.gain(Layer.MELODY), 0.01f)
+        assertEquals(before.layer(Layer.MELODY).map { it.notes }, app.song.layer(Layer.MELODY).map { it.notes })
+    }
+
+    @Test
+    fun `cada dedo muda so a nota que ele escolheu`() {
+        app.enter()
+        state.openPicker()
+        val picker = state.picker!!
+        picker.press(1, 60, 0.8f)
+        picker.press(2, 67, 0.8f)
+        picker.slide(1, 62, 0.8f)
+        assertEquals(listOf(62, 67), picker.picks.mapNotNull { it?.midi })
+        picker.slide(2, 69, 0.8f)
+        assertEquals(listOf(62, 69), picker.picks.mapNotNull { it?.midi })
+    }
+
+    @Test
     fun `quatro notas pelas teclas abrem a melodia`() {
         app.enter()
         app.deck.toggle()

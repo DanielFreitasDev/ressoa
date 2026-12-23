@@ -2,6 +2,7 @@ package app.ressoa.feature.create
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -12,13 +13,16 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import app.ressoa.design.RessoaTheme
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.rememberDeckGlow
@@ -189,6 +193,37 @@ class CreateUiTest {
         tap("Desfazer")
         wait("desfazer") { app.library.size == 2 }
         node("Foz")
+    }
+
+    @Test
+    fun `renomear outra musica com o campo aberto mostra o nome dela`() {
+        tap("Salvar")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Beira do rio")
+        tap("Pronto")
+        wait("salvar") { app.library.singleOrNull()?.title == "Beira do rio" }
+        tap("Minhas músicas")
+        tap("Mais ações para Beira do rio")
+        tap("Duplicar")
+        wait("duplicar") { app.library.size == 2 }
+        tap("Mais ações para Beira do rio")
+        tap("Renomear")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Foz")
+        settle()
+        tap("Mais ações para Beira do rio (cópia)")
+        tap("Renomear")
+        compose.onNode(hasSetTextAction() and hasText("Beira do rio (cópia)")).assertExists()
+    }
+
+    @Test
+    fun `o espaco volta a tocar e parar depois de dar um nome`() {
+        tap("Salvar")
+        tap("Pronto")
+        wait("salvar") { app.library.isNotEmpty() }
+        for (on in listOf(true, false)) {
+            compose.onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Spacebar) }
+            settle()
+            assertEquals(on, app.deck.playing.value)
+        }
     }
 
     @Test
