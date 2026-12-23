@@ -4,6 +4,7 @@ import app.ressoa.engine.AudioEngine
 import app.ressoa.theory.Song
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.StageTheme
+import java.io.File
 
 /** Como o vídeo é desenhado: o tema do palco e o efeito travado nele. Sem um travado, a música escolhe e troca. */
 data class VideoLook(val effect: EffectId? = null, val theme: StageTheme = StageTheme.DARK, val reduced: Boolean = false)
@@ -14,6 +15,9 @@ interface Codecs {
 
     /** Tudo no codificador de vídeo roda na thread que o abriu: o OpenGL é dela. */
     fun video(engine: AudioEngine, song: Song, look: VideoLook): VideoCodec
+
+    /** Escreve em [file] o retrato de [song], do tamanho da tela. */
+    fun picture(song: Song, theme: StageTheme, file: File)
 }
 
 /** Som em AAC. Cada pacote que sai são 1024 amostras. */

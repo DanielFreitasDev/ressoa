@@ -18,6 +18,7 @@ import app.ressoa.design.Material
 import app.ressoa.design.Outline
 import app.ressoa.design.Ressoa
 import app.ressoa.theory.Song
+import app.ressoa.visual.StarMap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -65,7 +66,7 @@ internal class SongShapes(song: Song) {
 
 /** O desenho de um formato, feito com a própria música: é por ele que se escolhe. */
 @Composable
-internal fun FormatDrawing(format: ShareFormat, shapes: SongShapes, selected: Boolean, modifier: Modifier = Modifier) {
+internal fun FormatDrawing(format: ShareFormat, shapes: SongShapes, stars: StarMap?, selected: Boolean, modifier: Modifier = Modifier) {
     val m = Ressoa.material
     val ink = if (selected) m.grain else m.resting
     Spacer(
@@ -75,6 +76,7 @@ internal fun FormatDrawing(format: ShareFormat, shapes: SongShapes, selected: Bo
                     ShareFormat.AUDIO -> wave(shapes.strength, 12, 2.6.dp.toPx(), ink)
                     ShareFormat.WAV -> wave(shapes.strength, SongShapes.FINE, 1.2.dp.toPx(), ink)
                     ShareFormat.VIDEO -> phone(shapes.sand, m, ink)
+                    ShareFormat.PICTURE -> if (stars != null && !stars.isBare) sky(stars, ink, 0.6.dp.toPx(), 0.5.dp.toPx()) { ink }
                     ShareFormat.MIDI -> roll(shapes.melody, m, ink)
                     ShareFormat.RESSOA -> ring(shapes.melody, m, ink)
                 }
@@ -105,6 +107,14 @@ private fun DrawScope.phone(sand: List<Offset>, m: Material, ink: Color) {
     val grains = sand.map { Offset(left + room + it.x * (wide - 2 * room), room + it.y * (size.height - 2 * room)) }
     // No tema claro, o sulco é cinza-médio: a limalha escura aparece do mesmo jeito.
     drawPoints(grains, PointMode.Points, ink, 1.1.dp.toPx(), StrokeCap.Round)
+}
+
+/** A constelação da música, do tamanho que couber. [least] é o raio da menor estrela. */
+internal fun DrawScope.sky(stars: StarMap, thread: Color, least: Float, line: Float, star: (Int) -> Color) {
+    val scale = minOf((size.width / 2 - 4 * least) / stars.halfWidth, (size.height / 2 - 4 * least) / stars.halfHeight)
+    fun at(i: Int) = Offset(center.x + stars.x[i] * scale, center.y + stars.y[i] * scale)
+    for (k in stars.from.indices) drawLine(thread.copy(alpha = 0.5f), at(stars.from[k]), at(stars.to[k]), line)
+    for (i in 0 until stars.size) drawCircle(star(i), least * (1 + 2.6f * stars.light[i] * stars.light[i]), at(i))
 }
 
 /** A grade de um editor de notas, com a melodia em blocos. */

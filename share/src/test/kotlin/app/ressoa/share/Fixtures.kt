@@ -16,6 +16,7 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
+import app.ressoa.visual.StageTheme
 import org.junit.Assume.assumeTrue
 import org.robolectric.shadows.ShadowLooper
 import java.io.ByteArrayOutputStream
@@ -179,4 +180,6 @@ internal class FfmpegCodecs : Codecs {
 
         override fun close() = Unit
     }
+
+    override fun picture(song: Song, theme: StageTheme, file: File) = file.writeText("${song.title} em $theme")
 }

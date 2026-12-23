@@ -6,7 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import androidx.compose.runtime.mutableStateOf
@@ -66,11 +65,11 @@ class Alerts(private val context: Context) {
 internal fun outOfSight(): Boolean = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance >
     ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 
-/** O que dizer de um pedido terminado. No envio que deu certo não há o que dizer: a lista de aplicativos se abre. */
+/** O que dizer de um pedido terminado. No que deu certo e abre outra tela, como a lista de aplicativos, não há o que dizer. */
 internal fun ShareJob.news(words: Resources): String? = when (val end = phase) {
     is Phase.Failed -> words.getString(if (end.noRoom) R.string.failed_room else R.string.failed)
     is Phase.Ready -> when (goal) {
-        Goal.Send -> null
+        Goal.Send, Goal.Wallpaper -> null
         Goal.Keep -> words.getString(R.string.kept, format.folder)
         is Goal.Ringtone -> words.getString(if (goal.use) goal.kind.done else R.string.ringtone_listed)
     }
@@ -81,6 +80,7 @@ internal fun ShareJob.news(words: Resources): String? = when (val end = phase) {
 private val ShareFormat.folder: String
     get() = when (this) {
         ShareFormat.VIDEO -> "Movies/Ressoa"
+        ShareFormat.PICTURE -> "Pictures/Ressoa"
         ShareFormat.RESSOA -> "Download/Ressoa"
         else -> "Music/Ressoa"
     }

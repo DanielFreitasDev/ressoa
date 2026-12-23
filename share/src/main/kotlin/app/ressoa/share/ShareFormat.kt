@@ -8,6 +8,9 @@ import java.text.Normalizer
 enum class ShareFormat(val extension: String, val mime: String) {
     AUDIO("m4a", "audio/mp4"),
     VIDEO("mp4", "video/mp4"),
+
+    /** A constelação da melodia, do tamanho da tela do celular. */
+    PICTURE("png", "image/png"),
     WAV("wav", "audio/x-wav"),
     MIDI("mid", "audio/midi"),
 
@@ -20,7 +23,7 @@ enum class ShareFormat(val extension: String, val mime: String) {
         AUDIO -> (seconds * AUDIO_BITS / 8).toLong()
         VIDEO -> (seconds * (AUDIO_BITS + VIDEO_BITS) / 8).toLong()
         WAV -> (seconds * 48_000 * 2 * 3).toLong()
-        MIDI, RESSOA -> null
+        PICTURE, MIDI, RESSOA -> null
     }
 
     companion object {

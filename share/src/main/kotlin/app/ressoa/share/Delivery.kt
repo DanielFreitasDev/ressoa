@@ -1,5 +1,6 @@
 package app.ressoa.share
 
+import android.app.WallpaperManager
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -47,12 +48,23 @@ class Delivery(private val context: Context) {
         return Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
+    /** A tela do Android que mostra como a imagem fica de fundo, antes de a pessoa trocar. */
+    fun wallpaperIntent(uri: Uri): Intent = try {
+        WallpaperManager.getInstance(context).getCropAndSetWallpaperIntent(uri)
+    } catch (_: IllegalArgumentException) {
+        // Sem essa tela, sobra a lista de onde usar uma imagem, que inclui o fundo.
+        val use = Intent(Intent.ACTION_ATTACH_DATA).setDataAndType(uri, ShareFormat.PICTURE.mime)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        Intent.createChooser(use, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
     /**
-     * Copia para `Music/Ressoa`, `Movies/Ressoa` ou, no que não é som nem imagem, `Download/Ressoa`. [check] é chamada durante a cópia:
-     * o que ela lançar interrompe tudo, sem deixar arquivo.
+     * Copia para `Music/Ressoa`, `Movies/Ressoa`, `Pictures/Ressoa` ou, no que não é som nem imagem, `Download/Ressoa`. [check] é chamada
+     * durante a cópia: o que ela lançar interrompe tudo, sem deixar arquivo.
      */
     internal fun keep(file: File, song: Song, format: ShareFormat, check: () -> Unit): Delivered = when (format) {
         ShareFormat.VIDEO -> store(file, MediaStore.Video.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MOVIES, check) {}
+        ShareFormat.PICTURE -> store(file, MediaStore.Images.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_PICTURES, check) {}
         ShareFormat.RESSOA ->
             store(file, MediaStore.Downloads.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_DOWNLOADS, check) {}
         else -> store(file, MediaStore.Audio.Media.getContentUri(VOLUME), format.mime, Environment.DIRECTORY_MUSIC, check) {

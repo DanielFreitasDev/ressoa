@@ -2,7 +2,10 @@ package app.ressoa.share
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.app.WallpaperManager
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
@@ -28,6 +31,7 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.songs.SongCatalog
 import app.ressoa.theory.skins.Skin
+import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +91,13 @@ class ShareSheetShots {
     fun `video escolhido`() {
         state.format = ShareFormat.VIDEO
         shoot("folha-video")
+    }
+
+    @Test
+    fun `retrato escolhido`() {
+        state.format = ShareFormat.PICTURE
+        // As estrelas se arrumam fora da tela: a foto espera por elas.
+        shots.take("folha-retrato", Look.main + Look.ENGLISH, act = { Thread.sleep(400) }) { ShareSheet(state, elise, onDismiss = {}) }
     }
 
     @Test
@@ -190,6 +201,46 @@ class ShareSheetTest {
         tap("Enviar")
         assertEquals(job, state.of(song))
         assertEquals(Intent.ACTION_CHOOSER, next()?.action)
+    }
+
+    @Test
+    fun `o retrato no tema escolhido abre a tela do papel de parede`() {
+        val home = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME); addCategory(Intent.CATEGORY_DEFAULT) }
+        // As telas de verdade pedem também o tipo "image/*", que o Robolectric não descobre pelo endereço do arquivo.
+        val crop = IntentFilter(WallpaperManager.ACTION_CROP_AND_SET_WALLPAPER).apply { addDataScheme("content") }
+        val packages = shadowOf(context.packageManager)
+        for ((name, filter) in listOf("Inicio" to home, "Corte" to crop)) {
+            val screen = ComponentName("android.inicio", name)
+            packages.addActivityIfNotPresent(screen)
+            packages.addIntentFilterForActivity(screen, filter)
+        }
+        open()
+        compose.onNodeWithText("Retrato").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Escuro").assertIsSelected()
+        compose.onNodeWithText("Claro").performClick()
+        tap("Usar como papel de parede")
+        val job = state.of(song)!!
+        assertEquals(StageTheme.LIGHT, job.theme)
+        waitFor("a tela do papel de parede") { compose.waitForIdle(); job.offered }
+        val screen = assertNotNull(next())
+        assertEquals(WallpaperManager.ACTION_CROP_AND_SET_WALLPAPER, screen.action)
+        assertEquals("image/png", context.contentResolver.getType(screen.data!!))
+        assertTrue(screen.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
+
+    @Test
+    fun `sem a tela do papel de parede, a imagem vai para a lista de usos`() {
+        open()
+        state.format = ShareFormat.PICTURE
+        tap("Usar como papel de parede")
+        val job = state.of(song)!!
+        waitFor("a lista de usos") { compose.waitForIdle(); job.offered }
+        val list = assertNotNull(next())
+        assertEquals(Intent.ACTION_CHOOSER, list.action)
+        val use = list.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(Intent.ACTION_ATTACH_DATA, use.action)
+        assertEquals("image/png", use.type)
     }
 
     @Test

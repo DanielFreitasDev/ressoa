@@ -24,6 +24,7 @@ class Exporter(
     ) = when (format) {
         ShareFormat.AUDIO -> writeAudio(song, file, progress)
         ShareFormat.VIDEO -> writeVideo(song, look, file, if (clip && canClip(song)) Excerpt.best(song) else null, progress)
+        ShareFormat.PICTURE -> codecs.picture(song, look.theme, file)
         ShareFormat.WAV -> WavWriter(file, bits = 24).use { wav -> render(song, progress, sink = wav::add) }
         ShareFormat.MIDI -> file.writeBytes(MidiWriter.write(song))
         ShareFormat.RESSOA -> file.writeBytes(pack(song).toBytes())

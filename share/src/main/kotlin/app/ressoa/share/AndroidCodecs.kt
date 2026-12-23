@@ -5,16 +5,22 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.hardware.display.DisplayManager
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.text.TextPaint
 import android.text.TextUtils
+import android.view.Display
 import android.view.Surface
 import androidx.core.content.res.ResourcesCompat
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.SongCompiler
 import app.ressoa.theory.Song
+import app.ressoa.visual.StageTheme
 import app.ressoa.visual.android.OffscreenStage
+import app.ressoa.visual.android.SongPortrait
+import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -27,6 +33,20 @@ class AndroidCodecs(private val context: Context) : Codecs {
 
     override fun video(engine: AudioEngine, song: Song, look: VideoLook): VideoCodec =
         AvcCodec { stage -> VideoPicture(stage.gl, engine, look, VIDEO_WIDTH, VIDEO_HEIGHT, caption(context, song.title)) }
+
+    override fun picture(song: Song, theme: StageTheme, file: File) {
+        // A tela em pé, ponto a ponto: esticada, a areia viraria mancha.
+        val screen = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).mode
+        val width = minOf(screen.physicalWidth, screen.physicalHeight)
+        val height = maxOf(screen.physicalWidth, screen.physicalHeight)
+        val portrait = SongPortrait.of(SongCompiler.compile(song).score, theme, width, height)
+        try {
+            val written = file.outputStream().use { portrait.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            if (!written) throw IOException("a imagem não foi escrita")
+        } finally {
+            portrait.recycle()
+        }
+    }
 }
 
 /** Tira do codificador o que estiver pronto. Os dados de abertura vêm à parte, no formato de saída. */

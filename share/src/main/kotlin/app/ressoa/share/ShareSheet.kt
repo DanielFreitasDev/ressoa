@@ -71,6 +71,7 @@ import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.theory.Song
+import app.ressoa.visual.StarMap
 import kotlin.math.roundToInt
 
 /** A escolha do formato e do destino de [song]. Nula, a folha está fechada. */
@@ -93,9 +94,16 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
         AfterPermission(state, shown)
         Column(Modifier.plateScroll().padding(horizontal = 20.dp)) {
             val shapes = remember(shown) { SongShapes(shown) }
+            val stars by rememberStars(shown)
             val working = job?.active == true
-            if (working || !short) Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
-            if (!working) Formats(state, shapes)
+            if (state.format == ShareFormat.PICTURE && !working) {
+                Portraits(stars, state.theme(state.format) ?: Ressoa.material.stage, if (short) 84.dp else 112.dp) { state.portrait = it }
+            } else if (working || !short) {
+                Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
+            }
+            if (!working) Formats(state, shapes, stars)
+            // Uma batida sem melodia nenhuma não tem o que desenhar no céu.
+            LaunchedEffect(stars) { if (stars.isBare && state.format == ShareFormat.PICTURE) state.format = ShareFormat.AUDIO }
             Actions(state, shown, job, short)
             Spacer(Modifier.height(12.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -105,14 +113,14 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
 
 private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 
-/** Abre a lista de aplicativos assim que o arquivo fica pronto; com o app fora da tela, espera a pessoa voltar. */
+/** Abre a lista de aplicativos ou a do papel de parede assim que o arquivo fica pronto; com o app fora da tela, espera a pessoa voltar. */
 @Composable
 private fun Offer(state: ShareState, job: ShareJob?, open: Boolean) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phase = job?.phase
     LaunchedEffect(job, phase, open) {
-        if (open && job != null && phase is Phase.Ready && job.goal == Goal.Send && !job.offered) {
+        if (open && job != null && phase is Phase.Ready && job.leaves && !job.offered) {
             lifecycle.withResumed { send(context, state, job) }
         }
     }
@@ -121,7 +129,9 @@ private fun Offer(state: ShareState, job: ShareJob?, open: Boolean) {
 private fun send(context: Context, state: ShareState, job: ShareJob) {
     val ready = job.phase as? Phase.Ready ?: return
     job.offered = true
-    context.startActivity(state.delivery.sendIntent(ready.uri, job.format, job.song.title))
+    val delivery = state.delivery
+    val send = job.goal == Goal.Send
+    context.startActivity(if (send) delivery.sendIntent(ready.uri, job.format, job.song.title) else delivery.wallpaperIntent(ready.uri))
 }
 
 /** Na volta da tela de permissão, o toque pedido segue sozinho. */
@@ -141,9 +151,10 @@ private fun Melody(song: Song, job: ShareJob?, height: Dp) {
 }
 
 @Composable
-private fun Formats(state: ShareState, shapes: SongShapes) = BoxWithConstraints(Modifier.padding(top = 6.dp)) {
-    val each = maxWidth / ShareFormat.entries.size
-    val labels = ShareFormat.entries.map { stringResource(it.label) }
+private fun Formats(state: ShareState, shapes: SongShapes, stars: StarMap?) = BoxWithConstraints(Modifier.padding(top = 6.dp)) {
+    val formats = if (stars.isBare) ShareFormat.entries - ShareFormat.PICTURE else ShareFormat.entries
+    val each = maxWidth / formats.size
+    val labels = formats.map { stringResource(it.label) }
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     // A letra grande só cresce até o nome mais comprido caber: com um corpo em cada nome, os desenhos sairiam do prumo.
@@ -153,7 +164,7 @@ private fun Formats(state: ShareState, shapes: SongShapes) = BoxWithConstraints(
     }
     CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
         Row(Modifier.selectableGroup()) {
-            ShareFormat.entries.forEachIndexed { i, format ->
+            formats.forEachIndexed { i, format ->
                 val on = state.format == format
                 StripCell(
                     labels[i], on,
@@ -162,7 +173,7 @@ private fun Formats(state: ShareState, shapes: SongShapes) = BoxWithConstraints(
                         state.asking = null
                     },
                     Modifier.weight(1f).heightIn(min = 76.dp).mark(on), width = each,
-                ) { FormatDrawing(format, shapes, on, Modifier.size(44.dp, 40.dp)) }
+                ) { FormatDrawing(format, shapes, stars, on, Modifier.size(44.dp, 40.dp)) }
             }
         }
     }
@@ -191,13 +202,22 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolea
                 val key = Modifier.weight(1f).heightIn(min = 52.dp)
                 PlateKey(stringResource(R.string.send), {
                     val ready = job?.takeIf {
-                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips && it.song == song
+                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips && it.song == song &&
+                            it.theme == state.theme(state.format)
                     }
                     if (ready != null) send(context, state, ready) else state.start(song, state.format, Goal.Send)
                 }, key, icon = RessoaIcons.Share)
                 PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
             }
-            Ringtones(short) { state.ringtone(song, it) }
+            if (state.format == ShareFormat.PICTURE) {
+                // Uma imagem não vira toque: no lugar dele fica o uso que ela tem no celular.
+                PlateKey(
+                    stringResource(R.string.wallpaper), { state.start(song, state.format, Goal.Wallpaper) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp),
+                )
+            } else {
+                Ringtones(short) { state.ringtone(song, it) }
+            }
         }
     }
 }
@@ -358,6 +378,7 @@ private val ShareFormat.label: Int
     @StringRes get() = when (this) {
         ShareFormat.AUDIO -> R.string.format_audio
         ShareFormat.VIDEO -> R.string.format_video
+        ShareFormat.PICTURE -> R.string.format_picture
         ShareFormat.WAV -> R.string.format_wav
         ShareFormat.MIDI -> R.string.format_midi
         ShareFormat.RESSOA -> R.string.format_ressoa
@@ -367,6 +388,7 @@ private val ShareFormat.about: Int
     @StringRes get() = when (this) {
         ShareFormat.AUDIO -> R.string.about_audio
         ShareFormat.VIDEO -> R.string.about_video
+        ShareFormat.PICTURE -> R.string.about_picture
         ShareFormat.WAV -> R.string.about_wav
         ShareFormat.MIDI -> R.string.about_midi
         ShareFormat.RESSOA -> R.string.about_ressoa

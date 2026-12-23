@@ -2,17 +2,21 @@
 <resources>
     <string name="format_audio">Audio</string>
     <string name="format_video">Video</string>
+    <string name="format_picture">Portrait</string>
     <string name="format_wav">WAV</string>
     <string name="format_midi">MIDI</string>
     <string name="format_ressoa">Ressoa</string>
     <string name="about_audio">Plays on any phone.</string>
     <string name="about_video">Upright, with the sound drawn.</string>
+    <string name="about_picture">Each star is a note of the melody.</string>
     <string name="about_wav">Lossless sound, for editing.</string>
     <string name="about_midi">Just the notes, for another program.</string>
     <string name="about_ressoa">To open and change in another Ressoa.</string>
     <string name="about_size">%1$s About %2$s.</string>
     <string name="clip_short">30 seconds</string>
     <string name="clip_whole">Whole song</string>
+    <string name="portrait_dark">Dark</string>
+    <string name="portrait_light">Light</string>
     <string name="unlike_with">With %1$s.</string>
     <string name="unlike_without">Without %1$s.</string>
     <string name="unlike_both">With %1$s, without %2$s.</string>
@@ -34,6 +38,7 @@
     <string name="without_extras">extras</string>
     <string name="send">Send</string>
     <string name="keep">Save</string>
+    <string name="wallpaper">Use as wallpaper</string>
     <string name="cancel">Cancel</string>
     <string name="ringtone_title">Use as ringtone</string>
     <string name="ringtone_call">Calls</string>

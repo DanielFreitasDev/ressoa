@@ -12,6 +12,18 @@
     <!-- Permissão especial: a pessoa liga à mão, só se quiser que o app troque o toque por ela. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
+    <queries>
+        <!-- Quem mostra e troca o papel de parede: sem isto, o Android 11 em diante esconde do app que essa tela existe. -->
+        <intent>
+            <action android:name="android.service.wallpaper.CROP_AND_SET_WALLPAPER" />
+            <data android:mimeType="image/*" android:scheme="content" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application>
         <service
             android:name=".ExportService"

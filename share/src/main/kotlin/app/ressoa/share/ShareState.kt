@@ -20,6 +20,7 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
 import app.ressoa.theory.Song
+import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,9 @@ sealed interface Goal {
     /** Copiar para a pasta da pessoa. */
     data object Keep : Goal
 
+    /** Abrir a tela do Android que troca o papel de parede. */
+    data object Wallpaper : Goal
+
     /** Virar toque; com [use], o Android já passa a usar. */
     data class Ringtone(val kind: RingtoneKind, val use: Boolean) : Goal
 }
@@ -66,6 +70,8 @@ class ShareJob internal constructor(
     val goal: Goal,
     /** Só no vídeo: o trecho mais conhecido, e não a música inteira. */
     val clip: Boolean,
+    /** Só no retrato: areia clara na placa escura ou o contrário. */
+    val theme: StageTheme?,
     internal val changes: Changes,
 ) {
     var phase by mutableStateOf<Phase>(Phase.Waiting)
@@ -86,8 +92,15 @@ class ShareJob internal constructor(
     /** Demora tanto que a pessoa sai para fazer outra coisa. */
     internal val slow: Boolean get() = goal !is Goal.Ringtone && (format == ShareFormat.VIDEO || format == ShareFormat.WAV)
 
-    /** MIDI e `.ressoa` saem na hora; o resto pode levar minutos. */
-    internal val long: Boolean get() = goal is Goal.Ringtone || format != ShareFormat.MIDI && format != ShareFormat.RESSOA
+    /** O resto sai na hora. */
+    internal val long: Boolean get() = goal is Goal.Ringtone || format in LONG
+
+    /** O arquivo pronto sai da pasta do app para outro aplicativo. */
+    internal val leaves: Boolean get() = goal == Goal.Send || goal == Goal.Wallpaper
+
+    private companion object {
+        val LONG = setOf(ShareFormat.AUDIO, ShareFormat.VIDEO, ShareFormat.WAV)
+    }
 }
 
 /** O que aconteceu com um arquivo `.ressoa` aberto de fora do app. */
@@ -143,6 +156,9 @@ class ShareState(
     /** O vídeo leva só o trecho mais conhecido, que é o que cabe em uma conversa. */
     var clip by mutableStateOf(true)
 
+    /** O tema escolhido para o retrato. Nulo: o do app. */
+    var portrait by mutableStateOf<StageTheme?>(null)
+
     /** O toque que espera a pessoa liberar a permissão do Android. */
     var asking by mutableStateOf<RingtoneKind?>(null)
 
@@ -176,7 +192,7 @@ class ShareState(
     fun start(song: Song, format: ShareFormat, goal: Goal): ShareJob {
         asking = null
         of(song)?.let { if (it.active) return it else drop(it) }
-        val job = ShareJob(song, format, goal, clips(song, format), if (song == open) changes else Changes())
+        val job = ShareJob(song, format, goal, clips(song, format), theme(format), if (song == open) changes else Changes())
         list += job
         job.work = scope.launch {
             try {
@@ -199,6 +215,9 @@ class ShareState(
 
     /** O vídeo pedido agora levaria só um trecho de [song]. */
     internal fun clips(song: Song, format: ShareFormat) = format == ShareFormat.VIDEO && clip && canClip(song)
+
+    /** O tema do retrato pedido agora. Nulo nos outros formatos: o vídeo segue o palco. */
+    internal fun theme(format: ShareFormat) = if (format == ShareFormat.PICTURE) portrait ?: look().theme else null
 
     /** Faz de [song] o toque do celular, com a folha aberta para mostrar o andamento. Sem a permissão do Android, a folha a pede. */
     fun ringtone(song: Song, kind: RingtoneKind) {
@@ -234,7 +253,7 @@ class ShareState(
     private suspend fun make(job: ShareJob): Uri {
         sweep()
         // O palco pode mudar no meio do preparo: a chave e o vídeo precisam falar do mesmo desenho.
-        val look = look()
+        val look = look().let { if (job.theme != null) it.copy(theme = job.theme) else it }
         val key = key(job, look)
         val old = key?.let(kept::find)
         if (old != null) return old.also { use(job, it) }
@@ -256,7 +275,7 @@ class ShareState(
                 exporter.write(job.song, job.format, look, file, job.clip, progress)
             }
             running.ensureActive()
-            if (job.goal == Goal.Send) {
+            if (job.leaves) {
                 job.undo += { room.deleteRecursively() }
                 return delivery.address(file).also { done = true }
             }
@@ -284,17 +303,21 @@ class ShareState(
         if (job.goal is Goal.Ringtone && job.goal.use) job.undo += delivery.use(uri, job.goal.kind).undo
     }
 
-    /** O que identifica um arquivo guardado. Nula no envio, que é sempre feito de novo. */
+    /** O que identifica um arquivo guardado. Nula no que vai para outro aplicativo, que é sempre feito de novo. */
     private suspend fun key(job: ShareJob, look: VideoLook): String? {
         val version = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
         // O trecho escolhido depende de a música ser a do catálogo ou uma cópia dela.
         val place = FAMOUS[job.song.id].orEmpty()
         return try {
             when (job.goal) {
-                Goal.Send -> null
+                Goal.Send, Goal.Wallpaper -> null
                 Goal.Keep -> {
-                    // O roteiro dos efeitos também sai do id da música.
-                    val drawn = if (job.format == ShareFormat.VIDEO) "$look ${job.song.id}" else ""
+                    val drawn = when (job.format) {
+                        // O roteiro dos efeitos também sai do id da música.
+                        ShareFormat.VIDEO -> "$look ${job.song.id}"
+                        ShareFormat.PICTURE -> "${look.theme}"
+                        else -> ""
+                    }
                     Kept.key(pack(job.song), version, job.format, job.clip, drawn, place)
                 }
                 is Goal.Ringtone -> Kept.key(pack(job.song), version, job.goal.kind, place)
@@ -324,6 +347,7 @@ class ShareState(
             alerts.clear(job)
             format = job.format
             if (job.format == ShareFormat.VIDEO) clip = job.clip
+            if (job.theme != null) portrait = job.theme
             return show(Heard(job.song, job.changes))
         }
         val uri = intent.data ?: return

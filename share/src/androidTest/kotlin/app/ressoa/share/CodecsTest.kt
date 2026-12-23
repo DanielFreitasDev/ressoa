@@ -1,6 +1,9 @@
 package app.ressoa.share
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -12,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.ressoa.data.RessoaFile
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.SongCompiler
 import app.ressoa.engine.SoundBank
 import app.ressoa.samples.Recordings
 import app.ressoa.songs.SongCatalog
@@ -23,6 +27,7 @@ import app.ressoa.theory.TrackSound
 import app.ressoa.theory.midi.MidiReader
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.StageTheme
+import app.ressoa.visual.StarMap
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -146,7 +151,7 @@ class CodecsTest {
         val sound = decode(write(beats, ShareFormat.AUDIO, "batidas"), "audio").sound
         val wav = decode(write(beats, ShareFormat.WAV, "batidas"), "audio").sound
         val shift = onset(sound) - onset(wav)
-        android.util.Log.i("Ressoa", "o AAC está $shift amostras fora do lugar")
+        Log.i("Ressoa", "o AAC está $shift amostras fora do lugar")
         assertTrue(abs(shift) < 480, "$shift amostras")
     }
 
@@ -167,10 +172,43 @@ class CodecsTest {
         val ear = onset(sound.sound) / 48_000.0
         val calm = picture.frames.filter { it.first / 1e6 < ear - 0.05 }.maxOf { it.second }
         val eye = picture.frames.first { it.second > calm + 0.05f && it.first / 1e6 > ear - 0.05 }.first / 1e6
-        android.util.Log.i("Ressoa", "som em $ear s, imagem em $eye s")
+        Log.i("Ressoa", "som em $ear s, imagem em $eye s")
         // O efeito leva até dois quadros para sair do lugar depois que a nota começa.
         assertTrue(eye - ear in -1 / 60.0..3 / 60.0, "som em $ear s, imagem em $eye s")
     }
+
+    @Test
+    fun picture() {
+        val stars = StarMap(SongCompiler.compile(elise()).score)
+        for (theme in StageTheme.entries) {
+            val file = File(folder, "retrato-$theme.png")
+            val start = System.nanoTime()
+            AndroidCodecs(context).picture(elise(), theme, file)
+            val first = file.readBytes()
+            val image = BitmapFactory.decodeFile(file.path)
+            Log.i("Ressoa", "${file.name}: ${image.width} x ${image.height}, ${first.size} bytes em ${(System.nanoTime() - start) / 1_000_000} ms")
+            assertTrue(image.height > image.width, "o papel de parede é da tela em pé")
+            // De cabeça para baixo, os pontos claros não cairiam em cima das estrelas.
+            val upright = lit(image, theme, stars, 1f)
+            val upsideDown = lit(image, theme, stars, -1f)
+            assertTrue(upright > 2 * upsideDown, "$theme: $upright em pé e $upsideDown de cabeça para baixo")
+            AndroidCodecs(context).picture(elise(), theme, file)
+            assertTrue(first.contentEquals(file.readBytes()), "a mesma música deu outra imagem")
+        }
+    }
+
+    /** Quanto a imagem se destaca da placa debaixo das estrelas, no tamanho de céu em que isso mais acontece. */
+    private fun lit(image: Bitmap, theme: StageTheme, stars: StarMap, up: Float): Float = (20..120).maxOf { zoom ->
+        val unit = image.width / 2f * zoom / 100f
+        (0 until stars.size).map { i ->
+            val x = (image.width / 2f + stars.x[i] * unit).toInt()
+            val y = (image.height / 2f - up * stars.y[i] * unit).toInt()
+            if (x !in 0 until image.width || y !in 0 until image.height) 0f else distance(image.getPixel(x, y), theme.plate)
+        }.average().toFloat()
+    }
+
+    private fun distance(a: Int, b: Int): Float =
+        abs(Color.red(a) - Color.red(b)) + abs(Color.green(a) - Color.green(b)) + abs(Color.blue(a) - Color.blue(b)).toFloat()
 
     @Test
     fun midiAndRessoa() {

@@ -2,6 +2,7 @@ package app.ressoa.share
 
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
@@ -17,6 +18,7 @@ import app.ressoa.engine.AudioEngine
 import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
 import app.ressoa.theory.Song
+import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,6 +65,12 @@ internal class SlowCodecs(private val gate: CountDownLatch = CountDownLatch(0), 
         override fun finish(out: (ByteArray, Boolean) -> Unit) = Unit
         override fun close() = Unit
     }
+
+    override fun picture(song: Song, theme: StageTheme, file: File) {
+        gate.await(20, TimeUnit.SECONDS)
+        error?.let { throw it }
+        file.writeText("${song.title} em $theme")
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -103,6 +111,23 @@ class ShareStateTest {
         assertIs<Phase.Ready>(state.finish(second))
         assertTrue(first.progress > 0.5f)
         assertEquals(setOf("Baião da caixinha.m4a", "Baião da caixinha.wav"), files().toSet())
+    }
+
+    @Test
+    fun `o retrato vai para as imagens no tema escolhido, e o mesmo pedido nao faz copia`() {
+        val media = FakeMedia.install()
+        val state = state()
+        fun keep(): Uri = assertIs<Phase.Ready>(state.finish(state.start(tune(2), ShareFormat.PICTURE, Goal.Keep))).uri
+        val dark = keep()
+        val stored = media.rows.values.single()
+        assertEquals("Pictures/Ressoa", stored.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals("image/png", stored.getAsString(MediaStore.MediaColumns.MIME_TYPE))
+        assertEquals("Baião da caixinha em DARK", media.file(ContentUris.parseId(dark)).readText(), "sem escolha, vale o tema do app")
+        state.portrait = StageTheme.LIGHT
+        assertEquals("Baião da caixinha em LIGHT", media.file(ContentUris.parseId(keep())).readText())
+        state.portrait = StageTheme.DARK
+        assertEquals(dark, keep())
+        assertEquals(2, media.rows.size)
     }
 
     @Test
