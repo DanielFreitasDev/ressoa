@@ -1,0 +1,190 @@
+{
+ "fonte": "036-danubio-azul",
+ "trechos": [
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "94",
+   "em": 5760,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "47",
+   "ate": "70",
+   "em": 50880,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "47",
+   "ate": "70",
+   "em": 62400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "70",
+   "ate": "94",
+   "em": 74400,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "a.ly",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "70",
+   "ate": "154",
+   "em": 85920,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "47",
+   "ate": "48",
+   "em": 126240,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "b.abc",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "0",
+   "ate": "96",
+   "em": 126720,
+   "transpoe": 0
+  },
+  {
+   "arquivo": "c-mutopia.mid",
+   "partes": [
+    0
+   ],
+   "voz": null,
+   "linha": "superior",
+   "de": "97",
+   "ate": "98",
+   "em": 172800,
+   "transpoe": 2
+  }
+ ],
+ "excecoes": [
+  {
+   "tipo": "tom",
+   "motivo": "a valsa 2 está em Ré, com dois sustenidos na fonte, mas metade dela fica sobre o Lá com sétima",
+   "em": 74880
+  }
+ ],
+ "enfeites": [
+  {
+   "em": 8080,
+   "de": 8160
+  },
+  {
+   "em": 9520,
+   "de": 9600
+  },
+  {
+   "em": 13840,
+   "de": 13920
+  },
+  {
+   "em": 15280,
+   "de": 15360
+  },
+  {
+   "em": 19600,
+   "de": 19680
+  },
+  {
+   "em": 21040,
+   "de": 21120
+  },
+  {
+   "em": 25360,
+   "de": 25440
+  },
+  {
+   "em": 26800,
+   "de": 26880
+  },
+  {
+   "em": 129040,
+   "de": 129120
+  },
+  {
+   "em": 130480,
+   "de": 130560
+  },
+  {
+   "em": 134800,
+   "de": 134880
+  },
+  {
+   "em": 136240,
+   "de": 136320
+  },
+  {
+   "em": 140560,
+   "de": 140640
+  },
+  {
+   "em": 142000,
+   "de": 142080
+  },
+  {
+   "em": 146320,
+   "de": 146400
+  },
+  {
+   "em": 147760,
+   "de": 147840
+  },
+  {
+   "em": 112380,
+   "de": 112320
+  },
+  {
+   "em": 112440,
+   "de": 112320
+  },
+  {
+   "em": 118140,
+   "de": 118080
+  },
+  {
+   "em": 118200,
+   "de": 118080
+  }
+ ]
+}
