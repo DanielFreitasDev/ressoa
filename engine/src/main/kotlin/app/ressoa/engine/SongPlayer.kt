@@ -48,7 +48,7 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
     private val _position = MutableStateFlow(SongPosition())
     val position: StateFlow<SongPosition> = _position.asStateFlow()
 
-    /** Notas, seções e tempos como o motor os toca. */
+    /** Notas, seções e tempos como o motor os toca. Muda depois de [positionSince]: [listen] nunca junta música nova e lugar antigo. */
     @Volatile
     var compiled: CompiledSong? = null
         private set
@@ -60,6 +60,8 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
     // dos já aplicados: enquanto ela for menor, o que se ouve ainda é de antes do toque, e não pode desfazer a tela.
     private var sent = 0
     private var phaseSince = 0
+
+    @Volatile
     private var positionSince = 0
 
     private fun send(type: Int, a: Int = 0, b: Int = 0, x: Double = 0.0): Boolean = engine.send(type, a, b, x = x).also { if (it) sent++ }
@@ -144,6 +146,16 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
             val playing = phase == SongPhase.COUNT_IN || phase == SongPhase.PLAYING || phase == SongPhase.ENDING
             _state.update { it.copy(phase = phase, playing = playing) }
         }
+    }
+
+    /**
+     * O que se ouve da música de [compiled] na amostra [audible], em [out], na ordem de [SongField]. Falso enquanto o ouvido ainda está
+     * na música anterior ou antes de um salto. Para a thread do desenho: não trava nem aloca.
+     */
+    fun listen(audible: Long, out: DoubleArray): Boolean {
+        if (compiled == null) return false
+        val since = positionSince
+        return engine.songState(audible, out) && out[SongField.COMMANDS].toInt() >= since
     }
 
     /** Mantém o estado em dia até ser cancelada. [audible] devolve a amostra que o ouvido escuta. */

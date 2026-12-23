@@ -27,6 +27,8 @@ class CompiledSong internal constructor(
     /** Um por faixa: 1 é bateria, 2 é legato. */
     internal val flags: IntArray,
     internal val master: FloatArray,
+    /** As mesmas notas, para quem desenha. */
+    val score: SongScore,
 ) {
     val trackCount: Int get() = flags.size
 
@@ -55,14 +57,14 @@ object SongCompiler {
         }
         val lanes = song.tracks.flatMapIndexed { index, track -> track.automation.filter { it.points.isNotEmpty() }.map { index to it } }
         val points = lanes.flatMap { it.second.points }
-        val sections = song.sections.sortedBy { it.tick }
+        val sections = song.sections.sortedBy { it.tick }.flatMap { listOf(swing.apply(it.tick), it.kind.ordinal) }.toIntArray()
         return CompiledSong(
             lengthTicks = song.lengthTicks,
             notes = notes,
             tempoTicks = IntArray(song.tempos.size) { song.tempos[it].tick },
             tempoBpm = DoubleArray(song.tempos.size) { song.tempos[it].bpm },
             meters = song.meters.flatMap { listOf(it.tick, it.beats, it.unit) }.toIntArray(),
-            sections = sections.flatMap { listOf(swing.apply(it.tick), it.kind.ordinal) }.toIntArray(),
+            sections = sections,
             lanes = lanes.flatMap { (track, lane) -> listOf(track, lane.target.ordinal, lane.points.size) }.toIntArray(),
             laneTicks = IntArray(points.size) { swing.apply(points[it].tick) },
             laneValues = FloatArray(points.size) { points[it].value },
@@ -74,6 +76,7 @@ object SongCompiler {
                 (if (track.role == Role.DRUMS) 1 else 0) or (if (track.sound.legato) 2 else 0)
             },
             master = master(song),
+            score = SongScore(song, notes, sections),
         )
     }
 

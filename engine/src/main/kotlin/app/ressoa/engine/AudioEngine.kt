@@ -179,7 +179,15 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
     fun setOutput(param: OutputParam, value: Float): Boolean = send(Cmd.OUTPUT_CONTROL, 0, param.ordinal, x = value.toDouble())
 
     /** Passa a tocar o áudio de [feed], ou solta o atual com nulo. */
-    fun attach(feed: PcmFeed?): Boolean = feed?.attachTo(handle) ?: NativeEngine.fileAttach(handle, 0)
+    fun attach(feed: PcmFeed?): Boolean {
+        hasFile = feed != null
+        return feed?.attachTo(handle) ?: NativeEngine.fileAttach(handle, 0)
+    }
+
+    /** Um arquivo do celular está ligado ao motor, tocando ou em pausa. */
+    @Volatile
+    var hasFile = false
+        private set
 
     /** Coloca um instrumento nativo em um canal (0 a 15 da música, 16 a 23 ao vivo). O mesmo pode estar em vários. */
     fun setInstrument(channel: Int, instrument: Long): Boolean = NativeEngine.setInstrument(handle, channel, instrument)
