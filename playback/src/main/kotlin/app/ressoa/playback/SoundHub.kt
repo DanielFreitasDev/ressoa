@@ -187,7 +187,9 @@ class SoundHub(
     }
 
     init {
-        ContextCompat.registerReceiver(app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(
+            app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         scope.launch { route.collect(::protect) }
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)

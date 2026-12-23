@@ -94,7 +94,8 @@ internal class RouteWatcher(context: Context, private val attributes: AudioAttri
 
     private fun silent() = !audio.isVolumeFixed && audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
 
-    private fun read(): OutputRoute = audio.getAudioDevicesForAttributes(attributes).firstOrNull()?.let { routeOf(it.type, it.productName.toString()) } ?: OutputRoute()
+    private fun read(): OutputRoute =
+        audio.getAudioDevicesForAttributes(attributes).firstOrNull()?.let { routeOf(it.type, it.productName.toString()) } ?: OutputRoute()
 }
 
 /** Do tipo de aparelho do Android para o que importa aqui. O mesmo nome por Bluetooth clássico ou LE é a mesma caixinha. */
@@ -104,7 +105,8 @@ internal fun routeOf(type: Int, name: String): OutputRoute = when (type) {
         OutputRoute(OutputKind.HEADPHONES, name, "wired", lowHz = null)
     AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID, AudioDeviceInfo.TYPE_BLE_HEARING_AID ->
         OutputRoute(OutputKind.HEADPHONES, name, "bt:$name", lowHz = null, wireless = true)
-    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_BLE_BROADCAST, AudioDeviceInfo.TYPE_BLUETOOTH_SCO ->
+    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_BLE_BROADCAST,
+    AudioDeviceInfo.TYPE_BLUETOOTH_SCO ->
         OutputRoute(OutputKind.SPEAKER, name, "bt:$name", SpeakerCatalog.match(name)?.lowHz, wireless = true)
     else -> OutputRoute(OutputKind.SPEAKER, name, "other:$name", SpeakerCatalog.match(name)?.lowHz)
 }

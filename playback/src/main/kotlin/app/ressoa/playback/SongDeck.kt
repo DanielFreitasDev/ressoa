@@ -418,7 +418,8 @@ class SongDeck(
     }
 
     /** O que foi compilado guarda os volumes de antes de [remix]. */
-    private fun applyGains(song: Song) = song.tracks.forEachIndexed { i, track -> player.setTrack(i, ChannelControl.GAIN_DB, track.sound.gainDb) }
+    private fun applyGains(song: Song) =
+        song.tracks.forEachIndexed { i, track -> player.setTrack(i, ChannelControl.GAIN_DB, track.sound.gainDb) }
 
     private fun applyLayers() {
         val state = _state.value

@@ -47,7 +47,8 @@ class PhoneAudio(context: Context, scope: CoroutineScope) {
     }
 
     private fun fileName(uri: Uri): String {
-        val name = app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        val name = app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
         return (name ?: uri.lastPathSegment.orEmpty()).substringBeforeLast('.')
     }
 }

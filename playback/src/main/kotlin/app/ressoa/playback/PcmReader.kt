@@ -31,7 +31,9 @@ internal class PcmReader(context: Context, uri: Uri) : AutoCloseable {
     init {
         try {
             extractor.setDataSource(context, uri, null)
-            val track = (0 until extractor.trackCount).firstOrNull { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/") }
+            val track = (0 until extractor.trackCount).firstOrNull {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")
+            }
                 ?: throw IOException("o arquivo não tem áudio")
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
@@ -133,7 +135,9 @@ internal class Pcm(val rate: Int, private val channels: Int, private val encodin
                 AudioFormat.ENCODING_PCM_8BIT -> ((data.get(at).toInt() and 0xFF) - 128) / 128f
                 AudioFormat.ENCODING_PCM_16BIT -> data.getShort(at) / 32_768f
                 AudioFormat.ENCODING_PCM_24BIT_PACKED ->
-                    ((data.get(at).toInt() and 0xFF) or ((data.get(at + 1).toInt() and 0xFF) shl 8) or (data.get(at + 2).toInt() shl 16)) / 8_388_608f
+                    (
+                        (data.get(at).toInt() and 0xFF) or ((data.get(at + 1).toInt() and 0xFF) shl 8) or (data.get(at + 2).toInt() shl 16)
+                        ) / 8_388_608f
                 AudioFormat.ENCODING_PCM_32BIT -> data.getInt(at) / 2_147_483_648f
                 else -> data.getFloat(at)
             }

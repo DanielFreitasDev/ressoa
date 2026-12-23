@@ -30,9 +30,13 @@ class SpeakerCatalogTest {
 
     @Test
     fun `os numeros sao os das fontes guardadas`() {
-        val file = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "docs/fontes/caixinhas.json") }.first { it.exists() }
+        val file = generateSequence(File("").absoluteFile) { it.parentFile }
+            .map { File(it, "docs/fontes/caixinhas.json") }
+            .first { it.exists() }
         val sources = Json.parseToJsonElement(file.readText()).jsonArray.map { it.jsonObject }
-            .mapNotNull { row -> row.getValue("grave_hz").jsonPrimitive.content.toDoubleOrNull()?.let { row.getValue("modelo").jsonPrimitive.content to it } }
+            .mapNotNull { row ->
+                row.getValue("grave_hz").jsonPrimitive.content.toDoubleOrNull()?.let { row.getValue("modelo").jsonPrimitive.content to it }
+            }
             .toMap()
         val checked = SpeakerCatalog.models.count { model ->
             val source = sources.entries.filter { model.name.endsWith(it.key) }.maxByOrNull { it.key.length } ?: return@count false

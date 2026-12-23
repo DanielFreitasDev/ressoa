@@ -240,7 +240,9 @@ class DeckFailureTest {
     @Test
     fun `a fila pula o arquivo que sumiu`() {
         codec("audio/bom")
-        files.open(listOf(file("a", 1.0, "audio/bom"), PhoneCue("content://teste/sumiu", "sumiu", "", 3.0), file("c", 20.0, "audio/bom")), 0)
+        files.open(
+            listOf(file("a", 1.0, "audio/bom"), PhoneCue("content://teste/sumiu", "sumiu", "", 3.0), file("c", 20.0, "audio/bom")), 0,
+        )
         waitFor("chegar no terceiro") { files.state.value.cue?.title == "c" && loudness() > 0.01 }
         assertEquals("sumiu", files.state.value.skipped?.title)
     }

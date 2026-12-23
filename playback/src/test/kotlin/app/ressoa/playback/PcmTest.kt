@@ -23,7 +23,10 @@ class PcmTest {
         assertSound(wanted, Pcm(48_000, 2, AudioFormat.ENCODING_PCM_32BIT).stereo(bytes(8) { putInt(1 shl 30); putInt(-(1 shl 29)) }))
         assertSound(wanted, Pcm(48_000, 2, AudioFormat.ENCODING_PCM_8BIT).stereo(bytes(2) { put(192.toByte()); put(96.toByte()) }))
         // 24 bits: do byte menos para o mais significativo.
-        assertSound(wanted, Pcm(48_000, 2, AudioFormat.ENCODING_PCM_24BIT_PACKED).stereo(bytes(6) { put(byteArrayOf(0, 0, 0x40, 0, 0, 0xE0.toByte())) }))
+        assertSound(
+            wanted,
+            Pcm(48_000, 2, AudioFormat.ENCODING_PCM_24BIT_PACKED).stereo(bytes(6) { put(byteArrayOf(0, 0, 0x40, 0, 0, 0xE0.toByte())) }),
+        )
     }
 
     @Test

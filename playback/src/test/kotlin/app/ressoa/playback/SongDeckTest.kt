@@ -188,7 +188,10 @@ class SongDeckTest {
         assertTrue(deck.playing.value)
         assertEquals(bar * 2 until bar * 4, hub.engine.song.state.value.loop)
         val song = deck.state.value.song!!
-        assertEquals(song.tracks.indices.filter { Layer.of(song.tracks[it].role) == Layer.BASS }.toSet(), hub.engine.song.state.value.mutedTracks)
+        assertEquals(
+            song.tracks.indices.filter { Layer.of(song.tracks[it].role) == Layer.BASS }.toSet(),
+            hub.engine.song.state.value.mutedTracks,
+        )
 
         val dressed = deck.state.value.song
         deck.setVariation(Variation(mode = ModeChange.MINOR))
@@ -385,7 +388,9 @@ class SongDeckTest {
         pass(0.5)
         loudness()
         val full = loudness()
-        val quiet = song("a", bars = 8).let { it.copy(tracks = it.tracks.map { track -> track.copy(sound = track.sound.copy(gainDb = -40f)) }) }
+        val quiet = song("a", bars = 8).let {
+            it.copy(tracks = it.tracks.map { track -> track.copy(sound = track.sound.copy(gainDb = -40f)) })
+        }
         whilePreparing {
             deck.replace(song("a", bars = 8))
             assertTrue(deck.state.value.loading)

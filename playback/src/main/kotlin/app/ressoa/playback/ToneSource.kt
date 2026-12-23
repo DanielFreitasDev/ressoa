@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** O som da área Frequência: as ondas da pessoa ou uma brincadeira no lugar delas. A tela diz em [describe] o que a tela bloqueada mostra. */
+/** O som da área Frequência: as ondas da pessoa ou uma brincadeira no lugar delas. [describe] diz o que a tela bloqueada mostra. */
 class ToneSource internal constructor(private val hub: SoundHub) : SoundSource {
     private val _playing = MutableStateFlow(false)
     override val playing: StateFlow<Boolean> = _playing.asStateFlow()

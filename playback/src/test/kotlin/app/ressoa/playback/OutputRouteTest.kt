@@ -31,7 +31,9 @@ class OutputRouteTest {
 
     @Test
     fun `o mesmo nome por Bluetooth classico ou LE e a mesma caixinha`() {
-        assertEquals(routeOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "JBL Flip 7").key, routeOf(AudioDeviceInfo.TYPE_BLE_SPEAKER, "JBL Flip 7").key)
+        assertEquals(
+            routeOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "JBL Flip 7").key, routeOf(AudioDeviceInfo.TYPE_BLE_SPEAKER, "JBL Flip 7").key,
+        )
     }
 
     @Test
@@ -42,7 +44,10 @@ class OutputRouteTest {
 
     @Test
     fun `agudo acima de 12 kHz avisa em qualquer saida`() {
-        for (type in listOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)) {
+        val types = listOf(
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        )
+        for (type in types) {
             assertEquals(RouteHint.TOO_HIGH, routeOf(type, "x").hint(12_001.0))
             assertNull(routeOf(type, "x").hint(12_000.0))
         }

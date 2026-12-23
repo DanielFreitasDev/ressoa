@@ -21,7 +21,8 @@ object SpeakerCatalog {
         Marshall Emberton II=60; Marshall Emberton III=65; Marshall Willen II=75; Marshall Middleton=50; Marshall Kilburn II=52
         Marshall Stockwell II=60; UE BOOM 3=90; UE MEGABOOM 3=60; UE HYPERBOOM=45; Soundcore Motion+=50; Soundcore Boom 2=45
         Xiaomi Sound Outdoor=60; Edifier MP230=70; Tribit StormBox Micro 2=70; Tribit StormBox 2=70; Philips TAS2505=120
-    """.split(';', '\n').map { it.trim() }.filter { it.isNotEmpty() }.map { Model(it.substringBefore('='), it.substringAfter('=').toDouble()) }
+    """.split(';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+        .map { Model(it.substringBefore('='), it.substringAfter('=').toDouble()) }
 
     private val byLength = models.sortedByDescending { it.name.length }
 

@@ -98,7 +98,8 @@ internal class FileSketches(context: Context, private val scope: CoroutineScope)
         }
     }
 
-    private fun name(uri: String) = MessageDigest.getInstance("SHA-256").digest(uri.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
+    private fun name(uri: String) =
+        MessageDigest.getInstance("SHA-256").digest(uri.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
 
     private fun read(file: File): FileSketch? = try {
         if (!file.exists()) null else DataInputStream(file.inputStream().buffered()).use { input ->
