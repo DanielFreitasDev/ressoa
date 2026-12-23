@@ -9,4 +9,9 @@
     <string name="open_speaker">Caixinha</string>
     <string name="open_settings">Ajustes</string>
     <string name="full_exit">Sair da tela cheia</string>
+    <string name="channel_playing">Som tocando</string>
+    <string name="favorite_widget">Toca a frequência favorita sem abrir o app</string>
+    <string name="favorite_play">Tocar %1$s, %2$s</string>
+    <string name="favorite_stop">Parar %1$s, %2$s</string>
+    <string name="favorite_tile">Frequência favorita</string>
 </resources>

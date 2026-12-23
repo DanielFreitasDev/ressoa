@@ -6,9 +6,12 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -40,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +74,9 @@ import app.ressoa.feature.frequency.FrequencyScreen
 import app.ressoa.feature.frequency.rememberFrequencyGlow
 import app.ressoa.feature.settings.SettingsLinks
 import app.ressoa.feature.settings.SettingsScreen
+import app.ressoa.feature.songs.MiniPlayer
+import app.ressoa.feature.songs.SongsScreen
+import app.ressoa.feature.songs.rememberSongGlow
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
@@ -113,9 +120,16 @@ private fun androidReducesMotion(): Boolean {
 private fun Shell(container: AppContainer, settings: Settings) {
     val backStack = rememberNavBackStack(FrequencyKey)
     var full by rememberSaveable { mutableStateOf(false) }
-    val glow = rememberFrequencyGlow(container.frequency)
+    val songs = container.songs
+    val toneGlow = rememberFrequencyGlow(container.frequency)
+    val songGlow = rememberSongGlow(songs)
+    val source by container.hub.current.collectAsStateWithLifecycle()
+    val songIsOn = songs.owns(source)
+    // A barra acende com a nota do que está soando, seja qual for a área aberta.
+    val glow = if (songIsOn) songGlow else toneGlow.color
     val area = areas.indexOf(backStack.lastOrNull { it in areas }).coerceAtLeast(0)
     val inArea = backStack.last() in areas
+    val inSongs = backStack.last() == SongsKey
     val tabs = listOf(
         AreaTab(stringResource(R.string.area_frequency), RessoaIcons.Frequency),
         AreaTab(stringResource(R.string.area_notes), RessoaIcons.Notes),
@@ -124,12 +138,27 @@ private fun Shell(container: AppContainer, settings: Settings) {
     )
 
     fun open(index: Int) {
-        // Frequência é a base: voltar de qualquer área cai nela, e dela sai do app.
         val key = areas[index]
+        // Tocar na área em que já se está leva ao começo dela.
+        if (key == SongsKey && inSongs) songs.open = false
+        // Frequência é a base: voltar de qualquer área cai nela, e dela sai do app.
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         if (key != FrequencyKey) backStack.add(key)
     }
 
+    val mini: @Composable () -> Unit = {
+        AnimatedVisibility(
+            inArea && songIsOn && !(inSongs && songs.open), enter = expandVertically(tween(220)) + fadeIn(tween(220)), exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
+        ) {
+            MiniPlayer(songs, songGlow, onOpen = {
+                open(areas.indexOf(SongsKey))
+                songs.open = true
+            })
+        }
+    }
+
+    // A lista de músicas é texto do começo ao fim: a placa cobre o palco enquanto ela está aberta.
+    PlateCover(inSongs && !songs.open)
     FullScreenBars(full)
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
@@ -144,32 +173,41 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     popTransitionSpec = { crossfade() },
                     predictivePopTransitionSpec = { crossfade() },
                     entryProvider = entryProvider {
-                        entry<FrequencyKey> { FrequencyScreen(container.frequency, glow, onFullScreen = { full = true }, onToNote = {}) }
+                        entry<FrequencyKey> { FrequencyScreen(container.frequency, toneGlow, onFullScreen = { full = true }, onToNote = {}) }
                         entry<NotesKey> { Spacer(Modifier.fillMaxSize()) }
                         entry<CreateKey> { Spacer(Modifier.fillMaxSize()) }
-                        entry<SongsKey> { Spacer(Modifier.fillMaxSize()) }
+                        entry<SongsKey> { SongsScreen(songs, songGlow, onFullScreen = { full = true }) }
                         entry<SettingsKey> { SettingsEntry(container, settings, onBack = { backStack.removeLastOrNull() }) }
                     },
                 )
             }
             if (vertical) {
                 Row(Modifier.fillMaxSize()) {
-                    if (inArea) AreaBar(tabs, area, ::open, glow.color, vertical = true)
+                    if (inArea) AreaBar(tabs, area, ::open, glow, vertical = true)
                     Column(Modifier.weight(1f)) {
                         if (inArea) TopBar { backStack.add(it) }
                         screen(Modifier.weight(1f).fillMaxWidth())
+                        mini()
                     }
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
                     if (inArea) TopBar { backStack.add(it) }
                     screen(Modifier.weight(1f).fillMaxWidth())
-                    if (inArea) AreaBar(tabs, area, ::open, glow.color)
+                    mini()
+                    if (inArea) AreaBar(tabs, area, ::open, glow)
                 }
             }
         }
     }
     if (full) FullStage { full = false }
+}
+
+@Composable
+private fun PlateCover(on: Boolean) {
+    val m = Ressoa.material
+    val cover = animateFloatAsState(if (on) 1f else 0f, tween(200), label = "placa sobre o palco")
+    Spacer(Modifier.fillMaxSize().drawBehind { if (cover.value > 0f) drawRect(m.plate, alpha = cover.value) })
 }
 
 private fun crossfade(): ContentTransform = fadeIn(tween(200)) togetherWith fadeOut(tween(120))

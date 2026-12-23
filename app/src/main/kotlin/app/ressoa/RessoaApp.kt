@@ -1,45 +1,82 @@
 package app.ressoa
 
 import android.app.Application
+import android.content.Intent
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
+import app.ressoa.engine.SoundBank
 import app.ressoa.feature.frequency.FrequencyState
+import app.ressoa.feature.frequency.shortHz
+import app.ressoa.feature.songs.SongsState
+import app.ressoa.playback.FileDeck
 import app.ressoa.playback.KnownSpeaker
+import app.ressoa.playback.PhoneAudio
+import app.ressoa.playback.SessionPlayer
+import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
+import app.ressoa.samples.Recordings
+import app.ressoa.songs.SongCatalog
+import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.StageController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class RessoaApp : Application() {
-    /** Criado no primeiro uso: abrir o widget, por exemplo, não precisa do motor. */
-    val container by lazy { AppContainer(this) }
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val data by lazy { RessoaData(this, scope) }
+
+    private val parts = lazy { AppContainer(this) }
+
+    /** Criado no primeiro uso: desenhar o widget, por exemplo, não precisa do motor. */
+    val container by parts
+
+    /** O app já está montado. */
+    val running: Boolean get() = parts.isInitialized()
 }
 
 /** Tudo o que vive enquanto o app vive. São poucas peças, então a montagem à mão é mais clara que uma biblioteca de injeção. */
-class AppContainer(app: Application) {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val data = RessoaData(app, scope)
+class AppContainer(app: RessoaApp) {
+    private val scope = app.scope
+    val data = app.data
 
     /** Nulo até a primeira leitura do disco. A abertura do app espera por ela, para o tema não piscar. */
     val settings: StateFlow<Settings?> = data.preferences.settings.stateIn(scope, SharingStarted.Eagerly, null)
 
-    val hub = SoundHub(app, scope)
+    /** As gravações dos instrumentos e o que se guarda delas na memória. */
+    private val bank = SoundBank(Recordings.source(app.assets))
+    val hub = SoundHub(app, scope, bank)
     val stage = StageController(hub.engine, hub::audibleFrame)
     val frequency = FrequencyState(hub, data, scope)
+
+    /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
+    private var shakeHz = DEFAULT_SHAKE_HZ
+    private val deck = SongDeck(hub, scope, { song -> withContext(Dispatchers.IO) { bank.prepare(song) } }, { shakeHz }, SandPicture::cover)
+    private val phone = PhoneAudio(app, scope)
+    val songs = SongsState(hub, deck, FileDeck(app, hub, scope, phone), SongCatalog(app.assets), data, phone, scope, { shakeHz })
+
+    /** O que a tela bloqueada e os botões da caixinha comandam. */
+    val sessionPlayer by lazy { SessionPlayer(hub, scope) }
 
     init {
         val ready = settings.filterNotNull()
@@ -48,18 +85,73 @@ class AppContainer(app: Application) {
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)
             hub.route.map { it.key }.distinctUntilChanged().flatMapLatest(data.speakers::observe).collect { saved ->
+                shakeHz = saved?.shakeHz?.toDouble() ?: DEFAULT_SHAKE_HZ
                 hub.setKnownSpeaker(saved?.let { KnownSpeaker(it.deviceKey, it.bassLimitHz?.toDouble(), it.syncOffsetMs / 1000f) })
             }
         }
+        scope.launch {
+            @OptIn(ExperimentalCoroutinesApi::class)
+            hub.current.flatMapLatest { it?.playing ?: flowOf(false) }.distinctUntilChanged().filter { it }.collect { keepSounding(app) }
+        }
+        scope.launch {
+            combine(snapshotFlow { frequency.tone }, hub.tonePlaying) { tone, on -> tone to on }.collectLatest { (tone, on) ->
+                if (!on) return@collectLatest
+                val locale = app.resources.configuration.locales[0]
+                val title = "${shortHz(tone.main.hz, locale)} Hz"
+                val note = Pitch.nearest(tone.main.hz).label(locale.language == "en")
+                hub.tone.describe(title, note, hub.tone.now.value?.cover)
+                // A roda muda a frequência muitas vezes por segundo: a figura espera ela parar.
+                delay(300)
+                hub.tone.describe(title, note, withContext(Dispatchers.Default) { SandPicture.cover(tone) })
+            }
+        }
+        scope.launch { combine(ready.map { it.favoriteTone }, hub.tonePlaying) { tone, on -> tone to on }.distinctUntilChanged().collect { refreshFavorite(app) } }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                hub.eco = false
+            }
+
             override fun onStop(owner: LifecycleOwner) {
+                hub.eco = true
                 // Depois daqui o Android pode encerrar o app sem avisar.
                 scope.launch { data.songs.flush() }
+                // Sem favorita, o widget mostra a última frequência usada.
+                refreshFavorite(app)
             }
         })
     }
 
+    /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
+    private fun keepSounding(app: RessoaApp) {
+        try {
+            app.startService(Intent(app, SoundService::class.java))
+        } catch (_: IllegalStateException) {
+            // App fora da tela: só o widget e os controles de fora tocam daqui, e eles mesmos já abriram o serviço.
+        }
+    }
+
+    /**
+     * Toca a frequência favorita ou, se já há uma frequência tocando, para. Sem favorita, toca a última. No fim conta em [done] se
+     * algo ficou tocando.
+     */
+    fun toggleFavorite(done: (playing: Boolean) -> Unit) {
+        if (hub.tonePlaying.value) {
+            hub.playTone(false)
+            return done(false)
+        }
+        scope.launch {
+            val saved = settings.filterNotNull().first()
+            frequency.recall(saved.favoriteTone?.tone ?: saved.lastTone)
+            hub.playTone(true)
+            done(hub.tonePlaying.value)
+        }
+    }
+
     fun change(transform: (Settings) -> Settings) {
         scope.launch { data.preferences.update(transform) }
+    }
+
+    private companion object {
+        const val DEFAULT_SHAKE_HZ = 60.0
     }
 }

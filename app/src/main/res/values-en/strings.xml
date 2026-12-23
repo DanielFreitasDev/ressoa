@@ -8,4 +8,9 @@
     <string name="open_speaker">Speaker</string>
     <string name="open_settings">Settings</string>
     <string name="full_exit">Leave full screen</string>
+    <string name="channel_playing">Now playing</string>
+    <string name="favorite_widget">Plays the favorite frequency without opening the app</string>
+    <string name="favorite_play">Play %1$s, %2$s</string>
+    <string name="favorite_stop">Stop %1$s, %2$s</string>
+    <string name="favorite_tile">Favorite frequency</string>
 </resources>
