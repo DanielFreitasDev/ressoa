@@ -34,7 +34,7 @@ object Effects {
         EffectEntry(EffectId.AURORA, withSongs),
         EffectEntry(EffectId.DUNES, withSongs),
         EffectEntry(EffectId.CONSTELLATION, withSongs),
-        EffectEntry(EffectId.FIREWORKS, withNotes),
+        EffectEntry(EffectId.FIREWORKS, withNotes, gl = ::FireworksEffect),
     )
 
     private val byId = all.associateBy { it.id }
