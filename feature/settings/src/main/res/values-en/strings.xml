@@ -18,6 +18,7 @@
         <item quantity="other">%1$d saved</item>
     </plurals>
     <string name="settings_kids_volume">Top volume for Play</string>
+    <string name="settings_kids_exit">To leave Play, hold both top corners for 2 seconds.</string>
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_name">English</string>

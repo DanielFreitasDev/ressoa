@@ -19,6 +19,7 @@
         <item quantity="other">%1$d guardadas</item>
     </plurals>
     <string name="settings_kids_volume">Volume máximo do Brincar</string>
+    <string name="settings_kids_exit">Para sair de Brincar, segure os dois cantos de cima por 2 segundos.</string>
     <string name="settings_percent">%1$d%%</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_name">Português do Brasil</string>

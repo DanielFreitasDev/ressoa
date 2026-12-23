@@ -81,12 +81,17 @@ fun SettingsScreen(
 private fun KidsVolume(saved: Float, onSave: (Float) -> Unit) {
     val m = Ressoa.material
     var volume by remember(saved) { mutableFloatStateOf(saved) }
-    Fader(
-        { volume }, { volume = it }, stringResource(R.string.settings_kids_volume),
-        stringResource(R.string.settings_percent, (volume * 100).roundToInt()), { m.grain },
+    Column(
         Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.padding(horizontal = 20.dp, vertical = 14.dp),
-        height = 66.dp, large = true, onDone = { onSave(volume) },
-    )
+    ) {
+        Fader(
+            { volume }, { volume = it }, stringResource(R.string.settings_kids_volume),
+            stringResource(R.string.settings_percent, (volume * 100).roundToInt()), { m.grain }, Modifier.fillMaxWidth(),
+            height = 66.dp, large = true, onDone = { onSave(volume) },
+        )
+        // A tela de Brincar não tem texto: é aqui que o adulto descobre a saída.
+        Text(stringResource(R.string.settings_kids_exit), Modifier.padding(top = 8.dp), style = RessoaType.material.bodyMedium, color = m.resting)
+    }
 }
 
 /** O tema se escolhe pelo próprio material: três plaquinhas com areia de verdade em cima. */
