@@ -394,13 +394,11 @@ class SpeakerEffect : GlEffect {
     }
 
     private fun drawBody(s: StageSettings, target: Multisampled, scale: Float) {
-        target.begin()
         gl.disable(Gl.BLEND)
         gl.enable(Gl.DEPTH_TEST)
         gl.depthMask(true)
         gl.depthFunc(Gl.LEQUAL)
         gl.clearColor(0f, 0f, 0f, 0f)
-        gl.clear(Gl.COLOR_BUFFER_BIT or Gl.DEPTH_BUFFER_BIT)
         body.use()
         body.set("uPush", push)
         body.set("uTilt", cos(tilt), sin(tilt))
@@ -412,10 +410,12 @@ class SpeakerEffect : GlEffect {
         body.set("uShiver", shiver)
         body.set("uRings", rings[0])
         gl.bindVertexArray(meshArray)
-        gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
+        target.draw { from ->
+            body.set("uFrom", 0f, from.toFloat())
+            gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
+        }
         gl.bindVertexArray(0)
         gl.disable(Gl.DEPTH_TEST)
-        target.end()
     }
 
     private fun drawGrains(s: StageSettings, scale: Float) {
@@ -454,41 +454,69 @@ class SpeakerEffect : GlEffect {
         gl.deleteVertexArray(grainArray)
     }
 
-    /** Desenho com quatro amostras por ponto, para as bordas dos anéis saírem lisas. */
+    /**
+     * Desenho com quatro amostras por ponto, para as bordas dos anéis saírem lisas. As amostras e a profundidade delas pesam oito vezes
+     * mais que a imagem pronta, e em tela cheia passariam de 100 MB: o corpo sai em faixas, e só uma fica na memória por vez.
+     */
     private class Multisampled(private val gl: Gl, val width: Int, val height: Int) {
         val resolved = RenderTexture(gl, width, height, Gl.RGBA8)
-        private val framebuffer = gl.genFramebuffer()
+        private val rows = min(height, BAND)
+        private val rough = gl.genFramebuffer()
         private val color = gl.genRenderbuffer()
         private val depth = gl.genRenderbuffer()
+        private val smooth = gl.genFramebuffer()
+        private val smoothColor = gl.genRenderbuffer()
 
         init {
+            gl.bindFramebuffer(Gl.FRAMEBUFFER, rough)
             gl.bindRenderbuffer(Gl.RENDERBUFFER, color)
-            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.RGBA8, width, height)
-            gl.bindRenderbuffer(Gl.RENDERBUFFER, depth)
-            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.DEPTH_COMPONENT24, width, height)
-            gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
+            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.RGBA8, width, rows)
             gl.framebufferRenderbuffer(Gl.FRAMEBUFFER, Gl.COLOR_ATTACHMENT0, Gl.RENDERBUFFER, color)
+            gl.bindRenderbuffer(Gl.RENDERBUFFER, depth)
+            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.DEPTH_COMPONENT24, width, rows)
             gl.framebufferRenderbuffer(Gl.FRAMEBUFFER, Gl.DEPTH_ATTACHMENT, Gl.RENDERBUFFER, depth)
             check(gl.framebufferComplete(Gl.FRAMEBUFFER)) { "este aparelho não desenha com quatro amostras" }
+            gl.bindFramebuffer(Gl.FRAMEBUFFER, smooth)
+            gl.bindRenderbuffer(Gl.RENDERBUFFER, smoothColor)
+            gl.renderbufferStorage(Gl.RENDERBUFFER, Gl.RGBA8, width, rows)
+            gl.framebufferRenderbuffer(Gl.FRAMEBUFFER, Gl.COLOR_ATTACHMENT0, Gl.RENDERBUFFER, smoothColor)
+            check(gl.framebufferComplete(Gl.FRAMEBUFFER)) { "este aparelho não junta as quatro amostras" }
         }
 
-        fun begin() {
-            gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
-            gl.viewport(0, 0, width, height)
+        /** Chama [body] uma vez por faixa, com a linha da imagem em que ela começa. */
+        inline fun draw(body: (from: Int) -> Unit) {
+            for (from in 0 until height step rows) {
+                val high = min(rows, height - from)
+                gl.bindFramebuffer(Gl.FRAMEBUFFER, rough)
+                gl.viewport(0, -from, width, height)
+                gl.clear(Gl.COLOR_BUFFER_BIT or Gl.DEPTH_BUFFER_BIT)
+                body(from)
+                // O OpenGL ES só junta amostras no mesmo lugar em que elas estão. Levar a faixa até a linha dela é outra cópia.
+                copy(rough, smooth, 0, high)
+                gl.invalidateFramebuffer(Gl.READ_FRAMEBUFFER, Gl.DEPTH_ATTACHMENT)
+                gl.invalidateFramebuffer(Gl.READ_FRAMEBUFFER, Gl.COLOR_ATTACHMENT0)
+                copy(smooth, resolved.framebuffer, from, high)
+            }
         }
 
-        fun end() {
-            gl.bindFramebuffer(Gl.READ_FRAMEBUFFER, framebuffer)
-            gl.bindFramebuffer(Gl.DRAW_FRAMEBUFFER, resolved.framebuffer)
-            gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, Gl.COLOR_BUFFER_BIT, Gl.NEAREST)
-            gl.invalidateFramebuffer(Gl.READ_FRAMEBUFFER, Gl.DEPTH_ATTACHMENT)
+        private fun copy(source: Int, target: Int, at: Int, high: Int) {
+            gl.bindFramebuffer(Gl.READ_FRAMEBUFFER, source)
+            gl.bindFramebuffer(Gl.DRAW_FRAMEBUFFER, target)
+            gl.blitFramebuffer(0, 0, width, high, 0, at, width, at + high, Gl.COLOR_BUFFER_BIT, Gl.NEAREST)
         }
 
         fun delete() {
             resolved.delete()
-            gl.deleteFramebuffer(framebuffer)
+            gl.deleteFramebuffer(rough)
+            gl.deleteFramebuffer(smooth)
             gl.deleteRenderbuffer(color)
             gl.deleteRenderbuffer(depth)
+            gl.deleteRenderbuffer(smoothColor)
+        }
+
+        private companion object {
+            /** Altura da faixa. Par, para cada quadra de pontos do sombreador continuar a mesma. */
+            const val BAND = 256
         }
     }
 
@@ -696,7 +724,7 @@ void main() {
 in vec3 vAt;
 out vec4 oColor;
 uniform float uPush, uPixel, uDark, uDrive, uShiver, uRings;
-uniform vec2 uTilt;
+uniform vec2 uTilt, uFrom;
 uniform vec3 uTint;
 const vec3 LAMP = vec3(-0.40, -0.62, 0.675);
 
@@ -806,7 +834,7 @@ void main() {
     steel *= mix(1.0, 0.16 + 0.30 * smoothstep(-0.004, 0.012, dot(q, vec2(0.5, 0.8))), hole);
     c = mix(c, steel, head);
   }
-  oColor = vec4(toScreen(c, gl_FragCoord.xy), 1.0);
+  oColor = vec4(toScreen(c, gl_FragCoord.xy + uFrom), 1.0);
 }
 """
 
