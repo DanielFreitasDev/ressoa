@@ -158,7 +158,7 @@ class SynthTimbresTest {
     fun `nenhum timbre custa mais que oito notas de seno`() {
         val costs = timbres.map { it.id to it.cost() }.sortedByDescending { it.second }
         println("mais pesados, em notas de seno: " + costs.take(5).joinToString { (id, cost) -> "$id %.1f".format(cost) })
-        assertTrue(costs.first().second < 8, "$costs")
+        assertTrue(costs.first().second < 8 * costSlack, "$costs")
     }
 
     /**

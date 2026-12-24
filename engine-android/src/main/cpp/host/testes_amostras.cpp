@@ -499,7 +499,7 @@ CASO("amostras: custo de 64 vozes") {
   for (int i = 0; i < VoicePool::kVoices; ++i) p.toca(0, i, 50.0f + static_cast<float>(i % 20) + 0.3f, 0.5f);
   const auto gasto = custo(p);
   std::printf("  estéreo, afinação mudada, filtro e vibrato: %.0f notas de seno, %.1f%% de um núcleo agora\n", gasto.notas, gasto.porcento);
-  if (!kVerificador) CONFERE(gasto.notas < 210.0, "%.0f notas", gasto.notas);
+  if (!kVerificador) CONFERE(gasto.notas < 210.0 * folga(), "%.0f notas", gasto.notas);
 }
 
 CASO("exemplo: baixo ácido, supersaw, conjunto 808 e instrumento de amostras tocam juntos") {

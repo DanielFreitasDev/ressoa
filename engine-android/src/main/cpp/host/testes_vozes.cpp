@@ -842,7 +842,7 @@ CASO("vozes: custo de 64 vozes típicas e de 64 no pior caso") {
     const auto gasto = custo(p);
     std::printf("  %-34s %4.0f notas de seno, %5.1f%% de um núcleo agora\n", nome, gasto.notas, gasto.porcento);
     CONFERE(p.vozes.sounding() == VoicePool::kVoices, "%d vozes", p.vozes.sounding());
-    if (!kVerificador) CONFERE(gasto.notas < teto, "%s: %.0f notas", nome, gasto.notas);
+    if (!kVerificador) CONFERE(gasto.notas < teto * folga(), "%s: %.0f notas", nome, gasto.notas);
   };
   const Ajustes comum = {{osc(0, param::kOscWave), 3.0f},
                          {osc(1, param::kOscLevel), 0.6f},

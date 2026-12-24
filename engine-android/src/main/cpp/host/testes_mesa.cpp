@@ -566,7 +566,7 @@ CASO("custo: 16 faixas com todos os efeitos") {
   for (const auto& [nome, parte] : partes) std::printf("    %-26s +%.0f\n", nome, mede(parte).notas - nada);
   const auto cheio = mede(kTudo);
   std::printf("  tudo ligado nas 16: %.0f notas, %.2f%% de um núcleo agora\n", cheio.notas, cheio.porcento);
-  if (!palco::kVerificador) CONFERE(cheio.notas < 180.0, "%.0f notas", cheio.notas);
+  if (!palco::kVerificador) CONFERE(cheio.notas < 180.0 * palco::folga(), "%.0f notas", cheio.notas);
 }
 
 CASO("modo infantil: dez dedos fortes param no teto, e ligar, mudar e desligar não estala") {

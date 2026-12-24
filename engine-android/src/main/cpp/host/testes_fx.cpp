@@ -1198,5 +1198,5 @@ CASO("custo: todos os efeitos ligados") {
     t->bloco(&entrada.l[i], &entrada.r[i], &s.l[i], &s.r[i], 64);
   });
   std::printf("  todos juntos   %3.0f notas de seno, %.2f%% de um núcleo agora\n", total.notas, total.porcento);
-  if (!palco::kVerificador) CONFERE(total.notas < 55.0, "%.0f notas", total.notas);
+  if (!palco::kVerificador) CONFERE(total.notas < 55.0 * palco::folga(), "%.0f notas", total.notas);
 }

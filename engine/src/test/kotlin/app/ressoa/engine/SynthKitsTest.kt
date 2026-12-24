@@ -191,8 +191,8 @@ class SynthKitsTest {
 
     /**
      * O custo é contado em notas de seno do próprio motor, tocadas na mesma hora. Em porcentagem de um núcleo o número subia um terço
-     * com a máquina ocupada, sem o código ter mudado; a régua sofre os mesmos vizinhos e vale em qualquer computador. Sessenta notas
-     * são um pouco menos que um décimo de um núcleo livre do Ryzen 5 4600G.
+     * com a máquina ocupada, sem o código ter mudado; a régua sofre os mesmos vizinhos. Sessenta notas são um pouco menos que um décimo
+     * de um núcleo livre do Ryzen 5 4600G.
      */
     @Test
     fun `a levada mais cheia custa menos que 60 notas de seno`() = check {
@@ -201,7 +201,7 @@ class SynthKitsTest {
             val sine = cost(bank, sines) / SINES
             val load = cost(bank, busy(kit))
             println("custo de $kit: ${"%.0f notas, %.1f %% de um núcleo agora".format(load / sine, load * 100)}")
-            if (load / sine > 60) add("$kit custa ${load / sine} notas de seno")
+            if (load / sine > 60 * costSlack) add("$kit custa ${load / sine} notas de seno")
         }
     }
 

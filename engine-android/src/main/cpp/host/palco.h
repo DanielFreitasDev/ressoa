@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -150,6 +151,17 @@ inline double cpuAgora() {
 struct Custo {
   double porcento, notas;
 };
+
+// Quanto o limite de um teste pode esticar. Ele foi medido em um Ryzen 5 4600G, e lá não estica nada. Em outro processador a proporção
+// entre as contas é outra: no do GitHub, a escada com saturação passa de 258 para 347 notas com o mesmo código, porque o seno barateou
+// mais que ela. Fora daqui, então, o teste só acusa o que ficou uma vez e meia mais caro.
+inline double folga() {
+  std::ifstream processador("/proc/cpuinfo");
+  for (std::string linha; std::getline(processador, linha);) {
+    if (linha.starts_with("model name")) return linha.find("Ryzen 5 4600G") != std::string::npos ? 1.0 : 1.5;
+  }
+  return 1.5;
+}
 
 // `trabalho` calcula `segundos` de som. Dos dois lados vale a melhor de várias voltas.
 template <class F>
