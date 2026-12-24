@@ -25,6 +25,9 @@ DE_DEDO = set()
 # Dó, mi, sol e dó no teclado da tela, em partes da largura e da altura.
 DO_MAIOR = ((0.05, 0.86), (0.25, 0.86), (0.45, 0.86), (0.74, 0.86))
 
+# As abas de Músicas, na ordem da faixa.
+ABAS = ("Favoritas", "Clássicos", "Natal", "Brasil", "Mundo", "Eletrônica", "Toques", "Do meu celular")
+
 # Por quanto as esperas são esticadas. Com a máquina ocupada, o emulador demora a responder, e isso não é defeito do app.
 folga = 1.0
 
@@ -194,16 +197,37 @@ def efeito(nome: str) -> None:
     time.sleep(1.5)
 
 
+def aba(nome: str) -> None:
+    """Abre uma aba de Músicas. A faixa para na aba da última vez, e a procurada pode estar de qualquer lado dela."""
+    largura, _ = tela()
+    for _ in range(12):
+        vistas = {}
+        for peca in pecas():
+            for n in nomes(peca):
+                if n in ABAS and not peca.get("off-screen"):
+                    vistas[n] = [int(v) for v in re.findall(r"-?\d+", peca["center"])]
+        if nome in vistas:
+            sh(f"input tap {vistas[nome][0]} {vistas[nome][1]}")
+            espera_um_pouco(1.0)
+            return
+        if vistas:
+            primeira = min(vistas, key=ABAS.index)
+            de, ate = (3, 1) if ABAS.index(nome) > ABAS.index(primeira) else (1, 3)
+            altura = vistas[primeira][1]
+            sh(f"input swipe {largura * de // 4} {altura} {largura * ate // 4} {altura} 260")
+        espera_um_pouco(0.9)
+    raise Falta(nome)
+
+
 def musica(titulo: str, prateleira: str) -> None:
     area("Músicas")
-    rola_ate(prateleira, na_altura_de="Clássicos")
-    toca(prateleira, pausa=1.0)
+    aba(prateleira)
     rola_ate(titulo)
     toca(titulo, pausa=6.0)
 
 
 def parada(nome: str, segura: bool = False):
-    """[segura]: a foto depende de um dedo na tela, então a parada é refeita para o segundo tema."""
+    """[segura]: a foto depende de um dedo na tela ou de um som curto, então a parada é refeita para o segundo tema."""
     def guarda(funcao):
         PARADAS[nome] = funcao
         if segura:
@@ -248,7 +272,8 @@ def _():
 def _():
     area("Frequência")
     toca("Brincadeiras")
-    toca("Ver todas as brincadeiras", pausa=1.2)
+    toca("Helicóptero")
+    toca("Ver todas as brincadeiras", pausa=2.0)
 
 
 @parada("frequencia-desenhar")
@@ -296,7 +321,7 @@ def _():
     dedo(0.70, 0.72)
 
 
-@parada("fabrica")
+@parada("fabrica", segura=True)
 def _():
     area("Notas")
     toca("Teclado")
@@ -327,7 +352,8 @@ def _():
     area("Criar")
     time.sleep(5.0)
     # A areia sai devagar do lugar que as camadas ocupam.
-    toca("Camadas", pausa=4.0)
+    toca("Camadas", pausa=1.0)
+    toca_se("Tocar", pausa=5.0)
 
 
 @parada("criar-minhas-musicas")
@@ -345,7 +371,10 @@ def _():
     time.sleep(5.0)
     toca("Camadas", pausa=1.5)
     toca("Editar", pausa=2.5)
-    toca("Tocar", pausa=5.0)
+    toca("Tocar", pausa=1.0)
+    # O começo da música tem poucas notas: a foto é do meio dela.
+    dedo(0.42, 0.108)
+    time.sleep(3.0)
 
 
 # ---- Músicas ----
@@ -353,6 +382,7 @@ def _():
 @parada("musicas")
 def _():
     area("Músicas")
+    aba("Clássicos")
 
 
 @parada("musicas-tocador")
@@ -377,15 +407,13 @@ def _():
 @parada("musicas-eletronica")
 def _():
     area("Músicas")
-    rola_ate("Eletrônica", na_altura_de="Clássicos")
-    toca("Eletrônica", pausa=1.2)
+    aba("Eletrônica")
 
 
 @parada("musicas-toques")
 def _():
     area("Músicas")
-    rola_ate("Toques", na_altura_de="Clássicos")
-    toca("Toques", pausa=1.2)
+    aba("Toques")
 
 
 @parada("compartilhar")
@@ -423,16 +451,25 @@ def _():
     toca("Efeito: ", pausa=1.5)
 
 
-@parada("brincar", segura=True)
-def _():
+def brincando(cenario: str, *dedos: tuple[float, float]) -> None:
+    """Os toques vão em um comando só: um por vez, o primeiro já teria sumido quando o último chegasse."""
     area("Frequência")
     toca("Brincar", pausa=1.2)
     # Só na primeira vez, uma gaveta explica a saída.
     toca_se("Começar")
-    time.sleep(2.0)
-    for x, y in ((0.3, 0.7), (0.7, 0.5), (0.5, 0.35)):
-        dedo(x, y)
-        time.sleep(0.2)
+    toca(cenario, pausa=2.0)
+    largura, altura = tela()
+    sh("; ".join(f"input tap {int(x * largura)} {int(y * altura)}; sleep 0.1" for x, y in dedos))
+
+
+@parada("brincar-fogos", segura=True)
+def _():
+    brincando("Fogos", (0.5, 0.62), (0.2, 0.5), (0.8, 0.46), (0.48, 0.33), (0.78, 0.7), (0.22, 0.72), (0.2, 0.28), (0.8, 0.27), (0.5, 0.5))
+
+
+@parada("brincar-bichos", segura=True)
+def _():
+    brincando("Bichos", (0.13, 0.36), (0.63, 0.48), (0.37, 0.6), (0.87, 0.72), (0.13, 0.84), (0.63, 0.36), (0.37, 0.84))
 
 
 # ---- os 12 efeitos, cada um na área em que estreia ----
