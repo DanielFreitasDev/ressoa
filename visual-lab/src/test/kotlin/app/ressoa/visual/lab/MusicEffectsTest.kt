@@ -425,6 +425,38 @@ class MusicEffectsTest {
     }
 
     @Test
+    fun `no claro a areia sem cor nao escurece quando a musica toca`() = onGpu { gl ->
+        val calm = TestSongs.calm()
+        val bass = calm.copy(id = "teste-so-baixo", tracks = calm.tracks.filter { it.role == Role.BASS })
+        play(bass).use { source ->
+            source.act("pause", null)
+            val scene = Scene(gl, EffectId.DUNES, StageTheme.LIGHT, 540, 1170).likeTheApp()
+            scene.run(source, 0.2)
+            val asleep = plainSand(scene.grabber.image())
+            source.act("play", null)
+            scene.run(source, 5.0)
+            val awake = plainSand(scene.grabber.image())
+            println("dunas no claro: areia sem cor com brilho %.0f em silêncio e %.0f com som".format(asleep, awake))
+            assertTrue(awake > asleep * 0.85f, "a areia sem cor escurece com o som: de $asleep para $awake")
+            scene.close()
+        }
+    }
+
+    /** Brilho médio, de 0 a 255, dos pontos sem cor que não são a placa clara. */
+    private fun plainSand(image: BufferedImage): Float {
+        val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+        var sum = 0L
+        var count = 0
+        for (p in pixels) {
+            val brightness = ((p shr 16 and 255) + (p shr 8 and 255) + (p and 255)) / 3
+            if (brightness > 170 || hasColor(p)) continue
+            sum += brightness
+            count++
+        }
+        return sum.toFloat() / max(count, 1)
+    }
+
+    @Test
     fun `cada quadro cabe no tempo e a qualidade menor custa menos`() = onGpu { gl ->
         for (id in effects) {
             // As duas desenham o mesmo quadro, uma atrás da outra: outro programa na placa atrasa as duas igual.

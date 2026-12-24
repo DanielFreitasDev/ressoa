@@ -268,14 +268,15 @@ class DunesEffect : GlEffect {
     private fun colorize(frame: SoundFrame, settings: StageSettings, dt: Float) {
         weight.fill(0f)
         rough.fill(0f)
-        val sand = settings.theme.grainColor
+        // No claro o grão com som é quase preto, e uma duna inteira dele pesa mais que as notas: ali a areia segue no tom do silêncio.
+        val sand = if (settings.theme.isDark) settings.theme.grainColor else settings.theme.grainRestingColor
         val a = 1f - exp(-dt / 0.09f)
         for (c in 0 until COLUMNS) for (i in 0 until 3) hue[c * 3 + i] *= 1f - a
         // A nota mais forte de agora sempre pinta: em trecho calmo a cor seria a primeira coisa a sumir.
         strongest = max(FAINTEST, strongest * exp(-dt / 1.5f))
         for (i in 0 until frame.voiceCount) if (paints(frame.voices[i])) strongest = max(strongest, frame.voices[i].level)
-        // No escuro a areia é clara e lava a cor: ali ela pesa menos na mistura.
-        val plain = if (settings.theme.isDark) 0.03f else 0.08f
+        // A areia não tem cor e lava a das notas: ela pesa pouco na mistura.
+        val plain = 0.03f
         for (c in 0 until COLUMNS) weight[c] = plain
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
