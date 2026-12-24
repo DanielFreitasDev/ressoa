@@ -78,9 +78,11 @@ class ShapesEffect : GlEffect {
         val form = floatArrayOf(1f, 0f, 0f, 0f)
         val turn = FloatArray(12)
 
-        /** Qual dos desenhos do gabarito é o desta areia, e há quanto tempo nenhuma nota a usa. */
+        /** Quanto a areia caída ainda guarda da cor da última nota. */
+        var stained = 0f
+
+        /** Qual dos desenhos do gabarito é o desta areia. */
         var nest = 0
-        var idle = 0f
     }
 
     /** Uma silhueta do gabarito: a coluna é o timbre, e a linha, a altura da nota. */
@@ -117,8 +119,17 @@ class ShapesEffect : GlEffect {
     private var across = 1f
     private var tall = 1f
     private var energy = 0f
+
+    /** Quanto a areia assentada fica escondida. Dura até o repouso: entre duas frases a placa continua limpa. */
+    private var swept = 0f
     private var drive = 0f
     private var quiet = 0f
+
+    /** Há quanto tempo a areia está voltando ao gabarito; 0 enquanto há música. */
+    private var rested = 0f
+
+    /** Há quanto tempo o som voltou: a primeira nota sopra o gabarito inteiro. */
+    private var woken = 9f
     private var jolt = 0f
 
     /** Quanto a música está no drop, de 0 a 1: os sólidos crescem e o bumbo empurra mais. */
@@ -143,7 +154,7 @@ class ShapesEffect : GlEffect {
     private var tint = LinearColor(1f, 1f, 1f)
     private var tinted = false
 
-    override val resting: Boolean get() = !fresh && quiet > STILL_AFTER + HOMECOMING
+    override val resting: Boolean get() = !fresh && rested > HOMECOMING
 
     override fun create(gl: Gl) {
         this.gl = gl
@@ -249,7 +260,8 @@ class ShapesEffect : GlEffect {
 
     /** Antes da primeira nota, a areia já espera nos desenhos. */
     private fun heap() {
-        quiet = STILL_AFTER
+        quiet = BETWEEN_PHRASES
+        rested = 0.001f
         for ((i, s) in solids.withIndex()) {
             s.used = false
             s.nest = i
@@ -274,12 +286,15 @@ class ShapesEffect : GlEffect {
     // ---- som ----
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
-        val loud = frame.level > 0.01f
+        val loud = frame.isHeard
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         drive += (frame.level.pow(0.5f) - drive) * (1f - exp(-dt / 0.10f))
-        val before = quiet
+        woken = if (loud && rested > 0f) 0f else woken + dt
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
-        if (before < STILL_AFTER && quiet >= STILL_AFTER) settle()
+        val still = quiet >= if (frame.phase.sounds || frame.fromFile) BETWEEN_PHRASES else STILL_AFTER
+        if (still && rested == 0f) settle()
+        rested = if (still) rested + dt else 0f
+        if (loud) swept += (1f - swept) * (1f - exp(-dt / 0.18f)) else if (still) swept *= exp(-dt / 0.6f)
         jolt = max(if (loud) frame.beat else 0f, jolt * exp(-dt / 0.10f)) * if (settings.reduced) 0.4f else 1f
         if (loud) {
             val wanted = settings.theme.note(frame.leadMidi)
@@ -519,7 +534,9 @@ class ShapesEffect : GlEffect {
         val fit = min(1.25f + 0.45f * dropping, sqrt(across * tall * 4f * (0.46f + 0.10f * dropping) / max(area, 0.01f)))
         val calm = if (settings.reduced) 0.45f else 1f
         for (s in solids) {
-            s.idle = if (s.used) 0f else s.idle + dt
+            // Sem nota, a cor da areia caída se perde quando ela volta ao gabarito ou vai para a bola da subida, que é de uma cor só.
+            val fades = max(4f * gather, if (rested > 0f) 3.3f else 0f)
+            s.stained = if (s.used) s.tinted else s.stained * exp(-dt * fades)
             if (!s.used) continue
             if (!s.fed) s.level *= exp(-dt / 0.10f)
             s.age += dt
@@ -574,8 +591,8 @@ class ShapesEffect : GlEffect {
                 b.x += dx * push * (1f - share)
                 b.y += dy * push * (1f - share)
             }
-            val roomX = max(0f, across - a.radius * 1.12f - 0.03f)
-            val roomY = max(0f, tall - a.radius * 1.12f - 0.03f)
+            val roomX = max(0f, across - a.radius * 1.16f - 0.04f)
+            val roomY = max(0f, tall - a.radius * 1.16f - 0.04f)
             a.x = a.x.coerceIn(-roomX, roomX)
             a.y = a.y.coerceIn(-roomY, roomY)
         }
@@ -638,6 +655,10 @@ class ShapesEffect : GlEffect {
         simulate.set("uShock", shock[0], shock[1], shock[2], shock[3])
         simulate.set("uBall", ball.radius, gather, blast, if (s.reduced) 0.2f else 1f)
         simulate.set4("uBallTurn", 3, ball.turn)
+        simulate.set("uRoom", across, tall)
+        // O gabarito soprado se desfaz em um véu; uma nuvem cheia pareceria fuligem na placa clara.
+        simulate.set("uBare", if (woken > 1f) 1f else if (s.theme.isDark) 0.30f else 0.12f)
+        simulate.set("uGust", if (woken < 0.25f) (if (s.reduced) 0.5f else 1f) else 0f)
         simulate.set("uCoveredCount", space.coveredCount)
         simulate.set4("uCovered", 4, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
@@ -650,9 +671,7 @@ class ShapesEffect : GlEffect {
             // Todo sólido tem a mesma areia, e a silhueta pequena precisa de menos: a sobra dela engrossa a grande da mesma coluna.
             val nest = nests[k.nest]
             val other = nests[nest.kind + COLUMNS * if (nest.row == 3) 0 else 1]
-            // Sem bumbo que a espalhe, a areia que nenhuma nota usa volta ao lugar mesmo com a música tocando.
-            val home = quiet >= STILL_AFTER || k.idle > IDLE_AFTER && shock[2] > IDLE_AFTER
-            simulate.set("uNest", nest.x, nest.y, nest.size, if (home) 1f else 0f)
+            simulate.set("uNest", nest.x, nest.y, nest.size, if (rested > 0f) 1f else 0f)
             simulate.set("uOther", other.x, other.y, other.size, SPARE[nest.row])
             simulate.set("uNestKind", nest.kind)
             gl.dispatchCompute(if (reset) GRAINS / GROUP else (shown(s) + GROUP - 1) / GROUP, 1, 1)
@@ -703,6 +722,7 @@ class ShapesEffect : GlEffect {
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
         grains.set("uEnergy", energy)
+        grains.set("uSwept", swept)
         grains.set("uFlying", if (flying) 1f else 0f)
         gl.bindVertexArray(grainArray)
         val used = shown(s)
@@ -710,6 +730,7 @@ class ShapesEffect : GlEffect {
             grains.set("uShadow", shadow.toFloat())
             for ((i, k) in solids.withIndex()) {
                 grains.set("uTint", k.tint.r, k.tint.g, k.tint.b, k.tinted * k.hot)
+                grains.set("uStained", k.stained)
                 grains.set("uSpot", k.x, k.y, lift(k), k.radius)
                 gl.drawArrays(Gl.POINTS, i * GRAINS, used)
             }
@@ -739,9 +760,9 @@ class ShapesEffect : GlEffect {
         val ROWS = floatArrayOf(1f, 0.76f, 0.58f, 0.44f)
         val SPARE = floatArrayOf(0f, 0f, 0.17f, 0.37f)
 
-        /** Quanto silêncio até toda a areia voltar ao gabarito, em segundos, e quanto espera a de um sólido que nenhuma nota usa. */
-        const val STILL_AFTER = 0.7f
-        const val IDLE_AFTER = 1.2f
+        /** Quanto silêncio até a areia voltar ao gabarito, em segundos: com a música parada e com ela só entre duas frases. */
+        const val STILL_AFTER = 0.4f
+        const val BETWEEN_PHRASES = 2.5f
 
         /** Quanto o último grão leva para cair e atravessar a tela até o desenho dele, em segundos. */
         const val HOMECOMING = 4.3f
@@ -811,12 +832,13 @@ float leaving(vec3 side, vec3 at, float chance) {
 """
 
         const val SIMULATE = """
-// x, y, altura, luz (negativa: do outro lado do sólido)
+// x, y, altura, luz (negativa: do outro lado do sólido) ou, fora dele, o quanto acabou de cair: 1 no ar, 0 quando assenta
 // velocidade e onde está: na bola da subida (2), preso ao sólido (1), no ar (0) ou no chão (-1)
 struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uAlive, uCoveredCount;
-uniform float uDt, uJolt, uHit;
+uniform float uDt, uJolt, uHit, uGust, uBare;
+uniform vec2 uRoom;         // meia largura e meia altura da área livre
 uniform vec4 uCovered[4];
 uniform vec4 uShock;        // de onde o bumbo saiu, há quanto tempo, força
 uniform vec4 uBall;         // raio, quanto já se juntou, estouro, quanto treme
@@ -860,7 +882,7 @@ void main() {
   float nature = rand(own), nature2 = rand(own), nature3 = rand(own), order = rand(own), turnIn = rand(own);
   vec4 g = grains[i].place, v = grains[i].speed;
   if (uReset == 1) {
-    g = vec4(nest(own), 0.0, 1.0);
+    g = vec4(nest(own), 0.0, 0.0);
     v = vec4(0.0, 0.0, 0.0, -1.0);
   }
   float lat = asin(clamp(nature * 2.0 - 1.0, -1.0, 1.0)), lon = nature2 * TAU;
@@ -884,7 +906,7 @@ void main() {
     v.xyz = (g.xyz - before) / uDt;
     if (distance(g.xyz, home) < 0.02) v.w = 1.0;
     else if (v.w != 1.0) v.w = 0.0;
-    g.w = (0.02 + max(dot(n, LAMP), 0.0)) * (n.z < -0.05 ? -1.0 : 1.0);
+    g.w = v.w == 1.0 ? (0.02 + max(dot(n, LAMP), 0.0)) * (n.z < -0.05 ? -1.0 : 1.0) : 1.0;
   } else if (order < uBall.y * 1.02) {
     // A subida: a areia solta sobe em espiral e forma uma bola, larga e rala no começo, apertada no fim.
     float loose = 1.0 - uBall.y;
@@ -897,27 +919,32 @@ void main() {
     v = vec4(clamp((g.xyz - before) / uDt, -3.0, 3.0), 2.0);
     g.w = (0.02 + max(dot(way, LAMP), 0.0)) * (way.z < -0.05 ? -1.0 : 1.0);
   } else {
+    if (v.w > 0.5) g.w = 1.0;
     if (v.w > 1.5) {
       vec3 way = normalize(g.xyz - vec3(0.0, 0.0, uBall.x * 0.9) + 1e-4);
       v = vec4(way * uBall.z * (0.9 + 3.4 * rand(s) * nature3) + vec3(0.0, 0.0, 0.7 * uBall.z), 0.0);
     } else if (v.w > 0.5) {
       // O vento o leva: sai com um resto do giro e cai um pouco adiante.
       vec3 out_ = normalize(g.xyz - uSpot.xyz + 1e-4);
-      v.xyz = clamp(v.xyz * 0.25, -0.4, 0.4) + out_ * (0.04 + 0.16 * rand(s)) + (vec3(rand(s), rand(s), rand(s)) - 0.5) * 0.10;
-      v.xy += WIND.xy * (0.10 + 0.40 * rand(s));
+      v.xyz = clamp(v.xyz * 0.25, -0.4, 0.4) + out_ * (0.04 + 0.36 * rand(s)) + (vec3(rand(s), rand(s), rand(s)) - 0.5) * 0.36;
+      // Perto da beira direita o vento vira, para a areia não ir parar fora da tela.
+      v.xy += WIND.xy * vec2(uSpot.x > uRoom.x * 0.30 ? -1.0 : 1.0, uSpot.y > uRoom.y * 0.45 ? -0.5 : 1.0) * (0.10 + 0.60 * rand(s));
       v.w = 0.0;
     }
     // Quem ainda corria para o sólido quando ele se desfez não pode sair da tela como um tiro.
     float fast = length(v.xyz), most = 0.9 + 3.5 * uBall.z;
     if (fast > most) v.xyz *= most / fast;
-    g.w = mix(abs(g.w), 0.75, 1.0 - exp(-uDt * 4.0));
     if (g.z > 0.0) {
+      // Quem só pula no lugar mal aparece: senão, cada batida acenderia o leito inteiro.
+      g.w = max(abs(g.w), clamp(g.z * 5.0, 0.0, 1.0) * uBare);
       v.z -= 2.6 * uDt;
       v.xy *= exp(-uDt * 1.2);
       v.w = 0.0;
     } else {
       v.xy *= exp(-uDt * 11.0);
       v.w = -1.0;
+      g.w = abs(g.w) * exp(-uDt * mix(2.0, 5.5, nature));
+      if (rand(s) < uGust * uDt * 14.0) v.xyz = vec3((vec2(rand(s), rand(s)) - 0.5) * 1.5, 0.35 + 0.65 * rand(s));
       if (uNest.w > 0.0) g.xy += (nest(own) - g.xy) * (1.0 - exp(-uDt * mix(2.2, 5.0, nature3)));
       if (uJolt > 0.5 && rand(s) < uDt * 12.0) v.z = uJolt * (0.10 + 0.50 * rand(s) * nature3);
       // A onda do bumbo passa e joga a areia para o alto e para fora.
@@ -939,6 +966,9 @@ void main() {
       float inside = buried(g.xy, uCovered[n], outward);
       if (inside > -0.02 - 0.34 * nature3 * nature3) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
     }
+    // Nada fica cortado pela beira da tela: quem cai perto dela escorre para dentro.
+    vec2 past = max(abs(g.xy) - uRoom + 0.03 + 0.26 * nature3 * nature3, 0.0);
+    if (uNest.w == 0.0) v.xy -= sign(g.xy) * min(past, 0.3) * uDt * (g.z > 0.0 ? 30.0 : 90.0);
     g.xyz += v.xyz * uDt;
     if (g.z < 0.0) {
       g.z = 0.0;
@@ -1084,7 +1114,7 @@ layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
 uniform vec4 uTint, uSpot;
-uniform float uGrain, uDark, uEnergy, uFlying;
+uniform float uGrain, uDark, uEnergy, uSwept, uFlying, uStained;
 out vec3 vColor;
 out float vAlpha;
 void main() {
@@ -1104,8 +1134,14 @@ void main() {
   float size = uGrain * mix(0.72, 1.75, r1 * r1 * r1) * (1.0 + up * 0.25);
   float stretch = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(2.0, 4.6, r2 * r2);
   float angle = r3 * 6.2831853;
-  // No claro a limalha solta tem mais contraste com a placa do que a areia no escuro: miúda, ela fica em segundo plano também.
-  if (!flies && !gathers && uDark < 0.5) size *= mix(1.0, 0.66, uEnergy);
+  // Com som, a areia que assenta some quase toda na placa: fica um leito ralo, e quem aparece é o sólido. No repouso, ela volta.
+  float bed = uDark > 0.5 ? 0.26 : 0.05, settled = rides || gathers ? 0.0 : uSwept * (1.0 - smoothstep(0.0, 0.35, aPlace.w));
+  size *= 1.0 - settled * (fract(r4 * 13.0) < bed ? 0.25 : 1.0);
+  if (size < 0.12) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 1.0;
+    return;
+  }
   if (rides && uDark < 0.5) {
     // Limalha em ímã: em pé na superfície, ela aponta para fora na beirada.
     vec2 away = (aPlace.xy - uSpot.xy) / max(uSpot.w, 0.02);
@@ -1124,15 +1160,16 @@ void main() {
     vAlpha = rides || gathers ? 0.0 : (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 12.0);
   } else {
     px.y -= up * uStage.z * 0.10;
-    vec3 awake = mix(uAwake, uTint.rgb, uTint.a * (rides ? mix(0.42, 1.0, smoothstep(0.05, 0.55, r2)) : flies ? 0.80 : 0.25));
-    // Parada na placa, a areia fica em segundo plano: quem aparece é o sólido.
+    // Quem cai guarda a cor da nota até assentar: cinza, ela pareceria mofo na placa clara.
+    float worn = gathers ? 0.0 : flies ? 1.0 : smoothstep(0.0, 0.30, aPlace.w);
+    vec3 awake = mix(uAwake, uTint.rgb, rides ? uTint.a * mix(0.42, 1.0, smoothstep(0.05, 0.55, r2)) : 0.90 * uStained * worn);
     float light = 0.95;
     float dose = gathers ? 0.0 : uTint.a * mix(0.42, 1.0, smoothstep(0.05, 0.55, r2));
     if (uDark < 0.5 && (rides || gathers)) awake = mix(uResting, uTint.rgb * 1.15, dose);
     if (gathers) light = uDark > 0.5 ? 0.05 + 1.05 * aPlace.w : 0.22 + 1.5 * aPlace.w * aPlace.w;
-    else if (!flies) light = mix(0.95, uDark > 0.5 ? 0.54 : 1.75, uEnergy);
+    else if (!flies) light = mix(0.95, uDark > 0.5 ? 0.62 : 1.35, uEnergy);
     else if (rides) light = uDark > 0.5 ? 0.08 + 1.05 * aPlace.w : 0.30 + 1.6 * aPlace.w * aPlace.w;
-    vColor = mix(uResting, awake, uEnergy * (flies || gathers ? 1.0 : 0.72)) * mix(0.64, 1.14, r4) * light;
+    vColor = mix(uResting, awake, uEnergy) * mix(0.64, 1.14, r4) * light;
     vAlpha = 1.0;
   }
   putGrain(px, uSize, size, stretch, angle, r2 * 6.2831853);
