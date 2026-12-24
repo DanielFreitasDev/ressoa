@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.CurvePoint
 import app.ressoa.data.Speaker
 import app.ressoa.shots.Shots
+import app.ressoa.shots.connectSpeaker
 import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlinx.coroutines.runBlocking

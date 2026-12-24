@@ -6,6 +6,7 @@ import app.ressoa.data.CurvePoint
 import app.ressoa.data.Speaker
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
+import app.ressoa.shots.connectSpeaker
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test

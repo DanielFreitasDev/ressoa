@@ -1,40 +1,21 @@
 package app.ressoa.feature.speaker
 
 import android.app.Application
-import android.media.AudioAttributes
-import android.media.AudioDeviceInfo
-import android.media.AudioManager
 import app.ressoa.data.RessoaData
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.SoundBank
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.SoundHub
-import com.google.common.collect.ImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.AudioDeviceInfoBuilder
-import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowLooper
 import java.time.Duration
 import kotlin.test.assertTrue
-
-/** Liga uma caixinha Bluetooth chamada [name] ao celular de mentira. Chame antes de criar o [SoundHub]. */
-internal fun connectSpeaker(app: Application, name: String?) {
-    // Sem nome próprio, o aparelho de som do Android responde com o modelo do celular: é por ele que o teste dá nome à caixinha.
-    if (name != null) ShadowBuild.setModel(name)
-    val type = if (name == null) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
-    val media = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
-    val device = AudioDeviceInfoBuilder.newBuilder().setType(type).build()
-    val audio = shadowOf(app.getSystemService(AudioManager::class.java))
-    audio.setAudioDevicesForAttributes(media, ImmutableList.of(device))
-    app.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, 8, 0)
-    audio.addOutputDevice(device, true)
-}
 
 /** Uma saída que não toca, mas atrasa como uma caixinha Bluetooth. O tempo só anda quando o teste manda. */
 internal class LateOutput(private val engine: AudioEngine) : EngineOutput {

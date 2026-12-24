@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.Speaker
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
+import app.ressoa.shots.connectSpeaker
 import app.ressoa.shots.pass
 import kotlinx.coroutines.runBlocking
 import org.junit.After

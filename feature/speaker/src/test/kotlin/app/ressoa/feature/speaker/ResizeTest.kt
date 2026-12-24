@@ -32,6 +32,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
+import app.ressoa.shots.connectSpeaker
 import app.ressoa.shots.pass
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

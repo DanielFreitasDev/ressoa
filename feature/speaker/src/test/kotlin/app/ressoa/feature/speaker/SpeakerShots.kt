@@ -15,6 +15,7 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.connectSpeaker
 import app.ressoa.shots.pass
 import kotlinx.coroutines.runBlocking
 import org.junit.After
