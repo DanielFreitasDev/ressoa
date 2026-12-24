@@ -193,6 +193,10 @@ Em milésimos de segundo, mediana e 95% dos quadros na placa da AMD, 23/12/2026:
 Quando um aparelho não acompanha a tela, o app baixa a qualidade sozinho. `QualityTest` simula dez minutos em um celular lento: no máximo
 0,21% dos quadros atrasam.
 
+Se mesmo assim faltar tempo, o desenho não pode desandar. `SlowFramesTest` põe cada efeito no drop de "Motor a Mil" a 60 e a 20 quadros por
+segundo e compara o detalhe da imagem em 12 faixas da tela, nos dois temas. Em 24/12/2026, a faixa que mais perdeu guardou 80% do detalhe. O
+teste achou dois defeitos, já corrigidos: a 20 quadros por segundo o fio do Rio de notas sumia e o cone do Alto-falante parava de bater.
+
 ### Clarões
 
 O pedido aceita no máximo 3 clarões fortes por segundo. `FlashTest` desenha os 12 efeitos na virada e no drop de "Motor a Mil", a música
