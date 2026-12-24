@@ -1,5 +1,6 @@
 package app.ressoa.engine
 
+import app.ressoa.engine.factory.ToyNote
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
@@ -63,5 +64,16 @@ class SoundBankTest {
         bank.put("user:1", patch { osc(0) { wave = OscWave.SQUARE } })
         assertNotSame(first, bank.sound("user:1"))
         assertTrue(first.play(60f, held = 0.1f).any { abs(it) > 0.02f }, "quem ainda toca o antigo não pode perdê-lo")
+    }
+
+    @Test
+    fun `o timbre que chega enquanto o som antigo e montado fica no lugar dele`() {
+        // Um instrumento gravado lê arquivos ao nascer: é a hora de o timbre da pessoa chegar. O antigo, sem gravações, é mudo.
+        lateinit var late: SoundBank
+        late = SoundBank({
+            late.put("piano", ToyNote("laser", 700.0))
+            """{"zones": []}""".byteInputStream()
+        })
+        repeat(2) { assertTrue(late.sound("piano").play(60f, held = 0.5f).any { abs(it) > 0.02f }, "o som antigo ficou no lugar do novo") }
     }
 }

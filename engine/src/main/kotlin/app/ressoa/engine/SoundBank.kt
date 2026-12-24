@@ -24,10 +24,17 @@ class SoundBank(source: SampleSource, maxBytes: Long = SampleLibrary.ROOM) : Ins
 
     /** O som de [id]. Um id desconhecido, como o de um timbre que o usuário apagou, toca com um som neutro. */
     fun sound(id: String): Instrument {
-        synchronized(sounds) { sounds[id] }?.let { return it }
-        // Montar pode demorar, e a tela não espera por um som que outra thread está montando.
-        val made = build(id)
-        return synchronized(sounds) { sounds.getOrPut(id) { made } }.also { if (it !== made) made.retire() }
+        while (true) {
+            val (ready, toy) = synchronized(sounds) { sounds[id] to toys[id] }
+            if (ready != null) return ready
+            // Montar pode demorar, e a tela não espera por um som que outra thread está montando.
+            val made = build(id, toy)
+            // O timbre da pessoa pode ter chegado, ou mudado, nesse meio-tempo: guardado agora, o som velho ficaria no lugar dele até o app
+            // fechar.
+            val kept = synchronized(sounds) { sounds[id] ?: made.takeIf { toys[id] == toy }?.also { sounds[id] = it } }
+            if (kept !== made) made.retire()
+            if (kept != null) return kept
+        }
     }
 
     /**
@@ -80,10 +87,9 @@ class SoundBank(source: SampleSource, maxBytes: Long = SampleLibrary.ROOM) : Ins
     /** Abre todas as gravações de um instrumento, para tocar ao vivo. Demora: fora da thread da interface. */
     fun prepare(id: String): Prepared = library.prepare(sound(id))
 
-    private fun build(id: String): Instrument {
+    private fun build(id: String, toy: ToyNote?): Instrument {
         val shape = SoundShape.of(id)
         val kit = Kit.byId(id)
-        val toy = synchronized(sounds) { toys[id] }
         return when {
             toy != null -> ToyTimbre.instrument(toy, shape)
             kit != null && kit.recorded -> library.kit(id, SynthKits.extras(kit), shape = shape)

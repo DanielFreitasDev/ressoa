@@ -495,7 +495,10 @@ class EditorState(
             if (song?.tracks?.getOrNull(index)?.timbre == before) changeTrack(index) { editor, at -> editor.setTimbre(at, timbre) }
         }
         // O tocador abre só as gravações das notas que a faixa já tem; as que a pessoa ainda vai escrever pedem todas.
-        scope.launch(Dispatchers.IO) { hub.bank.prepare(timbre) }
+        scope.launch(Dispatchers.IO) {
+            sounds.bring(timbre)
+            hub.bank.prepare(timbre)
+        }
     }
 
     /** Deixa ouvir [timbre] com as notas da faixa [index] perto da agulha, sem mudar a música. */
