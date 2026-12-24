@@ -58,6 +58,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.noteName
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.upTo
 import app.ressoa.engine.LiveNotes
@@ -361,7 +362,7 @@ private fun Slots(picker: NotePicker, locale: Locale) {
             ) {
                 // A cor chega quando a nota soa; antes disso, o nome espera na cor do grão.
                 val ink = if (pick == null) m.resting else if (picker.sounding == i) m.frequency(pick.hz) else m.grain
-                FitText(name ?: "${i + 1}", RessoaType.material.headlineMedium.upTo(34.dp), ink, align = TextAlign.Center)
+                FitText(noteName(name ?: "${i + 1}"), RessoaType.material.headlineMedium.upTo(34.dp), ink, align = TextAlign.Center)
                 FitText(
                     hz?.let { stringResource(R.string.notes_hz, it) } ?: " ", RessoaType.tiny.upTo(16.dp), m.resting,
                     align = TextAlign.Center,

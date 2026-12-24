@@ -40,6 +40,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.rememberStripScroll
@@ -259,7 +260,8 @@ internal fun AboutPanel(song: CatalogSong) {
     Column(Modifier.fillMaxSize().plateScroll().padding(horizontal = 20.dp, vertical = 8.dp)) {
         Text(song.curiosity.get(english), style = RessoaType.material.bodyLarge, color = m.grain)
         val small = Modifier.padding(top = 6.dp)
-        Text(stringResource(R.string.about_key, song.key.label(english)), small, style = RessoaType.material.bodyMedium, color = m.resting)
+        val key = stringResource(R.string.about_key, song.key.label(english))
+        Text(noteName(key), small, style = RessoaType.material.bodyMedium, color = m.resting)
         val source = when (song.sources.size) {
             0 -> return@Column
             1 -> stringResource(R.string.about_source, song.sources[0])

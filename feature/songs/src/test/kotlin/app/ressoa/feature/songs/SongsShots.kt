@@ -180,6 +180,12 @@ class SongsShots {
     }
 
     @Test
+    fun `ficha com sustenido no tom`() {
+        play("sonata-ao-luar", 24.0, PlayerPanel.ABOUT)
+        shoot("ficha-sustenido", listOf(Look.LIGHT, Look.DARK))
+    }
+
+    @Test
     fun `timer de dormir`() {
         play(ELISE, 24.0)
         state.sleepIn(20)

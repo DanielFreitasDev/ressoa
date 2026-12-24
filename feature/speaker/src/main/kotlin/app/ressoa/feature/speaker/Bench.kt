@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -71,6 +72,7 @@ import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.isWide
 import app.ressoa.design.machined
+import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
@@ -232,7 +234,7 @@ private fun ColumnScope.SpotControls(
                 { oneDecimal(spot, locale) }, { spot }, ink, m.resting,
                 Modifier.padding(horizontal = 20.dp).semantics { contentDescription = oneDecimal(spot, locale) + " Hz" }, sizes.number,
             )
-            Line(Pitch.nearest(spot).label(english), sizes)
+            Line(noteName(Pitch.nearest(spot).label(english)), sizes)
             Verdict(state, state.outcome)
             reach()
         } else {
@@ -318,20 +320,15 @@ private fun ColumnScope.ShakeControls(
             { oneDecimal(hz, locale) }, { hz }, ink, m.resting,
             Modifier.padding(horizontal = 20.dp).semantics { contentDescription = spoken }, sizes.number,
         )
-        Line(
-            when {
-                here?.shakeHz == null -> stringResource(R.string.shake_no_spot)
-                moved -> Pitch.nearest(hz).label(english)
-                else -> stringResource(R.string.shake_on_spot)
-            },
-            sizes,
-        ) { roomy ->
+        val actions = @Composable { roomy: Boolean ->
             val action = Modifier.height(sizes.note)
             if (moved) QuietAction(stringResource(R.string.shake_back), RessoaIcons.Undo, state::backToSpot, action, !roomy)
             if (moved || here?.shakeHz == null) {
                 QuietAction(stringResource(R.string.shake_keep), RessoaIcons.Save, state::keepSpot, action, !roomy)
             }
         }
+        if (moved) Line(noteName(Pitch.nearest(hz).label(english)), sizes, actions)
+        else Line(stringResource(if (here?.shakeHz == null) R.string.shake_no_spot else R.string.shake_on_spot), sizes, end = actions)
         reach()
     }) {
         PlateToggle(
@@ -457,12 +454,20 @@ private fun Roomy(least: Dp, modifier: Modifier, content: @Composable RowScope.(
 
 /** Linha de apoio, logo abaixo do número. */
 @Composable
-internal fun Line(
-    text: String, sizes: PlateSizes, color: Color = Ressoa.material.resting, end: @Composable RowScope.(roomy: Boolean) -> Unit = {},
-) = Roomy(174.dp, Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = sizes.note + 6.dp)) { roomy ->
-    SnugText(text, RessoaType.readoutCuts, color, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
-    end(roomy)
-}
+internal fun Line(text: String, sizes: PlateSizes, color: Color = Ressoa.material.resting, end: @Composable (roomy: Boolean) -> Unit = {}) =
+    Line(sizes, end) { SnugText(text, RessoaType.readoutCuts, color, it) }
+
+/** A mesma linha com o nome de uma nota, que cabe sempre em uma linha só. */
+@Composable
+internal fun Line(note: AnnotatedString, sizes: PlateSizes, end: @Composable (roomy: Boolean) -> Unit = {}) =
+    Line(sizes, end) { FitText(note, RessoaType.readoutCuts.first(), Ressoa.material.resting, it) }
+
+@Composable
+private fun Line(sizes: PlateSizes, end: @Composable (roomy: Boolean) -> Unit, text: @Composable (Modifier) -> Unit) =
+    Roomy(174.dp, Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = sizes.note + 6.dp)) { roomy ->
+        text(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+        end(roomy)
+    }
 
 @Composable
 internal fun DiscRow(sizes: PlateSizes, content: @Composable RowScope.() -> Unit) = Row(

@@ -16,6 +16,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Material
 import app.ressoa.design.SongShape
+import app.ressoa.design.noteName
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Note
 import app.ressoa.theory.Pitch
@@ -78,7 +79,7 @@ internal class RulerText(song: Song, bars: Bars, english: Boolean, measurer: Tex
         chordAt = IntArray(chordMarks.size) { chordMarks[it].tick }
         chords = Array(chordMarks.size) { i ->
             val shown = chordMarks[i].chord.label(song.key, english)
-            measured.getOrPut(shown) { measurer.measure(shown, number, maxLines = 1) }
+            measured.getOrPut(shown) { measurer.measure(noteName(shown), number, maxLines = 1) }
         }
     }
 }

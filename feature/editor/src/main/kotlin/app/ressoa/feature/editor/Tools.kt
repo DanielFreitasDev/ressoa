@@ -47,6 +47,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.engravedLine
+import app.ressoa.design.noteName
 import app.ressoa.design.upTo
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
@@ -106,7 +107,10 @@ private fun ChosenTools(state: EditorState, glow: State<Color>) {
         val named = maxWidth >= 340.dp
         Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (named) {
-                FitText(name, RessoaType.readout.upTo(24.dp), m.grain, Modifier.widthIn(min = 44.dp, max = 92.dp).padding(end = 14.dp))
+                FitText(
+                    noteName(name), RessoaType.readout.upTo(24.dp), m.grain,
+                    Modifier.widthIn(min = 44.dp, max = 92.dp).padding(end = 14.dp),
+                )
             }
             val force = chosen.sumOf { it.velocity } / chosen.size
             Fader(
@@ -135,7 +139,7 @@ private fun TouchedLine(state: EditorState) {
     val english = Ressoa.english
     Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         FitText(
-            if (state.isDrums) drumName(touched.pitch, english) else Pitch.name(touched.pitch, english),
+            noteName(if (state.isDrums) drumName(touched.pitch, english) else Pitch.name(touched.pitch, english)),
             RessoaType.material.titleLarge.upTo(30.dp),
             if (state.isDrums) m.grain else m.note(touched.pitch), Modifier.weight(1f),
         )
