@@ -30,6 +30,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Mil sombras fracas somavam zero](docs/learning/bug-sombra-que-arredonda-para-zero.md): compare a tela com uma imagem de alta precisão.
 - [No Editor, a batida adiantada virava um risco invisível](docs/learning/bug-batida-fora-da-linha.md): teste com o que a mão toca.
 - [Quando o celular atrasa, a corda sumia e o cone parava de bater](docs/learning/bug-conta-que-segue-o-quadro.md): olhe cada efeito a 20 quadros.
+- [Em trecho cheio, um sólido de Formas sumia de repente](docs/learning/bug-solido-que-sumia.md): atenda primeiro quem já tem lugar.
 - [O som neutro ficava no lugar do timbre da pessoa](docs/learning/bug-som-velho-no-banco.md): quem monta fora da trava confere antes de guardar.
 - [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
 
