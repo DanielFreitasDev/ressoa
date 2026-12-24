@@ -334,6 +334,85 @@ class NoteEffectsTest {
         }
     }
 
+    /** A flor abria, caía e deixava o céu vazio com quatro notas soando. */
+    @Test
+    fun `enquanto a nota longa soa, Fogos guarda a cor dela no ceu`() {
+        for (theme in StageTheme.entries) Stage(EffectId.FIREWORKS, theme, 360, 780).use { stage ->
+            play(song("teste-longa", Role.PAD, listOf(Note(Song.PPQ, 15 * Song.PPQ, 67, 100)))).use { sound ->
+                // A nota vai de 0,5 a 8 s: olhar a partir dos 5 s já deixa de fora a flor que ela abriu.
+                repeat(5 * FPS) { stage.step(sound) }
+                var least = Int.MAX_VALUE
+                repeat(FPS * 5 / 2) {
+                    stage.step(sound)
+                    if (it % 10 == 0) least = minOf(least, sky(stage).count(::strong))
+                }
+                repeat(FPS * 3) { stage.step(sound) }
+                val after = sky(stage).count(::strong)
+                println("Fogos $theme: pelo menos $least pontos com cor na nota longa e $after depois dela")
+                assertTrue(least > 60, "Fogos $theme: só $least pontos com cor enquanto a nota soa")
+                assertTrue(after < least / 10, "Fogos $theme: $after pontos com cor dois segundos depois de a nota acabar")
+            }
+        }
+    }
+
+    @Test
+    fun `em silencio, foguetes esperam fincados no monte de Fogos, e voltam na pausa`() {
+        for (theme in StageTheme.entries) Stage(EffectId.FIREWORKS, theme, 360, 780).use { stage ->
+            stage.hush(FPS)
+            val waiting = edges(sky(stage))
+            play(run).use { sound ->
+                repeat(3 * FPS) { stage.step(sound) }
+                sound.act("pause", null)
+                repeat(6 * FPS) { stage.step(sound) }
+            }
+            val back = edges(sky(stage))
+            println("Fogos $theme: foguetes com $waiting pontos de contorno antes do som e $back depois da pausa")
+            assertTrue(waiting > 300, "Fogos $theme: só $waiting pontos de contorno acima do monte em silêncio")
+            assertTrue(back > waiting * 0.8, "Fogos $theme: os foguetes não voltam na pausa: $back contra $waiting")
+        }
+    }
+
+    /** O drop de uma música pode ter poucas notas por compasso: quem enche o céu, então, é o acorde. */
+    @Test
+    fun `no primeiro compasso do drop, o ceu de Fogos ja esta cheio`() {
+        for (theme in StageTheme.entries) {
+            val (verse, drop) = listOf(SectionKind.A, SectionKind.DROP).map { kind ->
+                Stage(EffectId.FIREWORKS, theme, 360, 780).use { stage ->
+                    val notes = List(4) { Note(it * 4 * Song.PPQ, Song.PPQ / 2, 67 + it, 100) }
+                    val marks = listOf(SectionMark(0, SectionKind.BUILD), SectionMark(4 * Song.PPQ, kind))
+                    play(song("teste-drop-ralo", Role.MELODY, notes).copy(sections = marks)).use { sound ->
+                        repeat(2 * FPS + FPS / 4) { stage.step(sound) }
+                        var ink = 0
+                        repeat(FPS * 7 / 4) {
+                            stage.step(sound)
+                            if (it % 10 == 0) ink += sky(stage).count(::strong)
+                        }
+                        ink / (FPS * 7 / 40)
+                    }
+                }
+            }
+            println("Fogos $theme: cor em $verse pontos do céu na estrofe rala e em $drop no drop ralo")
+            assertTrue(drop > verse * 6, "Fogos $theme: $drop pontos com cor no primeiro compasso do drop e $verse na estrofe")
+        }
+    }
+
+    /** Cortada pela beira de cima, a flor ficava com o topo reto. */
+    @Test
+    fun `em tela cheia, a flor de Fogos cabe embaixo do teto`() {
+        for (theme in StageTheme.entries) Stage(EffectId.FIREWORKS, theme, 360, 780).use { stage ->
+            val notes = List(16) { Note(it * 2 * Song.PPQ, Song.PPQ, 100 - it, 127) }
+            play(song("teste-teto", Role.MELODY, notes)).use { sound ->
+                var worst = 0
+                repeat(14 * FPS) {
+                    stage.step(sound)
+                    if (it % 6 == 0) worst = maxOf(worst, stage.image().getSubimage(0, 0, 360, 3).count(::strong))
+                }
+                println("Fogos $theme: no máximo $worst pontos com cor na beira de cima")
+                assertTrue(worst <= 6, "Fogos $theme: a beira de cima corta a flor em $worst pontos")
+            }
+        }
+    }
+
     @Test
     fun `a corda que mal soa tambem tem a cor da nota`() {
         for (theme in StageTheme.entries) Stage(EffectId.STRINGS, theme, 360, 780).use { stage ->
@@ -396,6 +475,14 @@ class NoteEffectsTest {
         tempos = listOf(TempoMark(0, 120.0)),
         tracks = listOf(Track(role, "synth-flute", notes)),
     )
+
+    /** O que está acima do monte de Fogos, em tela cheia. */
+    private fun sky(stage: Stage) = stage.image().let { it.getSubimage(0, 0, it.width, it.height * 9 / 10) }
+
+    /** Pontos em que o brilho muda de repente de um lado para o outro. */
+    private fun edges(image: BufferedImage) = (0 until image.height).sumOf { y ->
+        (2 until image.width).count { x -> abs((image.getRGB(x, y) shr 8 and 0xFF) - (image.getRGB(x - 2, y) shr 8 and 0xFF)) > 24 }
+    }
 
     /** Duas frases de um segundo e meio, com um e meio de silêncio entre elas. */
     private val phrases = Song(

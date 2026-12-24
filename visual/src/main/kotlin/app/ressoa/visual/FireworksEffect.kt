@@ -14,6 +14,7 @@ import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -27,7 +28,7 @@ import kotlin.math.sqrt
  *
  * Com partitura, o punhado sai antes e abre exatamente quando a nota soa; sem ela, abre na hora em que a nota chega. Cada grão tem o
  * caminho inteiro em uma conta só (arrancada, freio do ar e queda), então nada precisa ser guardado na placa de vídeo. O que cai
- * engrossa o monte, e o bumbo o sacode por baixo.
+ * engrossa o monte, e o bumbo o sacode por baixo. Em silêncio, foguetes de metal esperam fincados nele, e são os primeiros a partir.
  */
 class FireworksEffect : GlEffect {
     private class Burst {
@@ -37,8 +38,16 @@ class FireworksEffect : GlEffect {
         var age = 0f
         var flight = 0f
 
-        /** Número da nota na partitura enquanto ela não soa; -1 quando já abriu ou veio de fora dela. */
+        /** Número da nota na partitura enquanto ela não soa, e o tique em que abre; -1 quando já abriu ou veio de fora dela. */
         var note = -1
+        var opens = 0
+
+        /** A nota que ainda soa depois de aberta: o número dela na partitura, ou o da voz tocada na hora. */
+        var held = -1
+        var voice = -1
+
+        /** Só acompanha o drop: não representa uma nota, e por isso não dura com ela. */
+        var extra = false
 
         /** Quanto da subida já foi feito quando a música parou, ou 1. */
         var stop = 1f
@@ -62,6 +71,22 @@ class FireworksEffect : GlEffect {
 
     private enum class Kind { NONE, SHELL, MINE, PUFF }
 
+    /** Um foguete de metal: fincado, em voo até uma flor ou fora de cena. */
+    private class Rocket(val place: Float, val lean: Float, val size: Float) {
+        /** Quanto já saiu da areia, de 0 a 1. */
+        var stand = 1f
+        var flying = false
+        var clock = 0f
+        var span = 1f
+        var fade = 1f
+        var target: Burst? = null
+        var fromX = 0f
+        var fromY = 0f
+        var toX = 0f
+        var toY = 0f
+        var tint = LinearColor(1f, 1f, 1f)
+    }
+
     /** Uma flor da figura de um compasso do drop: onde começa, quanto anda no compasso, as alturas que usa e o tamanho. */
     private class Spot(val x: Float, val along: Float, val low: Float, val span: Float, val size: Float)
 
@@ -74,6 +99,7 @@ class FireworksEffect : GlEffect {
     private lateinit var heap: GlProgram
     private lateinit var loose: GlProgram
     private lateinit var glow: GlProgram
+    private lateinit var metal: GlProgram
     private var empty = 0
     private var width = 0
     private var height = 0
@@ -86,6 +112,10 @@ class FireworksEffect : GlEffect {
     private var forms = FloatArray(0)
     private var score: SongScore? = null
     private var cursor = 0
+
+    /** A próxima batida, em semínimas, em que o céu do drop é conferido, e as notas que podem colorir quem o completa. */
+    private var beatAhead = 0
+    private val sounding = IntArray(4)
     private var tick = 0.0
     private var lowest = 60
     private var highest = 72
@@ -107,6 +137,11 @@ class FireworksEffect : GlEffect {
     private var ceiling = -1f
     private var scale = 1f
 
+    private val rockets = Array(ROCKETS.size) { Rocket(ROCKETS[it][0], ROCKETS[it][1], ROCKETS[it][2]) }
+    private val rocketPlace = FloatArray(ROCKETS.size * 4)
+    private val rocketPaint = FloatArray(ROCKETS.size * 4)
+    private var planted = true
+
     /** Os dois últimos chacoalhões do monte: idade e força. Dois, para o novo não derrubar no ar os grãos do anterior. */
     private val kicks = floatArrayOf(9f, 0f, 9f, 0f)
     private var turn = 0
@@ -127,7 +162,7 @@ class FireworksEffect : GlEffect {
     private var tinted = false
     private var fresh = true
 
-    override val resting: Boolean get() = !fresh && quiet > 1.5f && settling <= 0f
+    override val resting: Boolean get() = !fresh && quiet > 1.5f && settling <= 0f && planted
 
     override fun create(gl: Gl) {
         this.gl = gl
@@ -137,6 +172,7 @@ class FireworksEffect : GlEffect {
         loose = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + HEAP + LOOSE_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         heap = GlProgram.draw(gl, HEAP + HEAP_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + HEAP_FRAGMENT)
         glow = GlProgram.draw(gl, GLOW_VERTEX, GLOW_FRAGMENT)
+        metal = GlProgram.draw(gl, METAL_VERTEX, Glsl.OUTPUT + METAL_FRAGMENT)
         empty = gl.genVertexArray()
     }
 
@@ -159,6 +195,7 @@ class FireworksEffect : GlEffect {
         if (frame.score != null) followScore(frame, settings) else followVoices(frame, settings, dt)
         age(frame, settings, dt)
         pile(settings, dt)
+        moveRockets(frame, dt)
 
         plate.draw(settings, space, tint, energy * 0.35f, framebuffer)
         gl.enable(Gl.BLEND)
@@ -166,6 +203,7 @@ class FireworksEffect : GlEffect {
         drawGlow(settings)
         gl.blendFunc(Gl.ONE, Gl.ONE_MINUS_SRC_ALPHA)
         if (settings.quality > 0.45f) drawShells(settings, shadow = true)
+        drawRockets(settings)
         drawHeap(settings)
         drawLoose(settings)
         drawShells(settings, shadow = false)
@@ -295,13 +333,17 @@ class FireworksEffect : GlEffect {
         return best
     }
 
+    /** Quanto a flor precisa descer para caber inteira embaixo do teto: cortada, ela ficaria com o topo reto. */
+    private fun underRoof(y: Float, reach: Float) = max(y, min(ceiling + reach * 1.06f + 0.03f, floor - 0.40f * scale))
+
     /** Acompanha a partitura: solta cada nota um pouco antes, para ela abrir na hora. */
     private fun followScore(frame: SoundFrame, settings: StageSettings) {
         val s = frame.score!!
         if (s !== score) {
+            forget()
             score = s
             readScore(s)
-            cursor = s.firstFrom(frame.tick)
+            seek(s, frame.tick)
             tick = frame.tick
         }
         val perTick = if (frame.bpm > 0) 60.0 / frame.bpm / Song.PPQ else 0.0
@@ -309,28 +351,90 @@ class FireworksEffect : GlEffect {
         val jump = (frame.tick - tick) * perTick
         if (jump < -0.02 || jump > 0.5) {
             // O usuário pulou para outro ponto: o que ainda subia não vai mais abrir.
-            for (b in bursts) if (b.kind != Kind.NONE && b.note >= 0) abort(b)
-            cursor = s.firstFrom(frame.tick)
+            forget()
+            seek(s, frame.tick)
         }
         tick = frame.tick
         for (b in bursts) {
-            if (b.kind == Kind.NONE || b.note < 0) continue
-            val muted = frame.mutedTracks ushr s.track[b.note] and 1 == 1
-            if (!running || muted) {
+            if (b.kind == Kind.NONE) continue
+            if (b.held >= 0) sustain(b, running && frame.tick < s.end[b.held] && !isMuted(frame, s, b.held))
+            if (b.note < 0) continue
+            if (!running || isMuted(frame, s, b.note)) {
                 abort(b)
                 continue
             }
-            b.age = ((frame.tick - s.start[b.note]) * perTick).toFloat()
-            if (b.age >= 0f) b.note = -1
+            b.age = ((frame.tick - b.opens) * perTick).toFloat()
+            if (b.age < 0f) continue
+            if (!b.extra && b.tinted == 1f) b.held = b.note
+            b.note = -1
         }
         if (!running) {
-            cursor = s.firstFrom(frame.tick)
+            seek(s, frame.tick)
             return
         }
         val ahead = frame.tick + FLIGHT / perTick
         while (cursor < s.size && s.start[cursor] < ahead) {
-            if (frame.mutedTracks ushr s.track[cursor] and 1 == 0) launch(s, cursor, frame, perTick, settings)
+            if (!isMuted(frame, s, cursor)) launch(s, cursor, frame, perTick, settings)
             cursor++
+        }
+        while (beatAhead * Song.PPQ < ahead) fillSky(s, beatAhead++ * Song.PPQ, frame, perTick, settings)
+    }
+
+    private fun isMuted(frame: SoundFrame, s: SongScore, n: Int) = frame.mutedTracks ushr s.track[n] and 1 == 1
+
+    private fun seek(s: SongScore, tick: Double) {
+        cursor = s.firstFrom(tick)
+        beatAhead = ceil(tick / Song.PPQ).toInt()
+    }
+
+    /** O som mudou de lugar: o que subia cai, e o que soava apaga. */
+    private fun forget() {
+        for (b in bursts) {
+            if (b.kind == Kind.NONE) continue
+            if (b.note >= 0) abort(b)
+            sustain(b, false)
+        }
+    }
+
+    /** Enquanto a nota [sounds], a flor dela continua soltando fagulhas. */
+    private fun sustain(b: Burst, sounds: Boolean) {
+        if (sounds) {
+            b.hold = max(b.hold, b.age + 0.06f)
+            return
+        }
+        if (b.hold > SPARKS_FROM) b.hold = min(b.hold, max(b.age, 0f))
+        b.held = -1
+        b.voice = -1
+    }
+
+    /** No drop o céu fica cheio desde a primeira batida: se as notas dele são poucas, flores com as cores do acorde completam. */
+    private fun fillSky(s: SongScore, at: Int, frame: SoundFrame, perTick: Double, settings: StageSettings) {
+        if (settings.reduced) return
+        val section = s.sectionAt(at.toDouble())
+        if (section < 0 || s.sectionKind(section) != SectionKind.DROP) return
+        val opening = section == 0 || s.sectionAt(at - Song.PPQ.toDouble()) != section
+        var alive = 0
+        val ahead = ((at - frame.tick) * perTick).toFloat()
+        for (b in bursts) if (b.kind == Kind.SHELL && b.tinted == 1f && b.reach > 0.2f * scale && b.age + ahead < 0.9f) alive++
+        var found = 0
+        var n = min(cursor, s.size) - 1
+        while (n >= 0 && found < sounding.size && s.start[n] > at - 4 * Song.PPQ) {
+            val role = s.role(n)
+            if (role != Role.DRUMS && role != Role.EFFECTS && role != Role.BASS && role != Role.SUB && !isMuted(frame, s, n)) {
+                if ((0 until found).none { s.pitch[sounding[it]] % 12 == s.pitch[n] % 12 }) sounding[found++] = n
+            }
+            n--
+        }
+        if (found == 0) return
+        repeat(((if (opening) 8 else 6) - alive).coerceIn(0, if (opening) 5 else 3)) { i ->
+            val b = take() ?: return
+            val from = sounding[(i + at / Song.PPQ) % found]
+            // A razão áurea espalha as flores pela largura sem repetir o lugar da batida anterior.
+            val across = ((at / Song.PPQ * 2 + i) * 0.618f) % 1f
+            val height = ((at / Song.PPQ + i) * 0.414f) % 1f
+            note(b, (across * 2f - 1f) * 0.85f, skyAt(0.15f + 0.8f * height), s.pitch[from] + frame.transpose, 0.8f, 0.45f, 1.05f, settings)
+            prepare(b, s, from, at, ahead)
+            b.extra = true
         }
     }
 
@@ -381,7 +485,7 @@ class FireworksEffect : GlEffect {
                     val one = (if (i == 0) b else take()) ?: break
                     val x = spot.x + spot.along * (bars % 1.0).toFloat()
                     note(one, x, skyAt(spot.low + spot.span * height), midi, force, hold, spot.size, settings)
-                    if (i > 0) prepare(one, s, n, ahead)
+                    if (i > 0) prepare(one, s, n, s.start[n], ahead)
                 }
             } else {
                 // A frase anda de um lado ao outro em dois compassos e volta: o céu guarda o desenho dela por um instante.
@@ -399,15 +503,17 @@ class FireworksEffect : GlEffect {
                 note(b, x, y, midi, force, hold, size, settings)
             }
         }
-        prepare(b, s, n, ahead)
+        prepare(b, s, n, s.start[n], ahead)
     }
 
-    /** Liga o punhado à nota [n]: até ela soar, ele sobe. */
-    private fun prepare(b: Burst, s: SongScore, n: Int, ahead: Float) {
+    /** Liga o punhado à nota [n]: até o tique [opens], ele sobe. */
+    private fun prepare(b: Burst, s: SongScore, n: Int, opens: Int, ahead: Float) {
         forms.copyInto(b.shape, 0, s.track[n] * 4, s.track[n] * 4 + 4)
         b.note = n
+        b.opens = opens
         b.age = -ahead
         b.flight = if (b.kind == Kind.MINE) 0f else ahead.coerceAtLeast(0.05f)
+        ride(b, ahead)
     }
 
     private fun skyAt(height: Float): Float {
@@ -424,7 +530,7 @@ class FireworksEffect : GlEffect {
         val room = (hold / 0.45f).coerceIn(if (size > 1f) 0.60f else 0.30f, 1f)
         val reach = (0.42f + 0.36f * low) * size * (0.72f + 0.38f * force) * sqrt(room) * scale * (1f - 0.28f * busy)
         val stars = (44 + 150 * reach / 0.5f).toInt()
-        val high = y + 0.05f * signed()
+        val high = underRoof(y + 0.05f * signed(), reach)
         val at = clear(b, (left + right) / 2f + x * min(1.3f, (right - left) / 2f), high, reach)
         start(b, Kind.SHELL, at, high, reach, stars, settings)
         b.drag = 4.4f - 1.9f * low
@@ -452,7 +558,7 @@ class FireworksEffect : GlEffect {
         val snare = pitch in 37..40
         val crash = pitch in CRASHES
         when {
-            crash -> start(b, Kind.SHELL, 0.5f * signed(), skyAt(0.75f), 0.62f * force, 90, settings)
+            crash -> start(b, Kind.SHELL, 0.5f * signed(), underRoof(skyAt(0.75f), 0.62f * force), 0.62f * force, 90, settings)
             snare -> {
                 val x = (if (note % 2 == 0) -0.80f else 0.80f) * (right - left) / 2f + (right + left) / 2f
                 start(b, Kind.MINE, x, groundAt(x) + 0.02f, 0.34f * force + 0.12f, 16, settings)
@@ -466,6 +572,7 @@ class FireworksEffect : GlEffect {
         b.tint = settings.theme.grainColor
         b.shape[0] = 1f
         b.note = note
+        b.opens = score!!.start[note]
         b.age = -ahead
         b.flight = 0f
         if (!crash) b.life *= 0.6f
@@ -473,7 +580,9 @@ class FireworksEffect : GlEffect {
 
     /** Sem partitura: cada nota abre no instante em que chega. */
     private fun followVoices(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        if (score != null) forget()
         score = null
+        for (b in bursts) if (b.kind != Kind.NONE && b.voice >= 0) sustain(b, stillSounds(frame, b.voice))
         spacing -= dt
         var tone = 0
         for (i in 0 until frame.voiceCount) {
@@ -499,6 +608,14 @@ class FireworksEffect : GlEffect {
             }
             if (hz > 0.0) toneClock = (1.15f - 0.10f * (Pitch.hzToMidi(hz.coerceAtLeast(20.0)) - 24).toFloat() / 12f).coerceIn(0.4f, 1.2f)
         }
+    }
+
+    private fun stillSounds(frame: SoundFrame, id: Int): Boolean {
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.id == id && !v.tone) return !v.releasing && v.level > 0.01f
+        }
+        return false
     }
 
     private fun hear(v: SoundVoice, frame: SoundFrame, settings: StageSettings) {
@@ -531,7 +648,9 @@ class FireworksEffect : GlEffect {
             b.tint = settings.theme.frequency(v.hz)
             // O rastro da subida já está caindo quando a nota abre: ela não esperou por ele.
             b.flight = 0.22f
+            ride(b, 0f)
         }
+        if (!v.tone && !frame.fromFile) b.voice = v.id
         putShape(v, b.shape, 0)
     }
 
@@ -550,7 +669,7 @@ class FireworksEffect : GlEffect {
         var worn = 0.55f
         for (b in bursts) {
             if (b.kind == Kind.NONE) return b
-            val spent = b.age / b.life
+            val spent = b.age / ends(b)
             if (spent > worn) {
                 worn = spent
                 best = b
@@ -584,6 +703,9 @@ class FireworksEffect : GlEffect {
         b.age = 0f
         b.flight = 0f
         b.note = -1
+        b.held = -1
+        b.voice = -1
+        b.extra = false
         b.stop = 1f
         b.hold = 0f
         b.depth = 0f
@@ -611,7 +733,7 @@ class FireworksEffect : GlEffect {
         for (b in bursts) {
             if (b.kind == Kind.NONE) continue
             if (b.note < 0) b.age += dt
-            if (b.age > max(b.life, 0f) + if (b.flight > 0f) TRAIL - min(b.life, TRAIL) else 0f) {
+            if (b.age > ends(b)) {
                 b.kind = Kind.NONE
                 continue
             }
@@ -624,6 +746,114 @@ class FireworksEffect : GlEffect {
         busy += (((shells - 4) / 9f).coerceIn(0f, 1f) - busy) * (1f - exp(-dt / 0.3f))
         settling = if (longest > 0f || kicks[1] > 0f && kicks[0] < 1f || kicks[3] > 0f && kicks[2] < 1f || blastAge < 2.5f) 1f else 0f
         light = guard.limit(flash, dt, settings.reduced)
+    }
+
+    private fun sparkles(b: Burst) = b.stop >= 1f && b.tinted == 1f && b.hold > SPARKS_FROM
+
+    /** A idade em que o punhado some: depois da flor, do rastro da subida e das últimas fagulhas da nota. */
+    private fun ends(b: Burst): Float {
+        val trail = if (b.flight > 0f) TRAIL else 0f
+        return max(max(b.life, trail), if (sparkles(b)) b.hold + SPARK else 0.01f)
+    }
+
+    // ---- foguetes ----
+
+    /** O foguete fincado mais perto leva o punhado; quando não há mais nenhum, ele sobe sozinho. */
+    private fun ride(b: Burst, ahead: Float) {
+        if (b.kind != Kind.SHELL) return
+        var best: Rocket? = null
+        for (r in rockets) {
+            if (r.flying || r.stand < 0.6f) continue
+            if (best == null || abs(at(r) - b.x) < abs(at(best) - b.x)) best = r
+        }
+        val r = best ?: return
+        r.flying = true
+        r.clock = 0f
+        // A nota tocada na hora não avisa antes: o foguete corre até a flor que já abriu.
+        r.span = max(ahead, 0.30f)
+        r.fade = 1f
+        r.target = b
+        r.fromX = at(r)
+        r.fromY = groundAt(r.fromX)
+        r.toX = b.x
+        r.toY = b.y
+        r.tint = b.tint
+        b.fromX = r.fromX
+        b.fromY = r.fromY
+    }
+
+    /** Onde o foguete se finca: do lado dos controles o monte acaba, e eles ficam na parte cheia. */
+    private fun at(r: Rocket): Float {
+        val from = if (space.left > 2f) 0.20f else 0.02f
+        val to = if (space.right < width - 2f) 0.80f else 0.98f
+        return left + (right - left) * (from + (to - from) * r.place)
+    }
+
+    private fun moveRockets(frame: SoundFrame, dt: Float) {
+        // Entre duas frases eles não voltam: só com a música parada, ou depois de um silêncio longo.
+        val home = quiet > if (frame.phase.sounds || frame.fromFile) 3f else 0.8f
+        planted = true
+        for ((i, r) in rockets.withIndex()) {
+            if (r.flying) {
+                r.clock += dt
+                val dropped = r.target?.let { it.stop < 1f } ?: false
+                if (dropped) r.fade -= dt / 0.25f
+                if (r.clock >= r.span || r.fade <= 0f) {
+                    r.flying = false
+                    r.target = null
+                    r.stand = 0f
+                }
+                planted = false
+            } else if (r.stand < 1f) {
+                planted = false
+                // Um de cada vez, da esquerda para a direita, empurrados de dentro da areia.
+                if (!home) r.stand = max(0f, r.stand - dt / 0.3f)
+                else if (quiet > i * 0.10f) r.stand = min(1f, r.stand + dt / 0.55f)
+            }
+        }
+    }
+
+    private fun drawRockets(s: StageSettings) {
+        var shown = 0
+        for ((i, r) in rockets.withIndex()) {
+            val length = r.size * scale
+            var x = at(r)
+            var angle = r.lean + 0.02f * tremble * sin(clock * 40f + i * 2f)
+            var y: Float
+            var fade = 1f
+            if (r.flying) {
+                val u = (r.clock / r.span).coerceIn(0f, 1f)
+                val left = 1f - u
+                x = r.fromX + (r.toX - r.fromX) * u
+                val rise = r.toY - r.fromY
+                // Parte de onde estava fincado, e o nariz vira para o rumo do voo.
+                y = r.fromY + rise * (1f - left * left) - length * STICK * left * left
+                val heading = atan2(r.toX - r.fromX, max(1e-3f, -rise * 2f * max(left, 0.25f)))
+                angle = r.lean + (heading - r.lean) * smooth(u / 0.35f)
+                fade = r.fade * (1f - smooth((u - 0.82f) / 0.18f))
+            } else {
+                val up = 1f - (1f - r.stand) * (1f - r.stand)
+                y = groundAt(x) - length * (STICK - (1f - up) * (STICK + 1.05f))
+            }
+            if (r.stand > 0f) shown++
+            rocketPlace[i * 4] = x
+            rocketPlace[i * 4 + 1] = y
+            rocketPlace[i * 4 + 2] = angle
+            rocketPlace[i * 4 + 3] = if (r.stand > 0f) length * fade else 0f
+            rocketPaint[i * 4] = r.tint.r
+            rocketPaint[i * 4 + 1] = r.tint.g
+            rocketPaint[i * 4 + 2] = r.tint.b
+            rocketPaint[i * 4 + 3] = if (r.flying) smooth(r.clock / 0.15f) else 0f
+        }
+        if (shown == 0) return
+        metal.use()
+        metal.set("uSize", width.toFloat(), height.toFloat())
+        metal.set("uStage", space.centerX, space.centerY, space.unit)
+        metal.set("uFloor", floor)
+        metal.set("uDark", if (s.theme.isDark) 1f else 0f)
+        metal.set4("uPlace", rockets.size, rocketPlace)
+        metal.set4("uPaint", rockets.size, rocketPaint)
+        gl.drawArrays(Gl.TRIANGLES, 0, rockets.size * 6)
     }
 
     /** O que cai engrossa o monte, a ladeira íngreme escorre e, com som, ele volta aos poucos ao tamanho de sempre. */
@@ -723,9 +953,14 @@ class FireworksEffect : GlEffect {
                 shells.set("uLook", 3f, 1f, TRAIL, b.depth)
                 gl.drawArrays(Gl.POINTS, 0, (170 * (0.4f + 0.6f * s.quality) * (1f - 0.6f * b.depth)).toInt())
             }
-            if (b.age < 0f || b.stop < 1f || b.age > b.life) continue
+            if (b.age < 0f || b.stop < 1f) continue
             shells.set("uForce", b.reach, b.drag, b.fall, b.stars.toFloat())
             shells.set("uShape", b.shape[0], b.shape[1], b.shape[2], b.shape[3])
+            if (sparkles(b) && b.age > SPARKS_FROM) {
+                shells.set("uLook", if (b.kind == Kind.SHELL) 4f else 5f, 1f, b.hold, b.depth)
+                gl.drawArrays(Gl.POINTS, 0, ((560 + 900 * b.reach) * (0.35f + 0.65f * s.quality) * (1f - 0.5f * busy)).toInt())
+            }
+            if (b.age > b.life) continue
             shells.set("uLook", if (b.kind == Kind.SHELL) 0f else if (b.kind == Kind.MINE) 1f else 2f, heat(b), b.life, b.depth)
             // A sombra é um borrão largo: metade dos grãos, um pouco mais escuros, dá a mesma mancha.
             gl.drawArrays(Gl.POINTS, 0, if (shadow) b.grains / 2 else b.grains)
@@ -760,7 +995,7 @@ class FireworksEffect : GlEffect {
     }
 
     override fun destroy() {
-        listOf(shells, heap, loose, glow).forEach { it.delete() }
+        listOf(shells, heap, loose, glow, metal).forEach { it.delete() }
         plate.delete()
         screen.delete()
         gl.deleteVertexArray(empty)
@@ -782,6 +1017,20 @@ class FireworksEffect : GlEffect {
         /** Quanto tempo antes da nota o punhado sai do monte, e quanto o rastro dele ainda dura depois. */
         const val FLIGHT = 0.85f
         const val TRAIL = 0.9f
+
+        /** Quando a nota longa começa a soltar fagulhas, e quanto cada uma dura. */
+        const val SPARKS_FROM = 0.6f
+        const val SPARK = 1.5f
+
+        /** Foguetes fincados: lugar na largura, inclinação e tamanho. */
+        val ROCKETS = arrayOf(
+            floatArrayOf(0.07f, -0.16f, 0.17f), floatArrayOf(0.20f, 0.10f, 0.24f), floatArrayOf(0.34f, -0.05f, 0.14f),
+            floatArrayOf(0.51f, 0.05f, 0.28f), floatArrayOf(0.66f, 0.20f, 0.16f), floatArrayOf(0.79f, -0.09f, 0.22f),
+            floatArrayOf(0.93f, 0.14f, 0.15f),
+        )
+
+        /** Quanto da vareta fica fora da areia, em comprimentos do foguete. */
+        const val STICK = 0.55f
 
         /** Tamanho das flores do drop, perto do das outras, e a figura de cada compasso dele. */
         const val WIDE = 1.30f
@@ -827,7 +1076,7 @@ uniform int uCoveredCount;
 uniform float uGrain, uDark;
 out vec3 vColor;
 out float vAlpha;
-const float TAU = 6.2831853;
+const float TAU = 6.2831853, SPARK = 1.5;
 
 // A silhueta do timbre, a mesma das teclas e do disco: três pontas suaves, quatro cantos, nove lâminas.
 float outline(float turn) {
@@ -856,7 +1105,33 @@ void main() {
   vec3 fuzz = vec3(r5 + r6 - 1.0, r6 + r7 - 1.0, r7 + r5 - 1.0);
   float age = uAt.z, size = 1.0, warm = uLook.y, hot = 0.0, pale = 0.0;
   vec3 at, speed;
-  if (uLook.x > 2.5) {
+  if (uLook.x > 3.5) {
+    // A nota que ainda soa: do meio da flor saem fagulhas sem parar, cada uma um risco de oito grãos que se curva e cai.
+    uint own = pcg(uint(gl_VertexID / 8) * 5923u + uint(uAt.w * 65536.0) * 31u);
+    float phase = rand(own), turns = floor(age / SPARK - phase), born = (turns + phase) * SPARK;
+    uint again = pcg(own + uint(int(turns) + 9) * 7919u);
+    float q1 = rand(again), q2 = rand(again), q3 = rand(again), q4 = rand(again);
+    float lag = r5 * 0.13, t = age - born - lag;
+    // Cada vez mais leves: com o tempo nascem menos, mas nunca nenhuma.
+    bool shows = t > 0.0 && born > 0.45 && born < uLook.z && q4 < mix(0.38, 1.0, exp(-born * 0.45));
+    float turn = q1 * TAU, z = q2 * 2.0 - 1.0, lean = (q1 - 0.5) * 1.1;
+    vec3 way = uLook.x > 4.5 ? vec3(sin(lean), -cos(lean), z * 0.3) * mix(0.7, 1.3, q3)
+      : vec3(vec2(cos(turn), sin(turn)) * sqrt(1.0 - z * z * 0.7) * outline(turn), z * 0.6) * mix(0.45, 0.85, q3);
+    float left = exp(-3.2 * t);
+    at = way * uForce.x * (1.0 - left) + fuzz * (0.002 + 0.010 * t);
+    at.y += 0.06 * t + 0.26 * t * t;
+    speed = way * uForce.x * 3.2 * left + vec3(0.0, 0.06 + 0.52 * t, 0.0);
+    size = shows ? mix(1.25, 0.60, r5 * r5) * (1.0 - smoothstep(SPARK * 0.45, SPARK * 0.95, t + lag * 2.0)) : 0.0;
+    // O miolo é a própria nota: fica aceso até ela acabar.
+    if (r1 < 0.035 && uLook.x < 4.5) {
+      at = fuzz * 0.034;
+      speed = vec3(0.0);
+      size = 1.25 * smoothstep(0.45, 1.0, age) * (1.0 - smoothstep(uLook.z, uLook.z + 0.25, age));
+    }
+    warm = 1.0;
+    hot = exp(-t * 2.0);
+    at.xy += uAt.xy;
+  } else if (uLook.x > 2.5) {
     // A subida: grãos largados no caminho, cada um caindo desde o ponto em que ficou.
     float clock = age + uRise.z, climbed = clamp(clock / uRise.z, 0.0, uRise.w);
     float born = r1 < 0.07 ? 1.0 : r2;
@@ -885,10 +1160,10 @@ void main() {
     if (uLook.x < 0.5) {
       // Brasas igualmente espalhadas em uma esfera; o timbre puxa a borda dela para a própria silhueta.
       float z = 1.0 - 2.0 * (n + 0.5) / uForce.w, turn = n * 2.3999632 + uAt.w * TAU;
-      vec2 round_ = vec2(cos(turn), sin(turn));
+      vec2 bulge = vec2(cos(turn), sin(turn));
       float flat_ = clamp(1.0 - uShape.x, 0.0, 1.0);
       float rim = sqrt(max(0.0, 1.0 - z * z));
-      way = vec3(round_ * mix(rim, mix(0.82, 1.0, o1), flat_) * outline(turn), z * mix(1.0, 0.35, flat_));
+      way = vec3(bulge * mix(rim, mix(0.82, 1.0, o1), flat_) * outline(turn), z * mix(1.0, 0.35, flat_));
       if (uShape.w > 0.3) way.xy += vec2(-way.y, way.x) * 0.30 * uShape.w;
       heart = o2 < 0.24;
       way *= heart ? 0.45 : mix(0.95, 1.04, o3);
@@ -934,13 +1209,14 @@ void main() {
 
   // Quem chega ao monte fica nele.
   float ground = uSpan.z - pileAt(at.x);
-  if (at.y > ground && uLook.x < 2.5) {
+  bool climbs = uLook.x > 2.5 && uLook.x < 3.5;
+  if (at.y > ground && !climbs) {
     at.y = ground + r5 * 0.012;
     speed = vec3(0.0);
     warm *= 0.6;
   }
   // O foguete sai de trás do monte.
-  if (at.y > ground - 0.01 && uLook.x > 2.5) size = 0.0;
+  if (at.y > ground - 0.01 && climbs) size = 0.0;
   vec2 d = at.xy - uTouch.xy;
   float near = exp(-dot(d, d) / 0.045) * uTouch.z;
   at.xy += normalize(d + 1e-4) * near * (0.10 + 0.12 * r4);
@@ -948,10 +1224,10 @@ void main() {
   float grain = uGrain * mix(0.70, 1.75, r4 * r4 * r4) * size * (1.0 + 0.35 * at.z);
   // Longe, o grão encolhe um pouco. A flor maior do que as outras, do drop, abre em área: sem grão maior, ficaria rala.
   grain *= 1.0 - (uLook.w > 0.0 ? 0.18 : 1.35) * uLook.w;
-  // Perto do texto a areia rareia.
+  // Perto do texto a areia rareia aos poucos: um corte curto deixaria o topo da flor reto.
   for (int k = 0; k < uCoveredCount; ++k) {
     vec2 q = abs(at.xy - (uCovered[k].xy + uCovered[k].zw) * 0.5) - (uCovered[k].zw - uCovered[k].xy) * 0.5;
-    grain *= smoothstep(-0.01, 0.07, max(q.x, q.y) + 0.05 * (r6 - 0.5));
+    grain *= smoothstep(-0.01, 0.10, max(q.x, q.y) - 0.10 * r6);
   }
   if (grain < 0.12) {
     gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
@@ -970,7 +1246,7 @@ void main() {
     vColor = vec3(0.0);
     // Ainda juntos, os grãos somariam uma mancha preta.
     vAlpha = (uDark > 0.5 ? 0.40 : 0.060) * (0.45 + 0.55 * warm);
-    vAlpha *= uLook.x > 2.5 ? (uDark > 0.5 ? 0.35 : 0.16) : mix(uDark > 0.5 ? 0.30 : 0.0, 1.0, smoothstep(0.0, 0.5, age));
+    vAlpha *= climbs ? (uDark > 0.5 ? 0.35 : 0.16) : mix(uDark > 0.5 ? 0.30 : 0.0, 1.0, smoothstep(0.0, 0.5, age));
     // Sobre o monte não há placa onde a sombra caia.
     vAlpha *= smoothstep(0.02, 0.16, ground - at.y);
     grain *= 1.5;
@@ -1055,6 +1331,88 @@ void main() {
     stretch += min(abs(rush), 1.5);
   }
   putGrain(uStage.xy + at * uStage.z, uSize, grain, stretch, angle, r2 * 6.2831853);
+}
+"""
+
+        /** Cada foguete é um retângulo com o desenho feito por conta: v vai da cauda, em 0, ao nariz, em 1. */
+        const val METAL_VERTEX = """
+uniform vec2 uSize;
+uniform vec3 uStage;
+uniform vec4 uPlace[7];  // x, y da cauda, inclinação, comprimento
+uniform vec4 uPaint[7];
+out vec2 vAt;
+out vec2 vShade;
+out float vY;
+flat out vec4 vTint;
+flat out float vPixel;
+void main() {
+  int i = gl_VertexID / 6, k = gl_VertexID % 6;
+  vec2 corner = vec2(k == 1 || k == 2 || k == 4 ? 1.0 : 0.0, k == 2 || k == 4 || k == 5 ? 1.0 : 0.0);
+  vec4 r = uPlace[i];
+  vAt = mix(vec2(-0.75, -1.75), vec2(0.75, 1.10), corner);
+  vec2 along = vec2(sin(r.z), -cos(r.z)), across = vec2(cos(r.z), sin(r.z));
+  vec2 p = r.xy + (across * vAt.x + along * vAt.y) * r.w;
+  // A sombra cai na placa para baixo e para a direita, como a dos grãos.
+  vec2 drop = vec2(0.026, 0.050) / max(r.w, 1e-4);
+  vShade = vAt - vec2(dot(drop, across), dot(drop, along));
+  vY = p.y;
+  vTint = uPaint[i];
+  vPixel = 1.0 / max(r.w * uStage.z, 1e-3);
+  vec2 px = uStage.xy + p * uStage.z;
+  gl_Position = r.w <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
+}
+"""
+
+        const val METAL_FRAGMENT = """
+in vec2 vAt;
+in vec2 vShade;
+in float vY;
+flat in vec4 vTint;
+flat in float vPixel;
+uniform float uDark, uFloor;
+out vec4 oColor;
+const float WIDE = 0.120;
+float halfWidth(float v) {
+  float s = clamp((v - 0.62) / 0.38, 0.0, 1.0);
+  return WIDE * (1.0 - pow(s, 1.9)) * (v < 0.0 ? 0.72 : 1.0);
+}
+float fin(float v) { return WIDE + 0.13 * (1.0 - smoothstep(-0.10, 0.30, v)); }
+// 1 abaixo de edge, com a beirada de largura soft.
+float below(float edge, float soft, float v) { return 1.0 - smoothstep(edge - soft, edge + soft, v); }
+// Corpo, aletas e vareta.
+vec3 parts(vec2 p, float soft) {
+  float u = abs(p.x);
+  float body = below(halfWidth(p.y), soft, u) * (1.0 - below(-0.05, soft, p.y)) * below(1.0, soft, p.y);
+  float fins = below(fin(p.y), soft, u) * (1.0 - below(-0.13, soft, p.y - 0.35 * (u - WIDE))) * below(0.30, soft, p.y);
+  float stick = below(0.022, soft, u) * below(0.025, 0.025, p.y);
+  return vec3(body, fins, stick);
+}
+void main() {
+  float soft = max(vPixel * 0.75, 0.004);
+  vec3 p = parts(vAt, soft), q = parts(vShade, 0.05);
+  float shade = max(q.x, max(q.y, q.z * 0.5)) * (uDark > 0.5 ? 0.55 : 0.26);
+  float n = clamp(vAt.x / max(halfWidth(vAt.y), 0.01), -1.0, 1.0);
+  // Alumínio escovado: claro à esquerda, onde está a lâmpada, e um reflexo fino que corre pelo corpo.
+  float brushed = fract(sin(floor(vAt.y * 90.0) * 12.9898) * 43758.5453) - 0.5;
+  float bulge = 0.30 + 0.62 * sqrt(max(0.0, 1.0 - n * n)) - 0.26 * n + 0.05 * brushed;
+  float shine = exp(-(n + 0.38) * (n + 0.38) * 26.0) * 0.55 + exp(-(n - 0.80) * (n - 0.80) * 60.0) * 0.12;
+  vec3 steel = uDark > 0.5 ? vec3(0.300, 0.298, 0.290) : vec3(0.330, 0.345, 0.365);
+  float seam = below(0.008, 0.004, min(abs(vAt.y - 0.045), min(abs(vAt.y - 0.60), abs(vAt.y - 0.44))) - vPixel * 0.4);
+  vec3 body = steel * bulge + shine * vec3(0.62);
+  // Entre as duas emendas de cima há uma cinta: em voo ela toma a cor da nota.
+  float belt = step(0.44, vAt.y) * step(vAt.y, 0.60);
+  body = mix(body, body * 0.72, belt);
+  body = mix(body, vTint.rgb * (0.45 + 0.75 * bulge) + shine * 0.3, belt * vTint.a);
+  body *= 1.0 - 0.55 * seam;
+  vec3 fins = steel * (vAt.x < 0.0 ? 0.82 : 0.48);
+  vec3 stick = steel * (0.42 + 0.25 * below(0.0, 0.02, vAt.x));
+  vec4 color = vec4(0.0, 0.0, 0.0, shade);
+  color = mix(color, vec4(stick, 1.0), p.z);
+  color = mix(color, vec4(fins, 1.0), p.y);
+  color = mix(color, vec4(body, 1.0), p.x);
+  // Embaixo do monte não há nada: a ponta enterrada não pode aparecer nos controles.
+  color *= step(vY, uFloor);
+  oColor = vec4(color.a > 0.0 ? toScreen(color.rgb / color.a, gl_FragCoord.xy) * color.a : vec3(0.0), color.a);
 }
 """
 
