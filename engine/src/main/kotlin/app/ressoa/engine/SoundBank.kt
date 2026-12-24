@@ -86,7 +86,7 @@ class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : Ins
         val toy = synchronized(sounds) { toys[id] }
         return when {
             toy != null -> ToyTimbre.instrument(toy, shape)
-            kit != null && kit in RECORDED -> library.kit(id, SynthKits.extras(kit), shape = shape)
+            kit != null && kit.recorded -> library.kit(id, SynthKits.extras(kit), shape = shape)
             kit != null -> Instrument.kit(SynthKits[kit], shape)
             Timbres[id]?.sampled == true -> library.instrument(id, shape = shape)
             else -> Instrument.synth(SynthTimbres[id] ?: SynthTimbres.neutral, shape)
@@ -95,7 +95,7 @@ class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : Ins
 
     companion object {
         /** Baterias gravadas; as outras são de síntese. */
-        val RECORDED = setOf(Kit.ACOUSTIC, Kit.BRAZIL, Kit.ORCHESTRA)
+        val RECORDED = Kit.entries.filter { it.recorded }.toSet()
     }
 }
 

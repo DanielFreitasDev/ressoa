@@ -1,6 +1,7 @@
 package app.ressoa.engine
 
 import app.ressoa.theory.Chord
+import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
@@ -33,6 +34,9 @@ class SongScore internal constructor(val song: Song, notes: IntArray, private va
     /** Tem bumbo na bateria: a batida vem dele, e não do que se mede no som. */
     val hasKicks: Boolean
 
+    /** O bumbo é de bateria eletrônica: música de pista. O de uma orquestra marca o ápice, mas não pede caixa de som. */
+    val isClub: Boolean
+
     private val chordTicks = IntArray(song.chords.size) { song.chords[it].tick }
 
     init {
@@ -41,6 +45,7 @@ class SongScore internal constructor(val song: Song, notes: IntArray, private va
         order.sort()
         var longest = 0
         var kicks = false
+        var club = false
         for (i in 0 until size) {
             val at = order[i].toInt() * 5
             start[i] = notes[at]
@@ -49,10 +54,14 @@ class SongScore internal constructor(val song: Song, notes: IntArray, private va
             pitch[i] = notes[at + 3]
             velocity[i] = notes[at + 4] / 127f
             longest = maxOf(longest, notes[at + 1])
-            if (roles[track[i]] == Role.DRUMS && pitch[i] in KICKS) kicks = true
+            if (roles[track[i]] == Role.DRUMS && pitch[i] in KICKS) {
+                kicks = true
+                club = club || Kit.byId(song.tracks[track[i]].timbre)?.recorded == false
+            }
         }
         this.longest = longest
         hasKicks = kicks
+        isClub = club
         val lead = LEADS.firstOrNull { role -> song.tracks.any { it.role == role && it.notes.isNotEmpty() } }
         melody = if (lead == null) IntArray(0) else (0 until size).filter { roles[track[it]] == lead }.toIntArray()
     }

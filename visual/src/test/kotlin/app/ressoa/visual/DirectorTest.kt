@@ -29,14 +29,14 @@ class DirectorTest {
     private val bar = Song.PPQ * 4
 
     /** A 120 batidas por minuto, um compasso dura 2 s. */
-    private fun score(id: String, vararg sections: Pair<SectionKind, Int>, kicks: Boolean = true): SongScore {
+    private fun score(id: String, vararg sections: Pair<SectionKind, Int>, kit: String? = "kit-909"): SongScore {
         var at = 0
         val marks = sections.map { (kind, bars) -> SectionMark(at, kind).also { at += bars * bar } }
         val song = Song(
             id = id, title = id, lengthTicks = at, tempos = listOf(TempoMark(0, 120.0)), sections = marks,
             tracks = listOfNotNull(
                 Track(Role.MELODY, "sine", List(at / bar) { Note(it * bar, bar / 2, 72, 90) }),
-                if (kicks) Track(Role.DRUMS, "kit-909", List(at / Song.PPQ) { Note(it * Song.PPQ, 120, 36, 100) }) else null,
+                kit?.let { Track(Role.DRUMS, it, List(at / Song.PPQ) { Note(it * Song.PPQ, 120, 36, 100) }) },
             ),
         )
         return SongCompiler.compile(song).score
@@ -59,10 +59,23 @@ class DirectorTest {
     @Test
     fun `sem bumbo o apice cresce devagar e nao chama o alto-falante`() {
         for (id in listOf("valsa", "noturno", "coral", "sonata", "estudo", "ária")) {
-            val scenes = EffectDirector.plan(score(id, *club, kicks = false))
+            val scenes = EffectDirector.plan(score(id, *club, kit = null))
             val strong = setOf(EffectId.SPEAKER, EffectId.FIREWORKS)
             assertTrue(scenes.none { it.cut || it.effect in strong }, "$id: ${scenes.map { it.effect }}")
         }
+    }
+
+    @Test
+    fun `bumbo de orquestra nao vira pista`() {
+        val seen = HashSet<EffectId>()
+        for (id in listOf("abertura", "galope", "marcha", "dança", "sinfonia", "ópera")) {
+            val score = score(id, *club, kit = "kit-orchestra")
+            assertTrue(score.hasKicks && !score.isClub)
+            val scenes = EffectDirector.plan(score)
+            assertTrue(scenes.none { it.cut || it.effect == EffectId.SPEAKER }, "$id: ${scenes.map { it.effect }}")
+            scenes.mapTo(seen) { it.effect }
+        }
+        assertTrue(EffectId.FIREWORKS in seen, "o ápice de orquestra ainda ganha fogos: $seen")
     }
 
     @Test

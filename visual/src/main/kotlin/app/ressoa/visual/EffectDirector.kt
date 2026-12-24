@@ -103,16 +103,19 @@ class EffectDirector {
         private val RISE = listOf(EffectId.SCOPE, EffectId.DUNES, EffectId.LISSAJOUS)
         private val PEAK = listOf(EffectId.SPEAKER, EffectId.SHAPES, EffectId.FIREWORKS, EffectId.PLATE)
 
+        /** O ápice de uma orquestra bate forte, mas em um bumbo de couro: um cone de caixa de som não combina com ele. */
+        private val GALA = listOf(EffectId.FIREWORKS, EffectId.SHAPES, EffectId.DUNES, EffectId.PLATE)
+
         /** O ápice de uma música sem bumbo cresce, não bate: um alto-falante de grave não combina com um piano. */
         private val SWELL = listOf(EffectId.DUNES, EffectId.SHAPES, EffectId.PLATE, EffectId.RIVER)
 
         /** O retrato leva este tempo para se completar, em segundos. */
         private const val PORTRAIT = 8f
 
-        private fun pool(kind: SectionKind, kicks: Boolean) = when (kind) {
+        private fun pool(kind: SectionKind, score: SongScore) = when (kind) {
             SectionKind.INTRO, SectionKind.BREAK, SectionKind.OUTRO -> CALM
             SectionKind.BUILD -> RISE
-            SectionKind.DROP -> if (kicks) PEAK else SWELL
+            SectionKind.DROP -> if (score.isClub) PEAK else if (score.hasKicks) GALA else SWELL
             else -> FLOW
         }
 
@@ -142,7 +145,7 @@ class EffectDirector {
             for ((i, spot) in spots.withIndex()) {
                 val (tick, kind) = spot
                 if (tick >= finale) break
-                // O corte seco é da pista. Em uma valsa ou em um piano, a cena do ápice chega aos poucos, na mesma hora.
+                // O corte seco é da pista. Em uma valsa ou em uma sinfonia, a cena do ápice chega aos poucos, na mesma hora.
                 val drop = kind == SectionKind.DROP
                 val previous = scenes.lastOrNull()
                 val now = map.seconds(tick)
@@ -151,11 +154,11 @@ class EffectDirector {
                 val next = spots.getOrNull(i + 1)
                 val brief = next != null && next.second == SectionKind.DROP && map.seconds(next.first) - now < SHORT / 2
                 if (previous != null && !drop && (soon || brief)) continue
-                val pool = pool(kind, score.hasKicks)
+                val pool = pool(kind, score)
                 val order = pool.indices.map { pool[(it + seed) % pool.size] }
                 val effect = order.filter { it != previous?.effect }.minBy { used[it] ?: 0 }
                 used[effect] = (used[effect] ?: 0) + 1
-                scenes += Scene(tick, effect, drop && score.hasKicks)
+                scenes += Scene(tick, effect, drop && score.isClub)
             }
             // Sem tempo de se mostrar antes do retrato, a última cena cede o lugar à anterior.
             while (scenes.size > 1 && map.seconds(finale) - map.seconds(scenes.last().tick) < SHORT / 2) scenes.removeLast()

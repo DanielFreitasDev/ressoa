@@ -162,6 +162,9 @@ enum class Kit(
     WAVES("kit-waves", "Só ondas", "Waves only"),
     ;
 
+    /** Gravada de peças de verdade, e não feita por síntese. */
+    val recorded: Boolean get() = this == ACOUSTIC || this == BRAZIL || this == ORCHESTRA
+
     companion object {
         fun byId(id: String): Kit? = entries.firstOrNull { it.id == id }
     }
