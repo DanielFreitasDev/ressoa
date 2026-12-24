@@ -162,7 +162,9 @@ private fun Instrument(
         DraftPanel(state, draft, glow, sizes.pads * 0.86f, onTempo, onToCreate, Modifier.height(sizes.strip + surface))
         return
     }
-    Box(Modifier.fillMaxWidth().height(sizes.strip)) {
+    // O nome do deslizante fica no alto da faixa dele: sem folga, encosta no risco das abas.
+    val breath = if (state.tab == NotesTab.THEREMIN) sizes.gap else 0.dp
+    Box(Modifier.padding(top = breath).fillMaxWidth().height(sizes.strip)) {
         val removed = state.removed
         when {
             removed != null -> RemovedStrip(state, removed)
@@ -183,7 +185,7 @@ private fun Instrument(
         }
         // Em uma tira de tela dividida, a linha da escala vale uma fileira da grade: o desenho dela vai para a faixa dos acordes.
         NotesTab.GRID -> if (!sizes.low) ScaleKey(state, onScale, Modifier.height(48.dp).padding(horizontal = 12.dp))
-        NotesTab.THEREMIN -> Spacer(Modifier.height(sizes.gap))
+        NotesTab.THEREMIN -> Unit
     }
 }
 
