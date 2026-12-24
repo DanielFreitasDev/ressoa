@@ -111,6 +111,21 @@ ao lado do custo em notas de seno puro medidas na mesma execução, que não mud
 | Pior caso: sete serras, distorção e vogal | 380 | 27,5% |
 | Música de 16 faixas com todos os efeitos ligados | 140 | 10,5% |
 
+### Erros de memória no motor
+
+Os 139 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 24/12/2026. Nenhum achou nada:
+
+| Ferramenta | O que procura |
+|---|---|
+| Valgrind | leitura de memória que ninguém preencheu ou que já foi devolvida |
+| AddressSanitizer e UndefinedBehaviorSanitizer | escrita fora do lugar e conta sem resultado definido |
+| RealtimeSanitizer (`RTSAN=1 tools/motor.sh`) | qualquer espera ou pedido de memória na thread do som |
+
+### Memória das gravações
+
+As gravações abertas ficam na memória sem compressão, com teto de 168 MB. `SampleRoomTest` abre, com os arquivos de verdade, cada uma das
+162 músicas e o piano inteiro por cima dela, como no "Tocar junto": nenhuma perde som, e o pior caso usa 167 MB.
+
 ## Músicas
 
 ### Conferência
@@ -177,3 +192,45 @@ Em milésimos de segundo, mediana e 95% dos quadros na placa da AMD, 23/12/2026:
 
 Quando um aparelho não acompanha a tela, o app baixa a qualidade sozinho. `QualityTest` simula dez minutos em um celular lento: no máximo
 0,21% dos quadros atrasam.
+
+### Clarões
+
+O pedido aceita no máximo 3 clarões fortes por segundo. `FlashTest` desenha os 12 efeitos na virada e no drop de "Motor a Mil", a música
+mais agitada do app: 175 BPM e até 7 bumbos por segundo. Ele divide a tela em 32 partes e conta um clarão quando um quarto delas clareia
+junto. O pior segundo de cada efeito, em 24/12/2026:
+
+| Efeito | Escuro | Claro |
+|---|---|---|
+| Cordas | 1 | 2 |
+| Placa, Osciloscópio, Água e Lissajous | 0 | 2 |
+| Formas e Fogos | 0 | 1 |
+| Alto-falante, Rio de notas, Aurora, Dunas e Constelação | 0 | 0 |
+| Troca automática de efeito no drop | 0 | 0 |
+
+A Placa clara também foi medida quadro a quadro com notas rápidas, em "Voo do Besouro": a luz média fica entre 0,37 e 0,54, e a maior
+diferença entre dois quadros é de 0,02.
+
+### Grãos
+
+`GrainReadingTest` pergunta à placa de vídeo o lugar de cada grão que ela leu. Nos 11 efeitos desenhados em OpenGL, nos dois temas, nenhum
+grão se perdeu, no computador e no emulador. O décimo segundo efeito, a Água, não usa grãos.
+
+### Memória de vídeo
+
+O emulador não informa quanta memória de vídeo o app usa. `VideoMemoryTest` soma o que cada efeito pede em 1440 x 3120:
+
+| Efeito | Memória |
+|---|---|
+| Alto-falante | 30,0 MB |
+| Constelação | 17,6 MB |
+| Dunas | 16,5 MB |
+| Placa | 11,1 MB |
+| Osciloscópio | 8,3 MB |
+| Lissajous | 7,3 MB |
+| Formas | 5,5 MB |
+| Rio de notas | 5,3 MB |
+| Cordas | 4,7 MB |
+| Aurora | 4,4 MB |
+| Fogos | 4,3 MB |
+
+O palco guarda no máximo três efeitos, e uma troca pede mais 34,3 MB enquanto dura. O pior caso fica abaixo de 100 MB.
