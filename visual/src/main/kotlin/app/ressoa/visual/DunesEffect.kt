@@ -89,6 +89,8 @@ class DunesEffect : GlEffect {
     private var travel = 0f
     private var sinceBirth = 0f
 
+    private val wrinkles = Wrinkles()
+
     private var wind = 0f
     private var gust = 0f
     private var beats = -1
@@ -180,6 +182,7 @@ class DunesEffect : GlEffect {
         if (fresh) settle(settings)
         listen(frame, settings, dt)
         blowWind(frame, settings, dt)
+        wrinkles.follow(frame, settings.reduced, dt)
         shape(settings, dt)
         upload()
         val first = fresh
@@ -296,8 +299,6 @@ class DunesEffect : GlEffect {
         }
     }
 
-    private fun paints(v: SoundVoice) = v.noise <= 0.5f && v.role != Role.DRUMS && v.level > 0.004f
-
     private fun add(column: Int, c: LinearColor, k: Float) {
         hue[column * 3] += c.r * k
         hue[column * 3 + 1] += c.g * k
@@ -309,9 +310,6 @@ class DunesEffect : GlEffect {
         val spread = if (away < 0f) REACH * 0.7f else REACH * 1.2f
         return v.level / strongest * exp(-(away / spread).pow(2))
     }
-
-    private fun columnOf(hz: Double) =
-        (PAD + (ln(hz / SoundFrame.BAND_LOW_HZ) / LN2 * 7.8 / SoundFrame.BANDS).coerceIn(0.0, 1.0) * PITCHES - 0.5).toFloat()
 
     /** O vento sopra com o volume e dá uma rajada em cada batida. Uma duna nova nasce quando a última já andou o bastante. */
     private fun blowWind(frame: SoundFrame, settings: StageSettings, dt: Float) {
@@ -437,6 +435,7 @@ class DunesEffect : GlEffect {
         bindRidges(raise)
         raise.set("uCoveredCount", space.coveredCount)
         raise.set4("uCovered", 4, space.covered)
+        raise.set4("uWrinkles", WRINKLES, wrinkles.places)
         raise.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         screen.draw()
     }
@@ -527,7 +526,49 @@ class DunesEffect : GlEffect {
         gl.deleteVertexArray(grainArray)
     }
 
+    /**
+     * A duna muda com o que soa junto, e notas repetidas depressa a deixariam parada: cada toque solta uma ruga fina, que nasce no alto da
+     * altura dela e corre pela areia.
+     */
+    internal class Wrinkles {
+        /** De cada ruga: lugar de lado, quanto já andou, altura de agora e força com que nasceu. */
+        val places = FloatArray(WRINKLES * 4)
+        private val notes = IntArray(WRINKLES) { -1 }
+        private var last = 0
+        private var since = 1f
+
+        fun follow(frame: SoundFrame, reduced: Boolean, dt: Float) {
+            since += dt
+            for (k in 0 until WRINKLES) {
+                val gone = min(1f, places[k * 4 + 1] / WRINKLE_REACH)
+                places[k * 4 + 1] += dt * WRINKLE_REACH / WRINKLE_LIFE
+                places[k * 4 + 2] = places[k * 4 + 3] * (1f - gone)
+            }
+            for (i in 0 until frame.voiceCount) {
+                val v = frame.voices[i]
+                // As notas de um acorde saem na mesma ruga.
+                if (since < WRINKLE_LIFE / WRINKLES) return
+                // Cada faixa conta as notas dela a partir do zero: sem o papel, duas de números iguais pareceriam uma.
+                val note = v.id * 16 + v.role.ordinal
+                if (v.tone || v.releasing || v.age > 0.06f || !paints(v) || note in notes) continue
+                last = (last + 1) % WRINKLES
+                notes[last] = note
+                places[last * 4] = (columnOf(v.hz) - PAD + 0.5f) / PITCHES
+                places[last * 4 + 1] = 0f
+                places[last * 4 + 2] = 0f
+                // Em notas corridas elas saem mais baixas: altas, uma atrás da outra, a duna inteira tremeria.
+                places[last * 4 + 3] = (if (reduced) 0.35f else 1f) * min(1f, 0.5f + 2f * since)
+                since = 0f
+            }
+        }
+    }
+
     private companion object {
+        fun paints(v: SoundVoice) = v.noise <= 0.5f && v.role != Role.DRUMS && v.level > 0.004f
+
+        fun columnOf(hz: Double) =
+            (PAD + (ln(hz / SoundFrame.BAND_LOW_HZ) / LN2 * 7.8 / SoundFrame.BANDS).coerceIn(0.0, 1.0) * PITCHES - 0.5).toFloat()
+
         const val DUNES = 14
 
         /** Colunas do espectro na tela, as que sobram de cada lado e o total. */
@@ -557,6 +598,11 @@ class DunesEffect : GlEffect {
         const val SPACING = 0.50f
         const val TALLEST = 0.30f
         const val TILT = 0.66f
+
+        /** Quantas rugas correm ao mesmo tempo, por quantos segundos e até onde. */
+        const val WRINKLES = 18
+        const val WRINKLE_LIFE = 1.5f
+        const val WRINKLE_REACH = 3.4f
         const val PERSPECTIVE = 0.17f
 
         /** O caminho andado volta a zero a cada tantos minutos de música: sem isso a conta do shader perderia precisão. */
@@ -632,6 +678,7 @@ in vec2 vUv;
 out vec4 oColor;
 uniform highp sampler2D uRidge;
 uniform vec3 uTouch;
+uniform vec4 uWrinkles[18];  // lugar de lado, quanto já andou, altura
 const float REPOSE = 0.95;  // a areia escorrega até esta inclinação
 const float MEET = 0.09;   // o quanto a areia enche o canto entre duas dunas
 // Quanto da altura cabe em `at`. De frente a duna acaba logo antes do texto; de lado ela precisa de mais chão, ou acabaria em um muro.
@@ -650,7 +697,7 @@ void main() {
   vec2 g = uvToGround(vUv), at = project(vec3(g, 0.0));
   float free_ = freeSpace(at);
   if (free_ < -0.35) { oColor = vec4(0.0); return; }
-  float h = 0.0, total = 1e-4;
+  float h = 0.0, total = 1e-4, climb = 0.0;
   vec3 tint = vec3(0.0);
   // Da mais velha, na frente, para a mais nova.
   for (int i = 1; i <= DUNES; ++i) {
@@ -666,11 +713,21 @@ void main() {
     float strayed = (noise2(vec2(d * 2.3 + uDunes[k].z, g.x * 0.9)) - 0.5) * 0.42;
     strayed += (noise2(vec2(d * 6.0, g.x * 3.0 + uDunes[k].z)) - 0.5) * 0.12;
     tint += duneAt(k, g.x + strayed).yzw * w;
+    climb += smoothstep(0.02, 0.12, -d) * w;
     total += w;
     // Onde duas dunas se encontram a areia escorre e enche o canto: a troca seca de uma para a outra seria um vinco reto na luz.
     float soft = min(MEET, min(h, here)) + 1e-5, meet = max(soft - abs(h - here), 0.0);
     h = max(h, here) + meet * meet / (4.0 * soft);
   }
+  float across = (column(g.x) * 176.0 - 24.0) / 128.0, wrinkle = 0.0;
+  for (int i = 0; i < 18; ++i) {
+    vec3 w = uWrinkles[i].xyz;
+    if (w.z <= 0.0) continue;
+    float aside = (across - w.x) / 0.30, behind = (g.y - uTop - w.y + aside * aside * 0.14) / 0.036;
+    wrinkle += w.z * exp(-aside * aside - behind * behind);
+  }
+  // Só na subida da duna: passando pela crista, ela a deixaria com dentes.
+  h += 0.080 * wrinkle * climb / total * smoothstep(0.03, 0.10, h);
   h *= roomFor(at + 0.10 * (noise2(at * 4.0) - 0.5));
   // O dedo afunda a areia e ela sobe em volta.
   vec2 d = g - ground(uTouch.xy);
