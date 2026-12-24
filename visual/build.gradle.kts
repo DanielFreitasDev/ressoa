@@ -1,5 +1,6 @@
 plugins {
     id("ressoa.kotlin-jvm")
+    `java-test-fixtures`
 }
 
 dependencies {

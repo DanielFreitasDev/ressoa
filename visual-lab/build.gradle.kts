@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.skiko.linux)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit4)
+    testImplementation(testFixtures(project(":visual")))
 }
 
 application {
