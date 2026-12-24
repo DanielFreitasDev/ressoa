@@ -735,7 +735,7 @@ vec3 paint(vec2 px) {
     float ring = 0.5 - 0.5 * cos(uRings.z * away);
     ring *= ring;
     ring *= ring;
-    amount += uRings.w * ring * ring * exp(-away * 0.40) * (0.55 + 0.45 * noise2(at * 2.3 + 40.0));
+    amount += uRings.w * ring * ring * exp(-away * 0.40) * (0.75 + 0.45 * noise2(at * 2.3 + 40.0));
   }
   amount *= free_;
 
@@ -762,11 +762,23 @@ vec3 paint(vec2 px) {
     float metal = clamp(0.75 + 2.6 * brushed, 0.25, 1.5);
     float core = thread * thread * thread;
     c += light * 0.52 * min(swell, 0.5) * still * (0.7 + 0.6 * brushed);
+    // A crista acende pela forma da onda, e não só pela altura: em música calma os anéis são baixos, e no metal escuro eles sumiriam.
+    float ridge = clamp(height / (force + 0.004), 0.0, 1.0);
+    // No alto dela corre um fio mais claro, com poucos pontos de largura em qualquer onda; do lado da luz ele brilha mais.
+    float wire = 1.0 - smoothstep(0.0, clamp(0.022 * tight / rules, 0.10, 0.75), sqrt(2.0 * (1.0 - ridge)));
+    ridge *= ridge;
+    ridge *= ridge;
+    float lamplit = 0.5 + 0.5 * dot(smooth_, lamp) / (length(smooth_) + 0.03);
+    ridge = ridge * (0.22 + 0.16 * tilt) * (0.85 + 0.9 * brushed)
+        + wire * (0.28 + 0.85 * lamplit) * clamp(0.9 + 2.0 * brushed, 0.4, 1.4) * sole;
+    // A onda forte já tem o brilho dela: somados, os dois virariam neon.
+    c += light * ridge * force / (0.02 + force) * still * mix(0.35, 1.0, alone) * (1.30 - 0.85 * smoothstep(0.12, 0.45, force));
     c += light * (0.090 * face * face + 0.120 * thread * metal) + mix(light, uGrain, 0.45) * 0.36 * core * metal;
-    float glow = 0.52 + 0.75 * thread - 0.30 * shade_ * power;
-    vec4 grains = bedLayer(below, uStage.w * 2.3, amount, hue, glow);
+    // Juntos demais os grãos mostrariam a malha dos sorteios: eles ganham presença no brilho, e não no número.
+    float glow = 1.60 + 0.45 * thread - 0.25 * shade_ * power;
+    vec4 grains = bedLayer(below, uStage.w * 2.3, min(amount * 1.15, 0.55), hue, glow);
     c = mix(c, grains.rgb, grains.a);
-    grains = bedLayer(mat2(0.82, 0.57, -0.57, 0.82) * below, uStage.w * 3.1, amount * 0.8, hue, glow);
+    grains = bedLayer(mat2(0.82, 0.57, -0.57, 0.82) * below, uStage.w * 3.1, min(amount, 0.45), hue, glow);
     c = mix(c, grains.rgb, grains.a);
     c = mix(c, light * 1.15 + 0.10, 0.80 * glint);
   } else {
