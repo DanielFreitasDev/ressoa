@@ -72,6 +72,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Captura que muda sozinha espera algo de fora do relógio do teste](docs/learning/gotcha-captura-que-varia.md): não aumente a tolerância.
 - [A foto da tela saía branca, ou com o quadro anterior](docs/learning/gotcha-foto-de-um-quadro-velho.md): force a pintura antes da foto.
 - [Uma classe inteira de testes de tela falha de vez em quando](docs/learning/gotcha-aviso-do-compose-preso.md): ande o relógio só com `pass`.
+- [Os toques ao acaso caíam fora do app](docs/learning/gotcha-toques-que-saem-do-app.md): fotografe a tela no meio de uma prova cega.
 - [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
 - [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.
 - [O leitor de som simulado do Robolectric não pula para um ponto](docs/learning/gotcha-leitor-simulado-nao-pula.md): estrague o código e veja o teste falhar.

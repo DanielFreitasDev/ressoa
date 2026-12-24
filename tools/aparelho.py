@@ -36,6 +36,8 @@ TELA = f"{APP}/app.ressoa.MainActivity"
 SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 
+AREAS = ("Frequência", "Notas", "Criar", "Músicas")
+
 falhas: list[str] = []
 
 
@@ -175,18 +177,39 @@ def quadros(segundos: float = 20.0) -> None:
 
 
 def acaso(eventos: int = 100_000) -> None:
+    """Em voltas de mil toques, cada uma em uma área, em pé ou deitado. O app fica preso na tela, sem a cortina do Android e sem os gestos
+    de sair: solto, o resto dos toques cairia neles. E reabre a cada volta: de Brincar só se sai segurando dois cantos por dois segundos."""
     adb("logcat", "-b", "all", "-c")
-    antes = memoria()
-    # Sem teclas do sistema nem de volume: a prova é o nosso app, e não o Android.
-    texto = sh(f"monkey -p {APP} --throttle 5 --pct-syskeys 0 --pct-anyevent 0 --pct-appswitch 1 --pct-majornav 0 "
-               f"--ignore-security-exceptions -s 20261223 {eventos} 2>&1")
-    m = re.search(r"Events injected: (\d+)", texto)
-    feitos = int(m.group(1)) if m else 0
-    confere(f"{eventos} toques ao acaso sem travar", feitos >= eventos and "CRASH" not in texto and "NOT RESPONDING" not in texto,
-            f"{feitos} feitos")
-    achadas = quedas()
-    confere("nenhuma queda no registro do Android", not achadas, "; ".join(achadas[:3]))
-    print(f"  memória: {antes} antes, {memoria()} depois")
+    sh("cmd statusbar collapse; cmd statusbar disable-for-setup true")
+    voltas, feitos, pesos = -(-eventos // 1000), 0, []
+    for volta in range(voltas):
+        sh(f"am force-stop {APP}")
+        abre()
+        area = AREAS[volta % len(AREAS)]
+        achou = espera(lambda: toque(area), 20, 1.0)
+        tarefa = re.search(rf"\* Task\{{\w+ #(\d+) [^\n]*:{re.escape(APP)} ", sh("dumpsys activity activities"))
+        if not achou or not tarefa:
+            print(f"  volta {volta + 1}: {area} não abriu", flush=True)
+            break
+        sh(f"settings put system accelerometer_rotation 0; settings put system user_rotation {volta // len(AREAS) % 2}")
+        sh(f"am task lock {tarefa.group(1)}")
+        # O sorteio muda a cada volta, mas é o mesmo em toda execução: uma queda se repete com o número da volta.
+        texto = sh(f"monkey -p {APP} --throttle 5 --pct-touch 60 --pct-motion 22 --pct-pinchzoom 3 --pct-trackball 2 --pct-nav 8 "
+                   f"--pct-majornav 5 --pct-syskeys 0 --pct-appswitch 0 --pct-flip 0 --pct-anyevent 0 "
+                   f"--ignore-security-exceptions -s {20261224 + volta} 1000 2>&1")
+        m = re.search(r"Events injected: (\d+)", texto)
+        feitos += int(m.group(1)) if m else 0
+        achadas = quedas()
+        if achadas or "CRASH" in texto or "NOT RESPONDING" in texto:
+            print(f"  volta {volta + 1}, em {area}: " + "; ".join(achadas[:3] or texto.splitlines()[-6:]), flush=True)
+            break
+        if volta % 10 == 9 or volta == voltas - 1:
+            pesos.append(memoria().get("PSS", 0))
+            print(f"  {feitos} toques, {pesos[-1]} MB", flush=True)
+    sh("am task lock stop; cmd statusbar disable-for-setup false")
+    sh("settings put system user_rotation 0")
+    confere(f"{eventos} toques ao acaso sem travar nem cair", feitos >= eventos and not quedas(), f"{feitos} feitos")
+    confere("memória até 400 MB", max(pesos, default=0) <= 400, f"até {max(pesos, default=0)} MB")
 
 
 def toca(minutos: int = 120) -> None:
