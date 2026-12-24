@@ -13,10 +13,10 @@
     <string name="invent">Inventar</string>
     <string name="vary">Variar</string>
     <string name="vary_group">Quatro parentes deste timbre</string>
-    <string name="undo">Desfazer</string>
-    <string name="save">Guardar</string>
+    <string name="timbre_undo">Desfazer</string>
+    <string name="timbre_save">Guardar</string>
     <string name="save_over">Trocar</string>
-    <string name="saved">Guardado</string>
+    <string name="timbre_saved">Guardado</string>
     <string name="save_name">Nome do timbre</string>
     <string name="save_cancel">Cancelar</string>
     <string name="mine">Meus</string>
@@ -35,7 +35,7 @@
     <string name="harmonic">Harmônico %1$d</string>
     <string name="harmonic_now">Harmônico %1$d: %2$d%%</string>
     <string name="envelope_let_go">solta a tecla</string>
-    <string name="semitones_short">%1$s semit.</string>
+    <string name="knob_semitones">%1$s semit.</string>
     <string name="octaves_short">%1$s oit.</string>
     <string name="unison_one">1 som</string>
     <string name="unison_many">%1$d sons</string>

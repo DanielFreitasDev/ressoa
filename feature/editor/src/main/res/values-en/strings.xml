@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="editor_title">Editor</string>
-    <string name="failed">This song could not be opened.</string>
+    <string name="edit_failed">This song could not be opened.</string>
     <string name="copy_title">%1$s (copy)</string>
-    <string name="undo">Undo</string>
-    <string name="redo">Redo</string>
-    <string name="play">Play</string>
-    <string name="pause">Pause</string>
+    <string name="edit_undo">Undo</string>
+    <string name="edit_redo">Redo</string>
+    <string name="edit_play">Play</string>
+    <string name="edit_pause">Pause</string>
     <string name="tape">Whole song</string>
     <string name="tape_place">Bar %1$d of %2$d</string>
 
@@ -55,7 +55,7 @@
     <string name="drums">Pieces</string>
     <string name="drums_all">Show all pieces</string>
     <string name="drums_less">Show only the pieces in use</string>
-    <string name="duplicate">Duplicate</string>
+    <string name="edit_duplicate">Duplicate</string>
     <string name="duplicate_spoken">Duplicate the bar at the needle</string>
     <string name="paste">Paste</string>
     <string name="paste_spoken">Paste at the needle</string>
@@ -87,7 +87,7 @@
     <string name="reader_previous_bar">Previous bar</string>
     <string name="reader_up">Up a semitone</string>
     <string name="reader_down">Down a semitone</string>
-    <string name="share">Share</string>
+    <string name="edit_share">Share</string>
     <string name="reader_later">Later</string>
     <string name="reader_earlier">Earlier</string>
     <string name="reader_longer">Longer</string>

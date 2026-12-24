@@ -62,7 +62,7 @@ internal fun knobText(knob: Knob, value: Float): String {
             knob == Knob.CUT -> String.format(locale, "%,d Hz", pretty(value))
             else -> String.format(locale, if (value < 10) "%.1f/s" else "%.0f/s", value)
         }
-        KnobUnit.SEMITONES -> stringResource(R.string.semitones_short, String.format(locale, "%.1f", value))
+        KnobUnit.SEMITONES -> stringResource(R.string.knob_semitones, String.format(locale, "%.1f", value))
         KnobUnit.OCTAVES -> stringResource(R.string.octaves_short, String.format(locale, if (knob.low < 0) "%+.1f" else "%.1f", value))
         KnobUnit.COPIES -> value.roundToInt().let {
             if (it == 1) stringResource(R.string.unison_one) else stringResource(R.string.unison_many, it)

@@ -5,8 +5,8 @@
     <string name="tab_library">My songs</string>
     <string name="compose">Compose</string>
     <string name="recompose">Redo parts</string>
-    <string name="undo">Back to the previous song</string>
-    <string name="redo">Forward to the next song</string>
+    <string name="song_before">Back to the previous song</string>
+    <string name="song_after">Forward to the next song</string>
     <string name="similar">Similar</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
@@ -18,7 +18,7 @@
     <string name="pause">Pause</string>
     <string name="previous">Previous song in the list</string>
     <string name="next">Next song in the list</string>
-    <string name="cancel">Close</string>
+    <string name="create_close">Close</string>
     <string name="done">Done</string>
     <string name="composing">Composing…</string>
     <string name="redoing">Redoing…</string>
@@ -40,7 +40,7 @@
     <string name="notes_title">The four notes</string>
     <string name="notes_piano">Keyboard</string>
     <string name="notes_type">Type</string>
-    <string name="notes_map">Keyboard octaves</string>
+    <string name="four_notes_map">Keyboard octaves</string>
     <string name="notes_hear">Hear the four notes</string>
     <string name="notes_hint_keys">Play 4 notes</string>
     <string name="notes_hint_type">Type a frequency</string>
@@ -52,11 +52,6 @@
     <string name="notes_hz">%1$s Hz</string>
     <string name="notes_erase">Erase</string>
     <string name="notes_next">Next</string>
-    <string name="layer_melody">Melody</string>
-    <string name="layer_chords">Chords</string>
-    <string name="layer_bass">Bass</string>
-    <string name="layer_drums">Drums</string>
-    <string name="layer_extras">Extras</string>
     <string name="layer_lock">Lock %1$s</string>
     <string name="layer_timbre">Change the %1$s sound</string>
     <string name="layers_hint">Lock what stays</string>

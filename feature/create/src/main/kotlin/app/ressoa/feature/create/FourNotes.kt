@@ -275,7 +275,7 @@ internal fun PickerControls(picker: NotePicker, sizes: PlateSizes, panel: Modifi
                 Column(body.padding(top = 10.dp)) {
                     val chosen = picker.picks.mapNotNullTo(HashSet()) { it?.midi }
                     PianoMap(
-                        piano, { glow.value }, stringResource(R.string.notes_map), Modifier.padding(horizontal = 20.dp),
+                        piano, { glow.value }, stringResource(R.string.four_notes_map), Modifier.padding(horizontal = 20.dp),
                         lit = { if (it in chosen) 1f else 0f },
                     )
                     val now = picker.picks.getOrNull(picker.sounding)?.midi
@@ -299,7 +299,7 @@ internal fun PickerControls(picker: NotePicker, sizes: PlateSizes, panel: Modifi
                         picker::hear, modifier, size,
                     )
                 },
-                right = { side -> PlateKey(stringResource(R.string.cancel), onClose, side, icon = RessoaIcons.Close) },
+                right = { side -> PlateKey(stringResource(R.string.create_close), onClose, side, icon = RessoaIcons.Close) },
             )
         }
     }

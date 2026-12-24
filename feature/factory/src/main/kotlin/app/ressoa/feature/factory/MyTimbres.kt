@@ -65,7 +65,7 @@ internal fun MyTimbres(
                     Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                     color = m.resting, style = RessoaType.material.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis,
                 )
-                QuietAction(stringResource(R.string.undo), RessoaIcons.Undo, state::restore)
+                QuietAction(stringResource(R.string.timbre_undo), RessoaIcons.Undo, state::restore)
             }
         }
         if (state.shelf.isEmpty()) {

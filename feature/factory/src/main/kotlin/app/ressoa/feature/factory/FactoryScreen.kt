@@ -228,7 +228,7 @@ private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -
             }
             BackHandler { onNaming(null) }
             key(naming) { PlateField(initial, stringResource(R.string.save_name), { text = it }, done, Modifier.weight(1f)) }
-            PlateKey(stringResource(if (naming.timbre == null && state.replaces(text)) R.string.save_over else R.string.save), done)
+            PlateKey(stringResource(if (naming.timbre == null && state.replaces(text)) R.string.save_over else R.string.timbre_save), done)
             PlateKey("", { onNaming(null) }, description = stringResource(R.string.save_cancel), icon = RessoaIcons.Close)
         } else {
             if (!bare) FitText(
@@ -236,9 +236,11 @@ private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -
                 Modifier.weight(1f).semantics { heading() }, smallest = 14.dp,
             )
             if (state.saved) {
-                QuietAction(stringResource(R.string.saved), RessoaIcons.Check, { onNaming(Naming()) }, bare = bare, tint = { m.resting })
+                QuietAction(
+                    stringResource(R.string.timbre_saved), RessoaIcons.Check, { onNaming(Naming()) }, bare = bare, tint = { m.resting },
+                )
             } else {
-                QuietAction(stringResource(R.string.save), RessoaIcons.Save, { onNaming(Naming()) }, bare = bare)
+                QuietAction(stringResource(R.string.timbre_save), RessoaIcons.Save, { onNaming(Naming()) }, bare = bare)
             }
         }
     }
@@ -330,7 +332,7 @@ private fun Disc(state: FactoryState, glow: FactoryGlow, size: Dp, modifier: Mod
 @Composable
 private fun DiscRow(
     state: FactoryState, glow: FactoryGlow, sizes: PlateSizes, disc: @Composable (Dp, Modifier) -> Unit, onList: () -> Unit,
-) = KeyGroup(R.string.invent, R.string.undo, R.string.vary, R.string.mine) {
+) = KeyGroup(R.string.invent, R.string.timbre_undo, R.string.vary, R.string.mine) {
     Row(
         Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap),
         verticalAlignment = Alignment.CenterVertically,
@@ -370,7 +372,7 @@ private fun InventKey(state: FactoryState, named: Boolean, modifier: Modifier) {
 
 @Composable
 private fun UndoKey(state: FactoryState, named: Boolean, modifier: Modifier) {
-    val name = stringResource(R.string.undo)
+    val name = stringResource(R.string.timbre_undo)
     PlateKey(if (named) name else "", state::undo, modifier, name, RessoaIcons.Undo, enabled = state.canUndo)
 }
 

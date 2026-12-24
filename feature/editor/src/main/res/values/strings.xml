@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="editor_title">Editor</string>
-    <string name="failed">Não deu para abrir esta música.</string>
+    <string name="edit_failed">Não deu para abrir esta música.</string>
     <string name="copy_title">%1$s (cópia)</string>
-    <string name="undo">Desfazer</string>
-    <string name="redo">Refazer</string>
-    <string name="play">Tocar</string>
-    <string name="pause">Pausar</string>
+    <string name="edit_undo">Desfazer</string>
+    <string name="edit_redo">Refazer</string>
+    <string name="edit_play">Tocar</string>
+    <string name="edit_pause">Pausar</string>
     <string name="tape">Música inteira</string>
     <string name="tape_place">Compasso %1$d de %2$d</string>
 
@@ -55,7 +55,7 @@
     <string name="drums">Peças</string>
     <string name="drums_all">Mostrar todas as peças</string>
     <string name="drums_less">Mostrar só as peças em uso</string>
-    <string name="duplicate">Duplicar</string>
+    <string name="edit_duplicate">Duplicar</string>
     <string name="duplicate_spoken">Duplicar o compasso da agulha</string>
     <string name="paste">Colar</string>
     <string name="paste_spoken">Colar onde a agulha está</string>
@@ -89,7 +89,7 @@
     <string name="reader_previous_bar">Compasso anterior</string>
     <string name="reader_up">Subir meio tom</string>
     <string name="reader_down">Descer meio tom</string>
-    <string name="share">Compartilhar</string>
+    <string name="edit_share">Compartilhar</string>
     <string name="reader_later">Mais tarde</string>
     <string name="reader_earlier">Mais cedo</string>
     <string name="reader_longer">Mais longa</string>

@@ -5,8 +5,8 @@
     <string name="tab_library">Minhas músicas</string>
     <string name="compose">Compor</string>
     <string name="recompose">Refazer</string>
-    <string name="undo">Voltar à música de antes</string>
-    <string name="redo">Avançar para a música seguinte</string>
+    <string name="song_before">Voltar à música de antes</string>
+    <string name="song_after">Avançar para a música seguinte</string>
     <string name="similar">Parecidas</string>
     <string name="save">Salvar</string>
     <string name="saved">Salva</string>
@@ -18,7 +18,7 @@
     <string name="pause">Pausar</string>
     <string name="previous">Música anterior da lista</string>
     <string name="next">Próxima música da lista</string>
-    <string name="cancel">Fechar</string>
+    <string name="create_close">Fechar</string>
     <string name="done">Pronto</string>
     <string name="composing">Compondo…</string>
     <string name="redoing">Refazendo…</string>
@@ -40,7 +40,7 @@
     <string name="notes_title">As quatro notas</string>
     <string name="notes_piano">Teclado</string>
     <string name="notes_type">Digitar</string>
-    <string name="notes_map">Oitavas do teclado</string>
+    <string name="four_notes_map">Oitavas do teclado</string>
     <string name="notes_hear">Ouvir as quatro notas</string>
     <string name="notes_hint_keys">Toque 4 notas</string>
     <string name="notes_hint_type">Digite uma frequência</string>
@@ -52,11 +52,6 @@
     <string name="notes_hz">%1$s Hz</string>
     <string name="notes_erase">Apagar</string>
     <string name="notes_next">Próxima</string>
-    <string name="layer_melody">Melodia</string>
-    <string name="layer_chords">Acordes</string>
-    <string name="layer_bass">Baixo</string>
-    <string name="layer_drums">Bateria</string>
-    <string name="layer_extras">Enfeites</string>
     <string name="layer_lock">Travar %1$s</string>
     <string name="layer_timbre">Trocar o timbre de %1$s</string>
     <string name="layers_hint">Trave o que fica</string>

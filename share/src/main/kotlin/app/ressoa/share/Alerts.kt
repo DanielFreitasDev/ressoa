@@ -67,7 +67,7 @@ internal fun outOfSight(): Boolean = ActivityManager.RunningAppProcessInfo().als
 
 /** O que dizer de um pedido terminado. No que deu certo e abre outra tela, como a lista de aplicativos, não há o que dizer. */
 internal fun ShareJob.news(words: Resources): String? = when (val end = phase) {
-    is Phase.Failed -> words.getString(if (end.noRoom) R.string.failed_room else R.string.failed)
+    is Phase.Failed -> words.getString(if (end.noRoom) R.string.failed_room else R.string.export_failed)
     is Phase.Ready -> when (goal) {
         Goal.Send, Goal.Wallpaper -> null
         Goal.Keep -> words.getString(R.string.kept, format.folder)

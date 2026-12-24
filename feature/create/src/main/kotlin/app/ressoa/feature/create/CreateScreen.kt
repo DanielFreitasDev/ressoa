@@ -250,7 +250,7 @@ private fun NameField(initial: String, onCancel: () -> Unit, onDone: (String) ->
         Alignment.CenterVertically,
     ) {
         PlateField(initial, stringResource(R.string.name_label), { name = it }, finish, Modifier.weight(1f))
-        QuietAction(stringResource(R.string.cancel), RessoaIcons.Close, onCancel, Modifier.heightIn(min = 48.dp), bare = true)
+        QuietAction(stringResource(R.string.create_close), RessoaIcons.Close, onCancel, Modifier.heightIn(min = 48.dp), bare = true)
         QuietAction(stringResource(R.string.done), RessoaIcons.Check, finish, Modifier.heightIn(min = 48.dp), bare = true)
     }
 }
@@ -367,8 +367,8 @@ private fun Transport(
             if (!inLibrary) {
                 Row(side, Arrangement.spacedBy(8.dp)) {
                     val half = Modifier.weight(1f).fillMaxHeight()
-                    PlateKey("", state::undo, half, stringResource(R.string.undo), RessoaIcons.Undo, enabled = state.canUndo)
-                    PlateKey("", state::redo, half, stringResource(R.string.redo), RessoaIcons.Redo, enabled = state.canRedo)
+                    PlateKey("", state::undo, half, stringResource(R.string.song_before), RessoaIcons.Undo, enabled = state.canUndo)
+                    PlateKey("", state::redo, half, stringResource(R.string.song_after), RessoaIcons.Redo, enabled = state.canRedo)
                 }
             }
         },

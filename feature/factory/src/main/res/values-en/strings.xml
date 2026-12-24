@@ -13,10 +13,10 @@
     <string name="invent">Invent</string>
     <string name="vary">Vary</string>
     <string name="vary_group">Four relatives of this sound</string>
-    <string name="undo">Undo</string>
-    <string name="save">Save</string>
+    <string name="timbre_undo">Undo</string>
+    <string name="timbre_save">Save</string>
     <string name="save_over">Replace</string>
-    <string name="saved">Saved</string>
+    <string name="timbre_saved">Saved</string>
     <string name="save_name">Sound name</string>
     <string name="save_cancel">Cancel</string>
     <string name="mine">Mine</string>
@@ -34,7 +34,7 @@
     <string name="harmonic">Harmonic %1$d</string>
     <string name="harmonic_now">Harmonic %1$d: %2$d%%</string>
     <string name="envelope_let_go">key released</string>
-    <string name="semitones_short">%1$s semit.</string>
+    <string name="knob_semitones">%1$s semit.</string>
     <string name="octaves_short">%1$s oct.</string>
     <string name="unison_one">1 voice</string>
     <string name="unison_many">%1$d voices</string>

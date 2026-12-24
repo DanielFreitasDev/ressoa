@@ -37,6 +37,7 @@ import app.ressoa.design.plateScroll
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.LayerGlyph
 import app.ressoa.sound.ui.layerMarks
+import app.ressoa.sound.ui.layerName
 import app.ressoa.sound.ui.timbreName
 import kotlin.math.roundToInt
 
@@ -110,14 +111,3 @@ private fun LockKey(on: Boolean, description: String, onChange: (Boolean) -> Uni
         tint = if (on) m.grain else m.resting,
     )
 }
-
-@Composable
-internal fun layerName(layer: Layer): String = stringResource(
-    when (layer) {
-        Layer.MELODY -> R.string.layer_melody
-        Layer.CHORDS -> R.string.layer_chords
-        Layer.BASS -> R.string.layer_bass
-        Layer.DRUMS -> R.string.layer_drums
-        Layer.EXTRAS -> R.string.layer_extras
-    },
-)

@@ -39,7 +39,7 @@
     <string name="send">Enviar</string>
     <string name="keep">Guardar</string>
     <string name="wallpaper">Usar como papel de parede</string>
-    <string name="cancel">Cancelar</string>
+    <string name="export_cancel">Cancelar</string>
     <string name="ringtone_title">Usar como toque</string>
     <string name="ringtone_call">Chamada</string>
     <string name="ringtone_notification">Notificação</string>
@@ -59,7 +59,7 @@
     <string name="working_leave">Pode sair do app: ele continua.</string>
     <string name="alerts_ask">Quer um aviso quando ficar pronto?</string>
     <string name="alerts_allow">Avisar</string>
-    <string name="failed">Não deu certo. Tente de novo.</string>
+    <string name="export_failed">Não deu certo. Tente de novo.</string>
     <string name="failed_room">Falta espaço no celular.</string>
     <string name="channel_export">Arquivos em preparo</string>
     <string name="channel_ready">Arquivos prontos</string>

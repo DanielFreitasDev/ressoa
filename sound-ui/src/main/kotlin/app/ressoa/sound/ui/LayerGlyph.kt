@@ -8,7 +8,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.ressoa.playback.Layer
 import app.ressoa.theory.Song
 
 /** As notas de uma camada em um trecho curto da música: começo, fim e altura, tudo de 0 a 1. */
@@ -30,6 +32,17 @@ fun layerMarks(song: Song, tracks: List<Int>, bars: Int = 2): LayerMarks {
         IntArray(shown.size) { shown[it].pitch },
     )
 }
+
+@Composable
+fun layerName(layer: Layer): String = stringResource(
+    when (layer) {
+        Layer.MELODY -> R.string.layer_melody
+        Layer.CHORDS -> R.string.layer_chords
+        Layer.BASS -> R.string.layer_bass
+        Layer.DRUMS -> R.string.layer_drums
+        Layer.EXTRAS -> R.string.layer_extras
+    },
+)
 
 /** Uma camada da música, pelas notas dela. Desligada, um risco corta o desenho. */
 @Composable

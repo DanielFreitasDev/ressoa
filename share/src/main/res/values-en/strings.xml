@@ -39,7 +39,7 @@
     <string name="send">Send</string>
     <string name="keep">Save</string>
     <string name="wallpaper">Use as wallpaper</string>
-    <string name="cancel">Cancel</string>
+    <string name="export_cancel">Cancel</string>
     <string name="ringtone_title">Use as ringtone</string>
     <string name="ringtone_call">Calls</string>
     <string name="ringtone_notification">Notifications</string>
@@ -59,7 +59,7 @@
     <string name="working_leave">You can leave the app: it keeps going.</string>
     <string name="alerts_ask">Want an alert when it is ready?</string>
     <string name="alerts_allow">Alert me</string>
-    <string name="failed">That did not work. Try again.</string>
+    <string name="export_failed">That did not work. Try again.</string>
     <string name="failed_room">The phone is out of space.</string>
     <string name="channel_export">Files being prepared</string>
     <string name="channel_ready">Finished files</string>

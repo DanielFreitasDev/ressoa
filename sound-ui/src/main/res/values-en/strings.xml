@@ -13,4 +13,9 @@
     <string name="timbres_use">Use</string>
     <string name="timbres_use_this">Use %1$s</string>
     <string name="timbres_hear">Listen</string>
+    <string name="layer_melody">Melody</string>
+    <string name="layer_chords">Chords</string>
+    <string name="layer_bass">Bass</string>
+    <string name="layer_drums">Drums</string>
+    <string name="layer_extras">Extras</string>
 </resources>

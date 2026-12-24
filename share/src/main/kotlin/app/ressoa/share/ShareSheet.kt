@@ -324,7 +324,8 @@ private fun Working(state: ShareState, job: ShareJob) {
         }
         if (!waiting) Text("$percent%", style = RessoaType.material.headlineMedium, color = m.grain)
     }
-    PlateKey(stringResource(R.string.cancel), { state.cancel(job) }, Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp))
+    val wide = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 52.dp)
+    PlateKey(stringResource(R.string.export_cancel), { state.cancel(job) }, wide)
     if (job.slow && state.alerts.unasked) AskAlerts(state.alerts)
 }
 

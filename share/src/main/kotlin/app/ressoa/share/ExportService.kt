@@ -88,7 +88,7 @@ class ExportService : Service() {
             .setContentIntent(share.alerts.screen(job))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, getString(R.string.cancel), cancel)
+            .addAction(0, getString(R.string.export_cancel), cancel)
             .build()
     }
 

@@ -126,7 +126,7 @@ fun EditorScreen(
 
 @Composable
 private fun Failed(modifier: Modifier) = Box(modifier.fillMaxWidth().padding(32.dp), Alignment.Center) {
-    Text(stringResource(R.string.failed), style = RessoaType.readout, color = Ressoa.material.resting, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.edit_failed), style = RessoaType.readout, color = Ressoa.material.resting, textAlign = TextAlign.Center)
 }
 
 /** Teclado físico. As teclas que um campo de texto ou um controle usa não chegam aqui. */
@@ -281,8 +281,8 @@ private fun LowTransport(state: EditorState, onSheet: (Sheet) -> Unit, disc: @Co
 
 @Composable
 private fun History(state: EditorState) {
-    HeaderButton(RessoaIcons.Undo, stringResource(R.string.undo), state.editor?.canUndo == true, state::undo)
-    HeaderButton(RessoaIcons.Redo, stringResource(R.string.redo), state.editor?.canRedo == true, state::redo)
+    HeaderButton(RessoaIcons.Undo, stringResource(R.string.edit_undo), state.editor?.canUndo == true, state::undo)
+    HeaderButton(RessoaIcons.Redo, stringResource(R.string.edit_redo), state.editor?.canRedo == true, state::redo)
 }
 
 @Composable
@@ -368,7 +368,7 @@ private fun Transport(
 
 @Composable
 private fun FourKeys(content: @Composable () -> Unit) =
-    KeyGroup(R.string.tracks, R.string.song, R.string.duplicate, R.string.paste, content = content)
+    KeyGroup(R.string.tracks, R.string.song, R.string.edit_duplicate, R.string.paste, content = content)
 
 /** As mesmas quatro teclas do celular em pé, em duas fileiras. */
 @Composable
@@ -405,7 +405,7 @@ private fun SongKey(onSheet: (Sheet) -> Unit, modifier: Modifier) =
 @Composable
 private fun DuplicateKey(state: EditorState, modifier: Modifier) =
     PlateKey(
-        stringResource(R.string.duplicate), state::duplicateBar, modifier, stringResource(R.string.duplicate_spoken),
+        stringResource(R.string.edit_duplicate), state::duplicateBar, modifier, stringResource(R.string.duplicate_spoken),
         RessoaIcons.Duplicate.ifRoom()
     )
 
@@ -422,6 +422,6 @@ private fun Disc(state: EditorState, glow: State<Color>, size: Dp, modifier: Mod
     val timbre = state.current?.timbre.orEmpty()
     PlayDisc(
         playing, remember(timbre) { TimbreShape.of(timbreWave(timbre)) }, glow,
-        stringResource(if (playing) R.string.pause else R.string.play), state.deck::toggle, modifier, size,
+        stringResource(if (playing) R.string.edit_pause else R.string.edit_play), state.deck::toggle, modifier, size,
     )
 }

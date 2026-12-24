@@ -47,11 +47,6 @@
     <string name="vary_kept">In My songs</string>
     <string name="vary_plain">variation</string>
     <string name="vary_name">%1$s (%2$s)</string>
-    <string name="layer_melody">Melody</string>
-    <string name="layer_chords">Chords</string>
-    <string name="layer_bass">Bass</string>
-    <string name="layer_drums">Drums</string>
-    <string name="layer_extras">Extras</string>
     <string name="tempo_speed">Speed</string>
     <string name="tempo_key">Key</string>
     <string name="tempo_section">Section</string>

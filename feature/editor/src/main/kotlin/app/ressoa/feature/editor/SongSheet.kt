@@ -56,7 +56,7 @@ internal fun SongSheet(state: EditorState, visible: Boolean, glow: State<Color>,
                 onDone = state::endDrag,
             )
             PlateKey(
-                stringResource(R.string.share), { onDismiss(); onShare(song) },
+                stringResource(R.string.edit_share), { onDismiss(); onShare(song) },
                 Modifier.fillMaxWidth().padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 16.dp).heightIn(min = 52.dp),
                 icon = RessoaIcons.Share,
             )

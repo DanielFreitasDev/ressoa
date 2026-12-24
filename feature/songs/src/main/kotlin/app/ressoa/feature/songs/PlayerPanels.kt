@@ -51,6 +51,7 @@ import app.ressoa.playback.Layer
 import app.ressoa.songs.CatalogSong
 import app.ressoa.sound.ui.LayerGlyph
 import app.ressoa.sound.ui.layerMarks
+import app.ressoa.sound.ui.layerName
 import app.ressoa.sound.ui.rememberMelody
 import app.ressoa.sound.ui.ticksIn
 import app.ressoa.theory.SectionKind
@@ -355,17 +356,6 @@ private fun ornamentName(ornament: Ornament): String = stringResource(
         Ornament.PASSING -> R.string.vary_passing
         Ornament.NEIGHBOR -> R.string.vary_neighbor
         Ornament.ARPEGGIO -> R.string.vary_arpeggio
-    },
-)
-
-@Composable
-private fun layerName(layer: Layer): String = stringResource(
-    when (layer) {
-        Layer.MELODY -> R.string.layer_melody
-        Layer.CHORDS -> R.string.layer_chords
-        Layer.BASS -> R.string.layer_bass
-        Layer.DRUMS -> R.string.layer_drums
-        Layer.EXTRAS -> R.string.layer_extras
     },
 )
 
