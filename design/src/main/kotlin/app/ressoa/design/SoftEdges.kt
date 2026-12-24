@@ -28,8 +28,11 @@ fun Modifier.plateScroll(state: ScrollState = rememberScrollState()): Modifier =
 /**
  * Apaga as beiradas em que ainda há o que rolar. Perto do fim a faixa se estreita junto com o que falta, senão uma sobra de um pixel de
  * arredondamento apagaria a última tecla.
+ *
+ * @param sharpTo até onde, em pixels a partir do alto, o fim da lista não esmaece: o pé de algo que precisa ser lido por inteiro.
  */
-fun Modifier.softEdges(state: ScrollableState): Modifier = fadingEnds(state, 28.dp, sideways = false)
+fun Modifier.softEdges(state: ScrollableState, sharpTo: () -> Float = { 0f }): Modifier =
+    fadingEnds(state, 28.dp, sideways = false, sharpTo)
 
 /** O mesmo para uma fileira que rola de lado. */
 fun Modifier.sideEdges(state: ScrollableState): Modifier = fadingEnds(state, 24.dp, sideways = true)
@@ -38,12 +41,12 @@ fun Modifier.sideEdges(state: ScrollableState): Modifier = fadingEnds(state, 24.
  * O conteúdo fica transparente, em vez de ganhar a cor da placa por cima: atrás dele pode haver metal escovado, que tem outro tom. A
  * transparência pede uma camada separada, que é só do tamanho da beirada: uma da lista inteira pesaria a cada quadro da rolagem.
  */
-private fun Modifier.fadingEnds(state: ScrollableState, reach: Dp, sideways: Boolean) = drawWithContent {
+private fun Modifier.fadingEnds(state: ScrollableState, reach: Dp, sideways: Boolean, sharpTo: () -> Float = { 0f }) = drawWithContent {
     val length = if (sideways) size.width else size.height
     val deepest = minOf(reach.toPx(), length / 4)
     // Em pixels inteiros: com a emenda no meio de um, apareceria um risco entre a beirada e o resto.
     val before = ceil(minOf(deepest, state.hiddenAbove()))
-    val after = ceil(minOf(deepest, state.hiddenBelow()))
+    val after = ceil(minOf(deepest, state.hiddenBelow(), length - sharpTo()).coerceAtLeast(0f))
     if (before == 0f && after == 0f) {
         drawContent()
         return@drawWithContent

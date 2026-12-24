@@ -51,8 +51,10 @@ class PlateSizes(
     room: Dp, font: Float,
     /** Celular deitado: não há altura para tudo, e o que for menos importante sai. */
     val short: Boolean = false,
-    /** Tela dividida com outro app: sobra só uma tira. O palco sai, e o que não couber rola entre o assunto da tela e o disco. */
+    /** Nem menores as peças cabem todas: o assunto da tela e o disco ficam no lugar, e o resto rola entre eles. */
     val low: Boolean = false,
+    /** Tela dividida com outro app: sobra só uma tira, e nela não há palco. */
+    val stageless: Boolean = low,
 ) {
     private val whole = if (short) 660.dp else 750.dp
     private val scale = (room / whole).coerceIn(0.80f, 1.25f)
@@ -69,6 +71,9 @@ class PlateSizes(
     /** O disco e o que fica dos lados dele. Só no celular deitado encolhe: são duas fileiras de teclas, e o dedo é o mesmo. */
     val pads = 88.dp * if (short && !low) scale else maxOf(scale, 1f)
     val gap = 6.dp * scale
+
+    /** A altura de tudo empilhado. */
+    internal val stack = number + note + tabs + strip + wheel + pads + gap * 3
 
     /** Metade de uma tela dividida em pé: há palco, mas pouco. */
     val tight = !short && room < 520.dp
@@ -89,7 +94,8 @@ fun isLow(height: Dp, font: Float): Boolean = height < 220.dp + 100.dp * font
  *
  * Girar ou dividir a tela muda os dois de lugar sem recriar nenhum: o que se digitava, a gaveta aberta e a rolagem continuam.
  *
- * @param fitsLow os controles sabem se arrumar em [PlateSizes.low]. Sem isso, em uma tira muito baixa eles rolam por inteiro.
+ * @param fitsLow os controles sabem se arrumar em [PlateSizes.low]. Sem isso, em uma tira muito baixa eles rolam por inteiro, e deitados
+ * cada tela decide o que cede.
  */
 @Composable
 fun StageFrame(
@@ -108,6 +114,9 @@ fun StageFrame(
         if (isWide(width, height)) {
             // No tablet sobra altura: a areia continua por cima dos controles, como em pé.
             val tall = height >= 560.dp
+            val room = maxOf(height * 1.9f, 520.dp)
+            // Com letra grande, a pilha passa da altura do celular deitado. Quem cedia eram as teclas, até virarem riscos.
+            val low = !tall && fitsLow && PlateSizes(room, font, short = true).stack > height + GIVE
             Row(Modifier.fillMaxSize()) {
                 movedStage(Modifier.weight(1f).fillMaxHeight())
                 Controls(
@@ -115,7 +124,7 @@ fun StageFrame(
                         .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
                 ) {
                     movedControls(
-                        PlateSizes(maxOf(height * 1.9f, 520.dp), font, short = !tall),
+                        PlateSizes(room, font, short = !tall, low = low, stageless = false),
                         if (tall) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
                     )
                 }
@@ -141,6 +150,9 @@ fun StageFrame(
 
 /** A altura em que os controles de uma área ainda se arrumam sozinhos. */
 private val ROLLED = 260.dp
+
+/** Quanto as teclas podem ceder deitadas e ainda ficar do tamanho do dedo. */
+private val GIVE = 8.dp
 
 @Composable
 private fun Controls(modifier: Modifier, content: @Composable () -> Unit) =

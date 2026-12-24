@@ -37,8 +37,18 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.ressoa.visual.android.LocalStage
+import app.ressoa.visual.android.StageEdge
+import app.ressoa.visual.android.stageClear
 
 data class AreaTab(val label: String, val icon: ImageVector)
+
+/** O que o app toma da janela em volta de cada área: o alto e a barra das áreas, embaixo ou de lado. */
+object ShellSizes {
+    val top = 52.dp
+    val bottom = 58.dp
+    val side = 84.dp
+}
 
 /**
  * As áreas do app, gravadas na placa. O marcador corre de uma para outra com mola e toma a cor da nota que está soando.
@@ -77,17 +87,23 @@ fun AreaBar(
     val labels = tabs.map { it.label }
     if (vertical) {
         Column(
-            modifier.width(84.dp).fillMaxHeight().selectableGroup().drawBehind {
-                val step = size.height / tabs.size
-                val y = step * (at + 0.5f)
-                drawLine(
-                    accent.value, Offset(2.dp.toPx(), y - 14.dp.toPx()), Offset(2.dp.toPx(), y + 14.dp.toPx()),
-                    3.dp.toPx(), StrokeCap.Round,
-                )
-            },
-        ) { content(Modifier.weight(1f).fillMaxWidth(), letterFor(labels, 84.dp - SIDE * 2)) }
+            modifier
+                // De lado, ela fica por cima do palco, e a areia passaria por trás dos nomes.
+                .stageClear(LocalStage.current, StageEdge.START, StageEdge.TOP, StageEdge.BOTTOM)
+                .width(ShellSizes.side)
+                .fillMaxHeight()
+                .selectableGroup()
+                .drawBehind {
+                    val step = size.height / tabs.size
+                    val y = step * (at + 0.5f)
+                    drawLine(
+                        accent.value, Offset(2.dp.toPx(), y - 14.dp.toPx()), Offset(2.dp.toPx(), y + 14.dp.toPx()),
+                        3.dp.toPx(), StrokeCap.Round,
+                    )
+                },
+        ) { content(Modifier.weight(1f).fillMaxWidth(), letterFor(labels, ShellSizes.side - SIDE * 2)) }
     } else {
-        BoxWithConstraints(modifier.fillMaxWidth().height(58.dp)) {
+        BoxWithConstraints(modifier.fillMaxWidth().height(ShellSizes.bottom)) {
             val letter = letterFor(labels, maxWidth / tabs.size - SIDE * 2)
             Row(
                 Modifier.fillMaxSize().selectableGroup().drawBehind {
