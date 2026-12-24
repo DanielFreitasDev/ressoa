@@ -16,6 +16,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
@@ -769,8 +770,8 @@ class FireworksEffect : GlEffect {
         val r = best ?: return
         r.flying = true
         r.clock = 0f
-        // A nota tocada na hora não avisa antes: o foguete corre até a flor que já abriu.
-        r.span = max(ahead, 0.30f)
+        // A nota tocada na hora não avisa antes: o foguete risca o céu em poucos quadros, enquanto a flor ainda é um botão na ponta dele.
+        r.span = max(ahead, 0.06f)
         r.fade = 1f
         r.target = b
         r.fromX = at(r)
@@ -824,13 +825,16 @@ class FireworksEffect : GlEffect {
             if (r.flying) {
                 val u = (r.clock / r.span).coerceIn(0f, 1f)
                 val left = 1f - u
-                x = r.fromX + (r.toX - r.fromX) * u
-                val rise = r.toY - r.fromY
+                // Quem chega ao meio da flor é o nariz, e não a cauda.
+                val rise = min(0f, r.toY + length - r.fromY)
                 // Parte de onde estava fincado, e o nariz vira para o rumo do voo.
-                y = r.fromY + rise * (1f - left * left) - length * STICK * left * left
                 val heading = atan2(r.toX - r.fromX, max(1e-3f, -rise * 2f * max(left, 0.25f)))
                 angle = r.lean + (heading - r.lean) * smooth(u / 0.35f)
                 fade = r.fade * (1f - smooth((u - 0.82f) / 0.18f))
+                // Some encolhendo para o nariz, que é quem vira flor.
+                val gone = length * (1f - fade)
+                x = r.fromX + (r.toX - sin(angle) * length - r.fromX) * u + sin(angle) * gone
+                y = r.fromY + rise * (1f - left * left) - length * STICK * left * left - cos(angle) * gone
             } else {
                 val up = 1f - (1f - r.stand) * (1f - r.stand)
                 y = groundAt(x) - length * (STICK - (1f - up) * (STICK + 1.05f))
