@@ -51,3 +51,54 @@ tela cheia e deitada, e as músicas sem bateria. Cada efeito recebeu nota de 0 a
 
 Saíram também dois achados do modo automático. Uma dança com bumbo de orquestra já não recebe o cone de caixa de som, e o Fogos e as Formas
 passaram a aparecer nas músicas com bateria gravada.
+
+## 3ª rodada, 24/12/2026: os efeitos de novo, e as telas
+
+As três revisões voltaram aos 12 efeitos com músicas que ainda não tinham servido de teste. Uma quarta abriu, uma a uma, as fotos do
+emulador e as capturas de todas as telas. Nada impedia publicar, mas a lista do que valia melhorar foi corrigida inteira, e quem apontou
+olhou os efeitos de novo. As notas são do pior dos dois temas, antes e depois.
+
+| Efeito | Notas | O que se via | O que mudou |
+|---|---|---|---|
+| [Placa](rodada-3/placa.webp) | 8 / 7 / 8 → 9 / 8 / 9 | Em notas curtas, as linhas viravam traços soltos. O primeiro conserto fazia todos os grãos saltarem juntos, e a placa clara piscava. | A nota nova sai do centro como uma onda: cada grão troca de cor e de figura quando ela passa por ele. |
+| [Osciloscópio](rodada-3/osciloscopio.webp) | 8 / 9 / 9 | No rufo de uma música rápida, cada golpe trocava o desenho inteiro, e a tela clara piscava. | O traço ganhou peso: a mudança pequena segue rápida, e a grande leva o tempo dela. |
+| [Água](rodada-3/agua.webp) | 7 / 7 / 7 → 8 / 8 / 9 | No tema escuro, os anéis quase se confundiam com o fundo. | A crista de cada anel acende na cor da nota. |
+| [Alto-falante](rodada-3/alto-falante.webp) | 8 / 9 / 8 → 9 / 9 / 8 | Depois do som, a limalha ficava espalhada pelo cone. | Quem parou fora do lugar salta de volta ao anel. |
+| [Lissajous](rodada-3/lissajous.webp) | 9 / 8 / 8 → 9 / 8,5 / 8 | Com a música forte, a curva era cortada na borda. | A curva é medida a cada quadro e encolhe só o que falta para caber. |
+| [Cordas](rodada-3/cordas.webp) | 8 / 8,5 / 7,5 → 8 / 8,5 / 8 | No tema claro, a corda de uma nota fraca ficava cinza, e o rufo piscava. | Toda corda que soa tem um mínimo de cor, e ela fecha mais devagar. |
+| [Formas](rodada-3/formas.webp) | 8 / 8 / 7,5 → 8 / 8,5 / 8 | No tema claro, o pó das notas passadas virava mancha. | O pó some mais depressa, já durante a queda. |
+| [Fogos](rodada-3/fogos.webp) | 7,5 / 8 / 7,5 → 8,5 / 8,5 / 8 | A nota longa deixava o céu vazio enquanto ainda soava, e o repouso serviria a qualquer app. | A flor solta fagulhas até a nota acabar, e sete foguetes de metal esperam fincados na areia. |
+| [Rio de notas](rodada-3/rio.webp) | 9 / 9 / 7,5 → 9 / 9 / 9 | A nota longa saía da tela enquanto ainda soava. | O rio conta também as notas que começaram antes. |
+| Aurora | 9 / 9 / 8 | Nada a corrigir. | |
+| [Dunas](rodada-3/dunas.webp) | 8 / 8 / 7,5 → 8,5 / 9 / 8,5 | No tema claro, a areia sem cor pesava. Em notas rápidas, a duna mal se mexia. | A areia sem cor fica no tom do silêncio, e cada toque solta uma ruga que corre pela subida. |
+| Constelação | 9 / 9 / 9 | Nada a corrigir. | |
+| Troca automática | 9 / 9 / 9 | Nada a corrigir. | |
+
+### As telas
+
+Outra revisão abriu, uma a uma, 80 fotos do emulador e 982 capturas: dois temas, em pé e deitado, com a letra em 100% e 200%. Nada impedia
+publicar, e os doze pontos que incomodavam foram corrigidos. Os que mais mudam a tela:
+
+| Onde | O que se via | O que mudou |
+|---|---|---|
+| [Compartilhar deitado](rodada-3/telas-deitado.webp) | "Papel de parede" e "Usar como toque" ficavam fora da vista. | As miniaturas encolhem, e tudo cabe sem rolar. |
+| [Editor deitado](rodada-3/telas-deitado.webp) | A régua cortava a nota mais aguda, e a que soava podia sair da vista. | O rolo abre com as notas do trecho inteiras e segue a que soa. |
+| [Fábrica com letra grande](rodada-3/telas-em-pe.webp) | Nome minúsculo ao lado de um valor enorme. | O valor desce para baixo do nome. |
+| [Caixinha ainda sem medida](rodada-3/telas-em-pe.webp) | Só avisava que o grave não estava protegido. | Protege desde o começo, a partir de 69 Hz, e mostra a curva. |
+| Faixas que rolam, no tema claro | Um quadrado mais claro que o metal na ponta. | O próprio conteúdo some aos poucos. |
+| Régua da Frequência | Números encostados, como "800900". | O número sem folga não é escrito. |
+
+### Depois da rodada, com o app na mão
+
+Usar o app no emulador mostrou o que foto e laboratório não mostram. Tudo isto também foi corrigido, com um teste para cada caso:
+
+- Ao voltar do Editor ou da tela cheia, a areia ficava parada no ar, longe da corda ou do fio dela.
+- Com a imagem atrasada, a corda do Rio se desmanchava e o cone do Alto-falante parava de bater.
+- Em trecho cheio, um sólido de Formas sumia de uma vez.
+- Uma música pausada em Músicas continuava no palco de Criar, acima do nome de outra.
+- No Editor, a batida que a mão adiantou virava um risco quase invisível.
+- No vídeo compartilhado, o nome da música ficava por cima da figura.
+- Deitado, com letra grande, as teclas ficavam com 2 milímetros de altura. As capturas usavam mais espaço do que o app dá à tela; hoje usam
+  o tamanho real.
+
+Uma última conferência independente olhou de novo os efeitos que mudaram, nos dois temas. As notas ficaram entre 8 e 9,5.
