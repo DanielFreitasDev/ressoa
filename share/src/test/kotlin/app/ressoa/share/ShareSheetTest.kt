@@ -229,6 +229,20 @@ class ShareSheetTest {
     }
 
     @Test
+    fun `depois de salvar, a tecla diz que ja foi`() {
+        open()
+        state.format = ShareFormat.MIDI
+        tap("Salvar")
+        waitFor("salvar") { compose.waitForIdle(); state.of(song)?.phase is Phase.Ready }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Salvo").assertExists()
+        // Outro formato ainda não foi salvo.
+        state.format = ShareFormat.RESSOA
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Salvar").assertExists()
+    }
+
+    @Test
     fun `escolher MIDI e enviar abre a lista de aplicativos uma vez so`() {
         open()
         compose.onNodeWithText("MIDI").performClick()

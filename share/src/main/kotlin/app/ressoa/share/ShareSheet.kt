@@ -244,7 +244,11 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolea
                 PlateKey(stringResource(R.string.send), {
                     if (done?.goal == Goal.Send) send(context, state, done) else state.start(song, state.format, Goal.Send)
                 }, key, icon = RessoaIcons.Share)
-                PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
+                val kept = done?.goal == Goal.Keep
+                PlateKey(
+                    stringResource(if (kept) R.string.keep_done else R.string.keep), { state.start(song, state.format, Goal.Keep) }, key,
+                    icon = if (kept) RessoaIcons.Check else RessoaIcons.Save,
+                )
                 if (state.format == ShareFormat.PICTURE && tight) Wallpaper(state, song, Modifier.weight(1.6f).heightIn(min = least), true)
             }
             if (state.format != ShareFormat.PICTURE) {

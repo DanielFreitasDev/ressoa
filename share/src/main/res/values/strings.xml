@@ -38,6 +38,7 @@
     <string name="without_extras">enfeites</string>
     <string name="send">Enviar</string>
     <string name="keep">Salvar</string>
+    <string name="keep_done">Salvo</string>
     <string name="wallpaper">Usar como papel de parede</string>
     <string name="wallpaper_brief">Papel de parede</string>
     <string name="export_cancel">Cancelar</string>

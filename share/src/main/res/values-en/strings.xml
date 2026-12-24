@@ -38,6 +38,7 @@
     <string name="without_extras">extras</string>
     <string name="send">Send</string>
     <string name="keep">Save</string>
+    <string name="keep_done">Saved</string>
     <string name="wallpaper">Use as wallpaper</string>
     <string name="wallpaper_brief">Wallpaper</string>
     <string name="export_cancel">Cancel</string>
