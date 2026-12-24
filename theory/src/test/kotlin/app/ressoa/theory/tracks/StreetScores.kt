@@ -570,6 +570,8 @@ object StreetScores {
                 double("supersaw", ".... .... .. .... .... .. .... 1111 ..", semitones = 0, gain = -6f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter", "fx-sweep")
         },
+        // O sub sobe no drop para o grave não ceder com o resto da base, e o Final recua: o auge do grave fica no drop, não na despedida.
+        levels = mapOf(SectionKind.OUTRO to Level(-2.5f)),
         factPt = "No future bass o volume e o filtro dos acordes abrem e fecham sem parar: é por isso que eles pulsam.",
         factEn = "In future bass the chords keep opening and closing in volume and filter: that is why they pulse.",
     )

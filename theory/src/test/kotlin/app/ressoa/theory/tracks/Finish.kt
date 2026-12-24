@@ -150,14 +150,14 @@ private object Lifts {
         20 to "COUNTER synth-choir 4.0, COUNTER bell 6.0, BASS bass-round 6.0, SUB sub 1.5",
         21 to "REST -1.0, ARPEGGIO glass 1.5, BASS bass-wobble 1.5 2.4, DRUMS kit-909 2.5",
         22 to "COUNTER bass-pluck 6.0, COUNTER supersaw 1.0, COUNTER lead-sharp 1.5, ARPEGGIO string-pluck 1.0",
-        23 to "REST -1.5, HARMONY supersaw 0 3.6, COUNTER synth-choir 6.0, COUNTER bell 6.0, " +
+        23 to "REST -1.5, SUB sub 0 1.0, HARMONY supersaw 0 3.6, COUNTER synth-choir 6.0, COUNTER bell 6.0, " +
             "COUNTER supersaw 1.0, ARPEGGIO glass 2.0, BASS bass-reese 3.0",
         24 to "COUNTER synth-brass 2.5, ARPEGGIO chip-arp 1.5",
         25 to "COUNTER chip-lead 2.5, ARPEGGIO square 3.0, BASS bass-synthwave 1.0 2.6, REST -1.0",
         26 to "COUNTER fm-keys 4.0, COUNTER supersaw 1.5, BASS bass-synthwave 3.0, DRUMS kit-synthwave 1.0",
         27 to "COUNTER synth-choir 5.5, PAD pad-dark 2.0, ARPEGGIO mallet 2.0, DRUMS kit-brazil 1.5",
         28 to "COUNTER mallet 1.5, COUNTER synth-flute 3.0, BASS bass-slap-house 3.0 2.1, " +
-            "DRUMS kit-brazil 6.0 0, REST -1.5",
+            "DRUMS kit-brazil 6.0 0, REST -1.5, SUB sub 0 1.0",
         29 to "REST -0.8, BASS log-drum 0 2.0, COUNTER synth-flute 3.0, COUNTER log-drum 3.0",
         30 to "COUNTER synth-strings 2.5, COUNTER synth-flute 3.0, ARPEGGIO glass 3.0, DRUMS kit-brazil 13.0",
     )

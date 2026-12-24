@@ -582,6 +582,8 @@ object HouseScores {
                     gain = -9f, pan = -0.35f, delay = 0.35f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
+        // O sub sobe no drop para o grave não ceder com o resto da base, e o Final recua: o auge do grave fica no drop, não na despedida.
+        levels = mapOf(SectionKind.OUTRO to Level(-3.5f)),
         factPt = "O brazilian bass nasceu em Brasília em meados dos anos 2010: baixo gordo, 120 a 125 batidas por minuto.",
         factEn = "Brazilian bass was born in Brasília in the mid-2010s: a fat bass at 120 to 125 beats per minute.",
     )
