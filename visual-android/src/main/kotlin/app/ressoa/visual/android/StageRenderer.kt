@@ -55,6 +55,9 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     private var scheduled = false
     private var lastPresent = 0L
 
+    /** A interface já está na tela. Antes disso o palco só pinta a placa: montar os efeitos atrasaria o primeiro quadro dela. */
+    private var shown = false
+
     /** Escondida pela camada em AGSL e já com a cor da placa por baixo. */
     private var hidden = false
 
@@ -115,8 +118,25 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         effects.values.forEach { it.resize(width, height) }
         rest.forget()
         hidden = false
-        // O primeiro quadro sai já, sem esperar a tela: assim o app nunca abre em preto.
-        if (window != EGL14.EGL_NO_SURFACE) render(System.nanoTime() + 16_000_000L)
+        drawAtOnce()
+        schedule()
+    }
+
+    /** O primeiro quadro sai já, sem esperar a tela: assim o app nunca abre em preto. */
+    private fun drawAtOnce() {
+        if (window == EGL14.EGL_NO_SURFACE || width == 0) return
+        val soon = System.nanoTime() + 16_000_000L
+        if (shown) {
+            render(soon)
+        } else {
+            clearToPlate()
+            swap(soon)
+        }
+    }
+
+    /** A interface apareceu: a cena começa. */
+    fun start() = handler.post {
+        shown = true
         schedule()
     }
 
@@ -137,7 +157,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     /** Desenha um quadro e avisa quando ele estiver na tela. */
     fun drawNow(finished: () -> Unit) = handler.post {
-        if (window != EGL14.EGL_NO_SURFACE && width > 0) render(System.nanoTime() + 16_000_000L)
+        drawAtOnce()
         finished()
     }
 
@@ -171,7 +191,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     }
 
     private fun schedule() {
-        if (scheduled || window == EGL14.EGL_NO_SURFACE || width == 0) return
+        if (scheduled || !shown || window == EGL14.EGL_NO_SURFACE || width == 0) return
         if (controller.request.paused) {
             // Sem isto, a volta contaria a pausa inteira como um quadro lento e baixaria a qualidade.
             lastPresent = 0L
@@ -263,7 +283,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     /** A superfície precisa de algum conteúdo mesmo escondida: sem ele, o Android mostraria preto na abertura e na rotação. */
     private fun clearToPlate() {
-        val c = settings.theme.plate
+        val c = controller.request.theme.plate
         gl.bindFramebuffer(Gl.FRAMEBUFFER, 0)
         gl.clearColor(((c shr 16) and 0xFF) / 255f, ((c shr 8) and 0xFF) / 255f, (c and 0xFF) / 255f, 1f)
         gl.clear(Gl.COLOR_BUFFER_BIT)

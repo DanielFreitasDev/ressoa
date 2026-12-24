@@ -8,7 +8,7 @@ import android.view.SurfaceView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
@@ -18,9 +18,8 @@ import app.ressoa.visual.StageTheme
 @Composable
 fun Stage(controller: StageController, theme: StageTheme, reduced: Boolean, modifier: Modifier = Modifier) {
     val density = LocalDensity.current.density
-    LaunchedEffect(controller, theme, reduced, density) {
-        controller.update { it.copy(theme = theme, reduced = reduced, density = density) }
-    }
+    // Antes de a superfície nascer: ela já sai com a cor certa no primeiro quadro.
+    SideEffect { controller.update { it.copy(theme = theme, reduced = reduced, density = density) } }
     Box(modifier) {
         AndroidView(
             factory = { context -> StageView(context, controller) },
@@ -37,6 +36,11 @@ private class StageView(context: Context, controller: StageController) : Surface
     init {
         holder.addCallback(this)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.registerFrameCommitCallback { renderer.start() }
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
