@@ -100,6 +100,14 @@ class TracksTest {
     }
 
     @Test
+    fun `a bateria e a percussão são de síntese, nas 50`() {
+        val recorded = Tracks.entries.flatMap { entry ->
+            entry.song.tracks.filter { it.role == Role.DRUMS && Kit.byId(it.timbre)?.recorded != false }.map { "${entry.id}: ${it.timbre}" }
+        }
+        assertEquals(emptyList(), recorded)
+    }
+
+    @Test
     fun `nenhum tema se repete, nem transposto`() {
         val openings = songs.map { (_, song) ->
             // Ritmo e intervalos das 8 primeiras notas: é o que se assobia.
