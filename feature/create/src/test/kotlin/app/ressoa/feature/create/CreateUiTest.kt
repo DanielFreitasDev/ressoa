@@ -244,7 +244,7 @@ class CreateUiTest {
         app.state.lock(Layer.BASS, true)
         settle()
         val said = compose.onNodeWithText("Camadas").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
-        assertEquals("2 mudanças", said)
+        assertEquals("3 mudanças", said)
     }
 
     @Test

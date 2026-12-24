@@ -407,12 +407,12 @@ private fun Transport(
     )
 }
 
-/** Camadas da música aberta que estão caladas ou travadas: Compor obedece às travas mesmo com a aba delas fechada. */
+/** O que está mudado nas camadas da música aberta, contando cada uma calada e cada trava: Compor obedece às travas com a aba fechada. */
 @Composable
 private fun CreateState.heldLayers(): Int {
     val deck by deck.state.collectAsStateWithLifecycle()
     val song = song ?: return 0
-    return (deck.silent + locked).count { it.isIn(song) }
+    return deck.silent.count { it.isIn(song) } + locked.count { it.isIn(song) }
 }
 
 /** Sobrou alguma camada destravada para refazer, ou falta a melodia, que "Refazer" escreve de qualquer jeito. */
