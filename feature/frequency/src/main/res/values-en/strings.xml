@@ -57,6 +57,7 @@
     <string name="hint_speaker_low">%1$s can’t reach this bass: volume lowered</string>
     <string name="hint_high">Children can hear this: volume lowered</string>
     <string name="draw_save">Save</string>
+    <string name="draw_replace">Replace</string>
     <string name="draw_name">Wave %1$d</string>
     <string name="draw_name_label">Wave name</string>
     <string name="draw_cancel">Cancel</string>

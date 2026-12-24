@@ -97,9 +97,8 @@ class FrequencyShots {
             data.drawings.save("Sino da igreja", List(256) { i -> sin(i / 256f * 2 * PI).toFloat() * cos(i / 256f * 14 * PI).toFloat() })
         }
         val state = state()
-        shots.take("guardadas", settle = 1500, act = { runOnIdle { state.drawings.value.firstOrNull()?.let(state::setDrawing) } }) {
-            Screen(state)
-        }
+        val choose = { state.drawings.value.firstOrNull()?.let { state.setDrawing(it.points) } }
+        shots.take("guardadas", settle = 1500, act = { runOnIdle { choose() } }) { Screen(state) }
     }
 
     @Test

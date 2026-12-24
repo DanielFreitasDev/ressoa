@@ -284,7 +284,18 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         drawing = false
     }
 
-    fun setDrawing(saved: Drawing) = draw(saved.points)
+    /** O último desenho sem nome, que espera aqui enquanto a pessoa prova uma onda guardada. */
+    private var loose by mutableStateOf<List<Float>?>(null)
+
+    /** O desenho que não está entre os guardados, em [saved]: o que soa ou o que espera. */
+    fun unnamed(saved: List<Drawing>): List<Float>? =
+        listOfNotNull(voice.drawing, loose).firstOrNull { points -> saved.none { it.points == points } }
+
+    /** Põe um desenho pronto na onda. O que estava lá sem nome não se perde. */
+    fun setDrawing(points: List<Float>) {
+        loose = unnamed(drawings.value)
+        draw(points)
+    }
 
     /** Guarda a onda da prancheta. O mesmo nome troca a que já existe; outro nome cria mais uma. */
     fun saveDrawing(name: String) {

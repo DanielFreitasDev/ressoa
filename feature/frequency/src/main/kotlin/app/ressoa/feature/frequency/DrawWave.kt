@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.data.Drawing
 import app.ressoa.design.Material
 import app.ressoa.design.PlateField
 import app.ressoa.design.PlateKey
@@ -113,7 +114,10 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
     val saved by state.drawings.collectAsStateWithLifecycle()
     val same = remember(saved, points) { points.toList().let { now -> saved.firstOrNull { it.points == now } } }
     var naming by rememberSaveable { mutableStateOf(false) }
-    val suggested = stringResource(R.string.draw_name, saved.size + 1)
+    var deleted by remember { mutableStateOf<Drawing?>(null) }
+    // Um número livre: salvar com o nome de outra onda a trocaria. A que acabou de ser apagada volta com o nome que tinha.
+    val free = (1..saved.size + 1).map { stringResource(R.string.draw_name, it) }.first { name -> saved.none { it.isNamed(name) } }
+    val suggested = deleted?.takeIf { it.points == points.toList() }?.name ?: free
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Ao lado dos controles, em uma janela estreita, as três palavras não cabem.
         val word = if (maxWidth < 270.dp) "" else stringResource(R.string.draw_save)
@@ -130,17 +134,19 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
                 }
                 BackHandler { naming = false }
                 PlateField(name, stringResource(R.string.draw_name_label), { name = it }, save, Modifier.weight(1f))
-                PlateKey(word, save, description = stringResource(R.string.draw_save), icon = icon)
+                val does = stringResource(if (saved.any { it.isNamed(name.trim()) }) R.string.draw_replace else R.string.draw_save)
+                PlateKey(if (icon == null) does else "", save, description = does, icon = icon)
                 PlateKey("", { naming = false }, description = stringResource(R.string.draw_cancel), icon = RessoaIcons.Close)
             } else {
                 PlateKey(stringResource(R.string.draw_smooth), onSmooth)
                 if (same == null) {
                     PlateKey(word, { naming = true }, description = stringResource(R.string.draw_save), icon = icon)
                 } else {
-                    PlateKey(
-                        "", { state.deleteDrawing(same) }, description = stringResource(R.string.draw_delete, same.name),
-                        icon = RessoaIcons.Delete,
-                    )
+                    val delete = {
+                        deleted = same
+                        state.deleteDrawing(same)
+                    }
+                    PlateKey("", delete, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
                 }
                 Spacer(Modifier.weight(1f))
                 PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
@@ -148,6 +154,8 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
         }
     }
 }
+
+private fun Drawing.isNamed(text: String) = name.equals(text, ignoreCase = true)
 
 private fun DrawScope.drawBoard(m: Material, points: FloatArray, color: Color, path: Path) {
     val margin = MARGIN.toPx()

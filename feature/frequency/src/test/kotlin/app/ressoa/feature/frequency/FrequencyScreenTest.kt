@@ -188,6 +188,17 @@ class FrequencyScreenTest {
         compose.runOnIdle { assertEquals(432.0, state.tone.main.hz) }
     }
 
+    /** O banco responde de outra linha de execução: é preciso deixar o relógio do Android andar enquanto se espera. */
+    private fun waitForDrawings(count: Int) {
+        val limit = System.nanoTime() + 20_000_000_000
+        while (state.drawings.value.size != count) {
+            assertTrue(System.nanoTime() < limit, "há ${state.drawings.value.size} ondas guardadas, e não $count")
+            Thread.sleep(2)
+            ShadowLooper.idleMainLooper()
+        }
+        compose.waitForIdle()
+    }
+
     @Test
     fun `o nome da onda desenhada continua ao girar`() {
         compose.runOnIdle { state.startDrawing() }
@@ -196,17 +207,68 @@ class FrequencyScreenTest {
         resize(LYING)
         compose.onNodeWithText("Serra da vovó").assertExists()
         compose.onNodeWithText("Salvar").performClick()
-        // O banco responde de outra linha de execução: é preciso deixar o relógio do Android andar enquanto se espera.
-        val limit = System.nanoTime() + 20_000_000_000
-        while (state.drawings.value.isEmpty()) {
-            assertTrue(
-                System.nanoTime() < limit,
-                "não guardou; ainda pede o nome: ${compose.onAllNodesWithText("Serra da vovó").fetchSemanticsNodes().size}",
-            )
-            Thread.sleep(2)
-            ShadowLooper.idleMainLooper()
-        }
+        waitForDrawings(1)
         assertEquals("Serra da vovó", state.drawings.value.single().name)
+    }
+
+    /** Uma onda quadrada que fica em cima até o ponto [k]. */
+    private fun wave(k: Int) = List(FrequencyState.DRAWN_POINTS) { if (it < k) 1f else -1f }
+
+    @Test
+    fun `o nome sugerido nunca e o de outra onda, e escrever o de outra avisa que troca`() {
+        compose.runOnIdle { state.startDrawing() }
+        for (n in 1..2) {
+            compose.runOnIdle { state.draw(wave(n * 40)) }
+            compose.onNodeWithText("Salvar").performClick()
+            compose.onNodeWithText("Onda $n").assertExists()
+            compose.onNodeWithText("Salvar").performClick()
+            waitForDrawings(n)
+        }
+        compose.runOnIdle { state.deleteDrawing(state.drawings.value.single { it.name == "Onda 1" }) }
+        waitForDrawings(1)
+        compose.runOnIdle { state.draw(wave(120)) }
+        compose.onNodeWithText("Salvar").performClick()
+        compose.onNodeWithText("Onda 1").performTextReplacement("onda 2 ")
+        compose.onNodeWithText("Trocar").assertExists()
+        compose.onNodeWithText("onda 2 ").performTextReplacement("")
+        compose.onNodeWithText("Salvar").performClick()
+        waitForDrawings(2)
+        assertEquals(mapOf("Onda 1" to wave(120), "Onda 2" to wave(80)), state.drawings.value.associate { it.name to it.points })
+    }
+
+    @Test
+    fun `a onda apagada sem querer volta com o mesmo nome`() {
+        compose.runOnIdle {
+            state.startDrawing()
+            state.draw(wave(40))
+            state.saveDrawing("Serrote")
+        }
+        waitForDrawings(1)
+        key("Apagar Serrote").performClick()
+        waitForDrawings(0)
+        compose.onNodeWithText("Salvar").performClick()
+        compose.onNodeWithText("Serrote").assertExists()
+        compose.onNodeWithText("Salvar").performClick()
+        waitForDrawings(1)
+        assertEquals(wave(40), state.drawings.value.single { it.name == "Serrote" }.points)
+    }
+
+    @Test
+    fun `o desenho sem nome espera enquanto se prova uma onda guardada`() {
+        compose.runOnIdle {
+            state.startDrawing()
+            state.draw(wave(40))
+            state.saveDrawing("Serrote")
+        }
+        waitForDrawings(1)
+        compose.onNodeWithText("Sua onda").assertDoesNotExist()
+        compose.runOnIdle { state.draw(wave(90)) }
+        repeat(2) {
+            compose.onNodeWithText("Serrote").performSemanticsAction(SemanticsActions.OnClick)
+            compose.runOnIdle { assertEquals(wave(40), state.voice.drawing) }
+            compose.onNodeWithText("Sua onda").performSemanticsAction(SemanticsActions.OnClick)
+            compose.runOnIdle { assertEquals(wave(90), state.voice.drawing) }
+        }
     }
 
     @Test

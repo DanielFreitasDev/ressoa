@@ -57,6 +57,7 @@
     <string name="hint_speaker_low">%1$s não alcança este grave: volume menor</string>
     <string name="hint_high">Crianças ouvem este agudo: volume menor</string>
     <string name="draw_save">Salvar</string>
+    <string name="draw_replace">Trocar</string>
     <string name="draw_name">Onda %1$d</string>
     <string name="draw_name_label">Nome da onda</string>
     <string name="draw_cancel">Cancelar</string>
