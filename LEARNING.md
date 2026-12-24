@@ -21,6 +21,8 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Uma música de poucos segundos fechava o app](docs/learning/bug-musica-curta-derruba-o-app.md): teste com o que a pessoa grava, e não só com o catálogo.
 - [Uma tela mostrava a palavra de outra](docs/learning/bug-texto-de-uma-tela-em-outra.md): no app montado, nome repetido vira um recurso só.
 - [Um grão sem tamanho virava um quadradinho cinza](docs/learning/bug-grao-sem-tamanho.md): o que some encolhendo passa por zero.
+- [Uma faixa do celular era pulada de vez em quando](docs/learning/bug-fim-de-arquivo-contado-duas-vezes.md): teste que oscila pode ser defeito do app.
+- [Dois efeitos piscavam em um pedaço da tela, e a média não mostrava](docs/learning/bug-clarao-em-um-pedaco-da-tela.md): clarão se conta por região.
 
 ## Som e música
 
@@ -57,3 +59,4 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Uma classe inteira de testes de tela falha de vez em quando](docs/learning/gotcha-aviso-do-compose-preso.md): ande o relógio só com `pass`.
 - [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
 - [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.
+- [O leitor de som simulado do Robolectric não pula para um ponto](docs/learning/gotcha-leitor-simulado-nao-pula.md): estrague o código e veja o teste falhar.

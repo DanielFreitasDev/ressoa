@@ -56,7 +56,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `RepeatKey`, `PlateKey` | tecla que repete ao segurar; tecla comum, que pode ficar marcada |
 | `QuietAction` | ação de texto e ícone, sem moldura; `bare` esconde a palavra quando a letra grande não deixa lugar |
 | `PlateTabs`, `StripCell` | abas gravadas, que se estreitam antes de rolar e, rolando, deixam a próxima aparecer cortada; casa de uma faixa rolável, com desenho e nome |
-| `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom, `large` para tocar sem olhar |
+| `Fader` | ajuste contínuo, com trilho e cursor de metal; `center = true` para lados e tom, `large` para tocar sem olhar, `stacked` para o valor descer para uma segunda linha quando a letra é grande |
 | `PlayDisc`, `ShapeDisc` | o disco de tocar, na forma do timbre (`TimbreShape`); o mesmo metal com outro desenho no meio, como o de gravar |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
@@ -90,8 +90,9 @@ composição. É isso que mantém 120 quadros por segundo.
 
 ## Bordas de lista
 
-Toda lista que rola some aos poucos na beirada em que continua (`plateScroll`, `softEdges`). Perto do fim a faixa se estreita, para não
-apagar a última linha.
+Toda lista que rola some aos poucos na beirada em que continua (`plateScroll`, `softEdges`; de lado, `sideEdges`). O conteúdo fica
+transparente, e não coberto pela cor da placa: o metal atrás tem outro tom. Perto do fim a faixa se estreita, para não apagar a última
+linha.
 
 ## Movimento
 
