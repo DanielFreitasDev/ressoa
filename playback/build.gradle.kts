@@ -14,6 +14,10 @@ dependencies {
     testImplementation(libs.junit4)
     testImplementation(libs.serialization.json)
     testImplementation(project(":shots"))
+    androidTestImplementation(libs.kotlin.test)
+    androidTestImplementation(libs.test.core)
+    androidTestImplementation(libs.test.ext)
+    androidTestImplementation(libs.test.runner)
 }
 
 tasks.withType<Test>().configureEach {

@@ -9,6 +9,7 @@ import android.net.Uri
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.math.abs
 
 /**
  * Lê um arquivo de áudio em pedaços, com os decodificadores do próprio Android: MP3, M4A, FLAC, WAV e OGG. Trava enquanto espera o
@@ -38,9 +39,11 @@ internal class PcmReader(context: Context, uri: Uri) : AutoCloseable {
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
             seconds = format.getLong(MediaFormat.KEY_DURATION, 0) / 1_000_000.0
-            // Sem este pedido, FLAC e MP3 saem em 16 bits. Quem não souber entregar assim avisa no formato de saída.
-            format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
-            codec = MediaCodec.createDecoderByType(requireNotNull(format.getString(MediaFormat.KEY_MIME)))
+            val mime = requireNotNull(format.getString(MediaFormat.KEY_MIME))
+            // Sem este pedido, o MP3 sai em 16 bits. Quem não souber entregar assim avisa no formato de saída. De um WAV ou FLAC o Android
+            // já tira o som pronto, e ali o mesmo campo diz como ele está guardado: mudá-lo faria ler 16 bits como ponto flutuante.
+            if (mime != MediaFormat.MIMETYPE_AUDIO_RAW) format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
+            codec = MediaCodec.createDecoderByType(mime)
             try {
                 codec.configure(format, null, null, 0)
                 codec.start()
@@ -139,7 +142,11 @@ internal class Pcm(val rate: Int, private val channels: Int, private val encodin
                         (data.get(at).toInt() and 0xFF) or ((data.get(at + 1).toInt() and 0xFF) shl 8) or (data.get(at + 2).toInt() shl 16)
                         ) / 8_388_608f
                 AudioFormat.ENCODING_PCM_32BIT -> data.getInt(at) / 2_147_483_648f
-                else -> data.getFloat(at)
+                else -> {
+                    // Um arquivo estragado pode trazer infinito ou algo que nem número é, e um só deles calaria os filtros do motor.
+                    val v = data.getFloat(at)
+                    if (abs(v) < LOUDEST) v else 0f
+                }
             }
         }
         return FloatArray(frames * 2) { i ->
@@ -151,5 +158,10 @@ internal class Pcm(val rate: Int, private val channels: Int, private val encodin
                 else -> sample(frame, i % 2)
             }
         }
+    }
+
+    private companion object {
+        /** Muito acima do que qualquer gravação tem: o volume cheio é 1. */
+        const val LOUDEST = 100f
     }
 }

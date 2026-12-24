@@ -30,6 +30,12 @@ class PcmTest {
     }
 
     @Test
+    fun `numero estragado vira silencio`() {
+        val broken = bytes(16) { listOf(Float.NaN, Float.POSITIVE_INFINITY, -1e30f, -0.5f).forEach(::putFloat) }
+        assertSound(listOf(0f, 0f, 0f, -0.5f), Pcm(48_000, 2, AudioFormat.ENCODING_PCM_FLOAT).stereo(broken))
+    }
+
+    @Test
     fun `mono vai para os dois lados, e o canal do meio do cinema nao se perde`() {
         assertSound(listOf(0.5f, 0.5f), Pcm(44_100, 1, AudioFormat.ENCODING_PCM_FLOAT).stereo(bytes(4) { putFloat(0.5f) }))
         val six = bytes(24) { listOf(0.1f, 0.2f, 0.4f, 0f, 0f, 0f).forEach(::putFloat) }
