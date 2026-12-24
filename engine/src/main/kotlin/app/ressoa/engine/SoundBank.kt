@@ -14,7 +14,7 @@ import app.ressoa.theory.Timbres
  * Um som nasce no primeiro pedido e vive até o app fechar. Ele é pequeno, e mais de um motor pode estar usando o mesmo: um toca
  * enquanto outro exporta. O que pesa são as gravações, e delas quem cuida é a [SampleLibrary].
  */
-class SoundBank(source: SampleSource, maxBytes: Long = 192L * 1024 * 1024) : InstrumentBank {
+class SoundBank(source: SampleSource, maxBytes: Long = SampleLibrary.ROOM) : InstrumentBank {
     private val library = SampleLibrary(source, maxBytes)
     private val sounds = HashMap<String, Instrument>()
     private val toys = HashMap<String, ToyNote>()

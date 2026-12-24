@@ -27,7 +27,7 @@ data class Prepared(val noRoom: List<String>, val broken: List<String>) {
  *
  * Ler e abrir arquivos demora: chame fora da thread da interface.
  */
-class SampleLibrary(private val source: SampleSource, private val maxBytes: Long = 192L * 1024 * 1024) {
+class SampleLibrary(private val source: SampleSource, private val maxBytes: Long = ROOM) {
     private val instruments = mutableListOf<Instrument>()
     private var clock = 0L
 
@@ -177,8 +177,11 @@ class SampleLibrary(private val source: SampleSource, private val maxBytes: Long
     /** Três bytes por número. */
     private fun memory(frames: Int, channels: Int) = 3L * frames * channels
 
-    private companion object {
-        val json = Json { ignoreUnknownKeys = true }
+    companion object {
+        /** Cabe a música que mais usa gravações com o piano inteiro aberto por cima, e o app fica longe de pesar no celular. */
+        const val ROOM = 168L * 1024 * 1024
+
+        private val json = Json { ignoreUnknownKeys = true }
     }
 }
 

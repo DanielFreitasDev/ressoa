@@ -379,3 +379,8 @@ areia no gabarito da figura; a Aurora mantém os cordões. O desenho fica igual 
 Na abertura, o palco e a interface disputavam o processador e a placa de vídeo, e o palco desenhava por baixo da tela de abertura, sem que
 ninguém visse. Agora ele só pinta a cor da placa até a interface entregar o primeiro quadro, e aí a areia aparece. O motor de som faz o
 contrário: começa a se preparar antes da tela, porque ela precisa dele assim que nasce.
+
+## D90. Até 168 MB de gravações abertas
+Cada instrumento gravado fica na memória sem compressão, e só o piano inteiro ocupa 122 MB. O limite sai de uma conta sobre as 162
+músicas: a que mais usa gravações pede 90 MB, e a pior dupla de música e piano inteiro, a do "Tocar junto", pede 163 MB. Com 168 MB ninguém
+perde som, e o resto do app cabe com folga nos 400 MB. Quando falta espaço, sai primeiro a gravação que ninguém usa há mais tempo.
