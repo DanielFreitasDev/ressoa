@@ -21,6 +21,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Uma música de poucos segundos fechava o app](docs/learning/bug-musica-curta-derruba-o-app.md): teste com o que a pessoa grava, e não só com o catálogo.
 - [Uma tela mostrava a palavra de outra](docs/learning/bug-texto-de-uma-tela-em-outra.md): no app montado, nome repetido vira um recurso só.
 - [Um grão sem tamanho virava um quadradinho cinza](docs/learning/bug-grao-sem-tamanho.md): o que some encolhendo passa por zero.
+- [O Android recusava em silêncio o serviço que mantém a exportação viva](docs/learning/bug-exportacao-sem-protecao.md): leia os avisos do app no registro.
 - [Uma faixa do celular era pulada de vez em quando](docs/learning/bug-fim-de-arquivo-contado-duas-vezes.md): teste que oscila pode ser defeito do app.
 - [Dois efeitos piscavam em um pedaço da tela, e a média não mostrava](docs/learning/bug-clarao-em-um-pedaco-da-tela.md): clarão se conta por região.
 - [No emulador, um desenho lia os grãos de outro](docs/learning/bug-graos-zerados-no-emulador.md): todo desenho começa em zero.

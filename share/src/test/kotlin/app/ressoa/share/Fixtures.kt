@@ -1,6 +1,7 @@
 package app.ressoa.share
 
 import android.app.Application
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaFile
@@ -17,8 +18,6 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.theory.TrackSound
 import app.ressoa.visual.StageTheme
-import org.junit.Assume.assumeTrue
-import org.robolectric.shadows.ShadowLooper
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -29,6 +28,8 @@ import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.roundToInt
 import kotlin.test.assertTrue
+import org.junit.Assume.assumeTrue
+import org.robolectric.shadows.ShadowLooper
 
 internal val context: Application get() = ApplicationProvider.getApplicationContext()
 
@@ -72,6 +73,8 @@ internal fun waitFor(what: String, condition: () -> Boolean) {
     while (!condition()) {
         assertTrue(System.nanoTime() < limit, "não aconteceu: $what")
         Thread.sleep(2)
+        // No app quem avisa que um estado mudou é a tela do Compose, e aqui não há nenhuma.
+        Snapshot.sendApplyNotifications()
         ShadowLooper.idleMainLooper()
     }
 }

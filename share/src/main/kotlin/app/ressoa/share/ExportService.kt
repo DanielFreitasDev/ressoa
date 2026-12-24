@@ -1,5 +1,6 @@
 package app.ressoa.share
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -31,6 +32,7 @@ class ExportService : Service() {
     private val share get() = (application as ShareOwner).share
     private var watching: Job? = null
     private var lastStart = 0
+    private var inSight = false
     private val awake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ressoa:exportar") }
 
     private val current: ShareJob? get() = share.jobs.run { firstOrNull { it.phase == Phase.Working } ?: firstOrNull { it.active } }
@@ -44,15 +46,18 @@ class ExportService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(channel)
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION, notification(current), TYPE)
-        } catch (e: IllegalStateException) {
+            // O ServiceCompat apaga os tipos mais novos que a lista dele, e sem tipo o Android recusa o serviço.
+            startForeground(NOTIFICATION, notification(current), TYPE)
+            inSight = true
+        } catch (e: ForegroundServiceStartNotAllowedException) {
             // A pessoa saiu do app no mesmo instante: o arquivo segue, só que sem garantia de o Android esperar por ele.
             Log.w("Ressoa", "o Android não deixou o serviço ficar à vista", e)
         }
         if (!awake.isHeld) awake.acquire(LONGEST_MILLIS)
         watching = watching ?: scope.launch {
             snapshotFlow { current?.let { it to (it.progress * 100).toInt() } }.collect { now ->
-                if (now == null) stop() else manager.notify(NOTIFICATION, notification(now.first))
+                // Fora da vista o andamento seria um aviso comum: ninguém o tiraria da lista se o app acabasse no meio.
+                if (now == null) stop() else if (inSight) manager.notify(NOTIFICATION, notification(now.first))
             }
         }
         if (current == null) stop()
@@ -107,7 +112,7 @@ class ExportService : Service() {
         internal fun start(context: Context) {
             try {
                 context.startForegroundService(Intent(context, ExportService::class.java))
-            } catch (e: IllegalStateException) {
+            } catch (e: ForegroundServiceStartNotAllowedException) {
                 Log.w("Ressoa", "o arquivo vai ser feito sem o serviço", e)
             }
         }

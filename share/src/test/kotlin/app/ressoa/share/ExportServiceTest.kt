@@ -1,6 +1,7 @@
 package app.ressoa.share
 
 import android.app.Application
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
@@ -50,6 +51,7 @@ class ExportServiceTest {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING or ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, declared,
             "sem o tipo no manifesto, o Android derruba o app ao abrir o serviço",
         )
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING, controller.get().foregroundServiceType, "o tipo se perdeu")
         assertEquals("Arquivos em preparo", app.getSystemService(NotificationManager::class.java).notificationChannels.single().name)
         assertFalse(service.isStoppedBySelf)
 
@@ -58,6 +60,22 @@ class ExportServiceTest {
         waitFor("o serviço sair") { service.isStoppedBySelf }
         assertTrue(app.share.jobs.isEmpty())
         assertTrue(service.isForegroundStopped)
+        controller.destroy()
+    }
+
+    @Test
+    fun `sem licenca para ficar a vista, o arquivo sai e nenhum andamento fica preso na lista`() {
+        forgetFolders()
+        val job = app.share.start(tune(3), ShareFormat.AUDIO, Goal.Send)
+        waitFor("começar") { job.phase == Phase.Working }
+        val controller = Robolectric.buildService(ExportService::class.java, Intent(app, ExportService::class.java)).create()
+        val service = shadowOf(controller.get())
+        service.setThrowInStartForeground(ForegroundServiceStartNotAllowedException("a pessoa já tinha saído"))
+        controller.startCommand(0, 1)
+        app.gate.countDown()
+        waitFor("o serviço sair") { service.isStoppedBySelf }
+        assertTrue(job.phase is Phase.Ready)
+        assertTrue(app.getSystemService(NotificationManager::class.java).activeNotifications.isEmpty())
         controller.destroy()
     }
 }
