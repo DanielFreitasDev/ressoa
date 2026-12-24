@@ -611,8 +611,13 @@ vec3 paint(vec2 px) {
   float mixed = 1e-14;
   float height = 0.0;
   float swell = 0.0;
+  float hollow = 0.0;
   float pile = 0.0;
   float broad = 0.0;
+  float most = 0.0;
+  float whole = 1e-4;
+  float tight = 0.0;
+  float gone = 0.0;
   float top = 1e-6;
   float rules = 1e-6;
   // Perto do texto a água acalma: sobra só um resto da onda.
@@ -631,6 +636,10 @@ vec3 paint(vec2 px) {
     float fall = wave.x * reach * exp(-r * wave.w) / sqrt(1.0 + r / (0.20 + 0.50 * span));
     // Quem é mais forte neste ponto manda nele: a soma inteira de tantas ondas viraria escamas.
     float rule = pow(fall + 1e-3, uOrder);
+    most = max(most, fall);
+    whole += fall;
+    tight += k * rule;
+    gone += r * rule;
     top = max(top, rule);
     rules += rule;
     float own = fall * fall * rule;
@@ -659,7 +668,9 @@ vec3 paint(vec2 px) {
     // O grave é onda larga: além do fio de luz na crista, o dorso inteiro dela pega luz.
     float crest = 0.5 + 0.5 * s;
     crest *= crest;
-    swell += fall * (1.0 - smoothstep(14.0, 50.0, k)) * crest;
+    float wide = fall * (1.0 - smoothstep(14.0, 50.0, k));
+    swell += wide * crest;
+    hollow += wide * (0.5 - 0.5 * s);
     stir += fall;
     // A frente do primeiro anel varre o pó e o leva amontoado na borda.
     float edge = (r - wave.y) / 0.035;
@@ -674,6 +685,7 @@ vec3 paint(vec2 px) {
   bend /= top;
   height /= top;
   swell /= top;
+  hollow /= top;
   stir /= top;
   broad /= top * top;
   force = sqrt(force) / top;
@@ -706,7 +718,7 @@ vec3 paint(vec2 px) {
   float shrink = (1.0 - bend.x) * (1.0 - bend.z) - bend.y * bend.y;
   float gather = 1.09 / (0.09 + abs(shrink));
   // Onde duas ondas disputam o mesmo ponto o brilho se partiria em lascas: ele fica com quem manda sozinha.
-  float alone = mix(1.0, smoothstep(0.62, 0.95, top / rules), min(uOrder, 1.0));
+  float alone = mix(1.0, smoothstep(0.50, 0.95, top / rules), min(uOrder, 1.0));
   float thread = clamp((gather - 1.0) / 8.0, 0.0, 1.0) * mix(0.45, 1.0, alone);
   float shade_ = clamp(1.0 - gather, 0.0, 1.0);
   float brushed = brushedMetal(below, uStage.w) - 0.5;
@@ -727,15 +739,21 @@ vec3 paint(vec2 px) {
   }
   amount *= free_;
 
-  // Reflexo: um céu largo no alto à esquerda. A face virada para ele clareia e a outra escurece; onde as ondas se somam, a face chega
-  // à luminária e o brilho aparece inteiro, de borda seca. Onde se anulam, ele apaga.
-  float up = dot(slope, vec2(-0.45, -0.89));
+  // Reflexo: um céu largo no alto à esquerda. A face virada para ele clareia e a outra escurece.
+  vec2 lamp = vec2(-0.45, -0.89);
+  float up = dot(slope, lamp);
   float tilt = up / (0.16 + abs(up)) * mix(0.35, 1.0, still);
   float face = max(tilt, 0.0);
   float back = max(-tilt, 0.0);
-  float full = dot(smooth_, vec2(-0.45, -0.89)) / (force * still + 0.015) + min(wobble, 0.0);
   float power = force / (0.06 + force) * still;
-  float glint = smoothstep(0.84, 0.92, full) * power * (0.35 + 0.65 * smoothstep(0.86, 1.10, full)) * uShine * alone;
+  // A luminária é um fio: acende no meio da encosta, onde ela é mais íngreme, e afina até sumir conforme o anel vira de lado.
+  float toward = smoothstep(0.45, 1.0, dot(smooth_, lamp) / (length(smooth_) + 1e-4) + 0.5 * wobble);
+  // Onde outra onda chega o fio some aos poucos, antes de ela mandar no ponto: apagado só na divisa, ele acabaria em um corte.
+  float sole = smoothstep(0.55, 0.92, most / whole);
+  // Em onda larga a mesma parte da encosta é muito mais água: o fio tem um limite de largura na tela. No centro da onda não há encosta.
+  float band = min(0.01 + 0.21 * toward * toward * sole, 0.0055 * tight / rules);
+  sole *= smoothstep(0.03, 0.10, gone / rules);
+  float glint = (1.0 - smoothstep(band * 0.25, band, abs(height) / (force + 0.004))) * toward * power * still * uShine * sole;
 
   if (uDark > 0.5) {
     vec3 light = mix(uGrainResting, mix(uGrain, hue, 0.86), painted);
@@ -750,11 +768,15 @@ vec3 paint(vec2 px) {
     c = mix(c, grains.rgb, grains.a);
     grains = bedLayer(mat2(0.82, 0.57, -0.57, 0.82) * below, uStage.w * 3.1, amount * 0.8, hue, glow);
     c = mix(c, grains.rgb, grains.a);
-    c = mix(c, mix(light, vec3(0.92), 0.55), 0.62 * glint);
+    c = mix(c, light * 1.15 + 0.10, 0.80 * glint);
   } else {
-    vec3 ink = mix(vec3(1.0), 0.06 + 0.92 * hue, 0.95 * painted);
-    c *= mix(vec3(1.0), ink, clamp(0.16 * power + 1.05 * shade_ + 0.60 * back, 0.0, 1.0));
-    c *= 1.0 - 0.12 * back;
+    // A tinta se soma ao branco da placa: a mesma cor do escuro sairia lavada, e por isso ela entra mais viva.
+    vec3 vivid = max(hue + (hue - dot(hue, vec3(0.3333))) * 0.55, 0.0);
+    vec3 ink = mix(vec3(1.0), 0.06 + 0.92 * vivid, 0.95 * painted);
+    // Como corante de verdade, o fundo do vale absorve por espessura: onde é raso a cor fica clara, e não acinzentada.
+    c *= pow(ink, vec3(clamp(0.16 * power + 1.05 * shade_ + 0.60 * back + 1.10 * min(hollow, 0.50) * still, 0.0, 1.1)));
+    c *= 1.0 - 0.20 * back;
+    c += (1.0 - c) * 0.45 * face * face;
     // O fio de luz guarda um pouco da cor da nota: branco puro em tanta água pareceria cromo.
     c = mix(c, mix(vec3(1.0), ink, 0.13), clamp(1.5 * thread, 0.0, 0.95));
     float glow = clamp(0.85 + 0.35 * thread, 0.0, 1.4);
