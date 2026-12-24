@@ -325,6 +325,29 @@ class ProbeTest {
         feed.close()
     }
 
+    /** A música, o teclado e as ondas contam as notas cada um desde o começo. */
+    @Test
+    fun `tocada junto com a musica, uma nota nao tem o numero de nenhuma dela`() = Rig(latency = 0).use { rig ->
+        rig.bank.assign(rig.engine, LiveNotes.FIRST_CHANNEL, Role.MELODY, "organ")
+        rig.engine.song.load(song)
+        rig.engine.song.play()
+        repeat(12) { rig.next(step) }
+        val fromSong = HashSet<Int>()
+        val mine = HashSet<Int>()
+        // Uma por meio segundo, bem mais aguda do que a música inteira. No motor, os números das duas se cruzam.
+        repeat(14) {
+            val note = rig.engine.live.start(100f)
+            repeat(48_000 / step / 2) {
+                val f = rig.next(step)
+                for (i in 0 until f.voiceCount) f.voices[i].run { if (hz > 2_000) mine += id else fromSong += id }
+            }
+            rig.engine.live.release(note)
+        }
+        assertEquals(14, mine.size)
+        assertTrue(fromSong.size >= 16, "$fromSong")
+        assertEquals(emptySet(), mine intersect fromSong)
+    }
+
     private companion object {
         val MELODY = listOf(76, 79, 84, 81)
     }

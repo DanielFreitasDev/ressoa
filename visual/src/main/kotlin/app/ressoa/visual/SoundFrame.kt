@@ -90,8 +90,17 @@ class SoundFrame {
     }
 }
 
+/** De onde vem uma nota. Cada origem conta as suas desde o começo: sem ela no número, duas notas diferentes pareceriam a mesma. */
+internal enum class Origin {
+    SONG, LIVE, TONE, FILE;
+
+    /** Os números do motor cabem em 24 bits. Só as ondas contam do zero. */
+    fun mark(id: Int) = id or (ordinal shl 24)
+}
+
 /** Uma onda ou nota que está soando. */
 class SoundVoice {
+    /** Não se repete, nem entre a música e o que a pessoa toca junto. Nunca é zero. */
     var id: Int = 0
 
     /** Onda da área Frequência, que soa sem parar e muda de altura no caminho. Falso para notas, que nascem e morrem. */

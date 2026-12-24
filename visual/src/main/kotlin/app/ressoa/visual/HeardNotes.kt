@@ -23,7 +23,7 @@ internal class HeardNotes(private val frame: SoundFrame) {
     private val slow = FloatArray(NOTES)
     private val age = FloatArray(NOTES)
     private val id = IntArray(NOTES)
-    private var nextId = 1
+    private var nextId = Origin.FILE.mark(1)
     private var reference = 0f
 
     /** Um bit por nota já escrita no quadro. */

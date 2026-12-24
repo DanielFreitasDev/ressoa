@@ -388,7 +388,7 @@ class RiverEffect : GlEffect {
                 val v = frame.voices[i]
                 if (v.level < 0.01f) continue
                 val midi = Pitch.hzToMidi(v.hz).toFloat()
-                val id = if (v.id == 0) Int.MAX_VALUE else v.id
+                val id = v.id
                 var note: Note? = null
                 for (n in notes) if (n.id == id && now - n.end < 0.3) note = n
                 // Uma onda que muda de altura continua em outra raia: a antiga vai embora com a cor que tinha. Enquanto escorrega, porém,

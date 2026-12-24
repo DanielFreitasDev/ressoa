@@ -548,11 +548,9 @@ class DunesEffect : GlEffect {
                 val v = frame.voices[i]
                 // As notas de um acorde saem na mesma ruga.
                 if (since < WRINKLE_LIFE / WRINKLES) return
-                // Cada faixa conta as notas dela a partir do zero: sem o papel, duas de números iguais pareceriam uma.
-                val note = v.id * 16 + v.role.ordinal
-                if (v.tone || v.releasing || v.age > 0.06f || !paints(v) || note in notes) continue
+                if (v.tone || v.releasing || v.age > 0.06f || !paints(v) || v.id in notes) continue
                 last = (last + 1) % WRINKLES
-                notes[last] = note
+                notes[last] = v.id
                 places[last * 4] = (columnOf(v.hz) - PAD + 0.5f) / PITCHES
                 places[last * 4 + 1] = 0f
                 places[last * 4 + 2] = 0f

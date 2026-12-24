@@ -57,7 +57,7 @@ class RiverTest {
         frame.fromFile = false
         frame.voices[0].tone = true
         for (step in 0 until 60) {
-            voices(0 to 48)
+            voices(1 to 48)
             heard.listen(frame, 1.0 + step * 0.016)
         }
         assertEquals(1, born())
@@ -66,7 +66,7 @@ class RiverTest {
     @Test
     fun `uma onda que desliza para outra altura chega na altura e na cor certas`() {
         frame.fromFile = false
-        voices(0 to 48)
+        voices(1 to 48)
         for (step in 0 until 60) {
             // Uma oitava acima a partir do quadro 30, chegando devagar.
             val midi = if (step < 30) 48.0 else 60.0 - 12.0 * 0.6.pow(step - 29)

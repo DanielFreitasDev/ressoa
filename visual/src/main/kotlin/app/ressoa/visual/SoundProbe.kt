@@ -84,7 +84,8 @@ class SoundProbe(private val engine: AudioEngine) {
             // O motor leva até o fim, muda, a nota que já soava em uma faixa que a pessoa calou. Ninguém a ouve: ela não entra na conta.
             if (track >= 0 && f.mutedTracks ushr track and 1 == 1) continue
             val v = f.voices[count++]
-            v.id = snapshot[at].toInt()
+            val origin = if (channel < 0) Origin.TONE else if (channel < LiveNotes.FIRST_CHANNEL) Origin.SONG else Origin.LIVE
+            v.id = origin.mark(snapshot[at].toInt())
             v.tone = channel < 0
             v.hz = snapshot[at + 3].toDouble().coerceAtLeast(0.5)
             v.level = snapshot[at + 4].coerceIn(0f, 1f)
