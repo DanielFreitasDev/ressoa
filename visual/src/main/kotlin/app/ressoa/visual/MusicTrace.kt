@@ -32,6 +32,7 @@ class MusicTrace(private val points: Int) {
     private val softened = FloatArray(FOLDED)
     private var loudest = LOUD
     private var volume = 0f
+    private val next = FloatArray(points + 1)
 
     fun update(frame: SoundFrame, trace: WaveTrace, dt: Float) {
         for (i in trace.fresh downTo 1) {
@@ -48,17 +49,23 @@ class MusicTrace(private val points: Int) {
         val start = trace.cycleStart(mono, hz, span + period + 2)
         // Quase sem som, o que sobra é chiado: ele não pode encher o traço.
         val top = max(fold(start, period, count), max(0.12f * frame.level, 1e-4f))
-        val dropping = lead.sinceDrop < 0.15f
-        val morph = 1f - exp(-dt / if (dropping) 0.012f else 0.055f)
         val step = span / points
         val first = alignment(period, step, top)
-        var highest = 0f
+        var apart = 0f
         for (i in heights.indices) {
             val x = first + i * step
             val k = x.toInt()
             val f = (x - k).toFloat()
-            val v = (folded[k] + (folded[k + 1] - folded[k]) * f) / top
-            drawn[i] += (v - drawn[i]) * morph
+            next[i] = (folded[k] + (folded[k + 1] - folded[k]) * f) / top
+            apart += abs(next[i] - drawn[i])
+        }
+        apart /= heights.size
+        // Mudança pequena segue rápido; grande, no passo de quem tem peso. Sem isso, cada golpe de um rufo trocaria o desenho inteiro, e o
+        // preto do cordão pulando pela tela clara piscaria. Só o drop corta de uma vez.
+        val morph = if (lead.sinceDrop < 0.05f) 1f - exp(-dt / 0.012f) else min(1f - exp(-dt / 0.055f), HURRY * dt / max(apart, 1e-3f))
+        var highest = 0f
+        for (i in heights.indices) {
+            drawn[i] += (next[i] - drawn[i]) * morph
             highest = max(highest, abs(drawn[i]))
         }
         // A passagem de um desenho a outro achata a onda no caminho; o ganho devolve a altura.
@@ -160,6 +167,9 @@ class MusicTrace(private val points: Int) {
         /** Até onde para trás há som guardado, descontado o trecho que o próprio traço ocupa. */
         private const val REACH = WaveTrace.SIZE - FOLDED - 64.0
         private const val RAW = 0.08f
+
+        /** O quanto o desenho pode mudar por segundo, na média do traço. A altura inteira é 2. */
+        private const val HURRY = 2f
 
         /** Quanto tempo de som entra na média, em segundos: dois ciclos do baixo mais grave, para ele também se cancelar. */
         private const val MEMORY = 0.05

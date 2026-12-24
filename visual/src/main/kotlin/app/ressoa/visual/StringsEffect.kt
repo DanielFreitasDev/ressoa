@@ -245,8 +245,9 @@ class StringsEffect : GlEffect {
         w.swing = 0f
         w.loops = MODES
         for (n in 1..MODES) {
-            // No fim da nota, o ventre murcha: os parciais altos primeiro.
-            val fall = 1f - exp(-dt / (0.22f / (1f + 0.10f * n)))
+            // No fim da nota, o ventre murcha: os parciais altos primeiro. Mais depressa que isso, os acordes de um drop fariam piscar a
+            // tela clara.
+            val fall = 1f - exp(-dt / (0.30f / (1f + 0.10f * n)))
             w.now[n] += (w.wanted[n] - w.now[n]) * if (abs(w.wanted[n]) > abs(w.now[n])) rise else fall
             if (abs(w.now[n]) > gap * 0.02f && n < w.loops) w.loops = n
         }
@@ -519,7 +520,7 @@ void main() {
   // No claro, a cor precisa de mais corpo, até na nota fraca: um véu fino sobre o alumínio só parece sujo.
   float dose = clamp(uTint.a, 0.0, 1.0);
   if (uDark < 0.5) dose = max(sqrt(dose), 0.75 * dyed(dose));
-  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 11.0 : 12.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
+  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 11.0 : 8.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
   vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, dyed(uTint.a));
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a);
 }
