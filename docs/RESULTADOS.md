@@ -23,7 +23,7 @@ muda no aparelho é só a saída de som dele.
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz na versão de desenvolvimento; a medir na final | |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
-| Compositor | 200 músicas em 18 estilos | 1.152 músicas em 48 estilos, nenhuma fora das regras | sim |
+| Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
 | Salvar | volta idêntica | a medir no emulador | |
 | Compartilhar | todos abrem e soam certo | a medir no emulador | |
 | Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | a medir | |
@@ -43,7 +43,7 @@ muda no aparelho é só a saída de som dele.
 
 ### Frequência, pureza e limpeza
 
-`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 23/12/2026, 132 testes, nenhuma falha.
+`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 24/12/2026, 139 testes, nenhuma falha.
 
 | Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
 |---|---|---|
@@ -96,6 +96,21 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 O limitador segura os picos que passariam do teto. Em "Ponte de Londres" e "Pirulito que bate bate" ele trabalha mais, por instantes: nunca
 mais de 1,8% do tempo da música.
 
+### Custo no processador
+
+Cada linha é o custo de 64 vozes ao mesmo tempo. A porcentagem de um núcleo muda com o que mais o computador está fazendo; por isso ela vem
+ao lado do custo em notas de seno puro medidas na mesma execução, que não muda. `tools/motor.sh`, 24/12/2026.
+
+| 64 vozes | Em notas de seno | De um núcleo do computador |
+|---|---|---|
+| Típicas: duas ondas, filtro e oscilador lento | 165 | 12,4% |
+| Corda | 67 | 5,3% |
+| FM de quatro osciladores | 184 | 14,5% |
+| Escada com saturação | 235 | 19,4% |
+| Sete serras em estéreo, com filtro | 288 | 23,1% |
+| Pior caso: sete serras, distorção e vogal | 380 | 27,5% |
+| Música de 16 faixas com todos os efeitos ligados | 140 | 10,5% |
+
 ## Músicas
 
 ### Conferência
@@ -107,7 +122,9 @@ porcentagem de acordo de cada uma estão em [MUSICAS.md](MUSICAS.md).
 ### Compositor
 
 `:theory:test` compõe 1.152 músicas nos 48 estilos, e nenhuma sai das regras. As quatro notas escolhidas pela pessoa abrem a melodia nas 384
-composições pedidas assim. Dez composições tocadas pelo motor ficaram entre −16,1 e −15,2 LUFS, com pico de até −1,2 dBTP.
+composições pedidas assim. Outras 2.610 músicas de pista, de 20 segundos a 5 minutos, passaram pela regra que vale para as 50 programadas:
+em nenhuma delas uma volta de 8 compassos repete as camadas da volta anterior. Vinte e duas composições tocadas pelo motor ficaram entre
+−16,3 e −15,0 LUFS, com pico de até −1,2 dBTP.
 
 ### Batida nos arquivos do celular
 
