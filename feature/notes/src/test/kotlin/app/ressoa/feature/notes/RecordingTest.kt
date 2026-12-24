@@ -8,6 +8,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.ressoa.design.RessoaTheme
+import app.ressoa.engine.SongRenderer
+import app.ressoa.engine.factory.Knob
+import app.ressoa.engine.factory.SavedTimbre
+import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.SongDeck
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
@@ -331,6 +335,22 @@ class RecordingTest {
         bench.waitFor("a fita fora das escolhas") { bench.settings().noteStand.tape == null }
         bench.waitFor("a fila") { drafts().isEmpty() }
         assertEquals(listOf(id), bench.read { bench.data.songs.observeSongs().first() }.map { it.id })
+    }
+
+    @Test
+    fun `a fita tocada com um timbre da pessoa chega a Criar tao forte quanto as outras`() {
+        // Entra devagar: contado como um som comum, sairia bem mais fraco.
+        val design = TimbreDesign().with(Knob.ATTACK, 0.6f).toJson()
+        val timbre = bench.read { bench.data.timbres.save("Névoa", SavedTimbre.DESIGN, design) }
+        bench.waitFor("o timbre na lista") { state.mine.any { it.id == timbre } }
+        state.choose(timbre)
+        bench.waitFor("o timbre") { !state.loading }
+        val id = record(60, 62, 64, 65).song.id
+        var sent: String? = null
+        state.send { sent = it }
+        bench.waitFor("Criar receber") { sent == id }
+        val song = assertNotNull(bench.read { bench.data.songs.load(id) })
+        assertEquals(-16f, SongRenderer(bench.hub.bank).measure(song).integrated, 1.5f)
     }
 
     // ---- nove mil gestos sem ordem ----

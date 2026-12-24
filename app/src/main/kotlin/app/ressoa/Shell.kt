@@ -110,10 +110,8 @@ import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
 import app.ressoa.visual.android.stageClear
 import app.ressoa.visual.android.stageFocus
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 @Serializable data object FrequencyKey : NavKey
@@ -167,7 +165,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
     val share = container.share
     val scope = rememberCoroutineScope()
     fun shareLeveled(heard: Heard) {
-        scope.launch { share.show(withContext(Dispatchers.Default) { heard.leveled() }) }
+        scope.launch { share.show(container.leveled(heard)) }
     }
     val shareSong: (Song) -> Unit = { song ->
         val heard = container.songs.deck.heard(song)

@@ -217,7 +217,7 @@ class CreateState(
             val kept = locked
             val roles = kept.flatMapTo(HashSet()) { it.roles }
             // As camadas novas se acertam pelo volume das travadas.
-            base.tracks.forEach { sounds.measure(it.timbre) }
+            sounds.measure(base)
             val (song, seed) = withContext(Dispatchers.Default) {
                 attempt { seed ->
                     val request = recipe.copy(seed = seed).request(english()) ?: return@withContext null

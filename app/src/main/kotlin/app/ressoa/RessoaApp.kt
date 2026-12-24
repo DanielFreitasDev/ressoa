@@ -29,6 +29,7 @@ import app.ressoa.feature.songs.SongsState
 import app.ressoa.feature.speaker.SpeakerState
 import app.ressoa.playback.BassHaptics
 import app.ressoa.playback.FileDeck
+import app.ressoa.playback.Heard
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SessionPlayer
@@ -221,6 +222,12 @@ class AppContainer(app: RessoaApp) {
         },
         songShakeHz::value, SandPicture::cover,
     )
+
+    /** O que se compartilha sai tão forte quanto as outras músicas, mesmo com camadas caladas ou com um timbre da pessoa. */
+    suspend fun leveled(heard: Heard): Heard {
+        userSounds.measure(heard.song)
+        return withContext(Dispatchers.Default) { heard.leveled() }
+    }
 
     /** Com este serviço de pé, o Android deixa o som seguir com a tela apagada e mostra os controles nela. */
     private fun keepSounding(app: RessoaApp) {

@@ -636,6 +636,7 @@ class NotesState(
         val song = draft?.song ?: return
         if (deck.playing.value) hub.pause(deck)
         scope.launch {
+            sounds.measure(song)
             data.songs.save(withContext(Dispatchers.Default) { song.finished() }, SongOrigin.RECORDED)
             draft = null
             store()

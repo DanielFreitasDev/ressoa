@@ -54,9 +54,12 @@ class UserSounds(private val timbres: UserTimbres, private val bank: SoundBank) 
         known[saved.id] = saved
     }
 
+    /** Chame antes de calcular o volume de [song]: contado como um som comum, um timbre da pessoa a deixaria fraca ou forte demais. */
+    suspend fun measure(song: Song) = song.tracks.mapTo(HashSet()) { it.timbre }.forEach { measure(it) }
+
     /**
-     * Mede quanto o timbre soa, para a troca por ele, ou dele por outro, não mudar o volume da faixa. Só quem troca precisa disso, e só
-     * a primeira vez demora. Um timbre que vem com o app já tem medida, e aí nem há espera.
+     * O mesmo para um timbre só, para a troca por ele, ou dele por outro, não mudar o volume da faixa. Só a primeira vez demora. Um que
+     * vem com o app já tem medida, e aí nem há espera.
      */
     suspend fun measure(id: String) {
         if (!id.startsWith(UserTimbre.ID_PREFIX)) return
