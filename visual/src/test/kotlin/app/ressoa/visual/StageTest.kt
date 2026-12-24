@@ -16,6 +16,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -87,6 +88,25 @@ class StageTest {
         assertEquals(EffectId.SPEAKER, next.to)
         t.ready(EffectId.SPEAKER, 6_000_000_000L)
         assertNull(t.at(7_000_000_000L).from)
+    }
+
+    @Test
+    fun `a cena so descansa depois de se arrumar, e o palco coberto nao conta como tempo de cena`() {
+        val rest = StageRest()
+        fun play(request: String, seconds: Int) = repeat(seconds * 60) { rest.takes(request, 1f / 60f) }
+        assertTrue(rest.takes("gaveta aberta", 1f / 60f))
+        play("gaveta aberta", 1)
+        // Aqui outra tela cobre o palco, e ele para de desenhar por um minuto. Na volta, a areia segue de onde parou.
+        assertFalse(rest.settled("gaveta aberta"))
+        play("gaveta aberta", 2)
+        assertTrue(rest.settled("gaveta aberta"))
+        assertFalse(rest.settled("gaveta fechada"))
+        play("gaveta fechada", 1)
+        assertFalse(rest.settled("gaveta fechada"))
+        play("gaveta fechada", 2)
+        assertTrue(rest.settled("gaveta fechada"))
+        rest.forget()
+        assertFalse(rest.settled("gaveta fechada"))
     }
 
     @Test

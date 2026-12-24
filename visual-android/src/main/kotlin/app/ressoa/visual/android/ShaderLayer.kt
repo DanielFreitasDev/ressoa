@@ -16,6 +16,7 @@ import app.ressoa.visual.ShaderSource
 import app.ressoa.visual.ShaderStage
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.SoundProbe
+import app.ressoa.visual.StageRest
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTransition
 import app.ressoa.visual.Uniforms
@@ -115,7 +116,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         lastPresent = present
         if (interval > 0 && !now.changing) settings.quality = governor.frame(now.to, interval, data.period())
         val request = controller.request
-        if (rest.takes(request, present)) request.applyTo(settings)
+        if (rest.takes(request, delta)) request.applyTo(settings)
         probe.keepsSong = request.followsSong
         sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
@@ -136,7 +137,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
     /** Em silêncio, com a matéria assentada, dá só uma olhada de vez em quando em vez de acordar 120 vezes por segundo. */
     private fun asleep(): Boolean {
         val s = scene ?: return false
-        return !s.changing && loaded[s.to]?.effect?.resting == true && controller.engine.idle && rest.settled(controller.request, present)
+        return !s.changing && loaded[s.to]?.effect?.resting == true && controller.engine.idle && rest.settled(controller.request)
     }
 
     private fun watchLater() {

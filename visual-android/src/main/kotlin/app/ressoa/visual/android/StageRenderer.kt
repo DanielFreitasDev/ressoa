@@ -18,6 +18,7 @@ import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
 import app.ressoa.visual.QualityGovernor
 import app.ressoa.visual.SoundProbe
+import app.ressoa.visual.StageRest
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlDissolve
@@ -232,7 +233,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     private fun isStill(): Boolean {
         val now = System.nanoTime()
-        return controller.engine.idle && rest.settled(controller.request, now) && !controller.transition.at(now).changing
+        return controller.engine.idle && rest.settled(controller.request) && !controller.transition.at(now).changing
     }
 
     private val watch = object : Runnable {
@@ -246,7 +247,8 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se a camada em AGSL cobre tudo. */
     private fun render(present: Long): GlEffect? {
         val request = controller.request
-        if (rest.takes(request, present)) request.applyTo(settings)
+        val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
+        if (rest.takes(request, delta)) request.applyTo(settings)
         val transition = controller.transition
         val scene = transition.at(present)
         val to = scene.to.takeUnless(Effects::isShader)
@@ -260,7 +262,6 @@ internal class StageRenderer(private val controller: StageController, hints: Per
             return null
         }
         hidden = false
-        val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
         lastPresent = present
         probe.keepsSong = request.followsSong
         val sound = probe.update(controller.audibleFrame(present), delta)
