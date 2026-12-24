@@ -6,6 +6,7 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import app.ressoa.visual.ConstellationEffect
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
@@ -39,6 +40,14 @@ class MusicEffectsTest {
         val effect: GlEffect = Effects.createGl(id).also {
             it.create(gl)
             it.resize(width, height)
+        }
+
+        /** As áreas que a tela Frequência cobre no celular, em pé. */
+        fun likeTheApp() = apply {
+            val k = width / 1440f
+            floatArrayOf(0f, 285f, 1440f, 1540f).forEachIndexed { i, v -> settings.focus[i] = v * k }
+            covers.forEachIndexed { n, area -> area.forEachIndexed { i, v -> settings.covered[n][i] = v * k } }
+            settings.coveredCount = covers.size
         }
 
         fun draw(frame: SoundFrame) {
@@ -147,7 +156,11 @@ class MusicEffectsTest {
 
         // Sem faixa nenhuma, o rio é só a placa e o fio: o mesmo de antes de a música começar.
         val still = Scene(gl, EffectId.RIVER)
-        still.draw(SoundFrame())
+        play(song).use { source ->
+            song.tracks.indices.forEach { source.act("mute", "$it") }
+            source.act("pause", null)
+            still.run(source, 0.5)
+        }
         assertTrue(different(empty, still.grabber.image()) < 0.02f, "sobrou nota de faixa calada")
         still.close()
 
@@ -268,12 +281,147 @@ class MusicEffectsTest {
         }
     }
 
+    private fun hasColor(p: Int): Boolean {
+        val parts = intArrayOf(p shr 16 and 255, p shr 8 and 255, p and 255)
+        return parts.max() - parts.min() > 40
+    }
+
     /** Quantos pontos têm cor nas primeiras [width] colunas, onde fica o grave. */
     private fun colored(image: BufferedImage, width: Int): Int =
-        image.getRGB(0, 0, width, image.height, null, 0, width).count { p ->
-            val parts = intArrayOf(p shr 16 and 255, p shr 8 and 255, p and 255)
-            parts.max() - parts.min() > 40
+        image.getRGB(0, 0, width, image.height, null, 0, width).count { hasColor(it) }
+
+    /** Parte de um retângulo, em pixels da tela de 1440, com pontos coloridos. */
+    private fun colorIn(image: BufferedImage, left: Int, top: Int, right: Int, bottom: Int): Float {
+        val k = image.width / 1440f
+        val w = ((right - left) * k).toInt()
+        val h = ((bottom - top) * k).toInt()
+        return image.getRGB((left * k).toInt(), (top * k).toInt(), w, h, null, 0, w).count { hasColor(it) } / (w * h).toFloat()
+    }
+
+    /** O quanto a mancha de cor mais cheia da tela é cheia: perto de 1 em uma estrela acesa, e baixo em grãos soltos. */
+    private fun fullest(image: BufferedImage): Float {
+        val size = 7
+        val row = IntArray(image.width * image.height)
+        image.getRGB(0, 0, image.width, image.height, row, 0, image.width)
+        var best = 0
+        for (y in 0 until image.height - size step 2) for (x in 0 until image.width - size step 2) {
+            var found = 0
+            for (dy in 0 until size) for (dx in 0 until size) if (hasColor(row[(y + dy) * image.width + x + dx])) found++
+            best = max(best, found)
         }
+        return best / (size * size).toFloat()
+    }
+
+    @Test
+    fun `enquanto a melodia nao entra outra voz acende estrelas`() = onGpu { gl ->
+        val wait = 4 * 4 * Song.PPQ
+        val song = TestSongs.calm().let { calm ->
+            calm.copy(id = "teste-entrada", lengthTicks = calm.lengthTicks + wait, tracks = calm.tracks.map { track ->
+                if (track.role != Role.MELODY) track else track.copy(notes = track.notes.map { it.copy(start = it.start + wait) })
+            })
+        }
+        for (theme in StageTheme.entries) play(song).use { source ->
+            val scene = Scene(gl, EffectId.CONSTELLATION, theme, 540, 1170).likeTheApp()
+            source.act("pause", null)
+            scene.run(source, 0.5)
+            val asleep = fullest(scene.grabber.image())
+            source.act("play", null)
+            scene.run(source, 2.0)
+            val lit = fullest(scene.grabber.image())
+            println("céu $theme: a mancha mais cheia tem %.0f%% de cor antes do som e %.0f%% depois".format(asleep * 100, lit * 100))
+            assertTrue(asleep < 0.1f, "$theme: já havia estrela acesa antes do som")
+            assertTrue(lit > 0.8f, "$theme: só poeira enquanto a melodia não entra: $lit")
+            scene.close()
+        }
+    }
+
+    @Test
+    fun `a poeira do ceu some aos poucos antes da borda do palco`() = onGpu { gl ->
+        for (theme in StageTheme.entries) {
+            val scene = Scene(gl, EffectId.CONSTELLATION, theme, 720, 1560).likeTheApp()
+            repeat(30) { scene.draw(SoundFrame().apply { delta = 1f / 60 }) }
+            val image = scene.grabber.image()
+            val stage = scene.settings.focus
+            // Grãos são pontos que destoam dos vizinhos de cima e de baixo; os riscos da placa correm deitados.
+            fun dust(left: Float, top: Float, right: Float, bottom: Float): Float {
+                var found = 0
+                for (y in top.toInt() until bottom.toInt()) for (x in left.toInt() until right.toInt()) {
+                    fun g(dy: Int) = image.getRGB(x, y + dy) shr 8 and 255
+                    if (abs(2 * g(0) - g(-3) - g(3)) > 36) found++
+                }
+                return found / ((right - left) * (bottom - top))
+            }
+            // A via láctea sai do palco pelo alto, à direita, e por baixo, à esquerda.
+            val middle = (stage[0] + stage[2]) / 2
+            val edge = dust(middle, stage[1] + 4, stage[2] - 1, stage[1] + 24) + dust(1f, stage[3] - 24, middle, stage[3] - 4)
+            val inside = dust(middle, stage[1] + 150, stage[2] - 1, stage[1] + 170) + dust(1f, stage[3] - 170, middle, stage[3] - 150)
+            println("céu $theme: poeira em %.3f%% na borda e em %.3f%% mais para dentro".format(edge * 50, inside * 50))
+            assertTrue(inside > 0.002f, "$theme: não há poeira no céu")
+            assertTrue(edge < inside * 0.12f, "$theme: a poeira acaba em uma linha reta na borda: $edge contra $inside")
+            scene.close()
+        }
+    }
+
+    @Test
+    fun `no drop a aurora se desfaz antes do titulo e dos icones`() = onGpu { gl ->
+        for (theme in StageTheme.entries) play(TestSongs.electronic()).use { source ->
+            source.act("seek", "18.5")
+            val scene = Scene(gl, EffectId.AURORA, theme, 540, 1170).likeTheApp()
+            var under = 0f
+            var stage = 0f
+            repeat(12) {
+                scene.run(source, 0.25)
+                val image = scene.grabber.image()
+                under = max(under, max(colorIn(image, 0, 0, 400, 290), colorIn(image, 660, 0, 1440, 325)))
+                stage = max(stage, colorIn(image, 0, 500, 1440, 1400))
+            }
+            println("aurora $theme: cor em %.2f%% atrás do texto e em %.0f%% do palco".format(under * 100, stage * 100))
+            assertTrue(stage > 0.2f, "$theme: o véu sumiu do palco: $stage")
+            assertTrue(under < 0.003f, "$theme: o véu passa por trás do título ou dos ícones: $under")
+            scene.close()
+        }
+    }
+
+    @Test
+    fun `nenhum prato do rio sai pela beira da tela`() = onGpu { gl ->
+        val calm = TestSongs.calm()
+        val kit = TestSongs.electronic().tracks.first { it.role == Role.DRUMS }.timbre
+        val hats = List(64) { Note(it * Song.PPQ / 2, Song.PPQ / 4, if (it % 4 == 3) 46 else 42, 120) }
+        fun song(notes: List<Note>) = calm.copy(id = "teste-pratos", tracks = listOf(Track(Role.DRUMS, kit, notes)))
+        fun at(notes: List<Note>): BufferedImage = play(song(notes)).use { source ->
+            val scene = Scene(gl, EffectId.RIVER, StageTheme.LIGHT, 720, 1560).likeTheApp()
+            source.act("pause", null)
+            scene.run(source, 0.5)
+            scene.grabber.image().also { scene.close() }
+        }
+        val with = at(hats)
+        val without = at(hats.takeLast(1))
+        fun changed(x: Int) = (0 until with.height).count { y ->
+            abs((with.getRGB(x, y) shr 8 and 255) - (without.getRGB(x, y) shr 8 and 255)) > 12
+        }
+        val edge = (with.width - 2 until with.width).maxOf(::changed)
+        val inside = (with.width * 3 / 4 until with.width - 2).maxOf(::changed)
+        println("rio: os pratos tomam $inside pontos de uma coluna no leito e $edge na beira da tela")
+        assertTrue(inside > 60, "os pratos quase não aparecem: $inside")
+        assertTrue(edge == 0, "a beira da tela corta pratos ao meio: $edge pontos")
+    }
+
+    @Test
+    fun `em trecho calmo a nota mais forte colore as dunas`() = onGpu { gl ->
+        val calm = TestSongs.calm()
+        val soft = calm.copy(id = "teste-baixinho", tracks = calm.tracks.filter { it.role == Role.HARMONY }.map { track ->
+            track.copy(notes = track.notes.map { it.copy(velocity = 45) })
+        })
+        for (theme in StageTheme.entries) play(soft).use { source ->
+            val scene = Scene(gl, EffectId.DUNES, theme, 540, 1170).likeTheApp()
+            var level = 0f
+            scene.run(source, 2.5) { level = max(level, it.level) }
+            val color = colorIn(scene.grabber.image(), 0, 285, 1440, 1540)
+            println("dunas $theme: cor em %.0f%% do palco com um acorde fraco, de volume %.3f".format(color * 100, level))
+            assertTrue(color > 0.05f, "$theme: areia sem cor com música tocando: $color")
+            scene.close()
+        }
+    }
 
     @Test
     fun `cada quadro cabe no tempo e a qualidade menor custa menos`() = onGpu { gl ->
@@ -312,6 +460,11 @@ class MusicEffectsTest {
     }
 
     companion object {
+        /** Título, ícones e painel, em pixels de uma tela de 1440. */
+        private val covers = listOf(
+            floatArrayOf(0f, 0f, 400f, 271f), floatArrayOf(660f, 0f, 1440f, 308f), floatArrayOf(0f, 1540f, 1440f, 3120f),
+        )
+
         private val context = lazy { LabContext() }
 
         /** Um contexto para a classe inteira: com um segundo no mesmo processo, o driver da NVIDIA recusa os comandos. */
