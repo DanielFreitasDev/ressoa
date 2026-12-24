@@ -16,6 +16,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaButtonReceiver
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import app.ressoa.design.inEnglish
 
 /**
  * Mantém o som com a tela apagada e mostra os controles na tela bloqueada. Só existe enquanto algo toca ou acabou de pausar: quem
@@ -56,6 +57,11 @@ class SoundService : MediaSessionService() {
             }
             if (!fromBox) container.toggleFavorite { playing -> if (!playing) leaveIfSilent(startId, FADE_MILLIS) }
         }
+        if (fromBox && container.hub.current.value == null) {
+            container.songs.resume(application.inEnglish) { playing -> if (!playing) leaveIfSilent(startId, 0) }
+            // O Media3 só sabe mandar no que já está aberto: chegando depois da música, o mesmo toque a pausaria.
+            return super.onStartCommand(null, flags, startId)
+        }
         // O botão da caixinha pode pedir para tocar quando o Android nega o som, como durante uma ligação.
         return super.onStartCommand(intent, flags, startId).also { if (fromBox) leaveIfSilent(startId, 2_000) }
     }
@@ -91,14 +97,14 @@ class SoundService : MediaSessionService() {
 
 /**
  * O botão de tocar da caixinha depois de uma pausa longa. Passados dez minutos o Android encerra o serviço, e com ele a sessão que ouvia
- * o botão; o que estava aberto continua na memória do app.
+ * o botão. O que estava aberto costuma continuar na memória; se o app inteiro foi encerrado, a música da última vez vem do disco.
  *
- * Só acorda o serviço se ainda há o que retomar: sem isso, ele nasceria sem nada para tocar, e o Android o derrubaria com erro.
+ * Um som que não se retoma, como o de uma tela que fechou, não acorda o serviço.
  */
 @OptIn(UnstableApi::class)
 class BoxButtonReceiver : MediaButtonReceiver() {
     override fun shouldStartForegroundService(context: Context, intent: Intent): Boolean {
         val app = context.applicationContext as RessoaApp
-        return app.running && app.container.hub.current.value?.canPlay == true
+        return !app.running || app.container.hub.current.value?.canPlay != false
     }
 }

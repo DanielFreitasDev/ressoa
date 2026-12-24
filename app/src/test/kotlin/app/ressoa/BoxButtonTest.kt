@@ -1,0 +1,120 @@
+package app.ressoa
+
+import android.content.Intent
+import android.view.KeyEvent
+import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.SongStand
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** A saída de som do celular, que não existe no computador: aceita tudo e não toca nada. */
+@Implements(className = "app.ressoa.engine.android.NativeOutput", isInAndroidSdk = false)
+class SilentOutput {
+    private var open = false
+
+    @Implementation
+    fun create(engine: Long): Long = engine
+
+    @Implementation
+    fun destroy(handle: Long) = Unit
+
+    @Implementation
+    fun start(handle: Long, live: Boolean): Boolean {
+        open = true
+        return true
+    }
+
+    @Implementation
+    fun stop(handle: Long) {
+        open = false
+    }
+
+    @Implementation
+    fun running(handle: Long): Boolean = open
+
+    @Implementation
+    fun audibleFrame(handle: Long, nanos: Long): Long = Long.MAX_VALUE
+
+    @Implementation
+    fun latencyMillis(handle: Long): Double = 0.0
+
+    @Implementation
+    fun xruns(handle: Long): Int = 0
+}
+
+/** O Android encerrou o app, e a pessoa aperta o botão de tocar da caixinha. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = RessoaApp::class, qualifiers = "pt-rBR", shadows = [SilentOutput::class])
+class BoxButtonTest {
+    private val app = ApplicationProvider.getApplicationContext<RessoaApp>()
+    private var service: ServiceController<SoundService>? = null
+
+    @After
+    fun fecha() {
+        service?.destroy()
+        app.scope.cancel()
+        if (app.running) app.container.hub.engine.close()
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) {
+        val limit = System.nanoTime() + 60_000_000_000
+        while (!condition()) {
+            assertTrue(System.nanoTime() < limit, "não aconteceu: $what")
+            if (app.running) app.container.hub.engine.render(2_400)
+            Thread.sleep(2)
+            ShadowLooper.idleMainLooper(50, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    /** O Android entrega o toque ao [BoxButtonReceiver], e ele pede o serviço. Nulo se não pediu. */
+    private fun press(): SoundService? {
+        val key = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY)
+        BoxButtonReceiver().onReceive(app, Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, key))
+        val asked = shadowOf(app).nextStartedService ?: return null
+        return Robolectric.buildService(SoundService::class.java, asked).also { service = it }.create().startCommand(0, 1).get()
+    }
+
+    @Test
+    fun `o toque continua a musica da ultima vez, de onde ela parou`() {
+        var saved = false
+        app.scope.launch {
+            app.data.preferences.update { it.copy(songStand = SongStand("ELECTRONIC", "ea05-subsolo", place = 30_720.0)) }
+            saved = true
+        }
+        waitFor("guardar") { saved }
+        assertFalse(app.running, "o app ainda não foi montado")
+
+        val service = assertNotNull(press())
+        assertNotNull(shadowOf(service).lastForegroundNotification, "o Android dá poucos segundos para a notificação")
+        val hub = app.container.hub
+        waitFor("a música") { hub.current.value?.playing?.value == true && hub.engine.song.position.value.tick > 30_720 }
+        assertEquals("Subsolo", hub.current.value?.now?.value?.title)
+        assertTrue(hub.engine.song.position.value.tick < 40_000, "ela segue do ponto, e não do começo nem do fim")
+        waitFor("o tempo de o serviço sair, se fosse sair") { hub.engine.song.position.value.tick > 36_000 }
+        assertFalse(shadowOf(service).isStoppedBySelf)
+    }
+
+    @Test
+    fun `sem musica guardada, o servico sai em silencio`() {
+        val service = assertNotNull(press())
+        waitFor("o serviço sair") { shadowOf(service).isStoppedBySelf }
+        assertNull(app.container.hub.current.value)
+    }
+}
