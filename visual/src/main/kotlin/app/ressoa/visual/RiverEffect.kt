@@ -65,11 +65,9 @@ class RiverEffect : GlEffect {
     private val picked = Array(MATERIALS) { IntArray(STRANDS) }
     private val pickedCount = IntArray(MATERIALS)
 
-    private val rope = FloatArray(ROPE)
-    private val ropeSpeed = FloatArray(ROPE)
-    private val ropePush = FloatArray(ROPE)
-    private val ropeTint = FloatArray(ROPE * 4)
-    private val ropeData = FloatArray(ROPE)
+    /** O fio do agora, preso nas bordas da tela. */
+    private val rope = Rope()
+    private val ropeTint = FloatArray(Rope.POINTS * 4)
 
     /** Onde as notas tocam o fio agora: x, força, sorteio do material, e a cor. */
     private val contacts = FloatArray(CONTACTS * 4)
@@ -144,7 +142,7 @@ class RiverEffect : GlEffect {
         space.fit(settings, width, height, bleeds = true)
         follow(frame, settings, dt)
         contactCount = 0
-        ropePush.fill(0f)
+        rope.push.fill(0f)
         val score = frame.score
         if (score != null) gather(frame, score, settings) else gatherHeard(frame, settings, dt)
         swing(settings, dt)
@@ -259,12 +257,12 @@ class RiverEffect : GlEffect {
     private fun touchCord(x: Float, level: Float, material: Int, color: LinearColor, strike: Float) {
         val half = (space.x(width.toFloat()) - space.x(0f)) / 2f
         val middle = (space.x(width.toFloat()) + space.x(0f)) / 2f
-        val at = ((x - middle) / half * 0.5f + 0.5f) * (ROPE - 1)
+        val at = ((x - middle) / half * 0.5f + 0.5f) * (Rope.POINTS - 1)
         val weight = when (material) { WATER -> 1.5f; WIRE -> 0.6f; METAL -> 2.0f; else -> 1.0f }
         val spread = if (material == WATER) 5f else 2.6f
-        for (k in max(1, (at - 12).toInt())..min(ROPE - 2, (at + 13).toInt())) {
+        for (k in max(1, (at - 12).toInt())..min(Rope.POINTS - 2, (at + 13).toInt())) {
             val near = exp(-((k - at) / spread).pow(2))
-            ropePush[k] += near * weight * (0.35f * level + 2.6f * strike * level)
+            rope.push[k] += near * weight * (0.35f * level + 2.6f * strike * level)
             val c = near * level
             if (material != METAL && c > 0.02f) {
                 ropeTint[k * 4] += (color.r - ropeTint[k * 4]) * min(1f, c * 0.5f)
@@ -284,30 +282,13 @@ class RiverEffect : GlEffect {
         contactTints[i + 2] = color.b
     }
 
-    /** O fio do agora: uma corda presa nas bordas da tela, com a tensão levando o tranco para os dois lados. */
     private fun swing(settings: StageSettings, dt: Float) {
-        val steps = 6
-        val h = dt / steps
-        val calm = if (settings.reduced) 0.35f else 1f
-        val touchAt = ((settings.touchX / width) * (ROPE - 1))
-        repeat(steps) {
-            for (k in 1 until ROPE - 1) {
-                val pull = (rope[k - 1] - 2f * rope[k] + rope[k + 1]) * TENSION
-                var force = pull - rope[k] * 260f - ropeSpeed[k] * 7.5f + ropePush[k] * 26f * calm * if (upstream) 1f else -1f
-                if (settings.touchForce > 0f) {
-                    // O dedo segura o fio onde está, em vez de empurrá-lo até o limite.
-                    val near = exp(-((k - touchAt) / 5f).pow(2)) * settings.touchForce
-                    force += ((space.y(settings.touchY) - line).coerceIn(-0.25f, 0.25f) - rope[k]) * near * 4000f
-                }
-                ropeSpeed[k] += force * h
-            }
-            for (k in 1 until ROPE - 1) rope[k] += ropeSpeed[k] * h
-        }
+        val gain = (if (settings.reduced) 0.35f else 1f) * if (upstream) 26f else -26f
+        for (k in 0 until Rope.POINTS) rope.push[k] *= gain
+        val finger = (space.y(settings.touchY) - line).coerceIn(-0.25f, 0.25f)
+        rope.swing(dt, settings.touchX / width * (Rope.POINTS - 1), finger, settings.touchForce)
         val fade = exp(-dt / 0.35f)
-        for (k in 0 until ROPE) {
-            rope[k] = rope[k].coerceIn(-0.3f, 0.3f)
-            ropeTint[k * 4 + 3] *= fade
-        }
+        for (k in 0 until Rope.POINTS) ropeTint[k * 4 + 3] *= fade
     }
 
     // ---- sem partitura ----
@@ -590,8 +571,7 @@ class RiverEffect : GlEffect {
         p.set("uSpeed", SPEED * rush * if (upstream) 1f else 0.62f)
         p.set("uWay", if (upstream) 1f else -1f)
         p.set("uReach", reach())
-        for (k in 0 until ROPE) ropeData[k] = rope[k]
-        p.set4("uRope", ROPE / 4, ropeData)
+        p.set4("uRope", Rope.POINTS / 4, rope.shape)
     }
 
     private fun drawStrands(s: StageSettings) {
@@ -634,7 +614,7 @@ class RiverEffect : GlEffect {
         cord.set("uDark", if (s.theme.isDark) 1f else 0f)
         cord.set("uDensity", s.density)
         cord.set("uEnergy", energy)
-        cord.set4("uRopeTint", ROPE, ropeTint)
+        cord.set4("uRopeTint", Rope.POINTS, ropeTint)
         gl.bindVertexArray(cordArray)
         gl.drawArrays(Gl.TRIANGLE_STRIP, CORD_POINTS * 2)
         gl.bindVertexArray(0)
@@ -817,12 +797,10 @@ class RiverEffect : GlEffect {
         const val STRANDS = 640
         const val STRAND_FLOATS = 12
         const val SEGMENTS = 64
-        const val ROPE = 128
         const val CORD_POINTS = 256
         const val CONTACTS = 16
         const val GRAINS = 20_480
         const val GRAIN_BYTES = 48
-        const val TENSION = 26_000f
 
         /** Unidades do palco por segundo de música. */
         const val SPEED = 0.46f

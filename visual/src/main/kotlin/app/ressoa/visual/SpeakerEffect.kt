@@ -21,6 +21,7 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -68,6 +69,9 @@ class SpeakerEffect : GlEffect {
     /** Deslocamento do cone, positivo para fora, e a velocidade dele, em raios do alto-falante. */
     private var push = 0f
     private var speed = 0f
+
+    /** Onde a mola do cone sossega, na música. */
+    private var rest = 0f
     private var drive = 0f
 
     /** Quanto o papel treme em anéis: o volume que o cone inteiro não consegue acompanhar. */
@@ -164,8 +168,11 @@ class SpeakerEffect : GlEffect {
             step(settings, dt, reset = true)
             fresh = false
         }
-        val steps = if (dt > 0.012f) 2 else 1
-        repeat(steps) { step(settings, dt / steps, reset = false) }
+        val steps = max(1, (dt * STEPS_PER_SECOND).roundToInt())
+        repeat(steps) {
+            move(dt / steps)
+            step(settings, dt / steps, reset = false)
+        }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
         val scale = space.unit * fit
@@ -286,7 +293,7 @@ class SpeakerEffect : GlEffect {
 
     /**
      * Na música, o que se vê é a batida: ela empurra o cone, que balança e para antes da próxima. Uma câmera lenta da onda andaria fora do
-     * ritmo. Entre uma batida e outra a areia tem tempo de voltar aos círculos da nota que manda.
+     * ritmo. Entre uma batida e outra a areia tem tempo de voltar aos círculos da nota que manda. Quem balança é [move].
      */
     private fun pump(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val calm = if (settings.reduced) 0.35f else 1f
@@ -303,10 +310,17 @@ class SpeakerEffect : GlEffect {
         }
         toss = if (lead.sinceDrop < 0.1f) TOSS else 0.30f
         homing = HOMING * 2f
-        val finger = settings.touchForce * 0.030f
-        speed += (-(push + finger - breathe(dt) * calm) * SPRING * SPRING - 2f * 0.34f * SPRING * speed) * dt
-        push += speed * dt
+        rest = breathe(dt) * calm - settings.touchForce * 0.030f
         shiver += (drive * 0.75f - shiver) * (1f - exp(-dt / 0.08f))
+    }
+
+    /**
+     * Anda o cone junto com a areia, em passos sempre curtos. Com um passo por quadro, um celular que atrasa engolia o empurrão da batida:
+     * a 20 quadros por segundo o freio da mola tirava 95% dele antes de a areia sentir.
+     */
+    private fun move(delta: Float) {
+        if (lead.active) speed += ((rest - push) * SPRING * SPRING - 2f * 0.34f * SPRING * speed) * delta
+        push += speed * delta
     }
 
     /**
@@ -342,9 +356,7 @@ class SpeakerEffect : GlEffect {
         val calm = if (settings.reduced) 0.35f else 1f
         val wanted = reach * THROW * calm - finger
         // Inércia do cone: a borda de uma onda quadrada é rápida, mas não instantânea.
-        val before = push
-        push += (wanted - push) * (1f - exp(-dt / 0.016f))
-        speed = (push - before) / dt
+        speed = (wanted - push) * (1f - exp(-dt / 0.016f)) / dt
         val follows = (1f / sqrt(1f + (lockHz / CUTOFF).pow(2).toFloat()))
         shiver += (drive * (1f - follows) - shiver) * (1f - exp(-dt / 0.08f))
     }
@@ -542,6 +554,7 @@ class SpeakerEffect : GlEffect {
 
         /** Balanço do cone depois da batida: quatro vezes e meia por segundo. */
         const val SPRING = 28f
+        const val STEPS_PER_SECOND = 120
 
         /** Acima desta frequência o cone, pesado, já não acompanha a onda inteira. */
         const val CUTOFF = 95.0

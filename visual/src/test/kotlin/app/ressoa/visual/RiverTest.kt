@@ -104,6 +104,26 @@ class RiverTest {
         assertTrue(lost.isEmpty(), "${lost.size} de ${files.size} músicas com nota fora das margens: $lost")
     }
 
+    /** O fio 0,3 s depois de um tranco de 0,1 s, tudo a [fps] quadros por segundo. */
+    private fun plucked(fps: Int): FloatArray {
+        val rope = Rope()
+        for (k in 60..68) rope.push[k] = 80f
+        repeat(fps / 10) { rope.swing(1f / fps) }
+        rope.push.fill(0f)
+        repeat(fps * 3 / 10) { rope.swing(1f / fps) }
+        return rope.shape
+    }
+
+    @Test
+    fun `o fio balanca igual com quadros rapidos e atrasados`() {
+        val smooth = plucked(120)
+        assertTrue(smooth.max() > 0.005f, "o tranco nem mexeu o fio")
+        for (fps in listOf(60, 30, 20)) {
+            val apart = plucked(fps).zip(smooth) { a, b -> abs(a - b) }.max()
+            assertTrue(apart < 0.002f, "a $fps quadros por segundo o fio se afasta $apart")
+        }
+    }
+
     /** A maior distância do meio do rio a que uma nota chega soando, com a música tocada do começo ao fim: 1 é a margem. */
     private fun farthestSounding(t: RiverEffect.Timeline): Float {
         val banks = RiverEffect.Banks(t)
