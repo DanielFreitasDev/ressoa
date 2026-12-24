@@ -2,7 +2,6 @@ package app.ressoa.benchmark
 
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.uiautomator.textAsString
 import androidx.test.uiautomator.uiAutomator
 import org.junit.Rule
 import org.junit.Test
@@ -22,7 +21,7 @@ class ProfileGenerator {
         uiAutomator {
             speakPortuguese()
             startApp(APP)
-            onElement { textAsString() == "Hz" }
+            onElement { named("Tocar") }
         }
     }
 

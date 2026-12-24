@@ -3,6 +3,7 @@ package app.ressoa.benchmark
 import android.os.Process
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.LiveNotes
@@ -10,6 +11,8 @@ import app.ressoa.engine.OutputParam
 import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Role
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -19,6 +22,12 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class LoadTest {
+    /** A gravação do Baseline Profile também passa por aqui, com o app sem otimização: o número não valeria. */
+    @Before
+    fun skipsProfiling() {
+        assumeFalse("baselineprofile".equals(InstrumentationRegistry.getArguments().getString(RULES), ignoreCase = true))
+    }
+
     @Test
     fun sixtyFourVoicesWithEveryEffect() {
         val bank = SoundBank({ error("aqui só há síntese, e pediram $it") })
@@ -52,6 +61,8 @@ class LoadTest {
     }
 
     private companion object {
+        /** Quais testes o plugin do Baseline Profile pediu. */
+        const val RULES = "androidx.benchmark.enabledRules"
         const val VOICES = 64
         const val BLOCK = 96
         const val SECONDS = 20

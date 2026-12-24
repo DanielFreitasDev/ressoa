@@ -11,7 +11,7 @@ enum class Path(val steps: UiAutomatorTestScope.() -> Unit) {
     TONE({
         tap("Frequência")
         tap("Tocar")
-        tap("+8ª")
+        tap("Uma oitava acima")
         tap("Quadrada")
         tap("Brincadeiras")
         look(1_500)
@@ -59,7 +59,7 @@ fun UiAutomatorTestScope.speakPortuguese() {
 /** Toca na peça com esse nome, escrito na tela ou dito pelo leitor de tela. */
 fun UiAutomatorTestScope.tap(name: String) = onElement { named(name) }.click()
 
-private fun AccessibilityNodeInfo.named(name: String) = textAsString() == name || contentDescription?.toString() == name
+fun AccessibilityNodeInfo.named(name: String) = textAsString() == name || contentDescription?.toString() == name
 
 /** Deixa a música e o efeito andarem. */
 fun look(millis: Long) = Thread.sleep(millis)
