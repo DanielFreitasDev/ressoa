@@ -222,18 +222,19 @@ private fun SongRow(
 private fun RowActions(state: CreateState, info: SongInfo, actions: SongActions, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val copy = freeTitle(stringResource(R.string.copy_name, info.title), state.library.value.orEmpty().map { it.title })
+    val names = listOf(R.string.rename, R.string.duplicate, R.string.edit, R.string.share, R.string.delete).map { stringResource(it) }
     val cells = listOf<@Composable (Modifier) -> Unit>(
-        { ActionCell(stringResource(R.string.rename), RessoaIcons.Draw, it) { onDone(); actions.rename(info) } },
+        { ActionCell(names, 0, RessoaIcons.Draw, it) { onDone(); actions.rename(info) } },
         {
-            ActionCell(stringResource(R.string.duplicate), RessoaIcons.Copy, it) {
+            ActionCell(names, 1, RessoaIcons.Copy, it) {
                 onDone()
                 state.settleRemoved()
                 state.duplicate(info.id, copy)
             }
         },
-        { ActionCell(stringResource(R.string.edit), RessoaIcons.Create, it) { onDone(); actions.edit(info.id) } },
-        { ActionCell(stringResource(R.string.share), RessoaIcons.Share, it) { scope.launch { state.load(info.id)?.let(actions.share) } } },
-        { ActionCell(stringResource(R.string.delete), RessoaIcons.Delete, it) { onDone(); state.delete(info) } },
+        { ActionCell(names, 2, RessoaIcons.Create, it) { onDone(); actions.edit(info.id) } },
+        { ActionCell(names, 3, RessoaIcons.Share, it) { scope.launch { state.load(info.id)?.let(actions.share) } } },
+        { ActionCell(names, 4, RessoaIcons.Delete, it) { onDone(); state.delete(info) } },
     )
     val density = LocalDensity.current
     // Com letra grande, cinco nomes não cabem lado a lado: três e dois, no maior tamanho em que o mais comprido entra.
@@ -253,8 +254,10 @@ private fun RowActions(state: CreateState, info: SongInfo, actions: SongActions,
 private const val ACTION_SCALE = 1.5f
 
 @Composable
-private fun ActionCell(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) =
-    StripCell(label, false, onClick, modifier, 48.dp, Role.Button) { Icon(icon, null, Modifier.size(22.dp), tint = Ressoa.material.grain) }
+private fun ActionCell(names: List<String>, at: Int, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) =
+    StripCell(names[at], false, onClick, modifier, 48.dp, Role.Button, words = names) {
+        Icon(icon, null, Modifier.size(22.dp), tint = Ressoa.material.grain)
+    }
 
 @Composable
 private fun RemovedRow(title: String, onUndo: () -> Unit, modifier: Modifier) {
