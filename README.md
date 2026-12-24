@@ -239,7 +239,7 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 | Auld Lang Syne | Tradicional, Escócia | 1799 |
 | When the Saints Go Marching In | Tradicional, Estados Unidos | 1923 |
 | Korobeiniki | Tradicional, Rússia | 1861 |
-| La Cucaracha | Tradicional, México |  |
+| La Cucaracha | Tradicional, México | século XIX |
 | La Cumparsita | Gerardo Matos Rodríguez | 1916 |
 | Maple Leaf Rag | Scott Joplin | 1899 |
 | Kalinka | Ivan Larionov | 1860 |

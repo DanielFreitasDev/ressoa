@@ -58,7 +58,7 @@ def block(language):
             by = words(s["composer"], language)
             if "country" in s:
                 by += f", {words(s['country'], language)}"
-            rows.append(f"| {words(s['title'], language)} | {by} | {s['year']} |")
+            rows.append(f"| {words(s['title'], language)} | {by} | {words(s['year'], language)} |")
         header = [f"| {w['track']} | {w['by']} | {w['year']} |", "|---|---|---|"]
         out += folded(pt if language == "pt" else en, len(mine), header, rows)
     for title, mine in ((w["original"], [s for s in club if not s["source"]]), (w["version"], [s for s in club if s["source"]])):

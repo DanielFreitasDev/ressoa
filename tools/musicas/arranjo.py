@@ -287,14 +287,16 @@ def _tique(t: F) -> int:
 class Arranjo:
     def __init__(self, numero: int, id: str, titulo: str, titulo_en: str, categoria: str, tom: tuple[int, bool],
                  formula: tuple[int, int], bpm: float, curiosidade: str, curiosidade_en: str, fonte: Fonte,
-                 compositor: str | tuple[str, str] = ("Tradicional", "Traditional"), ano: str = "", pais: tuple[str, str] | None = None):
+                 compositor: str | tuple[str, str] = ("Tradicional", "Traditional"), ano: str | tuple[str, str] = "",
+                 pais: tuple[str, str] | None = None):
         """`compositor` é só quem fez a música; `ano`, o da obra ou do registro mais antigo, vazio se ninguém sabe; `pais`, só sem autor.
 
         O que muda de uma língua para a outra vem como par (português, inglês). A fonte de cada curiosidade está em `curiosidades.json`.
         """
         self.numero, self.id, self.titulo, self.titulo_en, self.categoria = numero, id, titulo, titulo_en, categoria
         self.compositor = (compositor, compositor) if isinstance(compositor, str) else compositor
-        self.ano, self.pais, self.fonte = ano, pais, fonte
+        self.ano = (ano, ano) if isinstance(ano, str) else ano
+        self.pais, self.fonte = pais, fonte
         self.curiosidade, self.curiosidade_en = curiosidade, curiosidade_en
         self.tons = [(F(0), tom)]
         self.formulas = [(F(0), formula)]
@@ -531,7 +533,7 @@ class Arranjo:
             "keys": [{"tick": _tique(t), "key": {"tonic": k, "minor": m}} for t, (k, m) in sorted(self.tons)],
             "sections": [{"tick": _tique(t), "kind": k} | ({"label": r} if r else {}) for t, k, r in sorted(self.secoes)],
             "chords": [{"tick": _tique(t), "chord": a.json()} for t, a in harmonia],
-            "composer": self.compositor[0], "year": self.ano,
+            "composer": self.compositor[0], "year": self.ano[0],
         }
         return d | ({"master": self.mestre} if self.mestre else {})
 
@@ -564,7 +566,7 @@ class Arranjo:
         """A linha da música no catálogo; `seconds` e `key` são preenchidos por gera.py a partir do JSON."""
         a, b = self.fonte.ficha["a"], self.fonte.ficha["b"]
         return {"numero": self.numero, "id": self.id, "title": {"pt": self.titulo, "en": self.titulo_en}, "composer": _palavras(self.compositor),
-                "year": self.ano} | ({"country": _palavras(self.pais)} if self.pais else {}) | {
+                "year": _palavras(self.ano)} | ({"country": _palavras(self.pais)} if self.pais else {}) | {
                 "category": self.categoria, "curiosity": {"pt": self.curiosidade, "en": self.curiosidade_en},
                 "source": "; conferida com ".join(f"{nome_da_fonte(x['site'])} ({x['url']})" for x in (a, b)),
                 "sourceLicense": licenca(a.get("licenca") or "não informada")}

@@ -2489,7 +2489,10 @@
    "pt": "Tradicional",
    "en": "Traditional"
   },
-  "year": "",
+  "year": {
+   "pt": "século XIX",
+   "en": "19th century"
+  },
   "country": {
    "pt": "México",
    "en": "Mexico"

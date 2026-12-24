@@ -905,7 +905,7 @@ Tradicional, Rússia, 1861.
 
 ### 99. La Cucaracha
 
-Tradicional, México.
+Tradicional, México, século XIX.
 
 - Partitura: [GitHub syntithenai/abc2book (origem musicaviva.com)](<https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201358365.abc>). Melodia com acordes. Licença: não declarada (melodia em domínio público).
 - Conferida com: [Folkwiki (cópia no GitHub ztime/polska)](<https://raw.githubusercontent.com/ztime/polska/HEAD/data/original_data/folkwiki/La_Cucaracha_35cfec.abc>). Johan Ronström, 2010. Licença: não declarada (melodia em domínio público).
