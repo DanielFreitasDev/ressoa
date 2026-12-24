@@ -636,7 +636,17 @@ void main() {
     vec2 ground = aPlace.xy / (1.0 - FLOOR * 0.20) + vec2(0.30, 0.56) * high * 0.52;
     vColor = vec3(0.0);
     vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + high * high * 24.0 + high * 4.0);
-    if (rides) vAlpha *= 1.0 - 0.70 * aLook.z;
+    // Onde o traço anda devagar os grãos se amontoam, e a sombra de cada um clareia na mesma medida.
+    if (rides) vAlpha *= sqrt(1.0 - 0.98 * aLook.z);
+    // Escurecer menos de um nível de cor é arredondado para nada, e a soma de milhares de sombras fracas sumiria. Por isso, com a
+    // altura, diminui quantas sombras existem, e não a força de cada uma abaixo deste mínimo.
+    float least = uDark > 0.5 ? 0.080 : 0.026;
+    if (vAlpha < least * r4) {
+      gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+      gl_PointSize = 1.0;
+      return;
+    }
+    vAlpha = max(vAlpha, least);
     putGrain(uStage.xy + ground * uStage.z + vec2(0.20, 0.42) * uGrain, uSize, size * (1.0 + high * 4.6), 1.0, 0.0, 0.0);
     return;
   }
