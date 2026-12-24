@@ -393,20 +393,21 @@ class EditorState(
         return drumRows(song, track, allDrums)
     }
 
-    internal fun setStep(drum: Drum, bar: Int, column: Int, velocity: Int) =
-        change { it.setStep(track, drum, bar, column, velocity, grid.ticks) }
+    /** Liga o passo com a força dada, ou desliga com zero. As batidas que já estão nele só mudam de força: a hora é a de quem tocou. */
+    internal fun setStep(drum: Drum, bar: Int, column: Int, velocity: Int) = change {
+        val from = bars.starts[bar] + column * grid.ticks
+        val old = steps.of(drum, from)
+        val new = when {
+            velocity <= 0 -> emptyList()
+            old.isEmpty() -> listOf(Note(from, grid.ticks / 2, drum.midi, velocity))
+            else -> old.map { hit -> hit.copy(velocity = velocity) }
+        }
+        it.replace(track, old, new)
+    }
 
     /** A força do passo, ou zero se ele está vazio. */
-    internal fun step(drum: Drum, bar: Int, column: Int): Int {
-        val from = bars.starts[bar] + column * grid.ticks
-        val to = minOf(from + grid.ticks, bars.end(bar))
-        var force = 0
-        marks(track).between(from.toDouble(), to.toDouble()) { i ->
-            val marks = marks(track)
-            if (marks.start[i] >= from && marks.pitch[i] == drum.midi) force = maxOf(force, marks.velocity[i])
-        }
-        return force
-    }
+    internal fun step(drum: Drum, bar: Int, column: Int): Int =
+        steps.of(drum, bars.starts[bar] + column * grid.ticks).maxOfOrNull { it.velocity } ?: 0
 
     // Música.
 
@@ -610,6 +611,17 @@ class EditorState(
             val song = song ?: return lastBars
             if (!lastBars.fits(song)) lastBars = Bars(song)
             return lastBars
+        }
+
+    private var lastSteps = Steps(Marks.NONE, lastBars, Grid.SIXTEENTH)
+
+    /** As batidas da faixa à vista, na grade escolhida. */
+    internal val steps: Steps
+        get() {
+            val marks = marks(track)
+            val bars = bars
+            if (lastSteps.marks !== marks || lastSteps.bars !== bars || lastSteps.grid != grid) lastSteps = Steps(marks, bars, grid)
+            return lastSteps
         }
 
     private var lastStraight = Straight(NO_SONG, lastBars)

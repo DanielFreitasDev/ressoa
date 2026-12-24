@@ -136,7 +136,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
                 if (view.scale == 0f) return@drawBehind
                 val tracks = state.song?.tracks ?: return@drawBehind
                 if (drums) {
-                    drawHits(view, state.bars, rows, state.marks(state.track), state.grid, m)
+                    drawHits(view, rows, state.steps, m)
                 } else {
                     for (i in tracks.indices) {
                         val heard = i != state.track && i !in state.silent && tracks[i].role != TrackRole.DRUMS
@@ -156,7 +156,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
                 drawContext.canvas.clipRect(0f, top, size.width, size.height)
                 drawContext.canvas.translate(0f, top)
                 if (playing && state.track !in state.silent) {
-                    if (drums) drawStruck(view, state.bars, rows, state.marks(state.track), state.grid, needle.value, m)
+                    if (drums) drawStruck(view, rows, state.steps, needle.value, m)
                     else drawSounding(view, state.marks(state.track), needle.value, paints)
                 }
                 view.area?.let { drawArea(view, it, m) }

@@ -271,10 +271,10 @@ private class BoardGesture(
     private class Step(val drum: Drum, val bar: Int, val column: Int)
 
     private fun stepAt(at: Offset): Step? {
-        val tick = view.tickAt(at.x).toInt()
-        val bar = state.bars.index(tick)
         val drum = state.rows().getOrNull(view.stepRowAt(at.y)) ?: return null
-        return Step(drum, bar, (tick - state.bars.starts[bar]).coerceAtLeast(0) / state.grid.ticks)
+        val from = state.steps.at(drum, view.tickAt(at.x).toInt())
+        val bar = state.bars.index(from)
+        return Step(drum, bar, (from - state.bars.starts[bar]).coerceAtLeast(0) / state.grid.ticks)
     }
 
     private suspend fun AwaitPointerEventScope.steps(at: Offset) {

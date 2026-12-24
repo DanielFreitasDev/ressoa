@@ -27,6 +27,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Um grão em cada dez mil sumia para sempre](docs/learning/bug-grao-sem-numero.md): leia o buffer de volta, porque a foto não mostra.
 - [A Placa clara piscava a cada nota por causa da sombra dos grãos](docs/learning/bug-placa-pisca-a-cada-nota.md): meça a luz quadro a quadro.
 - [Mil sombras fracas somavam zero](docs/learning/bug-sombra-que-arredonda-para-zero.md): compare a tela com uma imagem de alta precisão.
+- [No Editor, a batida adiantada virava um risco invisível](docs/learning/bug-batida-fora-da-linha.md): teste com o que a mão toca.
 - [O som neutro ficava no lugar do timbre da pessoa](docs/learning/bug-som-velho-no-banco.md): quem monta fora da trava confere antes de guardar.
 - [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
 

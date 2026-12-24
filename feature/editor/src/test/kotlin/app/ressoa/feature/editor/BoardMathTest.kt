@@ -3,6 +3,8 @@ package app.ressoa.feature.editor
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.songs.SongCatalog
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Note
 import app.ressoa.theory.Song
 import app.ressoa.theory.edit.SongEditor
 import app.ressoa.theory.midi.Swing
@@ -29,6 +31,39 @@ class BoardMathTest {
         // A semínima não fecha em um compasso de três colcheias: o começo do seguinte vale como risco.
         assertEquals(960, bars.snap(940, Grid.QUARTER))
         assertEquals(960, bars.snap(960, Grid.QUARTER))
+    }
+
+    private fun steps(grid: Grid, vararg starts: Int): Steps {
+        val bars = Bars(Song("batuque", "Batuque", emptyList(), lengthTicks = 3_840))
+        return Steps(Marks(starts.map { Note(it, 60, Drum.KICK.midi, 90) }), bars, grid)
+    }
+
+    /** O começo da casa que o dedo acha em cima de cada batida. */
+    private fun Steps.homes() = marks.start.map { at(Drum.KICK, it) }
+
+    @Test
+    fun `batida um pouco antes da linha e da casa que a linha abre, e o pino enche a casa`() {
+        val steps = steps(Grid.SIXTEENTH, 0, 470, 1_010, 1_850, 1_910)
+        assertEquals(listOf(0, 480, 960, 1_800, 1_920), steps.homes())
+        assertEquals(listOf(120, 600, 1_080, 1_910, 2_040), steps.end.toList())
+        assertEquals(listOf(470), steps.of(Drum.KICK, 480).map { it.start })
+        assertEquals(emptyList(), steps.of(Drum.KICK, 360) + steps.of(Drum.SNARE, 480))
+        // Fora do pino, o dedo acha a casa vazia em que está.
+        assertEquals(360, steps.at(Drum.KICK, 465))
+        assertEquals(480, steps.at(Drum.KICK, 599))
+        assertEquals(480, steps.at(Drum.SNARE, 485))
+        assertEquals(360, steps.at(Drum.SNARE, 470))
+    }
+
+    @Test
+    fun `batida de uma grade mais fina fica na casa em que esta`() {
+        val coarse = steps(Grid.QUARTER, 0, 120, 240, 360)
+        assertEquals(listOf(0, 0, 0, 0), coarse.homes())
+        assertEquals(listOf(120, 240, 360, 480), coarse.end.toList())
+        assertEquals(listOf(0, 160, 320), steps(Grid.TRIPLET, 0, 160, 320).homes())
+        assertEquals(listOf(0, 60, 120, 240), steps(Grid.THIRTY_SECOND, 0, 89, 91, 239).homes())
+        // Duas batidas iguais no mesmo tique têm o mesmo pino.
+        assertEquals(listOf(120, 120), steps(Grid.SIXTEENTH, 0, 0).end.toList())
     }
 
     @Test

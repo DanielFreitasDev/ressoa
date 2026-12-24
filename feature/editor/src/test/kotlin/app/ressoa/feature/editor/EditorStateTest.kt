@@ -4,8 +4,10 @@ import app.ressoa.data.SongOrigin
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.theory.Drum
+import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import app.ressoa.theory.edit.SongEditor
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,6 +68,41 @@ class EditorStateTest {
             state.redo()
             assertEquals(expected, bench.song)
         }
+    }
+
+    /** Dois compassos de bumbo tocados à mão: um tiquinho adiantado, outro atrasado, outro bem na linha. */
+    private fun openHandPlayed(): List<Note> {
+        val kicks = listOf(0, 470, 1_010, 1_910).map { Note(it, 60, Drum.KICK.midi, 90) }
+        val song = Song("batuque", "Batuque", listOf(Track(Role.DRUMS, "kit-808", kicks)), lengthTicks = 3_840)
+        bench.await { bench.data.songs.save(song, SongOrigin.RECORDED) }
+        bench.open(song.id)
+        return kicks
+    }
+
+    private val kicks: List<Note> get() = checkNotNull(state.current).notes
+
+    @Test
+    fun `batida tocada um pouco antes da linha e do passo que a linha abre`() {
+        openHandPlayed()
+        assertEquals(listOf(0, 4, 8), (0..15).filter { state.step(Drum.KICK, 0, it) > 0 })
+        assertEquals(listOf(0), (0..15).filter { state.step(Drum.KICK, 1, it) > 0 })
+        state.setStep(Drum.KICK, 0, 4, 0)
+        assertEquals(listOf(0, 1_010, 1_910), kicks.map { it.start })
+    }
+
+    @Test
+    fun `mudar a forca de uma batida nao muda a hora em que ela foi tocada`() {
+        val before = openHandPlayed()
+        state.setStep(Drum.KICK, 0, 8, 40)
+        assertEquals(before.map { if (it.start == 1_010) it.copy(velocity = 40) else it }, kicks)
+    }
+
+    @Test
+    fun `passo depois do fim aumenta a musica`() {
+        openHandPlayed()
+        state.setStep(Drum.KICK, 2, 3, 100)
+        assertEquals(3_840 + 360, kicks.last().start)
+        assertEquals(5_760, bench.song.lengthTicks)
     }
 
     @Test

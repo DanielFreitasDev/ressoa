@@ -25,6 +25,7 @@ class SongEditorTest {
     private val drums = 3
 
     private fun SongEditor.notes(track: Int = 0) = song.tracks[track].notes
+    private fun cowbell(at: Int) = Note(at, 60, Drum.COWBELL.midi, 100)
 
     @Test
     fun `cada operação desfaz para a música exata de antes e refaz para a de depois`() {
@@ -48,7 +49,7 @@ class SongEditorTest {
             "apagar faixa" to { it.removeTrack(1) },
             "timbre" to { it.setTimbre(0, "oboe") },
             "nome" to { it.rename(0, "Flauta doce") },
-            "passo" to { it.setStep(drums, Drum.COWBELL, 1, 3) },
+            "trocar batidas" to { it.replace(drums, it.notes(drums).take(2), listOf(cowbell(2280))) },
         )
         operations.forEach { (name, change) ->
             val after = change(editor)
@@ -82,7 +83,7 @@ class SongEditorTest {
                     9 -> e.addTrack(Role.HARMONY, "piano")
                     10 -> if (e.song.tracks.size > 2) e.removeTrack(track) else e
                     11 -> e.setKey(Key(random.nextInt(12), random.nextBoolean()))
-                    12 -> e.toggleStep(track, Drum.CLAP, random.nextInt(8), random.nextInt(16))
+                    12 -> e.replace(track, before.tracks.getOrNull(track)?.notes.orEmpty().take(2), listOf(cowbell(random.nextInt(15_000))))
                     else -> e.beginDrag().setGain(track, -3f).setGain(track, random.nextFloat() * -20).endDrag()
                 }
                 if (e.song != before) states += e.song
@@ -151,7 +152,7 @@ class SongEditorTest {
 
     @Test
     fun `pintar vários passos num arrasto acumula`() {
-        val e = (0..3).fold(editor.beginDrag()) { acc, c -> acc.setStep(drums, Drum.COWBELL, 0, c * 4 + 2) }.endDrag()
+        val e = (0..3).fold(editor.beginDrag()) { acc, c -> acc.replace(drums, emptyList(), listOf(cowbell(240 + c * 480))) }.endDrag()
         assertEquals(listOf(240, 720, 1200, 1680), e.notes(drums).filter { it.pitch == Drum.COWBELL.midi }.map { it.start })
         assertEquals(song, e.undo().song)
     }
@@ -275,18 +276,13 @@ class SongEditorTest {
     }
 
     @Test
-    fun `grade de passos mostra e troca as batidas`() {
-        val grid = editor.stepGrid(drums, 0)
-        assertEquals(16, grid.first { it.drum == Drum.KICK }.steps.size)
-        assertEquals(listOf(0, 8), grid.first { it.drum == Drum.KICK }.steps.withIndex().filter { it.value > 0 }.map { it.index })
-        val off = editor.toggleStep(drums, Drum.KICK, 0, 0)
-        assertEquals(0, off.stepGrid(drums, 0).first { it.drum == Drum.KICK }.steps[0])
-        // O compasso seguinte não muda, e ligar de novo devolve a batida.
-        assertEquals(editor.stepGrid(drums, 1), off.stepGrid(drums, 1))
-        assertEquals(100, off.toggleStep(drums, Drum.KICK, 0, 0).stepGrid(drums, 0).first { it.drum == Drum.KICK }.steps[0])
-        assertEquals(12, SongEditor(ToolSongs.waltz()).addTrack(Role.DRUMS, "kit-808").stepGrid(3, 0).first().steps.size)
-        assertSame(editor, editor.setStep(drums, Drum.KICK, 0, 16))
-        assertSame(editor, editor.setStep(0, Drum.KICK, 0, 0))
+    fun `trocar batidas so mexe nas pedidas, e trocar pelas mesmas nao e uma mudanca`() {
+        val kick = editor.notes(drums).first { it.pitch == Drum.KICK.midi }
+        val off = editor.replace(drums, listOf(kick), emptyList())
+        assertEquals(editor.notes(drums) - kick, off.notes(drums))
+        assertEquals(song, off.replace(drums, emptyList(), listOf(kick)).song)
+        assertSame(editor, editor.replace(drums, listOf(kick), listOf(kick)))
+        assertSame(editor, editor.replace(99, emptyList(), listOf(kick)))
     }
 
     @Test

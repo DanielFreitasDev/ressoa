@@ -46,10 +46,13 @@ internal class Bars(private val meters: List<MeterMark>, val length: Int, starts
     /** O risco da grade em que [tick] está ou que acabou de passar. */
     fun floor(tick: Int, grid: Grid): Int = starts[index(tick)].let { it + (tick - it).coerceAtLeast(0) / grid.ticks * grid.ticks }
 
-    /** O risco da grade mais perto de [tick]. O começo do compasso seguinte também vale, mesmo que a grade não feche nele. */
+    /** O risco seguinte. O começo do próximo compasso também vale, mesmo que a grade não feche nele. */
+    fun after(tick: Int, grid: Grid): Int = minOf(floor(tick, grid) + grid.ticks, end(index(tick)))
+
+    /** O risco da grade mais perto de [tick]. */
     fun snap(tick: Int, grid: Grid): Int {
         val before = floor(tick, grid)
-        val after = minOf(before + grid.ticks, end(index(tick)))
+        val after = after(tick, grid)
         return if (tick - before < after - tick) before else after
     }
 

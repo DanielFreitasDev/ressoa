@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import app.ressoa.data.SongOrigin
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
@@ -18,7 +19,11 @@ import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Note
 import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,6 +64,16 @@ class EditorShots {
         bench.show(Role.DRUMS)
         bench.playFrom(40)
         shoot("bateria", FIRST_LIGHT, Look.main + Look.LANDSCAPE_LIGHT + Look.TABLET)
+    }
+
+    @Test
+    fun `bateria tocada a mao`() {
+        fun played(piece: Drum, vararg at: Int) = at.map { Note(it, 60, piece.midi, 96) }
+        val hits = played(Drum.KICK, 0, 975, 1_905) + played(Drum.SNARE, 472, 1_446) + played(Drum.HAT_CLOSED, 4, 236, 490, 715, 966, 1_195)
+        val song = Song("batuque", "Batuque", listOf(Track(Role.DRUMS, "kit-808", hits.sortedBy { it.start })), lengthTicks = 3_840)
+        bench.await { bench.data.songs.save(song, SongOrigin.RECORDED) }
+        bench.open(song.id)
+        shoot("bateria-tocada", song.id, listOf(Look.DARK, Look.LIGHT))
     }
 
     @Test

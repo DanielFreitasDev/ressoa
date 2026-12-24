@@ -27,9 +27,6 @@ data class Selection(val track: Int, val notes: Set<Note>) {
 /** Trecho copiado. Os tiques contam a partir da primeira nota. */
 data class Clip(val notes: List<Note>, val drums: Boolean)
 
-/** Uma fileira do sequenciador de passos: a força de cada passo, ou zero onde não há batida. */
-data class StepRow(val drum: Drum, val steps: List<Int>)
-
 /**
  * O editor de músicas. É imutável: cada operação devolve outro editor, e a tela só troca o que está mostrando.
  *
@@ -131,6 +128,13 @@ class SongEditor private constructor(
     }
 
     fun deleteSelection(): SongEditor = remove(selection.track, selection.notes)
+
+    /** Troca as notas [old] por [new], sem escolher nenhuma. É o que põe, tira e muda a força das batidas na bateria em passos. */
+    fun replace(track: Int, old: Collection<Note>, new: Collection<Note>): SongEditor = edit { s ->
+        val gone = old.toSet()
+        val next = s.song.withNotes(track) { it.filterNot(gone::contains) + new.map { note -> note.safe() } }
+        State(next, s.selection.copy(notes = s.selection.notes - gone))
+    }
 
     /** Move a seleção inteira. Ao encostar na borda, o grupo para junto e mantém o desenho. */
     fun move(ticks: Int, semitones: Int): SongEditor = slide { s ->
@@ -239,38 +243,6 @@ class SongEditor private constructor(
     /** De um timbre da pessoa só se sabe o id: se ele foi apagado, a faixa soa com o som neutro do motor. */
     private fun fits(role: Role, timbre: String) =
         if (role == Role.DRUMS) Kit.byId(timbre) != null else Timbres[timbre] != null || timbre.startsWith(Timbres.MINE)
-
-    // Sequenciador de passos.
-
-    /** Grade do compasso [bar] com passos de [step] tiques: as peças já usadas na faixa e as pedidas em [always]. */
-    fun stepGrid(track: Int, bar: Int, step: Int = Song.PPQ / 4, always: List<Drum> = DEFAULT_DRUMS): List<StepRow> {
-        val range = song.barRange(bar) ?: return emptyList()
-        val notes = song.tracks.getOrNull(track)?.takeIf { it.role == Role.DRUMS }?.notes ?: return emptyList()
-        if (step <= 0) return emptyList()
-        val columns = (range.last - range.first + step) / step
-        val used = notes.mapNotNull { Drum.byMidi(it.pitch) }.toSet()
-        val hits = notes.filter { it.start in range }.groupBy { it.pitch }
-        return Drum.entries.filter { it in used || it in always }.map { drum ->
-            val here = hits[drum.midi].orEmpty()
-            StepRow(drum, List(columns) { c -> here.filter { (it.start - range.first) / step == c }.maxOfOrNull { it.velocity } ?: 0 })
-        }
-    }
-
-    /** Liga o passo com a força dada, ou desliga com zero. Serve para o toque e para pintar vários num arrasto. */
-    fun setStep(track: Int, drum: Drum, bar: Int, column: Int, velocity: Int = 100, step: Int = Song.PPQ / 4): SongEditor = edit { s ->
-        val range = s.song.barRange(bar)
-        val isDrums = s.song.tracks.getOrNull(track)?.role == Role.DRUMS
-        if (range == null || !isDrums || step <= 0 || column < 0 || range.first + column * step > range.last) return@edit s
-        val start = range.first + column * step
-        val cell = start until minOf(start + step, range.last + 1)
-        val hit = Note(start, (step / 2).coerceAtLeast(1), drum.midi, velocity.coerceAtMost(127)).takeIf { velocity > 0 }
-        s.copy(song = s.song.withNotes(track) { it.filterNot { n -> n.pitch == drum.midi && n.start in cell } + listOfNotNull(hit) })
-    }
-
-    fun toggleStep(track: Int, drum: Drum, bar: Int, column: Int, velocity: Int = 100, step: Int = Song.PPQ / 4): SongEditor {
-        val on = stepGrid(track, bar, step).firstOrNull { it.drum == drum }?.steps?.getOrNull(column) ?: 0
-        return setStep(track, drum, bar, column, if (on > 0) 0 else velocity, step)
-    }
 
     private fun Note.safe() =
         Note(start.coerceAtLeast(0), length.coerceAtLeast(1), pitch.coerceIn(0, 127), velocity.coerceIn(1, 127))

@@ -382,16 +382,16 @@ internal inline fun DrawScope.forEachStep(
 }
 
 /** As batidas: um pino em cada furo, da altura da força. Duas batidas no mesmo passo dividem a casa. */
-internal fun DrawScope.drawHits(view: BoardView, bars: Bars, rows: List<Drum>, marks: Marks, grid: Grid, m: Material) {
+internal fun DrawScope.drawHits(view: BoardView, rows: List<Drum>, steps: Steps, m: Material) {
     val pad = stepPad(view)
     val room = view.stepRow - pad * 2
     val round = CornerRadius(3.dp.toPx())
     val body = if (m.isDark) lerp(m.raised, m.grain, 0.72f) else lerp(m.grain, m.resting, 0.25f)
     val shine = lerp(body, Color.White, if (m.isDark) 0.55f else 0.25f)
     val light = 1.4.dp.toPx()
-    marks.between(view.left - grid.ticks, view.right) { i ->
-        forHit(view, bars, rows, marks, grid, i) { x, y, wide ->
-            val tall = room * (0.22f + 0.78f * marks.velocity[i] / 127f)
+    steps.marks.between(view.left - steps.grid.ticks * 2, view.right) { i ->
+        forHit(view, rows, steps, i) { x, y, wide ->
+            val tall = room * (0.22f + 0.78f * steps.marks.velocity[i] / 127f)
             val top = y + pad + room - tall
             drawRoundRect(body, Offset(x, top), Size(wide, tall), round)
             if (wide > round.x * 2) drawLine(
@@ -402,11 +402,12 @@ internal fun DrawScope.drawHits(view: BoardView, bars: Bars, rows: List<Drum>, m
 }
 
 /** A batida que soa em [tick] enche a casa inteira, seja qual for a força. */
-internal fun DrawScope.drawStruck(view: BoardView, bars: Bars, rows: List<Drum>, marks: Marks, grid: Grid, tick: Double, m: Material) {
+internal fun DrawScope.drawStruck(view: BoardView, rows: List<Drum>, steps: Steps, tick: Double, m: Material) {
     val pad = stepPad(view) * 0.8f
+    val marks = steps.marks
     marks.between(tick - STRIKE, tick + 1) { i ->
         if (marks.start[i] <= tick && tick < marks.start[i] + STRIKE) {
-            forHit(view, bars, rows, marks, grid, i) { x, y, wide ->
+            forHit(view, rows, steps, i) { x, y, wide ->
                 drawRoundRect(
                     m.grain, Offset(x - 1.dp.toPx(), y + pad), Size(wide + 2.dp.toPx(), view.stepRow - pad * 2), CornerRadius(3.dp.toPx())
                 )
@@ -418,23 +419,16 @@ internal fun DrawScope.drawStruck(view: BoardView, bars: Bars, rows: List<Drum>,
 /** Tiques em que uma batida fica acesa. */
 internal const val STRIKE = Song.PPQ / 4
 
-/** O lugar da batida [i], se ela aparece. A próxima batida da mesma peça, se cair na mesma casa, fica com o resto dela. */
+/** O lugar da batida [i], se ela aparece. */
 private inline fun DrawScope.forHit(
-    view: BoardView, bars: Bars, rows: List<Drum>, marks: Marks, grid: Grid, i: Int, each: (x: Float, y: Float, wide: Float) -> Unit
+    view: BoardView, rows: List<Drum>, steps: Steps, i: Int, each: (x: Float, y: Float, wide: Float) -> Unit
 ) {
-    val row = rows.indexOfFirst { it.midi == marks.pitch[i] }
+    val row = rows.indexOfFirst { it.midi == steps.marks.pitch[i] }
     val y = row * view.stepRow - view.down
     if (row < 0 || y < -view.stepRow || y > size.height) return
-    val start = marks.start[i]
-    var to = minOf(bars.floor(start, grid) + grid.ticks, bars.end(bars.index(start)))
-    var next = i + 1
-    while (next < marks.size && marks.start[next] < to) {
-        if (marks.pitch[next] == marks.pitch[i] && marks.start[next] > start) to = marks.start[next]
-        next++
-    }
+    val from = view.x(steps.marks.start[i])
     val gap = 2.dp.toPx()
-    val x = view.x(start) + gap / 2
-    each(x, y, (view.x(to) - view.x(start) - gap).coerceAtLeast(1.5.dp.toPx()))
+    each(from + gap / 2, y, (view.x(steps.end[i]) - from - gap).coerceAtLeast(1.5.dp.toPx()))
 }
 
 /** A coluna das peças: o desenho de cada uma, visto de cima, e o nome. Em fileiras baixas só cabe o desenho; o toque diz o nome. */
