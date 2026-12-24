@@ -379,10 +379,11 @@ private inline fun DrawScope.drawKeys(
             )
         }
         label(midi)?.let {
-            drawText(
-                it, if (on > 0.3f) m.onNote else m.keyName,
-                Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx()),
-            )
+            val at = Offset(x + (step - gap - it.size.width) / 2, size.height - it.size.height - 7.dp.toPx())
+            // Na borda do teclado o nome some antes de ser cortado: meio nome parece outro.
+            val inside = minOf(at.x + it.size.width, size.width) - maxOf(at.x, 0f)
+            val seen = (inside / it.size.width * 4 - 3).coerceIn(0f, 1f)
+            if (seen > 0f) drawText(it, if (on > 0.3f) m.onNote else m.keyName, at, alpha = seen)
         }
         if (midi in hints) drawCircle(m.note(midi), 4.5.dp.toPx(), Offset(x + (step - gap) / 2, size.height * 0.74f))
     }
