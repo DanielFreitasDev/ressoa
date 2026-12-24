@@ -15,6 +15,8 @@ import app.ressoa.theory.compose.ComposeRequest
 import app.ressoa.theory.compose.Composer
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
+import app.ressoa.theory.skins.Skin
+import app.ressoa.theory.skins.SkinContext
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,5 +53,15 @@ class RulerNamesTest {
         }
         assertTrue("Drop" in ruler(songs[1], english = false))
         assertTrue("Theme" in ruler(songs[0], english = true))
+    }
+
+    @Test
+    fun `so musica de pista tem drop`() {
+        fun names(song: Song, english: Boolean) = SongShape.of(song, english).sections.flatMap { it.names }
+        val moon = song("clair-de-lune")
+        assertTrue(names(moon, english = false).let { "Auge" in it && "Drop" !in it })
+        assertTrue(names(moon, english = true).let { "Peak" in it && "Drop" !in it })
+        // De roupa eletrônica ela vai para a pista, com partes novas.
+        assertTrue("Drop" in names(Skin.ELECTRONIC.dress(moon, SkinContext(60.0)), english = false))
     }
 }

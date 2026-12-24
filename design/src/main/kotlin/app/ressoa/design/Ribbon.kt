@@ -61,6 +61,9 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
     fun nearestBar(at: Float): Float = bars.minByOrNull { abs(it - at) } ?: at
 
     companion object {
+        /** A fita de quando a música ainda está abrindo: só o sulco, sem compasso nenhum. */
+        val NONE = SongShape(FloatArray(1), FloatArray(1), emptyList())
+
         fun of(song: Song, english: Boolean = false): SongShape {
             val map = TempoMap(song)
             val total = map.seconds(song.lengthTicks).coerceAtLeast(0.001)
@@ -88,24 +91,29 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
     }
 }
 
-/** Os nomes da seção quando a música não traz um próprio, que é sempre em português: o de sempre e, se houver, um mais curto. */
-private fun SectionKind.titles(english: Boolean): List<String> = when (this) {
+/**
+ * Os nomes da seção quando a música não traz um próprio, que é sempre em português: o de sempre e, se houver, um mais curto.
+ *
+ * Só música de pista tem "drop". Em uma que dá nome às próprias partes ([told]), como o Clair de Lune, o ponto alto é o auge.
+ */
+private fun SectionKind.titles(english: Boolean, told: Boolean): List<String> = when (this) {
     SectionKind.INTRO -> listOf("Intro")
     SectionKind.A -> if (english) listOf("Theme", "Tune") else listOf("Tema")
     SectionKind.B -> if (english) listOf("Part 2") else listOf("Parte 2", "Meio")
     SectionKind.C -> if (english) listOf("Part 3") else listOf("Parte 3", "Meio")
     SectionKind.BRIDGE -> listOf(if (english) "Bridge" else "Ponte")
     SectionKind.BUILD -> if (english) listOf("Build", "Rise") else listOf("Subida", "Sobe")
-    SectionKind.DROP -> listOf("Drop")
+    SectionKind.DROP -> listOf(if (!told) "Drop" else if (english) "Peak" else "Auge")
     SectionKind.BREAK -> if (english) listOf("Break", "Rest") else listOf("Pausa")
     SectionKind.OUTRO -> if (english) listOf("Ending", "End") else listOf("Final", "Fim")
 }
 
 /** Do nome que veio com a música ao mais curto: "Tema com a orquestra", "Tema". */
 internal fun sectionNames(mark: SectionMark, english: Boolean): List<String> {
-    val kind = mark.kind.titles(english)
     // "A" e "A'" são letras de análise musical, que pouca gente lê.
-    if (english || mark.label.isBlank() || LETTERS.matches(mark.label)) return kind
+    val told = mark.label.isNotBlank() && !LETTERS.matches(mark.label)
+    val kind = mark.kind.titles(english, told)
+    if (english || !told) return kind
     val head = mark.label.substringBefore(',').substringBefore(':').takeIf { ' ' in it }
     val words = mark.label.lowercase().split(' ', ',', ':', '!').toSet()
     val gist = GISTS.firstOrNull { it in words }?.replaceFirstChar(Char::uppercase)
@@ -248,10 +256,12 @@ fun Ribbon(
                             Size((inside.endInclusive - inside.start) * size.width, bottom),
                         )
                     }
-                    shape.bars.forEachIndexed { i, from ->
-                        val x = from * size.width + step / 2
-                        val h = maxOf(tall * shape.fullness[i], fine * 2)
-                        drawLine(if (from <= now) color else m.outline, Offset(x, bottom - fine), Offset(x, bottom - h), thick)
+                    if (shape !== SongShape.NONE) {
+                        shape.bars.forEachIndexed { i, from ->
+                            val x = from * size.width + step / 2
+                            val h = maxOf(tall * shape.fullness[i], fine * 2)
+                            drawLine(if (from <= now) color else m.outline, Offset(x, bottom - fine), Offset(x, bottom - h), thick)
+                        }
                     }
                     val here = shape.sections.indexOfLast { now >= it.from }
                     val said = spoken.getOrNull(here)

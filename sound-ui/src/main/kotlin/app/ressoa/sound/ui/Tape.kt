@@ -27,9 +27,7 @@ fun DeckTape(deck: SongDeck, glow: State<Color>, modifier: Modifier = Modifier) 
     val english = Ressoa.english
     val state by deck.state.collectAsStateWithLifecycle()
     // Mexer no volume troca a música, mas não as notas: a fita só muda quando ela é compilada de novo.
-    val shape = remember(state.compiled, english) {
-        state.song?.let { SongShape.of(it, english) } ?: SongShape(FloatArray(1), FloatArray(1), emptyList())
-    }
+    val shape = remember(state.compiled, english) { state.song?.let { SongShape.of(it, english) } ?: SongShape.NONE }
     val total = remember(state.compiled) { state.song?.seconds ?: 0.0 }
     val place = deck.place.collectAsStateWithLifecycle()
     Tape(shape, { place.value.seconds }, total, deck::seek, glow, modifier)

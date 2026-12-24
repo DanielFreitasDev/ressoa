@@ -385,7 +385,7 @@ private fun KeepAction(state: SongsState, deck: DeckState, title: String, bare: 
 private fun SongTape(state: SongsState, deck: DeckState, glow: State<Color>) {
     val english = Ressoa.english
     val song = deck.song ?: deck.original
-    val shape = remember(song, english) { song?.let { SongShape.of(it, english) } ?: SongShape(FloatArray(1), FloatArray(1), emptyList()) }
+    val shape = remember(song, english) { song?.let { SongShape.of(it, english) } ?: SongShape.NONE }
     val position = state.deck.place.collectAsStateWithLifecycle()
     val transport by state.deck.transport.collectAsStateWithLifecycle()
     val loop = remember(song, transport.loop) { song?.let { s -> transport.loop?.let { LoopScale(s).fraction(it) } } }
