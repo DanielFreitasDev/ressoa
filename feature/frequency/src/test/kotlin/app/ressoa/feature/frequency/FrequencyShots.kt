@@ -1,15 +1,20 @@
 package app.ressoa.feature.frequency
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
+import app.ressoa.design.Ressoa
 import app.ressoa.engine.WaveKind
 import app.ressoa.engine.toys.Toys
 import app.ressoa.shots.Look
@@ -50,6 +55,21 @@ class FrequencyShots {
 
     @Test
     fun `onda quadrada tocando em 440 Hz`() = shoot("tocando", state = state().apply { setHz(440.0); setWave(WaveKind.SQUARE); play() })
+
+    /** Com a placa lisa de sempre, uma beirada pintada com a cor dela não aparece. Aqui atrás há riscos, como os do metal escovado. */
+    @Test
+    fun `a ponta da faixa some sem tapar o metal de tras`() {
+        val state = state().apply { setHz(440.0); play() }
+        shots.take("metal", listOf(Look.LIGHT, Look.DARK, Look.SPLIT_SMALL, Look.SPLIT_SQUARE)) {
+            val m = Ressoa.material
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    drawRect(lerp(m.plate, m.resting, 0.25f))
+                    for (y in 0..size.height.toInt() step 6) drawLine(m.resting, Offset(0f, y.toFloat()), Offset(size.width, y.toFloat()))
+                },
+            ) { Screen(state) }
+        }
+    }
 
     @Test
     fun `quatro ondas misturadas`() = shoot(

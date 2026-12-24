@@ -76,7 +76,6 @@ fun rememberStripScroll(selected: Any?): StripScroll {
 }
 
 /** A faixa rola de lado e some aos poucos na beirada em que continua. */
-@Composable
 fun Modifier.stripScroll(strip: StripScroll): Modifier = sideEdges(strip.state).horizontalScroll(strip.state)
 
 /** Diz à faixa onde fica a casa [key], a mesma chave que ela recebe como escolhida. */
