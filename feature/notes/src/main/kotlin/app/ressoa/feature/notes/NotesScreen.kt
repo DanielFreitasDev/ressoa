@@ -1,5 +1,7 @@
 package app.ressoa.feature.notes
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -37,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -82,8 +85,6 @@ import app.ressoa.visual.android.stageFocus
 import app.ressoa.visual.android.stageIsland
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import java.text.DateFormat
-import java.util.Date
 
 /** Teclado, Grade, Teremim e Bateria. [onToCreate] recebe o id da gravação que vai para a área Criar. */
 @Composable
@@ -236,13 +237,14 @@ private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, m
             }
         }
         state.recordedFrom?.let { RecordClock(state, it) }
-        val now = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())
-        val title = stringResource(R.string.notes_recording_title, now)
+        val context = LocalContext.current
+        val title = stringResource(R.string.notes_recording_title)
         val red = m.warning
         ShapeDisc(
             state.recording, TimbreShape.of(timbreWave(state.current)), glow,
             stringResource(if (state.recording) R.string.notes_record_stop else R.string.notes_record),
-            { state.toggleRecording(title) }, size = sizes.number,
+            // A hora é a do toque: lida na composição, seria a de quando a tela apareceu.
+            { state.toggleRecording(title.format(context.moment())) }, size = sizes.number,
         ) { lit, reach, ink ->
             // O ponto de gravar vira o quadrado de parar.
             val half = reach * (0.62f - 0.08f * lit)
@@ -251,6 +253,13 @@ private fun Headline(state: NotesState, glow: State<Color>, sizes: PlateSizes, m
             )
         }
     }
+}
+
+/** O dia e a hora de agora, como "24/12, 06:47", no relógio de 12 ou de 24 horas que a pessoa usa. */
+private fun Context.moment(): String {
+    val fields = if (DateFormat.is24HourFormat(this)) "ddMMHHmm" else "ddMMhhmm"
+    val pattern = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], fields)
+    return DateFormat.format(pattern, System.currentTimeMillis()).toString()
 }
 
 /** Só este texto recompõe a cada segundo. A conta sai do começo da gravação: girar a tela no meio não a zera. */

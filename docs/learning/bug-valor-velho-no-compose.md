@@ -18,6 +18,8 @@ primeira. Uma busca só por isso achou 17 defeitos em oito telas.
 - **`remember(state) { movableContentOf { … } }`.** O conteúdo móvel guarda tudo o que captura.
 - **`rememberSaveable` de um texto, sem chave.** O campo de um item serve ao seguinte.
 - **Trabalho longo.** A corrotina lê o estado no começo e grava no fim, por cima do que a pessoa mudou no meio.
+- **Hora lida na composição.** O nome da gravação levava a hora em que a tela apareceu, e não a do toque em Gravar. Onze minutos de
+  diferença, no emulador. A hora se lê dentro da lambda do toque.
 
 **Correção:** ler o estado dentro da função, na hora do gesto. O parâmetro lido em um bloco que dura passa por `rememberUpdatedState`. O
 campo de texto fica em `key(item) { … }`. Quem grava no fim confere antes se a base ainda é a mesma.
@@ -27,4 +29,5 @@ faz o gesto inteiro com o dedo e muda o valor por fora entre um gesto e outro.
 
 **Evidência:** testes "digitar com o dedo e tocar em Pronto escolhe a frequencia" (`FrequencyScreenTest`), "o grave e o tom voltam ao meio
 arrastando" (`PlayerTouchTest`), "a frase acende as teclas do piano" (`FactoryTouchTest`) e "o volume mexido enquanto a musica e refeita
-entra na nova" (`CreateStateTest`). O primeiro caso apareceu no passeio de `tools/passeio.py`, que digita como uma pessoa.
+entra na nova" (`CreateStateTest`). O primeiro caso apareceu no passeio de `tools/passeio.py`, que digita como uma pessoa. O da hora está em
+`PlayingTest`, que troca o fuso com a tela aberta para o relógio pular sem espera.

@@ -29,6 +29,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.SimpleTimeZone
+import java.util.TimeZone
 import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -243,6 +248,25 @@ class PlayingTest {
         assertEquals(listOf(60, 61, 62, 63), song.tracks.first { it.timbre == "organ" }.notes.map { it.pitch })
         assertEquals(listOf(67, 69), song.tracks.first { it.timbre == "theremin" }.notes.map { it.pitch })
         assertTrue(drums.notes.first().start >= song.tracks.first { it.timbre == "organ" }.notes.last().start)
+    }
+
+    @Test
+    fun `a gravacao leva no nome a hora do toque, e nao a de quando a tela apareceu`() {
+        val home = TimeZone.getDefault()
+        fun hour() = SimpleDateFormat("HH:", Locale.ROOT).format(Date())
+        try {
+            // Trocar o fuso adianta o relógio cinco horas de uma vez, com a tela já aberta.
+            TimeZone.setDefault(SimpleTimeZone(home.rawOffset + 5 * 3_600_000, "cinco horas depois"))
+            val before = hour()
+            compose.onNodeWithContentDescription("Gravar").performClick()
+            val after = hour()
+            play(60, 500)
+            bench.stop()
+            val title = state.draft!!.song.title
+            assertTrue(title.startsWith("Gravação ") && (" $before" in title || " $after" in title), "tocada às $before, ficou \"$title\"")
+        } finally {
+            TimeZone.setDefault(home)
+        }
     }
 
     @Test
