@@ -1,6 +1,6 @@
 # Resultados dos testes
 
-Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.0. O
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.1. O
 que ainda não foi medido está escrito como `a medir` e fica para a 1.0.0; o que depende do celular de verdade, como `não testado no
 celular`.
 
@@ -25,12 +25,12 @@ muda no aparelho é só a saída de som dele.
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz, com o APK da 0.9.0 no emulador; as notas das músicas, a medir | em parte |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
-| Salvar | volta idêntica | a música voltou depois de o app ser encerrado à força; comparar nota por nota, a medir | em parte |
+| Salvar | volta idêntica | criada, salva, app encerrado à força e reaberto: a música volta igual, byte a byte, e toca | sim |
 | Compartilhar | todos abrem e soam certo | os seis formatos saem do app e abrem no computador; `.ressoa` em outro aparelho, a medir | em parte |
-| Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | a medir | |
+| Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | 593 testes de tela, nenhuma falha; 1.031 capturas iguais às aprovadas | sim |
 | Tema | muda na hora, sem falha no som | muda na hora com música tocando; a gravação do som na troca, a medir | em parte |
 | Jornadas | todas completas | a medir | |
-| Resistência | 100 mil eventos e 2 horas tocando | a medir | |
+| Resistência | 100 mil eventos e 2 horas tocando | 100 mil toques ao acaso: nenhuma queda, nenhum travamento, memória até 175 MB; 2 horas tocando, a medir | em parte |
 | Interrupções | reage como um bom player | tela apagada, rotação, app encerrado e reaberto: sim; ligação, outro app e troca de saída, a medir | em parte |
 | Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | a medir no emulador; não testado no celular | |
 | Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando; abertura de 0,7 a 1,4 s, a medir de novo na final | em parte |
@@ -200,6 +200,13 @@ Se mesmo assim faltar tempo, o desenho não pode desandar. `SlowFramesTest` põe
 segundo e compara o detalhe da imagem em 12 faixas da tela, nos dois temas. Em 24/12/2026, a faixa que mais perdeu guardou 80% do detalhe. O
 teste achou dois defeitos, já corrigidos: a 20 quadros por segundo o fio do Rio de notas sumia e o cone do Alto-falante parava de bater.
 
+### Qualquer som
+
+`AnySongTest` passa o app inteiro pelos 12 efeitos, no começo, no meio e no fim de cada música: as 162 músicas, os 40 toques, uma música
+composta em cada um dos 48 estilos e 40 partituras sorteadas, com até 16 faixas e 128 alturas. Depois vêm dezenas de notas ao vivo entrando
+e saindo a cada quadro, e arquivos com silêncio, chiado no volume máximo, um lado só, estalos e cem ondas juntas. Todos desenham. Na 0.9.0,
+o "Inverno" fechava a Constelação. As 162 músicas também abrem em todas as abas do tocador e em todas as faixas do Editor.
+
 ### Clarões
 
 O pedido aceita no máximo 3 clarões fortes por segundo. `FlashTest` desenha os 12 efeitos na virada e no drop de "Motor a Mil", a música
@@ -242,6 +249,23 @@ O emulador não informa quanta memória de vídeo o app usa. `VideoMemoryTest` s
 
 O palco guarda no máximo três efeitos, e uma troca pede mais 34,3 MB enquanto dura. O pior caso fica abaixo de 100 MB.
 
+## Telas
+
+`tools/testes.sh` monta cada tela no computador, com o app e o motor de verdade e só a caixa de som de mentira. Em 24/12/2026, em um clone
+limpo do repositório, os 593 testes de tela passaram, e as 1.031 capturas saíram iguais às aprovadas. As aprovadas ficam em
+`*/src/test/capturas`, para qualquer pessoa olhar.
+
+| Condição | Capturas |
+|---|---|
+| Tema escuro, claro | 640 e 391 |
+| Celular deitado | 218 |
+| Letra em 200% | 265 |
+| Tela dividida ou janela solta, até 300 x 198 dp | 297 |
+| Tablet | 38 |
+| Em inglês | 51 |
+
+Tirar a foto também confere a tela: ela falha se uma palavra não cabe na tecla, ou se uma peça fica com menos de 24 dp para o dedo.
+
 ## No emulador
 
 Medido em 24/12/2026, no Android 17 e com o APK assinado. O que está `a medir` no resumo é o que falta desta parte.
@@ -269,6 +293,27 @@ flutuante, MP3, M4A e OGG. Os cinco sem perda voltam iguais. Os três com perda 
 
 No app, um arquivo de cada formato foi escolhido em "Do meu celular", tocou e moveu o palco. O volume medido na saída foi de −16,2 LUFS no
 WAV, −15,5 no FLAC e −14,5 em MP3, M4A e OGG.
+
+### Do GitHub ao aparelho
+
+O APK da Release 0.9.0 foi baixado da página, conferido com o SHA-256 dela, instalado em um emulador zerado e aberto. Ele abriu em
+60,00 Hz, em inglês e no tema claro, como o emulador vem de fábrica, e soou com o primeiro toque. Depois, em português e no tema escuro,
+mostrou "Si1, −49 cents". O registro do Android não tem nenhuma queda.
+
+### Salvar e reabrir
+
+`tools/caminho.py salvar` faz o que a pessoa faria: compõe, salva, compartilha como `.ressoa`, encerra o app à força, reabre, acha a música
+em Minhas músicas, toca e compartilha de novo. Os dois arquivos saíram iguais byte a byte, com 2.449 notas em 6 faixas, e a música soou na
+saída do computador.
+
+### Toques ao acaso
+
+`tools/aparelho.py acaso` prende o app na tela e solta sobre ele, em voltas de mil, toques, arrastos, beliscões e teclas sorteados pelo
+`monkey` do Android. Cada volta começa em uma das quatro áreas, em pé ou deitado. Com o APK da 0.9.1, em 24/12/2026, foram 100 mil em 20
+minutos: nenhuma queda, nenhum travamento, e a memória entre 84 e 175 MB.
+
+Foi esta prova que achou dois dos defeitos consertados na 0.9.1: a troca rápida de área, depois de 33 mil toques na 0.9.0, e a troca seguida
+de timbres em Notas.
 
 ### Memória e abertura
 

@@ -5,13 +5,14 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 ## Versões
 
 - **0.9.0**, 24/12/2026: a primeira versão pública, antes das medidas finais, a pedido do dono do projeto (D107).
-- **1.0.0**: sai quando os doze itens abaixo estiverem feitos. O trabalho segue em uma branch criada a partir da `main`.
+- **0.9.1**, 24/12/2026: conserta os defeitos que fechavam ou travavam o app na 0.9.0 (`docs/versoes/0.9.1.md`).
+- **1.0.0**: sai quando os doze itens abaixo estiverem feitos. O trabalho segue na branch `rumo-a-1.0`, criada a partir da `main`.
 
 ## Pronto quando (seção 14)
 
 | # | Item | Estado | O que falta |
 |---|---|---|---|
-| 1 | Release compila e testes passam | feito na 0.9.0 | repetir na versão final |
+| 1 | Release compila e testes passam | feito na 0.9.1 | repetir na versão final |
 | 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | feito: o passeio de `tools/passeio.py` fotografa as telas no claro e no escuro. O registro do Android mostra `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 | repetir na versão final |
 | 3 | 60 Hz da tela sai a 60 Hz na saída de som | feito: `tools/medir_saida.py 6 60` | repetir na versão final |
 | 4 | 100 músicas aprovadas | feito: 112 de 112, e o volume das 162 medido (`docs/MUSICAS.md`, `docs/RESULTADOS.md`) | |
@@ -20,17 +21,19 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 | 7 | Três rodadas de revisão visual | feito, com antes e depois (`docs/revisao/README.md`) | |
 | 8 | Conferência independente do pedido | os três auditores passaram uma vez, e o que apontaram foi corrigido | a segunda passada, com o app no emulador |
 | 9 | Créditos completos | feito: os testes acusam som, partitura ou biblioteca sem crédito (`docs/CREDITOS.md`) | |
-| 10 | Repositório público e README conferido | no ar desde 24/12/2026, com a 0.9.0 | conferir a página, e os resultados finais |
-| 11 | Release publicada e APK testado | 0.9.0 publicada | instalar o APK baixado em um emulador zerado, e a Release 1.0.0 |
+| 10 | Repositório público e README conferido | no ar desde 24/12/2026. Página e Release abertas em largura de computador e de celular, nos dois temas e nos dois idiomas: as 24 imagens carregam | os resultados finais |
+| 11 | Release publicada e APK testado | feito na 0.9.0: o APK baixado da Release confere com o SHA-256, instala e abre em um emulador zerado | o mesmo com a 1.0.0 |
 | 12 | Relatório final | a fazer | |
 
 ## O que falta para a 1.0.0
 
-1. No emulador: abertura, memória e fluidez com o Baseline Profile, 100 mil toques ao acaso, 2 horas tocando, troca de tema com som,
-   interrupções, os 13 roteiros de `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas estão
-   prontas: `tools/aparelho.py`, `:benchmark` e `tools/passeio.py`.
-2. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
-3. Uma rodada completa da seção 12 na versão final.
+1. No emulador: abertura, memória e fluidez com o Baseline Profile, 2 horas tocando, troca de tema com som, interrupções, as notas de cinco
+   músicas na saída de som, os 13 roteiros de `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas
+   estão prontas: `tools/aparelho.py`, `tools/caminho.py`, `tools/passeio.py` e `:benchmark`.
+2. Dois gestos de voltar feitos com o celular travado contam como um só: o segundo cancela o primeiro, que ainda esperava na fila. Em
+   `Screens.kt`, voltar assim que o gesto termina, e devolver o caso de zero milissegundo ao `ScreensTest`.
+3. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
+4. Uma rodada completa da seção 12 na versão final.
 
 ## Ambiente (22/12/2026)
 
@@ -48,7 +51,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 - [x] 5. Os 12 efeitos. Todos feitos, conferidos por três agentes que não os escreveram e corrigidos.
 - [x] 6. Revisão visual: três rodadas, com antes e depois.
 - [ ] 7. Testes da seção 12: falta o que pede o emulador.
-- [ ] 8. README, GitHub e Release: publicada a 0.9.0, falta a 1.0.0.
+- [ ] 8. README, GitHub e Release: publicadas a 0.9.0 e a 0.9.1, falta a 1.0.0.
 
 ## Partes
 

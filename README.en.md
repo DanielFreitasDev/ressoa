@@ -482,10 +482,11 @@ the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That 
 | Loudness of the 162 songs, in 6 skins | −16 LUFS ±1, peak up to −1 dBTP | −16.2 to −16.0 LUFS, peak up to −1.0 dBTP |
 | Songs composed by the app | 200 within the rules | 3,762 in 48 styles, none outside |
 | Flashes per second | up to 3 | up to 2, in the busiest effect |
-| Automated tests | all pass | 1,168 in Kotlin and 139 in C++ |
+| Random touches | 100,000 without closing | 100,000 on the emulator: no crash, no freeze |
+| Automated tests | all pass | 1,204 in Kotlin and 139 in C++ |
 
-Still to be measured, and what separates this version from 1.0.0: smoothness, opening time and memory; two hours playing non-stop; 100
-thousand random touches; a phone call in the middle of a song; and the Speaker area with a real speaker.
+Still to be measured, and what separates this version from 1.0.0: smoothness, opening time and memory; two hours playing non-stop; a phone
+call in the middle of a song; and the Speaker area with a real speaker.
 <!-- /resultados -->
 
 The full table, with the method behind each measurement, is in [docs/RESULTADOS.md](docs/RESULTADOS.md) (in Portuguese).
