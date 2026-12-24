@@ -33,9 +33,9 @@ muda no aparelho é só a saída de som dele.
 | Interrupções | reage como um bom player | a medir | |
 | Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | a medir no emulador; não testado no celular | |
 | Memória e abertura | até 400 MB; abre em até 1 s | a medir | |
-| Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM | sim |
-| Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −56 dB ou menos nas faixas | sim |
-| Drop | 3 LU acima da pausa | 3,9 LU no menor dos 50 | sim |
+| Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
+| Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −58 dB ou menos nas músicas | sim |
+| Drop | 3 LU acima da pausa | 3,5 LU no menor das 50 | sim |
 | Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,15 dBTP, em 300 dessas medidas | sim |
 | Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | a medir no emulador | |
 
@@ -125,6 +125,19 @@ porcentagem de acordo de cada uma estão em [MUSICAS.md](MUSICAS.md).
 composições pedidas assim. Outras 2.610 músicas de pista, de 20 segundos a 5 minutos, passaram pela regra que vale para as 50 programadas:
 em nenhuma delas uma volta de 8 compassos repete as camadas da volta anterior. Vinte e duas composições tocadas pelo motor ficaram entre
 −16,3 e −15,0 LUFS, com pico de até −1,2 dBTP.
+
+### As 50 eletrônicas
+
+`tools/estudio.sh pista` toca cada música e mede no áudio, sem olhar a partitura. 24/12/2026.
+
+| Medida | Nas 50 |
+|---|---|
+| Andamento medido contra o declarado | desvio de até 0,01 BPM |
+| Lado contra meio abaixo de 120 Hz | −58,2 dB no pior caso, "Subsolo" |
+| Primeiro drop acima da pausa mais forte | de 3,5 LU, em "Estádio Vazio", a 8,8 LU |
+| Segundo drop acima do primeiro | de 0,6 a 2,0 LU |
+
+"Na Gruta do Rei da Montanha" acelera de 130 a 150 BPM, como o pedido manda. A média medida no áudio, 139,74 BPM, é a mesma da partitura.
 
 ### Batida nos arquivos do celular
 

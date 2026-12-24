@@ -12,8 +12,8 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 | 4 | 100 músicas aprovadas | feito: 112 de 112, e o volume das 162 medido depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py`, `docs/RESULTADOS.md` |
 | 5 | Comando de contagens | feito; falha se faltar algo do que foi pedido | `tools/contar.sh` |
 | 6 | Seção 12 medida em `docs/RESULTADOS.md` | medido o que dá para medir no computador; o que pede emulador está marcado `a medir` | `docs/RESULTADOS.md` |
-| 7 | Três rodadas de revisão visual | a primeira feita em 23/12/2026, com os 12 efeitos e os acertos; faltam a segunda e a terceira | `docs/revisao/README.md` |
-| 8 | Conferência independente do pedido | uma prévia feita em 23/12/2026, com os achados corrigidos ou na lista abaixo; a final, no fim | |
+| 7 | Três rodadas de revisão visual | duas feitas, com antes e depois; na terceira, nada impede publicar, e a última lista de efeitos está sendo corrigida | `docs/revisao/README.md` |
+| 8 | Conferência independente do pedido | a prévia de 23/12/2026 foi corrigida; a final começou em 24/12/2026, com três auditores, e volta ao emulador no fim | |
 | 9 | Créditos completos | feito; os testes acusam som, partitura ou biblioteca sem crédito | `docs/CREDITOS.md`, `tools/teste_creditos.py`, `:app:confereBibliotecas` |
 | 10 | Repositório público e README conferido | a fazer | |
 | 11 | Release publicada e APK testado | a fazer | |
@@ -31,8 +31,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 
 - [x] 1. Preparação
 - [x] 2. Fatia completa da Frequência. Capturas em `feature/frequency/src/test/capturas/`.
-- [ ] 3. Motor completo, timbres, músicas e sons. Tudo feito, conferido por quem não fez e corrigido. As 50 eletrônicas passam por uma
-  segunda conferência, feita por quem não as corrigiu.
+- [x] 3. Motor completo, timbres, músicas e sons. Tudo feito, conferido por quem não fez e corrigido. As 162 músicas estão aprovadas.
 - [x] 4. Notas, Criar, Músicas, Brincar, Caixinha. Feitas, conferidas por outro agente e corrigidas.
 - [x] 5. Os 12 efeitos. Todos feitos, conferidos por três agentes que não os escreveram e corrigidos.
 - [ ] 6. Revisão visual
@@ -44,7 +43,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
 Cada parte é feita em uma cópia do repositório em `.wt/<nome>`, com uma branch de mesmo nome. Ela entra primeiro em `integra`, onde se testa
 tudo junto, e só depois `main` avança até `integra`.
 
-| Parte | Estado em 23/12/2026 |
+| Parte | Estado em 24/12/2026 |
 |---|---|
 | Teoria, compositor (48 estilos), editor de músicas, gravação, sugestões, MIDI (`:theory`) | pronta |
 | Motor de som, sequenciador, efeitos de som, 103 brincadeiras (`:engine`) | pronto |
@@ -56,11 +55,11 @@ tudo junto, e só depois `main` avança até `integra`.
 | "Virar nota" de uma onda ou de uma brincadeira, terminando em Notas | pronto |
 | Timbres da pessoa em Notas, Criar e Editor; nomes das faixas em inglês | prontos |
 | 112 músicas: as 100 do Anexo A e 12 reservas | prontas, cada uma aprovada por um conferente que não a escreveu |
-| 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo, conferidas e corrigidas; segunda conferência em curso |
+| 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo e aprovadas por conferentes que não as escreveram |
 | 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos e conferidos; falta provar no aparelho |
 | Os 12 efeitos, modo automático, vibração com o grave, qualidade automática | prontos, conferidos e corrigidos; as contas passam pelo compilador de referência do OpenGL ES e os quadros batem em duas placas (NVIDIA e AMD) |
 | Batida das músicas do celular | pronta: separa bumbo de baixo em duas etapas e atrasa a imagem junto com o som |
-| Assinatura, versão final otimizada, testes no GitHub Actions | prontos; o Actions só roda depois do primeiro envio |
+| Assinatura, versão final otimizada, testes no GitHub Actions | prontos; o Actions só roda depois do primeiro envio, e foi simulado aqui sem placa de vídeo |
 | Medidas de abertura e fluidez, Baseline Profile (`:benchmark`), provas no aparelho (`tools/aparelho.py`), 13 jornadas (`docs/jornadas/`) | escritas; falta rodar no emulador |
 | Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | prontos |
 | README nas duas línguas | texto pronto, com a capa, a animação da placa e os 12 efeitos (`tools/readme/imagens.py`); faltam a galeria do emulador e os resultados |
