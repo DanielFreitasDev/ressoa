@@ -12,6 +12,7 @@ import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -334,12 +335,11 @@ class LissajousEffect : GlEffect {
         simulate.set("uFrame", frameIndex)
         simulate.set("uReset", if (reset) 1 else 0)
         simulate.set("uDt", dt)
-        // O que vem para a frente cresce: nem assim o cordão pode sair da área livre.
-        val wide = if (asleep) RESTING_SIZE else min(size, (0.93f - thick / min(across, tall)) / (1f + 0.22f * size * depth))
-        simulate.set("uReach", wide * min(across, 1.45f), wide * min(tall, 1.45f), if (asleep) 0f else wide * depth)
         // Quase em uníssono, a volta inteira passaria por um risco: o anel só abre e fecha até perto dele.
         val ring = turns[0] == 1f && turns[1] == 1f
         val turned = if (ring) 0.25f + 0.16f * sin((phase - 0.25f) * 2f * PI.toFloat()) else phase
+        val wide = if (asleep) RESTING_SIZE else fitted(across, tall, turned)
+        simulate.set("uReach", wide * min(across, 1.45f), wide * min(tall, 1.45f), if (asleep) 0f else wide * depth)
         simulate.set("uMove", if (asleep) 0.5f else turned, flow, if (asleep) 0f else sway, clock)
         simulate.set("uAsleep", if (asleep) 1 else 0)
         simulate.set("uDropping", dropping)
@@ -353,6 +353,40 @@ class LissajousEffect : GlEffect {
         val moved = if (reset) GRAINS else (GRAINS * share(s)).toInt()
         gl.dispatchCompute((moved + GROUP - 1) / GROUP, 1, 1)
         gl.memoryBarrier(Gl.SHADER_STORAGE_BARRIER_BIT)
+    }
+
+    /** O tamanho pedido pelo som, ou o maior em que a figura inteira cabe na área livre com o giro, o fundo e a pancada de agora. */
+    private fun fitted(across: Float, tall: Float, turned: Float): Float {
+        val edge = thick * (1f + 0.8f * unrest) + 0.028f * unrest + 0.02f
+        var wide = size
+        // O que vem para a frente cresce, e por isso a conta é refeita com o tamanho já corrigido.
+        repeat(2) {
+            // O mesmo giro do shader.
+            val solid = (wide * depth * 1.6f).coerceIn(0.25f, 1f)
+            val yaw = 0.42f * sin(sway) * solid
+            val pitch = 0.26f * sin(sway * 0.73f + 1f) * solid
+            var over = 1f
+            for (i in 0 until CHECKS) {
+                val t = i / CHECKS.toFloat()
+                val x = tone(turns[0] * t + turned) * wide * min(across, 1.45f)
+                val y = tone(turns[1] * t) * wide * min(tall, 1.45f)
+                val z = (if (turns[2] > 0.5f) tone(turns[2] * t + 0.11f) else sin(2f * PI.toFloat() * t)) * wide * depth
+                val back = y * sin(pitch) + z * cos(pitch)
+                val near = 1.035f / (1f - 0.20f * min(back * cos(yaw) - x * sin(yaw), 0.8f))
+                over = max(over, abs(x * cos(yaw) + back * sin(yaw)) * near / (across - edge))
+                over = max(over, abs(y * cos(pitch) - z * sin(pitch)) * near / (tall - edge))
+            }
+            wide /= over
+        }
+        return wide
+    }
+
+    /** A onda do timbre, igual à do shader: os harmônicos a esticam além de 1. */
+    private fun tone(turn: Float): Float {
+        val a = 2f * PI.toFloat() * turn
+        val two = -0.24f * shape[3]
+        val three = 0.26f * shape[2] - 0.10f * shape[1] + 0.08f * shape[3]
+        return (sin(a) + two * sin(2f * a) + three * sin(3f * a)) / (1f + 0.30f * shape[3] - 0.12f * shape[2])
     }
 
     private fun share(s: StageSettings) = 0.35f + 0.65f * s.quality
@@ -410,6 +444,9 @@ class LissajousEffect : GlEffect {
 
         /** A figura da abertura e da pausa. */
         const val RESTING_SIZE = 0.78f
+
+        /** Em quantos pontos da curva se confere se a figura cabe. */
+        const val CHECKS = 96
         const val RESTING_THICK = 0.018f
 
         /**

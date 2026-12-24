@@ -334,6 +334,29 @@ class NoteEffectsTest {
         }
     }
 
+    @Test
+    fun `por mais forte que soe, a figura de Lissajous cabe na area livre`() {
+        for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "18")
+                var worst = 0
+                repeat(8 * FPS) {
+                    stage.step(sound)
+                    if (it < FPS || it % 6 != 0) return@repeat
+                    val image = stage.image()
+                    for (x in listOf(0, 357)) worst = maxOf(worst, densest(image.getSubimage(x, 0, 3, 780)))
+                }
+                println("Lissajous $theme: no máximo $worst pontos com cor em um trecho da beirada")
+                assertTrue(worst < 12, "Lissajous $theme: a beirada corta o cordão em $worst pontos")
+            }
+        }
+    }
+
+    /** A maior quantidade de cor em 40 linhas seguidas: o cordão cortado enche um trecho, e grãos soltos se espalham. */
+    private fun densest(strip: BufferedImage) = (0..strip.height - 40 step 20).maxOf {
+        strip.getSubimage(0, it, strip.width, 40).count(::strong)
+    }
+
     /** Duas frases de um segundo e meio, com um e meio de silêncio entre elas. */
     private val phrases = Song(
         id = "teste-frases",
