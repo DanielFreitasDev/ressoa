@@ -93,10 +93,13 @@ class NotesShots {
     fun teclado() = shoot("teclado", Look.all + Look.split)
 
     @Test
-    fun `teclado com sugestoes`() {
+    fun `teclado com sugestoes`() = shoot("sugestoes", Look.main + Look.ENGLISH) {
+        // As sugestões olham a frase inteira: a da foto anterior precisa ficar para trás, com o dedo já fora da tecla.
+        state.hand.liftAll()
+        pass(6_000)
         play(60, 62, 64, 67)
+        hold(60)
         bench.advised()
-        shoot("sugestoes", Look.main + Look.ENGLISH) { hold(60) }
     }
 
     @Test
