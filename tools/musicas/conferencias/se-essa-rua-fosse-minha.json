@@ -11,7 +11,7 @@
    "de": "0",
    "ate": "32",
    "em": 1440,
-   "transpoe": 12
+   "transpoe": 2
   },
   {
    "arquivo": "a.abc",
@@ -23,7 +23,7 @@
    "de": "0",
    "ate": "32",
    "em": 16800,
-   "transpoe": 12
+   "transpoe": 2
   },
   {
    "arquivo": "a.abc",
@@ -35,7 +35,7 @@
    "de": "24",
    "ate": "32",
    "em": 32160,
-   "transpoe": 12
+   "transpoe": 2
   }
  ],
  "excecoes": []

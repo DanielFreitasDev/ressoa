@@ -1,7 +1,7 @@
 """Se Essa Rua Fosse Minha, para caixinha de música, harpa, celesta, violoncelo, cordas e coro. Duas estrofes e uma lembrança.
 
-Melodia e cifras da primeira estrofe vêm da fonte. Na segunda o violoncelo canta junto, uma oitava abaixo, e a harmonia vira modinha.
-Nos compassos 2 e 10 as partituras se dividem: umas repetem o Fá# na sexta nota, outras sobem. Aqui vale a da fonte, que repete.
+A melodia vem da fonte; as cifras da primeira estrofe, de um livro escolar. Na segunda o violoncelo canta junto, uma oitava abaixo, e a
+harmonia vira modinha. As partituras se dividem em duas notas, e aqui vale a forma mais comum: a conta está em `versoes.json`.
 """
 
 from fractions import Fraction as F
@@ -11,6 +11,7 @@ from levadas import abre_acorde, baixo, camada, dedilhado, sem_choques
 
 BARRA = F(4)
 ESTROFE = 8 * BARRA
+SI_MENOR = 2  # a fonte está em Lá menor
 SIMPLES = "Bm | F# | F#7 | Bm | Bm | Em | F#7 | Bm"
 MODINHA = "Bm G7M | F# | F#7 | Bm Bm/A | G B7/D# | Em Em/D | Bm/F# F#7 F#7 F#7 | Bm"
 # quando o canto segura a nota, a celesta acende as pedrinhas: compasso da estrofe e tempo em que elas começam
@@ -39,9 +40,9 @@ def monta() -> Arranjo:
     coro = a.faixa("PAD", "synth-choir", "Coro, o anjo", nivel=-2, pan=-0.1, reverb=0.5)
     grave = a.faixa("BASS", "double-bass", "Contrabaixo", nivel=-4, reverb=0.3)
 
-    canto_1 = a.melodia(0, 32, um - 1, transpoe=12)
-    canto_2 = a.melodia(0, 32, dois - 1, transpoe=12)
-    final = a.melodia(24, 32, longe - 1, transpoe=12)  # "para o meu, para o meu amor passar"
+    canto_1 = a.melodia(0, 32, um - 1, transpoe=SI_MENOR)
+    canto_2 = a.melodia(0, 32, dois - 1, transpoe=SI_MENOR)
+    final = a.melodia(24, 32, longe - 1, transpoe=SI_MENOR)  # "para o meu, para o meu amor passar"
     a.fermata(F(6))
     tudo = canto_1 + canto_2 + final
 

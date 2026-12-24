@@ -116,7 +116,7 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 | [Mutopia Project](<https://www.mutopiaproject.org>) | CC BY 3.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 1.0 | 1, 2, 3, 6, 7, 8, 9, 12, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 32, 35, 42, 43, 46, 49, 52, 53, 61, 94, 101, 105, 106 |
 | [Wikipédia](<https://www.wikipedia.org>) | CC BY-SA 4.0 | 1, 2, 7, 20, 24, 32, 34, 36, 37, 58, 59, 60, 62, 79, 81, 82, 84, 95, 96, 97, 119, 120, 121, 123, 124 |
 | [Internet Archive](<https://archive.org>) | veja em MUSICAS.md | 29, 30, 31, 33, 34, 35, 36, 45, 48, 49, 51, 85, 86, 102, 107 |
-| [Super Partituras](<https://www.superpartituras.com.br>) | veja em MUSICAS.md | 63, 64, 66, 67, 69, 70, 71, 72, 74, 75, 77, 78, 86, 90, 93 |
+| [Super Partituras](<https://www.superpartituras.com.br>) | veja em MUSICAS.md | 63, 64, 66, 69, 70, 71, 72, 74, 75, 77, 78, 86, 90, 93 |
 | [cellist/Lilypond-Sheet-Music](<https://github.com/cellist/Lilypond-Sheet-Music>) | veja em MUSICAS.md | 13, 18, 33, 96, 98, 100, 104, 123 |
 | [baobach/abc_search](<https://github.com/baobach/abc_search>) | veja em MUSICAS.md | 6, 29, 31, 44, 45, 48, 102 |
 | [adamborecki/duets](<https://github.com/adamborecki/duets>) | veja em MUSICAS.md | 79, 81, 82, 95, 97, 100 |
@@ -130,15 +130,16 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 | [UNIRIO, Canções do Brasil](<https://www.unirio.br>) | veja em MUSICAS.md | 73, 74, 75, 78 |
 | [Wikibooks, Liederbuch](<https://de.wikibooks.org/wiki/Liederbuch>) | CC BY-SA 4.0 | 80, 119, 121, 124 |
 | [NIFC, primeiras edições de Chopin](<https://github.com/pl-wnifc/humdrum-chopin-first-editions>) | veja em MUSICAS.md | 26, 27, 28 |
+| [noggyamamoto/Flutter_App](<https://github.com/noggyamamoto/Flutter_App>) | veja em MUSICAS.md | 65, 67, 68 |
 | [shanahdt/corpus-studies-class](<https://github.com/shanahdt/corpus-studies-class>) | veja em MUSICAS.md | 21, 22, 23 |
 | [Wikimedia Commons](<https://commons.wikimedia.org>) | CC BY-SA 3.0 | 47, 64, 69 |
 | [Acervo Digital Chiquinha Gonzaga](<https://chiquinhagonzaga.com>) | veja em MUSICAS.md | 91, 92 |
 | [automata/ana-music](<https://github.com/automata/ana-music>) | veja em MUSICAS.md | 14, 19 |
+| [Clave de C](<https://clavedec.com.br>) | veja em MUSICAS.md | 66, 67 |
 | [cuthbertLab/music21](<https://github.com/cuthbertLab/music21>) | veja em MUSICAS.md | 16, 120 |
 | [Ernesto Nazareth 150 Anos](<https://ernestonazareth150anos.com.br>) | veja em MUSICAS.md | 88, 89 |
 | [kjpye/Songs](<https://github.com/kjpye/Songs>) | veja em MUSICAS.md | 56, 61 |
 | [Mama Lisa's World](<https://www.mamalisa.com>) | veja em MUSICAS.md | 68, 73 |
-| [noggyamamoto/Flutter_App](<https://github.com/noggyamamoto/Flutter_App>) | veja em MUSICAS.md | 65, 68 |
 | [OpenScore Lieder](<https://github.com/OpenScore/Lieder>) | CC0 1.0 | 43, 105 |
 | [Portal Brasil Sonoro](<https://brasilsonoro.com>) | veja em MUSICAS.md | 65, 70 |
 | [arnost/budovatel](<https://github.com/arnost/budovatel>) | veja em MUSICAS.md | 116 |
@@ -146,7 +147,6 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 | [Bill-Gray/abc](<https://github.com/Bill-Gray/abc>) | veja em MUSICAS.md | 84 |
 | [Buschke/sheet-music](<https://github.com/Buschke/sheet-music>) | veja em MUSICAS.md | 15 |
 | [ccoors/lilypond-arrangements](<https://github.com/ccoors/lilypond-arrangements>) | CC BY-SA 4.0 | 12 |
-| [Clave de C](<https://clavedec.com.br>) | veja em MUSICAS.md | 66 |
 | [fosfrancesco/asap-dataset](<https://github.com/fosfrancesco/asap-dataset>) | CC BY-NC-SA 4.0 | 28 |
 | [GiowGiow/nes-genetic-arranger](<https://github.com/GiowGiow/nes-genetic-arranger>) | CC BY 4.0, CC0 1.0 | 37 |
 | [gredin/SheetMusic](<https://github.com/gredin/SheetMusic>) | veja em MUSICAS.md | 13 |
@@ -159,7 +159,6 @@ partitura. Quem fez cada edição, com o endereço e a licença dela, está em [
 | [Musikpiraten/public-domain-season-songs](<https://github.com/Musikpiraten/public-domain-season-songs>) | veja em MUSICAS.md | 54 |
 | [oriolcolomefont/The-Sound-of-AI-workshop](<https://github.com/oriolcolomefont/The-Sound-of-AI-workshop>) | veja em MUSICAS.md | 50 |
 | [Paul De Bra](<https://www.de-bra.nl/arrangements.html>) | CC BY 4.0 | 10 |
-| [Portal Partituras](<https://www.portalpartituras.com.br>) | veja em MUSICAS.md | 67 |
 | [PUC Goiás, teses e dissertações](<https://tede2.pucgoias.edu.br>) | veja em MUSICAS.md | 76 |
 | [rodrigoborgesdeoliveira/sheet-music-and-chords](<https://github.com/rodrigoborgesdeoliveira/sheet-music-and-chords>) | veja em MUSICAS.md | 87 |
 | [SBurrell23/Sheets](<https://github.com/SBurrell23/Sheets>) | veja em MUSICAS.md | 15 |

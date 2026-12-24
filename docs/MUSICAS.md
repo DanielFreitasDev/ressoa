@@ -614,8 +614,8 @@ Tradicional, Brasil.
 
 Tradicional, Brasil.
 
-- Partitura: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/nesta-rua-v-3.jpg>). Página 111 de livro escolar não identificado (digitalização); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (página de livro digitalizada).
-- Conferida com: [Portal Partituras (prévia pública)](<https://www.portalpartituras.com.br/br/partitura/teclado/songs-for-children-temas-infantis/se-esta-rua-fosse-minha>). Portal Partituras, teclado; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (prévia de partitura vendida).
+- Partitura: [Clave de C](<https://clavedec.com.br/2020/08/musicas-faceis-para-flauta-doce-contralto-nesta-rua/>). Nesta Rua, flauta doce contralto, 25/8/2020; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada.
+- Conferida com: [GitHub noggyamamoto/Flutter_App](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/se_essa_rua_fosse_minha.musicxml>). Arquivo MusicXML do aplicativo, piano, 16 compassos com a notação dobrada. Licença: GPL-3.0 (licença do repositório).
 - Tema: 45 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
 
 ### 68. Cai, Cai, Balão

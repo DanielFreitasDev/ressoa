@@ -464,7 +464,7 @@
   {
    "name": "Super Partituras",
    "url": "https://www.superpartituras.com.br",
-   "songs": 15,
+   "songs": 14,
    "licenses": []
   },
   {
@@ -559,6 +559,12 @@
    "licenses": []
   },
   {
+   "name": "noggyamamoto/Flutter_App",
+   "url": "https://github.com/noggyamamoto/Flutter_App",
+   "songs": 3,
+   "licenses": []
+  },
+  {
    "name": "shanahdt/corpus-studies-class",
    "url": "https://github.com/shanahdt/corpus-studies-class",
    "songs": 3,
@@ -585,6 +591,12 @@
    "licenses": []
   },
   {
+   "name": "Clave de C",
+   "url": "https://clavedec.com.br",
+   "songs": 2,
+   "licenses": []
+  },
+  {
    "name": "cuthbertLab/music21",
    "url": "https://github.com/cuthbertLab/music21",
    "songs": 2,
@@ -605,12 +617,6 @@
   {
    "name": "Mama Lisa's World",
    "url": "https://www.mamalisa.com",
-   "songs": 2,
-   "licenses": []
-  },
-  {
-   "name": "noggyamamoto/Flutter_App",
-   "url": "https://github.com/noggyamamoto/Flutter_App",
    "songs": 2,
    "licenses": []
   },
@@ -659,12 +665,6 @@
    "licenses": [
     "CC BY-SA 4.0"
    ]
-  },
-  {
-   "name": "Clave de C",
-   "url": "https://clavedec.com.br",
-   "songs": 1,
-   "licenses": []
   },
   {
    "name": "fosfrancesco/asap-dataset",
@@ -748,12 +748,6 @@
    "licenses": [
     "CC BY 4.0"
    ]
-  },
-  {
-   "name": "Portal Partituras",
-   "url": "https://www.portalpartituras.com.br",
-   "songs": 1,
-   "licenses": []
   },
   {
    "name": {
