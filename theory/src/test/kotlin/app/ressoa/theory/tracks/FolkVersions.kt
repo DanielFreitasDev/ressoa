@@ -150,6 +150,7 @@ object FolkVersions {
             'o' to "i | i | i | i | i | i7 | bVI | i",
             's' to "bVI | bIIImaj7 | iv7 | i | iv7 | i | iv7 | i",
             'c' to "i | bIII | i7 | i7 | bVI | i | iv7 | i",
+            'k' to "i | bVI | i | i | iv7 | iv7 | i | i",
             'e' to "V | V7 | V | V7",
             'u' to "V | V7 | V | V7",
             'w' to "i7/7 | iv7/3 | i7/5 | iv7",
@@ -164,6 +165,8 @@ object FolkVersions {
             "sinoAlto" to barByBar(9, 16, octave = 1),
             // O mesmo motivo sobre o baixo que desce.
             "descida" to barByBar(29, 32),
+            // O fim da frase do céu na metade da velocidade: a pausa respira antes de a escada voltar.
+            "ceuLento" to barByBar(21, 24, 2.0, 32.0),
             "fim" to barByBar(14, 15, at = 8.0) + Cut(16, 0.0, 16, 12.0, 1.0, 40.0, hold = 64.0),
         ),
         form = """
@@ -171,7 +174,7 @@ object FolkVersions {
             A 16 sc: sino2 ceu
             U 8 eu: escada escada
             D/A 16 sc: sino2 ceu
-            K 16 os: sino sino2
+            K 16 ok: sino ceuLento
             U 8 eu: escada escada
             D/A 16 sew: sinoAlto escada descida
             D/B 8 c: ceu
@@ -185,7 +188,7 @@ object FolkVersions {
                 use(Role.BASS, "bass-reese", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TRAP.id, "..ll mmmm ## mmxx .... ## xxxx xx ml"),
-                use(Role.PAD, "pad-warm", "1111 ..11 11 .... 1111 11 ..11 11 11"),
+                use(Role.PAD, "pad-warm", "11.1 ..11 11 .... 1111 11 ..11 11 11"),
                 double("lead-soft", ".... .... .1 1111 .... .1 1111 11 ..", semitones = 0, gain = -5f),
                 double("glass", ".... .... .. .... 1111 .. .... 11 1.", semitones = 12, gain = -12f),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
@@ -301,7 +304,7 @@ object FolkVersions {
             I 16 a: _ _ _ verso
             A 16 aav: verso refrao chamada
             U 8 au
-            D/A 16 avw: verso volta refrao2 refrao2
+            D/A 16 awvw: verso refrao2 volta refrao2
             K 16 l: conversa refraoLargo
             U 8 au
             D/A 16 wvl: refrao2 volta refraoLargo
@@ -333,7 +336,7 @@ object FolkVersions {
             // A segunda voz do trombone e as respostas da flauta, como no original.
             quote("synth-brass", ". | . | . | . | . | . | longa terca | terca longa | .", gain = -5f, pan = -0.15f,
                 own = mapOf("terca" to listOf(bars(19, 26, 0.5)), "longa" to listOf(bars(27, 34, 0.5))), track = 1),
-            quote("synth-flute", ". | . | . | _ _ flauta flauta | . | . | flauta | _ flauta | .", gain = -6f, pan = 0.25f,
+            quote("synth-flute", ". | . | . | _ flauta _ flauta | . | . | flauta | _ flauta | .", gain = -6f, pan = 0.25f,
                 own = mapOf("flauta" to listOf(bars(27, 34, 0.5))), track = 2),
             motif("pluck", ".... .... 11 1111 .... 11 ..11 11 1.", Cell("refrao", 0, 16), center = 74, gain = -10f, gate = 1.0,
                 pan = -0.35f),
