@@ -70,7 +70,7 @@ internal fun knobText(knob: Knob, value: Float, short: Boolean = false): String 
         )
         KnobUnit.OCTAVES -> stringResource(
             if (short) R.string.knob_octaves_short else R.string.knob_octaves,
-            String.format(locale, if (knob.low < 0) "%+.1f" else "%.1f", value),
+            String.format(locale, if (knob.low < 0) "%+.1f" else "%.1f", value).replace('-', '−'),
         )
         KnobUnit.COPIES -> value.roundToInt().let {
             if (it == 1) stringResource(R.string.unison_one) else stringResource(R.string.unison_many, it)

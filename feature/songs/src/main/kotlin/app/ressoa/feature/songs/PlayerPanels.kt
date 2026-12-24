@@ -322,7 +322,7 @@ private fun LiveFaders(state: SongsState, color: () -> Color, modifier: Modifier
 @Composable
 private fun LiveFader(state: SongsState, param: OutputParam, label: String, reach: Float, accent: () -> Color, modifier: Modifier) {
     val value = state.live(param)
-    val shown = if (param == OutputParam.DJ_FILTER) "${(value * 100).roundToInt()}%" else "${signed(value.roundToInt())} dB"
+    val shown = if (param == OutputParam.DJ_FILTER) "${signed((value * 100).roundToInt())}%" else "${signed(value.roundToInt())} dB"
     Fader({ value / reach / 2 + 0.5f }, { state.setLive(param, (it - 0.5f) * 2 * reach) }, label, shown, accent, modifier, center = true)
 }
 
