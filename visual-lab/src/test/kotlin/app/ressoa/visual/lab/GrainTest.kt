@@ -32,7 +32,7 @@ class GrainTest {
             program.set("uShadow", shadow)
             program.set("uDark", 0f)
             gl.bindVertexArray(vao)
-            gl.drawArrays(Gl.POINTS, 0, 1)
+            gl.drawArrays(Gl.POINTS, 1)
             gl.bindVertexArray(0)
             assertEquals(Gl.NO_ERROR, gl.getError())
             val image = grabber.image()

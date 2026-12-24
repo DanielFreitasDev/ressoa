@@ -87,9 +87,13 @@ interface Gl {
     fun cullFace(mode: Int)
     fun colorMask(r: Boolean, g: Boolean, b: Boolean, a: Boolean)
 
-    fun drawArrays(mode: Int, first: Int, count: Int)
+    /**
+     * Desenha do vértice 0 em diante, e não há como pedir outro começo. O tradutor do emulador atende o `first` do OpenGL mudando o
+     * endereço da leitura, e esquece de voltar: o desenho seguinte lê do lugar errado. Um pedaço da memória se desenha com [readGrains].
+     */
+    fun drawArrays(mode: Int, count: Int)
     fun drawElements(mode: Int, count: Int, type: Int, offset: Int)
-    fun drawArraysInstanced(mode: Int, first: Int, count: Int, instances: Int)
+    fun drawArraysInstanced(mode: Int, count: Int, instances: Int)
     fun drawElementsInstanced(mode: Int, count: Int, type: Int, offset: Int, instances: Int)
     fun bufferDataInt(target: Int, data: java.nio.IntBuffer, usage: Int)
     fun dispatchCompute(x: Int, y: Int, z: Int)

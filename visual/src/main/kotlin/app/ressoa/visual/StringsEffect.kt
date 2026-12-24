@@ -10,6 +10,7 @@ import app.ressoa.visual.gl.GlProgram
 import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
+import app.ressoa.visual.gl.readGrains
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
@@ -57,7 +58,8 @@ class StringsEffect : GlEffect {
     private lateinit var grains: GlProgram
     private var empty = 0
     private var grainBuffer = 0
-    private var grainArray = 0
+    /** Um por corda, cada um apontado para a areia dela. */
+    private val grainArrays = IntArray(WIRES)
     private var width = 0
     private var height = 0
     private var frameIndex = 0
@@ -106,14 +108,10 @@ class StringsEffect : GlEffect {
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
         gl.bufferData(Gl.SHADER_STORAGE_BUFFER, WIRES * GRAINS * GRAIN_BYTES, Gl.DYNAMIC_COPY)
-        grainArray = gl.genVertexArray()
-        gl.bindVertexArray(grainArray)
-        gl.bindBuffer(Gl.ARRAY_BUFFER, grainBuffer)
-        gl.enableVertexAttribArray(0)
-        gl.vertexAttribPointer(0, 4, Gl.FLOAT, false, GRAIN_BYTES, 0)
-        gl.enableVertexAttribArray(1)
-        gl.vertexAttribPointer(1, 4, Gl.FLOAT, false, GRAIN_BYTES, 16)
-        gl.bindVertexArray(0)
+        for (i in grainArrays.indices) {
+            grainArrays[i] = gl.genVertexArray()
+            gl.readGrains(grainArrays[i], grainBuffer, GRAIN_BYTES / 16, first = i * GRAINS)
+        }
     }
 
     override fun resize(width: Int, height: Int) {
@@ -349,7 +347,7 @@ class StringsEffect : GlEffect {
             val gauge = gauge(i, s)
             blur.set("uSeen", ((w.swing * space.unit - gauge) / (2.5f * gauge)).coerceIn(0f, 1f))
             blur.set("uTint", w.tint.r, w.tint.g, w.tint.b, if (shadow) -1f else min(1f, w.level * 1.6f))
-            gl.drawArraysInstanced(Gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, times)
+            gl.drawArraysInstanced(Gl.TRIANGLE_STRIP, (SEGMENTS + 1) * 2, times)
         }
     }
 
@@ -369,7 +367,7 @@ class StringsEffect : GlEffect {
             steel.set("uHush", hush)
             steel.set("uWound", if (i < 7) 1f else 0f)
             steel.set("uTint", w.tint.r, w.tint.g, w.tint.b, if (shadow) -1f else min(1f, w.level * 1.3f))
-            gl.drawArrays(Gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2)
+            gl.drawArrays(Gl.TRIANGLE_STRIP, (SEGMENTS + 1) * 2)
         }
     }
 
@@ -413,19 +411,20 @@ class StringsEffect : GlEffect {
             sounding[i * 4 + 3] = min(1f, w.level * 1.5f)
         }
         grains.set4("uSounding", WIRES, sounding)
-        gl.bindVertexArray(grainArray)
         val used = (GRAINS * (0.4f + 0.6f * s.quality)).toInt()
         for (i in 0 until WIRES) {
             val w = wires[i]
             setWire(grains, i, s)
             grains.set("uTurn", w.turn)
             grains.set("uOwn", i)
+            grains.set("uFirst", i * GRAINS)
+            gl.bindVertexArray(grainArrays[i])
             if (loose) {
                 grains.set("uShadow", 1f)
-                gl.drawArrays(Gl.POINTS, i * GRAINS, used)
+                gl.drawArrays(Gl.POINTS, used)
             }
             grains.set("uShadow", 0f)
-            gl.drawArrays(Gl.POINTS, i * GRAINS, used)
+            gl.drawArrays(Gl.POINTS, used)
         }
     }
 
@@ -434,7 +433,7 @@ class StringsEffect : GlEffect {
         plate.delete()
         screen.delete()
         gl.deleteBuffer(grainBuffer)
-        gl.deleteVertexArray(grainArray)
+        grainArrays.forEach(gl::deleteVertexArray)
         gl.deleteVertexArray(empty)
     }
 
@@ -739,12 +738,12 @@ layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
 uniform vec4 uSounding[12];  // cor e força de cada corda
-uniform int uOwn;
+uniform int uOwn, uFirst;
 uniform float uTurn, uGrain, uDark, uEnergy, uHush, uLoose, uGap;
 out vec3 vColor;
 out float vAlpha;
 void main() {
-  uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
+  uint s = pcg(uint(uFirst + gl_VertexID) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s);
   bool rides = aPlace.w < 0.5;
   bool low = !rides && aPlace.z < 0.10;

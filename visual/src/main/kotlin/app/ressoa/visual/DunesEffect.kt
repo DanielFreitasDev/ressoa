@@ -507,9 +507,9 @@ class DunesEffect : GlEffect {
         gl.bindVertexArray(grainArray)
         val used = used(s)
         grains.set("uShadow", 1f)
-        gl.drawArrays(Gl.POINTS, 0, used)
+        gl.drawArrays(Gl.POINTS, used)
         grains.set("uShadow", 0f)
-        gl.drawArrays(Gl.POINTS, 0, used)
+        gl.drawArrays(Gl.POINTS, used)
         gl.bindVertexArray(0)
     }
 

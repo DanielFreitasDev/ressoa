@@ -66,32 +66,30 @@ class GrainSpy(private val real: Gl) : Gl by real {
         real.disable(cap)
     }
 
-    override fun drawArrays(mode: Int, first: Int, count: Int) {
-        real.drawArrays(mode, first, count)
-        if (watching && mode == Gl.POINTS && count > 0) ask(first, count)
+    override fun drawArrays(mode: Int, count: Int) {
+        real.drawArrays(mode, count)
+        if (watching && mode == Gl.POINTS && count > 0) ask(count)
     }
 
-    private fun ask(first: Int, count: Int) {
+    private fun ask(count: Int) {
         page.bind()
         real.disable(Gl.BLEND)
         real.clearColor(0f, 0f, 0f, 0f)
         real.clear(Gl.COLOR_BUFFER_BIT)
         question.use()
-        real.drawArrays(Gl.POINTS, first, count)
+        real.drawArrays(Gl.POINTS, count)
         answer.clear()
         real.readPixels(0, 0, ROW, ROWS, Gl.RGBA, Gl.UNSIGNED_BYTE, answer)
         var empty = 0
         var odd = 0
         var silent = 0
-        // No emulador o número do vértice recomeça do zero em cada desenho, e as respostas mudam de lugar junto.
-        val from = if (answer.get(first * 4 + 2).toInt() != 0) first else 0
-        for (i in from until from + count) {
+        for (i in 0 until count) {
             if (answer.get(i * 4).toInt() != 0) empty++
             if (answer.get(i * 4 + 1).toInt() != 0) odd++
             if (answer.get(i * 4 + 2).toInt() == 0) silent++
         }
         checked += count
-        if (empty + odd + silent > 0) lost += "$count grãos a partir do $first: $empty zerados, $odd sem número, $silent sem resposta"
+        if (empty + odd + silent > 0) lost += "de $count grãos, $empty zerados, $odd sem número, $silent sem resposta"
 
         if (blending) real.enable(Gl.BLEND)
         real.bindFramebuffer(Gl.READ_FRAMEBUFFER, reading)

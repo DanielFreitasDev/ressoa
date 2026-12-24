@@ -411,7 +411,7 @@ class LissajousEffect : GlEffect {
         // A sombra na placa, por baixo de tudo.
         grains.set("uShadow", 1f)
         grains.set("uSlice", -9f, 9f, 0f)
-        gl.drawArrays(Gl.POINTS, 0, used)
+        gl.drawArrays(Gl.POINTS, used)
         // Do fundo para a frente, em fatias: cada uma escurece a de trás antes de se desenhar, e o cruzamento mostra quem passa por cima.
         for (k in 0 until SLICES) {
             val from = if (k == 0) -9f else -0.5f + (k - 1) / (SLICES - 2f)
@@ -419,11 +419,11 @@ class LissajousEffect : GlEffect {
             if (k > 0 && depth > 0.2f) {
                 grains.set("uShadow", 1f)
                 grains.set("uSlice", from, to, 1f)
-                gl.drawArrays(Gl.POINTS, 0, used / 2)
+                gl.drawArrays(Gl.POINTS, used / 2)
             }
             grains.set("uShadow", 0f)
             grains.set("uSlice", from, to, 1f)
-            gl.drawArrays(Gl.POINTS, 0, used)
+            gl.drawArrays(Gl.POINTS, used)
         }
         gl.bindVertexArray(0)
     }

@@ -357,7 +357,7 @@ class AuroraEffect : GlEffect {
         grains.set("uPile", pile)
         grains.set("uShadow", 0f)
         gl.bindVertexArray(grainArray)
-        gl.drawArrays(Gl.POINTS, 0, if (veils[k].amount > 0.01f) (GRAINS * max(0.3f, s.quality)).toInt() else SETTLED)
+        gl.drawArrays(Gl.POINTS, if (veils[k].amount > 0.01f) (GRAINS * max(0.3f, s.quality)).toInt() else SETTLED)
         gl.bindVertexArray(0)
     }
 

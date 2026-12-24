@@ -45,7 +45,7 @@ class ScopeEffect : GlEffect {
     private var looseArray = 0
     private var pathBuffer = 0
     private var stripBuffer = 0
-    private var stripArray = 0
+    private val stripArrays = IntArray(THREADS)
     private var width = 0
     private var height = 0
     private var frameIndex = 0
@@ -110,13 +110,12 @@ class ScopeEffect : GlEffect {
         looseArray = gl.genVertexArray()
         gl.readGrains(looseArray, grainBuffer, GRAIN_BYTES / 16, first = CORD)
         stripBuffer = gl.genBuffer()
-        stripArray = gl.genVertexArray()
-        gl.bindVertexArray(stripArray)
         gl.bindBuffer(Gl.ARRAY_BUFFER, stripBuffer)
         gl.bufferData(Gl.ARRAY_BUFFER, THREADS * POINTS * 2 * 16, Gl.DYNAMIC_DRAW)
-        gl.enableVertexAttribArray(0)
-        gl.vertexAttribPointer(0, 4, Gl.FLOAT, false, 16, 0)
-        gl.bindVertexArray(0)
+        for (t in stripArrays.indices) {
+            stripArrays[t] = gl.genVertexArray()
+            gl.readGrains(stripArrays[t], stripBuffer, 1, first = t * POINTS * 2)
+        }
     }
 
     override fun resize(width: Int, height: Int) {
@@ -405,8 +404,10 @@ class ScopeEffect : GlEffect {
     }
 
     private fun drawThreads() {
-        gl.bindVertexArray(stripArray)
-        for (t in 0 until if (apart > 0.02f) 2 else 1) gl.drawArrays(Gl.TRIANGLE_STRIP, t * POINTS * 2, POINTS * 2)
+        for (t in 0 until if (apart > 0.02f) 2 else 1) {
+            gl.bindVertexArray(stripArrays[t])
+            gl.drawArrays(Gl.TRIANGLE_STRIP, POINTS * 2)
+        }
         gl.bindVertexArray(0)
     }
 
@@ -474,7 +475,7 @@ class ScopeEffect : GlEffect {
     private fun drawGrains(array: Int, first: Int, count: Int) {
         grains.set("uFirst", first)
         gl.bindVertexArray(array)
-        gl.drawArrays(Gl.POINTS, 0, count)
+        gl.drawArrays(Gl.POINTS, count)
     }
 
     override fun destroy() {
@@ -487,7 +488,7 @@ class ScopeEffect : GlEffect {
         gl.deleteBuffer(stripBuffer)
         gl.deleteVertexArray(grainArray)
         gl.deleteVertexArray(looseArray)
-        gl.deleteVertexArray(stripArray)
+        stripArrays.forEach(gl::deleteVertexArray)
     }
 
     private companion object {

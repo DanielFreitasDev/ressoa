@@ -857,7 +857,7 @@ class FireworksEffect : GlEffect {
         metal.set("uDark", if (s.theme.isDark) 1f else 0f)
         metal.set4("uPlace", rockets.size, rocketPlace)
         metal.set4("uPaint", rockets.size, rocketPaint)
-        gl.drawArrays(Gl.TRIANGLES, 0, rockets.size * 6)
+        gl.drawArrays(Gl.TRIANGLES, rockets.size * 6)
     }
 
     /** O que cai engrossa o monte, a ladeira íngreme escorre e, com som, ele volta aos poucos ao tamanho de sempre. */
@@ -927,7 +927,7 @@ class FireworksEffect : GlEffect {
             if (now <= 0f) continue
             glow.set("uAt", b.x, b.y, b.reach * 1.9f + 0.25f)
             glow.set("uTint", b.tint.r, b.tint.g, b.tint.b, now * (1f - 0.5f * b.depth))
-            gl.drawArrays(Gl.TRIANGLE_STRIP, 0, 4)
+            gl.drawArrays(Gl.TRIANGLE_STRIP, 4)
         }
     }
 
@@ -955,19 +955,19 @@ class FireworksEffect : GlEffect {
             shells.set("uRise", b.fromX, b.fromY, b.flight, b.stop)
             if (b.flight > 0f && b.age < TRAIL) {
                 shells.set("uLook", 3f, 1f, TRAIL, b.depth)
-                gl.drawArrays(Gl.POINTS, 0, (170 * (0.4f + 0.6f * s.quality) * (1f - 0.6f * b.depth)).toInt())
+                gl.drawArrays(Gl.POINTS, (170 * (0.4f + 0.6f * s.quality) * (1f - 0.6f * b.depth)).toInt())
             }
             if (b.age < 0f || b.stop < 1f) continue
             shells.set("uForce", b.reach, b.drag, b.fall, b.stars.toFloat())
             shells.set("uShape", b.shape[0], b.shape[1], b.shape[2], b.shape[3])
             if (sparkles(b) && b.age > SPARKS_FROM) {
                 shells.set("uLook", if (b.kind == Kind.SHELL) 4f else 5f, 1f, b.hold, b.depth)
-                gl.drawArrays(Gl.POINTS, 0, ((560 + 900 * b.reach) * (0.35f + 0.65f * s.quality) * (1f - 0.5f * busy)).toInt())
+                gl.drawArrays(Gl.POINTS, ((560 + 900 * b.reach) * (0.35f + 0.65f * s.quality) * (1f - 0.5f * busy)).toInt())
             }
             if (b.age > b.life) continue
             shells.set("uLook", if (b.kind == Kind.SHELL) 0f else if (b.kind == Kind.MINE) 1f else 2f, heat(b), b.life, b.depth)
             // A sombra é um borrão largo: metade dos grãos, um pouco mais escuros, dá a mesma mancha.
-            gl.drawArrays(Gl.POINTS, 0, if (shadow) b.grains / 2 else b.grains)
+            gl.drawArrays(Gl.POINTS, if (shadow) b.grains / 2 else b.grains)
         }
     }
 
@@ -979,7 +979,7 @@ class FireworksEffect : GlEffect {
         heap.set("uAwake", s.theme.grainColor)
         heap.set("uEnergy", energy)
         heap.set4("uStain", STAINS, stain)
-        gl.drawArrays(Gl.TRIANGLE_STRIP, 0, COLUMNS * 2)
+        gl.drawArrays(Gl.TRIANGLE_STRIP, COLUMNS * 2)
     }
 
     private fun drawLoose(s: StageSettings) {
@@ -995,7 +995,7 @@ class FireworksEffect : GlEffect {
         loose.set("uRoom", floor - ceiling)
         loose.set("uClock", clock)
         loose.set("uShadow", 0f)
-        gl.drawArrays(Gl.POINTS, 0, (LOOSE * (0.35f + 0.65f * s.quality)).toInt())
+        gl.drawArrays(Gl.POINTS, (LOOSE * (0.35f + 0.65f * s.quality)).toInt())
     }
 
     override fun destroy() {

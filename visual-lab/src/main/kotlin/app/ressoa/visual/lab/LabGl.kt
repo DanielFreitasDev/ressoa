@@ -93,10 +93,9 @@ class LabGl : Gl {
     override fun depthMask(on: Boolean) = glDepthMask(on)
     override fun cullFace(mode: Int) = glCullFace(mode)
     override fun colorMask(r: Boolean, g: Boolean, b: Boolean, a: Boolean) = glColorMask(r, g, b, a)
-    override fun drawArrays(mode: Int, first: Int, count: Int) = glDrawArrays(mode, first, count)
+    override fun drawArrays(mode: Int, count: Int) = glDrawArrays(mode, 0, count)
     override fun drawElements(mode: Int, count: Int, type: Int, offset: Int) = glDrawElements(mode, count, type, offset.toLong())
-    override fun drawArraysInstanced(mode: Int, first: Int, count: Int, instances: Int) =
-        glDrawArraysInstanced(mode, first, count, instances)
+    override fun drawArraysInstanced(mode: Int, count: Int, instances: Int) = glDrawArraysInstanced(mode, 0, count, instances)
     override fun drawElementsInstanced(mode: Int, count: Int, type: Int, offset: Int, instances: Int) =
         glDrawElementsInstanced(mode, count, type, offset.toLong(), instances)
     override fun dispatchCompute(x: Int, y: Int, z: Int) = glDispatchCompute(x, y, z)

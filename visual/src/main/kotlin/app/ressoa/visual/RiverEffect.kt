@@ -623,7 +623,7 @@ class RiverEffect : GlEffect {
             for (i in 0 until STRAND_FLOATS / 4) {
                 gl.vertexAttribPointer(i, 4, Gl.FLOAT, false, STRAND_FLOATS * 4, (firstOf[m] * STRAND_FLOATS + i * 4) * 4)
             }
-            gl.drawArraysInstanced(Gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, count)
+            gl.drawArraysInstanced(Gl.TRIANGLE_STRIP, (SEGMENTS + 1) * 2, count)
         }
         gl.bindVertexArray(0)
     }
@@ -636,7 +636,7 @@ class RiverEffect : GlEffect {
         cord.set("uEnergy", energy)
         cord.set4("uRopeTint", ROPE, ropeTint)
         gl.bindVertexArray(cordArray)
-        gl.drawArrays(Gl.TRIANGLE_STRIP, 0, CORD_POINTS * 2)
+        gl.drawArrays(Gl.TRIANGLE_STRIP, CORD_POINTS * 2)
         gl.bindVertexArray(0)
     }
 
@@ -674,10 +674,10 @@ class RiverEffect : GlEffect {
         val used = used(s)
         if (s.quality > 0.6f) {
             grains.set("uShadow", 1f)
-            gl.drawArrays(Gl.POINTS, 0, used)
+            gl.drawArrays(Gl.POINTS, used)
         }
         grains.set("uShadow", 0f)
-        gl.drawArrays(Gl.POINTS, 0, used)
+        gl.drawArrays(Gl.POINTS, used)
         gl.bindVertexArray(0)
     }
 

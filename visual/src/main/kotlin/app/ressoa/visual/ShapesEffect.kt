@@ -11,6 +11,7 @@ import app.ressoa.visual.gl.GlProgram.Companion.GROUP
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.floatBuffer
+import app.ressoa.visual.gl.readGrains
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -107,7 +108,8 @@ class ShapesEffect : GlEffect {
     private var indexCount = 0
     private var empty = 0
     private var grainBuffer = 0
-    private var grainArray = 0
+    /** Um por sólido, cada um apontado para a areia dele. */
+    private val grainArrays = IntArray(SOLIDS)
     private var width = 0
     private var height = 0
     private var frameIndex = 0
@@ -169,14 +171,10 @@ class ShapesEffect : GlEffect {
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
         gl.bufferData(Gl.SHADER_STORAGE_BUFFER, SOLIDS * GRAINS * GRAIN_BYTES, Gl.DYNAMIC_COPY)
-        grainArray = gl.genVertexArray()
-        gl.bindVertexArray(grainArray)
-        gl.bindBuffer(Gl.ARRAY_BUFFER, grainBuffer)
-        for (i in 0..1) {
-            gl.enableVertexAttribArray(i)
-            gl.vertexAttribPointer(i, 4, Gl.FLOAT, false, GRAIN_BYTES, i * 16)
+        for (i in grainArrays.indices) {
+            grainArrays[i] = gl.genVertexArray()
+            gl.readGrains(grainArrays[i], grainBuffer, GRAIN_BYTES / 16, first = i * GRAINS)
         }
-        gl.bindVertexArray(0)
     }
 
     /** Uma esfera de paralelos e meridianos: o shader puxa cada ponto para a forma do timbre. */
@@ -690,7 +688,7 @@ class ShapesEffect : GlEffect {
         setSolid(shade, k)
         shade.set("uDepth", (if (s.theme.isDark) 0.85f else 0.42f) * depth)
         gl.bindVertexArray(empty)
-        gl.drawArrays(Gl.TRIANGLE_STRIP, 0, 4)
+        gl.drawArrays(Gl.TRIANGLE_STRIP, 4)
     }
 
     private fun drawBodies(s: StageSettings) {
@@ -726,7 +724,6 @@ class ShapesEffect : GlEffect {
         grains.set("uEnergy", energy)
         grains.set("uSwept", swept)
         grains.set("uFlying", if (flying) 1f else 0f)
-        gl.bindVertexArray(grainArray)
         val used = shown(s)
         for (shadow in 1 downTo 0) {
             grains.set("uShadow", shadow.toFloat())
@@ -734,7 +731,9 @@ class ShapesEffect : GlEffect {
                 grains.set("uTint", k.tint.r, k.tint.g, k.tint.b, k.tinted * k.hot)
                 grains.set("uStained", k.stained)
                 grains.set("uSpot", k.x, k.y, lift(k), k.radius)
-                gl.drawArrays(Gl.POINTS, i * GRAINS, used)
+                grains.set("uFirst", i * GRAINS)
+                gl.bindVertexArray(grainArrays[i])
+                gl.drawArrays(Gl.POINTS, used)
             }
         }
     }
@@ -744,7 +743,7 @@ class ShapesEffect : GlEffect {
         plate.delete()
         screen.delete()
         intArrayOf(meshBuffer, indexBuffer, grainBuffer).forEach(gl::deleteBuffer)
-        intArrayOf(meshArray, grainArray, empty).forEach(gl::deleteVertexArray)
+        (grainArrays + meshArray + empty).forEach(gl::deleteVertexArray)
     }
 
     private companion object {
@@ -1117,6 +1116,7 @@ uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
 uniform vec4 uTint, uSpot;
 uniform float uGrain, uDark, uEnergy, uSwept, uFlying, uStained;
+uniform int uFirst;
 out vec3 vColor;
 out float vAlpha;
 void main() {
@@ -1129,7 +1129,7 @@ void main() {
     gl_PointSize = 1.0;
     return;
   }
-  uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
+  uint s = pcg(uint(uFirst + gl_VertexID) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s);
   bool rides = aSpeed.w > 0.5 && !gathers;
   float up = aPlace.z, fast = length(aSpeed.xy);

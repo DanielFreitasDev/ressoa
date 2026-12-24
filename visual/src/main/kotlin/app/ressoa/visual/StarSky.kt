@@ -496,13 +496,13 @@ internal class StarSky(private val gl: Gl) {
         grains.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindVertexArray(array)
         grains.set("uShadow", 1f)
-        gl.drawArrays(Gl.POINTS, 0, solid)
+        gl.drawArrays(Gl.POINTS, solid)
         grains.set("uShadow", 0f)
         // O pó vai por baixo das estrelas.
         gl.bindVertexArray(dustArray)
-        gl.drawArrays(Gl.POINTS, 0, count - solid)
+        gl.drawArrays(Gl.POINTS, count - solid)
         gl.bindVertexArray(array)
-        gl.drawArrays(Gl.POINTS, 0, solid)
+        gl.drawArrays(Gl.POINTS, solid)
         gl.bindVertexArray(0)
         gl.disable(Gl.BLEND)
     }

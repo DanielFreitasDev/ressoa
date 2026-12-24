@@ -323,10 +323,10 @@ class PlateEffect : GlEffect {
         gl.bindVertexArray(vao)
         if (s.quality > 0.35f) {
             grains.set("uShadow", 1f)
-            gl.drawArrays(Gl.POINTS, 0, used)
+            gl.drawArrays(Gl.POINTS, used)
         }
         grains.set("uShadow", 0f)
-        gl.drawArrays(Gl.POINTS, 0, used)
+        gl.drawArrays(Gl.POINTS, used)
         gl.bindVertexArray(0)
         gl.disable(Gl.BLEND)
     }

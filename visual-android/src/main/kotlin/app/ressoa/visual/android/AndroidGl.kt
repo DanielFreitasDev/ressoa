@@ -126,10 +126,9 @@ internal class AndroidGl : Gl {
     override fun depthMask(on: Boolean) = GLES31.glDepthMask(on)
     override fun cullFace(mode: Int) = GLES31.glCullFace(mode)
     override fun colorMask(r: Boolean, g: Boolean, b: Boolean, a: Boolean) = GLES31.glColorMask(r, g, b, a)
-    override fun drawArrays(mode: Int, first: Int, count: Int) = GLES31.glDrawArrays(mode, first, count)
+    override fun drawArrays(mode: Int, count: Int) = GLES31.glDrawArrays(mode, 0, count)
     override fun drawElements(mode: Int, count: Int, type: Int, offset: Int) = GLES31.glDrawElements(mode, count, type, offset)
-    override fun drawArraysInstanced(mode: Int, first: Int, count: Int, instances: Int) =
-        GLES31.glDrawArraysInstanced(mode, first, count, instances)
+    override fun drawArraysInstanced(mode: Int, count: Int, instances: Int) = GLES31.glDrawArraysInstanced(mode, 0, count, instances)
 
     override fun drawElementsInstanced(mode: Int, count: Int, type: Int, offset: Int, instances: Int) =
         GLES31.glDrawElementsInstanced(mode, count, type, offset, instances)
