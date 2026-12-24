@@ -39,6 +39,7 @@
     <string name="send">Enviar</string>
     <string name="keep">Salvar</string>
     <string name="wallpaper">Usar como papel de parede</string>
+    <string name="wallpaper_brief">Papel de parede</string>
     <string name="export_cancel">Cancelar</string>
     <string name="ringtone_title">Usar como toque</string>
     <string name="ringtone_call">Chamada</string>

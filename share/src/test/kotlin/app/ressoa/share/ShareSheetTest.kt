@@ -202,6 +202,32 @@ class ShareSheetTest {
 
     private fun next(): Intent? = shadowOf(compose.activity).nextStartedActivity
 
+    /** Está na tela, inteira, sem ninguém rolar a gaveta. */
+    private fun assertWhole(description: String) {
+        val node = compose.onNodeWithContentDescription(description)
+        node.assertIsDisplayed()
+        val shown = node.fetchSemanticsNode()
+        assertEquals(shown.size.height.toFloat(), shown.boundsInRoot.height, 1f, "$description aparece cortada")
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w832dp-h384dp-land")
+    fun `deitado, tudo o que se faz com a musica cabe sem rolar`() {
+        allowSettings(false)
+        val long = tune(40)
+        val changes = Changes(speed = 0.8, semitones = 2, skin = Skin.CHIPTUNE, varied = true, silent = setOf(Layer.BASS))
+        compose.setContent { RessoaTheme { ShareSheet(state, long, onDismiss = {}, Modifier.fillMaxSize()) } }
+        for (said in listOf(Changes(), changes)) {
+            state.show(Heard(long, said))
+            state.format = ShareFormat.PICTURE
+            compose.waitForIdle()
+            listOf("Enviar", "Salvar", "Usar como papel de parede").forEach(::assertWhole)
+            state.format = ShareFormat.VIDEO
+            compose.waitForIdle()
+            listOf("30 segundos", "Inteira", "Enviar", "Salvar", "Chamada", "Notificação", "Alarme").forEach(::assertWhole)
+        }
+    }
+
     @Test
     fun `escolher MIDI e enviar abre a lista de aplicativos uma vez so`() {
         open()

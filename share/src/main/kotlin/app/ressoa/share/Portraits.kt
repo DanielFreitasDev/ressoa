@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -38,24 +40,33 @@ import app.ressoa.visual.StarMap
 /** Já se sabe que a música não tem melodia para desenhar. */
 internal val StarMap?.isBare: Boolean get() = this != null && size < 2
 
-/** O retrato nos dois temas, para escolher olhando. */
+/** O retrato nos dois temas, para escolher olhando. Com [beside], o nome fica ao lado dele, onde a altura é pouca. */
 @Composable
-internal fun Portraits(stars: StarMap?, chosen: StageTheme, height: Dp, onChoose: (StageTheme) -> Unit) = Row(
-    Modifier.fillMaxWidth().padding(vertical = 6.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+internal fun Portraits(stars: StarMap?, chosen: StageTheme, height: Dp, beside: Boolean, onChoose: (StageTheme) -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(vertical = if (beside) 2.dp else 6.dp).selectableGroup(),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     val names =
         mapOf(StageTheme.DARK to stringResource(R.string.portrait_dark), StageTheme.LIGHT to stringResource(R.string.portrait_light))
     for ((theme, name) in names) {
         val on = theme == chosen
-        Column(
-            Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onChoose(theme) },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Portrait(stars, theme, on, Modifier.fillMaxWidth().height(height))
+        val choice = Modifier.weight(1f).selectable(on, role = Role.RadioButton) { onChoose(theme) }
+        val label = @Composable { modifier: Modifier ->
             FitText(
-                name, RessoaType.material.labelLarge.upTo(22.dp), if (on) Ressoa.material.grain else Ressoa.material.resting,
-                Modifier.padding(top = 6.dp),
+                name, RessoaType.material.labelLarge.upTo(22.dp), if (on) Ressoa.material.grain else Ressoa.material.resting, modifier,
             )
+        }
+        if (beside) {
+            Row(choice, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Portrait(stars, theme, on, Modifier.weight(1f).height(height))
+                // A mesma largura para os dois nomes, e os retratos saem iguais.
+                label(Modifier.width(50.dp * LocalDensity.current.fontScale.coerceAtMost(1.45f)))
+            }
+        } else {
+            Column(choice, horizontalAlignment = Alignment.CenterHorizontally) {
+                Portrait(stars, theme, on, Modifier.fillMaxWidth().height(height))
+                label(Modifier.padding(top = 6.dp))
+            }
         }
     }
 }

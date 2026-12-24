@@ -39,6 +39,7 @@
     <string name="send">Send</string>
     <string name="keep">Save</string>
     <string name="wallpaper">Use as wallpaper</string>
+    <string name="wallpaper_brief">Wallpaper</string>
     <string name="export_cancel">Cancel</string>
     <string name="ringtone_title">Use as ringtone</string>
     <string name="ringtone_call">Calls</string>

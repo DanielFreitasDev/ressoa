@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,6 +64,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 import app.ressoa.data.RessoaFileError
 import app.ressoa.design.Contour
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.Outline
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSheet
@@ -70,6 +74,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
+import app.ressoa.playback.Changes
 import app.ressoa.theory.Song
 import app.ressoa.visual.StarMap
 import kotlin.math.roundToInt
@@ -83,7 +88,9 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
     val shown = last ?: return
     LaunchedEffect(song == null) { if (song == null) state.close(shown) }
     // No celular deitado a gaveta é baixa: a melodia só aparece quando é ela que mostra o andamento.
-    val short = LocalWindowInfo.current.containerDpSize.height < 560.dp
+    val window = LocalWindowInfo.current.containerDpSize
+    val short = window.height < 560.dp
+    val lying = short && window.width >= 560.dp
     PlateSheet(
         song != null, shown.title, onDismiss,
         modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)),
@@ -98,21 +105,30 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
             LaunchedEffect(shown) { state.arrange(shown) }
             val working = job?.active == true
             if (state.format == ShareFormat.PICTURE && !working) {
-                Portraits(stars, state.portrait ?: Ressoa.material.stage, if (short) 84.dp else 112.dp) { state.portrait = it }
+                val height = if (lying) lyingPortrait(window.height, state.changes == Changes()) else if (short) 84.dp else 112.dp
+                Portraits(stars, state.portrait ?: Ressoa.material.stage, height, beside = lying) { state.portrait = it }
             } else if (working || !short) {
                 Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
             }
-            if (!working) Formats(state, shapes, stars)
+            if (!working) Formats(state, shapes, stars, lying)
             // Uma batida sem melodia nenhuma não tem o que desenhar no céu.
             LaunchedEffect(stars) { if (stars.isBare && state.format == ShareFormat.PICTURE) state.format = ShareFormat.AUDIO }
-            Actions(state, shown, job, short)
-            Spacer(Modifier.height(12.dp))
+            Actions(state, shown, job, short, lying)
+            Spacer(Modifier.height(if (lying) 8.dp else 12.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
 }
 
 private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+
+/** Deitado, o retrato fica com a altura que sobra das escolhas e das teclas: são elas que não podem sair da vista. */
+@Composable
+private fun lyingPortrait(window: Dp, plain: Boolean): Dp {
+    val bars = WindowInsets.systemBars.asPaddingValues()
+    val left = window - bars.calculateTopPadding() - bars.calculateBottomPadding() - if (plain) 276.dp else 320.dp
+    return left.coerceIn(52.dp, 108.dp)
+}
 
 /** Abre a lista de aplicativos ou a do papel de parede assim que o arquivo fica pronto; com o app fora da tela, espera a pessoa voltar. */
 @Composable
@@ -152,7 +168,9 @@ private fun Melody(song: Song, job: ShareJob?, height: Dp) {
 }
 
 @Composable
-private fun Formats(state: ShareState, shapes: SongShapes, stars: StarMap?) = BoxWithConstraints(Modifier.padding(top = 6.dp)) {
+private fun Formats(
+    state: ShareState, shapes: SongShapes, stars: StarMap?, lying: Boolean,
+) = BoxWithConstraints(Modifier.padding(top = if (lying) 2.dp else 6.dp)) {
     val formats = if (stars.isBare) ShareFormat.entries - ShareFormat.PICTURE else ShareFormat.entries
     val each = maxWidth / formats.size
     val labels = formats.map { stringResource(it.label) }
@@ -173,8 +191,8 @@ private fun Formats(state: ShareState, shapes: SongShapes, stars: StarMap?) = Bo
                         state.format = format
                         state.asking = null
                     },
-                    Modifier.weight(1f).heightIn(min = 76.dp).mark(on), width = each,
-                ) { FormatDrawing(format, shapes, stars, on, Modifier.size(44.dp, 40.dp)) }
+                    Modifier.weight(1f).heightIn(min = if (lying) 62.dp else 76.dp).mark(on), width = each,
+                ) { FormatDrawing(format, shapes, stars, on, if (lying) Modifier.size(38.dp, 34.dp) else Modifier.size(44.dp, 40.dp)) }
             }
         }
     }
@@ -190,44 +208,66 @@ private fun Modifier.mark(on: Boolean): Modifier {
 }
 
 @Composable
-private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolean) {
+private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolean, lying: Boolean) {
     val context = LocalContext.current
     val clips = state.clips(song, state.format)
+    // Com letra grande, texto e teclas não cabem lado a lado, e a gaveta rola.
+    val tight = lying && LocalDensity.current.fontScale <= 1.4f
     when {
         job?.active == true -> Working(state, job)
         state.asking != null -> Permission(state, song)
         else -> {
-            if (state.format == ShareFormat.VIDEO && remember(song) { canClip(song) }) Lengths(state)
-            Notice(state, song, job, clips, if (short) 8.dp else 12.dp)
+            val cuts = state.format == ShareFormat.VIDEO && remember(song) { canClip(song) }
+            if (cuts && tight) {
+                Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Lengths(state, Modifier.weight(1.3f))
+                    About(state, song, job, clips, Modifier.weight(1f), RessoaType.detailCuts[1])
+                }
+                Unlike(state, Modifier.padding(top = 3.dp), RessoaType.detailCuts[0])
+                Spacer(Modifier.height(6.dp))
+            } else {
+                if (cuts) Lengths(state, Modifier.fillMaxWidth().padding(top = 12.dp))
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = if (short) 8.dp else 12.dp), Arrangement.spacedBy(lineGap()),
+                ) {
+                    About(state, song, job, clips)
+                    Unlike(state)
+                }
+            }
+            val done = job?.takeIf {
+                it.phase is Phase.Ready && it.format == state.format && it.clip == clips && it.song == song &&
+                    it.theme == state.theme(state.format)
+            }
+            val least = if (tight) 48.dp else 52.dp
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val key = Modifier.weight(1f).heightIn(min = 52.dp)
+                val key = Modifier.weight(1f).heightIn(min = least)
                 PlateKey(stringResource(R.string.send), {
-                    val ready = job?.takeIf {
-                        it.goal == Goal.Send && it.phase is Phase.Ready && it.format == state.format && it.clip == clips &&
-                            it.song == song &&
-                            it.theme == state.theme(state.format)
-                    }
-                    if (ready != null) send(context, state, ready) else state.start(song, state.format, Goal.Send)
+                    if (done?.goal == Goal.Send) send(context, state, done) else state.start(song, state.format, Goal.Send)
                 }, key, icon = RessoaIcons.Share)
                 PlateKey(stringResource(R.string.keep), { state.start(song, state.format, Goal.Keep) }, key, icon = RessoaIcons.Save)
+                if (state.format == ShareFormat.PICTURE && tight) Wallpaper(state, song, Modifier.weight(1.6f).heightIn(min = least), true)
             }
-            if (state.format == ShareFormat.PICTURE) {
-                // Uma imagem não vira toque: no lugar dele fica o uso que ela tem no celular.
-                PlateKey(
-                    stringResource(R.string.wallpaper), { state.start(song, state.format, Goal.Wallpaper) },
-                    Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp),
-                )
-            } else {
-                Ringtones(short) { state.ringtone(song, it) }
+            if (state.format != ShareFormat.PICTURE) {
+                Ringtones(short, tight) { state.ringtone(song, it) }
+            } else if (!tight) {
+                Wallpaper(state, song, Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = least), false)
             }
         }
     }
 }
 
+/** Uma imagem não vira toque: no lugar dele fica o uso que ela tem no celular. Em [brief], a tecla divide a fileira com outras. */
+@Composable
+private fun Wallpaper(state: ShareState, song: Song, modifier: Modifier, brief: Boolean) {
+    val whole = stringResource(R.string.wallpaper)
+    val label = if (brief) stringResource(R.string.wallpaper_brief) else whole
+    PlateKey(label, { state.start(song, state.format, Goal.Wallpaper) }, modifier, whole)
+}
+
 /** Quanto da música vai no vídeo. */
 @Composable
-private fun Lengths(state: ShareState) = Row(
-    Modifier.fillMaxWidth().padding(top = 12.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+private fun Lengths(state: ShareState, modifier: Modifier) = Row(
+    modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     val key = Modifier.weight(1f).heightIn(min = 48.dp)
     PlateKey(stringResource(R.string.clip_short), { state.clip = true }, key, selected = state.clip)
@@ -238,50 +278,67 @@ private fun Lengths(state: ShareState) = Row(
 @Composable
 private fun lineGap(): Dp = with(LocalDensity.current) { 4.sp.toDp() }
 
-/** O que o formato é ou, depois de um pedido, o que aconteceu com ele. Embaixo, o que vai diferente da música original. */
+/** O que o formato é ou, depois de um pedido, o que aconteceu com ele. */
 @Composable
-private fun Notice(state: ShareState, song: Song, job: ShareJob?, clips: Boolean, room: Dp) {
+private fun About(
+    state: ShareState, song: Song, job: ShareJob?, clips: Boolean, modifier: Modifier = Modifier,
+    style: TextStyle = RessoaType.material.bodyMedium,
+) {
     val m = Ressoa.material
     val format = state.format
-    val words = LocalResources.current
     val failed = job?.phase as? Phase.Failed
-    val news = job?.news(words)
+    val news = job?.news(LocalResources.current)
     val about = stringResource(format.about)
     val size = format.size(remember(song, clips) { if (clips) Excerpt.best(song).seconds(song) else song.seconds })
     val measured = size?.let { Formatter.formatShortFileSize(LocalContext.current, it) }
     val text = news ?: if (measured == null) about else stringResource(R.string.about_size, about, measured)
-    Column(Modifier.fillMaxWidth().padding(vertical = room), verticalArrangement = Arrangement.spacedBy(lineGap())) {
-        Text(
-            text, Modifier.semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
-            style = RessoaType.material.bodyMedium, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
-        )
-        state.changes.line(words)?.let { Text(it, style = RessoaType.material.bodyMedium, color = m.grain) }
-    }
+    Text(
+        text, modifier.semantics { if (news != null) liveRegion = LiveRegionMode.Polite },
+        style = style, color = if (failed != null) m.warning else if (news != null) m.grain else m.resting,
+    )
+}
+
+/** O que vai diferente da música original. */
+@Composable
+private fun Unlike(state: ShareState, modifier: Modifier = Modifier, style: TextStyle = RessoaType.material.bodyMedium) {
+    val line = state.changes.line(LocalResources.current) ?: return
+    Text(line, modifier, style = style, color = Ressoa.material.grain)
 }
 
 @Composable
-private fun Ringtones(short: Boolean, onPick: (RingtoneKind) -> Unit) {
+private fun Ringtones(short: Boolean, tight: Boolean, onPick: (RingtoneKind) -> Unit) {
     val m = Ressoa.material
-    Text(
-        stringResource(R.string.ringtone_title),
+    val title = @Composable { modifier: Modifier ->
+        Text(
+            stringResource(R.string.ringtone_title), modifier.semantics { heading() }, style = RessoaType.material.titleSmall,
+            color = m.resting,
+        )
+    }
+    val keys = @Composable { modifier: Modifier ->
+        for (kind in RingtoneKind.entries) PlateKey(stringResource(kind.label), { onPick(kind) }, modifier)
+    }
+    if (tight) {
+        // Na gaveta baixa, o título ao lado das teclas deixa tudo à vista.
+        KeyGroup(R.string.ringtone_call, R.string.ringtone_notification, R.string.ringtone_alarm) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp).drawBehind { engravedLine(m, 0f) }.padding(top = 8.dp),
+                Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            ) {
+                title(Modifier.width(76.dp * LocalDensity.current.fontScale))
+                keys(Modifier.weight(1f).heightIn(min = 48.dp))
+            }
+        }
+        return
+    }
+    title(
         Modifier.fillMaxWidth().padding(top = if (short) 12.dp else 18.dp).drawBehind { engravedLine(m, 0f) }
-            .padding(top = if (short) 8.dp else 12.dp, bottom = 8.dp)
-            .semantics { heading() },
-        style = RessoaType.material.titleSmall, color = m.resting,
+            .padding(top = if (short) 8.dp else 12.dp, bottom = 8.dp),
     )
     // Três palavras compridas não cabem lado a lado em letra grande, e encolher uma delas é tirar o que a pessoa pediu.
     if (LocalDensity.current.fontScale > 1.4f) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (kind in RingtoneKind.entries) {
-                PlateKey(stringResource(kind.label), { onPick(kind) }, Modifier.fillMaxWidth().heightIn(min = 52.dp))
-            }
-        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { keys(Modifier.fillMaxWidth().heightIn(min = 52.dp)) }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (kind in RingtoneKind.entries) {
-                PlateKey(stringResource(kind.label), { onPick(kind) }, Modifier.weight(1f).heightIn(min = 48.dp))
-            }
-        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { keys(Modifier.weight(1f).heightIn(min = 48.dp)) }
     }
 }
 
