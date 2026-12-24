@@ -149,12 +149,11 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
     }
 
     /**
-     * O que se ouve da música de [compiled] na amostra [audible], em [out], na ordem de [SongField]. Falso enquanto o ouvido ainda está
-     * na música anterior ou antes de um salto. Para a thread do desenho: não trava nem aloca.
+     * O que se ouve da música de [compiled] na amostra [audible], em [out], na ordem de [SongField]. Falso sem música, enquanto o ouvido
+     * ainda está na anterior ou antes de um salto; [SongField.FILE_FRAME] vale mesmo assim. Para a thread do desenho: não trava nem aloca.
      */
     fun listen(audible: Long, out: DoubleArray): Boolean {
-        if (compiled == null) return false
-        val since = positionSince
+        val since = if (compiled == null) Int.MAX_VALUE else positionSince
         return engine.songState(audible, out) && out[SongField.COMMANDS].toInt() >= since
     }
 

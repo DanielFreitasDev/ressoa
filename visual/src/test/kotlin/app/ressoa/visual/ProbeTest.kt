@@ -1,7 +1,9 @@
 package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
+import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.PcmFeed
+import app.ressoa.engine.SongPhase
 import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Chord
 import app.ressoa.theory.ChordMark
@@ -45,7 +47,8 @@ class ProbeTest {
     )
 
     private class Rig(latency: Int) : AutoCloseable {
-        val engine = AudioEngine(SoundBank({ error("sem gravações") }))
+        val bank = SoundBank({ error("sem gravações") })
+        val engine = AudioEngine(bank)
         val probe = SoundProbe(engine)
         private val late = latency
 
@@ -211,6 +214,86 @@ class ProbeTest {
         feed.playing = false
         repeat(120) { rig.next(step) }
         assertEquals(0, rig.probe.frame.voiceCount, "em pausa não sobra nota")
+        feed.close()
+    }
+
+    @Test
+    fun `entre a musica e o arquivo, em cena esta quem soou por ultimo`() = Rig(latency = 0).use { rig ->
+        val feed = PcmFeed(48_000, 3f)
+        feed.write(recording(2))
+        fun later(): SoundFrame {
+            repeat(40) { rig.next(step) }
+            return rig.probe.frame
+        }
+        rig.engine.song.load(song)
+        rig.engine.song.play()
+        assertTrue(later().run { score != null && !fromFile })
+        rig.engine.song.pause()
+        rig.engine.attach(feed)
+        assertTrue(later().run { score != null && phase == SongPhase.PAUSED && !fromFile }, "a música em pausa segue em cena")
+
+        feed.playing = true
+        assertTrue(later().run { score == null && fromFile && phase == SongPhase.STOPPED && tick == 0.0 }, "o arquivo soa")
+        assertTrue(rig.probe.frame.voiceCount > 0, "e as notas dele aparecem")
+        feed.playing = false
+        assertTrue(later().fromFile, "o arquivo em pausa segue em cena")
+
+        rig.engine.song.play()
+        assertTrue(later().run { score != null && phase == SongPhase.PLAYING && !fromFile }, "a música volta a soar")
+        rig.engine.song.pause()
+        assertTrue(later().run { score != null && !fromFile }, "e segue em cena em pausa")
+        feed.close()
+    }
+
+    @Test
+    fun `fora das areas de musica, a que esta em pausa cede o palco a nota que a pessoa toca`() = Rig(latency = 0).use { rig ->
+        val engine = rig.engine
+        fun later(): SoundFrame {
+            repeat(40) { rig.next(step) }
+            return rig.probe.frame
+        }
+        rig.bank.assign(engine, LiveNotes.FIRST_CHANNEL, Role.MELODY, "organ")
+        rig.probe.keepsSong = false
+        engine.song.load(song)
+        engine.song.play()
+        val over = engine.live.start(60f)
+        assertTrue(later().run { score != null && voiceCount > 1 }, "tocar por cima não tira a música que soa")
+        engine.live.release(over)
+        later()
+        engine.song.pause()
+        assertTrue(later().run { score != null && phase == SongPhase.PAUSED }, "calada, a pausa segue em cena")
+
+        val note = engine.live.start(64f)
+        assertTrue(later().run { score == null && !fromFile && voiceCount == 1 }, "a nota toma o palco")
+        engine.live.release(note)
+        repeat(3) { later() }
+        assertTrue(later().run { score == null && voiceCount == 0 }, "e a pausa não volta quando ela acaba")
+
+        rig.probe.keepsSong = true
+        assertTrue(later().run { score != null && phase == SongPhase.PAUSED }, "volta na área de música")
+        engine.live.start(67f)
+        assertTrue(later().run { score != null }, "e ali a nota não a tira")
+    }
+
+    @Test
+    fun `tocar por cima de um arquivo que soa nao tira o arquivo de cena em nenhum quadro`() = Rig(latency = 0).use { rig ->
+        val feed = PcmFeed(48_000, 3f)
+        feed.write(recording(2))
+        rig.bank.assign(rig.engine, LiveNotes.FIRST_CHANNEL, Role.MELODY, "organ")
+        rig.probe.keepsSong = false
+        rig.engine.attach(feed)
+        feed.playing = true
+        repeat(40) { rig.next(step) }
+        rig.engine.live.start(64f)
+        // Meio quadro de cada vez: assim dois seguidos veem o arquivo no mesmo lugar, como acontece em uma tela de 120 Hz.
+        repeat(80) { assertTrue(rig.next(step / 2).fromFile, "quadro $it") }
+        rig.engine.song.load(song)
+        repeat(40) { assertTrue(rig.next(step / 2).fromFile, "uma música que só foi aberta também espera") }
+        rig.engine.live.releaseAll()
+        rig.probe.keepsSong = true
+        feed.playing = false
+        repeat(40) { rig.next(step) }
+        assertTrue(rig.probe.frame.run { score != null && !fromFile }, "e entra em cena quando o arquivo para")
         feed.close()
     }
 

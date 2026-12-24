@@ -21,18 +21,34 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
     private val kicks = Kicks(engine)
     private var section = -1
     private var state: SongState? = null
+    private var loaded: SongScore? = null
+    private var fileFrame = 0.0
+    private var fileStill = REST
 
-    /** Atualiza a parte da música em [frame]. Vem antes das vozes, que tiram o papel de cada uma de [SoundFrame.score]. */
-    fun update(audible: Long, delta: Float) {
+    /** Dos dois que ficam no motor em pausa, a música e o arquivo do celular, foi o arquivo que soou por último. */
+    private var file = false
+
+    /** Depois deles soou uma onda ou uma nota que a pessoa toca. */
+    private var live = false
+
+    /**
+     * Atualiza a parte da música em [frame]. Vem antes das vozes, que tiram o papel de cada uma de [SoundFrame.score]. [touched] conta que
+     * uma onda ou nota ao vivo soa, e [keepsSong], que a área aberta mostra uma música: nela, nem isso tira da cena a que está em pausa.
+     */
+    fun update(audible: Long, delta: Float, touched: Boolean, keepsSong: Boolean) {
         val f = frame
         val before = f.score
-        val score = engine.song.compiled?.score
+        val song = engine.song.compiled?.score
         val known = engine.song.listen(audible, heard)
+        val phase = if (known) PHASES[heard[SongField.PHASE].toInt()] else SongPhase.STOPPED
+        cast(song, phase.sounds, touched, keepsSong, delta)
+        val score = if (file || live) null else song
+        val inScene = known && score != null
         f.score = score
-        f.fromFile = score == null && engine.hasFile
-        f.phase = if (known) PHASES[heard[SongField.PHASE].toInt()] else SongPhase.STOPPED
-        f.tick = if (known) heard[SongField.TICK] else 0.0
-        f.bpm = if (known) heard[SongField.BPM] else 0.0
+        f.fromFile = file && !live
+        f.phase = if (inScene) phase else SongPhase.STOPPED
+        f.tick = if (inScene) heard[SongField.TICK] else 0.0
+        f.bpm = if (inScene) heard[SongField.BPM] else 0.0
         readChoices()
 
         val now = if (score != null && f.phase.sounds) score else null
@@ -49,6 +65,23 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
         val chord = now?.chordAt(f.tick)
         f.chord = chord
         f.tension += ((chord?.quality?.tension ?: 0f) - f.tension) * (1f - exp(-delta / 0.3f))
+    }
+
+    /** Em cena fica quem soou por último. */
+    private fun cast(song: SongScore?, songSounds: Boolean, touched: Boolean, keepsSong: Boolean, delta: Float) {
+        val place = heard[SongField.FILE_FRAME]
+        // O motor anota o lugar do arquivo a cada 8 ms: em uma tela rápida, dois quadros seguidos veem o mesmo sem que ele tenha parado.
+        fileStill = if (engine.hasFile && place != fileFrame) 0f else fileStill + delta
+        fileFrame = place
+        val fileSounds = fileStill < REST
+        when {
+            songSounds -> file = false
+            fileSounds -> file = true
+            song != null && song !== loaded -> file = false
+        }
+        // A música que só foi aberta espera o arquivo parar para entrar em cena.
+        if (!fileSounds) loaded = song
+        live = !keepsSong && !songSounds && !fileSounds && (live || touched)
     }
 
     /**
@@ -77,6 +110,9 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
 
     companion object {
         const val BEAT_FALL = 0.12f
+
+        /** Segundos no mesmo lugar para o arquivo contar como parado. */
+        private const val REST = 0.1f
         private val PHASES = SongPhase.entries.toTypedArray()
     }
 }

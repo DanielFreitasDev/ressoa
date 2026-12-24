@@ -3,6 +3,7 @@ package app.ressoa.visual
 import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.BeatDetector
 import app.ressoa.engine.KickFinder
+import app.ressoa.engine.LiveNotes
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import kotlin.math.PI
@@ -29,6 +30,10 @@ class SoundProbe(private val engine: AudioEngine) {
     private val heard = HeardNotes(frame)
     private val scout = KickScout(engine)
     private var last = 0L
+    private var touched = false
+
+    /** A área aberta mostra uma música: em pausa, ela segue em cena. Nas outras, o palco passa para a onda ou a nota que a pessoa toca. */
+    var keepsSong = true
 
     /** Atualiza [frame] para a amostra [audible] do motor. */
     fun update(audible: Long, delta: Float): SoundFrame {
@@ -36,7 +41,7 @@ class SoundProbe(private val engine: AudioEngine) {
         f.delta = delta
         f.seconds = audible.toDouble() / AudioEngine.SAMPLE_RATE
         engine.history(audible, f.waveLeft, f.waveRight, SoundFrame.WAVE_SIZE)
-        song.update(audible, delta)
+        song.update(audible, delta, touched, keepsSong)
         readVoices(audible)
         meter.measure((audible - last).coerceIn(0L, SoundFrame.WAVE_SIZE.toLong()).toInt(), delta)
         last = audible
@@ -55,15 +60,18 @@ class SoundProbe(private val engine: AudioEngine) {
         val n = engine.snapshot(audible, snapshot)
         val roles = f.score?.roles
         var count = 0
+        touched = false
         for (i in 0 until n) {
             val at = i * AudioEngine.SNAPSHOT_STRIDE
             // Os primeiros canais são as faixas da música; os outros, notas ao vivo, que ficam como melodia.
-            val track = snapshot[at + 1].toInt().takeIf { roles != null && it in roles.indices } ?: -1
+            val channel = snapshot[at + 1].toInt()
+            if (channel !in 0 until LiveNotes.FIRST_CHANNEL) touched = true
+            val track = channel.takeIf { roles != null && it in roles.indices } ?: -1
             // O motor leva até o fim, muda, a nota que já soava em uma faixa que a pessoa calou. Ninguém a ouve: ela não entra na conta.
             if (track >= 0 && f.mutedTracks ushr track and 1 == 1) continue
             val v = f.voices[count++]
             v.id = snapshot[at].toInt()
-            v.tone = snapshot[at + 1] < 0f
+            v.tone = channel < 0
             v.hz = snapshot[at + 3].toDouble().coerceAtLeast(0.5)
             v.level = snapshot[at + 4].coerceIn(0f, 1f)
             v.velocity = v.level
