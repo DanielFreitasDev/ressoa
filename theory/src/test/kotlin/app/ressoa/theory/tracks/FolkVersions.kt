@@ -319,12 +319,18 @@ object FolkVersions {
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .... .. 2233 22 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmxx .... ## xxxx xx ml"),
-                perc(Kit.BRAZIL, "mmmm ..mm mm mmmm .... mm mmmm mm mm", Drum.TAMBORIM to "x,x,xx,x,x,x,xx,",
-                    Drum.TAMBOURINE to "xooxxooxxooxxoox",
-                    gain = -7f, pan = 0.2f),
-                perc(Kit.BRAZIL, ".... .... .. ..mm .... .m ..mm mm ..", Drum.AGOGO_HIGH to "x.x...x..x......",
-                    Drum.AGOGO_LOW to "....x......x.x..",
-                    Drum.CUICA_HIGH to "......x.......x.", gain = -10f, pan = -0.3f),
+                perc(
+                    Kit.TAMBORZAO, "mmmm ..mm mm mmmm .... mm mmmm mm mm",
+                    Drum.TAMBORIM to "X,x,xX,x,X,x,xX,|X,x,xX,x,X,x,xo,|X,x,xX,x,X,x,xX,|x,Xo,X,x,xX,oxXo",
+                    Drum.TAMBOURINE to "Xo,oxo,xXo,oxo,x|Xo,oxo,xXo,xxoox", gain = -10.6f, pan = 0.2f,
+                ),
+                perc(
+                    Kit.TAMBORZAO, ".... .... .. ..mm .... .m ..mm mm ..",
+                    Drum.AGOGO_HIGH to "X.x...x..x......|X.x...x..x....o.|X.x...x..x......|X.x..x..x.......",
+                    Drum.AGOGO_LOW to "....X......x.x..|....X......x.x..|....X......x.x..|....X.....x.X.o.",
+                    Drum.CUICA_HIGH to "......x.......x.|..............x.|......x.......x.|..o...x.........",
+                    Drum.CUICA_LOW to "................|......x.........|................|..........x..X..", gain = -15.8f, pan = -0.3f,
+                ),
                 use(Role.PAD, "synth-strings", "11.. .... 11 ..11 11.. 11 ..11 11 11"),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -10f)
         },
@@ -392,9 +398,14 @@ object FolkVersions {
                 use(Role.ARPEGGIO, "mallet", "11.. 11.. 11 .... 11 11 11.. 11 1.", "0..1..2...1.0...", "...0..1.....2.1."),
                 use(Role.PAD, "synth-choir", ".... .... 11 ..11 .1 11 ..11 11 11"),
                 double("chip-lead", ".... ..11 .. ..11 .. .. 1111 11 ..", semitones = 0, gain = -7f),
-                perc(Kit.BRAZIL, ".... .... .. ..mm .. .. mm.. mm ..", Drum.AGOGO_HIGH to "x..x..x.........",
-                    Drum.AGOGO_LOW to "..........x.x...",
-                    Drum.CUICA_LOW to "..............x.", gain = -9f, pan = -0.25f),
+                perc(
+                    Kit.BREAKS, ".... .... .. ..mm .. .. mm.. mm ..",
+                    Drum.AGOGO_HIGH to "X..x..x.........|X..x..x...,.....|X..x..x.........|X..x..x..x......",
+                    Drum.AGOGO_LOW to "..........X.x...|............X.o.|..........X.x...|............X.x.",
+                    // O gato: um miado para baixo, outro para cima.
+                    Drum.CUICA_LOW to "..............x.|................|..............x.|..........X.....",
+                    Drum.CUICA_HIGH to "................|.............x..|................|................", gain = -15f, pan = -0.25f,
+                ),
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
