@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -62,7 +61,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.data.SongInfo
 import app.ressoa.design.Contour
@@ -81,6 +79,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.rememberTitleSize
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.DeckTape
@@ -224,13 +223,12 @@ private fun Panels(
 private fun Title(text: String, sizes: PlateSizes) {
     val style = RessoaType.material.headlineLarge
     val island = rememberStageIsland()
-    val smallest = with(LocalDensity.current) { 17.dp.toSp() }
     val room = sizes.number * if (sizes.short) 0.7f else 1.25f
     Box(Modifier.fillMaxWidth().heightIn(max = room).padding(start = 20.dp, end = 20.dp, bottom = 2.dp), Alignment.BottomStart) {
         Text(
             text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
             color = Ressoa.material.grain, style = style,
-            autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
+            autoSize = rememberTitleSize(style, room - 2.dp),
             maxLines = if (sizes.short) 1 else 2, overflow = TextOverflow.Ellipsis,
             onTextLayout = { layout -> island.resize((0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f) },
         )
@@ -401,6 +399,9 @@ private fun Transport(
                 )
             }
         },
+        // Deitado, com uma tecla só de cada lado, o disco cede altura para a lista.
+        size = if (sizes.short && inLibrary) 56.dp else sizes.pads,
+        key = if (inLibrary) maxOf(40.dp, (sizes.pads - 8.dp) / 2) else (sizes.pads - 8.dp) / 2,
     )
 }
 
@@ -421,19 +422,19 @@ private fun StepKey(state: CreateState, by: Int, modifier: Modifier) {
     )
 }
 
-/** O disco no meio e uma coluna de teclas de cada lado. */
+/** O disco no meio, com o lado de [size], e uma coluna de teclas de cada lado. */
 @Composable
 internal fun SideKeys(
     sizes: PlateSizes, left: @Composable (Modifier) -> Unit, disc: @Composable (Modifier, Dp) -> Unit,
-    right: @Composable (Modifier) -> Unit,
+    right: @Composable (Modifier) -> Unit, size: Dp = sizes.pads, key: Dp = (size - 8.dp) / 2,
 ) {
     val column = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
-    val key = Modifier.fillMaxWidth().height((sizes.pads - 8.dp) / 2)
-    val room = Modifier.fillMaxWidth().height(sizes.pads + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap)
+    val each = Modifier.fillMaxWidth().height(key)
+    val room = Modifier.fillMaxWidth().height(size + sizes.gap * 2).padding(horizontal = 16.dp, vertical = sizes.gap)
     Row(room, verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).fillMaxHeight(), column) { left(key) }
-        disc(Modifier.padding(horizontal = 12.dp), sizes.pads)
-        Column(Modifier.weight(1f).fillMaxHeight(), column) { right(key) }
+        Column(Modifier.weight(1f).fillMaxHeight(), column) { left(each) }
+        disc(Modifier.padding(horizontal = 12.dp), size)
+        Column(Modifier.weight(1f).fillMaxHeight(), column) { right(each) }
     }
 }
 
@@ -450,12 +451,12 @@ private val Song.wave: WaveKind
 
 /** O tocador pequeno, para quando a música segue tocando e a pessoa está em outra tela. */
 @Composable
-fun CreateMini(state: CreateState, glow: State<Color>, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun CreateMini(state: CreateState, glow: State<Color>, onOpen: () -> Unit, modifier: Modifier = Modifier, onTop: Boolean = false) {
     val deck by state.deck.state.collectAsStateWithLifecycle()
     val cue = deck.cue ?: return
     val outline = remember(deck.compiled) { deck.original?.let { Outline.of(it) } }
     val progress = rememberDeckProgress(state.deck)
-    MiniBar(state.deck, cue.title, cue.artist, progress, glow, onOpen, modifier) {
+    MiniBar(state.deck, cue.title, cue.artist, progress, glow, onOpen, modifier, onTop) {
         if (outline != null) Contour(outline, Modifier.padding(end = 14.dp).size(56.dp, 26.dp), 2.dp, progress)
     }
 }

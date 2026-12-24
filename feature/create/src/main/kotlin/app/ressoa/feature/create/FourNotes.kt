@@ -271,7 +271,7 @@ internal fun PickerControls(picker: NotePicker, sizes: PlateSizes, panel: Modifi
             // Em tela baixa, cede altura para as teclas de baixo continuarem inteiras.
             val body = Modifier.fillMaxWidth().weight(1f, fill = false).height(196.dp)
             if (picker.typing) {
-                Digits(picker, locale, body.padding(start = 16.dp, end = 16.dp, top = 10.dp))
+                Digits(picker, locale, sizes.short, body.padding(start = 16.dp, end = 16.dp, top = 10.dp))
             } else {
                 Column(body.padding(top = 10.dp)) {
                     val chosen = picker.picks.mapNotNullTo(HashSet()) { it?.midi }
@@ -301,6 +301,8 @@ internal fun PickerControls(picker: NotePicker, sizes: PlateSizes, panel: Modifi
                     )
                 },
                 right = { side -> PlateKey(stringResource(R.string.create_close), onClose, side, icon = RessoaIcons.Close) },
+                // Com uma tecla só de cada lado, o disco pode ceder altura para o piano e os algarismos.
+                size = if (sizes.short) 56.dp else sizes.pads, key = maxOf(40.dp, (sizes.pads - 8.dp) / 2),
             )
         }
     }
@@ -372,31 +374,46 @@ private fun Slots(picker: NotePicker, locale: Locale) {
     }
 }
 
-/** Algarismos como os de um telefone; à direita, apagar e passar para a próxima. */
+/**
+ * Algarismos como os de um telefone; à direita, apagar e passar para a próxima. Deitado, eles cabem em duas fileiras, como na linha de
+ * cima de um teclado, e o resto fica embaixo.
+ */
 @Composable
-private fun Digits(picker: NotePicker, locale: Locale, modifier: Modifier) {
+private fun Digits(picker: NotePicker, locale: Locale, short: Boolean, modifier: Modifier) {
     val comma = comma(locale)
-    val gap = Arrangement.spacedBy(8.dp)
+    val gap = Arrangement.spacedBy(if (short) 6.dp else 8.dp)
+    val digit: @Composable (Char, Modifier) -> Unit = { c, place ->
+        RepeatKey(
+            c.toString(), c.toString(), { picker.digit(if (c == comma) '.' else c) }, place.fillMaxHeight(), RessoaType.material.titleLarge,
+        )
+    }
+    val erase: @Composable (Modifier) -> Unit = {
+        RepeatKey("", stringResource(R.string.notes_erase), picker::erase, it, icon = RessoaIcons.Backspace)
+    }
+    val next: @Composable (Modifier) -> Unit = {
+        PlateKey(stringResource(R.string.notes_next), picker::next, it, icon = RessoaIcons.Check)
+    }
+    if (short) {
+        Column(modifier, gap) {
+            for (row in listOf("12345", "67890")) Row(Modifier.weight(1f), gap) { for (c in row) digit(c, Modifier.weight(1f)) }
+            Row(Modifier.weight(1f), gap) {
+                digit(comma, Modifier.weight(1f))
+                erase(Modifier.weight(1f).fillMaxHeight())
+                next(Modifier.weight(3f).fillMaxHeight())
+            }
+        }
+        return
+    }
     Row(modifier, gap) {
         Column(Modifier.weight(3f), gap) {
             for (row in listOf("123", "456", "789", "$comma" + "0")) {
-                Row(Modifier.weight(1f), gap) {
-                    for (c in row) {
-                        // O zero ocupa duas casas, como nas calculadoras.
-                        val wide = if (c == '0') Modifier.weight(2.06f) else Modifier.weight(1f)
-                        RepeatKey(
-                            c.toString(), c.toString(), { picker.digit(if (c == comma) '.' else c) }, wide.fillMaxHeight(),
-                            RessoaType.material.titleLarge,
-                        )
-                    }
-                }
+                // O zero ocupa duas casas, como nas calculadoras.
+                Row(Modifier.weight(1f), gap) { for (c in row) digit(c, if (c == '0') Modifier.weight(2.06f) else Modifier.weight(1f)) }
             }
         }
         Column(Modifier.weight(1.3f), gap) {
-            RepeatKey(
-                "", stringResource(R.string.notes_erase), picker::erase, Modifier.weight(1f).fillMaxWidth(), icon = RessoaIcons.Backspace,
-            )
-            PlateKey(stringResource(R.string.notes_next), picker::next, Modifier.weight(1f).fillMaxWidth(), icon = RessoaIcons.Check)
+            erase(Modifier.weight(1f).fillMaxWidth())
+            next(Modifier.weight(1f).fillMaxWidth())
         }
     }
 }

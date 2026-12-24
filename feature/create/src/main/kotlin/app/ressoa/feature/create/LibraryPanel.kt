@@ -113,7 +113,9 @@ internal fun LibraryPanel(state: CreateState, accent: State<Color>, actions: Son
     val slide = if (Ressoa.reduced) null else SLIDE
     val list = rememberLazyListState()
     LaunchedEffect(opened) { opened?.let { list.follow(it) } }
-    LazyColumn(Modifier.fillMaxSize().softEdges(list), list) {
+    // As ações de uma linha aberta ficam nítidas até a beirada: esmaecer vale só para o que vem depois delas.
+    val sharpTo = { list.layoutInfo.visibleItemsInfo.find { it.key == opened }?.let { (it.offset + it.size).toFloat() } ?: 0f }
+    LazyColumn(Modifier.fillMaxSize().softEdges(list, sharpTo), list) {
         items(rows, { it?.id ?: "apagada" }, contentType = { if (it == null) "apagada" else "música" }) { info ->
             if (info == null) {
                 removed?.let { RemovedRow(it.info.title, state::undoDelete, Modifier.animateItem(APPEAR, slide, VANISH)) }
