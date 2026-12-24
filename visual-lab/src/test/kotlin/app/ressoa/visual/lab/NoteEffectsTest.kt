@@ -335,6 +335,21 @@ class NoteEffectsTest {
     }
 
     @Test
+    fun `a corda que mal soa tambem tem a cor da nota`() {
+        for (theme in StageTheme.entries) Stage(EffectId.STRINGS, theme, 360, 780).use { stage ->
+            ToneSource().use { sound ->
+                sound.act("hz", "392")
+                sound.act("gain", "0.005")
+                sound.act("play", null)
+                repeat(2 * FPS) { stage.step(sound) }
+                val ink = stage.image().count { r, g, b -> maxOf(r, g, b) - minOf(r, g, b) > 75 }
+                println("Cordas $theme: tom muito fraco com cor viva em $ink pontos")
+                assertTrue(ink > 2000, "Cordas $theme: o tom fraco só tem cor viva em $ink pontos")
+            }
+        }
+    }
+
+    @Test
     fun `por mais forte que soe, a figura de Lissajous cabe na area livre`() {
         for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
             play(TestSongs.electronic()).use { sound ->

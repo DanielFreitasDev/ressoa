@@ -93,8 +93,8 @@ class StringsEffect : GlEffect {
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
         simulate = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + WIRE + SIMULATE)
-        blur = GlProgram.draw(gl, WIRE + BLUR_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + BLUR_FRAGMENT)
-        steel = GlProgram.draw(gl, WIRE + STEEL_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + STEEL_FRAGMENT)
+        blur = GlProgram.draw(gl, WIRE + BLUR_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + BLUR_FRAGMENT)
+        steel = GlProgram.draw(gl, WIRE + STEEL_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + STEEL_FRAGMENT)
         bridge = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + BRIDGE_FRAGMENT)
         grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + WIRE + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         empty = gl.genVertexArray()
@@ -495,6 +495,14 @@ void main() {
 }
 """
 
+        /** Quanto da cor da nota aparece: fraca, ela mexe pouco a corda, mas nunca fica cinza. A cor só sai no fim, com o som. */
+        const val DYED = """
+float dyed(float heard) {
+  float a = clamp(heard, 0.0, 1.0);
+  return max(sqrt(a), 0.92 * smoothstep(0.02, 0.16, a));
+}
+"""
+
         const val BLUR_FRAGMENT = """
 in float vDense;
 in float vNode;
@@ -510,9 +518,9 @@ void main() {
   // Sem nota, quem mexe a corda é o bumbo ou o drop: um véu leve, para não virar uma barra clara.
   // No claro, a cor precisa de mais corpo, até na nota fraca: um véu fino sobre o alumínio só parece sujo.
   float dose = clamp(uTint.a, 0.0, 1.0);
-  if (uDark < 0.5) dose = sqrt(dose);
+  if (uDark < 0.5) dose = max(sqrt(dose), 0.75 * dyed(dose));
   float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 11.0 : 12.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
-  vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, uTint.a);
+  vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, dyed(uTint.a));
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a);
 }
 """
@@ -573,9 +581,9 @@ void main() {
   // No escuro, a corda calada se recolhe enquanto outra soa: quem brilha é a nota.
   if (uDark > 0.5) c *= 1.0 - 0.45 * uHush;
   // No claro o fio soa na cor da nota por inteiro: o branco do brilho a lavaria.
-  vec3 dyed = uTint.rgb * (uDark > 0.5 ? 0.85 + 1.05 * shine : 0.80 + 0.90 * shine) * mix(0.70, 1.0, coil);
-  dyed += (uDark > 0.5 ? 0.20 : 0.06) * shine;
-  c = mix(c, dyed, uDark > 0.5 ? sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.92 : sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.97);
+  vec3 color = uTint.rgb * (uDark > 0.5 ? 0.85 + 1.05 * shine : 0.80 + 0.90 * shine) * mix(0.70, 1.0, coil);
+  color += (uDark > 0.5 ? 0.20 : 0.06) * shine;
+  c = mix(c, color, dyed(uTint.a) * (uDark > 0.5 ? 0.92 : 0.97));
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * cover, cover);
 }
 """
@@ -753,7 +761,7 @@ void main() {
     vec4 tint = uSounding[rides ? uOwn : clamp(int(beside + 0.5), 0, 11)];
     // Entre duas cordas, o grão toma menos cor do que encostado em uma.
     if (!rides) tint.a *= 1.0 - 0.45 * smoothstep(0.20, 0.55, abs(fract(beside + 0.5) - 0.5));
-    float heard = clamp(tint.a * 1.6, 0.0, 1.0);
+    float heard = max(clamp(tint.a * 1.6, 0.0, 1.0), 0.75 * smoothstep(0.02, 0.16, tint.a));
     vec3 awake = mix(uAwake, tint.rgb, 0.92 * heard);
     vColor = mix(uResting, awake, max(uEnergy * max(stir, heard), uEnergy - uHush)) * mix(0.62, 1.16, r4);
     // Longe da nota, a areia fica em segundo plano: apagada no escuro e, no claro, sem o contraste do preto.
