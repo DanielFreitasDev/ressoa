@@ -51,9 +51,9 @@ class ConstellationEffect : GlEffect {
 
     // Com que cara o céu está na placa de vídeo. Mudou alguma coisa, ele é montado de novo.
     private var loaded: StageTheme? = null
-    private var loadedUnit = 0f
     private var loadedQuality = 1f
     private var loadedTranspose = 0
+    private val threads = ThreadSize()
 
     private val guard = FlashGuard()
     private val arcs = StarTrails()
@@ -88,6 +88,7 @@ class ConstellationEffect : GlEffect {
         this.width = width
         this.height = height
         fresh = true
+        loaded = null
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
@@ -176,15 +177,22 @@ class ConstellationEffect : GlEffect {
             singer = -1
             guest = -1
             loaded = null
+            sky.forget()
         }
         val stars = map!!
+        val size = scale(stars, space.right - space.left, space.bottom - space.top)
+        val dp = size / settings.density
+        sky.zoom = size / space.unit
         if (changed(settings) || loadedTranspose != frame.transpose) {
             remember(settings)
             loadedTranspose = frame.transpose
-            sky.zoom = fitting(space, stars)
-            sky.load(stars, song, settings.theme, space.unit / settings.density * sky.zoom, frame.transpose)
+            val most = scale(stars, space.width.toFloat(), space.height.toFloat()) / settings.density
+            sky.load(stars, song, settings.theme, dp, most, frame.transpose)
+            threads.made(dp)
+        } else if (threads.due(dp, dt)) {
+            sky.relink(stars, settings.theme, dp, frame.transpose)
+            threads.made(dp)
         }
-        sky.zoom = fitting(space, stars)
         val length = max(1, song.lengthTicks).toFloat()
         val over = frame.phase == SongPhase.ENDING || frame.phase == SongPhase.ENDED
         var now = if (over) 1f + AFTER else (frame.tick / length).toFloat()
@@ -207,7 +215,7 @@ class ConstellationEffect : GlEffect {
         sinceGuest += dt
         val alone = last < 0 || frame.tick > song.end[stars.note[last]] + 2 * Song.PPQ
         if (alone && !over && frame.phase.sounds) lend(frame, stars, settings)
-        return abs(behind) > 1e-4f || abs(wanted - warmth) > 0.01f
+        return abs(behind) > 1e-4f || abs(wanted - warmth) > 0.01f || threads.waiting
     }
 
     /** Acende a estrela da nota [last] da melodia na medida em que ela soa, e manda o grão para a próxima. */
@@ -285,34 +293,43 @@ class ConstellationEffect : GlEffect {
         return low - 1
     }
 
-    private fun changed(s: StageSettings) =
-        loaded != s.theme || abs(loadedUnit - space.unit) > 1f || abs(loadedQuality - s.quality) > 0.09f
+    private fun changed(s: StageSettings) = loaded != s.theme || abs(loadedQuality - s.quality) > 0.09f
 
     private fun remember(s: StageSettings) {
         loaded = s.theme
-        loadedUnit = space.unit
         loadedQuality = s.quality
         // Com menos qualidade, menos grãos, e cada um maior.
         sky.detail = 0.25f + 0.75f * s.quality.coerceIn(0f, 1f)
     }
 
     private fun followPlaying(frame: SoundFrame, settings: StageSettings, dt: Float): Boolean {
-        if (changed(settings)) walk = null
         val path = walk ?: Walk().also {
             walk = it
             score = null
             map = null
             singer = -1
+            loaded = null
+            sky.forget()
+        }
+        path.gather(dt)
+        val dp = space.unit * path.zoom / settings.density
+        if (changed(settings)) {
             remember(settings)
             sky.clear(settings.theme)
+            path.rewrite(settings, dp)
+            path.pourAgain(settings)
+            threads.made(dp)
+        } else if (threads.due(dp, dt)) {
+            path.rewrite(settings, dp)
+            threads.made(dp)
         }
         warmth += (0.35f + 0.65f * energy - warmth) * (1f - exp(-dt / 0.5f))
-        path.step(frame, settings, dt)
+        path.step(frame, settings, dt, dp)
         sky.progress = path.now
         sky.soft = 0.22f
         sky.fades = 1f / path.life
-        sky.zoom = 1f
-        return false
+        sky.zoom = path.zoom
+        return threads.waiting
     }
 
     /**
@@ -324,10 +341,14 @@ class ConstellationEffect : GlEffect {
 
         /** Em quantos segundos uma estrela se apaga: menos quando chegam muitas notas. */
         var life = FORGET
+
+        /** O palco mudou de forma e uma estrela ficou de fora: o céu encolhe até ela caber, e volta quando ela se apaga. */
+        var zoom = 1f
+            private set
         private val field = StarField(StarSky.SLOTS)
         private val inside = PlaceCost { x, y ->
-            val wide = abs(x) / ((space.right - space.left) / 2f / space.unit)
-            val high = abs(y) / ((space.bottom - space.top) / 2f / space.unit)
+            val wide = wideness(x)
+            val high = highness(y)
             // O meio atrai de leve, e a beira é parede.
             0.5f * (wide * wide + high * high) + 60f * (max(0f, wide - MARGIN) + max(0f, high - MARGIN))
         }
@@ -339,8 +360,48 @@ class ConstellationEffect : GlEffect {
         private val ids = IntArray(StarSky.SLOTS)
         private val midis = FloatArray(StarSky.SLOTS)
         private val times = FloatArray(StarSky.SLOTS)
+        private val lights = FloatArray(StarSky.SLOTS)
 
-        fun step(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        /** De que estrela vem o fio de cada uma, ou -1. */
+        private val tied = IntArray(StarSky.SLOTS)
+
+        /** Altura, força e hora de cada punhado de pó. */
+        private val pours = FloatArray(StarSky.POURS * 3)
+
+        /** Em metades da largura e da altura do palco: 1 é a beira. */
+        private fun wideness(x: Float) = abs(x) / ((space.right - space.left) / 2f / space.unit)
+        private fun highness(y: Float) = abs(y) / ((space.bottom - space.top) / 2f / space.unit)
+
+        fun gather(dt: Float) {
+            var far = 0f
+            for (k in 0 until StarSky.SLOTS) if (field.alive[k]) far = max(far, max(wideness(field.x[k]), highness(field.y[k])))
+            val wanted = min(1f, EDGE / max(far, 1e-3f))
+            zoom += (wanted - zoom) * (1f - exp(-dt / if (wanted < zoom) 0.10f else 1.2f))
+        }
+
+        /** Escreve de novo as estrelas acesas: mudou a cor delas, a quantidade de grãos ou o tamanho do palco. */
+        fun rewrite(settings: StageSettings, dp: Float) {
+            for (n in max(0, count - SEEN) until count) write(n % StarSky.SLOTS, settings, dp)
+        }
+
+        fun pourAgain(settings: StageSettings) {
+            for (n in max(0, poured - StarSky.POURS) until poured) pour(n % StarSky.POURS, settings)
+        }
+
+        private fun pour(slot: Int, settings: StageSettings) {
+            val midi = pours[slot * 3]
+            sky.pour(slot, midi, pours[slot * 3 + 1], settings.theme.note(midi.toDouble()), pours[slot * 3 + 2])
+        }
+
+        private fun write(slot: Int, settings: StageSettings, dp: Float) {
+            val from = max(0, tied[slot])
+            sky.write(
+                slot, field.x[slot], field.y[slot], tied[slot], field.x[from], field.y[from], lights[slot], times[slot],
+                settings.theme.note(midis[slot].toDouble()), settings.theme.note(midis[from].toDouble()), dp,
+            )
+        }
+
+        fun step(frame: SoundFrame, settings: StageSettings, dt: Float, dp: Float) {
             if (frame.playing) now += dt
             var low: SoundVoice? = null
             for (i in 0 until frame.voiceCount) {
@@ -353,20 +414,24 @@ class ConstellationEffect : GlEffect {
                 for (k in 0 until StarSky.SLOTS) if (ids[k] == v.id + 1 && abs(midis[k] - midi) < 0.7f) at = k
                 if (at < 0) {
                     if (now - lastAt < 0.09f || !v.tone && v.age > 0.4f) continue
-                    at = place(v, midi, settings)
+                    at = place(v, midi, settings, dp)
                 }
                 sky.shine(at, v.level)
             }
             // A nota mais grave que soa vai deixando pó na via láctea.
             if (low != null && now - pouredAt > POUR_EVERY) {
                 pouredAt = now
-                sky.pour(poured++ % StarSky.POURS, Pitch.hzToMidi(low.hz).toFloat(), low.level, settings.theme.frequency(low.hz), now)
+                val slot = poured++ % StarSky.POURS
+                pours[slot * 3] = Pitch.hzToMidi(low.hz).toFloat()
+                pours[slot * 3 + 1] = low.level
+                pours[slot * 3 + 2] = now
+                pour(slot, settings)
             }
             val wanted = if (count > SEEN) min(FORGET, now - times[(count - SEEN) % StarSky.SLOTS]) else FORGET
             life += (wanted - life) * (1f - exp(-dt / 0.8f))
         }
 
-        private fun place(v: SoundVoice, midi: Float, settings: StageSettings): Int {
+        private fun place(v: SoundVoice, midi: Float, settings: StageSettings, dp: Float): Int {
             middle += (midi - middle) * 0.08f
             val before = (count - 1).mod(StarSky.SLOTS)
             val slot = count % StarSky.SLOTS
@@ -382,13 +447,12 @@ class ConstellationEffect : GlEffect {
             times[slot] = now
             // Nota forte e nota grave fazem estrela maior.
             val strong = if (v.tone) max(0.6f, v.velocity) else v.velocity
-            val light = (strong.pow(1.5f) * 0.7f + 0.45f * ((72f - midi) / 40f).coerceIn(-0.3f, 1f)).coerceIn(0.08f, 1f)
+            lights[slot] = (strong.pow(1.5f) * 0.7f + 0.45f * ((72f - midi) / 40f).coerceIn(-0.3f, 1f)).coerceIn(0.08f, 1f)
             val linked = count > 0 && now - lastAt < life * 0.6f
+            tied[slot] = if (linked) before else -1
+            sky.free(slot)
+            write(slot, settings, dp)
             val color = settings.theme.frequency(v.hz)
-            val from = settings.theme.note(midis[before].toDouble())
-            val dp = space.unit / settings.density
-            val tied = if (linked) before else -1
-            sky.write(slot, field.x[slot], field.y[slot], tied, field.x[before], field.y[before], light, now, color, from, dp)
             strike(slot, field.x[slot], field.y[slot], midi, v.velocity, color, settings)
             if (linked) sky.run(field.x[before], field.y[before], field.x[slot], field.y[slot], 0.20f, color)
             lastAt = now
@@ -405,12 +469,9 @@ class ConstellationEffect : GlEffect {
         /** Quanto o céu encolhe no alto da subida. */
         private const val GATHER = 0.34f
 
-        /** Unidades do palco por unidade do mapa: a figura cresce até encostar na margem mais próxima. */
-        private fun fitting(space: StageSpace, stars: StarMap): Float {
-            val wide = (space.right - space.left) / 2f / space.unit
-            val high = (space.bottom - space.top) / 2f / space.unit
-            return FIT * min(wide / stars.halfWidth, high / stars.halfHeight)
-        }
+        /** Pixels por unidade do mapa em uma área de [width] por [height]: a figura cresce até encostar na margem mais próxima. */
+        private fun scale(stars: StarMap, width: Float, height: Float) =
+            FIT * min(width / 2f / stars.halfWidth, height / 2f / stars.halfHeight)
 
         /** Folga depois do fim, para o último grão assentar. */
         private const val AFTER = 0.25f
@@ -420,6 +481,9 @@ class ConstellationEffect : GlEffect {
         private const val FORGET = 26f
         private const val ROOM = 0.27f
         private const val MARGIN = 0.86f
+
+        /** Até onde uma estrela acesa pode estar sem o céu encolher por ela, em metades do palco. */
+        private const val EDGE = 0.95f
         private const val POUR_EVERY = 0.12f
 
         /**
@@ -436,12 +500,40 @@ class ConstellationEffect : GlEffect {
             val space = StageSpace().apply { fit(settings, width, height, bleeds = false) }
             val stars = StarMap(score)
             val sky = StarSky(gl)
-            sky.zoom = fitting(space, stars)
-            sky.load(stars, score, theme, space.unit / density * sky.zoom, transpose = 0)
+            val size = scale(stars, width.toFloat(), height.toFloat())
+            sky.zoom = size / space.unit
+            sky.load(stars, score, theme, size / density, most = size / density, transpose = 0)
             sky.progress = 1f + AFTER
             sky.draw(settings, space, warmth = 1f, hop = 0f, mutedTracks = 0, framebuffer)
             sky.delete()
         }
+    }
+}
+
+/**
+ * Um fio tem tantos grãos quantos o comprimento dele pede. A gaveta que sobe muda o tamanho do céu a cada quadro, e só vale refazer os
+ * fios quando ela para: até lá os grãos deles ficam um pouco mais juntos, ou mais afastados.
+ */
+private class ThreadSize {
+    private var made = 1f
+    private var last = 1f
+    private var still = 0f
+
+    /** Os fios ainda não são os do tamanho de agora. */
+    val waiting: Boolean get() = abs(last / made - 1f) > 0.08f
+
+    /** Os fios acabam de ser feitos para [dp] por unidade do mapa. */
+    fun made(dp: Float) {
+        made = dp
+        last = dp
+        still = 0f
+    }
+
+    /** Verdadeiro na hora de refazer os fios para [dp]. */
+    fun due(dp: Float, dt: Float): Boolean {
+        still = if (abs(dp - last) > 0.002f * last) 0f else still + dt
+        last = dp
+        return waiting && still > 0.25f
     }
 }
 

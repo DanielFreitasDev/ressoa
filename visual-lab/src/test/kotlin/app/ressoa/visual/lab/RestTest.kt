@@ -1,17 +1,18 @@
 package app.ressoa.visual.lab
 
-import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.SoundBank
 import app.ressoa.visual.EffectId
-import app.ressoa.visual.SoundFrame
-import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.gl.Gl
-import app.ressoa.visual.gl.RenderTexture
+import app.ressoa.visual.lab.StageScene.Companion.HEIGHT
+import app.ressoa.visual.lab.StageScene.Companion.OPEN
+import app.ressoa.visual.lab.StageScene.Companion.PANEL
+import app.ressoa.visual.lab.StageScene.Companion.TOP
+import app.ressoa.visual.lab.StageScene.Companion.WIDTH
+import app.ressoa.visual.lab.StageScene.Companion.covers
 import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.awt.image.BufferedImage
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,81 +23,17 @@ import kotlin.test.assertTrue
  * ou bagunçados justo aí, porque ninguém olha um efeito parado. As áreas cobertas são as da tela Frequência no celular.
  */
 class RestTest {
-    private inner class Scene(id: EffectId, theme: StageTheme) : AutoCloseable {
-        private val settings = StageSettings().apply {
-            this.theme = theme
-            density = WIDTH / 411f
-            floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL).copyInto(focus)
-            covers.forEachIndexed { i, it -> it.copyInto(covered[i]) }
-            coveredCount = covers.size
-        }
-        private val target = RenderTexture(gl, WIDTH, HEIGHT, Gl.RGBA8)
-        private val grabber = FrameGrabber(gl, target)
-        private val stage = LabStage(gl, id, WIDTH, HEIGHT)
-        private var nanos = 0L
-
-        private fun draw(frame: SoundFrame) {
-            nanos += 1_000_000_000L / FPS
-            stage.draw(frame, settings, nanos, target.framebuffer)
-            assertEquals(Gl.NO_ERROR, gl.getError())
-        }
-
-        /** [seconds] em silêncio, com o número [hz] na tela. */
-        fun wait(seconds: Int, hz: Double = 60.0): BufferedImage {
-            repeat(seconds * FPS) {
-                draw(SoundFrame().apply {
-                    delta = 1f / FPS
-                    idleHz = hz
-                })
-            }
-            return grabber.image()
-        }
-
-        fun play(source: SoundSource, seconds: Int): BufferedImage {
-            repeat(seconds * FPS) { draw(source.next(AudioEngine.SAMPLE_RATE / FPS)) }
-            return grabber.image()
-        }
-
-        /** Um painel que sobe até [top], ou volta. */
-        fun panel(top: Float) {
-            settings.focus[3] = top
-            settings.covered[covers.lastIndex][1] = top
-        }
-
-        override fun close() {
-            stage.destroy()
-            target.delete()
-        }
-    }
-
-    /** Parte de um retângulo com matéria por cima da placa: pontos bem mais claros ou mais escuros do que os vizinhos. */
-    private fun matter(image: BufferedImage, area: FloatArray): Float {
-        var found = 0
-        var all = 0
-        for (y in area[1].toInt() + NEAR until area[3].toInt() - NEAR) for (x in area[0].toInt() + NEAR until area[2].toInt() - NEAR) {
-            val around = light(image, x - NEAR, y) + light(image, x + NEAR, y) + light(image, x, y - NEAR) + light(image, x, y + NEAR)
-            if (abs(light(image, x, y) * 4 - around) > CONTRAST * 4) found++
-            all++
-        }
-        return found / all.toFloat()
-    }
-
     /** Onde estão as letras de uma área coberta: a tela pede [MARGIN] a mais em volta delas, menos do lado que encosta na borda. */
     private fun text(cover: FloatArray) = floatArrayOf(
         if (cover[0] > 0) cover[0] + MARGIN else 0f, if (cover[1] > 0) cover[1] + MARGIN else 0f,
         if (cover[2] < WIDTH) cover[2] - MARGIN else cover[2], if (cover[3] < HEIGHT) cover[3] - MARGIN else cover[3],
     )
 
-    private fun light(image: BufferedImage, x: Int, y: Int): Int {
-        val p = image.getRGB(x, y)
-        return ((p shr 16 and 255) + 2 * (p shr 8 and 255) + (p and 255)) / 4
-    }
-
     @Test
     fun `nenhum efeito deixa o palco vazio, antes do primeiro som ou em pausa`() {
         val stage = floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL)
         val empty = ArrayList<String>()
-        for (id in EffectId.entries) for (theme in StageTheme.entries) Scene(id, theme).use { scene ->
+        for (id in EffectId.entries) for (theme in StageTheme.entries) StageScene(gl, id, theme).use { scene ->
             val before = matter(scene.wait(4), stage)
             val after = SongSource(TestSongs.calm(), SoundBank({ error("$it: as músicas de teste não usam gravações") })).use { song ->
                 scene.play(song, 4)
@@ -114,7 +51,7 @@ class RestTest {
     fun `em silencio nada passa por tras do titulo, dos icones e do painel`() {
         val dirty = ArrayList<String>()
         for (id in EffectId.entries) for (theme in StageTheme.entries) for (hz in listOf(60.0, 220.0, 1500.0)) {
-            Scene(id, theme).use { scene ->
+            StageScene(gl, id, theme).use { scene ->
                 val image = scene.wait(3, hz)
                 val worst = covers.maxOf { matter(image, text(it)) }
                 println("$id $theme, $hz Hz: no máximo %.3f%% de matéria sob o texto".format(worst * 100))
@@ -126,7 +63,7 @@ class RestTest {
 
     @Test
     fun `depois da musica, a areia de Formas volta para o gabarito`() {
-        for (theme in StageTheme.entries) Scene(EffectId.SHAPES, theme).use { scene ->
+        for (theme in StageTheme.entries) StageScene(gl, EffectId.SHAPES, theme).use { scene ->
             val fresh = blocks(scene.wait(4))
             SongSource(TestSongs.electronic(), SoundBank({ error("$it: as músicas de teste não usam gravações") })).use { song ->
                 song.act("seek", "18")
@@ -142,7 +79,7 @@ class RestTest {
 
     @Test
     fun `um segundo depois do som, o Osciloscopio e so a linha`() {
-        for (theme in StageTheme.entries) for (hz in listOf(110, 440, 1500)) Scene(EffectId.SCOPE, theme).use { scene ->
+        for (theme in StageTheme.entries) for (hz in listOf(110, 440, 1500)) StageScene(gl, EffectId.SCOPE, theme).use { scene ->
             // Fora da faixa da linha, em cima e embaixo.
             fun away(image: BufferedImage, panel: Float) = ((TOP + panel) / 2).let { line ->
                 max(
@@ -170,7 +107,7 @@ class RestTest {
 
     @Test
     fun `o Alto-falante comeca no mesmo repouso que tem depois do som`() {
-        for (theme in StageTheme.entries) Scene(EffectId.SPEAKER, theme).use { scene ->
+        for (theme in StageTheme.entries) StageScene(gl, EffectId.SPEAKER, theme).use { scene ->
             val stage = floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL)
             val before = matter(scene.wait(2), stage)
             ToneSource().use { tone ->
@@ -189,7 +126,7 @@ class RestTest {
     fun `dois segundos depois do som a areia esta tao limpa quanto antes dele`() {
         val dirty = ArrayList<String>()
         for (id in listOf(EffectId.PLATE, EffectId.SPEAKER)) for (theme in StageTheme.entries) for (hz in listOf(55, 220, 440)) {
-            Scene(id, theme).use { scene ->
+            StageScene(gl, id, theme).use { scene ->
                 val stage = floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL)
                 val before = matter(scene.wait(2, hz.toDouble()), stage)
                 ToneSource().use { tone ->
@@ -206,40 +143,12 @@ class RestTest {
         assertEquals(emptyList(), dirty)
     }
 
-    /** Brilho médio em quadrados de 9 pontos: os grãos trocam de lugar entre si, e o desenho é o mesmo. */
-    private fun blocks(image: BufferedImage) = List((PANEL / BLOCK).toInt()) { row ->
-        List(WIDTH / BLOCK) { column ->
-            val points = BLOCK * BLOCK
-            (0 until points).sumOf { light(image, column * BLOCK + it % BLOCK, row * BLOCK + it / BLOCK) } / points.toFloat()
-        }
-    }.flatten()
-
-    private fun apart(a: List<Float>, b: List<Float>) = a.indices.sumOf { abs(a[it] - b[it]).toDouble() }.toFloat() / a.size
-
     companion object {
-        private const val FPS = 60
-        private const val WIDTH = 540
-        private const val HEIGHT = 1170
-
-        /** Onde acabam os ícones e onde começa o painel. */
-        private const val TOP = 115f
-        private const val PANEL = 578f
-
-        /** Onde o painel começa quando está aberto. */
-        private const val OPEN = 330f
-
         /** Meia altura da faixa em volta da linha em que a areia do Osciloscópio pode descansar. */
         private const val AROUND = 60f
-        private val covers = listOf(
-            floatArrayOf(0f, 0f, 150f, 102f), floatArrayOf(248f, 0f, WIDTH.toFloat(), TOP),
-            floatArrayOf(0f, PANEL, WIDTH.toFloat(), HEIGHT.toFloat()),
-        )
 
         /** Os 8 dp de `Modifier.stageClear`, em um celular de 384 dp. */
         private const val MARGIN = 8 * WIDTH / 384f
-        private const val NEAR = 2
-        private const val CONTRAST = 14
-        private const val BLOCK = 9
         private const val SOME = 0.004f
         private const val CLEAN = 0.002f
 

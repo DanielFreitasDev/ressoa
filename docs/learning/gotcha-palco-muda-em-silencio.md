@@ -30,6 +30,9 @@ antiga a borda tinha três vezes mais areia que o palco.
 - **Anéis da Água nascendo na borda.** Lugar fixo em unidades do palco não serve quando a altura muda. Em Criar o palco é mais baixo.
 - **O vão entre o título e os ícones aberto só em Criar.** O limite estava em unidades do palco, que encolhem com ele. O vão é de texto, e
   se mede pela tela.
+- **A gaveta de efeitos apagava a Constelação.** Ela montava o céu de novo quando o tamanho mudava mais de 8%, e jogava fora as estrelas de
+  quem tinha acabado de tocar. A conferência dos doze efeitos com a gaveta subindo não viu, porque começava com o palco vazio. Olhe também
+  com o que a pessoa já fez na tela (`SheetTest`).
 
 Um roteiro para os doze efeitos: tocar, pausar, encurtar o palco, esperar, abrir em tela cheia. Provas em `StageTest`, `NoteEffectsTest` e
 `MatterTest`.

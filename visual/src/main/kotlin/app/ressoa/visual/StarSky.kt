@@ -35,6 +35,9 @@ internal class StarSky(private val gl: Gl) {
     private val dustArray = gl.genVertexArray()
     private val data = floatBuffer(GRAINS * FLOATS)
 
+    /** Os grãos começam pelo lugar dos fios, que muda de quantidade com o tamanho do céu sem empurrar os outros. */
+    private var threads = 0
+
     /** Os primeiros grãos fazem sombra; os outros são pó fino demais para isso. */
     private var solid = 0
     private var count = 0
@@ -188,7 +191,8 @@ internal class StarSky(private val gl: Gl) {
         runTints[i + 2] = c.b
     }
 
-    private fun forget() {
+    /** Outra música, ou nenhuma: nada do que soava antes vale para as estrelas de agora. */
+    fun forget() {
         glow.fill(0f)
         for (i in 0 until WAVES) waves[i * 4 + 2] = 100f
         for (i in 0 until RUNS) runs[i * 4 + 1] = 0f
@@ -197,10 +201,39 @@ internal class StarSky(private val gl: Gl) {
         burstForce = 0f
     }
 
-    /** Monta os grãos do céu inteiro. [dp] é quantos dp tem uma unidade do mapa, já enquadrado. */
-    fun load(stars: StarMap, score: SongScore, theme: StageTheme, dp: Float, transpose: Int) {
-        forget()
+    /**
+     * Monta os grãos do céu inteiro. [dp] é quantos dp tem uma unidade do mapa, já enquadrado, e [most] é o mais que ela chega a ter nesta
+     * tela: os fios ficam com lugar para isso.
+     */
+    fun load(stars: StarMap, score: SongScore, theme: StageTheme, dp: Float, most: Float, transpose: Int) {
         data.clear()
+        links(stars, theme, dp, transpose)
+        threads = stars.from.indices.sumOf { k ->
+            val a = stars.from[k]
+            val b = stars.to[k]
+            along(hypot(stars.x[b] - stars.x[a], stars.y[b] - stars.y[a]) * most, core(stars.light[a]), core(stars.light[b]))
+        }
+        skipTo(threads)
+        luck = 11
+        for (s in 0 until stars.size) {
+            star(stars.x[s], stars.y[s], stars.light[s], stars.time[s], s, theme.note((stars.pitch[s] + transpose).toDouble()))
+        }
+        dust(theme)
+        solid = data.position() / FLOATS
+        milk(stars, score, theme, transpose)
+        runners()
+        upload()
+    }
+
+    /** Refaz os fios para o céu do tamanho de agora. Nada mais depende dele, e os outros grãos nem se mexem. */
+    fun relink(stars: StarMap, theme: StageTheme, dp: Float, transpose: Int) {
+        data.clear()
+        data.limit(threads * FLOATS)
+        links(stars, theme, dp, transpose)
+        replace(0)
+    }
+
+    private fun links(stars: StarMap, theme: StageTheme, dp: Float, transpose: Int) {
         luck = 7
         for (k in stars.from.indices) {
             val a = stars.from[k]
@@ -212,19 +245,10 @@ internal class StarSky(private val gl: Gl) {
             )
             tie(k, a, b, stars.arrives[k], hypot(stars.x[b] - stars.x[a], stars.y[b] - stars.y[a]))
         }
-        for (s in 0 until stars.size) {
-            star(stars.x[s], stars.y[s], stars.light[s], stars.time[s], s, theme.note((stars.pitch[s] + transpose).toDouble()))
-        }
-        dust(theme)
-        solid = data.position() / FLOATS
-        milk(stars, score, theme, transpose)
-        runners()
-        upload()
     }
 
     /** Um céu sem partitura: lugar para [SLOTS] estrelas e [POURS] punhados de pó. */
     fun clear(theme: StageTheme) {
-        forget()
         data.clear()
         luck = 7
         skipTo(SLOTS * SLOT_GRAINS)
@@ -249,15 +273,19 @@ internal class StarSky(private val gl: Gl) {
         gl.readGrains(dustArray, buffer, FLOATS / 4, first = solid)
     }
 
-    /** Escreve uma estrela e o fio que chega nela no lugar [slot], por cima da mais antiga. */
+    /** O lugar [slot] vai para outra estrela: a que estava nele se apaga, e quem saía dela perde o fio. */
+    fun free(slot: Int) {
+        glow[slot] = 0f
+        for (k in 0 until SLOTS) if (linkFrom[k] == slot) linkFrom[k] = -1
+    }
+
+    /** Escreve uma estrela e o fio que chega nela no lugar [slot]. Escrita de novo, ela sai com os mesmos grãos. */
     fun write(
         slot: Int, x: Float, y: Float, before: Int, fromX: Float, fromY: Float, light: Float, at: Float, color: LinearColor,
         fromColor: LinearColor, dp: Float,
     ) {
-        glow[slot] = 0f
-        // Quem saía da estrela que foi embora perde o fio.
-        for (k in 0 until SLOTS) if (linkFrom[k] == slot) linkFrom[k] = -1
         tie(slot, before, slot, at, hypot(x - fromX, y - fromY))
+        luck = 13 + slot * 40503
         data.clear()
         data.limit(SLOT_GRAINS * FLOATS)
         star(x, y, light, at, slot, color)
@@ -267,6 +295,7 @@ internal class StarSky(private val gl: Gl) {
 
     /** Deixa um punhado de pó na via láctea, na altura da nota [midi]. */
     fun pour(slot: Int, midi: Float, level: Float, color: LinearColor, at: Float) {
+        luck = 17 + slot * 30011
         data.clear()
         data.limit(POUR_GRAINS * FLOATS)
         handful((POUR_GRAINS * detail * (0.3f + 0.7f * level)).toInt(), midi, at, 0f, color, SLOPE)
@@ -318,19 +347,22 @@ internal class StarSky(private val gl: Gl) {
         }
     }
 
+    /** Quantos grãos pede um fio de [long] dp, entre estrelas de raios [r0] e [r1]. */
+    private fun along(long: Float, r0: Float, r1: Float) = ((long - r0 - r1 - 2 * GAP) * 8.5f * detail).toInt().coerceAtLeast(0)
+
     /** Um fio de grãos, fino e sem falhas, que para um pouco antes de cada estrela, como nos atlas do céu. */
     private fun link(
         x0: Float, y0: Float, x1: Float, y1: Float, t0: Float, t1: Float, r0: Float, r1: Float, dp: Float, a: Int, b: Int,
         c0: LinearColor, c1: LinearColor,
     ) {
         val far = hypot(x1 - x0, y1 - y0)
-        if (far < 1e-4f) return
+        // Sem lugar para todos, o fio fica mais ralo: cortado, ele não chegaria à estrela.
+        val n = min(along(far * dp, r0, r1), data.remaining() / FLOATS)
+        if (n == 0) return
         val from = (r0 + GAP) / (far * dp)
         val to = 1f - (r1 + GAP) / (far * dp)
-        if (to <= from) return
         val nx = -(y1 - y0) / far
         val ny = (x1 - x0) / far
-        val n = (far * dp * (to - from) * 8.5f * detail).toInt()
         for (i in 0 until n) {
             // Um grão em cada trecho, e não um sorteio solto: sorteio deixa buracos.
             val t = from + (to - from) * (i + random()) / n
@@ -560,7 +592,7 @@ internal class StarSky(private val gl: Gl) {
         private const val SLEEPERS = 54
         private const val SLEEPING = 3000
         private const val MILK = 90_000
-        private const val SLOT_GRAINS = 1900
+        private const val SLOT_GRAINS = 2300
         private const val POUR_GRAINS = 400
         private const val POURS_AT = SLOTS * SLOT_GRAINS + DUST + SLEEPING + HAZE_ALONE
 
