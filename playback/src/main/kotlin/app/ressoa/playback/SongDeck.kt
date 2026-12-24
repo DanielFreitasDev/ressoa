@@ -432,7 +432,8 @@ class SongDeck(
         look()
         if (!player.state.value.ended || !_playing.value || loading?.isActive == true) return
         when {
-            _order.value == PlayOrder.SAME -> player.play()
+            // Pelo hub, como a troca de música: é nesta virada que a saída muda para a que gasta menos.
+            _order.value == PlayOrder.SAME -> hub.play(this)
             queue.size > 1 && queue.step(1, around = false) != null -> {
                 heading = 1
                 load(play = true)

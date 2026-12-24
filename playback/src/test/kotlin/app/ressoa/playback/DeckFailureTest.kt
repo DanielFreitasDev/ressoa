@@ -285,6 +285,17 @@ class DeckFailureTest {
     }
 
     @Test
+    fun `repetindo o mesmo arquivo, ele recomeca sozinho`() {
+        codec("audio/bom")
+        files.setOrder(PlayOrder.SAME)
+        files.open(listOf(file("a", 2.0, "audio/bom")), 0)
+        waitFor("perto do fim") { files.position() > 1.5 }
+        waitFor("a volta") { files.position() < 1 }
+        waitFor("soando de novo") { files.playing.value && loudness() > 0.01 }
+        waitFor("a segunda volta") { files.position() > 1.5 }
+    }
+
+    @Test
     fun `a fila anda um arquivo por vez, mesmo se o anterior demora a fechar`() {
         SeekingExtractor.slowToClose = 300
         codec("audio/bom")

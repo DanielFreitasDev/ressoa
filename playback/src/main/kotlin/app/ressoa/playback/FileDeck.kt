@@ -186,7 +186,8 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         if (_state.value.loading) return
         if (feed.ended && landing == null) {
             when {
-                _order.value == PlayOrder.SAME -> seek(0.0)
+                // Pelo hub, que aproveita a virada para trocar de saída. O arquivo acabado recomeça em [onPlay].
+                _order.value == PlayOrder.SAME -> hub.play(this)
                 queue.size > 1 && queue.step(1, around = false) != null -> {
                     heading = 1
                     load(play = true)

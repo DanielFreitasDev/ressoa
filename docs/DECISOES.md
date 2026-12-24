@@ -324,8 +324,9 @@ Os efeitos leem as vozes que soam no motor. Calar uma faixa deixava as notas del
 disso. Quem lê o motor (`SoundProbe`) já entrega a lista sem as faixas caladas.
 
 ## D78. A saída de som muda de modo na troca de música
-Trocar entre pouca latência e economia fecha e abre a saída, com um corte curto. Tocando músicas, a troca espera o começo da próxima. Um tom
-contínuo da Frequência não tem próxima: com o app fora da tela por alguns segundos, ele abaixa, troca de saída e volta.
+Trocar entre pouca latência e economia fecha e abre a saída, com um corte curto. Tocando músicas, a troca espera o começo da próxima ou, em
+"Só esta", a volta ao começo da mesma. Um tom contínuo da Frequência não tem próxima: com o app fora da tela por alguns segundos, ele
+abaixa, troca de saída e volta.
 
 ## D79. Mesa ao vivo só onde ela muda alguma coisa
 Filtro de DJ, grave, agudo e pular para o drop aparecem nas faixas eletrônicas e nos arquivos do celular. Nas outras músicas eles não

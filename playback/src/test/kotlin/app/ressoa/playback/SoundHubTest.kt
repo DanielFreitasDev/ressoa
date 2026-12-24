@@ -7,7 +7,10 @@ import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.theory.Note
 import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -205,6 +208,34 @@ class SoundHubTest {
         output.lost = false
         hub.playTone(true)
         waitFor("a saída de novo") { output.running && hub.tonePlaying.value }
+    }
+
+    @Test
+    fun `repetindo a mesma musica com o app fora da tela, a saida muda na virada`() {
+        val song = Song(
+            id = "a", title = "a", composer = "", lengthTicks = Song.PPQ * 8,
+            tracks = listOf(Track(Role.MELODY, "lead-soft", List(8) { Note(it * Song.PPQ, 400, 60 + it % 5, 90) })),
+        )
+        val deck = SongDeck(hub, scope, {}, { 60.0 })
+        deck.setOrder(PlayOrder.SAME)
+        deck.open(song)
+        waitFor("a música") { deck.playing.value && !deck.state.value.loading && output.running }
+        hub.eco = true
+        repeat(20) { play(0.1) }
+        assertEquals(listOf(true), output.modes, "no meio da música a troca cortaria o som")
+        assertTrue(deck.position() > 1.5)
+        // Mais dois segundos de música, e o fim da última nota.
+        waitFor("a saída econômica") { play(0.1); output.modes == listOf(true, false) }
+        repeat(5) { play(0.1) }
+        assertTrue(deck.playing.value)
+        assertTrue(deck.position() < 2, "a música recomeçou, e está em ${deck.position()} s")
+        assertTrue(peak() > 0.01f)
+    }
+
+    /** Deixa [seconds] de som e de relógio passarem. */
+    private fun play(seconds: Double) {
+        hub.engine.render((seconds * 48_000).toInt())
+        ShadowLooper.idleMainLooper((seconds * 1000).toLong(), TimeUnit.MILLISECONDS)
     }
 
     private companion object {
