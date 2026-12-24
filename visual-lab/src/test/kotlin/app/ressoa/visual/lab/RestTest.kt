@@ -185,6 +185,27 @@ class RestTest {
         }
     }
 
+    @Test
+    fun `dois segundos depois do som a areia esta tao limpa quanto antes dele`() {
+        val dirty = ArrayList<String>()
+        for (id in listOf(EffectId.PLATE, EffectId.SPEAKER)) for (theme in StageTheme.entries) for (hz in listOf(55, 220, 440)) {
+            Scene(id, theme).use { scene ->
+                val stage = floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL)
+                val before = matter(scene.wait(2, hz.toDouble()), stage)
+                ToneSource().use { tone ->
+                    tone.act("hz", "$hz")
+                    tone.act("play", null)
+                    scene.play(tone, 3)
+                    tone.act("stop", null)
+                    val after = matter(scene.play(tone, 2), stage)
+                    println("$id $theme, $hz Hz: matéria em %.4f antes do som e em %.4f dois segundos depois".format(before, after))
+                    if (after > before * 1.1f) dirty += "$id $theme, $hz Hz: $before antes, $after depois"
+                }
+            }
+        }
+        assertEquals(emptyList(), dirty)
+    }
+
     /** Brilho médio em quadrados de 9 pontos: os grãos trocam de lugar entre si, e o desenho é o mesmo. */
     private fun blocks(image: BufferedImage) = List((PANEL / BLOCK).toInt()) { row ->
         List(WIDTH / BLOCK) { column ->

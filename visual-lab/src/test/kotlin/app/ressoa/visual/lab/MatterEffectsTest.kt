@@ -12,8 +12,10 @@ import app.ressoa.visual.Effects
 import app.ressoa.visual.FlashGuard
 import app.ressoa.visual.LinearColor
 import app.ressoa.visual.Oklch
+import app.ressoa.visual.PlateModes
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
+import app.ressoa.visual.StageSpace
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.RenderTexture
@@ -21,6 +23,7 @@ import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.awt.image.BufferedImage
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -219,6 +222,88 @@ class MatterEffectsTest {
                 assertTrue(third < 0.02, "$id em $theme mostra uma cor que não é de nenhuma das notas: $third")
                 assertTrue(together > 0.15, "$id em $theme troca tudo de uma vez, ou passa pelo cinza: $together")
                 assertTrue(last > 0.97, "$id em $theme não chegou à cor nova: $last")
+            }
+        }
+    }
+
+    /** Um piano calmo: baixo e melodia, uma nota nova a cada 0,75 s. */
+    private val calm = Song(
+        id = "teste-calmo",
+        title = "Calmo",
+        lengthTicks = 16 * Song.PPQ,
+        tempos = listOf(TempoMark(0, 80.0)),
+        tracks = listOf(
+            Track(Role.MELODY, "organ", listOf(57, 64, 71, 60, 67, 74, 62, 69, 76, 59, 66, 73, 61, 68, 75, 64).mapIndexed { i, pitch ->
+                Note(i * Song.PPQ, Song.PPQ * 9 / 10, pitch, 80)
+            }),
+            Track(Role.BASS, "organ", listOf(33, 36, 38, 35).mapIndexed { i, pitch -> Note(i * 4 * Song.PPQ, 4 * Song.PPQ, pitch, 60) }),
+        ),
+    )
+
+    private fun lights(image: BufferedImage) = image.getRGB(0, 0, image.width, image.height, null, 0, image.width).map {
+        ((it shr 16 and 255) + 2 * (it shr 8 and 255) + (it and 255)) / 4
+    }
+
+    /** Parte das linhas da figura que tem areia em cima. */
+    private fun filled(image: BufferedImage, modes: PlateModes, space: StageSpace, empty: List<Int>): Double {
+        val now = lights(image)
+        var line = 0
+        var sandy = 0
+        val pixel = 1.0 / space.unit
+        for (y in 6 until image.height - 6 step 3) for (x in 6 until image.width - 6 step 3) {
+            val (px, py) = space.x(x.toFloat()).toDouble() to space.y(y.toFloat()).toDouble()
+            val u = modes.displacement(px, py)
+            val steep = hypot(modes.displacement(px + pixel, py) - u, modes.displacement(px, py + pixel) - u)
+            if (abs(u) > steep) continue
+            line++
+            if ((-3..3).any { b -> (-3..3).any { a -> ((y + b) * image.width + x + a).let { abs(now[it] - empty[it]) > 30 } } }) sandy++
+        }
+        return sandy / line.toDouble()
+    }
+
+    @Test
+    fun `em cada nota a areia da Placa enche a linha inteira`() {
+        for (theme in StageTheme.entries) play(calm).use { source ->
+            Scene(EffectId.PLATE, theme, 540, 1170).use { scene ->
+                val space = StageSpace().apply { fit(scene.settings, 540, 1170, bleeds = true) }
+                val modes = PlateModes()
+                val empty = Scene(EffectId.PLATE, theme, 540, 1170).use { blank ->
+                    blank.draw(SoundFrame().apply { delta = 1f / FPS })
+                    lights(blank.image())
+                }
+                val seen = ArrayList<Double>()
+                var age = 0
+                repeat(11 * FPS) {
+                    val frame = source.next(STEP)
+                    modes.update(frame)
+                    scene.draw(frame)
+                    age = if (modes.changed) 0 else age + 1
+                    if (modes.figureHz > 0 && age == FPS * 4 / 10) seen += filled(scene.image(), modes, space, empty)
+                }
+                println("PLATE em $theme: linha com areia 0,4 s depois de cada troca: ${seen.map { "%.2f".format(it) }}")
+                assertTrue(seen.size >= 10, "a figura só trocou ${seen.size} vezes")
+                assertTrue(seen.drop(1).min() > 0.90, "em $theme a linha tem falhas: $seen")
+            }
+        }
+    }
+
+    @Test
+    fun `em musica calma a agua do escuro nao se apaga`() {
+        play(calm).use { source ->
+            Scene(EffectId.WATER, StageTheme.DARK, 540, 1170).use { scene ->
+                val seen = List(9) {
+                    scene.run(source, 1.0)
+                    val sorted = scene.image().let { image ->
+                        fun linear(v: Int) = (v / 255f).let { if (it <= 0.04045f) it / 12.92f else ((it + 0.055f) / 1.055f).pow(2.4f) }
+                        image.getRGB(0, 0, image.width, image.height, null, 0, image.width).map {
+                            0.2126f * linear(it shr 16 and 255) + 0.7152f * linear(it shr 8 and 255) + 0.0722f * linear(it and 255)
+                        }.sorted()
+                    }
+                    // A mesma conta do contraste de um texto, entre o ponto claro e o ponto escuro da tela.
+                    (sorted[sorted.size * 99 / 100] + 0.05) / (sorted[sorted.size / 20] + 0.05)
+                }
+                println("WATER em DARK: contraste ${seen.map { "%.1f".format(it) }}")
+                assertTrue(seen.average() > 4, "a água sumiu na placa escura: $seen")
             }
         }
     }
