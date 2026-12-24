@@ -16,6 +16,8 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Kit
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -78,6 +80,25 @@ class CreateShots {
         waitFor("a gravação") { state.song?.id == song.id }
         app.ready()
         shoot("gravada", listOf(Look.DARK, Look.LIGHT, Look.ENGLISH, Look.BIG_TEXT))
+    }
+
+    /** Dois compassos de bateria, sem melodia nenhuma. */
+    private fun beat(): Song {
+        val half = Song.PPQ / 2
+        fun line(piece: Drum, vararg at: Int) = at.map { Note(it * half, 60, piece.midi, 100) }
+        val hits = line(Drum.KICK, 0, 5, 8, 13) + line(Drum.SNARE, 2, 6, 10, 14) + line(Drum.HAT_CLOSED, *IntArray(16) { it })
+        val tape = Track(Role.DRUMS, Kit.TR808.id, hits.sortedBy { it.start })
+        return Song("batuque", "Batuque da noite", listOf(tape), lengthTicks = Song.PPQ * 8)
+    }
+
+    @Test
+    fun `so a bateria gravada`() {
+        app.await { songs.save(beat(), SongOrigin.RECORDED) }
+        state.play("batuque")
+        waitFor("a gravação") { state.song?.id == "batuque" }
+        app.ready()
+        state.panel = CreatePanel.LIBRARY
+        shoot("lista-bateria", listOf(Look.DARK, Look.LIGHT))
     }
 
     @Test

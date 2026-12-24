@@ -22,7 +22,10 @@ object SandPicture {
     private const val COVER = 400
     private const val GRID = 160
 
-    /** Capa de uma música: o começo da melodia, cada nota na cor dela. A tela bloqueada não segue o tema do app: a placa é a escura. */
+    /**
+     * Capa de uma música: o começo da melodia, cada nota na cor dela, ou a batida de quem só gravou a bateria. A tela bloqueada não segue o
+     * tema do app: a placa é a escura.
+     */
     fun cover(song: Song): ByteArray = cover(song.id.hashCode()) { sand ->
         val outline = Outline.of(song)
         val low = outline.midi.minOrNull() ?: 60
@@ -32,12 +35,12 @@ object SandPicture {
         fun x(at: Float) = margin + at * room
         fun y(midi: Int) = COVER / 2f - (midi - (low + high) / 2f) / maxOf(high - low, 12) * room * 0.72f
         for (i in 0 until outline.size) {
-            val color = StageTheme.DARK.note(outline.midi[i].toDouble()).toArgb()
+            val color = if (outline.beat) StageTheme.DARK.grain else StageTheme.DARK.note(outline.midi[i].toDouble()).toArgb()
             val from = x(outline.from[i])
             val to = maxOf(x(outline.to[i]) - 4f, from + 3f)
             val at = y(outline.midi[i])
             repeat((90 + (to - from) * 16).toInt()) { sand.grain(from + sand.random.nextFloat() * (to - from), at, 2.6f, color, 1f) }
-            if (i + 1 == outline.size) break
+            if (outline.beat || i + 1 == outline.size) continue
             // Poucos grãos marcam o caminho até a próxima nota.
             val nextX = x(outline.from[i + 1])
             val nextY = y(outline.midi[i + 1])

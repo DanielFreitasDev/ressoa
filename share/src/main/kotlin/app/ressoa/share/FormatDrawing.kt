@@ -125,9 +125,10 @@ private fun DrawScope.roll(melody: Outline, m: Material, ink: Color) {
         drawLine(m.outline, Offset(x, 0f), Offset(x, size.height), line)
     }
     val block = size.height / ROWS
+    val least = if (melody.beat) line * 3 else line
     for (i in 0 until melody.size) {
         val from = melody.from[i] * size.width
-        val to = maxOf(melody.to[i] * size.width - line, from + line)
+        val to = maxOf(melody.to[i] * size.width - line, from + least)
         drawRect(ink, Offset(from, melody.height(i) * (size.height - block)), Size(to - from, block * 0.86f))
     }
 }

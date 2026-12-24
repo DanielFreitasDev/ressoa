@@ -40,6 +40,12 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
+import app.ressoa.theory.Drum
+import app.ressoa.theory.Kit
+import app.ressoa.theory.Note
+import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import app.ressoa.theory.skins.Skin
 import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.runBlocking
@@ -96,12 +102,20 @@ class ShareSheetShots {
     }
 
     /** As estrelas do Retrato se arrumam em outra thread: a foto espera por elas. */
-    private fun shoot(name: String, looks: List<Look> = Look.main) = shots.take(
-        name, looks, act = { waitFor("as estrelas") { mainClock.pass(50); state.starsOf(elise) != null } },
-    ) { ShareSheet(state, elise, onDismiss = {}) }
+    private fun shoot(name: String, looks: List<Look> = Look.main, song: Song = elise) = shots.take(
+        name, looks, act = { waitFor("as estrelas") { mainClock.pass(50); state.starsOf(song) != null } },
+    ) { ShareSheet(state, song, onDismiss = {}) }
 
     @Test
     fun `abertura`() = shoot("folha", Look.all)
+
+    /** Sem melodia, os desenhos da folha saem da batida. */
+    @Test
+    fun `so a bateria gravada`() {
+        val pieces = listOf(Drum.KICK, Drum.HAT_CLOSED, Drum.SNARE, Drum.HAT_CLOSED)
+        val tape = Track(Role.DRUMS, Kit.TR808.id, List(32) { Note(it * Song.PPQ / 2, 60, pieces[it % 4].midi, 100) })
+        shoot("folha-bateria", listOf(Look.DARK, Look.LIGHT), Song("batuque", "Batuque da noite", listOf(tape), Song.PPQ * 16))
+    }
 
     @Test
     fun `video escolhido`() {
