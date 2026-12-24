@@ -49,8 +49,10 @@ class OpeningTest {
         gate.countDown()
         bench.waitFor("a flauta") { !state.loading }
         assertFalse(waited, "a tela esperou pelo piano")
-        assertEquals(listOf("piano", "flute"), opened.map { it.substringBefore('/') }.distinct().take(2))
-        assertEquals(1, opened.count { it.startsWith("piano/") }, "o piano parou no arquivo em que estava")
+        // A amostra da flauta ainda abre gravações: a lista só se lê com ela parada.
+        val read = synchronized(opened) { opened.map { it.substringBefore('/') } }
+        assertEquals(listOf("piano", "flute"), read.distinct().take(2))
+        assertEquals(1, read.count { it == "piano" }, "o piano parou no arquivo em que estava")
         state.hand.press(1, 72, 0.8f)
         assertTrue(bench.hear(0.4).db() > -50, "a flauta não soou")
     }
