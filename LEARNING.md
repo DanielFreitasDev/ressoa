@@ -67,6 +67,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O motor só abre em um carregador de classes por processo](docs/learning/gotcha-motor-em-dois-carregadores.md): use o Robolectric em todas as classes que o tocam.
 - [Tempo de placa de vídeo só se compara no mesmo quadro](docs/learning/gotcha-tempo-de-placa-no-mesmo-quadro.md): meça as duas versões alternadas.
 - [Captura que muda sozinha espera algo de fora do relógio do teste](docs/learning/gotcha-captura-que-varia.md): não aumente a tolerância.
+- [A foto da tela saía branca, ou com o quadro anterior](docs/learning/gotcha-foto-de-um-quadro-velho.md): force a pintura antes da foto.
 - [Uma classe inteira de testes de tela falha de vez em quando](docs/learning/gotcha-aviso-do-compose-preso.md): ande o relógio só com `pass`.
 - [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
 - [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.

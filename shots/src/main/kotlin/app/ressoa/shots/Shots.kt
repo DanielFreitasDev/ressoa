@@ -1,11 +1,14 @@
 package app.ressoa.shots
 
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -34,6 +37,8 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.util.ReflectionHelpers.callInstanceMethod
+import java.util.concurrent.TimeUnit
 
 /** Onde a tela aparece no app montado, e com isso quanto da janela é dela. */
 enum class Place {
@@ -144,17 +149,36 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
             scenario.onActivity { activity ->
                 activity.setContent {
                     RessoaTheme(if (dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
-                        Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
+                        // A onda do toque corre na thread de desenho, no relógio de verdade: cada foto a pegaria em um ponto.
+                        CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                            Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
+                        }
                     }
                 }
             }
             clock.pass(settle)
             compose.act()
             clock.pass(settle)
+            paintNow()
             captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
             check(cutKeys().isEmpty()) { "$file: a palavra não cabe na tecla: ${cutKeys()}" }
             check(thinKeys().isEmpty()) { "$file: baixas demais para o dedo: ${thinKeys()}" }
         }
+    }
+
+    /**
+     * Pinta o que as janelas têm agora. A thread de desenho do Android pula um quadro pedido menos de 2 ms depois do anterior e o pinta
+     * 16 ms mais tarde, no relógio de verdade. Aqui os quadros nascem quase juntos, e um teste rápido fotografava antes disso: a foto saía
+     * com o quadro velho, ou toda branca.
+     */
+    private fun paintNow() {
+        val renderers = WindowInspector.getGlobalWindowViews().map { window ->
+            window.invalidate()
+            callInstanceMethod<Any>(window, "getThreadedRenderer")
+        }
+        renderers.forEach { callInstanceMethod<Any?>(it, "forceDrawNextFrame") }
+        ShadowLooper.idleMainLooper()
+        renderers.forEach { callInstanceMethod<Any?>(it, "fence") }
     }
 
     /** As teclas com a palavra cortada. A foto mostra, mas só a quem olha cada uma com calma. */
@@ -188,13 +212,17 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
 
 /**
  * O tempo passa quadro a quadro, com a fila da tela em dia em cada um. Avançar de uma vez deixa a mudança que o teste acabou de fazer
- * chegar em um quadro qualquer, e a foto de algo que se mexe sai diferente a cada vez.
+ * chegar em um quadro qualquer, e a foto de algo que se mexe sai diferente a cada vez. O relógio do Android anda junto: é por ele que uma
+ * nota de prova termina.
  */
 fun MainTestClock.pass(millis: Long) {
     val end = currentTime + millis
     do {
         Snapshot.sendApplyNotifications()
-        ShadowLooper.idleMainLooper()
+        ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
         advanceTimeByFrame()
     } while (currentTime < end)
 }
+
+/** O passo do `advanceTimeByFrame`. */
+private const val FRAME_MS = 16L

@@ -54,8 +54,11 @@ class SplitShots {
             .map { (name, cut) -> name to design.with(Knob.CUT, cut) }
             .map { (name, made) -> Relative(Bench(Craft.Drawn(made), BenchName(name)), made.wave()) }
         shoot("variar") {
-            state.showRelatives(kin)
-            state.choose(1)
+            // Com o som já montado, a prévia dele começa em todas as fotos no mesmo instante, e acaba antes delas.
+            bench.turn {
+                showRelatives(kin)
+                choose(1)
+            }
         }
     }
 

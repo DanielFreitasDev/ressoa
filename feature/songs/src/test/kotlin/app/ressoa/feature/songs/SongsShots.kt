@@ -34,6 +34,7 @@ import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.TimeUnit
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
@@ -91,7 +92,15 @@ class SongsShots {
         ready()
         state.deck.seek(at)
         hub.engine.render(4_800)
-        ShadowLooper.idleMainLooper()
+        // O tocador relê a posição a cada 33 ms.
+        ShadowLooper.idleMainLooper(40, TimeUnit.MILLISECONDS)
+    }
+
+    /** Muda a roupagem ou a variação e espera a música nova entrar. O aviso de que ela está abrindo ainda não acendeu neste ponto. */
+    private fun dress(change: SongDeck.() -> Unit) {
+        val before = state.deck.state.value.song
+        state.deck.change()
+        waitFor("a música mudada") { state.deck.state.value.song !== before }
     }
 
     private fun shoot(name: String, looks: List<Look> = Look.main) = shots.take(name, looks) { Screen() }
@@ -137,8 +146,7 @@ class SongsShots {
     fun `titulo comprido, outra roupagem e som parado`() {
         val longest = state.songs.maxBy { it.title.pt.length }
         play(longest.id, 40.0)
-        state.deck.setSkin(Skin.CHIPTUNE)
-        ready()
+        dress { setSkin(Skin.CHIPTUNE) }
         state.deck.toggle()
         shoot("tocador-parado")
     }
@@ -146,8 +154,7 @@ class SongsShots {
     @Test
     fun `variacao escolhida`() {
         play(ELISE, 24.0, PlayerPanel.VARY)
-        state.deck.setVariation(Variation(rhythm = RhythmChange.SAMBA, ornaments = setOf(Ornament.PASSING), seed = 7))
-        ready()
+        dress { setVariation(Variation(rhythm = RhythmChange.SAMBA, ornaments = setOf(Ornament.PASSING), seed = 7)) }
         shoot("variar", Look.main + Look.ENGLISH)
     }
 
@@ -239,8 +246,7 @@ class SongsShots {
     @Test
     fun `compartilhar pela ficha manda a musica como ela se ouve`() {
         play(ELISE, 24.0, PlayerPanel.ABOUT)
-        state.deck.setSkin(Skin.CHIPTUNE)
-        ready()
+        dress { setSkin(Skin.CHIPTUNE) }
         state.deck.setLayer(Layer.BASS, false)
         shots.take("ficha-enviada", listOf(Look.DARK), act = { onNodeWithContentDescription("Compartilhar").performClick() }) { Screen() }
         val heard = state.deck.state.value.song!!

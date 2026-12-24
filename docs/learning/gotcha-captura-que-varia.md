@@ -10,7 +10,7 @@ date: 2026-12-24
 o desenho do volume de um arquivo que antes era uma linha reta. Rodando de novo, passavam. Com o computador cheio, a folha de Compartilhar
 saiu com 0% no lugar de 42% e sem o ícone do Retrato.
 
-**Causa:** seis, e nenhuma era do app.
+**Causa:** nove, e nenhuma era do app.
 - O relógio das animações avançava em saltos de 150 ms. A mudança que o teste acabava de fazer só chegava à tela quando a fila dela rodava,
   em um quadro que dependia da pressa do computador.
 - O desenho do volume é medido em outra thread. A foto saía antes ou depois dele, e a captura guardada tinha a versão sem desenho.
@@ -20,11 +20,17 @@ saiu com 0% no lugar de 42% e sem o ícone do Retrato.
   ora seguia a nota nova, ora não.
 - O sorteio dos grãos partia do número de um recurso do Android, e esses números mudam quando qualquer módulo ganha uma palavra.
 - O app montado compõe uma música sorteada na primeira abertura, e a foto de Criar trazia o nome dela.
+- O relógio do Android ficava parado enquanto o das animações andava. A nota de prova da Fábrica, que termina por ele, nunca terminava.
+- A onda do toque é do Android e corre na thread de desenho, no relógio de verdade. No GitHub, duas fotos a pegaram pela metade.
+- Logo depois de mandar trocar a roupagem, o teste perguntava se a música estava aberta. A troca ainda não tinha começado, e a resposta era
+  sim.
 
-**Correção:** `MainTestClock.pass`, em `:shots`, avisa a tela do que mudou, esvazia a fila e só então avança um quadro, até completar o
-tempo. Quem depende de outra thread espera o resultado antes da foto, como `phoneFile` em `SongsShots` e `starsOf` em `ShareSheetShots`. Um
-trabalho que precisa ficar parado avisa que parou, como `SlowCodecs.reached`. No Editor, `Bench.settle` deixa a placa se arrumar antes de o
-teste mexer nela. O sorteio parte de um número fixo. No app montado, o teste guarda uma música antes, como quem já usou o app.
+**Correção:** `MainTestClock.pass`, em `:shots`, avisa a tela do que mudou, avança o relógio do Android em um quadro e depois o das
+animações, até completar o tempo. As fotos saem sem a onda do toque (`LocalRippleConfiguration`). Quem depende de outra thread espera o
+resultado antes da foto, como `phoneFile` em `SongsShots` e `starsOf` em `ShareSheetShots`. Quem manda trocar algo espera a coisa trocada,
+como `dress` em `SongsShots`, e não um aviso de "pronto" que já estava aceso. Um trabalho que precisa ficar parado avisa que parou, como
+`SlowCodecs.reached`. No Editor, `Bench.settle` deixa a placa se arrumar antes de o teste mexer nela. O sorteio parte de um número fixo. No
+app montado, o teste guarda uma música antes, como quem já usou o app.
 
 **Como não repetir:** captura que falha às vezes não pede tolerância maior nem espera mais longa. Pergunte o que chega de fora do relógio
 do teste e espere por aquilo. Depois de gravar, rode de novo em outro processo comparando: gravar sempre passa e esconde o sorteio.
