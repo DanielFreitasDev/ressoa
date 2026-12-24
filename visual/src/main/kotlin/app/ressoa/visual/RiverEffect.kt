@@ -59,7 +59,7 @@ class RiverEffect : GlEffect {
     private val firstOf = IntArray(MATERIALS + 1)
 
     private var timeline: Timeline? = null
-    private val heard = Heard()
+    private val heard = Heard().apply { sleep() }
 
     /** Notas à vista neste quadro, por material: índices na partitura ou na lista do que se ouviu. */
     private val picked = Array(MATERIALS) { IntArray(STRANDS) }
@@ -353,7 +353,7 @@ class RiverEffect : GlEffect {
             if (pickedCount[m] < STRANDS / MATERIALS) picked[m][pickedCount[m]++] = i
             if (!n.sounding || n.role == Role.DRUMS) continue
             val strike = exp(-(now - n.start).toFloat() / 0.09f)
-            val color = if (n.noise) settings.theme.grainColor else settings.theme.frequency(n.hz)
+            val color = colorOf(n, settings)
             val parts = strandsOf(n, m)
             // A trança encosta no fio em três lugares: a areia que cai se espalha com eles.
             val share = n.level / sqrt(parts.toFloat())
@@ -380,6 +380,9 @@ class RiverEffect : GlEffect {
             var noise = false
             var sounding = false
 
+            /** Matéria que já estava no leito antes do primeiro som: não tem cor nem conta como nota. */
+            var asleep = false
+
             fun slide(id: Int, hz: Double, midi: Float, settled: Double) {
                 this.id = id
                 this.hz = hz
@@ -394,6 +397,28 @@ class RiverEffect : GlEffect {
         var highest = 0f
             private set
         private var next = 0
+
+        /** Deita no rio a matéria que dorme nele. O primeiro som a leva embora com a correnteza, sem nenhum salto. */
+        fun sleep() {
+            fun lay(role: Role, midi: Float, from: Double, to: Double, force: Float) = notes[next].let {
+                next++
+                it.id = -next
+                it.asleep = true
+                it.role = role
+                it.midi = midi
+                it.hz = Pitch.midiToHz(midi.toDouble())
+                it.start = -from
+                it.end = -to
+                it.force = force
+            }
+            lay(Role.BASS, 51f, 4.9, 0.30, 0.8f)
+            lay(Role.HARMONY, 57.5f, 5.3, 1.3, 0.6f)
+            lay(Role.HARMONY, 59.5f, 5.3, 2.1, 0.6f)
+            lay(Role.MELODY, 67f, 4.7, 0.45, 0.7f)
+            lay(Role.PAD, 75.5f, 5.3, 0.9, 0.6f)
+            lay(Role.PAD, 77.5f, 5.3, 1.7, 0.6f)
+            lay(Role.PAD, 79.5f, 5.3, 2.5, 0.6f)
+        }
 
         fun listen(frame: SoundFrame, now: Double) {
             for (n in notes) n.sounding = false
@@ -427,6 +452,7 @@ class RiverEffect : GlEffect {
                     note = notes[next]
                     next = (next + 1) % SIZE
                     note.id = id
+                    note.asleep = false
                     note.first = note.id
                     note.start = now
                     note.settled = now
@@ -441,7 +467,7 @@ class RiverEffect : GlEffect {
                 note.force = max(note.force, v.level)
                 note.sounding = true
             }
-            for (n in notes) if (n.id != 0 && n.role != Role.DRUMS && now - n.end < 4.0) {
+            for (n in notes) if (n.id != 0 && !n.asleep && n.role != Role.DRUMS && now - n.end < 4.0) {
                 lowest = min(lowest, n.midi)
                 highest = max(highest, n.midi)
             }
@@ -501,7 +527,7 @@ class RiverEffect : GlEffect {
             putDrum(if (n.noise) 42 else 36, n.force, from, settings)
             return
         }
-        val color = if (n.noise) settings.theme.grainColor else settings.theme.frequency(n.hz)
+        val color = colorOf(n, settings)
         val half = thickness(n.role, n.force, n.midi.toInt())
         val to = if (n.sounding) 0.02f else (n.end - now).toFloat()
         val level = if (n.sounding) n.level else 0f
@@ -509,12 +535,17 @@ class RiverEffect : GlEffect {
         val parts = strandsOf(n, material)
         val thick = if (parts > 1) half * 0.62f else half
         for (turn in 0 until parts) {
-            put(from, max(from + 0.05f, to), lane(n.midi), thick, material, level, n.force, i, color, 100f * (turn + 1) + pace)
+            // Quem dorme só segue o leito: o balanço é de quem canta.
+            val shape = if (n.asleep) 0f else 100f * (turn + 1) + pace
+            put(from, max(from + 0.05f, to), lane(n.midi), thick, material, level, n.force, i, color, shape)
         }
     }
 
+    private fun colorOf(n: Heard.Note, s: StageSettings) =
+        if (n.asleep) s.theme.grainRestingColor else if (n.noise) s.theme.grainColor else s.theme.frequency(n.hz)
+
     /** Uma nota que se sustenta vira uma trança de três fios; a água é um fio só. */
-    private fun strandsOf(n: Heard.Note, material: Int) = if (material == SAND && n.end - n.start > BRAID_AFTER) 3 else 1
+    private fun strandsOf(n: Heard.Note, material: Int) = if (material == SAND && !n.asleep && n.end - n.start > BRAID_AFTER) 3 else 1
 
     /** Quantos radianos por segundo a ponta do fio balança: devagar no grave, depressa no agudo. Inteiro, para a volta fechar. */
     private fun pace(midi: Float) = (3f + (midi - 36f) / 8f).roundToInt().coerceIn(3, 9)
@@ -551,7 +582,7 @@ class RiverEffect : GlEffect {
             35, 36 -> { x = -edge + BANK * 0.40f; size = 0.066f }
             38, 39, 40, 37 -> { x = edge - BANK * 0.40f; size = 0.046f }
             41, 43, 45, 47, 48, 50 -> { x = -edge + BANK * (0.86f + (piece - 41) * 0.02f); size = 0.038f }
-            42, 44, 46 -> { x = edge + 0.005f; size = if (piece == 46) 0.026f else 0.018f }
+            42, 44, 46 -> { x = edge - 0.012f; size = if (piece == 46) 0.026f else 0.018f }
             49, 51, 52, 53, 55, 57, 59 -> { x = edge - BANK * 0.86f; size = 0.030f }
             else -> { x = edge - BANK * (0.75f + (piece % 4) * 0.10f); size = 0.020f }
         }
@@ -595,6 +626,7 @@ class RiverEffect : GlEffect {
         strands.set("uNow", wrapped())
         strands.set("uLayers", if (s.quality > 0.6f) 3 else 1)
         strands.set("uLife", if (upstream) LIFE else HEARD_LIFE)
+        strands.set("uLine", line)
         strands.set("uCoveredCount", space.coveredCount)
         strands.set4("uCovered", 4, space.covered)
         gl.activeTexture(Gl.TEXTURE0)
@@ -801,10 +833,13 @@ uniform vec3 uStage;
 uniform float uLine, uSpeed, uWay, uReach;
 uniform vec4 uRope[32];
 // O leito do rio: curvas paradas na placa, por onde a matéria passa. Na linha do agora ele corre reto, para a nota cair no lugar dela.
+// Em cada curva só a margem de dentro avança: o rio se estreita, e quem está na outra margem não sai da tela.
 float bend(float y, float lane) {
   float up = (uLine - y);
   float calm = 1.0 - exp(-up * up * 1.6);
-  return calm * (0.115 * sin(up * 1.75 + 0.35) + 0.045 * sin(up * 3.9 + 1.7) + lane * 0.10 * sin(up * 1.30 + 0.9));
+  float b = calm * (0.200 * sin(up * 1.75 + 0.35) + 0.075 * sin(up * 3.9 + 1.7) + lane * 0.12 * sin(up * 1.30 + 0.9));
+  float soft = sqrt(b * b + 0.0004) - 0.02, side = clamp(lane / uReach, -1.0, 1.0) * 0.5;
+  return (b + soft) * 0.5 * (0.5 - side) + (b - soft) * 0.5 * (0.5 + side);
 }
 vec2 flowAt(float t, float lane) {
   float y = uLine - t * uSpeed;
@@ -896,7 +931,7 @@ out vec4 oColor;
 uniform sampler2D uBrushed;
 uniform vec2 uSize;
 uniform vec3 uStage, uPlate, uGrain, uResting;
-uniform float uDark, uDensity, uEnergy, uClock, uLife, uSpeed, uWay;
+uniform float uDark, uDensity, uEnergy, uClock, uLife, uSpeed, uWay, uLine;
 uniform int uLayers;
 
 const vec3 LAMP = vec3(-0.42, -0.72, 0.62);
@@ -921,7 +956,8 @@ void main() {
   float edge = length(q) - half_;
   float past = max(-vTime, 0.0);
   float worn = clamp(past / uLife, 0.0, 1.0);
-  float room = smoothstep(-0.02, 0.10, freeSpace(vPlace));
+  // Rio acima a matéria surge aos poucos; cortada na linha do texto, cada nota apareceria de uma vez.
+  float room = smoothstep(-0.02, vPlace.y < uLine ? 0.34 : 0.10, freeSpace(vPlace));
   if (room <= 0.0) discard;
 
   // A cor sobe pela nota a partir do fio, desde que ela começou a soar; o que já passou guarda a cor e vai perdendo.
@@ -988,17 +1024,18 @@ void main() {
     if (waist < 0.0) discard;
     float whole = smoothstep(0.0, 1.2 * half_, waist);
     float w = mix(0.036, half_ * (1.0 + ripple * (0.30 + awake * 1.1)), whole) * (1.0 - 0.55 * worn);
-    below_ = mix(0.036, half_, whole);
+    // Ao ir embora o fio de água se estrangula e vira uma fila de gotas redondas, que encolhem até sumir.
+    float bead = 0.5 + 0.5 * cos((along / max(half_, 0.02) * 0.30 + 0.35 * noise2(vec2(along * 5.0, vKind.w)) + vKind.w * 0.1) * 6.2831853);
+    float neck = sqrt(max(mix(1.0, bead * 1.9 - 0.42, smoothstep(0.12, 0.52, worn)), 0.0)) * (1.0 - smoothstep(0.50, 0.98, worn));
+    w *= neck;
+    below_ = mix(0.036, half_, whole) * min(neck, 1.0);
     float inside = length(vec2(beyond, across)) - w;
-    // Ao ir embora a água se parte em gotas miúdas, cada vez mais ralas.
-    float drops = 0.65 * noise2(vAt / (dot_ * 1.7) + vKind.w) + 0.35 * noise2(vAt / (dot_ * 4.3));
-    float thin = smoothstep(0.22, 0.98, worn) * 1.08;
-    a = (1.0 - smoothstep(-pixel, pixel, inside)) * smoothstep(thin - 0.10, thin + 0.02, drops + 0.12);
-    float lean = clamp(length(q) / w, 0.0, 1.0);
+    a = (1.0 - smoothstep(-pixel, pixel, inside)) * smoothstep(0.5, 2.0, w / pixel);
+    float lean = clamp(length(q) / max(w, 1e-4), 0.0, 1.0);
     float rim = pow(lean, 3.0);
     vec2 way = q / max(length(q), 1e-5);
     // Riscos de luz que correm pela água, como no fundo de um riacho: finos onde duas ondas se cruzam.
-    vec2 stream = vec2(across / w * 1.5 + vKind.w, along * 7.0 + uClock * (0.5 + 2.4 * awake));
+    vec2 stream = vec2(across / max(w, 1e-4) * 1.5 + vKind.w, along * 7.0 + uClock * (0.5 + 2.4 * awake));
     vec2 bent = uLayers < 3 ? stream : stream + 0.7 * vec2(noise2(stream * 1.7 + uClock * 0.6), noise2(stream * 1.7 + 31.0 - uClock * 0.5));
     float vein = uLayers < 3 ? 0.0 : 1.0 - abs(2.0 * noise2(bent * vec2(1.6, 1.0)) - 1.0);
     vein = pow(vein, 5.0) * (1.0 - rim) * (0.45 + 0.8 * awake);
