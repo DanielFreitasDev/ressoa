@@ -19,6 +19,7 @@ import app.ressoa.playback.Layer
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
 import app.ressoa.shots.pass
@@ -57,7 +58,7 @@ import org.robolectric.shadows.util.DataSource
 @RunWith(RobolectricTestRunner::class)
 class SongsShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.AREA)
 
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.Main)

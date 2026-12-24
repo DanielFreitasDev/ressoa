@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import app.ressoa.data.SongOrigin
 import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
@@ -33,7 +36,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class CreateShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.AREA)
 
     private val app = App(seed = 3).enter()
     private val state = app.state
@@ -199,7 +202,14 @@ class CreateShots {
 
     /** Sem toque: a ondulação dele é sorteada e mudaria a captura a cada vez. */
     private fun ComposeTestRule.openActions(title: String) {
-        onNodeWithContentDescription("Mais ações para $title").performSemanticsAction(SemanticsActions.OnClick)
+        val more = hasContentDescription("Mais ações para $title")
+        // `performScrollToNode` esperaria a rolagem acabar, e com o relógio parado ela nunca acaba.
+        val row = app.library.indexOfFirst { it.title == title }
+        if (onAllNodes(more).fetchSemanticsNodes().isEmpty()) {
+            onNode(hasScrollToNodeAction()).performSemanticsAction(SemanticsActions.ScrollToIndex) { it(row) }
+            mainClock.pass(300)
+        }
+        onNode(more).performSemanticsAction(SemanticsActions.OnClick)
     }
 
     @Test

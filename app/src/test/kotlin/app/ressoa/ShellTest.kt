@@ -3,6 +3,11 @@ package app.ressoa
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +18,7 @@ import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
+import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StillSound
 import kotlinx.coroutines.cancel
 import org.junit.After
@@ -25,6 +31,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** O app montado, com o motor, o banco e a interface de verdade. */
@@ -89,11 +96,87 @@ class ShellTest {
         create.deck.toggle()
         waitFor("a de Criar no motor") { stage.request.still == StillSound.SONG }
         create.deck.toggle()
-        songs.deck.open(Song("outra", "Outra", listOf(Track(Role.MELODY, "sine", listOf(Note(0, 480, 60, 90)))), lengthTicks = 1_920))
+        songs.deck.open(other)
         waitFor("a de Músicas no motor") { stage.request.still == StillSound.NONE }
         compose.onNodeWithText("Músicas").performClick()
         waitFor("a área dela") { stage.request.still == StillSound.SONG }
         compose.onNodeWithText("Frequência").performClick()
         waitFor("uma área de ondas") { stage.request.still == StillSound.LAST }
+    }
+
+    private fun SemanticsNode.name() =
+        config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
+
+    /** Tudo o que se toca, com o lugar de cada um. O palco também se toca, e não é tecla. */
+    private fun keys(): Set<Pair<String?, Rect>> = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        .filter { it.name()?.startsWith("Palco") != true && it.size.height > 0 }.map { it.name() to it.boundsInRoot }.toSet()
+
+    private fun go(area: String) {
+        compose.onNodeWithText(area).performClick()
+        compose.mainClock.pass(1_500)
+    }
+
+    private fun pauseOther() {
+        val deck = app.container.songs.deck
+        deck.open(other)
+        waitFor("a música chegar") { deck.state.value.compiled != null }
+        deck.toggle()
+        compose.mainClock.pass(1_500)
+    }
+
+    /** Deitado, cada linha conta: a música em pausa já tirou das teclas a altura que elas não tinham. */
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, a musica de outra tela nao muda nenhuma tecla de lugar`() {
+        val before = AREAS.associateWith { go(it); keys() }
+        pauseOther()
+        for (area in AREAS) {
+            go(area)
+            val moved = before.getValue(area) - keys()
+            assertTrue(moved.isEmpty(), "em $area, saiu do lugar: $moved")
+        }
+    }
+
+    /** A areia fica onde não há nada para ler nem tocar, e nenhuma faixa limpa parte a figura em duas. */
+    private fun checkSand() {
+        val dp = app.resources.displayMetrics.density
+        val wrong = ArrayList<String>()
+        for (paused in listOf(false, true)) {
+            if (paused) pauseOther()
+            for (area in AREAS.dropLast(1)) {
+                go(area)
+                val where = if (paused) "$area com música em pausa" else area
+                val focus = assertNotNull(stage.request.focus, "$where: o palco não diz onde está")
+                val covered = stage.request.covered
+                if (covered.size > StageSettings.COVERS) wrong += "$where: ${covered.size} áreas limpas, mais do que os efeitos aceitam"
+                for (rect in covered) {
+                    val cut = rect.intersect(focus)
+                    if (minOf(cut.width, cut.height) > 12 * dp) wrong += "$where: $rect atravessa o palco $focus"
+                }
+                // O disco de gravar é um corpo opaco, e a areia encosta nele como em uma pedra.
+                for ((name, place) in keys()) if (name != "Gravar" && covered.none { it.contains(place.center) }) {
+                    wrong += "$where: \"$name\" em cima da areia, em $place"
+                }
+            }
+        }
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun `em pe, a areia desvia de tudo o que se toca`() = checkSand()
+
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, a areia desvia de tudo o que se toca`() = checkSand()
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w1280dp-h752dp-land")
+    fun `no tablet, a areia desvia de tudo o que se toca`() = checkSand()
+
+    private companion object {
+        /** A janela do S24 Ultra deitado, sem as barras do Android. */
+        const val LYING = "pt-rBR-w832dp-h336dp-land"
+        val AREAS = listOf("Notas", "Criar", "Frequência", "Músicas")
+        val other = Song("outra", "Outra", listOf(Track(Role.MELODY, "sine", listOf(Note(0, 480, 60, 90)))), lengthTicks = 1_920)
     }
 }

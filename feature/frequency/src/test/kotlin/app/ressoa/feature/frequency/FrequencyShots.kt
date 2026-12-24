@@ -18,6 +18,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.engine.WaveKind
 import app.ressoa.engine.toys.Toys
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +36,7 @@ import kotlin.math.sin
 @RunWith(RobolectricTestRunner::class)
 class FrequencyShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.AREA)
 
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.Main)

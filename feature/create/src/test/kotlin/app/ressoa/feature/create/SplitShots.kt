@@ -3,6 +3,7 @@ package app.ressoa.feature.create
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.sound.ui.rememberDeckGlow
 import org.junit.After
@@ -15,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SplitShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.AREA)
 
     private val app = App(seed = 3).enter()
 

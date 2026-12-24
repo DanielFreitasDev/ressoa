@@ -37,6 +37,7 @@ import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
 import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
@@ -87,7 +88,7 @@ private class Scene(codecs: Codecs = SlowCodecs()) {
 @RunWith(RobolectricTestRunner::class)
 class ShareSheetShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.WINDOW)
 
     private val gate = CountDownLatch(1)
     private val codecs = SlowCodecs(gate)

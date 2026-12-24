@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.ressoa.design.RessoaTheme
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +25,7 @@ import kotlin.test.assertEquals
 @Config(application = Application::class)
 class KidsSheetShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.WINDOW)
 
     @Test
     fun `antes da primeira vez`() = shots.take("brincar-antes", Look.all) { KidsSheet(true, onStart = {}, onDismiss = {}) }

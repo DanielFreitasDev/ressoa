@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.design.LocalReducedEffects
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place as Room
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
 import app.ressoa.shots.pass
@@ -25,7 +26,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class PlayShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Room.WINDOW)
 
     private val looks = listOf(Look.DARK, Look.LIGHT, Look.LANDSCAPE, Look.LANDSCAPE_LIGHT, Look.TABLET)
 

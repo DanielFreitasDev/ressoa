@@ -1,13 +1,5 @@
 package app.ressoa.feature.notes
 
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onFirst
@@ -16,11 +8,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
-import app.ressoa.design.AreaBar
-import app.ressoa.design.AreaTab
-import app.ressoa.design.RessoaIcons
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.theory.Kit
@@ -37,38 +26,10 @@ import java.util.concurrent.TimeUnit
 @RunWith(RobolectricTestRunner::class)
 class NotesShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.AREA)
 
     private val bench = Bench()
     private val state = bench.state
-
-    /** O alto e a barra das áreas do app, para a tela ter a altura que terá de verdade. */
-    @Composable
-    private fun Shell() {
-        val glow = rememberNotesGlow(state)
-        val tabs = listOf(
-            AreaTab("Frequência", RessoaIcons.Frequency), AreaTab("Notas", RessoaIcons.Notes), AreaTab("Criar", RessoaIcons.Create),
-            AreaTab("Músicas", RessoaIcons.Songs),
-        )
-        val screen: @Composable (Modifier) -> Unit = { NotesScreen(state, glow, {}, {}, {}, it) }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxWidth <= 600.dp && maxHeight <= 400.dp) {
-                // Tela dividida: o tamanho já é o do miolo, sem o alto e sem a barra.
-                screen(Modifier)
-            } else if (maxHeight < 560.dp || maxWidth >= 840.dp) {
-                Row {
-                    AreaBar(tabs, 1, {}, glow, vertical = true)
-                    Column(Modifier.weight(1f)) { Spacer(Modifier.height(48.dp)); screen(Modifier.weight(1f)) }
-                }
-            } else {
-                Column {
-                    Spacer(Modifier.height(80.dp))
-                    screen(Modifier.weight(1f))
-                    AreaBar(tabs, 1, {}, glow, vertical = false)
-                }
-            }
-        }
-    }
 
     private fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
 
@@ -86,7 +47,7 @@ class NotesShots {
 
     private fun shoot(name: String, looks: List<Look> = Look.main, act: ComposeTestRule.() -> Unit = {}) {
         bench.waitFor("os desenhos") { !state.loading }
-        shots.take(name, looks, act = { act(); Thread.sleep(400) }) { Shell() }
+        shots.take(name, looks, act = { act(); Thread.sleep(400) }) { NotesScreen(state, rememberNotesGlow(state), {}, {}, {}) }
     }
 
     @Test

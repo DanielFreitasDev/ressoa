@@ -9,16 +9,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.MainTestClock
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
+import app.ressoa.design.R
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaTheme
+import app.ressoa.design.ShellSizes
 import app.ressoa.design.ThemeChoice
+import app.ressoa.design.isWide
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -28,7 +35,19 @@ import org.junit.runners.model.Statement
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLooper
 
-/** Um jeito de ver a tela: tamanho em dp, tema, letra e idioma. */
+/** Onde a tela aparece no app montado, e com isso quanto da janela é dela. */
+enum class Place {
+    /** A janela toda, até atrás das barras do Android: Brincar e as folhas que se abrem por cima de tudo. */
+    WINDOW,
+
+    /** Uma tela aberta por cima das áreas. */
+    SCREEN,
+
+    /** Uma das quatro áreas, entre o alto do app e a barra das áreas. */
+    AREA,
+}
+
+/** Um jeito de ver a tela: tamanho do aparelho em dp, tema, letra e idioma. */
 enum class Look(val label: String, val width: Int, val height: Int, val dark: Boolean, val font: Float = 1f, val english: Boolean = false) {
     DARK("escuro", 384, 832, true),
     LIGHT("claro", 384, 832, false),
@@ -48,13 +67,28 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
     SPLIT_WIDE("dividida-600x384", 600, 384, true),
     ;
 
-    internal val qualifiers: String
-        get() = listOf(
-            if (english) "en-rUS" else "pt-rBR", "w${width}dp", "h${height}dp", if (width > height) "land" else "port",
+    internal fun qualifiers(place: Place): String {
+        val (w, h) = room(place)
+        return listOf(
+            if (english) "en-rUS" else "pt-rBR", "w${w}dp", "h${h}dp", if (w > h) "land" else "port",
             if (dark) "night" else "notnight", "hdpi",
         ).joinToString("-")
+    }
+
+    /** O pedaço da janela que sobra para a tela. Na janela inteira, a foto mostraria uma folga que a pessoa não tem. */
+    private fun room(place: Place): Pair<Int, Int> {
+        if (place == Place.WINDOW || this in split) return width to height
+        val under = height - ANDROID_BARS
+        if (place == Place.SCREEN) return width to under
+        val rest = under - ShellSizes.top.value.toInt()
+        return if (isWide(width.dp, under.dp)) Pair(width - ShellSizes.side.value.toInt(), rest)
+        else Pair(width, rest - ShellSizes.bottom.value.toInt())
+    }
 
     companion object {
+        /** A barra do relógio e a dos gestos. */
+        private const val ANDROID_BARS = 24 + 24
+
         /** Todas as combinações de tema, posição e letra que a seção 12 do pedido cobra, mais tablet e inglês. Para a abertura da tela. */
         val all = listOf(
             DARK, LIGHT, BIG_TEXT, BIG_TEXT_LIGHT, LANDSCAPE, LANDSCAPE_LIGHT, LANDSCAPE_BIG_TEXT, LANDSCAPE_BIG_TEXT_LIGHT,
@@ -73,8 +107,10 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
  * Regra de teste que abre um pedaço de interface em vários jeitos de ver e guarda um PNG de cada, em `src/test/capturas`.
  *
  * Sem opções, compara com o PNG guardado e falha se mudou. Com `-Pcapturas=gravar`, grava por cima.
+ *
+ * @param place onde a tela mora no app: a foto sai do tamanho que ela tem de verdade.
  */
-class Shots : TestRule {
+class Shots(private val place: Place = Place.SCREEN) : TestRule {
     private val compose = createEmptyComposeRule()
 
     override fun apply(base: Statement, description: Description): Statement = compose.apply(base, description)
@@ -100,7 +136,7 @@ class Shots : TestRule {
         file: String, look: Look, dark: Boolean, font: Float, settle: Long = 900, act: ComposeTestRule.() -> Unit,
         content: @Composable () -> Unit,
     ) {
-        RuntimeEnvironment.setQualifiers("+" + look.qualifiers)
+        RuntimeEnvironment.setQualifiers("+" + look.qualifiers(place))
         RuntimeEnvironment.setFontScale(font)
         val clock = compose.mainClock
         clock.autoAdvance = false
@@ -117,6 +153,7 @@ class Shots : TestRule {
             clock.pass(settle)
             captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
             check(cutKeys().isEmpty()) { "$file: a palavra não cabe na tecla: ${cutKeys()}" }
+            check(thinKeys().isEmpty()) { "$file: baixas demais para o dedo: ${thinKeys()}" }
         }
     }
 
@@ -129,7 +166,21 @@ class Shots : TestRule {
             drawn.firstOrNull { it.isLineEllipsized(it.lineCount - 1) }?.layoutInput?.text?.text
         }
 
+    /** As peças de toque que a falta de altura espremeu. Uma tecla de 12 dp já passou por aqui, com a palavra inteira dentro. */
+    private fun thinKeys(): List<String> {
+        // O palco também se toca, e em uma janela pequena quase some de propósito.
+        val stage = hasContentDescription(RuntimeEnvironment.getApplication().getString(R.string.stage_area))
+        return compose.onAllNodes(hasClickAction() and !stage, useUnmergedTree = true).fetchSemanticsNodes().mapNotNull {
+            val height = it.size.height / it.layoutInfo.density.density
+            val name = it.config.getOrNull(SemanticsProperties.ContentDescription) ?: it.config.getOrNull(SemanticsProperties.Text)
+            if (height > 0f && height < LEAST_TOUCH) "$name, %.0f dp".format(height) else null
+        }
+    }
+
     private companion object {
+        /** A menor altura, em dp, de algo que se toca: a das regras de acessibilidade da web (WCAG 2.2, critério 2.5.8). */
+        const val LEAST_TOUCH = 23.9f
+
         /** Tolera o serrilhado de uma letra; não tolera um botão fora do lugar. */
         val tolerant = RoborazziOptions.CompareOptions(changeThreshold = 0.004f)
     }

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import app.ressoa.data.AppArea
 import app.ressoa.design.RessoaTheme
 import app.ressoa.shots.Look
+import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.visual.EffectId
 import org.junit.Rule
@@ -27,7 +28,7 @@ import kotlin.test.assertEquals
 @Config(application = Application::class)
 class EffectSheetShots {
     @get:Rule
-    val shots = Shots()
+    val shots = Shots(Place.WINDOW)
 
     @Test
     fun `a musica escolhe`() = shots.take("efeito-automatico", Look.all) {
