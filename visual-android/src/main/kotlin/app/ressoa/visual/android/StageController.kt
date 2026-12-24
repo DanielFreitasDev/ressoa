@@ -9,7 +9,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.findRootCoordinates
@@ -102,6 +105,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     private val covers = LinkedHashMap<Any, Rect>()
     private val focuses = LinkedHashMap<Any, Rect>()
+    private val sheets = LinkedHashMap<Any, Rect>()
 
     fun update(change: (StageRequest) -> StageRequest) {
         val next = change(request)
@@ -152,7 +156,28 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     internal fun focus(key: Any, bounds: Rect?) {
         focuses.remove(key)
         if (bounds != null && !bounds.isEmpty) focuses[key] = bounds
-        update { it.copy(focus = focuses.values.lastOrNull()) }
+        aim()
+    }
+
+    /** A gaveta [key] cobre [bounds]. */
+    internal fun sheet(key: Any, bounds: Rect?) {
+        if (bounds == null) sheets.remove(key) else sheets[key] = bounds
+        aim()
+    }
+
+    /** A parte livre termina onde começa a gaveta que passa pela frente dela. A que fica do lado, como no celular deitado, não a corta. */
+    private fun aim() {
+        val whole = focuses.values.lastOrNull()
+        val free = whole?.let {
+            val edge = sheets.values.filter { s -> minOf(s.right, it.right) - maxOf(s.left, it.left) > it.width / 2 }.minOfOrNull { s -> s.top }
+            it.copy(bottom = minOf(it.bottom, maxOf(edge ?: it.bottom, it.top + it.height * LEAST)))
+        }
+        update { it.copy(focus = free) }
+    }
+
+    private companion object {
+        /** Com a tela dividida, uma gaveta pode cobrir o palco quase todo. Menos que isto, o desenho seria um risco. */
+        const val LEAST = 0.3f
     }
 }
 
@@ -163,6 +188,25 @@ fun Modifier.stageFocus(stage: StageController?): Modifier = if (stage == null) 
     val key = remember { Any() }
     DisposableEffect(stage) { onDispose { stage.focus(key, null) } }
     onGloballyPositioned { stage.focus(key, it.boundsInWindow()) }
+}
+
+/**
+ * Uma gaveta que sobe por cima do palco: o desenho sobe com ela e cabe inteiro na parte que continua à vista. [down] é quanto ela está
+ * abaixo do lugar onde para, em pixels, e [fade], a faixa logo acima da borda em que o palco já some.
+ */
+fun Modifier.stageSheet(stage: StageController?, fade: Dp, down: () -> Float): Modifier = if (stage == null) this else composed {
+    val key = remember { Any() }
+    val above = with(LocalDensity.current) { fade.toPx() }
+    val now by rememberUpdatedState(down)
+    var place by remember { mutableStateOf<Rect?>(null) }
+    LaunchedEffect(stage, above) {
+        try {
+            snapshotFlow { place?.let { it.copy(top = it.top - above + now()) } }.collect { stage.sheet(key, it) }
+        } finally {
+            stage.sheet(key, null)
+        }
+    }
+    onGloballyPositioned { place = it.boundsInWindow() }
 }
 
 enum class StageEdge { TOP, BOTTOM, START, END }

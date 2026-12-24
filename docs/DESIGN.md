@@ -60,7 +60,7 @@ assunto e o disco não saem do lugar, e o resto rola entre eles. Girar ou dividi
 | `PlayDisc`, `ShapeDisc` | o disco de tocar, na forma do timbre (`TimbreShape`); o mesmo metal com outro desenho no meio, como o de gravar |
 | `HzNumber` | número grande, com a largura da letra seguindo a altura do som |
 | `WaveGlyph` | o desenho de uma onda, pela mesma função que faz o som |
-| `PlateSheet` | gaveta para escolhas longas, sem véu, com o palco à vista; em tela larga toma o lugar dos controles, à direita |
+| `PlateSheet` | gaveta para escolhas longas, sem véu, com o desenho do palco inteiro acima dela; em tela larga toma o lugar dos controles, à direita |
 | `SheetColumn` | as linhas de uma gaveta: se não couberem todas, a parte à vista termina no fim de uma linha e some aos poucos |
 | `Modifier.plateScroll()`, `Modifier.softEdges(lista)` | rolagem que some aos poucos onde a lista continua, sem texto cortado ao meio |
 | `Ribbon` | a fita da música: seções, compassos e a agulha do agora |
@@ -80,8 +80,9 @@ composição. É isso que mantém 120 quadros por segundo.
 - `Modifier.stageFocus(stage)`: a área onde o efeito se centraliza.
 - `Modifier.stageClear(stage, bordas…)`: área com texto, de onde a areia sai, estendida até as bordas pedidas.
 - `rememberStageIsland()` + `Modifier.stageIsland(island)`: algo pousado na areia que muda de largura.
+- `Modifier.stageSheet(stage, folga) { … }`: a gaveta que passa pela frente do palco, para o desenho subir com ela. `PlateSheet` já usa.
 - `Modifier.stageTouch()`: o dedo empurra a areia, sem tomar o gesto.
-- São quatro áreas limpas no máximo, e a casca já usa duas (nome e atalhos). Sobram duas para a tela.
+- São seis áreas limpas no máximo, e a casca já usa duas (nome e atalhos).
 - O primeiro atalho do alto é o efeito: o botão mostra o desenho do que está em cena e muda com ele. Abre a folha dos 12, com a chave
   "Automático" em cima. Tocar em um trava aquele efeito na área, e a folha fica aberta para comparar: metade do palco segue à vista.
 - Os 12 desenhos (`EffectGlyph`, em `:app`) saem da conta de cada efeito, em traço ou em grão, e não de ícones prontos.

@@ -7,9 +7,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -175,6 +177,36 @@ class ShellTest {
     @Test
     @Config(qualifiers = "pt-rBR-w1280dp-h752dp-land")
     fun `no tablet, a areia desvia de tudo o que se toca`() = checkSand()
+
+    private fun openEffects(): Rect {
+        compose.onNode(hasContentDescription("Efeito: ", substring = true)).performClick()
+        compose.mainClock.pass(1_500)
+        return compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Efeito em Frequência")).fetchSemanticsNode().boundsInRoot
+    }
+
+    /** Quem escolhe um efeito quer vê-lo inteiro: o cone aparecia cortado ao meio pela gaveta. */
+    @Test
+    fun `a gaveta empurra o desenho para cima dela, e fechada o devolve`() {
+        go("Frequência")
+        val whole = assertNotNull(stage.request.focus)
+        val sheet = openEffects()
+        assertTrue(sheet.top < whole.bottom, "a gaveta nem chega ao palco")
+        val left = assertNotNull(stage.request.focus)
+        assertEquals(whole.copy(bottom = left.bottom), left, "só o lado de baixo muda")
+        assertTrue(left.bottom < sheet.top && left.height > whole.height / 2, "sobrou $left de $whole, com a gaveta em $sheet")
+        compose.onNodeWithContentDescription("Fechar").performClick()
+        compose.mainClock.pass(1_500)
+        assertEquals(whole, stage.request.focus)
+    }
+
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, a gaveta fica do lado, e o desenho nao se mexe`() {
+        go("Frequência")
+        val whole = assertNotNull(stage.request.focus)
+        openEffects()
+        assertEquals(whole, stage.request.focus)
+    }
 
     private companion object {
         /** A janela do S24 Ultra deitado, sem as barras do Android. */

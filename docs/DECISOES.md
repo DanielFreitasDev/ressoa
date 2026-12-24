@@ -474,3 +474,8 @@ código seguem um a um, com data e texto. O pedido original, `PROMPT.md`, també
 Uma segunda onda ou um vibrato continuam soando quando a pessoa troca de aba, e voltam quando o app reabre. O número grande dizia 60 Hz, e
 nada explicava por que se ouvia outra coisa. Agora um grão por mudança pousa na linha, embaixo do nome da aba, e o leitor de tela diz o que
 é ("2 ondas", "Vibrato"). Vale também para as abas do tocador de Músicas e de Criar.
+
+## D110. A gaveta empurra o desenho do palco para cima dela
+A gaveta deixa o palco à vista para a pessoa ver cada escolha, mas o desenho ficava no lugar de antes: o cone aparecia cortado ao meio, e o
+chão dos Fogos sumia. Agora a área livre acaba onde a gaveta começa, e acompanha a gaveta quadro a quadro. No laboratório, os 12 efeitos
+sobem junto sem salto, nos dois temas.

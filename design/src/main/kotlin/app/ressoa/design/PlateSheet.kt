@@ -53,12 +53,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import app.ressoa.visual.android.LocalStage
+import app.ressoa.visual.android.stageSheet
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Gaveta que sobe da borda de baixo para uma escolha longa. Não escurece a tela nem tapa o palco: dá para ver e ouvir o efeito de cada
- * escolha antes de fechar.
+ * Gaveta que sobe da borda de baixo para uma escolha longa. Não escurece a tela, e o desenho do palco se muda para cima dela: dá para ver
+ * e ouvir o efeito de cada escolha antes de fechar.
  *
  * Fecha com o botão, puxando para baixo ou com o gesto de voltar, que ela acompanha. Em tela larga fica do lado dos controles e toma o
  * lugar deles: no meio, deixaria botões aparecendo pela metade. [panel] recebe os ajustes de quem chama, como a área de onde a areia
@@ -120,6 +122,7 @@ fun PlateSheet(
         Column(
             panel
                 .then(room)
+                .stageSheet(LocalStage.current, FADE) { away.value * height + pull }
                 .onSizeChanged { height = it.height }
                 .graphicsLayer { translationY = away.value * height + pull }
                 .drawBehind {
@@ -157,9 +160,11 @@ fun PlateSheet(
     }
 }
 
+private val FADE = 28.dp
+
 /** O que está atrás da gaveta some antes da borda dela, em cima e, se ela fica do [side], ali também. Nenhum nome aparece pela metade. */
 private fun DrawScope.veil(plate: Color, side: Boolean) {
-    val reach = 28.dp.toPx()
+    val reach = FADE.toPx()
     val fade = listOf(plate, plate.copy(alpha = 0f))
     drawRect(Brush.verticalGradient(fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
     if (!side) return
