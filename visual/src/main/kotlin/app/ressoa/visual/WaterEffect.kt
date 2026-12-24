@@ -105,10 +105,14 @@ class WaterEffect : ShaderEffect {
     private var wantedRings = 0f
     private var idleHz = 0.0
 
+    /** Quanto os lugares se achatam em um palco baixo. Sem isto a melodia pingaria na borda dele, embaixo do título. */
+    private var depth = 1f
+
     override val resting: Boolean get() = quiet > 3.5f
 
     override fun update(frame: SoundFrame, settings: StageSettings, space: StageSpace, uniforms: Uniforms) {
         val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        depth = min(1f, (space.bottom - space.top) / space.unit / TALL)
         var tones = 0
         for (i in 0 until frame.voiceCount) if (frame.voices[i].tone) tones++
         for (s in sources) s.fed = false
@@ -416,7 +420,7 @@ class WaterEffect : ShaderEffect {
             val s = start(DROP, 34f + 40f * random()) ?: return
             s.key = 0L
             s.x = space.x(space.left + (space.right - space.left) * random())
-            s.y = space.y(space.top + (space.bottom - space.top) * random())
+            s.y = space.y(space.top + (space.bottom - space.top) * random()) / depth
             s.wantedX = s.x
             s.wantedY = s.y
             s.steep = 0.55f * level.pow(0.5f)
@@ -431,7 +435,7 @@ class WaterEffect : ShaderEffect {
             return
         }
         val x = space.x(settings.touchX)
-        val y = space.y(settings.touchY)
+        val y = space.y(settings.touchY) / depth
         if (touching && hypot(x - touchX, y - touchY) < 0.16f) return
         touching = true
         touchX = x
@@ -504,7 +508,7 @@ class WaterEffect : ShaderEffect {
         val calm = if (settings.reduced) 0.55f else 1f
         for (s in sources) {
             if (!s.used) continue
-            put(places, n, s.x, s.y, s.waveNumber, s.phase)
+            put(places, n, s.x, s.y * depth, s.waveNumber, s.phase)
             put(waves, n, s.steep * calm, s.front, s.tail, 0.08f + 0.0024f * s.waveNumber + s.loss)
             put(shapes, n, s.second, s.third, s.tinted, 0f)
             put(colors, n, s.color.r, s.color.g, s.color.b, 0f)
@@ -520,7 +524,7 @@ class WaterEffect : ShaderEffect {
         uniforms.set("uRuffle", ruffle * calm, rufflePhase)
         val rest = 1f - energy
         rings[0] = ringsX
-        rings[1] = ringsY
+        rings[1] = ringsY * depth
         rings[2] = ringsNumber
         rings[3] = rest * rest
         uniforms.set("uRings", 4, rings)
@@ -552,6 +556,9 @@ class WaterEffect : ShaderEffect {
 
         /** O baixo mora embaixo do centro, e a melodia pinga em cima dele. */
         private const val BASS_Y = 0.24f
+
+        /** A altura do palco para a qual os lugares foram escolhidos. */
+        private const val TALL = 1.74f
         private const val FRONT_SPEED = 1.5f
 
         /** Anéis de pó mais juntos que isso virariam uma mancha. */

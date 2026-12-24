@@ -120,6 +120,23 @@ class MatterTest {
     }
 
     @Test
+    fun `em um palco baixo a agua continua nascendo dentro dele`() {
+        // A medida de Criar no celular: a melodia pingava a 20 pontos da borda, e metade dos anéis ficava embaixo do título.
+        val settings = StageSettings().apply { floatArrayOf(0f, 308f, 1440f, 1100f).copyInto(focus) }
+        val space = StageSpace().apply { fit(settings, 1440, 3120, bleeds = true) }
+        val room = space.y(1100f) - space.y(308f)
+        val inside = space.y(308f) + 0.15f * room..space.y(1100f) - 0.15f * room
+        val water = WaterEffect()
+        val sent = Sent()
+        for (song in listOf(electronic(), piano(100))) play(song, 8.0) { frame, at ->
+            water.update(frame, settings, space, sent)
+            for (ring in rings(sent)) assertTrue(ring.y in inside, "aos $at s uma fonte nasceu em ${ring.y}, fora de $inside")
+            val rest = sent.lists.getValue("uRings")[1]
+            assertTrue(rest in inside, "aos $at s o pó descansaria em volta de $rest, fora de $inside")
+        }
+    }
+
+    @Test
     fun `baixo e subgrave disputando nao trocam o grave da agua`() {
         val deep = DeepVoice()
         val frame = SoundFrame().apply { voiceCount = 2; delta = 1 / 120f }

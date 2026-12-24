@@ -20,3 +20,16 @@ era a mesma do começo ao fim, e o defeito não aparecia.
 
 **Evidência:** `um painel que abre em silencio nao amontoa a areia na borda e fechar devolve a figura`, em `MatterEffectsTest`. Na versão
 antiga a borda tinha três vezes mais areia que o palco.
+
+## Outros casos, vistos no emulador em 24/12/2026
+
+- **Areia parada no ar, embaixo do título, ao voltar do Editor.** O descanso do palco era contado no relógio: enquanto o Editor o cobria, o
+  prazo vencia, e na volta ele dormia com a areia no meio do caminho. Agora `StageRest` conta tempo de cena, quadro a quadro.
+- **Colunas e montinhos nas Cordas, e um punhado longe do fio no Rio.** Os grãos soltos guardam o lugar na placa, e não na corda. Quando o
+  palco muda, eles vão junto (`uWas` nas Cordas, `uMoved` no Rio).
+- **Anéis da Água nascendo na borda.** Lugar fixo em unidades do palco não serve quando a altura muda. Em Criar o palco é mais baixo.
+- **O vão entre o título e os ícones aberto só em Criar.** O limite estava em unidades do palco, que encolhem com ele. O vão é de texto, e
+  se mede pela tela.
+
+Um roteiro para os doze efeitos: tocar, pausar, encurtar o palco, esperar, abrir em tela cheia. Provas em `StageTest`, `NoteEffectsTest` e
+`MatterTest`.
