@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Põe capturas de tela em uma moldura neutra, sem marca, para o README.
 
-Uso: tools/.venv/bin/python tools/readme/moldura.py saida.webp captura.png [captura.png ...] [--altura 760]
+Uso: tools/.venv/bin/python tools/readme/moldura.py saida.webp captura.png [captura.png ...] [--altura 760] [--colunas 2]
 
-Várias capturas viram uma fileira na mesma imagem, com o mesmo espaço entre elas. O fundo é transparente, para servir aos dois temas do GitHub.
+Várias capturas viram uma fileira na mesma imagem, com o mesmo espaço entre elas, ou várias fileiras de `--colunas`. O fundo é transparente,
+para servir aos dois temas do GitHub.
 """
 import argparse
 from pathlib import Path
@@ -38,21 +39,26 @@ def framed(path: Path, height: int) -> Image.Image:
     return body
 
 
-def row(images, gap, shadow=True):
+def sheet(images, gap, columns=None, shadow=True):
     """As molduras lado a lado, alinhadas pelo meio, com uma sombra curta para a placa clara não sumir no fundo branco."""
+    columns = columns or len(images)
+    rows = [images[i:i + columns] for i in range(0, len(images), columns)]
     margin = gap
-    width = sum(i.width for i in images) + gap * (len(images) - 1) + margin * 2
-    height = max(i.height for i in images) + margin * 2
-    sheet = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    x = margin
-    for image in images:
-        sheet.alpha_composite(image, (x, (height - image.height) // 2))
-        x += image.width + gap
+    width = max(sum(i.width for i in r) + gap * (len(r) - 1) for r in rows) + margin * 2
+    height = sum(max(i.height for i in r) for r in rows) + gap * (len(rows) - 1) + margin * 2
+    page = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    y = margin
+    for r in rows:
+        x, tall = margin, max(i.height for i in r)
+        for image in r:
+            page.alpha_composite(image, (x, y + (tall - image.height) // 2))
+            x += image.width + gap
+        y += tall + gap
     if not shadow:
-        return sheet
-    shade = Image.new("RGBA", sheet.size, (0, 0, 0, 0))
-    shade.putalpha(ImageChops.offset(sheet.getchannel("A"), 0, gap // 5).filter(ImageFilter.GaussianBlur(gap / 4)).point(lambda a: a * 0.35))
-    shade.alpha_composite(sheet)
+        return page
+    shade = Image.new("RGBA", page.size, (0, 0, 0, 0))
+    shade.putalpha(ImageChops.offset(page.getchannel("A"), 0, gap // 5).filter(ImageFilter.GaussianBlur(gap / 4)).point(lambda a: a * 0.35))
+    shade.alpha_composite(page)
     return shade
 
 
@@ -61,10 +67,11 @@ def main():
     parser.add_argument("saida", type=Path)
     parser.add_argument("capturas", type=Path, nargs="+")
     parser.add_argument("--altura", type=int, default=760, help="altura de cada captura na imagem final, em pixels")
+    parser.add_argument("--colunas", type=int, help="quantas capturas por fileira; sem isto, todas em uma só")
     options = parser.parse_args()
     images = [framed(path, options.altura) for path in options.capturas]
-    sheet = row(images, 24 * SCALE)
-    final = sheet.resize((sheet.width // SCALE, sheet.height // SCALE), Image.LANCZOS)
+    page = sheet(images, 24 * SCALE, options.colunas)
+    final = page.resize((page.width // SCALE, page.height // SCALE), Image.LANCZOS)
     options.saida.parent.mkdir(parents=True, exist_ok=True)
     final.save(options.saida, "WEBP", quality=88, method=6)
     print(f"{options.saida}: {final.width} x {final.height}, {options.saida.stat().st_size // 1024} KB")

@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DanielFreitasDev/ressoa/releases/latest"><img src="https://img.shields.io/github/v/release/DanielFreitasDev/ressoa?style=flat-square&label=versão&labelColor=17181b&color=d9a441" alt="Versão"></a>
+  <a href="https://github.com/DanielFreitasDev/ressoa/releases/latest"><img src="https://img.shields.io/github/v/release/DanielFreitasDev/ressoa?style=flat-square&label=vers%C3%A3o&labelColor=17181b&color=d9a441" alt="Versão"></a>
   <a href="https://github.com/DanielFreitasDev/ressoa/actions/workflows/testes.yml"><img src="https://img.shields.io/github/actions/workflow/status/DanielFreitasDev/ressoa/testes.yml?branch=main&style=flat-square&label=testes&labelColor=17181b" alt="Testes"></a>
   <img src="https://img.shields.io/badge/Android-13%2B-8a93a0?style=flat-square&labelColor=17181b" alt="Android 13+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licença-MIT-8a93a0?style=flat-square&labelColor=17181b" alt="Licença MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-8a93a0?style=flat-square&labelColor=17181b" alt="Licença MIT"></a>
 </p>
 
 <p align="center">
@@ -92,23 +92,23 @@ Configurações rápidas e uma opção para reduzir os efeitos.
 <!-- galeria -->
 **Frequência**
 
-<p align="center"><img src="docs/imagens/galeria/frequencia.webp" alt="Quatro telas do app: Frequência" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/frequencia-celular.webp"><img src="docs/imagens/galeria/frequencia.webp" alt="Quatro telas do app: Frequência" width="100%"></picture></p>
 
 **Notas**
 
-<p align="center"><img src="docs/imagens/galeria/notas.webp" alt="Quatro telas do app: Notas" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/notas-celular.webp"><img src="docs/imagens/galeria/notas.webp" alt="Quatro telas do app: Notas" width="100%"></picture></p>
 
 **Criar**
 
-<p align="center"><img src="docs/imagens/galeria/criar.webp" alt="Quatro telas do app: Criar" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/criar-celular.webp"><img src="docs/imagens/galeria/criar.webp" alt="Quatro telas do app: Criar" width="100%"></picture></p>
 
 **Músicas**
 
-<p align="center"><img src="docs/imagens/galeria/musicas.webp" alt="Quatro telas do app: Músicas" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/musicas-celular.webp"><img src="docs/imagens/galeria/musicas.webp" alt="Quatro telas do app: Músicas" width="100%"></picture></p>
 
 **Brincar, efeitos e compartilhar**
 
-<p align="center"><img src="docs/imagens/galeria/resto.webp" alt="Quatro telas do app: Brincar, efeitos e compartilhar" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/resto-celular.webp"><img src="docs/imagens/galeria/resto.webp" alt="Quatro telas do app: Brincar, efeitos e compartilhar" width="100%"></picture></p>
 <!-- /galeria -->
 
 ## Os 12 efeitos
@@ -119,24 +119,24 @@ escolhe o efeito pela música e pela seção; você também pode escolher um e t
 <!-- efeitos -->
 <table>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Placa"></picture><br><b>Placa</b><br>Grãos que correm para as linhas paradas da figura do som</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Osciloscópio"></picture><br><b>Osciloscópio</b><br>A onda real, com um rastro que some aos poucos</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Água"></picture><br><b>Água</b><br>Anéis que se cruzam, mais juntos no agudo</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Placa"></picture><br><b><sub>Placa</sub></b><br><sub>Grãos que correm para as linhas paradas da figura do som</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Osciloscópio"></picture><br><b><sub>Osciloscópio</sub></b><br><sub>A onda real, com um rastro que some aos poucos</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Água"></picture><br><b><sub>Água</sub></b><br><sub>Anéis que se cruzam, mais juntos no agudo</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Alto-falante"></picture><br><b>Alto-falante</b><br>O cone em câmera lenta, com a poeira pulando no grave</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b>Lissajous</b><br>A figura que duas notas formam juntas</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Cordas"></picture><br><b>Cordas</b><br>Cordas vibrando com os harmônicos de cada nota</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Alto-falante"></picture><br><b><sub>Alto-falante</sub></b><br><sub>O cone em câmera lenta, com a poeira pulando no grave</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b><sub>Lissajous</sub></b><br><sub>A figura que duas notas formam juntas</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Cordas"></picture><br><b><sub>Cordas</sub></b><br><sub>Cordas vibrando com os harmônicos de cada nota</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Formas"></picture><br><b>Formas</b><br>Cada nota nasce, sustenta e se dissolve como um sólido</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Rio de notas"></picture><br><b>Rio de notas</b><br>As notas chegam até a linha do agora</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b>Aurora</b><br>Cortinas de luz com a cor do acorde</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Formas"></picture><br><b><sub>Formas</sub></b><br><sub>Cada nota nasce, sustenta e se dissolve como um sólido</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Rio de notas"></picture><br><b><sub>Rio de notas</sub></b><br><sub>As notas chegam até a linha do agora</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b><sub>Aurora</sub></b><br><sub>Cortinas de luz com a cor do acorde</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunas"></picture><br><b>Dunas</b><br>O espectro vira areia soprada pelo ritmo</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constelação"></picture><br><b>Constelação</b><br>A melodia liga estrelas e deixa um retrato da música</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fogos"></picture><br><b>Fogos</b><br>Um fogo de artifício para cada nota</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunas"></picture><br><b><sub>Dunas</sub></b><br><sub>O espectro vira areia soprada pelo ritmo</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constelação"></picture><br><b><sub>Constelação</sub></b><br><sub>A melodia liga estrelas e deixa um retrato da música</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fogos"></picture><br><b><sub>Fogos</sub></b><br><sub>Um fogo de artifício para cada nota</sub></td>
 </tr>
 </table>
 <!-- /efeitos -->
@@ -420,9 +420,9 @@ Precisa de Linux, JDK 21 (em `JAVA_HOME`), Clang 20 ou mais novo, `ffmpeg` e o S
 git clone https://github.com/DanielFreitasDev/ressoa.git
 cd ressoa
 echo "sdk.dir=$ANDROID_HOME" > local.properties
-tools/motor.sh                  # compila o motor de som no computador e roda os testes dele
+tools/motor.sh                  # compila o motor de som e roda os testes dele
 tools/g.sh :app:assembleDebug   # gera app/build/outputs/apk/debug/app-debug.apk
-tools/testes.sh                 # todos os testes: motor, Kotlin e capturas de tela
+tools/testes.sh                 # todos os testes: motor, Kotlin e capturas
 ```
 
 Os testes de imagem desenham na placa de vídeo. Sem uma, como nas máquinas do GitHub, os dez grupos mais longos são pulados com aviso.
@@ -437,18 +437,19 @@ tools/estudio.sh wav fur-elise INSTRUMENTS fur-elise.wav
 ## Como é por dentro
 
 ```mermaid
-flowchart LR
-  ui["Telas<br>Compose"] -->|fila sem trava| motor
-  teoria["Teoria musical<br>partitura, compositor"] --> ui
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 28, "padding": 10}}}%%
+flowchart TB
+  teoria["Teoria musical<br>partitura e compositor"] --> ui["Telas<br>em Compose"]
   dados[("Banco e<br>preferências")] <--> ui
+  ui -->|fila sem trava| motor
   subgraph motor["Motor de som em C++20"]
     direction LR
-    seq["Sequenciador"] --> vozes["64 vozes"] --> mixer["Mistura<br>e efeitos"] --> lim["Limitador<br>−1 dBTP"]
+    seq["Sequen-<br>ciador"] --> vozes["64<br>vozes"] --> mixer["Mistura<br>e efeitos"] --> lim["Limitador<br>−1 dBTP"]
   end
-  motor --> saida["Oboe / AAudio"]
-  motor -->|histórico do som<br>e das notas| palco["Palco<br>OpenGL ES e AGSL"]
+  motor -->|som pronto| saida["Oboe<br>AAudio"]
   motor -->|grave| vibra["Vibração"]
-  saida -->|instante que está<br>sendo ouvido| palco
+  motor -->|histórico do som<br>e das notas| palco["Palco<br>OpenGL ES e AGSL"]
+  saida -->|instante<br>sendo ouvido| palco
 ```
 
 | Módulo | O que faz |

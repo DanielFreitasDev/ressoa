@@ -131,10 +131,12 @@ def gallery(photos):
         if lost:
             raise SystemExit(f"faltam fotos do passeio: {', '.join(lost)}")
         run("moldura.py", OUT / f"galeria/{name}.webp", *files)
+        # Quem lê no celular vê duas por fileira: com quatro, cada tela teria um centímetro.
+        run("moldura.py", OUT / f"galeria/{name}-celular.webp", *files, "--colunas", 2, "--altura", 900)
 
 
 def effects_block(language):
-    """Três por fileira. Cada leitor vê a imagem no tema em que está lendo."""
+    """Três por fileira, com letra pequena, para as três caberem na tela do celular. Cada leitor vê a imagem no tema em que está lendo."""
     pt = language == "pt"
     cells = []
     for id_, name_pt, name_en, text_pt, text_en, *_ in EFFECTS:
@@ -142,7 +144,7 @@ def effects_block(language):
         cells.append(
             f'<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" '
             f'srcset="docs/imagens/efeitos/{id_}-escuro.webp"><img src="docs/imagens/efeitos/{id_}-claro.webp" alt="{name}"></picture><br>'
-            f"<b>{name}</b><br>{text}</td>",
+            f"<b><sub>{name}</sub></b><br><sub>{text}</sub></td>",
         )
     rows = [["<tr>", *cells[i:i + 3], "</tr>"] for i in range(0, len(cells), 3)]
     return "\n".join(["<table>", *(line for row in rows for line in row), "</table>"]) + "\n"
@@ -154,7 +156,9 @@ def gallery_block(language):
     for name, title_pt, title_en, _ in GALLERY:
         title = title_pt if pt else title_en
         alt = f"Quatro telas do app: {title}" if pt else f"Four screens of the app: {title}"
-        lines += [f"**{title}**", "", f'<p align="center"><img src="docs/imagens/galeria/{name}.webp" alt="{alt}" width="100%"></p>', ""]
+        image = (f'<picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/{name}-celular.webp">'
+                 f'<img src="docs/imagens/galeria/{name}.webp" alt="{alt}" width="100%"></picture>')
+        lines += [f"**{title}**", "", f'<p align="center">{image}</p>', ""]
     return "\n".join(lines).rstrip() + "\n"
 
 

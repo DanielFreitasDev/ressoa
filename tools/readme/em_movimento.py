@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 from animacao import frames
-from moldura import SCALE, framed, row
+from moldura import SCALE, framed, sheet
 from PIL import Image
 
 
@@ -26,13 +26,13 @@ def stage(images, height):
             shots.append(framed(path, height))
     gap = 24 * SCALE
     # Sem sombra: o WebP pinta um quadro por cima do outro, e o que é meio transparente escurece a cada quadro.
-    sheet = row(shots, gap, shadow=False)
+    page = sheet(shots, gap, shadow=False)
     places, x = [], gap
     for shot, image in zip(shots, images):
         wide = round(image.width * height * SCALE / image.height)
-        places.append((round((x + (shot.width - wide) / 2) / SCALE), round((sheet.height - height * SCALE) / 2 / SCALE)))
+        places.append((round((x + (shot.width - wide) / 2) / SCALE), round((page.height - height * SCALE) / 2 / SCALE)))
         x += shot.width + gap
-    return sheet.resize((sheet.width // SCALE, sheet.height // SCALE), Image.LANCZOS), places
+    return page.resize((page.width // SCALE, page.height // SCALE), Image.LANCZOS), places
 
 
 def corners(size):

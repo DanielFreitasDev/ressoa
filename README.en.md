@@ -92,23 +92,23 @@ widget, a Quick Settings button and an option to reduce effects.
 <!-- galeria -->
 **Frequency**
 
-<p align="center"><img src="docs/imagens/galeria/frequencia.webp" alt="Four screens of the app: Frequency" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/frequencia-celular.webp"><img src="docs/imagens/galeria/frequencia.webp" alt="Four screens of the app: Frequency" width="100%"></picture></p>
 
 **Notes**
 
-<p align="center"><img src="docs/imagens/galeria/notas.webp" alt="Four screens of the app: Notes" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/notas-celular.webp"><img src="docs/imagens/galeria/notas.webp" alt="Four screens of the app: Notes" width="100%"></picture></p>
 
 **Create**
 
-<p align="center"><img src="docs/imagens/galeria/criar.webp" alt="Four screens of the app: Create" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/criar-celular.webp"><img src="docs/imagens/galeria/criar.webp" alt="Four screens of the app: Create" width="100%"></picture></p>
 
 **Songs**
 
-<p align="center"><img src="docs/imagens/galeria/musicas.webp" alt="Four screens of the app: Songs" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/musicas-celular.webp"><img src="docs/imagens/galeria/musicas.webp" alt="Four screens of the app: Songs" width="100%"></picture></p>
 
 **Play, effects and sharing**
 
-<p align="center"><img src="docs/imagens/galeria/resto.webp" alt="Four screens of the app: Play, effects and sharing" width="100%"></p>
+<p align="center"><picture><source media="(max-width: 767px)" srcset="docs/imagens/galeria/resto-celular.webp"><img src="docs/imagens/galeria/resto.webp" alt="Four screens of the app: Play, effects and sharing" width="100%"></picture></p>
 <!-- /galeria -->
 
 ## The 12 effects
@@ -119,24 +119,24 @@ picks the effect from the song and the section; you can also choose one and lock
 <!-- efeitos -->
 <table>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Plate"></picture><br><b>Plate</b><br>Grains that run to the still lines of the sound's figure</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Oscilloscope"></picture><br><b>Oscilloscope</b><br>The real wave, with a trail that slowly fades</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Water"></picture><br><b>Water</b><br>Rings that cross each other, closer together in the treble</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Plate"></picture><br><b><sub>Plate</sub></b><br><sub>Grains that run to the still lines of the sound's figure</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Oscilloscope"></picture><br><b><sub>Oscilloscope</sub></b><br><sub>The real wave, with a trail that slowly fades</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Water"></picture><br><b><sub>Water</sub></b><br><sub>Rings that cross each other, closer together in the treble</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Speaker"></picture><br><b>Speaker</b><br>The cone in slow motion, with dust jumping on the bass</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b>Lissajous</b><br>The figure two notes draw together</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Strings"></picture><br><b>Strings</b><br>Strings vibrating with the harmonics of each note</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Speaker"></picture><br><b><sub>Speaker</sub></b><br><sub>The cone in slow motion, with dust jumping on the bass</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b><sub>Lissajous</sub></b><br><sub>The figure two notes draw together</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Strings"></picture><br><b><sub>Strings</sub></b><br><sub>Strings vibrating with the harmonics of each note</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Shapes"></picture><br><b>Shapes</b><br>Each note is born, holds and dissolves as a solid</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Note river"></picture><br><b>Note river</b><br>The notes arrive at the line of now</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b>Aurora</b><br>Curtains of light in the colour of the chord</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Shapes"></picture><br><b><sub>Shapes</sub></b><br><sub>Each note is born, holds and dissolves as a solid</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Note river"></picture><br><b><sub>Note river</sub></b><br><sub>The notes arrive at the line of now</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b><sub>Aurora</sub></b><br><sub>Curtains of light in the colour of the chord</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunes"></picture><br><b>Dunes</b><br>The spectrum becomes sand blown by the rhythm</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constellation"></picture><br><b>Constellation</b><br>The melody links stars and leaves a portrait of the song</td>
-<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fireworks"></picture><br><b>Fireworks</b><br>A firework for each note</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunes"></picture><br><b><sub>Dunes</sub></b><br><sub>The spectrum becomes sand blown by the rhythm</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constellation"></picture><br><b><sub>Constellation</sub></b><br><sub>The melody links stars and leaves a portrait of the song</sub></td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fireworks"></picture><br><b><sub>Fireworks</sub></b><br><sub>A firework for each note</sub></td>
 </tr>
 </table>
 <!-- /efeitos -->
@@ -420,7 +420,7 @@ You need Linux, JDK 21 (in `JAVA_HOME`), Clang 20 or newer, `ffmpeg` and the And
 git clone https://github.com/DanielFreitasDev/ressoa.git
 cd ressoa
 echo "sdk.dir=$ANDROID_HOME" > local.properties
-tools/motor.sh                  # builds the sound engine on the computer and runs its tests
+tools/motor.sh                  # builds the sound engine and runs its tests
 tools/g.sh :app:assembleDebug   # makes app/build/outputs/apk/debug/app-debug.apk
 tools/testes.sh                 # every test: engine, Kotlin and screenshots
 ```
@@ -437,18 +437,19 @@ tools/estudio.sh wav fur-elise INSTRUMENTS fur-elise.wav
 ## How it works inside
 
 ```mermaid
-flowchart LR
-  ui["Screens<br>Compose"] -->|lock-free queue| engine
-  theory["Music theory<br>score, composer"] --> ui
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 28, "padding": 10}}}%%
+flowchart TB
+  theory["Music theory<br>score and composer"] --> ui["Compose<br>screens"]
   data[("Database and<br>preferences")] <--> ui
-  subgraph engine["Sound engine in C++20"]
+  ui -->|lock-free queue| engine
+  subgraph engine["C++20 sound engine"]
     direction LR
-    seq["Sequencer"] --> voices["64 voices"] --> mixer["Mixer<br>and effects"] --> lim["Limiter<br>−1 dBTP"]
+    seq["Sequencer"] --> voices["64<br>voices"] --> mixer["Mix and<br>effects"] --> lim["Limiter<br>−1 dBTP"]
   end
-  engine --> out["Oboe / AAudio"]
+  engine -->|finished sound| out["Oboe<br>AAudio"]
+  engine -->|bass| buzz["Vibration"]
   engine -->|history of sound<br>and notes| stage["Stage<br>OpenGL ES and AGSL"]
-  engine -->|bass| haptics["Vibration"]
-  out -->|instant being<br>heard| stage
+  out -->|instant<br>being heard| stage
 ```
 
 | Module | What it does |
