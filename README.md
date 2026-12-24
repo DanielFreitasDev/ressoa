@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/imagens/capa.webp" alt="Ressoa: grãos de areia desenhando a figura de um som em uma placa de metal" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/capa-escuro.webp">
+    <img src="docs/imagens/capa-claro.webp" alt="Ressoa: grãos de areia desenhando a figura de um som em uma placa de metal" width="100%">
+  </picture>
 </p>
 
 <p align="center"><b>O Ressoa transforma frequências em notas, notas em música e cada som em matéria que se mexe.</b></p>
@@ -13,12 +16,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagens/placa.webp" alt="A areia da placa se rearrumando enquanto a frequência sobe" width="320">
+  <a href="https://github.com/DanielFreitasDev/ressoa/releases/latest"><img src="https://img.shields.io/github/v/release/DanielFreitasDev/ressoa?style=flat-square&label=versão&labelColor=17181b&color=d9a441" alt="Versão"></a>
+  <a href="https://github.com/DanielFreitasDev/ressoa/actions/workflows/testes.yml"><img src="https://img.shields.io/github/actions/workflow/status/DanielFreitasDev/ressoa/testes.yml?branch=main&style=flat-square&label=testes&labelColor=17181b" alt="Testes"></a>
+  <img src="https://img.shields.io/badge/Android-13%2B-8a93a0?style=flat-square&labelColor=17181b" alt="Android 13+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licença-MIT-8a93a0?style=flat-square&labelColor=17181b" alt="Licença MIT"></a>
+</p>
+
+<p align="center">
+  <img src="docs/imagens/em-movimento.webp" alt="Três celulares com o app em movimento: uma frequência subindo, uma música tocando e a tela de brincar" width="100%">
 </p>
 
 Quando uma placa de metal vibra, a areia espalhada em cima dela corre para as linhas que ficam paradas e forma um desenho. Cada frequência
 tem o seu: são as figuras de Chladni. O app inteiro nasce dessa imagem. Você escolhe 60 Hz, a areia se arruma na figura daquele som, e a
 cor que aparece é a da nota mais próxima.
+
+<p align="center">
+  <img src="docs/imagens/placa.webp" alt="A areia da placa se rearrumando enquanto a frequência sobe" width="320">
+</p>
 
 É um app Android para ouvir, ver e sentir o som, sozinho ou com criança. Funciona inteiro sem internet, e nem pede essa permissão. Não tem
 conta, anúncio nem rastreamento.
@@ -50,7 +64,8 @@ conta, anúncio nem rastreamento.
 
 ### Músicas
 
-- 162 músicas programadas nota por nota: 112 conhecidas, 30 eletrônicas originais e 20 clássicos em versão eletrônica. Nenhuma gravação pronta.
+- 162 músicas programadas nota por nota: 112 conhecidas, 30 eletrônicas originais e 20 clássicos em versão eletrônica. Nenhuma gravação
+  pronta.
 - Seis roupagens para qualquer uma: Instrumentos, Ondas puras, 8-bit, Caixinha de música, Eletrônica e Treme-caixa.
 - Velocidade de 50% a 200%, tom de −12 a +12, repetir um trecho, calar camadas, criar uma variação e tocar junto com as teclas que acendem.
 - Continua com a tela apagada, com controles na tela bloqueada e nos botões da caixinha.
@@ -75,14 +90,55 @@ Configurações rápidas e uma opção para reduzir os efeitos.
 ## Galeria
 
 <!-- galeria -->
+**Frequência**
+
+<p align="center"><img src="docs/imagens/galeria/frequencia.webp" alt="Quatro telas do app: Frequência" width="100%"></p>
+
+**Notas**
+
+<p align="center"><img src="docs/imagens/galeria/notas.webp" alt="Quatro telas do app: Notas" width="100%"></p>
+
+**Criar**
+
+<p align="center"><img src="docs/imagens/galeria/criar.webp" alt="Quatro telas do app: Criar" width="100%"></p>
+
+**Músicas**
+
+<p align="center"><img src="docs/imagens/galeria/musicas.webp" alt="Quatro telas do app: Músicas" width="100%"></p>
+
+**Brincar, efeitos e compartilhar**
+
+<p align="center"><img src="docs/imagens/galeria/resto.webp" alt="Quatro telas do app: Brincar, efeitos e compartilhar" width="100%"></p>
 <!-- /galeria -->
 
 ## Os 12 efeitos
 
-Tudo o que se mexe é movido pelo som de verdade. Com o som parado, a areia assenta e nada continua dançando. No modo automático, o app escolhe
-o efeito pela música e pela seção; você também pode escolher um e travar.
+Tudo o que se mexe é movido pelo som de verdade. Com o som parado, a areia assenta e nada continua dançando. No modo automático, o app
+escolhe o efeito pela música e pela seção; você também pode escolher um e travar.
 
 <!-- efeitos -->
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Placa"></picture><br><b>Placa</b><br>Grãos que correm para as linhas paradas da figura do som</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Osciloscópio"></picture><br><b>Osciloscópio</b><br>A onda real, com um rastro que some aos poucos</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Água"></picture><br><b>Água</b><br>Anéis que se cruzam, mais juntos no agudo</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Alto-falante"></picture><br><b>Alto-falante</b><br>O cone em câmera lenta, com a poeira pulando no grave</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b>Lissajous</b><br>A figura que duas notas formam juntas</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Cordas"></picture><br><b>Cordas</b><br>Cordas vibrando com os harmônicos de cada nota</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Formas"></picture><br><b>Formas</b><br>Cada nota nasce, sustenta e se dissolve como um sólido</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Rio de notas"></picture><br><b>Rio de notas</b><br>As notas chegam até a linha do agora</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b>Aurora</b><br>Cortinas de luz com a cor do acorde</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunas"></picture><br><b>Dunas</b><br>O espectro vira areia soprada pelo ritmo</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constelação"></picture><br><b>Constelação</b><br>A melodia liga estrelas e deixa um retrato da música</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fogos"></picture><br><b>Fogos</b><br>Um fogo de artifício para cada nota</td>
+</tr>
+</table>
 <!-- /efeitos -->
 
 ## As músicas
@@ -324,7 +380,7 @@ O app precisa de Android 13 ou mais novo, em celular de 64 bits.
 
 ### Pelo APK
 
-1. Baixe `ressoa-v1.0.0.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Baixe `ressoa-v0.9.0.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Abra o arquivo no celular e aceite instalar por essa fonte quando o Android perguntar.
 
 Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que está na página da versão.
@@ -335,7 +391,7 @@ Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que est
 2. Conecte o cabo, aceite o computador na tela do celular e rode:
 
 ```sh
-adb install ressoa-v1.0.0.apk
+adb install ressoa-v0.9.0.apk
 ```
 
 ### Em celular Galaxy
@@ -349,7 +405,8 @@ privacidade > Bloqueador automático, instale e **ligue de novo**.
 O Ressoa não foi registrado no programa de verificação de desenvolvedores do Android. Pela
 [documentação oficial](https://developer.android.com/developer-verification/guides), conferida em 23/12/2026:
 
-- **Hoje** nada muda para quem baixa daqui. A exigência, que começou em 30/09/2026 no Brasil, vale para apps das lojas participantes.
+- **Hoje** nada muda para quem baixa daqui. A exigência, que começou em 30/09/2026 no Brasil, na Indonésia, em Singapura e na Tailândia,
+  vale para apps das lojas participantes.
 - **Em 2027** ela passa a valer para todos os apps. Instalar o APK vai pedir o "fluxo avançado", feito uma vez só: ligar o modo do
   desenvolvedor, reiniciar, esperar 24 horas e confirmar com a digital ou o PIN.
 - **Pelo cabo**, com `adb install`, continua como hoje.
@@ -367,6 +424,8 @@ tools/motor.sh                  # compila o motor de som no computador e roda os
 tools/g.sh :app:assembleDebug   # gera app/build/outputs/apk/debug/app-debug.apk
 tools/testes.sh                 # todos os testes: motor, Kotlin e capturas de tela
 ```
+
+Os testes de imagem desenham na placa de vídeo. Sem uma, como nas máquinas do GitHub, os dez grupos mais longos são pulados com aviso.
 
 O mesmo motor em C++ roda no celular e no Linux. Por isso dá para tocar, medir e exportar qualquer música sem celular:
 
@@ -409,6 +468,22 @@ As escolhas do projeto e os motivos estão em [docs/DECISOES.md](docs/DECISOES.m
 ## Resultados dos testes
 
 <!-- resultados -->
+Medido em 24/12/2026 em um computador (Ryzen 5 4600G, RTX 3060) e no emulador do Android 17 que roda nele. **Nenhum celular de verdade
+rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não estava conectado. É por isso que esta versão é a 0.9.0.
+
+| O quê | Meta | Medido |
+|---|---|---|
+| Altura do som | erro de até 0,01 Hz | menos de 0,000001 Hz, de 20 a 10.000 Hz |
+| 60 Hz, da tela até a saída de som | 60 Hz ±0,1 | 60,0000 Hz, no emulador |
+| Pureza do seno (distorção mais ruído) | −100 dB ou melhor | −145 dB no pior caso |
+| Estalos ao ligar, soltar, trocar e pausar | abaixo de −80 dBFS | −82,7 dBFS no pior caso |
+| Volume das 162 músicas, em 6 roupagens | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,0 dBTP |
+| Músicas compostas pelo app | 200 dentro das regras | 3.762 em 48 estilos, nenhuma fora |
+| Clarões por segundo | até 3 | até 2, no efeito mais agitado |
+| Testes automáticos | todos passam | 1.168 em Kotlin e 139 em C++ |
+
+Falta medir, e é o que separa esta versão da 1.0.0: fluidez, tempo de abertura e memória; duas horas tocando sem parar; 100 mil toques ao
+acaso; ligação no meio da música; e a Caixinha com uma caixa de som de verdade.
 <!-- /resultados -->
 
 A tabela completa, com o método de cada medida, está em [docs/RESULTADOS.md](docs/RESULTADOS.md).
@@ -416,15 +491,16 @@ A tabela completa, com o método de cada medida, está em [docs/RESULTADOS.md](d
 ## Cuidados
 
 - **Volume.** Comece baixo. Um som puro cansa o ouvido antes de parecer alto, e fone de ouvido pede ainda mais cuidado.
-- **Criança.** Ela escuta agudos que o adulto já não percebe: um som de 15 kHz que parece mudo para você pode incomodar. Acima de 12 kHz o app
-  baixa o volume e avisa. Em Brincar, o volume tem um teto que você ajusta.
-- **Caixa de som.** Grave forte abaixo do que a caixa alcança só força o alto-falante. O app começa baixo, sobe em rampa, reduz e avisa. Se a
-  caixa chiar ou bater, abaixe o volume.
+- **Criança.** Ela escuta agudos que o adulto já não percebe: um som de 15 kHz que parece mudo para você pode incomodar. Acima de 12 kHz o
+  app baixa o volume e avisa. Em Brincar, o volume tem um teto que você ajusta.
+- **Caixa de som.** Grave forte abaixo do que a caixa alcança só força o alto-falante. O app começa baixo, sobe em rampa, reduz e avisa.
+  Se a caixa chiar ou bater, abaixe o volume.
 
 O Ressoa é um brinquedo musical. Nada nele trata, cura ou previne coisa alguma.
 
 ## Créditos
 
-De onde veio cada som, partitura, fonte e biblioteca, com autor, licença e endereço: [docs/CREDITOS.md](docs/CREDITOS.md) e a tela Créditos do app.
+De onde veio cada som, partitura, fonte e biblioteca, com autor, licença e endereço: [docs/CREDITOS.md](docs/CREDITOS.md) e a tela
+Créditos do app.
 
 O código é livre, sob a [licença MIT](LICENSE).

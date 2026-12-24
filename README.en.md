@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/imagens/capa.webp" alt="Ressoa: grains of sand drawing the figure of a sound on a metal plate" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/capa-escuro.webp">
+    <img src="docs/imagens/capa-claro.webp" alt="Ressoa: grains of sand drawing the figure of a sound on a metal plate" width="100%">
+  </picture>
 </p>
 
 <p align="center"><b>Ressoa turns frequencies into notes, notes into music and every sound into moving matter.</b></p>
@@ -13,12 +16,23 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagens/placa.webp" alt="Sand on the plate rearranging itself as the frequency rises" width="320">
+  <a href="https://github.com/DanielFreitasDev/ressoa/releases/latest"><img src="https://img.shields.io/github/v/release/DanielFreitasDev/ressoa?style=flat-square&label=version&labelColor=17181b&color=d9a441" alt="Version"></a>
+  <a href="https://github.com/DanielFreitasDev/ressoa/actions/workflows/testes.yml"><img src="https://img.shields.io/github/actions/workflow/status/DanielFreitasDev/ressoa/testes.yml?branch=main&style=flat-square&label=tests&labelColor=17181b" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Android-13%2B-8a93a0?style=flat-square&labelColor=17181b" alt="Android 13+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-8a93a0?style=flat-square&labelColor=17181b" alt="Licence MIT"></a>
+</p>
+
+<p align="center">
+  <img src="docs/imagens/em-movimento.webp" alt="Three phones running the app: a rising frequency, a song playing and the play screen" width="100%">
 </p>
 
 When a metal plate vibrates, the sand scattered on it runs to the lines that stand still and forms a drawing. Every frequency has its own:
 these are the Chladni figures. The whole app grows from that image. Pick 60 Hz, the sand settles into the figure of that sound, and the
 colour that shows up is the colour of the nearest note.
+
+<p align="center">
+  <img src="docs/imagens/placa.webp" alt="Sand on the plate rearranging itself as the frequency rises" width="320">
+</p>
 
 It is an Android app to hear, see and feel sound, alone or with a child. All of it works offline, and it does not even ask for internet
 permission. No account, no ads, no tracking.
@@ -76,6 +90,25 @@ widget, a Quick Settings button and an option to reduce effects.
 ## Gallery
 
 <!-- galeria -->
+**Frequency**
+
+<p align="center"><img src="docs/imagens/galeria/frequencia.webp" alt="Four screens of the app: Frequency" width="100%"></p>
+
+**Notes**
+
+<p align="center"><img src="docs/imagens/galeria/notas.webp" alt="Four screens of the app: Notes" width="100%"></p>
+
+**Create**
+
+<p align="center"><img src="docs/imagens/galeria/criar.webp" alt="Four screens of the app: Create" width="100%"></p>
+
+**Songs**
+
+<p align="center"><img src="docs/imagens/galeria/musicas.webp" alt="Four screens of the app: Songs" width="100%"></p>
+
+**Play, effects and sharing**
+
+<p align="center"><img src="docs/imagens/galeria/resto.webp" alt="Four screens of the app: Play, effects and sharing" width="100%"></p>
 <!-- /galeria -->
 
 ## The 12 effects
@@ -84,6 +117,28 @@ Everything that moves is driven by the actual sound. When it stops, the sand set
 picks the effect from the song and the section; you can also choose one and lock it.
 
 <!-- efeitos -->
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/plate-escuro.webp"><img src="docs/imagens/efeitos/plate-claro.webp" alt="Plate"></picture><br><b>Plate</b><br>Grains that run to the still lines of the sound's figure</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/scope-escuro.webp"><img src="docs/imagens/efeitos/scope-claro.webp" alt="Oscilloscope"></picture><br><b>Oscilloscope</b><br>The real wave, with a trail that slowly fades</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/water-escuro.webp"><img src="docs/imagens/efeitos/water-claro.webp" alt="Water"></picture><br><b>Water</b><br>Rings that cross each other, closer together in the treble</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/speaker-escuro.webp"><img src="docs/imagens/efeitos/speaker-claro.webp" alt="Speaker"></picture><br><b>Speaker</b><br>The cone in slow motion, with dust jumping on the bass</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/lissajous-escuro.webp"><img src="docs/imagens/efeitos/lissajous-claro.webp" alt="Lissajous"></picture><br><b>Lissajous</b><br>The figure two notes draw together</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/strings-escuro.webp"><img src="docs/imagens/efeitos/strings-claro.webp" alt="Strings"></picture><br><b>Strings</b><br>Strings vibrating with the harmonics of each note</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/shapes-escuro.webp"><img src="docs/imagens/efeitos/shapes-claro.webp" alt="Shapes"></picture><br><b>Shapes</b><br>Each note is born, holds and dissolves as a solid</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/river-escuro.webp"><img src="docs/imagens/efeitos/river-claro.webp" alt="Note river"></picture><br><b>Note river</b><br>The notes arrive at the line of now</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/aurora-escuro.webp"><img src="docs/imagens/efeitos/aurora-claro.webp" alt="Aurora"></picture><br><b>Aurora</b><br>Curtains of light in the colour of the chord</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/dunes-escuro.webp"><img src="docs/imagens/efeitos/dunes-claro.webp" alt="Dunes"></picture><br><b>Dunes</b><br>The spectrum becomes sand blown by the rhythm</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/constellation-escuro.webp"><img src="docs/imagens/efeitos/constellation-claro.webp" alt="Constellation"></picture><br><b>Constellation</b><br>The melody links stars and leaves a portrait of the song</td>
+<td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/efeitos/fireworks-escuro.webp"><img src="docs/imagens/efeitos/fireworks-claro.webp" alt="Fireworks"></picture><br><b>Fireworks</b><br>A firework for each note</td>
+</tr>
+</table>
 <!-- /efeitos -->
 
 ## The songs
@@ -325,7 +380,7 @@ The app needs Android 13 or newer on a 64-bit phone.
 
 ### From the APK
 
-1. Download `ressoa-v1.0.0.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Download `ressoa-v0.9.0.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Open the file on the phone and allow installs from that source when Android asks.
 
 To check that the file arrived whole, compare its SHA-256 with the one on the release page.
@@ -336,7 +391,7 @@ To check that the file arrived whole, compare its SHA-256 with the one on the re
 2. Plug in the cable, accept the computer on the phone screen and run:
 
 ```sh
-adb install ressoa-v1.0.0.apk
+adb install ressoa-v0.9.0.apk
 ```
 
 ### On a Galaxy phone
@@ -369,6 +424,8 @@ tools/motor.sh                  # builds the sound engine on the computer and ru
 tools/g.sh :app:assembleDebug   # makes app/build/outputs/apk/debug/app-debug.apk
 tools/testes.sh                 # every test: engine, Kotlin and screenshots
 ```
+
+The image tests draw on the graphics card. Without one, as on GitHub's machines, the ten longest groups are skipped with a notice.
 
 The same C++ engine runs on the phone and on Linux, so any song can be played, measured and exported without a phone:
 
@@ -412,6 +469,22 @@ Portuguese.
 ## Test results
 
 <!-- resultados -->
+Measured on 24 December 2026 on a computer (Ryzen 5 4600G, RTX 3060) and on the Android 17 emulator running on it. **No real phone has run
+the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That is why this version is 0.9.0.
+
+| What | Goal | Measured |
+|---|---|---|
+| Pitch | within 0.01 Hz | within 0.000001 Hz, from 20 to 10,000 Hz |
+| 60 Hz, from the screen to the sound output | 60 Hz ±0.1 | 60.0000 Hz, on the emulator |
+| Sine purity (distortion plus noise) | −100 dB or better | −145 dB at worst |
+| Clicks when starting, releasing, switching and pausing | below −80 dBFS | −82.7 dBFS at worst |
+| Loudness of the 162 songs, in 6 skins | −16 LUFS ±1, peak up to −1 dBTP | −16.2 to −16.0 LUFS, peak up to −1.0 dBTP |
+| Songs composed by the app | 200 within the rules | 3,762 in 48 styles, none outside |
+| Flashes per second | up to 3 | up to 2, in the busiest effect |
+| Automated tests | all pass | 1,168 in Kotlin and 139 in C++ |
+
+Still to be measured, and what separates this version from 1.0.0: smoothness, opening time and memory; two hours playing non-stop; 100
+thousand random touches; a phone call in the middle of a song; and the Speaker area with a real speaker.
 <!-- /resultados -->
 
 The full table, with the method behind each measurement, is in [docs/RESULTADOS.md](docs/RESULTADOS.md) (in Portuguese).
@@ -419,10 +492,10 @@ The full table, with the method behind each measurement, is in [docs/RESULTADOS.
 ## Take care
 
 - **Volume.** Start low. A pure tone tires the ear before it seems loud, and headphones call for even more care.
-- **Children.** They hear high pitches that adults no longer notice: a 15 kHz tone that seems silent to you may bother them. Above 12 kHz the
-  app lowers the volume and warns you. In Play, the volume has a ceiling that you set.
-- **Speakers.** Strong bass below what the speaker can reach only strains the driver. The app starts low, ramps up, reduces and warns. If the
-  speaker rattles or knocks, turn it down.
+- **Children.** They hear high pitches that adults no longer notice: a 15 kHz tone that seems silent to you may bother them. Above 12 kHz
+  the app lowers the volume and warns you. In Play, the volume has a ceiling that you set.
+- **Speakers.** Strong bass below what the speaker can reach only strains the driver. The app starts low, ramps up, reduces and warns. If
+  the speaker rattles or knocks, turn it down.
 
 Ressoa is a musical toy. Nothing in it treats, cures or prevents anything.
 
