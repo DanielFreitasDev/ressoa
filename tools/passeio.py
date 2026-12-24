@@ -343,6 +343,7 @@ def _():
 def _():
     area("Criar")
     time.sleep(5.0)
+    toca("Camadas", pausa=1.5)
     toca("Editar", pausa=2.5)
     toca("Tocar", pausa=5.0)
 
@@ -506,6 +507,8 @@ def main() -> int:
     temas = [t for t in ("escuro", "claro") if f"--{t}" in sys.argv] or ["escuro", "claro"]
     escolhidas = [n for n in PARADAS if not pedidos or any(n.startswith(p) for p in pedidos)]
     faltas = []
+    # Na primeira tela cheia, o Android explica como sair dela, por cima do app. A explicação não faz parte das fotos.
+    sh("settings put secure immersive_mode_confirmations confirmed")
     if "--limpo" in sys.argv:
         sh(f"pm clear {APP}")
         sh(f"cmd locale set-app-locales {APP} --locales pt-BR")
