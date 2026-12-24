@@ -53,6 +53,8 @@ class EffectDirector {
                 return next.effect
             }
         }
+        // Um toque de dois segundos não pode passar metade dele chegando.
+        cut = scenes.size == 1 && scenes[0].cut
         return scenes[at].effect
     }
 
@@ -130,7 +132,7 @@ class EffectDirector {
             // Quatro notas gravadas ou um toque de mensagem acabam antes de o retrato se completar: uma cena só, do começo ao fim.
             if (end < PORTRAIT) {
                 val effect = if (score.melody.isEmpty()) EffectId.SHAPES else BRIEF[seed % BRIEF.size]
-                return listOf(Scene(0, effect, false))
+                return listOf(Scene(0, effect, true))
             }
             val bars = map.barStarts(score.lengthTicks)
             // Onde as cenas podem começar: nas seções e, dentro de uma seção longa, no compasso que a divide em partes parecidas.
