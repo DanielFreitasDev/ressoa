@@ -546,7 +546,7 @@ class Arranjo:
     def anota_volumes(self) -> None:
         """Guarda o volume escrito no script, de onde a próxima mistura parte: assim ela dá sempre o mesmo resultado."""
         antigas = MISTURAS.get(self.id, {})
-        MISTURAS[self.id] = {f.nome: [f.som.get("gainDb", 0.0), antigas.get(f.nome, (0, 0.0))[1]] for f in self.faixas}
+        MISTURAS[self.id] = {f.nome: [float(f.som.get("gainDb", 0.0)), antigas.get(f.nome, (0, 0.0))[1]] for f in self.faixas}
 
     def salva(self) -> pathlib.Path:
         self.anota_volumes()
