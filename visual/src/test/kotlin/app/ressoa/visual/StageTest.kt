@@ -155,6 +155,11 @@ class StageTest {
         assertEquals(space.y(308f), space.covered[3], "e desce até a mesma linha, sem degrau")
         assertEquals(space.x(660f), space.covered[4], "os atalhos não mudam")
         assertEquals(space.y(308f), space.covered[7])
+        // Em Criar o palco é mais baixo, e a unidade de um objeto como as Cordas é menor. O vão é o mesmo.
+        settings.focus[3] = 1100f
+        space.fit(settings, 1440, 3120, bleeds = false)
+        assertEquals(space.covered[6], space.covered[2])
+        assertEquals(space.y(308f), space.covered[3])
         // Com o teclado aberto, o palco fica baixo: o espaço entre o título e o painel é ele, e não um vão.
         settings.focus[3] = 520f
         settings.covered[2][1] = 520f

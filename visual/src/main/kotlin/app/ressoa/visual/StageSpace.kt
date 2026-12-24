@@ -102,10 +102,13 @@ class StageSpace {
      * Um vão estreito entre duas áreas da mesma borda viraria um cano, com a areia subindo entre o título e os atalhos. A mais rasa
      * passa a cobri-lo e segue por baixo da outra. Quando as duas têm quase a mesma altura, ela também desce até a linha da outra: um
      * degrau de poucos pixels dobraria a duna em uma ponta. Só vale fora da área livre: ali, o vão é o próprio palco.
+     *
+     * A medida é a da tela: a unidade encolhe em um palco baixo, e o vão entre os textos continua do mesmo tamanho.
      */
     private fun closeGaps() {
-        val narrow = unit * NARROW
-        val even = unit * EVEN
+        val reach = min(width, height) / 2f
+        val narrow = reach * NARROW
+        val even = reach * EVEN
         for (i in 0 until coveredCount) {
             val a = joined[i]
             for (k in 0 until coveredCount) {
@@ -147,10 +150,10 @@ class StageSpace {
         /** Folga, em pixels, para duas áreas contarem como encostadas. */
         const val SEAM = 24f
 
-        /** Um vão até esta largura, em unidades do palco, não é lugar de areia. */
+        /** Um vão até esta largura não é lugar de areia. Em metades do lado menor da tela, como [EVEN]. */
         const val NARROW = 0.6f
 
-        /** Diferença de altura, em unidades do palco, até a qual duas áreas vizinhas terminam na mesma linha. */
+        /** Diferença de altura até a qual duas áreas vizinhas terminam na mesma linha. */
         const val EVEN = 0.12f
     }
 }
