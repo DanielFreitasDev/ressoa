@@ -72,12 +72,22 @@ object StageVersions {
             ) + fx("fx-siren", "fx-impact", "fx-downlifter", gain = -10f)
         },
         voices = listOf(
+            // Os acordes da orquestra que respondem a cada golpe final.
+            quote("supersaw", ". | . | . | . | . | . | . | _ tutti | .", own = mapOf("tutti" to listOf(bars(74, 77))), track = 4,
+                gain = -0.5f, lowCut = 250f),
             // Os pés dos trolls: só as colcheias da cabeça do tema, uma oitava abaixo.
             motif("string-pluck", "..11 .... 11 .... 1111 11 ..11 11 ..", Cell("grave", 0, 16), center = 52, gain = -7f, gate = 1.0),
         ),
         factPt = "Grieg dizia não suportar ouvir esta peça, que para ele cheirava a esterco de vaca.",
         factEn = "Grieg said he could not bear to hear this piece, which to him reeked of cowpats.",
         mood = Mood.RESTLESS,
+        // Nos golpes a melodia dá só duas notas por compasso: quem segura o fim da corrida é o acompanhamento.
+        rides = listOf(
+            Ride(Role.MELODY, "lead-sharp", 97..100, -1.3f), Ride(Role.DRUMS, Kit.TECHNO.id, 101..104, 3.9f, 4.9f),
+            Ride(Role.BASS, "bass-gallop", 101..104, 3.9f, 4.9f), Ride(Role.DRUMS, Kit.TR909.id, 101..104, 4f),
+            Ride(Role.ARPEGGIO, "square", 101..104, 7f), Ride(Role.COUNTER, "string-pluck", 101..104, 7f),
+            Ride(Role.COUNTER, "lead-hoover", 101..104, 3f),
+        ),
     )
 
     // O tema entra na velocidade dele: só o andamento é que passa de 82 para 126. A escalada da segunda parte serve de subida.

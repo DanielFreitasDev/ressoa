@@ -15,6 +15,9 @@ import kotlin.math.roundToInt
 /** Quanto um trecho toca abaixo do volume da faixa, em dB, no começo e no fim dele. */
 class Level(val from: Float, val to: Float = from)
 
+/** Retoque no volume de uma camada em alguns compassos, contados a partir de 1: quanto somar no começo e no fim deles, em dB. */
+class Ride(val role: Role, val timbre: String, val bars: IntRange, val from: Float, val to: Float = from)
+
 /**
  * O acabamento das originais: o baixo que se arrasta, o volume de cada trecho e a mistura medida, como nas versões. O arranjador já
  * recolhe a pausa e segura o que vem antes do segundo drop; aqui a parte A e a subida recuam mais, para o primeiro drop também crescer.
@@ -64,6 +67,24 @@ object Finish {
             },
         )
     }
+
+    /** Soma os retoques de volume que valem só em alguns compassos. */
+    fun ride(track: Track, rides: List<Ride>): Track = rides.filter { it.role == track.role && it.timbre == track.timbre }
+        .fold(track) { t, ride ->
+            val start = (ride.bars.first - 1) * BAR
+            val end = ride.bars.last * BAR
+            t.copy(
+                automation = t.automation.map { lane ->
+                    if (lane.target != AutomationTarget.GAIN_DB) return@map lane
+                    val edges = listOf(start - 1, start, end - 1, end).filter { it >= 0 }
+                    val points = (lane.points.map { it.tick } + edges).distinct().sorted().map { tick ->
+                        val extra = if (tick in start until end) ride.from + (ride.to - ride.from) * (tick - start) / (end - start) else 0f
+                        AutomationPoint(tick, ((lane.at(tick) + extra) * 10).roundToInt() / 10f)
+                    }
+                    lane.copy(points = points)
+                },
+            )
+        }
 
     private fun AutomationLane.at(tick: Int): Float {
         val after = points.firstOrNull { it.tick >= tick } ?: return points.last().value

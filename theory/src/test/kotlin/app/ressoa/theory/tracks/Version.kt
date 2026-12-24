@@ -63,6 +63,8 @@ class Version(
     master: MasterSound = base.master,
     /** Volumes que esta versão quer diferentes de [LEVELS], por função de trecho. */
     private val levels: Map<SectionKind, Level> = emptyMap(),
+    /** Retoques de volume depois da mistura. */
+    private val rides: List<Ride> = emptyList(),
     /** Andamento no fim, quando a música acelera. */
     private val lastBpm: Int = bpm,
     /** Nome do estilo na tela, quando ele não está entre os do Compor. */
@@ -92,7 +94,8 @@ class Version(
             composer = source.song.composer, year = source.song.year,
         )
         // A mistura sai da medida, como nas músicas do catálogo; o volume total mora em `volumes.json`.
-        return AutoMix.mix(shaped, Places.CLUB, filters = false).copy(master = shaped.master)
+        val mixed = AutoMix.mix(shaped, Places.CLUB, filters = false)
+        return mixed.copy(tracks = mixed.tracks.map { Finish.ride(it, rides) }, master = shaped.master)
     }
 
     /**
