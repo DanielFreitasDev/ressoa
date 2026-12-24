@@ -11,6 +11,7 @@ import app.ressoa.engine.ToneSettings
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.compose.Mood
+import app.ressoa.theory.skins.Skin
 import app.ressoa.visual.EffectId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -65,6 +66,22 @@ data class NoteStand(
     val tape: String? = null,
 )
 
+/** A música que estava aberta em Músicas e como ela tocava. Na próxima abertura ela volta parada, no mesmo ponto. */
+@Serializable
+data class SongStand(
+    /** O nome da aba de onde a fila saiu. */
+    val shelf: String = "CLASSICAL",
+    /** O id no catálogo ou, na aba do celular, o endereço do arquivo. */
+    val song: String? = null,
+    /** Em tiques, na música em notas; em segundos, no arquivo. */
+    val place: Double = 0.0,
+    /** O nome da ordem da fila. */
+    val order: String = "LIST",
+    val skin: Skin = Skin.INSTRUMENTS,
+    val speed: Double = 1.0,
+    val transpose: Int = 0,
+)
+
 data class Settings(
     val theme: ThemeSetting = ThemeSetting.SYSTEM,
     val reduceEffects: Boolean = false,
@@ -86,6 +103,7 @@ data class Settings(
     val lastArea: AppArea = AppArea.FREQUENCY,
     val bench: Bench = Bench(),
     val noteStand: NoteStand = NoteStand(),
+    val songStand: SongStand = SongStand(),
 )
 
 class Preferences internal constructor(private val store: DataStore<Stored>) {
@@ -136,6 +154,8 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             bench = decode(BENCH, Bench.serializer()) ?: default.bench,
             noteStand = decode(NOTE_STAND, NoteStand.serializer())?.takeIf { it.snap in 0f..1f && it.bpm in 40..240 && it.roll in 1..12 }
                 ?: default.noteStand,
+            songStand = decode(SONG_STAND, SongStand.serializer())
+                ?.takeIf { it.place >= 0 && it.speed in 0.5..2.0 && it.transpose in -12..12 } ?: default.songStand,
         )
     }
 
@@ -157,6 +177,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[LAST_AREA] = value.lastArea.name
         out[BENCH] = json.encodeToString(Bench.serializer(), value.bench)
         out[NOTE_STAND] = json.encodeToString(NoteStand.serializer(), value.noteStand)
+        out[SONG_STAND] = json.encodeToString(SongStand.serializer(), value.songStand)
     }
 
     private fun ToneSettings.playable(): Boolean = voices.size in 1..ToneSettings.MAX_VOICES &&
@@ -185,5 +206,6 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val LAST_AREA = stringPreferencesKey("last_area")
         val BENCH = stringPreferencesKey("bench")
         val NOTE_STAND = stringPreferencesKey("note_stand")
+        val SONG_STAND = stringPreferencesKey("song_stand")
     }
 }

@@ -402,3 +402,8 @@ A lista de modelos tem 59 caixinhas, e a do meio alcança 60 Hz. Esse é o limit
 pessoa achar o ponto ou digitar o número da embalagem, e as telas dizem que ainda é um palpite. O Bluetooth clássico apresenta fone e
 caixinha do mesmo jeito. O fone, que alcança o grave inteiro, é reconhecido pelo nome ("Buds", "Pods", "Fone") e fica sem limite.
 Com a proteção desligada, o grave das músicas também sai inteiro.
+
+## D94. Músicas volta onde parou, e parada
+O app guarda a aba, a música, o ponto, a ordem da fila, a roupagem, a velocidade e o tom. A música volta parada, e só quando a área Músicas
+aparece, para não pesar na abertura do app. Se o Android já encerrou o app, o botão de tocar da caixinha traz a mesma música do disco e
+segue do ponto guardado. Variação, camadas caladas e trecho em repetição não voltam: são um jeito de ouvir daquele momento.

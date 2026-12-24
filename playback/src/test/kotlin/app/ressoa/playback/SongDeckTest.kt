@@ -27,6 +27,7 @@ import org.robolectric.shadows.ShadowLooper
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -296,6 +297,27 @@ class SongDeckTest {
         pass(0.5)
         assertEquals(left + 1.0, deck.position(), 0.2)
         assertEquals(7.0, other.position(), 0.15)
+    }
+
+    @Test
+    fun `a musica da ultima vez abre parada no mesmo ponto e segue dali`() {
+        deck.setSkin(Skin.CHIPTUNE)
+        deck.setSpeed(0.5)
+        deck.open(listOf(song("a", bars = 8)).map { s -> Cue(s.id, s.title, s.composer) { s } }, 0, play = false, tick = bar * 3.0)
+        ready("a")
+        assertFalse(deck.playing.value)
+        assertEquals(6.0, deck.position(), 0.01)
+        assertEquals(0f, hub.engine.render(4_800).maxOf(::abs))
+
+        deck.toggle()
+        pass(1.0)
+        assertEquals(6.5, deck.position(), 0.15)
+        assertEquals(0.5, deck.transport.value.speed)
+        assertEquals(Skin.CHIPTUNE, deck.state.value.skin)
+        deck.next()
+        ready("a")
+        pass(0.1)
+        assertTrue(deck.position() < 0.5, "a próxima começa do começo")
     }
 
     @Test

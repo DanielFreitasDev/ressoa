@@ -156,11 +156,11 @@ class SongDeck(
         }
     }
 
-    /** Põe [cues] na fila e abre a de número [index]. */
-    fun open(cues: List<Cue>, index: Int, play: Boolean = true) {
+    /** Põe [cues] na fila e abre a de número [index] no ponto [tick]. */
+    fun open(cues: List<Cue>, index: Int, play: Boolean = true, tick: Double = 0.0) {
         queue.open(cues, index)
         heading = 0
-        load(play)
+        load(play, tick = tick)
     }
 
     /** Toca uma música que já está na memória, como a que acabou de ser composta. */
@@ -317,14 +317,14 @@ class SongDeck(
         look()
     }
 
-    private fun load(play: Boolean, skipped: Cue? = null) {
+    private fun load(play: Boolean, skipped: Cue? = null, tick: Double = 0.0) {
         val cue = queue.current ?: return
         loading?.cancel()
         // A anterior se cala já: ouvir a música velha depois de tocar em outra parece defeito.
         if (holds) player.stop()
         given = null
         fresh = true
-        _place.value = SongPosition()
+        _place.value = SongPosition(tick)
         _state.update { DeckState(cue, loading = true, skin = it.skin, skipped = skipped) }
         if (play) hub.play(this)
         loading = attempt(cue) {

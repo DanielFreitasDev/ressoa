@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,6 +37,8 @@ fun SongsScreen(
     modifier: Modifier = Modifier,
 ) {
     val reduced = Ressoa.reduced
+    val english = Ressoa.english
+    LaunchedEffect(Unit) { state.recall(english) }
     BackHandler(state.open) { state.open = false }
     AnimatedContent(
         state.open, modifier.fillMaxSize(),

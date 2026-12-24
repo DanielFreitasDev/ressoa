@@ -238,6 +238,17 @@ class SoundHubTest {
         ShadowLooper.idleMainLooper((seconds * 1000).toLong(), TimeUnit.MILLISECONDS)
     }
 
+    @Test
+    fun `a musica da ultima vez fica a mao dos controles, mas nao toma o lugar do que ja tocou`() {
+        val last = Finished(canPlay = true)
+        hub.offer(last)
+        assertEquals(last, hub.current.value)
+        assertFalse(last.playing.value)
+        assertNull(audio.lastAudioFocusRequest, "oferecer não cala o outro app")
+        hub.offer(Finished(canPlay = true))
+        assertEquals(last, hub.current.value)
+    }
+
     private companion object {
         /** −120 dB. A cauda dos filtros do motor nunca chega ao zero exato. */
         const val SILENCE = 1e-6f

@@ -219,6 +219,11 @@ class SoundHub(
         closeWhenQuiet()
     }
 
+    /** Deixa [source] parado à mão dos controles de fora do app. O que já esteve em cena desde a abertura fica. */
+    fun offer(source: SoundSource) {
+        if (_current.value == null) _current.value = source
+    }
+
     fun playTone(on: Boolean) = if (on) play(tone) else pause(tone)
 
     /** Pede a vez ao Android e abre a saída. Falso quando outro som manda, como em uma ligação: nada novo deve soar. */

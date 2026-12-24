@@ -285,6 +285,21 @@ class DeckFailureTest {
     }
 
     @Test
+    fun `o arquivo da ultima vez abre parado no mesmo ponto e segue dali`() {
+        codec("audio/bom")
+        files.open(listOf(file("a", 20.0, "audio/bom")), 0, play = false, seconds = 12.0)
+        waitFor("o arquivo pronto") { files.state.value.let { it.cue?.title == "a" && !it.loading } }
+        assertFalse(files.playing.value)
+        assertEquals(12.0, files.position())
+        assertTrue(loudness() < 0.001)
+        files.toggle()
+        val before = hub.engine.frames
+        waitFor("o arquivo andando") { files.position() > 13 }
+        val played = (hub.engine.frames - before) / 48_000.0
+        assertTrue(played < 3, "tocou $played s até chegar aos 13 s: não começou dos 12 s")
+    }
+
+    @Test
     fun `repetindo o mesmo arquivo, ele recomeca sozinho`() {
         codec("audio/bom")
         files.setOrder(PlayOrder.SAME)

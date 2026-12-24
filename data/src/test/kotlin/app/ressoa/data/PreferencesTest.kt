@@ -13,6 +13,7 @@ import app.ressoa.engine.WaveKind
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
 import app.ressoa.theory.compose.Mood
+import app.ressoa.theory.skins.Skin
 import app.ressoa.visual.EffectId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -62,6 +63,7 @@ class PreferencesTest {
             lastArea = AppArea.CREATE,
             bench = Bench(listOf("a", "b"), 0, "techno", Mood.SAD, 200, setOf("BASS"), setOf("DRUMS")),
             noteStand = NoteStand("THEREMIN", "violin", 0.9f, "kit-808", 96, 6, tape = "fita"),
+            songStand = SongStand("BRAZIL", "asa-branca", 9_600.5, "SHUFFLE", Skin.MUSIC_BOX, 0.75, -3),
         )
         val session = Session()
         session.data.preferences.update { chosen }
@@ -89,6 +91,7 @@ class PreferencesTest {
             it[floatPreferencesKey("kids_max_volume")] = 9f
             it[booleanPreferencesKey("speaker_protection")] = false
             it[stringPreferencesKey("last_area")] = "SONGS"
+            it[stringPreferencesKey("song_stand")] = """{"song":"asa-branca","speed":40}"""
         }
         job.cancelAndJoin()
 

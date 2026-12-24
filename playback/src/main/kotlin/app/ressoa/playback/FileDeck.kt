@@ -65,10 +65,10 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         }
     }
 
-    fun open(cues: List<PhoneCue>, index: Int, play: Boolean = true) {
+    fun open(cues: List<PhoneCue>, index: Int, play: Boolean = true, seconds: Double = 0.0) {
         queue.open(cues, index)
         heading = 0
-        load(play)
+        load(play, seconds = seconds)
     }
 
     /** A lista de arquivos mudou, e a fila com ela. Se o que estava aberto saiu da lista, abre o seguinte, parado. */
@@ -125,13 +125,13 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
         feed?.playing = false
     }
 
-    private fun load(play: Boolean, skipped: PhoneCue? = null) {
+    private fun load(play: Boolean, skipped: PhoneCue? = null, seconds: Double = 0.0) {
         val cue = queue.current
         decoding?.cancel()
         decoder = null
         feed?.playing = false
-        landing = null
-        _state.value = FileDeckState(cue, loading = cue != null, skipped = skipped)
+        landing = seconds.takeIf { it > 0 }
+        _state.value = FileDeckState(cue, loading = cue != null, seconds = seconds, skipped = skipped)
         _now.value = cue?.let { NowPlaying(it.title, it.artist, it.seconds, canSkip = queue.size > 1) }
         if (cue == null) return
         if (play) hub.play(this)

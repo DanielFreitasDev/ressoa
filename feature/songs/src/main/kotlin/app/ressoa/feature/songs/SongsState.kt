@@ -13,6 +13,7 @@ import app.ressoa.data.CatalogMark
 import app.ressoa.data.PhoneFile
 import app.ressoa.data.RessoaData
 import app.ressoa.data.SongOrigin
+import app.ressoa.data.SongStand
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.OutputParam
 import app.ressoa.playback.Cue
@@ -22,6 +23,7 @@ import app.ressoa.playback.FileSketch
 import app.ressoa.playback.Layer
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.PhoneCue
+import app.ressoa.playback.PlayOrder
 import app.ressoa.playback.SongDeck
 import app.ressoa.playback.SoundHub
 import app.ressoa.playback.SoundSource
@@ -34,11 +36,14 @@ import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -116,9 +121,15 @@ class SongsState(
     /** De quem é a posição do filtro. Ele é um gesto daquela música, e a seguinte começa aberta. */
     private var filtered: String? = null
 
+    /** A aba de onde a fila saiu. */
+    private var queued = Shelf.CLASSICAL
+    private var recalling: Job? = null
+
     init {
         scope.launch { songs = catalog.songs() }
         scope.launch { tones = toneCatalog.tones() }
+        // A aba volta já na abertura do app, para não trocar à vista da pessoa. A música espera por [recall].
+        scope.launch { shelfNamed(data.preferences.settings.first().songStand.shelf)?.let { if (shelf == Shelf.CLASSICAL) shelf = it } }
         scope.launch {
             combine(hub.current, deck.state, files.state) { source, song, file ->
                 source to if (source === files) file.cue?.uri else song.cue?.id
@@ -130,10 +141,82 @@ class SongsState(
                 deck.respot()
             }
         }
+        // Com a tela apagada o Android encerra o app sem aviso: cada troca de música e cada pausa ficam guardadas.
+        scope.launch {
+            combine(deck.playing, files.playing, deck.state.map { it.cue?.id }, files.state.map { it.cue?.uri }) { a, b, song, file ->
+                listOf(a, b, song, file)
+            }.distinctUntilChanged().drop(1).collect { flush() }
+        }
         // Tirar um arquivo da lista o tira também da fila que está tocando.
         scope.launch { phone.collect { list -> files.renew(list.map { it.cue() }) } }
         deck.onStarted = { cue -> if (find(cue.id) != null) scope.launch { data.catalog.recordPlay(cue.id) } }
     }
+
+    /** Guarda o que está aberto e em que ponto, para [recall]. */
+    fun flush() {
+        val now = stand() ?: return
+        scope.launch { data.preferences.update { it.copy(songStand = now) } }
+    }
+
+    private fun stand(): SongStand? {
+        val notes = deck.state.value
+        val transport = deck.transport.value
+        val base = SongStand(order = front.order.value.name, skin = notes.skin, speed = transport.speed, transpose = transport.transpose)
+        val file = files.state.value.cue
+        // O que já acabou volta do começo.
+        if (front === files && file != null) {
+            return base.copy(shelf = Shelf.PHONE.name, song = file.uri, place = files.position().takeIf { it < file.seconds - 1 } ?: 0.0)
+        }
+        val id = notes.cue?.id ?: return null
+        val end = notes.song?.lengthTicks ?: Int.MAX_VALUE
+        return base.copy(shelf = queued.name, song = id, place = deck.place.value.tick.takeIf { it < end } ?: 0.0)
+    }
+
+    /**
+     * Devolve ao tocador a música da última vez, parada onde estava. Roda uma vez só, quando a área aparece ou quando o botão da caixinha
+     * pede: a abertura do app não espera por ela.
+     */
+    fun recall(english: Boolean): Job = recalling ?: scope.launch { bring(english) }.also { recalling = it }
+
+    private suspend fun bring(english: Boolean) {
+        val last = data.preferences.settings.first().songStand
+        val id = last.song ?: return
+        val from = shelfNamed(last.shelf) ?: return
+        val order = PlayOrder.entries.firstOrNull { it.name == last.order } ?: PlayOrder.LIST
+        val list = data.phoneFiles.observe().first().map { it.cue() }
+        val favorites = data.catalog.observe().first().values.filter { it.favorite }.map { it.songId }.toSet()
+        songs = catalog.songs()
+        // Enquanto o disco respondia, a pessoa pode ter escolhido outra.
+        if (deck.state.value.cue != null || files.state.value.cue != null) return
+        deck.setSkin(last.skin)
+        deck.setSpeed(last.speed)
+        deck.setTranspose(last.transpose)
+        if (from == Shelf.PHONE) {
+            val index = list.indexOfFirst { it.uri == id }
+            if (index < 0) return
+            front = files
+            files.setOrder(order)
+            files.open(list, index, play = false, seconds = last.place)
+        } else {
+            // Uma favorita desmarcada saiu da aba dela, mas continua na da categoria.
+            queued = (listOf(from) + Shelf.entries).firstOrNull { shelf -> on(shelf, favorites).any { it.id == id } } ?: return
+            val shelf = on(queued, favorites)
+            deck.setOrder(order)
+            deck.open(shelf.map { it.cue(english) }, shelf.indexOfFirst { it.id == id }, play = false, tick = last.place)
+        }
+        hub.offer(front)
+    }
+
+    /** Continua a música da última vez, a pedido do botão da caixinha com o app já encerrado. Conta em [done] se algo ficou tocando. */
+    fun resume(english: Boolean, done: (playing: Boolean) -> Unit) {
+        scope.launch {
+            recall(english).join()
+            if (deck.state.value.cue != null || files.state.value.cue != null) hub.play(front)
+            done(front.playing.value)
+        }
+    }
+
+    private fun shelfNamed(name: String): Shelf? = Shelf.entries.firstOrNull { it.name == name }
 
     /** [source] é um dos dois tocadores desta área. */
     fun owns(source: SoundSource?): Boolean = source === deck || source === files
@@ -182,10 +265,8 @@ class SongsState(
     fun play(list: List<CatalogSong>, index: Int, english: Boolean) {
         val now = deck.state.value
         if (now.cue?.id != list[index].id || now.failed) {
-            val cues = list.map { song ->
-                Cue(song.id, song.title.get(english), song.composer.get(english), { catalog.level(song.id, it) }) { catalog.load(song.id) }
-            }
-            deck.open(cues, index)
+            queued = shelf
+            deck.open(list.map { it.cue(english) }, index)
         } else if (!deck.playing.value) {
             deck.toggle()
         }
@@ -225,6 +306,9 @@ class SongsState(
     }
 
     private fun PhoneFile.cue() = PhoneCue(uri, title, artist, durationMs / 1000.0)
+
+    private fun CatalogSong.cue(english: Boolean) =
+        Cue(id, title.get(english), composer.get(english), { catalog.level(id, it) }) { catalog.load(id) }
 
     suspend fun sketch(uri: String): FileSketch? = audio.sketch(uri)
 

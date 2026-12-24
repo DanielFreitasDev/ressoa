@@ -204,6 +204,7 @@ class AppContainer(app: RessoaApp) {
                 // Depois daqui o Android pode encerrar o app sem avisar.
                 scope.launch { data.songs.flush() }
                 frequency.flush()
+                songs.flush()
                 // Sem favorita, o widget mostra a última frequência usada.
                 refreshFavorite(app)
             }
