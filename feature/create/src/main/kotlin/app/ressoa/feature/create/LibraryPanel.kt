@@ -300,19 +300,23 @@ private fun detail(info: SongInfo): String {
     val date = remember(info.createdAt, locale) {
         DateFormat.format(DateFormat.getBestDateTimePattern(locale, "dMMM"), info.createdAt).toString()
     }
-    val origin = stringResource(
-        when (info.origin) {
-            SongOrigin.COMPOSED -> R.string.origin_composed
-            SongOrigin.RECORDED -> R.string.origin_recorded
-            SongOrigin.EDITED -> R.string.origin_edited
-            SongOrigin.VARIATION -> R.string.origin_variation
-            SongOrigin.IMPORTED -> R.string.origin_imported
-        },
-    )
+    val origin = originName(info.origin)
     val style = info.style?.let { Styles[it] }?.label(Ressoa.english)
     if (style == null) return stringResource(R.string.library_detail, origin, date)
     return stringResource(R.string.library_detail_style, style, origin, date)
 }
+
+/** De onde a música veio, em uma palavra. */
+@Composable
+internal fun originName(origin: SongOrigin) = stringResource(
+    when (origin) {
+        SongOrigin.COMPOSED -> R.string.origin_composed
+        SongOrigin.RECORDED -> R.string.origin_recorded
+        SongOrigin.EDITED -> R.string.origin_edited
+        SongOrigin.VARIATION -> R.string.origin_variation
+        SongOrigin.IMPORTED -> R.string.origin_imported
+    },
+)
 
 /** O nome com um número no fim, se já houver outra música com ele. */
 internal fun freeTitle(title: String, taken: Collection<String>): String =

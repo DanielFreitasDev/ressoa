@@ -10,12 +10,16 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import app.ressoa.data.SongOrigin
 import app.ressoa.playback.Layer
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
+import app.ressoa.theory.Note
 import app.ressoa.theory.Role
+import app.ressoa.theory.Song
+import app.ressoa.theory.Track
 import app.ressoa.theory.compose.Mood
 import app.ressoa.theory.compose.Styles
 import org.junit.After
@@ -62,6 +66,18 @@ class CreateShots {
         compose(Styles.songs[0].id, Mood.DREAMY, listOf(60, 67, 64, 72))
         app.pass(3.0)
         shoot("compor-das-notas")
+    }
+
+    @Test
+    fun `gravada em Notas`() {
+        val notes = listOf(60, 64, 67, 72, 67, 64, 60).mapIndexed { i, midi -> Note(i * Song.PPQ, Song.PPQ, midi, 90) }
+        val tape = Track(Role.MELODY, "mallet", notes)
+        val song = Song("gravada", "Gravação 23/12/2026 23:22", listOf(tape), lengthTicks = Song.PPQ * 8)
+        app.await { songs.save(song, SongOrigin.RECORDED) }
+        state.play(song.id)
+        waitFor("a gravação") { state.song?.id == song.id }
+        app.ready()
+        shoot("gravada", listOf(Look.DARK, Look.LIGHT, Look.ENGLISH, Look.BIG_TEXT))
     }
 
     @Test

@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ressoa.data.SongInfo
 import app.ressoa.design.Contour
 import app.ressoa.design.FitText
 import app.ressoa.design.KeyGroup
@@ -154,7 +155,7 @@ fun CreateScreen(
                 }
                 Column(clear.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                     val saved = library.orEmpty().firstOrNull { it.id == song?.id }
-                    SupportLine(state, sizes, saved?.liked == true, onShare)
+                    SupportLine(state, sizes, saved, onShare)
                     // Deitado, a lista e as camadas precisam da altura da fita.
                     val tape = state.panel != CreatePanel.LIBRARY && !sizes.short
                     if (tape) DeckTape(state.deck, glow)
@@ -269,7 +270,7 @@ private fun lasting(on: Boolean, millis: Long): Boolean {
 }
 
 @Composable
-private fun SupportLine(state: CreateState, sizes: PlateSizes, liked: Boolean, onShare: (Song) -> Unit) {
+private fun SupportLine(state: CreateState, sizes: PlateSizes, saved: SongInfo?, onShare: (Song) -> Unit) {
     val deck by state.deck.state.collectAsStateWithLifecycle()
     val english = Ressoa.english
     val writing = state.writing
@@ -288,13 +289,14 @@ private fun SupportLine(state: CreateState, sizes: PlateSizes, liked: Boolean, o
         state.panel == CreatePanel.LAYERS && !song.hasMelody -> stringResource(R.string.layers_hint_melody)
         state.panel == CreatePanel.LAYERS && state.locked.isEmpty() -> stringResource(R.string.layers_hint)
         state.panel == CreatePanel.LAYERS && !song.canRedo(state.locked) -> stringResource(R.string.layers_hint_all)
-        style == null -> song.composer
+        // Uma gravação não tem estilo nem autor: diz ao menos de onde veio.
+        style == null -> song.composer.ifEmpty { saved?.let { originName(it.origin) }.orEmpty().replaceFirstChar(Char::uppercase) }
         recipe == null -> style
         else -> stringResource(R.string.detail, style, (if (english) recipe.mood.en else recipe.mood.pt).lowercase())
     }
     SupportRow(
         text, sizes, alert = state.failed && !slow || deck.failed, live = slow || state.failed,
-        badge = { if (song != null) LikeStar(liked, state::like, it) },
+        badge = { if (song != null) LikeStar(saved?.liked == true, state::like, it) },
     ) { modifier, bare ->
         if (song != null) QuietAction(stringResource(R.string.share), RessoaIcons.Share, { state.heard()?.let(onShare) }, modifier, bare)
     }
