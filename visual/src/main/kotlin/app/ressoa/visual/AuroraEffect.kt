@@ -97,8 +97,8 @@ class AuroraEffect : GlEffect {
         this.gl = gl
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
-        sheet = GlProgram.draw(gl, FOLDS + SHEET_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + SHEET_FRAGMENT)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + FOLDS + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        sheet = GlProgram.draw(gl, FOLDS + SHEET_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + CLEAR + SHEET_FRAGMENT)
+        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + FOLDS + CLEAR + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         sheetCount = ACROSS * DOWN * 6
         val indices = ByteBuffer.allocateDirect(sheetCount * 4).order(ByteOrder.nativeOrder()).asIntBuffer()
         for (y in 0 until DOWN) for (x in 0 until ACROSS) {
@@ -329,6 +329,12 @@ class AuroraEffect : GlEffect {
         p.set("uDark", if (s.theme.isDark) 1f else 0f)
         p.set4("uRays", RAYS, rays)
         p.set4("uRayTints", RAYS, rayTints)
+        p.set("uCoveredCount", space.coveredCount)
+        p.set4("uCovered", 4, space.covered)
+        // O véu só acaba do lado em que o palco acaba antes da tela, como no painel do telefone deitado.
+        val leftEnd = if (space.left > 1f) space.x(space.left) else -99f
+        val rightEnd = if (space.right < width - 1f) space.x(space.right) else 99f
+        p.set("uEnds", leftEnd, rightEnd)
         p.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
     }
 
@@ -463,7 +469,23 @@ vec4 onScreen(vec2 at) {
 }
 """
 
+        /** Quanto do véu se vê em `at`: ele se desfaz a `high` do texto de cima; do painel, embaixo, o chão pode chegar perto. */
+        const val CLEAR = """
+uniform int uCoveredCount;
+uniform vec4 uCovered[4];
+uniform vec2 uEnds;
+float clearAt(vec2 at, float high) {
+  float room = smoothstep(0.0, 0.34, min(at.x - uEnds.x, uEnds.y - at.x));
+  for (int n = 0; n < uCoveredCount; ++n) {
+    vec2 d = at - (uCovered[n].xy + uCovered[n].zw) * 0.5, q = abs(d) - (uCovered[n].zw - uCovered[n].xy) * 0.5;
+    room = min(room, smoothstep(0.0, 1.0, max(q.x / 0.34, q.y / (d.y > 0.0 ? high : 0.05))));
+  }
+  return room;
+}
+"""
+
         const val SHEET_VERTEX = """
+out vec2 vPlace;
 out float vAlong, vUp;
 out vec2 vFacing;
 out vec3 vTint;
@@ -476,6 +498,7 @@ void main() {
   vec4 ray = raysAt(vAlong, vUp);
   vTint = mix(tintAt(vAlong), ray.rgb / max(ray.a, 1e-4), clamp(ray.a * 1.3, 0.0, 0.85));
   vLit = uLight + ray.a * 0.9;
+  vPlace = at.xy;
   gl_Position = onScreen(at.xy);
 }
 """
@@ -483,7 +506,7 @@ void main() {
         /** O pó mais fino, que o olho não separa em grãos: riscos verticais, claros junto do chão. */
         const val SHEET_FRAGMENT = """
 in float vAlong, vUp;
-in vec2 vFacing;
+in vec2 vFacing, vPlace;
 in vec3 vTint;
 in float vLit;
 out vec4 oColor;
@@ -501,6 +524,7 @@ void main() {
   streak += 0.30 * noise2(vec2(s * 210.0 - seed, vUp * 2.0 + uFall * 3.0));
   float shape = exp(-vUp * 2.4) * smoothstep(0.0, 0.012, vUp) * (1.0 - smoothstep(0.55, 1.0, vUp));
   float light = body * shape * uAmount * uEnergy * (0.35 + 0.65 * vLit) * vFacing.y * (0.35 + 1.5 * streak * streak);
+  light *= clearAt(vPlace, 0.46);
   if (uDark > 0.5) {
     float a = clamp(light * 0.95, 0.0, 0.93);
     oColor = vec4(toScreen(vTint * mix(0.16, 0.95, vFacing.x) * (0.5 + 0.5 * vLit), gl_FragCoord.xy) * a, a);
@@ -525,6 +549,7 @@ void main() {
     // A areia que já caiu fica no chão, em um cordão baixo embaixo do véu, e continua ali quando ele se desfaz.
     if (r3 > uPile) { hide(); return; }
     vec3 at = sheetAt(along, 0.0, facing);
+    if (haste > clearAt(at.xy, 0.14)) { hide(); return; }
     float off = (r1 + r2 + start - 1.5);
     vec2 px = uStage.xy + (at.xy + vec2(off * 0.02, 0.006 + off * off * sign(off) * 0.045)) * uStage.z;
     float size = uGrain * mix(0.85, 1.7, haste * haste);
@@ -545,6 +570,7 @@ void main() {
   along = clamp(along + (rand(again) - 0.5) * 0.021, -1.0, 1.0);
   vec3 at = sheetAt(along, up, facing);
   at.x += (r1 - 0.5) * 0.016 * (0.4 + down);
+  if (r4 > clearAt(at.xy, 0.46)) { hide(); return; }
   vec4 ray = raysAt(along, up);
   float seed = float(uVeil) * 17.0;
   float s0 = along * (uEdges.z - uEdges.w) * 0.5;
