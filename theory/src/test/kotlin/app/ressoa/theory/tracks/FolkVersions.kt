@@ -410,6 +410,11 @@ object FolkVersions {
         factPt = "Antes do tamborzão, a base mais comum dos bailes era um trecho de 808 Volt, do DJ Battery Brain.",
         factEn = "Before the tamborzão, the most common beat at the parties was a loop of 808 Volt, by DJ Battery Brain.",
         mood = Mood.FUNNY,
+        // Onde estas camadas cobriam a melodia.
+        rides = listOf(
+            Ride(Role.ARPEGGIO, "mallet", 89..96, -6f), Ride(Role.PAD, "synth-choir", 89..96, -6f),
+            Ride(Role.DRUMS, Kit.TAMBORZAO.id, 9..24, -2.5f),
+        ),
         levels = mapOf(SectionKind.INTRO to Level(2f, -4.5f), SectionKind.BREAK to Level(-1.5f), SectionKind.BUILD to Level(-2.5f, -2f)),
     )
 
