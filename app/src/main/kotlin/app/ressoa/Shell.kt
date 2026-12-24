@@ -213,7 +213,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
 
     val appArea = appAreas[area]
     val locked = settings.effects[appArea]
-    val hidden = !inArea || inSongs && !songs.open
+    // Enquanto a pessoa desenha a onda, a prancheta toma o lugar do palco: por trás do risco, qualquer efeito atrapalha.
+    val drawing = here == FrequencyKey && container.frequency.drawing
+    val hidden = !inArea || inSongs && !songs.open || drawing
     StageDirection(container, appArea, locked, hidden)
     var picking by rememberSaveable { mutableStateOf(false) }
     if (hidden) picking = false

@@ -46,14 +46,13 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.visual.android.LocalStage
-import app.ressoa.visual.android.StageEdge
-import app.ressoa.visual.android.stageClear
+import app.ressoa.visual.android.stageFocus
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * O palco vira prancheta: a areia sai do caminho e o dedo ou a caneta risca um ciclo da onda, que soa na mesma hora. Riscar um
- * pedaço muda só aquele pedaço.
+ * No lugar do palco, uma prancheta: o dedo ou a caneta risca um ciclo da onda, que soa na mesma hora. Riscar um pedaço muda só aquele
+ * pedaço. A área livre continua a mesma, para a areia estar onde ficou quando o palco voltar.
  */
 @Composable
 internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Modifier) {
@@ -64,7 +63,7 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
     val points = remember(drawing) { state.sketch() }
     var touched by remember { mutableStateOf(false) }
     BackHandler(onBack = state::stopDrawing)
-    Column(modifier.stageClear(LocalStage.current, StageEdge.START, StageEdge.END, StageEdge.TOP)) {
+    Column(modifier.stageFocus(LocalStage.current)) {
         BoardKeys(state, points, onSmooth = { state.draw(smooth(state.sketch()).toList()) })
         val path = remember { Path() }
         Box(
