@@ -21,7 +21,12 @@ import app.ressoa.feature.frequency.shortHz
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.StageTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.ceil
@@ -33,11 +38,11 @@ private class Favorite(val tone: ToneSettings, val playing: Boolean, context: Co
     val note = Pitch.nearest(tone.main.hz).label(context.inEnglish)
 
     companion object {
-        /** A última frequência usada faz as vezes de favorita enquanto não há uma. */
-        suspend fun read(app: RessoaApp): Favorite {
-            val saved = app.data.preferences.settings.first()
-            return Favorite(saved.favoriteTone?.tone ?: saved.lastTone, app.running && app.container.hub.tonePlaying.value, app)
-        }
+        /** A de agora e cada mudança dela. A última frequência usada faz as vezes de favorita enquanto não há uma. */
+        fun watch(app: RessoaApp): Flow<Favorite> =
+            combine(app.data.preferences.settings, app.tonePlaying) { saved, on -> (saved.favoriteTone?.tone ?: saved.lastTone) to on }
+                .distinctUntilChanged()
+                .map { (tone, on) -> Favorite(tone, on, app) }
 
         fun toggle(context: Context): Intent = Intent(context, SoundService::class.java).setAction(SoundService.ACTION_FAVORITE)
     }
@@ -72,7 +77,7 @@ class FavoriteWidget : AppWidgetProvider() {
         val finish = goAsync()
         app.scope.launch {
             try {
-                val favorite = Favorite.read(app)
+                val favorite = Favorite.watch(app).first()
                 for (id in ids) {
                     val views = withContext(Dispatchers.Default) { views(context, favorite, manager.getAppWidgetOptions(id)) }
                     manager.updateAppWidget(id, views)
@@ -143,19 +148,33 @@ class FavoriteWidget : AppWidgetProvider() {
 
 /** O botão das Configurações rápidas. */
 class FavoriteTile : TileService() {
+    private var watching: Job? = null
+
+    /** Com o painel aberto, o Android só pergunta uma vez: daí até ele fechar, é o botão que acompanha o som e se redesenha. */
     override fun onStartListening() {
         val app = applicationContext as RessoaApp
-        app.scope.launch {
-            val favorite = Favorite.read(app)
-            // Nulo quando o painel já se fechou.
-            val tile = qsTile ?: return@launch
-            tile.state = if (favorite.playing) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            tile.label = favorite.hz
-            tile.subtitle = favorite.note
-            tile.contentDescription =
-                getString(if (favorite.playing) R.string.favorite_stop else R.string.favorite_play, favorite.hz, favorite.note)
-            tile.updateTile()
-        }
+        watching?.cancel()
+        watching = app.scope.launch { Favorite.watch(app).collect(::show) }
+    }
+
+    private fun show(favorite: Favorite) {
+        // Nulo quando o painel já se fechou.
+        val tile = qsTile ?: return
+        tile.state = if (favorite.playing) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.label = favorite.hz
+        tile.subtitle = favorite.note
+        tile.contentDescription =
+            getString(if (favorite.playing) R.string.favorite_stop else R.string.favorite_play, favorite.hz, favorite.note)
+        tile.updateTile()
+    }
+
+    override fun onStopListening() {
+        watching?.cancel()
+    }
+
+    override fun onDestroy() {
+        watching?.cancel()
+        super.onDestroy()
     }
 
     override fun onClick() {

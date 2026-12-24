@@ -51,6 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -81,10 +82,14 @@ class RessoaApp : Application(), ShareOwner {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + storage)
     val data by lazy { RessoaData(this, scope) }
 
-    private val parts = lazy { AppContainer(this) }
+    private val parts = MutableStateFlow<AppContainer?>(null)
 
     /** Criado no primeiro uso: desenhar o widget, por exemplo, não precisa do motor. */
-    val container by parts
+    val container by lazy { AppContainer(this).also { parts.value = it } }
+
+    /** A área Frequência soa agora. Quem está fora da tela acompanha por aqui, mesmo antes de o app ser montado. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val tonePlaying: Flow<Boolean> = parts.flatMapLatest { it?.hub?.tonePlaying ?: flowOf(false) }
 
     override val share get() = container.share
 
@@ -95,7 +100,7 @@ class RessoaApp : Application(), ShareOwner {
     }
 
     /** O app já está montado. */
-    val running: Boolean get() = parts.isInitialized()
+    val running: Boolean get() = parts.value != null
 
     private fun warnUnsaved() {
         // Uma mudança grava em mais de um lugar: um aviso basta para todos.
