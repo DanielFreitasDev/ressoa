@@ -2,10 +2,10 @@
 
 Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/passeio.py <pasta> [começo do nome de uma parada ...]
 
-Sem nomes, faz o passeio inteiro. `--lista` mostra as paradas, `--claro` e `--escuro` fazem um tema só, e `--limpo` apaga antes o que o app
-guardou, para as escolhas serem as de quem acabou de instalar. Cada foto sai como `<parada>-<tema>.png`, no tamanho da tela. O app precisa
-estar instalado, no tema do celular e em português. O passeio só toca em textos que a pessoa vê ou que o leitor de tela lê: se um deles
-sumir, a parada falha e o passeio diz qual.
+Sem nomes, faz o passeio inteiro. `--lista` mostra as paradas, `--claro` e `--escuro` fazem um tema só, `--deitado` vira o emulador de lado, e
+`--limpo` apaga antes o que o app guardou, para as escolhas serem as de quem acabou de instalar. Cada foto sai como `<parada>-<tema>.png`, no
+tamanho da tela. O app precisa estar instalado, no tema do celular e em português. O passeio só toca em textos que a pessoa vê ou que o leitor
+de tela lê: se um deles sumir, a parada falha e o passeio diz qual.
 """
 
 import json
@@ -22,8 +22,7 @@ ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/
 PARADAS = {}
 DE_DEDO = set()
 
-# Dó, mi, sol e dó no teclado da tela, em partes da largura e da altura.
-DO_MAIOR = ((0.05, 0.86), (0.25, 0.86), (0.45, 0.86), (0.74, 0.86))
+DO_MAIOR = ("Dó4", "Mi4", "Sol4", "Dó5")
 
 # As abas de Músicas, na ordem da faixa.
 ABAS = ("Favoritas", "Clássicos", "Natal", "Brasil", "Mundo", "Eletrônica", "Toques", "Do meu celular")
@@ -145,11 +144,30 @@ def dedo(x: float, y: float, segundos: float = 0.0) -> None:
         sh(f"input tap {ponto}")
 
 
-def acorde(*pontos: tuple[float, float]) -> None:
-    """Toca em cada ponto, um logo depois do outro, e segura o último: as notas ainda soam juntas na hora da foto."""
+def acorde(*teclas: str) -> None:
+    """Toca em cada tecla, uma logo depois da outra, e segura a última: as notas ainda soam juntas na hora da foto."""
     largura, altura = tela()
-    sh("; ".join(f"input tap {int(x * largura)} {int(y * altura)}" for x, y in pontos[:-1]))
-    dedo(*pontos[-1], segundos=5)
+    todas = pecas()
+    pontos = []
+    for tecla in teclas:
+        lugar = centro(todas, tecla)
+        if not lugar:
+            raise Falta(tecla)
+        pontos.append(lugar)
+    sh("; ".join(f"input tap {x} {y}" for x, y in pontos[:-1]))
+    dedo(pontos[-1][0] / largura, pontos[-1][1] / altura, segundos=5)
+
+
+def gira(deitado: bool) -> None:
+    """Vira o sensor do emulador, como a mão viraria o celular: a rotação presa nas configurações se perde a cada leitura da tela."""
+    sh("settings put system accelerometer_rotation 1")
+    for _ in range(4):
+        largura, altura = tela()
+        if (largura > altura) == deitado:
+            return
+        adb("emu", "rotate")
+        time.sleep(3.0)
+    raise Falta("a tela deitada" if deitado else "a tela em pé")
 
 
 def limpa() -> None:
@@ -307,7 +325,7 @@ def _():
 def _():
     area("Notas")
     toca("Grade")
-    acorde((0.26, 0.53), (0.42, 0.44), (0.58, 0.35), (0.74, 0.27))
+    acorde(*DO_MAIOR)
     time.sleep(0.4)
 
 
@@ -323,8 +341,7 @@ def _():
 def _():
     area("Notas")
     toca("Bateria")
-    dedo(0.30, 0.72)
-    dedo(0.70, 0.72)
+    acorde("Tom médio", "Tom grave")
 
 
 @parada("fabrica", segura=True)
@@ -378,9 +395,9 @@ def _():
     toca("Camadas", pausa=1.5)
     toca("Editar", pausa=2.5)
     toca("Tocar", pausa=1.0)
-    # O começo da música tem poucas notas: a foto é do meio dela.
-    dedo(0.42, 0.108)
-    time.sleep(3.0)
+    # O começo da música tem poucas notas, e a foto é do meio dela. Deitado não há fita para tocar: espera a música chegar lá.
+    if not toca_se("Música inteira", pausa=3.0):
+        time.sleep(15.0)
 
 
 # ---- Músicas ----
@@ -555,6 +572,7 @@ def main() -> int:
     faltas = []
     # Na primeira tela cheia, o Android explica como sair dela, por cima do app. A explicação não faz parte das fotos.
     sh("settings put secure immersive_mode_confirmations confirmed")
+    gira("--deitado" in sys.argv)
     if "--limpo" in sys.argv:
         limpa()
     for nome in escolhidas:
@@ -569,6 +587,7 @@ def main() -> int:
                 arquivo.write(adb("exec-out", "screencap", "-p"))
             print(f"  {nome}-{tema}", flush=True)
     sh(f"am force-stop {APP}")
+    gira(False)
     print(f"{len(escolhidas) * len(temas)} fotos, {len(faltas)} paradas com falta")
     return 1 if faltas else 0
 
