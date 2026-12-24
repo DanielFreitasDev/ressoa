@@ -97,7 +97,7 @@ class StarMap(score: SongScore) {
 
     /**
      * Dá uma estrela a cada nota. O contexto cresce uma nota por vez até a música ter estrelas bastantes para uma figura. Se passar do
-     * limite, os contextos mais raros usam a última estrela da mesma altura.
+     * limite, os contextos mais raros usam a última estrela da mesma altura, ou da mais próxima quando o céu já está cheio.
      */
     private fun recognize(pitches: List<Int>): IntArray {
         var keys = pitches.map { listOf(it) }
@@ -110,10 +110,17 @@ class StarMap(score: SongScore) {
         val kept = uses.keys.sortedByDescending { uses[it] }.take(MOST).toSet()
         val numbers = HashMap<List<Int>, Int>()
         val latest = HashMap<Int, Int>()
+        var spare = STARS - MOST
         return IntArray(pitches.size) { i ->
-            val known = latest[pitches[i]]
-            val s = if (keys[i] in kept || known == null) numbers.getOrPut(keys[i]) { numbers.size } else known
-            latest[pitches[i]] = s
+            val pitch = pitches[i]
+            val fresh = keys[i] !in kept && pitch !in latest
+            val s = when {
+                keys[i] in kept || fresh && spare > 0 -> numbers.getOrPut(keys[i]) { numbers.size }
+                fresh -> latest.getValue(latest.keys.minBy { abs(it - pitch) })
+                else -> latest.getValue(pitch)
+            }
+            if (fresh) spare--
+            latest[pitch] = s
             s
         }
     }
@@ -252,23 +259,29 @@ class StarMap(score: SongScore) {
         return kept
     }
 
-    private companion object {
-        const val TOGETHER = 20
-        const val SHORTEST = 30
-        const val LONGEST = 1920
-        const val BEAT = 480f
-        const val FEWEST = 28
-        const val MOST = 60
-        const val DEEPEST = 6
+    companion object {
+        /** O mais que um céu tem de estrelas e de fios. Quem o desenha reserva lugar para eles. */
+        const val STARS = 80
+        const val LINKS = STARS * 5 / 4
+
+        private const val TOGETHER = 20
+        private const val SHORTEST = 30
+        private const val LONGEST = 1920
+        private const val BEAT = 480f
+        private const val FEWEST = 28
+
+        /** Quantos contextos ganham estrela por serem os mais repetidos. O resto de [STARS] é das alturas que só aparecem fora deles. */
+        private const val MOST = 60
+        private const val DEEPEST = 6
 
         /** Distância que cada estrela pede das outras, na escala em que um passo curto vale 0,75. */
-        const val ROOM = 0.95f
+        private const val ROOM = 0.95f
 
         /** Largura da figura para cada unidade de altura: a da área livre de um celular em pé, com folga. */
-        const val UPRIGHT = 0.86f
+        private const val UPRIGHT = 0.86f
 
         /** Graus que o caminho vira por semitom. */
-        val GAINS = floatArrayOf(14f, 22f, 32f, -18f, -27f)
+        private val GAINS = floatArrayOf(14f, 22f, 32f, -18f, -27f)
     }
 }
 

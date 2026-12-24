@@ -213,7 +213,8 @@ class ConstellationEffect : GlEffect {
     /** Acende a estrela da nota [last] da melodia na medida em que ela soa, e manda o grão para a próxima. */
     private fun light(frame: SoundFrame, song: SongScore, stars: StarMap, last: Int, settings: StageSettings) {
         val s = stars.star[last]
-        val midi = stars.pitch[s] + frame.transpose
+        // Em um céu cheio, a estrela pode ser emprestada de outra altura. Quem soa é a nota.
+        val midi = song.pitch[stars.note[last]] + frame.transpose
         var level = 0f
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]

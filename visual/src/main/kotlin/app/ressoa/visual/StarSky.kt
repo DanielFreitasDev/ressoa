@@ -525,10 +525,10 @@ internal class StarSky(private val gl: Gl) {
         /** Inclinação da via láctea quando não há partitura. */
         private const val SLOPE = 1.0f
         private const val TURN = 2f * PI.toFloat()
-        private const val STARS = 80
+        private const val STARS = StarMap.STARS
         private const val WAVES = 6
         private const val PULSES = 4
-        private const val LINKS = 90
+        private const val LINKS = StarMap.LINKS
 
         /** Unidades do palco por segundo da batida que corre pelos fios. */
         private const val PULSE_SPEED = 1.9f
@@ -632,11 +632,11 @@ uniform vec3 uStage, uResting, uAwake, uTouch;
 uniform float uDensity, uGrain, uDark, uProgress, uSoft, uZoom, uFades, uWarmth, uHop, uClock, uLoud, uFan;
 uniform int uMuted, uCoveredCount;
 uniform vec2 uSpread, uBurst, uTwinkle;
-uniform vec4 uGlow[20];
+uniform vec4 uGlow[${STARS / 4}];
 uniform vec4 uWaves[6];  // lugar, idade, força
 uniform vec4 uWaveTints[6];
 uniform vec4 uPulses[4]; // caminho andado, força
-uniform vec4 uHops[80];
+uniform vec4 uHops[${PULSES * STARS / 4}];
 uniform vec4 uTrails[8]; // raio, força, volta, comprimento
 uniform vec4 uTrailTints[8];
 uniform vec4 uBands[18];
@@ -648,7 +648,7 @@ out vec3 vColor;
 out float vAlpha;
 void hide() { gl_Position = vec4(3.0); gl_PointSize = 1.0; vColor = vec3(0.0); vAlpha = 0.0; vShape = vec4(0.0, 1.0, 1.0, 0.0); }
 float glowOf(int star) { return uGlow[star >> 2][star & 3]; }
-float hopsTo(int pulse, int star) { return uHops[pulse * 20 + (star >> 2)][star & 3]; }
+float hopsTo(int pulse, int star) { return uHops[pulse * ${STARS / 4} + (star >> 2)][star & 3]; }
 float bandAt(float midi) {
   float k = clamp((midi - 21.0) * 0.65, 0.0, 70.99);
   int i = int(k);

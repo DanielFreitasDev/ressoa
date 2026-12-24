@@ -35,6 +35,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
 - [O volume mexido enquanto a música ia ao disco se perdia](docs/learning/bug-volume-perdido-ao-guardar.md): depois de suspender, confira de novo.
 - [Um toque no último quadro da troca de tela fechava o app](docs/learning/bug-toque-no-ultimo-quadro-da-troca.md): teste cada quadro da animação.
+- [Uma única música do catálogo fechava o app](docs/learning/bug-ceu-com-fio-demais.md): passe o catálogo inteiro por todo código que o lê.
 
 ## Som e música
 
