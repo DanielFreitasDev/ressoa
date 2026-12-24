@@ -39,6 +39,11 @@ class Lista(unittest.TestCase):
                 with self.subTest(m["id"]):
                     self.assertIn(str(m["numero"]), versoes)
 
+    def test_nenhuma_anotacao_interna_vai_para_o_app(self):
+        for m in self.musicas:
+            with self.subTest(m["id"]):
+                self.assertEqual(m["sourceLicense"], lista.licenca(m["sourceLicense"]))
+
     def test_nenhuma_pendente(self):
         self.assertEqual(self.texto.count("**Aprovada.**"), len(self.musicas))
         self.assertNotIn("PENDENTE", self.texto)

@@ -16,6 +16,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
 
+from lista import licenca
 from partitura import FONTES, Nota, carrega, linha, notas, partes
 
 PPQ = 480
@@ -565,7 +566,8 @@ class Arranjo:
         return {"numero": self.numero, "id": self.id, "title": {"pt": self.titulo, "en": self.titulo_en}, "composer": _palavras(self.compositor),
                 "year": self.ano} | ({"country": _palavras(self.pais)} if self.pais else {}) | {
                 "category": self.categoria, "curiosity": {"pt": self.curiosidade, "en": self.curiosidade_en},
-                "source": f"{nome_da_fonte(a['site'])} ({a['url']}); conferida com {nome_da_fonte(b['site'])} ({b['url']})", "sourceLicense": a.get("licenca") or "não informada"}
+                "source": "; conferida com ".join(f"{nome_da_fonte(x['site'])} ({x['url']})" for x in (a, b)),
+                "sourceLicense": licenca(a.get("licenca") or "não informada")}
 
 
 def _palavras(par: tuple[str, str]) -> str | dict[str, str]:

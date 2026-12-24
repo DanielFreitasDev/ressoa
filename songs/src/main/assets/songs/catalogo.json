@@ -14,7 +14,7 @@
    "en": "It was only published in 1867, about 40 years after Beethoven's death."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 144,
   "key": {
    "tonic": 9,
@@ -37,7 +37,7 @@
    "en": "The Council of Europe adopted the melody as the Anthem of Europe in 1972."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/ode/ode.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/Ode_to_Joy)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 135,
   "key": {
    "tonic": 2,
@@ -60,7 +60,7 @@
    "en": "Beethoven himself conducted the premiere, in Vienna on 22 December 1808."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O67/beethoven_fifth_op67/beethoven_fifth_op67.mid); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1.mid)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 150,
   "key": {
    "tonic": 0,
@@ -83,7 +83,7 @@
    "en": "The nickname isn't Beethoven's: it comes from an image used by the critic and poet Ludwig Rellstab."
   },
   "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 171,
   "key": {
    "tonic": 1,
@@ -106,7 +106,7 @@
    "en": "The title \"Pathétique\" was given by the publisher, with Beethoven's approval."
   },
   "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/08-2.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata08-2.krn)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 157,
   "key": {
    "tonic": 8,
@@ -129,7 +129,7 @@
    "en": "An electronic version of this march, \"The Elephant Never Forgets\", from 1970, became the theme of the Mexican TV sitcom El Chavo del Ocho."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O76/Six_Variations_Opus76/Six_Variations_Opus76.mid); conferida com GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmaDy1wZKQJisDP2X19NeopgNQMuxN4BbDg9zXxoWQJmUd.abc)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 101,
   "key": {
    "tonic": 10,
@@ -152,7 +152,7 @@
    "en": "At the premiere, the audience liked this movement so much that they demanded an encore."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O92/Symphony7_2/Symphony7_2.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/Symphony_No._7_(Beethoven))",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 168,
   "key": {
    "tonic": 9,
@@ -175,7 +175,7 @@
    "en": "The nickname comes from the refrain, which imitates the Turkish military bands of the Janissaries."
   },
   "source": "GitHub craigsapp/mozart-piano-sonatas (https://raw.githubusercontent.com/craigsapp/mozart-piano-sonatas/HEAD/kern/sonata11-3.krn); conferida com Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurcaNotes.ly)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 130,
   "key": {
    "tonic": 9,
@@ -198,7 +198,7 @@
    "en": "The title is just a description: Mozart entered the piece in his catalogue on 10 August 1787 as “a little serenade”."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV525/MozartWA-KV525/MozartWA-KV525-mids.zip); conferida com Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1.mid)",
-  "sourceLicense": "Public Domain",
+  "sourceLicense": "domínio público",
   "seconds": 161,
   "key": {
    "tonic": 7,
@@ -244,7 +244,7 @@
    "en": "Mozart entered it in his own catalogue as \"a little sonata for beginners\"; it was only published in 1805, after his death."
   },
   "source": "GitHub DCMLab/mozart_piano_sonatas (https://raw.githubusercontent.com/DCMLab/mozart_piano_sonatas/HEAD/MS3/K545-1.mscx); conferida com GitHub craigsapp/mozart-piano-sonatas (https://raw.githubusercontent.com/craigsapp/mozart-piano-sonatas/HEAD/kern/sonata15-1.krn)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 136,
   "key": {
    "tonic": 0,
@@ -267,7 +267,7 @@
    "en": "Mozart tailored the aria to his sister-in-law, Josepha Hofer, who could sing extremely high notes, up to F6."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV620/magicflute-14-aria/magicflute-14-aria-mids.zip); conferida com GitHub ccoors/lilypond-arrangements (https://raw.githubusercontent.com/ccoors/lilypond-arrangements/HEAD/Wolfgang%20Amadeus%20Mozart/der_hoelle_rache.ly)",
-  "sourceLicense": "Public Domain",
+  "sourceLicense": "domínio público",
   "seconds": 168,
   "key": {
    "tonic": 2,
@@ -313,7 +313,7 @@
    "en": "In 1981, the musicologist Peter Williams questioned whether Bach really wrote this piece. The debate is still open."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 172,
   "key": {
    "tonic": 2,
@@ -359,7 +359,7 @@
    "en": "More than a century later, Charles Gounod composed his Ave Maria on top of this prelude."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.mid); conferida com music21 corpus (https://github.com/cuthbertLab/music21/tree/master/music21/corpus/bach/bwv846.mxl)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 127,
   "key": {
    "tonic": 0,
@@ -382,7 +382,7 @@
    "en": "The nickname comes from August Wilhelmj's 1871 arrangement, in which the violin plays the whole melody on its lowest string."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach-air/bach-air-lys/); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach_air_bmv_1068/bach_air_bmv_1068.mid)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 158,
   "key": {
    "tonic": 2,
@@ -428,7 +428,7 @@
    "en": "The suites were little known until Pablo Casals, aged 13, found a copy of the score in a Barcelona thrift shop in 1889."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV1007/bwv1007/bwv1007-mids.zip); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/cello/bwv1007-01.krn)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 139,
   "key": {
    "tonic": 7,
@@ -451,7 +451,7 @@
    "en": "It was long attributed to Bach, but the composer is Christian Petzold."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 91,
   "key": {
    "tonic": 7,
@@ -474,7 +474,7 @@
    "en": "Vivaldi published The Four Seasons with four sonnets, which tell in verse what the music portrays."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n01a.krn)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 173,
   "key": {
    "tonic": 4,
@@ -497,7 +497,7 @@
    "en": "This movement is a storm: the sonnet that goes with the concerto tells of thunder, lightning and hail that cuts down the grain."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 159,
   "key": {
    "tonic": 7,
@@ -520,7 +520,7 @@
    "en": "The sonnet for this concerto describes a terrible wind, stamping feet and teeth chattering from the cold."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/winter/winter-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n04a.krn)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 150,
   "key": {
    "tonic": 5,
@@ -543,7 +543,7 @@
    "en": "The Canon was forgotten for centuries. Fame came with a 1968 recording by Jean-François Paillard's chamber orchestra."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
-  "sourceLicense": "CC-BY-4.0",
+  "sourceLicense": "CC BY 4.0",
   "seconds": 141,
   "key": {
    "tonic": 2,
@@ -569,7 +569,7 @@
    "en": "Handel wrote the music for the whole of Messiah in 24 days, and it was first performed in Dublin in 1742."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/HandelGF/HWV56/Messiah/Messiah-mids.zip); conferida com Mutopia (https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-mids.zip)",
-  "sourceLicense": "CC-BY-3.0",
+  "sourceLicense": "CC BY 3.0",
   "seconds": 176,
   "key": {
    "tonic": 2,
@@ -592,7 +592,7 @@
    "en": "Chopin was in his early twenties when he wrote the three nocturnes of Op. 9, the first ones he published."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/ChopinFF/O9/chopin_nocturne_op9_n2/chopin_nocturne_op9_n2.mid); conferida com NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/009_1et2-1a-W-002.krn)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 150,
   "key": {
    "tonic": 3,
@@ -615,7 +615,7 @@
    "en": "The \"minute\" in the nickname meant small, a miniature waltz. Chopin never meant it to be played in one minute."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/ChopinFF/O64/chopin_valse_op64_no1/chopin_valse_op64_no1.mid); conferida com NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/064_1-1-BR-001.krn)",
-  "sourceLicense": "domínio público / CC0-1.0",
+  "sourceLicense": "domínio público / CC0 1.0",
   "seconds": 103,
   "key": {
    "tonic": 1,
@@ -638,7 +638,7 @@
    "en": "The march was played at Chopin's own funeral, in 1849, in an orchestral version."
   },
   "source": "NIFC (https://raw.githubusercontent.com/pl-wnifc/humdrum-chopin-first-editions/main/kern/035-1b-BH-003.krn); conferida com ASAP dataset (https://raw.githubusercontent.com/fosfrancesco/asap-dataset/master/Chopin/Sonata_2/3rd/xml_score.musicxml)",
-  "sourceLicense": "licença não declarada em SPDX no repositório (NIFC); conferir antes de redistribuir o arquivo",
+  "sourceLicense": "licença não declarada em SPDX no repositório (NIFC)",
   "seconds": 175,
   "key": {
    "tonic": 10,
@@ -664,7 +664,7 @@
    "en": "The ballet premiered at the Bolshoi Theatre in Moscow in 1877."
   },
   "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmYn2QKJtcR4QysEtdVvZKNp6FZ6dKtV3PKJCdZQJHS7VQ.abc); conferida com Internet Archive (https://archive.org/details/31761034852855)",
-  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por mim",
+  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por este projeto",
   "seconds": 174,
   "key": {
    "tonic": 11,
@@ -716,7 +716,7 @@
    "en": "The waltz was heard in concert before the ballet: the suite premiered in March 1892, and almost every number was encored."
   },
   "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.abc); conferida com Internet Archive (https://archive.org/download/31761034106393/31761034106393.pdf)",
-  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por mim",
+  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por este projeto",
   "seconds": 137,
   "key": {
    "tonic": 2,
@@ -739,7 +739,7 @@
    "en": "Grieg said he could not bear to hear this piece, it was so over the top. He hoped people would notice the irony."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 138,
   "key": {
    "tonic": 11,
@@ -808,7 +808,7 @@
    "en": "The tune of the refrain is heard before the aria itself: it is in the middle of the prelude that opens the opera."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly); conferida com Internet Archive (https://archive.org/details/b89792737)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 110,
   "key": {
    "tonic": 5,
@@ -831,7 +831,7 @@
    "en": "The waltz premiered in 1867 in a version for men's choir."
   },
   "source": "Wikipedia (https://ja.wikipedia.org/wiki/美しく青きドナウ); conferida com Internet Archive (https://archive.org/details/onbeautifulblued00stra)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 129,
   "key": {
    "tonic": 2,
@@ -854,7 +854,7 @@
    "en": "The march traditionally closes Vienna's New Year's Concert, with the audience clapping along to the beat."
   },
   "source": "PDMX via GitHub (https://github.com/GiowGiow/nes-genetic-arranger/blob/main/data/catalog/abc/pdmx/QmXoyqoicW7nxZHo.abc); conferida com Wikipedia (https://en.wikipedia.org/wiki/Radetzky_March)",
-  "sourceLicense": "CC0-1.0 (partitura); conversão PDMX CC-BY-4.0",
+  "sourceLicense": "CC0 1.0 (partitura); conversão PDMX CC BY 4.0",
   "seconds": 108,
   "key": {
    "tonic": 2,
@@ -877,7 +877,7 @@
    "en": "The closing galop became the theme of The Lone Ranger on radio, television and film."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/10/QmZAKKQbxEPJBN87mZ32wwdu4kQ4R9qDcGoSSqGev4kBku.mxl); conferida com John Chambers ABC (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201226581.abc)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 155,
   "key": {
    "tonic": 4,
@@ -900,7 +900,7 @@
    "en": "Saint-Saëns made fun of this galop in The Carnival of the Animals: played very slowly, it became the dance of the tortoises."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 102,
   "key": {
    "tonic": 2,
@@ -923,7 +923,7 @@
    "en": "Before the Venice premiere the aria was rehearsed in secret, and the tenor swore not to sing or whistle it outside rehearsals."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl); conferida com John Chambers ABC (https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201241449.abc)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 120,
   "key": {
    "tonic": 11,
@@ -946,7 +946,7 @@
    "en": "Wagner did not want the Ride performed apart from the opera. Even so, the score was printed and sold separately."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 148,
   "key": {
    "tonic": 11,
@@ -969,7 +969,7 @@
    "en": "The march became a wedding favorite after Queen Victoria's daughter, Princess Victoria, chose it for her own wedding in 1858."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.mid); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/0/6/Qma77qqWqEbxmUmx6qkwevfLLo56u5T1ZGUqZqjrfkiHCF.mxl)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 156,
   "key": {
    "tonic": 0,
@@ -992,7 +992,7 @@
    "en": "Brahms wrote the song in 1868 and dedicated it to Bertha Faber to celebrate the birth of her second son."
   },
   "source": "OpenScore Lieder (https://raw.githubusercontent.com/OpenScore/Lieder/main/scores/Brahms%2C_Johannes/5_Lieder%2C_Op.49/4_Wiegenlied/lc5701612.mxl); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BrahmsJ/O49/Wiegenlied/Wiegenlied-mids.zip)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 106,
   "key": {
    "tonic": 3,
@@ -1084,7 +1084,7 @@
    "en": "Debussy orchestrated the first and third Gymnopédies in 1897. When he published them, he swapped the numbers: the first became the third."
   },
   "source": "GitHub TimoWintz/piano-practice (https://raw.githubusercontent.com/TimoWintz/piano-practice/HEAD/repertoire/scores/satie-gymnopedie-1.musicxml); conferida com Wikimedia Commons (https://commons.wikimedia.org/wiki/Special:FilePath/IMSLP03213-Satie-GymnopediesOrEd.pdf)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 163,
   "key": {
    "tonic": 2,
@@ -1130,7 +1130,7 @@
    "en": "Neil Armstrong took a recording of this symphony on Apollo 11, the first mission to land on the Moon."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/DvorakA/O95/Sym9/Sym9-mids.zip); conferida com Internet Archive (https://archive.org/details/ausderneuenwelts00dvok)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 155,
   "key": {
    "tonic": 4,
@@ -1222,7 +1222,7 @@
    "en": "Gruber wrote the tune on Christmas Eve 1818, with guitar accompaniment, for that night's mass."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/GruberFX/stille_nacht/stille_nacht.mid); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 134,
   "key": {
    "tonic": 10,
@@ -1351,7 +1351,7 @@
    "en": "The German lyrics grew out of a folk song that had nothing to do with Christmas."
   },
   "source": "Wikipedia (https://de.wikipedia.org/w/index.php?title=O_Tannenbaum&action=raw); conferida com GitHub bbloomf/christmas-carols (https://raw.githubusercontent.com/bbloomf/christmas-carols/master/ly/8.5garamond/111-O%20Tannenbaum.ly)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 89,
   "key": {
    "tonic": 7,
@@ -1374,7 +1374,7 @@
    "en": "Leontovych built the whole piece on a motif of just four notes."
   },
   "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 79,
   "key": {
    "tonic": 7,
@@ -1397,7 +1397,7 @@
    "en": "The tune comes from an 1840 cantata celebrating 400 years of printing. William Cummings joined it to the hymn in 1855."
   },
   "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Hark!_The_Herald_Angels_Sing&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 107,
   "key": {
    "tonic": 5,
@@ -1420,7 +1420,7 @@
    "en": "Placide Cappeau wrote the poem on 3 December 1847, on a stagecoach ride between Mâcon and Dijon."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/AdamA/minuit_chretiens/minuit_chretiens.mid); conferida com GitHub kjpye/Songs (https://raw.githubusercontent.com/kjpye/Songs/master/Carols/OHolyNight.ly)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 110,
   "key": {
    "tonic": 0,
@@ -1450,7 +1450,7 @@
    "en": "The oldest known publication with words and music is French and dates from 1842."
   },
   "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Angels_We_Have_Heard_on_High&action=raw); conferida com Open Hymnal Project (https://openhymnal.org/OpenHymnal2026.11.abc)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 111,
   "key": {
    "tonic": 5,
@@ -1606,7 +1606,7 @@
    "tonic": 11,
    "minor": true
   },
-  "outline": [0,2,78,2,2,78,4,2,83,6,2,83,8,2,78,10,2,74,12,2,71,14,2,78,16,2,81,18,2,79,20,4,78,24,7,73,32,2,78,34,2,78,36,2,85,38,2,85,40,2,82,42,2,78,44,2,79,46,2,78,48,2,86,50,2,85,52,11,83,64,2,78,66,2,78,68,2,83,70,2,83,72,2,86,74,2,85,76,2,83,78,2,81,80,2,79,82,2,78,84,4,81,88,7,79,96,2,79,98,2,79,100,4,78,104,2,85,106,2,82,108,2,78,110,2,76,112,2,74,114,2,73,116,11,71]
+  "outline": [0,2,78,2,2,78,4,2,83,6,2,83,8,2,78,10,2,74,12,2,71,14,2,74,16,2,81,18,2,79,20,4,78,24,7,73,32,2,78,34,2,78,36,2,85,38,2,85,40,2,82,42,2,78,44,2,79,46,2,78,48,2,86,50,2,85,52,11,83,64,2,78,66,2,78,68,2,83,70,2,83,72,2,86,74,2,85,76,2,83,78,2,81,80,2,79,82,2,78,84,4,81,88,7,79,96,2,78,98,2,76,100,4,78,104,2,85,106,2,82,108,2,78,110,2,76,112,2,74,114,2,73,116,11,71]
  },
  {
   "numero": 68,
@@ -1720,7 +1720,7 @@
    "en": "Villa-Lobos opened his Cirandas for piano, from 1926, with this song."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-4.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-5.jpg)",
-  "sourceLicense": "não informada (página de livro digitalizada; usar só para conferência)",
+  "sourceLicense": "não informada (página de livro digitalizada)",
   "seconds": 56,
   "key": {
    "tonic": 9,
@@ -1990,7 +1990,7 @@
    "en": "It is traditionally sung as a round and tells of a friar who overslept and has to ring the bell for matins."
   },
   "source": "Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Bruder_Jakob_f%C3%BCr_Gitarre); conferida com Digital Tradition (https://raw.githubusercontent.com/yetist/music-score/HEAD/abc/abc_dtrad/FRERJACQ.abc)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 59,
   "key": {
    "tonic": 7,
@@ -2159,7 +2159,7 @@
    "en": "Generations of Brazilians know this overture as the opening of the national radio program A Voz do Brasil."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/o-guarani.jpg); conferida com Internet Archive (https://archive.org/details/ilguaranyoperaba00gome)",
-  "sourceLicense": "não informada (imagem de demonstração pública); usar só as notas da obra, que está em domínio público",
+  "sourceLicense": "não informada (imagem de demonstração pública)",
   "seconds": 140,
   "key": {
    "tonic": 9,
@@ -2251,7 +2251,7 @@
    "en": "Written for a carnival group called Rosa de Ouro, it is considered the first carnival march in history."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/o-abre-alas.jpg); conferida com Musica Brasilis (https://musicabrasilis.org.br/media/cg_o_abre_alas.pdf)",
-  "sourceLicense": "não informada (imagem de demonstração pública); usar só as notas da obra, que está em domínio público",
+  "sourceLicense": "não informada (imagem de demonstração pública)",
   "seconds": 81,
   "key": {
    "tonic": 9,
@@ -2320,7 +2320,7 @@
    "en": "The words are by Catulo da Paixão Cearense, who got all the royalties. João Pernambuco was only later credited with the tune."
   },
   "source": "Super Partituras (https://www.superpartituras.com/Content/demonstracoes/luar-do-sertao-v-2.jpg); conferida com Super Partituras (https://www.superpartituras.com/Content/demonstracoes/luar-do-sertao.jpg)",
-  "sourceLicense": "não informada (imagem de demonstração pública); usar só as notas da obra, que está em domínio público",
+  "sourceLicense": "não informada (imagem de demonstração pública)",
   "seconds": 156,
   "key": {
    "tonic": 0,
@@ -2350,7 +2350,7 @@
    "en": "Legend says King Henry VIII wrote it, but the style of the music only reached England after his death."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/Traditional/GreensleevesAcc/GreensleevesAcc.ly); conferida com Mutopia (https://www.mutopiaproject.org/ftp/Traditional/greensleeves/greensleeves.mid)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 116,
   "key": {
    "tonic": 9,
@@ -2595,7 +2595,7 @@
    "en": "In the United States, this section is the traditional entrance music at graduation ceremonies."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/17/2/QmZ3N6yxphkmVUyKA5UzacKGxnmJgi7m3y2hDFUas5UH72.mxl); conferida com GitHub cellist/Lilypond-Sheet-Music (https://raw.githubusercontent.com/cellist/Lilypond-Sheet-Music/HEAD/Vlc%2C%20Kl/Elgar%2C%20Edward%20William/Marsch/elgar_marsch.midi)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 141,
   "key": {
    "tonic": 7,
@@ -2618,7 +2618,7 @@
    "en": "It began as a song on verses by Walter Scott, in which the character Ellen prays to the Virgin Mary."
   },
   "source": "OpenScore Lieder (https://raw.githubusercontent.com/OpenScore/Lieder/HEAD/scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mscx); conferida com Mutopia (https://www.mutopiaproject.org/ftp/SchubertF/D839/SchubertF-D839_AveMaria/SchubertF-D839_AveMaria-a4.pdf)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 148,
   "key": {
    "tonic": 10,
@@ -2641,7 +2641,7 @@
    "en": "In Russia, a choral version is played every year during the minute of silence on Victory Day."
   },
   "source": "DCMLab (https://raw.githubusercontent.com/DCMLab/schumann_kinderszenen/HEAD/MS3/n07.mscx); conferida com Mutopia (https://www.mutopiaproject.org/ftp/SchumannR/O15/SchumannOp15No07/SchumannOp15No07-a4.pdf)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 142,
   "key": {
    "tonic": 5,
@@ -2664,7 +2664,7 @@
    "en": "The xylophone imitates rattling bones, and the solo violin has one string tuned lower, to sound dissonant."
   },
   "source": "Le Concert (https://web.archive.org/web/20150908095230/http://le-concert.pagesperso-orange.fr/st-saens/166-stsaens-dansemacabre-00-lys.zip); conferida com Internet Archive (https://archive.org/details/31761041546243)",
-  "sourceLicense": "CC-BY-NC-SA-3.0",
+  "sourceLicense": "CC BY-NC-SA 3.0",
   "seconds": 173,
   "key": {
    "tonic": 7,
@@ -2713,7 +2713,7 @@
    "en": "The tune was a nigun, a Hasidic religious melody. The version with Hebrew words was born in Jerusalem in 1918."
   },
   "source": "Wikipedia (https://en.wikipedia.org/wiki/Hava_Nagila); conferida com Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Hawa_nagila)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 133,
   "key": {
    "tonic": 7,
@@ -2766,7 +2766,7 @@
    "en": "Foster earned just 100 dollars from the song, which sold more than 100,000 copies of sheet music."
   },
   "source": "Wikipedia (https://fr.wikipedia.org/wiki/Oh%21_Susanna_%28chanson%29); conferida com Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_Oh_Susanna)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 109,
   "key": {
    "tonic": 7,
@@ -2822,7 +2822,7 @@
    "en": "Sailors sang it while hauling ropes together. The oldest record is from a whaling voyage in 1839."
   },
   "source": "Wikibooks Liederbuch (https://de.wikibooks.org/wiki/Liederbuch/_What_shall_we_do_with_the_drunken_sailor); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Drunken_Sailor)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 111,
   "key": {
    "tonic": 2,
