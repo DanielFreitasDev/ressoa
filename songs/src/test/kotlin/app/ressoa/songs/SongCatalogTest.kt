@@ -47,7 +47,9 @@ class SongCatalogTest {
     @Test
     fun `autor pais e ano servem para as duas linguas`() = runTest {
         for (entry in catalog.songs()) {
-            for (year in listOf(entry.year.pt, entry.year.en)) assertTrue(year.isEmpty() || YEAR.matches(year), "${entry.id}: ano $year")
+            val (pt, en) = entry.year.pt to entry.year.en
+            val understood = if (CENTURY_PT.matches(pt)) CENTURY_EN.matches(en) else pt == en && (pt.isEmpty() || YEAR.matches(pt))
+            assertTrue(understood, "${entry.id}: ano $pt em português e $en em inglês")
             val nobody = entry.composer.pt == "Tradicional"
             assertEquals(nobody, entry.composer.en == "Traditional", entry.id)
             // Hava Nagila e o canto dos marinheiros não têm um país só.
@@ -122,6 +124,10 @@ class SongCatalogTest {
     private companion object {
         /** "1808", "c. 1700" ou "1788–1790": sem palavra para traduzir. */
         val YEAR = Regex("""(c\. )?\d{4}(–\d{4})?""")
+
+        /** Quando só se sabe o século, ele vai escrito em cada língua. */
+        val CENTURY_PT = Regex("""século [IVX]+""")
+        val CENTURY_EN = Regex("""\d{1,2}(st|nd|rd|th) century""")
         val WORDS_IN_ONE_LANGUAGE = Regex("""\(|Wikipédia|Biblioteca do|acervo de""")
     }
 }
