@@ -7,6 +7,7 @@ import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.stopAll
 import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Song
 import kotlinx.coroutines.CoroutineScope
@@ -14,8 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.job
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -84,8 +83,7 @@ class App(seed: Int = 7) {
 
     /** O sistema encerra o app: nada mais é gravado, e o que só estava na memória se perde. */
     fun die() {
-        scope.cancel()
-        waitFor("tudo parar") { scope.coroutineContext.job.isCompleted }
+        scope.stopAll()
         hub.engine.close()
     }
 

@@ -7,10 +7,10 @@ import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.SoundBank
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.SoundHub
+import app.ressoa.shots.stopAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
@@ -120,7 +120,7 @@ internal class SpeakerRig(private val app: Application, val sensor: PlannedSenso
     }
 
     fun close() {
-        scope.cancel()
+        scope.stopAll()
         hub.output.close()
     }
 
