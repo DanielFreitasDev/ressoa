@@ -6,7 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -28,41 +29,34 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.data.PhoneFile
+import app.ressoa.design.PlateKey
 import app.ressoa.design.QuietAction
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.plateScroll
 import app.ressoa.sound.ui.clock
 
 /** Os arquivos de áudio que a pessoa escolheu no celular. No lugar do contorno da melodia, o desenho do volume. */
 @Composable
 internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
-    val m = Ressoa.material
     val files by state.phone.collectAsStateWithLifecycle()
     val deck by state.files.state.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) state.add(it) }
     // O tipo do OGG não começa por "audio" em todos os celulares.
     val choose = { picker.launch(arrayOf("audio/*", "application/ogg")) }
+    if (files.isEmpty()) return NoFiles(state.refused, choose)
     val scroll = state.scroll.getValue(Shelf.PHONE)
     ListGrid(scroll) { columns ->
         item("escolher", { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
-                if (files.isEmpty()) Text(stringResource(R.string.phone_empty), style = RessoaType.material.bodyMedium, color = m.resting)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    val refused = state.refused
-                    if (refused > 0) {
-                        Text(
-                            pluralStringResource(R.plurals.phone_refused, refused, refused), Modifier.weight(1f),
-                            style = RessoaType.material.bodySmall, color = m.warning,
-                        )
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-                    QuietAction(stringResource(R.string.phone_choose), RessoaIcons.Folder, choose)
-                }
+            Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (state.refused > 0) Refused(state.refused, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+                QuietAction(stringResource(R.string.phone_choose), RessoaIcons.Folder, choose)
             }
         }
         itemsIndexed(files, { _, file -> file.uri }, contentType = { _, _ -> "arquivo" }) { i, file ->
@@ -72,6 +66,30 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
         }
     }
 }
+
+/** A prateleira ainda vazia: o que ela faz e a tecla que a enche. */
+@Composable
+private fun NoFiles(refused: Int, choose: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().plateScroll().padding(horizontal = 32.dp, vertical = 16.dp),
+        Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        Text(
+            // Linhas de largura parecida: a última palavra sozinha pareceria sobra.
+            stringResource(R.string.phone_empty), style = RessoaType.material.bodyLarge.copy(lineBreak = LineBreak.Heading),
+            color = Ressoa.material.resting, textAlign = TextAlign.Center,
+        )
+        PlateKey(stringResource(R.string.phone_choose), choose, Modifier.height(48.dp), icon = RessoaIcons.Folder)
+        if (refused > 0) Refused(refused, align = TextAlign.Center)
+    }
+}
+
+/** Dos arquivos escolhidos, quantos o Android não sabe tocar. */
+@Composable
+private fun Refused(count: Int, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
+    pluralStringResource(R.plurals.phone_refused, count, count), modifier, Ressoa.material.warning, textAlign = align,
+    style = RessoaType.material.bodySmall,
+)
 
 private val NONE = { 0f }
 
