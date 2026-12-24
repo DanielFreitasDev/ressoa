@@ -22,7 +22,7 @@ internal fun rememberNeedle(state: EditorState): State<Double> {
     val place by state.deck.place.collectAsStateWithLifecycle()
     val needle = remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(playing) {
-        if (playing) state.view.following = true
+        if (playing) state.view.following = true else state.view.rest()
         var told = state.deck.place.value
         var toldAt = 0L
         var before = 0L
@@ -38,22 +38,34 @@ internal fun rememberNeedle(state: EditorState): State<Double> {
             // Contado como o motor conta e nunca para trás, a não ser quando a música salta.
             val heard = state.straight.written(told.tick + since * told.bpm / 60 * Song.PPQ)
             val jump = heard - needle.doubleValue
+            if (startsOver(needle.doubleValue, heard)) state.view.held = false
             needle.doubleValue = if (jump < 0 && jump > -Song.PPQ / 4) needle.doubleValue else heard
+            val elapsed = (now - before).coerceIn(0, 50_000_000) / 1e9
             if (state.view.following) {
                 val goal = goal(state, needle.doubleValue)
                 if (abs(jump) > Song.PPQ) behind = state.view.left - goal
-                behind *= exp(-(now - before).coerceIn(0, 50_000_000) / 1e9 * 9)
+                behind *= exp(-elapsed * 9)
                 state.view.moveTo(goal + behind)
+                state.follow(needle.doubleValue, told.bpm, elapsed.toFloat())
             } else {
                 behind = state.view.left - goal(state, needle.doubleValue)
+                state.view.rest()
             }
             before = now
         }
     }
     // Parada, ela fica exatamente onde o tocador diz.
-    LaunchedEffect(playing, place, state.song) { if (!playing) needle.doubleValue = state.straight.written(place.tick) }
+    LaunchedEffect(playing, place, state.song) {
+        if (playing) return@LaunchedEffect
+        val now = state.straight.written(place.tick)
+        if (startsOver(needle.doubleValue, now)) state.view.held = false
+        needle.doubleValue = now
+    }
     return needle
 }
+
+/** A música voltou ao começo, por um toque ou porque acabou. */
+private fun startsOver(before: Double, now: Double): Boolean = now < Song.PPQ / 4 && before >= Song.PPQ / 4
 
 /** A borda esquerda que deixa a agulha a dois quintos da tela, que é onde sobra mais do que vem do que do que passou. */
 private fun goal(state: EditorState, needle: Double): Double = (needle - state.view.width / state.view.scale * 0.4).coerceAtLeast(0.0)

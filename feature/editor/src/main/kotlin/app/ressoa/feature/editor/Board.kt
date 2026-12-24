@@ -117,6 +117,7 @@ internal fun Board(state: EditorState, needle: State<Double>, glow: State<Color>
                     view.resize(wide, tall, 1.dp.toPx(), (0 until minOf(4, bars.count)).maxOf(bars::ticks))
                 }
                 view.bound(bars.starts.last(), rows.size)
+                state.frame()
             }
         }
         val inside = Modifier.padding(start = keysWide, top = ruler).fillMaxSize()

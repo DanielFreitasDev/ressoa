@@ -63,9 +63,18 @@ internal class BoardView {
     /** A placa anda junto com o som. Mexer nela com o dedo a prende. */
     var following by mutableStateOf(true)
 
+    /** A pessoa escolheu com o dedo que alturas ver, e a placa só volta a subir e descer sozinha em outra faixa ou no começo da música. */
+    var held = false
+
+    /** Quantas linhas as notas à vista pedem. */
+    private var needs = 0
+
+    /** Para onde [top] vai enquanto a placa segue o som, e a velocidade em linhas por segundo. */
+    private var goal: Float? = null
+    private var speed = 0f
+
     private var unit = 1f
     private var end = 0
-    private var aim: IntRange? = null
     private var first: Int? = null
     private var fling: Job? = null
 
@@ -74,6 +83,16 @@ internal class BoardView {
 
     val right: Double get() = tickAt(width)
     val low: Int get() = ceil(top - height / row).toInt()
+
+    /** Quantas linhas cabem inteiras. */
+    val rows: Int get() = floor(height / row + CLOSE).toInt()
+
+    /** As alturas que aparecem inteiras, ou que vão aparecer quando a placa parar. */
+    val whole: IntRange
+        get() {
+            val top = goal ?: top
+            return ceil(top - height / row + 1 - CLOSE).toInt()..floor(top + CLOSE).toInt()
+        }
 
     fun x(tick: Int): Float = ((tick - left) * scale).toFloat()
     fun y(pitch: Int): Float = (top - pitch) * row
@@ -96,15 +115,19 @@ internal class BoardView {
             // Um compasso inteiro na tela, sem passos maiores que o dedo.
             stepScale = minOf(width / bar, 46 * unit / Grid.SIXTEENTH.ticks)
         }
+        rest()
         fitRow()
         if (middle != null) top = middle + height / row / 2
-        aim?.let(::center)
         clamp()
     }
 
-    /** Sempre há [LEAST_ROWS] linhas à vista, por mais baixa que a placa seja. */
+    /**
+     * Sempre há [LEAST_ROWS] linhas à vista, por mais baixa que a placa seja. No tamanho de sempre, elas também se apertam um pouco se isso
+     * basta para as notas do trecho aparecerem inteiras.
+     */
     private fun fitRow() {
         row = minOf(wanted, maxOf(height / LEAST_ROWS, 7 * unit))
+        if (needs > 0 && wanted == ROW * unit && height / needs >= SNUG_ROW * unit) row = minOf(row, height / needs)
     }
 
     /** Outra música: do começo, no tamanho de sempre. */
@@ -113,6 +136,9 @@ internal class BoardView {
         left = 0.0
         down = 0f
         following = true
+        held = false
+        needs = 0
+        rest()
         width = 0f
         height = 0f
     }
@@ -135,15 +161,44 @@ internal class BoardView {
         }
     }
 
-    /** Deixa as alturas [pitches] no meio. */
-    fun center(pitches: IntRange) {
-        aim = pitches.takeIf { height == 0f }
-        if (height == 0f) return
-        top = (pitches.first + pitches.last - 1) / 2f + height / row / 2
-        clamp()
+    /** Mostra inteiras as alturas [all] ou, se não cabem todas, as que [some] escolhe para as linhas que há. */
+    fun frame(all: IntRange, some: (rows: Int) -> IntRange) {
+        needs = all.last - all.first + 1
+        fitRow()
+        center(if (needs <= rows) all else some(rows))
     }
 
-    fun sees(pitches: IntRange): Boolean = height > 0 && pitches.last <= top && pitches.first >= low
+    /** Deixa as alturas [pitches] no meio. */
+    fun center(pitches: IntRange) {
+        rest()
+        top = topFor(pitches)
+    }
+
+    /** O mesmo, aos poucos: quem move é [glideUp], a cada quadro. */
+    fun aim(pitches: IntRange) {
+        goal = topFor(pitches)
+    }
+
+    /** Leva a placa por [seconds] até onde [aim] mandou, saindo e chegando sem tranco. */
+    fun glideUp(seconds: Float) {
+        val goal = goal ?: return
+        speed += ((goal - top) * PULL * PULL - 2 * PULL * speed) * seconds
+        top += speed * seconds
+        if (abs(goal - top) < CLOSE && abs(speed) < 0.1f) {
+            top = goal
+            rest()
+        }
+    }
+
+    /** Para onde está, na altura. */
+    fun rest() {
+        goal = null
+        speed = 0f
+    }
+
+    private fun topFor(pitches: IntRange): Float = inside((pitches.first + pitches.last - 1) / 2f + height / row / 2)
+
+    fun sees(pitches: IntRange): Boolean = height > 0 && pitches.first >= whole.first && pitches.last <= whole.last
 
     /** Traz [tick] para a vista, um pouco depois da borda. */
     fun reveal(tick: Int) {
@@ -168,7 +223,13 @@ internal class BoardView {
 
     fun pan(dx: Float, dy: Float) {
         left -= dx / scale
-        if (steps) down -= dy else top += dy / row
+        if (steps) {
+            down -= dy
+        } else if (dy != 0f) {
+            held = true
+            rest()
+            top += dy / row
+        }
         clamp()
     }
 
@@ -184,10 +245,12 @@ internal class BoardView {
     /** Aproxima na altura, com a nota sob [y] parada no lugar. As peças da bateria não mudam de tamanho. */
     fun zoomPitch(by: Float, y: Float) {
         if (steps) return
-        val held = top - y / row
+        held = true
+        rest()
+        val under = top - y / row
         wanted = (row * by).coerceIn(7 * unit, 44 * unit)
         fitRow()
-        top = held + y / row
+        top = under + y / row
         clamp()
     }
 
@@ -216,9 +279,11 @@ internal class BoardView {
     private fun clamp() {
         if (width == 0f) return
         left = left.coerceIn(0.0, (end - width / scale).toDouble().coerceAtLeast(0.0))
-        top = top.coerceIn(minOf(height / row - 1, PITCHES), PITCHES)
+        top = inside(top)
         down = down.coerceIn(0f, (stepRows * stepRow - height).coerceAtLeast(0f))
     }
+
+    private fun inside(top: Float): Float = top.coerceIn(minOf(height / row - 1, PITCHES), PITCHES)
 
     companion object {
         /** Altura de um semitom ao abrir, em dp. */
@@ -227,5 +292,14 @@ internal class BoardView {
         /** A nota mais aguda, na borda de cima. */
         const val PITCHES = 127f
         const val LEAST_ROWS = 6
+
+        /** O menor semitom, em dp, a que as linhas se apertam para mostrar uma nota a mais. */
+        private const val SNUG_ROW = 14
+
+        /** Diferença, em linhas, que o olho não vê. */
+        private const val CLOSE = 0.02f
+
+        /** Quanto maior, mais depressa a placa chega à altura nova: neste valor, em pouco mais de meio segundo. */
+        private const val PULL = 8f
     }
 }

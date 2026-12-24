@@ -436,14 +436,40 @@ class EditorState(
             sounds.bring(timbre)
             hub.bank.prepare(timbre)
         }
-        if (isDrums) return
+        view.held = false
+        unframed = !isDrums
+        frame()
+    }
+
+    /** A faixa mudou, e a placa ainda não foi à altura das notas dela. */
+    private var unframed = false
+
+    /** Mostra inteiras as notas do trecho à vista. Se a placa ainda não tem tamanho, fica para quando tiver. */
+    internal fun frame() {
+        if (!unframed || view.height == 0f) return
+        unframed = false
         val marks = marks(track)
         if (marks.size == 0) return
-        // As notas perto do que está à vista ou, se a faixa cala ali, as primeiras dela.
-        val from = (0 until marks.size).firstOrNull { marks.end[it] > view.left } ?: 0
-        val near = marks.pitch.copyOfRange(from, minOf(from + 24, marks.size)).sorted()
-        val range = near.first()..near.last()
-        if (!view.sees(range)) view.center(range)
+        // Se a faixa cala no trecho, valem as notas de quando ela volta ou, depois da última, as primeiras.
+        val quiet = marks.span(view.left, view.right) == null
+        val from = if (quiet) marks.start[marks.start.indexOfFirst { it >= view.left }.coerceAtLeast(0)].toDouble() else view.left
+        val to = from + view.right - view.left
+        val all = marks.span(from, to) ?: return
+        if (view.sees(all)) return
+        view.frame(all) { rows ->
+            // Não cabem todas: as que soam a partir da agulha vêm primeiro.
+            val cursor = cursor().toDouble().takeIf { it in from..to }
+            cursor?.let { marks.reach(it, to, rows) } ?: marks.reach(from, to, rows) ?: all
+        }
+    }
+
+    private val chase = Chase()
+
+    /** Enquanto toca, sobe ou desce a placa se uma nota que vem sairia da vista. */
+    internal fun follow(needle: Double, bpm: Double, seconds: Float) {
+        if (isDrums || view.held) return
+        chase.next(marks(track), needle, needle + bpm / 60 * Song.PPQ * AHEAD_SECONDS, view.right, view.rows, view.whole)?.let(view::aim)
+        view.glideUp(seconds)
     }
 
     internal fun addTrack(role: Role) {
@@ -601,6 +627,9 @@ class EditorState(
         private const val MIDDLE_C = 60
         const val PREVIEW_MILLIS = 320L
         const val SETTLE_MILLIS = 700L
+
+        /** A placa sai antes da nota, para já estar lá quando ela soa. */
+        private const val AHEAD_SECONDS = 1.2
 
         /** O mesmo limite do motor. */
         const val MOST_TRACKS = 16
