@@ -357,7 +357,7 @@ object StreetScores {
         ),
         tunes = mapOf(
             "tema" to GIANT,
-            "tema2" to GIANT.vary(2 to "f5:6 ab5:2 c5:8", 6 to "f5:4 c6:4 f6:8"),
+            "tema2" to GIANT.vary(2 to "f5:6 ab5:2 c5:8", 6 to "f5:4 c6:4 f6:8", 8 to "f5:4 g5:4 ab5:8"),
             "passos" to STEPS,
             "passos2" to STEPS.vary(2 to "f4:2 r:6 c4:2 r:2 ab4:2 r:2", 6 to "f4:2 r:6 c5:4 ab5:4", 7 to "g5:6 e5:2 c5:8",
                 8 to "ab4:4 g4:4 f4:8"),

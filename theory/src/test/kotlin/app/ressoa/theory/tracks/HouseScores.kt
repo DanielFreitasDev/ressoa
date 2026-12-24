@@ -119,10 +119,12 @@ object HouseScores {
             "remanso" to "a5:6 g5:2 e5:8 | r:4 c5:4 e5:4 a5:4 | g5:6 e5:2 c5:8 | b4:4 d5:4 g5:8 | a5:6 g5:2 e5:8 | " +
                 "r:4 f5:4 a5:4 c6:4 | b5:6 g5:2 e5:8 | c5:4 b4:4 a4:8",
             "gancho" to TIDE_DROP,
-            "gancho2" to TIDE_DROP.vary(2 to "r:2 e5:2 r:2 g5:2 e5:4 r:4", 6 to "r:2 a5:4 c6:2 a5:4 e5:4", 7 to "d5:4 g5:4 d5:4 b4:4"),
+            "gancho2" to TIDE_DROP.vary(2 to "r:2 e5:2 r:2 g5:2 e5:4 r:4", 6 to "r:2 a5:4 c6:2 a5:4 e5:4", 7 to "d5:4 g5:4 d5:4 b4:4",
+                8 to "r:2 c5:2 e5:8 r:4"),
             "volta" to TIDE_DROP.vary(
                 1 to "r:2 c5:2 c5:2 a4:2 c5:2 d5:2 e5:4", 2 to "r:2 e5:2 g5:2 e5:2 c5:4 a4:4", 3 to "r:2 c5:2 c5:2 a4:2 c5:2 e5:2 g5:4",
                 4 to "e5:2 d5:2 b4:6 r:2 d5:2 b4:2", 7 to "d5:2 b4:2 g4:4 d5:4 b4:4",
+                8 to "r:2 a4:2 c5:8 r:4",
             ),
             "volta2" to TIDE_DROP.vary(
                 2 to "r:2 e5:2 g5:2 e5:2 c5:4 e5:4", 3 to "r:2 c5:2 e5:2 g5:2 a5:4 e5:4", 4 to "g5:2 e5:2 b4:6 r:2 d5:2 e5:2",

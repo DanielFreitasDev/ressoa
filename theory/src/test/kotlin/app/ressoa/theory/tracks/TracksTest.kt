@@ -188,13 +188,15 @@ class TracksTest {
     }
 
     @Test
-    fun `as frases não terminam quase todas do mesmo jeito`() {
-        val same = songs.mapNotNull { (score, song) ->
-            // As três últimas notas de cada frase, em graus: é o que faz duas frases parecerem a mesma.
+    fun `as frases não terminam quase todas do mesmo jeito, nas 50`() {
+        val same = Tracks.entries.mapNotNull { entry ->
+            val song = entry.song
+            // As duas últimas notas de cada frase, em graus: por qualquer caminho que chegue, a mesma queda faz as frases parecerem uma só.
+            // Quem repete as três últimas também repete estas duas, então olhar para duas já recusa os dois casos.
             val endings = blocks(song).map { span -> melody(song).filter { it.start in span } }.filter { it.size >= 6 }
-                .map { phrase -> phrase.takeLast(3).map { (it.pitch - song.key.tonic).mod(12) } }
+                .map { phrase -> phrase.takeLast(2).map { (it.pitch - song.key.tonic).mod(12) } }
             val top = endings.groupingBy { it }.eachCount().maxBy { it.value }
-            if (top.value > 0.6 * endings.size) "${score.id}: ${top.value} de ${endings.size} frases em ${top.key}" else null
+            if (top.value > 0.6 * endings.size) "${entry.id}: ${top.value} de ${endings.size} frases em ${top.key}" else null
         }
         assertTrue(same.isEmpty(), same.joinToString("\n"))
     }
