@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -61,10 +61,9 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
     val style = remember { arrayOf(FilterStyle.LOW) }.also { if (on) it[0] = design.filter }[0]
     var held by remember { mutableStateOf(false) }
     val path = remember { Path() }
-    // Embaixo da curva ficam duas fileiras de deslizantes, de 50 dp cada.
     val english = Ressoa.english
     val names = FilterStyle.entries.map { if (english) it.en else it.pt }
-    CurvePanel(cells + 100.dp, modifier) { curve ->
+    CurvePanel(cells + CURVE_FOOT + pairHeight * 2, modifier) { curve ->
         Row(Modifier.fillMaxWidth().height(cells).padding(horizontal = 12.dp).selectableGroup()) {
             for (each in FilterStyle.entries) {
                 val chosen = each == design.filter
@@ -136,12 +135,14 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
                     if (amount > 0.5f) drawGrip(m, Offset(frame.x(now[0]), frame.y(peakDb(now[1]) * amount)), color, held)
                 },
         )
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp), Arrangement.spacedBy(20.dp), Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
-                KnobValue(state, Knob.CUT, Modifier.weight(0.4f), enabled = on)
-                KnobValue(state, Knob.RESONANCE, Modifier.weight(0.6f), enabled = on)
+        // A curva vai até o chão do desenho: sem folga, ela encosta nos nomes de baixo.
+        Spacer(Modifier.height(CURVE_FOOT))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp), Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f)) {
+                KnobValue(state, Knob.CUT, enabled = on, line = true)
+                KnobValue(state, Knob.RESONANCE, enabled = on, line = true)
             }
-            KnobFader(state, Knob.FOLLOW, accent, Modifier.weight(1f))
+            KnobFader(state, Knob.FOLLOW, accent, Modifier.weight(1f), stackedKnobs)
         }
         PairOf(state, Knob.SWEEP, Knob.SWEEP_TIME, accent, Modifier.padding(horizontal = 20.dp))
     }
@@ -149,7 +150,10 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
 
 private const val MIDDLE_C_HZ = 261.63f
 private const val TOP_DB = 25f
-private const val FLOOR_DB = -26f
+
+/** Bem abaixo do que se ouve: é o que põe o traço no terço de cima do desenho, com lugar só para o ponto subir. */
+private const val FLOOR_DB = -40f
+private val CURVE_FOOT = 8.dp
 
 /** O amortecimento do filtro do motor é √2 × 50^(-assobio): cada passo do assobio sobe o pico o mesmo tanto em decibéis. */
 private val DB_PER_RESONANCE = 20 * log10(50f)

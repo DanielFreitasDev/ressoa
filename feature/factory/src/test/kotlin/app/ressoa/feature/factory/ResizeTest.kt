@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
@@ -26,13 +27,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
+import app.ressoa.engine.factory.Knob
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.junit.Before
@@ -151,6 +155,24 @@ class ResizeTest {
         compose.onNode(hasText("Salvar") and hasClickAction()).performClick()
         bench.waitFor("guardar") { state.shelf.isNotEmpty() }
         assertEquals("Serra da vovó", state.shelf.single().timbre.name)
+    }
+
+    @Test
+    fun `com letra grande o nome de cada controle cabe inteiro`() {
+        font = 2f
+        for (window in SPLITS + UPRIGHT + LYING) for (tab in listOf(FactoryTab.FILTER, FactoryTab.MOVEMENT, FactoryTab.EFFECTS)) {
+            compose.runOnIdle { state.show(tab) }
+            resize(window)
+            for (knob in Knob.entries) {
+                val found = compose.onAllNodes(hasText(knob.pt), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull() ?: continue
+                val drawn = ArrayList<TextLayoutResult>()
+                found.config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
+                val name = drawn.single()
+                assertFalse(name.isLineEllipsized(0), "${knob.pt} cortado em $window")
+                // A densidade do teste é 1: um sp em letra 200% são dois pixels.
+                assertTrue(name.layoutInput.style.fontSize.value * 2 >= 12, "${knob.pt} com ${name.layoutInput.style.fontSize} em $window")
+            }
+        }
     }
 
     @Test
