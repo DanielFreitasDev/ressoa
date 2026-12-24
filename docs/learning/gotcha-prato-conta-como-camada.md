@@ -16,4 +16,9 @@ pelo menos um trecho parado.
 
 **Onde vale:** toda regra musical que pergunta "existe?" aceita o menor caso possível. Pergunte "quanto soa?".
 
-**Evidência:** `TracksTest`, commit `test(musicas): cobra camada de verdade a cada 8 compassos`.
+**A mesma regra em dois lugares:** o compositor do app tinha a régua antiga, em que um filtro em movimento já contava. Medidas com a régua
+de `TracksTest`, 22% das voltas das músicas compostas repetiam a anterior. Se duas partes do app cumprem a mesma regra, meça as duas com a
+mesma conta.
+
+**Evidência:** `TracksTest`, commit `test(musicas): cobra camada de verdade a cada 8 compassos`; `ClubCriticTest`, commit
+`feat(compor): troca de camada a cada 8 compassos`.
