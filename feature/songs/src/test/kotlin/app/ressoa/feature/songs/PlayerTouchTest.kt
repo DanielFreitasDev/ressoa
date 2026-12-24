@@ -215,6 +215,7 @@ class PlayerTouchTest {
         val tabs = listOf("Ao vivo", "Roupagem", "Variar", "Camadas", "Andamento")
         assertEquals(tabs.map { null }, tabs.map(::said))
 
+        val before = state.deck.state.value.song
         compose.runOnIdle {
             state.setLive(OutputParam.DJ_FILTER, -0.5f)
             state.deck.setSkin(Skin.CHIPTUNE)
@@ -223,7 +224,7 @@ class PlayerTouchTest {
             state.deck.setSpeed(0.8)
             state.deck.setTranspose(2)
         }
-        waitFor("a variação") { state.deck.state.value.let { !it.loading && it.variation != null } }
+        waitFor("a música mudada") { state.deck.state.value.let { !it.loading && it.song !== before } }
         assertEquals(listOf("1 mudança", Skin.CHIPTUNE.pt, "2 mudanças", "1 mudança", "2 mudanças"), tabs.map(::said))
     }
 
