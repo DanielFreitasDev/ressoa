@@ -407,6 +407,9 @@ def main() -> int:
     if not processo() and sys.argv[1] != "abertura":
         abre()
         time.sleep(4)
+    if SERIAL.startswith("emulator-"):
+        # Zerado, ele sai com o volume em um terço, perto demais do chiado dele. Em um celular, o volume é de quem o segura.
+        sh("cmd audio set-volume 3 15")
     prova, tipo = PROVAS[sys.argv[1]]
     print(f"{sys.argv[1]} em {sh('getprop ro.product.model').strip()}, Android {sh('getprop ro.build.version.release').strip()}")
     prova(*[tipo(x) for x in sys.argv[2:3]] if tipo else [])

@@ -152,6 +152,12 @@ def acorde(*pontos: tuple[float, float]) -> None:
     dedo(*pontos[-1], segundos=5)
 
 
+def limpa() -> None:
+    """Deixa o app como quem acabou de instalar o encontra, em português."""
+    sh(f"pm clear {APP}")
+    sh(f"cmd locale set-app-locales {APP} --locales pt-BR")
+
+
 def abre() -> None:
     """Do zero, para uma parada não herdar a tela da outra."""
     sh(f"am force-stop {APP}")
@@ -550,8 +556,7 @@ def main() -> int:
     # Na primeira tela cheia, o Android explica como sair dela, por cima do app. A explicação não faz parte das fotos.
     sh("settings put secure immersive_mode_confirmations confirmed")
     if "--limpo" in sys.argv:
-        sh(f"pm clear {APP}")
-        sh(f"cmd locale set-app-locales {APP} --locales pt-BR")
+        limpa()
     for nome in escolhidas:
         for vez, tema in enumerate(temas):
             sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
