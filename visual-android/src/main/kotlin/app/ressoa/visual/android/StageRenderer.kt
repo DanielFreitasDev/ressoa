@@ -244,7 +244,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         }
     }
 
-    /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se a camada em AGSL cobre tudo. */
+    /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se não há o que mover: só a placa fica pintada. */
     private fun render(present: Long): GlEffect? {
         val request = controller.request
         val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
@@ -268,9 +268,16 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         sound.idleHz = request.idleHz
         if (to != null) controller.direct(sound, present)
         val effect = effect(main)
-        if (to != null && from != null) {
+        if (effect == null) {
+            // A recusa já pediu outro efeito, que entra no próximo quadro.
+            clearToPlate()
+            swap(present)
+            return null
+        }
+        val leaving = from?.takeIf { to != null }?.let(::effect)
+        if (leaving != null) {
             val pass = dissolve ?: GlDissolve(gl).also { dissolve = it }
-            pass.draw(effect(from), effect, transition.progress(scene, present), sound, settings, width, height, 0)
+            pass.draw(leaving, effect, transition.progress(scene, present), sound, settings, width, height, 0)
         } else {
             effect.draw(sound, settings, 0)
             dissolve?.release()
@@ -299,11 +306,20 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         Log.w(TAG, "quadro perdido: 0x${error.toString(16)}")
     }
 
-    private fun effect(id: EffectId): GlEffect = effects.getOrPut(id) {
+    /** O efeito pronto para desenhar, ou nulo se este aparelho o recusa. */
+    private fun effect(id: EffectId): GlEffect? {
+        effects[id]?.let { return it }
+        if (id in controller.refused) return null
         if (effects.size >= KEPT) effects.remove(effects.keys.first())?.destroy()
-        Effects.createGl(id).also {
-            it.create(gl)
-            it.resize(width, height)
+        return try {
+            Effects.createGl(id).also {
+                it.create(gl)
+                it.resize(width, height)
+                effects[id] = it
+            }
+        } catch (e: IllegalStateException) {
+            controller.refuse(id, e)
+            null
         }
     }
 

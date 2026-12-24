@@ -486,3 +486,9 @@ O pedido cita a Navigation 3. A parte dela que desenha a troca, o `NavDisplay`, 
 anterior terminava. A versão usada, 1.2.2, é a última estável. Ficou o que o app precisa dela: a pilha, o estado guardado de cada tela e o
 contrato das entradas. A troca, com a prévia do gesto de voltar, cabe em `Screens`, com a transição do Compose. A 1.3.0, ainda em teste
 (alpha07), muda justamente o trecho do defeito: quando ela sair, dá para voltar trocando um arquivo.
+
+## D112. Um efeito que a placa de vídeo recusa dá lugar a outro
+Cada marca de placa de vídeo tem o seu compilador, e o app só foi desenhado em duas do computador. Os testes conferem cada programa contra a
+norma do OpenGL, mas um driver ainda pode recusar um deles, e isso fechava o app. Agora o motivo vai para o registro do Android, a cena
+segue com o primeiro efeito que o aparelho desenha, e a gaveta de efeitos diz qual não funciona ali. Continua falhando alto o que é erro
+nosso, como uma conta errada em quem escolhe a cena: esconder isso atrasaria o conserto.

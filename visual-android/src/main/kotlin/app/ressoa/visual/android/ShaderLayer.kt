@@ -162,8 +162,20 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         }
     }
 
+    /** O efeito pronto para desenhar, ou nulo se este aparelho o recusa. */
+    private fun load(id: EffectId): Loaded? {
+        loaded[id]?.let { return it }
+        if (id in controller.refused) return null
+        return try {
+            Loaded(Effects.createShader(id)).also { loaded[id] = it }
+        } catch (e: IllegalArgumentException) {
+            controller.refuse(id, e)
+            null
+        }
+    }
+
     private fun draw(canvas: Canvas, id: EffectId, dissolve: Float) {
-        val e = loaded.getOrPut(id) { Loaded(Effects.createShader(id)) }
+        val e = load(id) ?: return
         // Com menos qualidade o shader roda em menos pontos e o Android amplia o resultado.
         val scale = MIN_SCALE + (1f - MIN_SCALE) * settings.quality
         e.stage.update(e.effect, sound, settings, width, height, 1f / scale, dissolve, e.uniforms)

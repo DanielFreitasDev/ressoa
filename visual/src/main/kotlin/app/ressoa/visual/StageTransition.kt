@@ -44,6 +44,16 @@ class StageTransition(first: EffectId, private val durationNanos: Long = 800_000
         if (s.changing && s.to == effect && s.startNanos == 0L) scene = Scene(s.from, s.to, maxOf(nanos, s.order!!.notBefore), s.order)
     }
 
+    /** O aparelho não consegue desenhar [effect]: ele sai sem ter aparecido, quem estava em cena fica, e a troca segue para [instead]. */
+    @Synchronized
+    fun refuse(effect: EffectId, instead: EffectId) {
+        if (wanted.effect == effect) wanted = Order(instead, 0L, durationNanos)
+        if (scene.to != effect) return
+        val kept = scene.from ?: instead
+        scene = Scene(null, kept, 0L, null)
+        if (wanted.effect != kept) start(wanted)
+    }
+
     /** A cena no instante [nanos]. */
     @Synchronized
     fun at(nanos: Long): Scene {

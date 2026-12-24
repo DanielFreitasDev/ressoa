@@ -214,6 +214,21 @@ class DirectorTest {
     }
 
     @Test
+    fun `efeito que o aparelho recusa sai sem aparecer, e a cena nunca fica vazia`() {
+        val t = StageTransition(EffectId.PLATE, durationNanos = 800)
+        t.request(EffectId.DUNES)
+        t.refuse(EffectId.DUNES, instead = EffectId.PLATE)
+        assertEquals(EffectId.PLATE to null, t.at(0).let { it.to to it.from }, "quem estava em cena fica")
+        t.request(EffectId.WATER)
+        t.request(EffectId.RIVER)
+        t.refuse(EffectId.WATER, instead = EffectId.PLATE)
+        assertEquals(EffectId.RIVER to EffectId.PLATE, t.at(0).let { it.to to it.from }, "o pedido que esperava segue")
+        val opening = StageTransition(EffectId.PLATE)
+        opening.refuse(EffectId.PLATE, instead = EffectId.SCOPE)
+        assertEquals(EffectId.SCOPE to null, opening.at(0).let { it.to to it.from }, "na abertura não há quem fique")
+    }
+
+    @Test
     fun `cada troca que comeca avisa, para a camada que dorme acordar`() {
         var calls = 0
         val t = StageTransition(EffectId.PLATE, durationNanos = 800, onStart = { calls++ })

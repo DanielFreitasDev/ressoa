@@ -1,5 +1,6 @@
 package app.ressoa.visual.android
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -101,6 +102,13 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var fileNote by mutableStateOf<Int?>(null)
         private set
 
+    /**
+     * Os que este aparelho não consegue desenhar. Cada marca de placa de vídeo tem o seu compilador, e os testes do computador não alcançam
+     * todos: um efeito recusado dá lugar a outro, em vez de fechar o app.
+     */
+    var refused by mutableStateOf(emptySet<EffectId>())
+        private set
+
     private val director = EffectDirector()
 
     private val covers = LinkedHashMap<Any, Rect>()
@@ -124,8 +132,24 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     }
 
     private fun show(effect: EffectId, endNanos: Long = 0L, cut: Boolean = false) {
-        if (this.effect != effect) this.effect = effect
-        transition.request(effect, endNanos, cut)
+        val possible = possible(effect)
+        if (this.effect != possible) this.effect = possible
+        transition.request(possible, endNanos, cut)
+    }
+
+    /** O próprio [effect] ou, se o aparelho o recusou, o primeiro da lista que ele desenha. */
+    private fun possible(effect: EffectId) =
+        if (effect in refused) EffectId.entries.firstOrNull { it !in refused } ?: effect else effect
+
+    /** As duas camadas avisam por aqui, cada uma da sua thread. */
+    @Synchronized
+    internal fun refuse(effect: EffectId, why: Exception) {
+        Log.e("Ressoa", "este aparelho não desenha o efeito ${effect.pt}", why)
+        refused += effect
+        val instead = possible(effect)
+        if (this.effect == effect) this.effect = instead
+        transition.refuse(effect, instead)
+        wake()
     }
 
     /**
