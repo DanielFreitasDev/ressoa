@@ -12,6 +12,7 @@ import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.awt.image.BufferedImage
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -54,6 +55,12 @@ class RestTest {
         fun play(source: SoundSource, seconds: Int): BufferedImage {
             repeat(seconds * FPS) { draw(source.next(AudioEngine.SAMPLE_RATE / FPS)) }
             return grabber.image()
+        }
+
+        /** Um painel que sobe até [top], ou volta. */
+        fun panel(top: Float) {
+            settings.focus[3] = top
+            settings.covered[covers.lastIndex][1] = top
         }
 
         override fun close() {
@@ -133,6 +140,51 @@ class RestTest {
         }
     }
 
+    @Test
+    fun `um segundo depois do som, o Osciloscopio e so a linha`() {
+        for (theme in StageTheme.entries) for (hz in listOf(110, 440, 1500)) Scene(EffectId.SCOPE, theme).use { scene ->
+            // Fora da faixa da linha, em cima e embaixo.
+            fun away(image: BufferedImage, panel: Float) = ((TOP + panel) / 2).let { line ->
+                max(
+                    matter(image, floatArrayOf(0f, TOP, WIDTH.toFloat(), line - AROUND)),
+                    matter(image, floatArrayOf(0f, line + AROUND, WIDTH.toFloat(), panel)),
+                )
+            }
+            ToneSource().use { tone ->
+                tone.act("hz", "$hz")
+                tone.act("play", null)
+                val playing = away(scene.play(tone, 3), PANEL)
+                tone.act("stop", null)
+                val after = away(scene.play(tone, 1), PANEL)
+                scene.panel(OPEN)
+                val opened = away(scene.play(tone, 1), OPEN)
+                scene.panel(PANEL)
+                val closed = away(scene.play(tone, 1), PANEL)
+                println("$theme, $hz Hz: fora da linha %.4f tocando, %.4f um segundo depois, %.4f com o painel aberto e %.4f fechado"
+                    .format(playing, after, opened, closed))
+                assertTrue(playing > 0.01f, "a onda não saiu da linha: $playing")
+                for (left in listOf(after, opened, closed)) assertTrue(left < CLEAN, "$theme, $hz Hz: a onda antiga ficou na placa: $left")
+            }
+        }
+    }
+
+    @Test
+    fun `o Alto-falante comeca no mesmo repouso que tem depois do som`() {
+        for (theme in StageTheme.entries) Scene(EffectId.SPEAKER, theme).use { scene ->
+            val stage = floatArrayOf(0f, TOP, WIDTH.toFloat(), PANEL)
+            val before = matter(scene.wait(2), stage)
+            ToneSource().use { tone ->
+                tone.act("hz", "440")
+                tone.act("play", null)
+                scene.play(tone, 3)
+                tone.act("stop", null)
+                val after = matter(scene.play(tone, 8), stage)
+                println("$theme: matéria em %.3f do palco antes do som e em %.3f depois".format(before, after))
+                assertTrue(before < after * 1.3f, "$theme: antes do som a areia está mais espalhada do que depois: $before contra $after")
+            }
+        }
+    }
+
     /** Brilho médio em quadrados de 9 pontos: os grãos trocam de lugar entre si, e o desenho é o mesmo. */
     private fun blocks(image: BufferedImage) = List((PANEL / BLOCK).toInt()) { row ->
         List(WIDTH / BLOCK) { column ->
@@ -150,6 +202,12 @@ class RestTest {
         /** Onde acabam os ícones e onde começa o painel. */
         private const val TOP = 115f
         private const val PANEL = 578f
+
+        /** Onde o painel começa quando está aberto. */
+        private const val OPEN = 330f
+
+        /** Meia altura da faixa em volta da linha em que a areia do Osciloscópio pode descansar. */
+        private const val AROUND = 60f
         private val covers = listOf(
             floatArrayOf(0f, 0f, 150f, 102f), floatArrayOf(248f, 0f, WIDTH.toFloat(), TOP),
             floatArrayOf(0f, PANEL, WIDTH.toFloat(), HEIGHT.toFloat()),
