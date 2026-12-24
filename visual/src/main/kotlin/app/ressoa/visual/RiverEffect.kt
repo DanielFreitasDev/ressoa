@@ -332,7 +332,7 @@ class RiverEffect : GlEffect {
             val parts = strandsOf(n, m)
             // A trança encosta no fio em três lugares: a areia que cai se espalha com eles.
             val share = n.level / sqrt(parts.toFloat())
-            for (turn in 0 until parts) touchCord(lane(n.midi) + swingOf(n, turn), share, m, color, strike * n.level)
+            for (turn in 0 until parts) touchCord(lane(n.midi) + swingOf(n, m, turn), share, m, color, strike * n.level)
         }
         readDrums(frame, settings)
     }
@@ -506,9 +506,10 @@ class RiverEffect : GlEffect {
         val half = thickness(n.role, n.force, n.midi.toInt())
         val to = if (n.sounding) 0.02f else (n.end - now).toFloat()
         val level = if (n.sounding) n.level else 0f
-        val pace = pace(n.midi)
+        val pace = pace(n.midi, material)
         val parts = strandsOf(n, material)
-        val thick = if (parts > 1) half * 0.62f else half
+        // O fio que balança é mais fino que o do baixo reto: grosso, ele não caberia nas próprias curvas.
+        val thick = if (parts > 1) half * 0.62f else if (material == WATER && !n.asleep) half * 0.78f else half
         for (turn in 0 until parts) {
             // Quem dorme só segue o leito: o balanço é de quem canta.
             val shape = if (n.asleep) 0f else 100f * (turn + 1) + pace
@@ -523,13 +524,15 @@ class RiverEffect : GlEffect {
     private fun strandsOf(n: Heard.Note, material: Int) = if (material == SAND && !n.asleep && n.end - n.start > BRAID_AFTER) 3 else 1
 
     /** Quantos radianos por segundo a ponta do fio balança: devagar no grave, depressa no agudo. Inteiro, para a volta fechar. */
-    private fun pace(midi: Float) = (3f + (midi - 36f) / 8f).roundToInt().coerceIn(3, 9)
+    private fun pace(midi: Float, material: Int) =
+        if (material == WATER) WATER_PACE else (3f + (midi - 36f) / 8f).roundToInt().coerceIn(3, 9)
 
     /** Para que lado está a ponta que escreve o fio [turn] agora, em unidades do palco. O shader desenha com a mesma conta. */
-    private fun swingOf(n: Heard.Note, turn: Int): Float {
-        val pace = pace(n.midi)
+    private fun swingOf(n: Heard.Note, material: Int, turn: Int): Float {
+        val pace = pace(n.midi, material)
+        val sway = if (material == WATER) WATER_SWAY else SWAY / pace
         val grown = ((now - n.start - BRAID_AFTER).toFloat() / 0.8f).coerceIn(0f, 1f)
-        return SWAY / pace * grown * grown * (3f - 2f * grown) * sin(pace * wrapped() + turn * 2.0943951f)
+        return sway * grown * grown * (3f - 2f * grown) * sin(pace * wrapped() + turn * 2.0943951f)
     }
 
     private fun wrapped() = (now % (2 * PI)).toFloat()
@@ -831,6 +834,10 @@ class RiverEffect : GlEffect {
         const val BRAID_AFTER = 0.25
         const val SWAY = 0.72f
 
+        /** O fio de água é largo: um balanço mais curto ou mais fundo do que este dobraria a beira sobre ela mesma, em cotovelos. */
+        const val WATER_PACE = 2
+        const val WATER_SWAY = 0.075f
+
         /** Quantos segundos à frente as raias olham para se abrir, e a menor metade que elas esticam. */
         const val AHEAD = 7f
         const val NARROWEST = 0.30f
@@ -885,7 +892,9 @@ flat out float vJoined;    // no baixo que se repete: 1 nasce emendado, 2 emenda
 float swayAt(float t) {
   if (aTint.w < 100.0) return 0.0;
   float pace = mod(aTint.w, 100.0), turn = floor(aTint.w / 100.0) - 1.0;
-  return 0.72 / pace * smoothstep(0.0, 0.8, t - aPlace.x - 0.25) * sin(pace * (uNow + t) + turn * 2.0943951);
+  // A água volta ao leito antes de se partir: em cima de uma curva cada gota sairia torta.
+  float sway = aKind.x == 2.0 ? 0.075 * (1.0 - smoothstep(0.08, 0.38, -t / uLife)) : 0.72 / pace;
+  return sway * smoothstep(0.0, 0.8, t - aPlace.x - 0.25) * sin(pace * (uNow + t) + turn * 2.0943951);
 }
 void main() {
   float part = float(gl_VertexID >> 1) / 64.0;
@@ -1034,7 +1043,8 @@ void main() {
     float w = mix(0.036, half_ * (1.0 + ripple * (0.30 + awake * 1.1)), whole) * (1.0 - 0.55 * worn);
     // Ao ir embora o fio de água se estrangula e vira uma fila de gotas redondas, que encolhem até sumir.
     float bead = 0.5 + 0.5 * cos((along / max(half_, 0.02) * 0.30 + 0.35 * noise2(vec2(along * 5.0, vKind.w)) + vKind.w * 0.1) * 6.2831853);
-    float neck = sqrt(max(mix(1.0, bead * 1.9 - 0.42, smoothstep(0.12, 0.52, worn)), 0.0)) * (1.0 - smoothstep(0.50, 0.98, worn));
+    float drop = bead * 1.9 - 0.42 - 1.48 * smoothstep(0.50, 0.98, worn);
+    float neck = sqrt(max(mix(1.0, drop, smoothstep(0.12, 0.52, worn)), 0.0));
     w *= neck;
     below_ = mix(0.036, half_, whole) * min(neck, 1.0);
     float inside = length(vec2(beyond, across)) - w;
