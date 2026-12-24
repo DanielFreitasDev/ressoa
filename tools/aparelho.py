@@ -4,6 +4,7 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
 
   abertura [vezes]         tempo de abrir do zero até a primeira tela (padrão: 10 vezes)
   quadros [segundos]       quadros por segundo da tela e tempo entre quadros, com o que estiver aberto (padrão: 20 s)
+  efeitos [segundos]       o mesmo em cada um dos 12 efeitos, com a eletrônica mais rápida tocando (padrão: 10 s em cada)
   memoria                  memória do app agora
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
   toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
@@ -28,7 +29,8 @@ import numpy as np
 import soundfile as sf
 from PIL import Image
 
-from medir_saida import grava, trecho_inteiro
+import passeio
+from medir_saida import emenda, grava, trecho_inteiro
 
 APP = "io.github.danielfreitasdev.ressoa"
 OUTRO = f"{APP}.teste"
@@ -37,6 +39,8 @@ SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 
 AREAS = ("Frequência", "Notas", "Criar", "Músicas")
+EFEITOS = ("Placa", "Osciloscópio", "Água", "Alto-falante", "Lissajous", "Cordas", "Formas", "Rio de notas", "Aurora", "Dunas", "Constelação",
+           "Fogos")
 
 falhas: list[str] = []
 
@@ -102,8 +106,8 @@ def sessao() -> tuple[str, float]:
     return (m.group(1), int(m.group(2)) / 1000) if m else ("sem estado", 0.0)
 
 
-def fecha_saida() -> None:
-    """Para a música e lê o que o app anotou ao fechar a saída de som: falhas, e quanto do tempo de cada bloco o cálculo gastou."""
+def fecha_saida(sem_falhas: bool = False) -> None:
+    """Para o som e lê o que o app anotou ao fechar a saída: falhas, e quanto do tempo de cada bloco o cálculo gastou."""
     sh("cmd media_session dispatch pause")
     linhas: list[str] = []
 
@@ -118,6 +122,8 @@ def fecha_saida() -> None:
         if m:
             blocos, falhou, parte = map(int, m.groups())
             print(f"  saída de som: {blocos} blocos, {falhou} falhas")
+            if sem_falhas:
+                confere("nenhum bloco atrasado", falhou == 0)
             confere("99% dos blocos prontos antes da metade do tempo", parte <= 50, f"até {parte}%")
 
 
@@ -147,22 +153,21 @@ def abertura(vezes: int = 10) -> None:
 
 
 def quadros(segundos: float = 20.0) -> None:
-    """Lê do SurfaceFlinger, o programa do Android que junta as camadas na tela, o tempo entre um quadro mostrado e o seguinte."""
+    """Lê do SurfaceFlinger, o programa do Android que junta as camadas na tela, o tempo entre um quadro mostrado e o seguinte.
+
+    O palco costuma ser uma camada própria, e é dele que se cobra a fluidez: a janela com os botões só se redesenha quando algo muda nela.
+    Sem essa camada, o efeito é dos que se desenham na própria janela, como a Água, e vale ela."""
     sh("dumpsys SurfaceFlinger --timestats -clear -enable")
     time.sleep(segundos)
     texto = sh("dumpsys SurfaceFlinger --timestats -dump -disable")
-    achou = False
+    camadas = {}
     for bloco in texto.split("layerName = ")[1:]:
         nome = bloco.splitlines()[0]
-        total = re.search(r"totalFrames = (\d+)", bloco)
-        if APP not in nome or not total or int(total.group(1)) < segundos * 5:
-            continue
         vaos = re.search(r"present2present histogram is as below:\s*\n(.*)", bloco)
         pares = [(int(a), int(b)) for a, b in re.findall(r"(\d+)ms=(\d+)", vaos.group(1))] if vaos else []
         soma = sum(b for _, b in pares)
-        if not soma:
+        if APP not in nome or soma < segundos * 5:
             continue
-        achou = True
         conta, p95 = 0, 0
         for ms, quantos in pares:
             conta += quantos
@@ -171,11 +176,24 @@ def quadros(segundos: float = 20.0) -> None:
                 break
         perdidos = re.search(r"droppedFrames = (\d+)", bloco)
         media = sum(a * b for a, b in pares) / soma
-        print(f"  {nome[:70]}: {soma / segundos:.1f} quadros por segundo, entre quadros {media:.1f} ms em média e até {p95} ms em 95%, "
-              f"perdidos {perdidos.group(1) if perdidos else '?'}")
-        confere("60 quadros por segundo", soma / segundos >= 59)
-    if not achou:
-        confere("camada do app na tela", False)
+        print(f"  {'camada do palco' if 'SurfaceView' in nome else 'janela'}: {soma / segundos:.1f} quadros por segundo, entre quadros {media:.1f} ms "
+              f"em média e até {p95} ms em 95%, perdidos {perdidos.group(1) if perdidos else '?'}")
+        camadas["SurfaceView" in nome] = soma / segundos
+    palco = camadas.get(True, camadas.get(False, 0.0))
+    confere("60 quadros por segundo", palco >= 59, f"{palco:.0f}")
+
+
+def efeitos(segundos: float = 10.0) -> None:
+    passeio.musica("Motor a Mil", "Eletrônica")
+    if not tocando():
+        # Ela já tocava de antes, e o toque na linha dela a pausou.
+        sh("cmd media_session dispatch play")
+    for nome in EFEITOS:
+        passeio.efeito(nome)
+        print(f"  {nome}", flush=True)
+        confere("a música segue tocando", tocando())
+        quadros(segundos)
+    passeio.efeito("Automático")
 
 
 def acaso(eventos: int = 100_000) -> None:
@@ -248,7 +266,7 @@ def claridade() -> float:
 
 
 def som_puro(segundos: float, durante=None) -> tuple[int, float]:
-    """Grava um som parado enquanto [durante] acontece. Devolve quantos cortes houve e o maior silêncio, em milissegundos."""
+    """Grava um som parado enquanto [durante] acontece. Devolve quantos cortes o app fez e o maior silêncio, em milissegundos."""
     with tempfile.NamedTemporaryFile(suffix=".wav") as arquivo:
         outro = threading.Thread(target=durante) if durante else None
         if outro:
@@ -265,27 +283,37 @@ def som_puro(segundos: float, durante=None) -> tuple[int, float]:
     for baixo in volumes < 0.1 * np.median(volumes):
         mudo = mudo + 1 if baixo else 0
         maior = max(maior, mudo)
-    return trecho_inteiro(mono)[2], maior * 5.0
+    # No começo o gravador ainda está se ligando à saída.
+    return trecho_inteiro(emenda(x[taxa // 5:])[0].mean(axis=1))[2], maior * 5.0
 
 
 def tema(vezes: int = 6) -> None:
     """O seno de 60 Hz já deve estar soando na Frequência, com o app no tema do sistema."""
     confere("há som na saída", volume(1.0) > -60)
-    parado = som_puro(vezes * 1.5 + 1)
-    vistas = []
+    adb("logcat", "-c")
 
     def troca() -> None:
         for vez in range(vezes):
             sh(f"cmd uimode night {'no' if vez % 2 else 'yes'}")
-            time.sleep(1.0)
-            vistas.append(claridade())
+            time.sleep(1.4)
 
-    trocando = som_puro(vezes * 1.5 + 1, troca)
-    print(f"  sem trocar: {parado[0]} cortes do emulador, silêncio de até {parado[1]:.0f} ms; "
-          f"trocando: {trocando[0]} e {trocando[1]:.0f} ms")
+    # O emulador às vezes pula um pedaço do som por conta própria. Um defeito do app apareceria em todas as gravações.
+    for _ in range(3):
+        cortes, silencio = som_puro(vezes * 1.5 + 1, troca)
+        print(f"  {vezes} trocas: {cortes} cortes, silêncio de até {silencio:.0f} ms")
+        if cortes == 0 and silencio <= 10:
+            break
+    confere("uma gravação inteira sem nenhum corte", cortes == 0 and silencio <= 10)
+
+    # Fotografar a tela engasga o som do emulador: a claridade fica para depois da gravação.
+    vistas = []
+    for vez in range(4):
+        sh(f"cmd uimode night {'no' if vez % 2 else 'yes'}")
+        time.sleep(1.0)
+        vistas.append(claridade())
     print("  claridade da tela depois de cada troca: " + ", ".join(f"{v:.0f}" for v in vistas))
     confere("a tela muda em até 1 s", min(vistas[1::2]) > max(vistas[0::2]) + 60)
-    confere("o som não falha", trocando[1] <= max(parado[1], 10) and trocando[0] <= parado[0] + 1)
+    fecha_saida(sem_falhas=True)
 
 
 def ligacao() -> None:
@@ -396,7 +424,7 @@ def interrupcoes(minutos: float = 10.0) -> None:
     confere("nenhuma queda no registro do Android", not quedas())
 
 
-PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "acaso": (acaso, int), "toca": (toca, int),
+PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
           "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None)}
 
 
