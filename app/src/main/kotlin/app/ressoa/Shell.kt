@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,6 +74,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.RessoaType
+import app.ressoa.design.ShellSizes
 import app.ressoa.design.ThemeChoice
 import app.ressoa.design.isWide
 import app.ressoa.design.stageTouch
@@ -221,19 +223,27 @@ private fun Shell(container: AppContainer, settings: Settings) {
     var picking by rememberSaveable { mutableStateOf(false) }
     if (hidden) picking = false
     var introducing by rememberSaveable { mutableStateOf(false) }
-    val top: @Composable () -> Unit = {
-        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }) { key ->
-            if (key == PlayKey && !settings.kidsIntroSeen) introducing = true else push(key)
+    // A música que soa em outra tela.
+    val songAside = inArea && songIsOn && !(inSongs && songs.open)
+    val createAside = inArea && createIsOn && here != CreateKey
+    val mini: @Composable (Boolean) -> Unit = { onTop ->
+        MiniSlot(songAside, onTop) {
+            MiniPlayer(
+                songs, songGlow, onTop = onTop,
+                onOpen = {
+                    open(areas.indexOf(SongsKey))
+                    songs.open = true
+                },
+            )
         }
+        MiniSlot(createAside, onTop) { CreateMini(create, createGlow, onOpen = { open(areas.indexOf(CreateKey)) }, onTop = onTop) }
     }
-    val mini: @Composable () -> Unit = {
-        MiniSlot(inArea && songIsOn && !(inSongs && songs.open)) {
-            MiniPlayer(songs, songGlow, onOpen = {
-                open(areas.indexOf(SongsKey))
-                songs.open = true
-            })
-        }
-        MiniSlot(inArea && createIsOn && here != CreateKey) { CreateMini(create, createGlow, onOpen = { open(areas.indexOf(CreateKey)) }) }
+    val top: @Composable (Boolean) -> Unit = { hosts ->
+        if (inArea) TopBar(
+            container.stage.effect.takeUnless { hidden }, onEffect = { picking = true },
+            onOpen = { key -> if (key == PlayKey && !settings.kidsIntroSeen) introducing = true else push(key) },
+            busy = hosts && (songAside || createAside),
+        ) { if (hosts) mini(true) }
     }
 
     val plate = Ressoa.material.plate
@@ -308,9 +318,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
             Row(Modifier.fillMaxSize()) {
                 if (inArea && vertical) AreaBar(tabs, area, ::open, glow, vertical = true)
                 Column(Modifier.weight(1f)) {
-                    top()
+                    top(vertical)
                     screen(Modifier.weight(1f).fillMaxWidth())
-                    mini()
+                    if (!vertical) mini(false)
                     if (inArea && !vertical) AreaBar(tabs, area, ::open, glow)
                 }
             }
@@ -397,10 +407,12 @@ private val ToneKind.ringtone: RingtoneKind
         ToneKind.ALERT -> RingtoneKind.NOTIFICATION
     }
 
+/** Embaixo, o tocador pequeno abre espaço ao chegar. No alto o espaço dele já existe. */
 @Composable
-private fun MiniSlot(visible: Boolean, content: @Composable () -> Unit) {
+private fun MiniSlot(visible: Boolean, onTop: Boolean, content: @Composable () -> Unit) {
     AnimatedVisibility(
-        visible, enter = expandVertically(tween(220)) + fadeIn(tween(220)), exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
+        visible, enter = if (onTop) fadeIn(tween(220)) else expandVertically(tween(220)) + fadeIn(tween(220)),
+        exit = if (onTop) fadeOut(tween(120)) else shrinkVertically(tween(180)) + fadeOut(tween(120)),
     ) { content() }
 }
 
@@ -428,18 +440,32 @@ private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (
     SettingsScreen(settings, container::change, speakers.size, BuildConfig.VERSION_NAME, links, Modifier.background(Ressoa.material.plate))
 }
 
-/** Sem [effect] a área não mostra o palco agora, e o botão do efeito não aparece. */
+/**
+ * Sem [effect] a área não mostra o palco agora, e o botão do efeito não aparece. No meio cabe o tocador pequeno ([middle]); com ele à
+ * vista ([busy]), a faixa inteira fica limpa de areia, e em uma janela estreita o nome do app dá lugar ao da música.
+ */
 @Composable
-private fun TopBar(effect: EffectId?, onEffect: () -> Unit, onOpen: (NavKey) -> Unit) {
-    val m = Ressoa.material
-    Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun TopBar(
+    effect: EffectId?, onEffect: () -> Unit, onOpen: (NavKey) -> Unit, busy: Boolean, middle: @Composable () -> Unit,
+) = BoxWithConstraints {
+    val stage = LocalStage.current
+    val named = !busy || maxWidth >= 640.dp
+    Row(
+        Modifier
+            .then(if (busy) Modifier.stageClear(stage, StageEdge.TOP, StageEdge.START, StageEdge.END) else Modifier)
+            .fillMaxWidth()
+            .height(ShellSizes.top)
+            .padding(start = 20.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         // A areia desvia do nome e dos botões até a borda de cima, para nada passar por baixo deles.
-        Text(
-            "Ressoa", Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.START),
-            style = RessoaType.wordmark, color = m.grain,
+        if (named) Text(
+            "Ressoa", Modifier.stageClear(stage, StageEdge.TOP, StageEdge.START), Ressoa.material.grain, style = RessoaType.wordmark,
         )
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.stageClear(LocalStage.current, StageEdge.TOP, StageEdge.END)) {
+        Box(Modifier.weight(1f).padding(start = if (named) 16.dp else 0.dp, end = 16.dp), Alignment.CenterStart) {
+            Box(Modifier.widthIn(max = 460.dp)) { middle() }
+        }
+        Row(Modifier.stageClear(stage, StageEdge.TOP, StageEdge.END)) {
             if (effect != null) EffectButton(effect, onEffect)
             TopButton(RessoaIcons.Speaker, stringResource(R.string.open_speaker)) { onOpen(SpeakerKey) }
             TopButton(RessoaIcons.Kids, stringResource(R.string.open_kids)) { onOpen(PlayKey) }
