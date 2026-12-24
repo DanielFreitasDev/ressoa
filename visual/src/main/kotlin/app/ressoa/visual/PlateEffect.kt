@@ -46,6 +46,7 @@ class PlateEffect : GlEffect {
     private var energy = 0f
     private var noise = 0f
     private val color = NoteTint()
+    private val notes = FloatArray(NoteTint.LAYERS * 4)
     private var colorReady = false
 
     /** Quanto a areia no ar ainda corre para a figura que acabou de chegar, de 0 a 1. */
@@ -77,7 +78,8 @@ class PlateEffect : GlEffect {
     override fun create(gl: Gl) {
         this.gl = gl
         simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + SIMULATE)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        val vertex = Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + NOTES + NoteTint.SHADER + GRAIN_VERTEX
+        grains = GlProgram.draw(gl, vertex, Glsl.OUTPUT + GrainArt.FRAGMENT)
         plate = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + Shading.PLATE + PLATE_FRAGMENT)
         fieldPass = GlProgram.draw(gl, FullScreen.VERTEX, FIELD + FIELD_FRAGMENT)
         screen = FullScreen(gl)
@@ -204,10 +206,10 @@ class PlateEffect : GlEffect {
         if (frame.voiceCount > 0 && loud > 0.01f) {
             // Na música a cor é a da figura: as duas mudam juntas.
             val wanted = settings.theme.note(if (music && modes.figureHz > 0) modes.figureMidi else frame.leadMidi)
-            color.follow(wanted, 1f - exp(-dt / if (music && modes.lead.sinceDrop < 0.3f) 0.03f else 0.12f))
+            color.follow(wanted, dt, if (music && modes.lead.sinceDrop < 0.3f) NoteTint.SLAM else NoteTint.CHANGE)
             colorReady = true
         } else if (!colorReady) {
-            color.follow(settings.theme.note(Pitch.hzToMidi(60.0)), 1f)
+            color.follow(settings.theme.note(Pitch.hzToMidi(60.0)), dt)
         }
         // Câmera lenta: a chapa ondula devagar, mais depressa no agudo, sem nunca piscar.
         phase = (phase + dt * (1.1f + 1.6f * (1f - modes.halfWave)) * 2f * PI.toFloat()) % (2f * PI.toFloat())
@@ -293,7 +295,8 @@ class PlateEffect : GlEffect {
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", LinearColor.fromArgb(s.theme.grainResting))
         grains.set("uAwake", LinearColor.fromArgb(s.theme.grain))
-        grains.set("uTint", color.color)
+        color.put(notes, 0)
+        grains.set4("uNotes", NoteTint.LAYERS, notes)
         grains.set("uEnergy", energy)
         gl.bindVertexArray(vao)
         if (s.quality > 0.35f) {
@@ -557,11 +560,13 @@ void main() {
 }
 """
 
+        const val NOTES = "uniform vec4 uNotes[4];\n"
+
         const val GRAIN_VERTEX = """
 layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize, uCenter;
-uniform vec3 uResting, uAwake, uTint;
+uniform vec3 uResting, uAwake;
 uniform float uUnit, uGrain, uDark, uEnergy;
 out vec3 vColor;
 out float vAlpha;
@@ -594,7 +599,7 @@ void main() {
   } else {
     px.y -= up * uUnit * 0.34;  // a câmera olha um pouco de lado, então o pulo aparece
     float tone = mix(0.60, 1.18, r4) * (uDark > 0.5 ? ridge : mix(1.0, ridge, 0.6));
-    vec3 awake = mix(uAwake, uTint, 0.62 + 0.34 * aSpeed.w);
+    vec3 awake = mix(uAwake, noteOf(0, turnAt(length(aPlace.xy) / 1.3, rand(s))), 0.62 + 0.34 * aSpeed.w);
     vec3 c = mix(uResting, awake, uEnergy * (0.72 + 0.28 * aSpeed.w));
     vColor = c * tone;
     vAlpha = 1.0;

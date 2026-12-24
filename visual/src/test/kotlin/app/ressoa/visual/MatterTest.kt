@@ -233,23 +233,76 @@ class MatterTest {
         assertTrue(calm < 0.02 && tense > 0.15, "acorde calmo $calm e tenso $tense parecem iguais")
     }
 
+    private val turns = List(200) { it / 200f }
+
     @Test
-    fun `de uma nota a outra a cor nunca passa pelo cinza`() {
+    fun `de uma nota a outra cada grao tem uma das duas cores, e nenhuma terceira`() {
         for (step in 1..11) {
             val tint = NoteTint()
-            tint.follow(StageTheme.DARK.note(60.0), 1f)
-            val target = StageTheme.DARK.note(60.0 + step)
-            val least = min(Oklch.fromLinear(tint.color).second, Oklch.fromLinear(target).second)
-            repeat(200) {
-                tint.follow(target, 0.07f)
-                val chroma = Oklch.fromLinear(tint.color).second
-                assertTrue(chroma > least * 0.75, "a $step semitons a cor caiu para $chroma; as notas têm $least")
+            val from = StageTheme.DARK.note(59.0)
+            val to = StageTheme.DARK.note(59.0 + step)
+            tint.follow(from, FRAME)
+            var both = 0
+            var before = 0
+            repeat(60) {
+                tint.follow(to, FRAME)
+                val seen = turns.map(tint::of)
+                assertEquals(emptySet(), seen.toSet() - from - to, "a $step semitons apareceu uma terceira cor")
+                val changed = seen.count { it == to }
+                assertTrue(changed >= before, "a $step semitons um grão voltou à cor antiga")
+                before = changed
+                if (changed in 20..180) both++
             }
-            assertEquals(target, tint.color)
+            assertTrue(both >= 15, "a $step semitons as duas cores só convivem por $both quadros")
+            assertEquals(setOf(to), turns.map(tint::of).toSet())
+            assertEquals(to, tint.color)
+        }
+    }
+
+    @Test
+    fun `notas mais rapidas que a troca nao inventam cor`() {
+        val notes = List(12) { StageTheme.LIGHT.note(60.0 + it * 5 % 12) }
+        val tint = NoteTint()
+        var played = 0
+        for (note in notes) {
+            played++
+            repeat(4) {
+                tint.follow(note, FRAME)
+                assertEquals(emptySet(), turns.map(tint::of).toSet() - notes.take(played).toSet())
+            }
+        }
+        repeat(40) { tint.follow(notes.last(), FRAME) }
+        assertEquals(notes.last(), tint.color)
+    }
+
+    @Test
+    fun `a altura que escorrega de uma nota a outra nao mostra as do meio`() {
+        val (from, to) = StageTheme.DARK.note(59.0) to StageTheme.DARK.note(64.0)
+        val tint = NoteTint()
+        tint.follow(from, FRAME)
+        for (midi in listOf(60.5, 62.5, 63.6)) {
+            tint.follow(StageTheme.DARK.note(midi), FRAME)
+            assertEquals(setOf(from), turns.map(tint::of).toSet())
+        }
+        repeat(60) {
+            tint.follow(to, FRAME)
+            assertEquals(emptySet(), turns.map(tint::of).toSet() - from - to)
+        }
+        assertEquals(to, tint.color)
+    }
+
+    @Test
+    fun `um dedo que arrasta a frequencia leva a cor junto`() {
+        val tint = NoteTint()
+        for (k in 0..120) {
+            val now = StageTheme.DARK.note(48.0 + k / 10.0)
+            tint.follow(now, FRAME)
+            assertEquals(setOf(now), turns.map(tint::of).toSet())
         }
     }
 
     private companion object {
+        const val FRAME = 1f / 120
         const val STEP = 400
         const val DROP = 4 * 4 * 60.0 / 140
     }

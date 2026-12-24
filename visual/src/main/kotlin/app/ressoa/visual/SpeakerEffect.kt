@@ -54,6 +54,10 @@ class SpeakerEffect : GlEffect {
     private var fresh = true
 
     private val space = StageSpace()
+
+    /** Raio do alto-falante em unidades do palco, e quanto a câmera se inclina. */
+    private var fit = FIT
+    private var tilt = TILT
     private val trace = WaveTrace()
     private val low = FloatArray(WaveTrace.SIZE)
     private var lowState = 0f
@@ -70,8 +74,9 @@ class SpeakerEffect : GlEffect {
     private var shiver = 0f
     private val rings = FloatArray(GROUPS) { 1f }
 
-    /** A areia se divide entre as notas: cada parte tem a cor da sua e se junta nos círculos dela. Cor e soma das partes até ali. */
-    private val tints = FloatArray(GROUPS * 4) { 1f }
+    /** A areia se divide entre as notas: cada parte tem a cor da sua e se junta nos círculos dela. Aqui, a soma das partes até ali. */
+    private val shares = FloatArray(GROUPS) { 1f }
+    private val notes = FloatArray(GROUPS * NoteTint.LAYERS * 4)
     private val colors = Array(GROUPS) { NoteTint() }
     private val lead = MusicLead()
     private var beats = 0
@@ -99,7 +104,8 @@ class SpeakerEffect : GlEffect {
         simulate = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + PROFILE + SIMULATE)
         body = GlProgram.draw(gl, PROFILE + BODY_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + PROFILE + BODY_FRAGMENT)
         paste = GlProgram.draw(gl, FullScreen.VERTEX, PASTE_FRAGMENT)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + GrainArt.BURIED + PROFILE + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        val vertex = Glsl.RANDOM + GrainArt.PUT + GrainArt.BURIED + PROFILE + NOTES + NoteTint.SHADER + GRAIN_VERTEX
+        grains = GlProgram.draw(gl, vertex, Glsl.OUTPUT + GrainArt.FRAGMENT)
         buildMesh()
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
@@ -152,6 +158,7 @@ class SpeakerEffect : GlEffect {
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
         val dt = frame.delta.coerceIn(0.001f, 0.05f)
         space.fit(settings, width, height, bleeds = false)
+        approach()
         follow(frame, settings, dt)
         if (fresh) {
             step(settings, dt, reset = true)
@@ -161,23 +168,40 @@ class SpeakerEffect : GlEffect {
         repeat(steps) { step(settings, dt / steps, reset = false) }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
-        val scale = space.unit * FIT
-        val side = ceil(scale * 2f * 1.06f).toInt()
-        val target = sized(side)
-        drawBody(settings, target, scale)
+        val scale = space.unit * fit
+        val side = scale * 2f * 1.06f
+        // Só o que aparece: de perto o aro sai pelos lados da tela, e inclinado ele é mais baixo do que largo.
+        val across = ceil(min(side, width.toFloat())).toInt()
+        val high = ceil(side * 0.97f).toInt()
+        // Com a qualidade baixa o corpo é desenhado menor e esticado: é nele que está quase todo o custo, e não nos grãos.
+        val sharp = 0.5f + 0.5f * settings.quality.coerceIn(0f, 1f)
+        val target = sized(ceil(across * sharp).toInt(), ceil(high * sharp).toInt())
+        drawBody(settings, target, scale * sharp)
         plate.draw(settings, space, tint.color, drive * 0.5f, framebuffer)
         gl.enable(Gl.BLEND)
         gl.blendFunc(Gl.ONE, Gl.ONE_MINUS_SRC_ALPHA)
-        gl.viewport((space.centerX - side / 2f).toInt(), (height - space.centerY - side / 2f).toInt(), side, side)
+        gl.viewport(
+            (space.centerX - across / 2f).toInt(), (height - space.centerY - high / 2f).toInt(), across, high,
+        )
         paste.use()
         gl.activeTexture(Gl.TEXTURE0)
         gl.bindTexture(Gl.TEXTURE_2D, target.resolved.texture)
         paste.set("uBody", 0)
         paste.set("uDark", if (settings.theme.isDark) 1f else 0f)
+        paste.set("uSpan", across / (2f * scale), high / (2f * scale))
+        paste.set("uFlat", cos(tilt))
         screen.draw()
         gl.viewport(0, 0, width, height)
         drawGrains(settings, scale)
         gl.disable(Gl.BLEND)
+    }
+
+    /** Em uma área bem mais alta que larga, a câmera chega perto: o papel ocupa a largura toda, e o aro sai pelos lados. */
+    private fun approach() {
+        val tall = ((space.bottom - space.top) / (space.right - space.left) - 1.1f) / 0.9f
+        val near = tall.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+        fit = FIT * (1f + CLOSER * near)
+        tilt = TILT - 0.12f * near
     }
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
@@ -204,11 +228,11 @@ class SpeakerEffect : GlEffect {
             lockHz = hz
         }
         if (loud && lead.active && lead.hz > 0) {
-            tint.follow(settings.theme.note(lead.midi), 1f - exp(-dt / 0.12f))
+            tint.follow(settings.theme.note(lead.midi), dt, pace())
         } else if (loud) {
             // Ruído não tem altura, e por isso não tem cor.
             val wanted = if (loudest > 0.004f) settings.theme.note(frame.leadMidi) else settings.theme.grainColor
-            tint.follow(wanted, 1f - exp(-dt / 0.12f))
+            tint.follow(wanted, dt)
         }
 
         if (loud) shareSand(frame, settings, dt)
@@ -253,13 +277,12 @@ class SpeakerEffect : GlEffect {
 
     private fun setGroup(i: Int, hz: Double, color: LinearColor, share: Float, dt: Float) {
         rings[i] += ((hz.coerceIn(60.0, 22_000.0) / 200.0).pow(0.5).toFloat() - rings[i]) * (1f - exp(-dt / 0.15f))
-        colors[i].follow(color, 1f - exp(-dt / 0.12f))
-        val now = colors[i].color
-        tints[i * 4] = now.r
-        tints[i * 4 + 1] = now.g
-        tints[i * 4 + 2] = now.b
-        tints[i * 4 + 3] = share
+        colors[i].follow(color, dt, pace())
+        colors[i].put(notes, i)
+        shares[i] = share
     }
+
+    private fun pace() = if (lead.active && lead.sinceDrop < 0.3f) NoteTint.SLAM else NoteTint.CHANGE
 
     /**
      * Na música, o que se vê é a batida: ela empurra o cone, que balança e para antes da próxima. Uma câmera lenta da onda andaria fora do
@@ -350,24 +373,24 @@ class SpeakerEffect : GlEffect {
         simulate.set("uDt", dt)
         simulate.set("uPush", push, speed)
         simulate.set("uShiver", shiver * if (s.reduced) 0.5f else 1f)
-        simulate.set4("uTints", GROUPS, tints)
+        simulate.set("uShares", shares[0], shares[1], shares[2], shares[3])
         simulate.set("uRings", rings[0], rings[1], rings[2], rings[3])
         simulate.set("uToss", toss)
         simulate.set("uHoming", homing)
         simulate.set("uEnergy", energy)
-        simulate.set("uTilt", cos(TILT), sin(TILT))
-        simulate.set("uFit", FIT)
+        simulate.set("uTilt", cos(tilt), sin(tilt))
+        simulate.set("uFit", fit)
         simulate.set("uCoveredCount", space.coveredCount)
         simulate.set4("uCovered", 4, space.covered)
-        simulate.set("uTouch", space.x(s.touchX) / FIT, space.y(s.touchY) / FIT / cos(TILT), s.touchForce)
+        simulate.set("uTouch", space.x(s.touchX) / fit, space.y(s.touchY) / fit / cos(tilt), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         gl.dispatchCompute(GRAINS / GROUP, 1, 1)
         gl.memoryBarrier(Gl.SHADER_STORAGE_BARRIER_BIT)
     }
 
-    private fun sized(side: Int): Multisampled {
-        smooth?.let { if (it.side == side) return it else it.delete() }
-        return Multisampled(gl, side).also { smooth = it }
+    private fun sized(width: Int, height: Int): Multisampled {
+        smooth?.let { if (it.width == width && it.height == height) return it else it.delete() }
+        return Multisampled(gl, width, height).also { smooth = it }
     }
 
     private fun drawBody(s: StageSettings, target: Multisampled, scale: Float) {
@@ -380,8 +403,8 @@ class SpeakerEffect : GlEffect {
         gl.clear(Gl.COLOR_BUFFER_BIT or Gl.DEPTH_BUFFER_BIT)
         body.use()
         body.set("uPush", push)
-        body.set("uTilt", cos(TILT), sin(TILT))
-        body.set("uZoom", scale / (target.side / 2f))
+        body.set("uTilt", cos(tilt), sin(tilt))
+        body.set("uZoom", scale / (target.width / 2f), scale / (target.height / 2f))
         body.set("uPixel", 1f / scale)
         body.set("uDark", if (s.theme.isDark) 1f else 0f)
         body.set("uTint", tint.color)
@@ -400,15 +423,16 @@ class SpeakerEffect : GlEffect {
         grains.set("uSize", width.toFloat(), height.toFloat())
         grains.set("uCenter", space.centerX, space.centerY)
         grains.set("uScale", scale)
-        grains.set("uTilt", cos(TILT), sin(TILT))
+        grains.set("uTilt", cos(tilt), sin(tilt))
         grains.set("uPush", push)
-        grains.set("uGrain", s.density * if (s.theme.isDark) 0.56f else 0.42f)
+        grains.set("uGrain", s.density * (if (s.theme.isDark) 0.56f else 0.42f) * sqrt(fit / FIT))
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
-        grains.set4("uTints", GROUPS, tints)
+        grains.set("uShares", shares[0], shares[1], shares[2], shares[3])
+        grains.set4("uNotes", GROUPS * NoteTint.LAYERS, notes)
         grains.set("uEnergy", energy)
-        grains.set("uFit", FIT)
+        grains.set("uFit", fit)
         grains.set("uCoveredCount", space.coveredCount)
         grains.set4("uCovered", 4, space.covered)
         gl.bindVertexArray(grainArray)
@@ -431,17 +455,17 @@ class SpeakerEffect : GlEffect {
     }
 
     /** Desenho com quatro amostras por ponto, para as bordas dos anéis saírem lisas. */
-    private class Multisampled(private val gl: Gl, val side: Int) {
-        val resolved = RenderTexture(gl, side, side, Gl.RGBA8)
+    private class Multisampled(private val gl: Gl, val width: Int, val height: Int) {
+        val resolved = RenderTexture(gl, width, height, Gl.RGBA8)
         private val framebuffer = gl.genFramebuffer()
         private val color = gl.genRenderbuffer()
         private val depth = gl.genRenderbuffer()
 
         init {
             gl.bindRenderbuffer(Gl.RENDERBUFFER, color)
-            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.RGBA8, side, side)
+            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.RGBA8, width, height)
             gl.bindRenderbuffer(Gl.RENDERBUFFER, depth)
-            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.DEPTH_COMPONENT24, side, side)
+            gl.renderbufferStorageMultisample(Gl.RENDERBUFFER, 4, Gl.DEPTH_COMPONENT24, width, height)
             gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
             gl.framebufferRenderbuffer(Gl.FRAMEBUFFER, Gl.COLOR_ATTACHMENT0, Gl.RENDERBUFFER, color)
             gl.framebufferRenderbuffer(Gl.FRAMEBUFFER, Gl.DEPTH_ATTACHMENT, Gl.RENDERBUFFER, depth)
@@ -450,13 +474,13 @@ class SpeakerEffect : GlEffect {
 
         fun begin() {
             gl.bindFramebuffer(Gl.FRAMEBUFFER, framebuffer)
-            gl.viewport(0, 0, side, side)
+            gl.viewport(0, 0, width, height)
         }
 
         fun end() {
             gl.bindFramebuffer(Gl.READ_FRAMEBUFFER, framebuffer)
             gl.bindFramebuffer(Gl.DRAW_FRAMEBUFFER, resolved.framebuffer)
-            gl.blitFramebuffer(0, 0, side, side, 0, 0, side, side, Gl.COLOR_BUFFER_BIT, Gl.NEAREST)
+            gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, Gl.COLOR_BUFFER_BIT, Gl.NEAREST)
             gl.invalidateFramebuffer(Gl.READ_FRAMEBUFFER, Gl.DEPTH_ATTACHMENT)
         }
 
@@ -477,6 +501,9 @@ class SpeakerEffect : GlEffect {
         /** O alto-falante cabe inteiro na área livre, com uma folga para a sombra. */
         const val FIT = 0.97f
         const val TILT = 0.60f
+
+        /** Quanto a mais o alto-falante cresce em uma tela alta e livre. */
+        const val CLOSER = 0.44f
         const val THROW = 0.115f
         const val SWAY = 0.075f
         const val SLOW_HZ = 6.0
@@ -544,29 +571,27 @@ struct Grain { vec4 place; vec4 speed; };  // x, y, z, no ar há quanto tempo | 
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uCoveredCount;
 uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming;
-uniform vec4 uRings, uTints[4];
+uniform vec4 uRings, uShares;
 uniform vec2 uPush, uTilt;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
 const float G = 2.7;
-
-vec2 somewhere(inout uint s, float widest) {
-  float turn = rand(s) * 6.2831853;
-  return vec2(cos(turn), sin(turn)) * sqrt(rand(s)) * widest;
-}
 
 void main() {
   uint i = gl_GlobalInvocationID.x;
   uint s = pcg(i * 1973u + uint(uFrame) * 26699u);
   uint own = pcg(i * 7919u + 13u);
   float nature = rand(own), nature2 = rand(own), pick = rand(own);
-  float circles = pick < uTints[0].w ? uRings.x : pick < uTints[1].w ? uRings.y : pick < uTints[2].w ? uRings.z : uRings.w;
+  float circles = pick < uShares.x ? uRings.x : pick < uShares.y ? uRings.y : pick < uShares.z ? uRings.z : uRings.w;
   if (uReset == 1) {
-    // Quase tudo dentro do cone; um pouco espalhado no aro e na placa em volta.
-    vec2 at = somewhere(s, 0.80);
-    // A areia caiu em punhados, não peneirada.
-    for (int n = 0; n < 3 && noise2(at * 5.0 + 40.0) < 0.25 + 0.5 * rand(s); ++n) at = somewhere(s, 0.80);
-    if (nature > 0.94) at = normalize(at) * (0.86 + 0.42 * -log(rand(s) + 0.02) * 0.45);
+    // Como a areia descansa depois de um som: os dois anéis que uma nota média deixa no papel, e poucos grãos fora deles.
+    float bell = sqrt(-2.0 * log(rand(s) + 1e-4)) * cos(6.2831853 * rand(s));
+    float far = nature < 0.74 ? mix(CAP, CONE, 0.21) + 0.021 * bell : mix(CAP, CONE, 0.87) + 0.007 * bell;
+    if (nature > 0.980) far = mix(CAP, CONE, sqrt(rand(s)));
+    far = max(far, CAP + 0.012);
+    if (nature > 0.994) far = CAP * (0.17 + 0.05 * bell);
+    float round_ = rand(s) * 6.2831853;
+    vec2 at = vec2(cos(round_), sin(round_)) * far;
     grains[i].place = vec4(at, surface(length(at), uPush.x), 0.0);
     grains[i].speed = vec4(0.0);
     return;
@@ -596,7 +621,10 @@ void main() {
       v.z = lift;
     }
     // Escorrega para o fundo só onde é íngreme demais para ficar parado, e menos do que a física pediria: a areia tem que durar.
-    float steep = abs(slope) - 0.62;
+    // Parada, a areia se segura mais do que tremendo: sem isso ela escorreria devagar para sempre.
+    float steep = abs(slope) - mix(0.82, 0.62, smoothstep(0.0, 0.4, uEnergy));
+    // No sulco em volta da calota as duas paredes descem: quem chegou lá parou, em vez de ficar indo de uma para a outra.
+    steep *= smoothstep(0.004, 0.016, abs(r - CAP));
     if (steep > 0.0) v.xy -= away * sign(slope) * steep * G * 0.55 * uDt;
     v.xy *= exp(-uDt * mix(9.0, 20.0, nature2));
 
@@ -649,8 +677,8 @@ void main() {
 
         const val BODY_VERTEX = """
 layout(location = 0) in vec2 aSpot;  // raio de 0 a 1 e ângulo
-uniform float uPush, uZoom;
-uniform vec2 uTilt;
+uniform float uPush;
+uniform vec2 uTilt, uZoom;
 out vec3 vAt;
 void main() {
   // Mais anéis onde o perfil dobra.
@@ -660,7 +688,7 @@ void main() {
   vec3 p = vec3(cos(aSpot.y) * r, sin(aSpot.y) * r, surface(r, uPush));
   vAt = p;
   vec3 q = project(p, uTilt);
-  gl_Position = vec4(q.x * uZoom, -q.y * uZoom, -q.z * 0.4, 1.0);
+  gl_Position = vec4(q.x * uZoom.x, -q.y * uZoom.y, -q.z * 0.4, 1.0);
 }
 """
 
@@ -787,22 +815,25 @@ void main() {
 in vec2 vUv;
 out vec4 oColor;
 uniform sampler2D uBody;
-uniform float uDark;
+uniform float uDark, uFlat;
+uniform vec2 uSpan;
 void main() {
   vec4 body = texture(uBody, vUv);
-  vec2 q = (vec2(vUv.x, 1.0 - vUv.y) * 2.0 - 1.0) * 1.06;
-  vec2 d = (q - vec2(0.012, 0.028)) / vec2(0.985, 0.985 * 0.8253);
+  vec2 q = (vec2(vUv.x, 1.0 - vUv.y) * 2.0 - 1.0) * uSpan;
+  vec2 d = (q - vec2(0.012, 0.028)) / vec2(0.985, 0.985 * uFlat);
   float shade = (1.0 - smoothstep(0.965, 1.055, length(d))) * (uDark > 0.5 ? 0.80 : 0.42);
   oColor = vec4(body.rgb, body.a + (1.0 - body.a) * shade);
 }
 """
+
+        const val NOTES = "uniform vec4 uNotes[16];\n"
 
         const val GRAIN_VERTEX = """
 layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize, uCenter, uTilt;
 uniform vec3 uResting, uAwake;
-uniform vec4 uTints[4];
+uniform vec4 uShares;
 uniform float uScale, uPush, uGrain, uDark, uEnergy, uFit;
 uniform int uCoveredCount;
 uniform vec4 uCovered[4];
@@ -829,8 +860,8 @@ void main() {
     uint own = pcg(uint(gl_VertexID) * 7919u + 13u);
     rand(own); rand(own);
     float pick = rand(own);
-    vec3 tint = pick < uTints[0].w ? uTints[0].rgb : pick < uTints[1].w ? uTints[1].rgb
-              : pick < uTints[2].w ? uTints[2].rgb : uTints[3].rgb;
+    int group = pick < uShares.x ? 0 : pick < uShares.y ? 1 : pick < uShares.z ? 2 : 3;
+    vec3 tint = noteOf(group, turnAt((r - CAP) / (ROLL - CAP), rand(s)));
     vec3 awake = mix(uAwake, tint, 0.64 + 0.32 * aSpeed.w);
     vColor = mix(uResting, awake, uEnergy * (0.74 + 0.26 * aSpeed.w)) * mix(0.62, 1.16, r4) * mix(1.0, shade, uDark > 0.5 ? 1.0 : 0.3);
     vAlpha = 1.0;

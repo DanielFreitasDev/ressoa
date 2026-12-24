@@ -10,6 +10,8 @@ import app.ressoa.theory.Track
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
 import app.ressoa.visual.FlashGuard
+import app.ressoa.visual.LinearColor
+import app.ressoa.visual.Oklch
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
@@ -20,6 +22,8 @@ import org.junit.BeforeClass
 import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -162,6 +166,63 @@ class MatterEffectsTest {
         return out
     }
 
+    /** Saturação e matiz. Dividida pela luz, a saturação não muda com a sombra. */
+    private class Hue(color: LinearColor) {
+        val saturation: Double
+        val turn: Double
+
+        init {
+            val (light, chroma, hue) = Oklch.fromLinear(color)
+            saturation = chroma / max(light, 0.15)
+            turn = hue
+        }
+
+        fun near(other: Hue, degrees: Double) = abs(((turn - other.turn) % 360 + 540) % 360 - 180) < degrees
+    }
+
+    private fun hues(image: BufferedImage): List<Hue> {
+        fun linear(v: Int) = (v / 255f).let { if (it <= 0.04045f) it / 12.92f else ((it + 0.055f) / 1.055f).pow(2.4f) }
+        return image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+            .map { Hue(LinearColor(linear(it shr 16 and 255), linear(it shr 8 and 255), linear(it and 255))) }
+    }
+
+    @Test
+    fun `de Si para Mi a areia so mostra as duas cores`() {
+        for (id in effects - EffectId.WATER) for (theme in StageTheme.entries) ToneSource().use { tone ->
+            Scene(id, theme, 540, 1170).use { scene ->
+                // Um ponto da tela cobre mais de um grão: ali ele pode ter a mistura direta das duas cores, e nada mais vivo.
+                // A areia guarda um pouco da cor dela mesma.
+                val path = List(21) { Hue(theme.frequency(SI).mix(theme.frequency(MI), it / 20f).mix(theme.grainColor, 0.1f)) }
+                val (from, to) = path.first() to path.last()
+                tone.act("hz", "$SI")
+                tone.act("play", null)
+                scene.run(tone, 1.5)
+                tone.act("hz", "$MI")
+                var third = 0.0
+                var together = 0.0
+                var last = 0.0
+                repeat(30) {
+                    scene.draw(tone.next(STEP))
+                    val strong = hues(scene.image()).filter { it.saturation > 0.5 * min(from.saturation, to.saturation) }
+                    fun part(test: (Hue) -> Boolean) = strong.count(test) / strong.size.toDouble()
+                    val old = part { it.near(from, SAME) }
+                    last = part { it.near(to, SAME) }
+                    together = max(together, min(old, last))
+                    third = max(third, part { p ->
+                        !p.near(from, SAME) && !p.near(to, SAME) && path.none { p.near(it, 8.0) && p.saturation < it.saturation * 1.2 }
+                    })
+                }
+                println(
+                    "$id em $theme: no máximo %.3f de uma terceira cor, as duas juntas em %.2f, a nova no fim em %.2f"
+                        .format(third, together, last),
+                )
+                assertTrue(third < 0.02, "$id em $theme mostra uma cor que não é de nenhuma das notas: $third")
+                assertTrue(together > 0.15, "$id em $theme troca tudo de uma vez, ou passa pelo cinza: $together")
+                assertTrue(last > 0.97, "$id em $theme não chegou à cor nova: $last")
+            }
+        }
+    }
+
     /** Um acorde grave que dura oito segundos, sem nenhuma batida. */
     private val chord = Song(
         id = "teste-sustentado",
@@ -215,6 +276,11 @@ class MatterEffectsTest {
     companion object {
         private const val FPS = 60
         private const val STEP = AudioEngine.SAMPLE_RATE / FPS
+
+        /** Até quantos graus do círculo a luz e a sombra desviam a cor de um grão. */
+        private const val SAME = 25.0
+        private const val SI = 493.88
+        private const val MI = 659.26
         private lateinit var context: LabContext
         private lateinit var gl: Gl
 

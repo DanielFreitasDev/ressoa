@@ -24,7 +24,8 @@ import kotlin.math.pow
  *
  * A forma do cordão são as amostras que o ouvido está escutando, travadas no começo de um ciclo ([WaveTrace]) para ficarem paradas.
  * Cada grão persegue o próprio lugar no cordão com a pressa que tem; quando a onda muda, os lentos ficam para trás. Por onde o cordão
- * passou sobra uma poeira rala, que some grão por grão, e das cristas saltam grãos que caem em volta.
+ * passou sobra uma poeira rala, que some grão por grão. Das cristas saltam grãos que caem em volta, e onde a onda é íngreme o cordão
+ * se desfia, soltando areia pela encosta. Em silêncio, tudo volta para a linha.
  */
 class ScopeEffect : GlEffect {
     override val id = EffectId.SCOPE
@@ -72,19 +73,29 @@ class ScopeEffect : GlEffect {
     private var drive = 0f
     private var quiet = 0f
     private val tint = NoteTint()
-    private val tints = FloatArray(THREADS * TINTS * 4)
+    private val tints = Array(THREADS * TINTS) { NoteTint() }
+    private val shares = FloatArray(THREADS * TINTS) { 1f }
+    private val notes = FloatArray(THREADS * TINTS * NoteTint.LAYERS * 4)
+    private val dustNotes = FloatArray(NoteTint.LAYERS * 4)
 
-    override val resting: Boolean get() = !fresh && quiet > 4f
+    /** Quanto a areia que se desfia do cordão já andou, em voltas. */
+    private var shed = 0f
+
+    /** A área livre do último quadro: se ela muda em silêncio, a areia ainda precisa de um instante para ir atrás da linha. */
+    private val layout = FloatArray(4)
+
+    override val resting: Boolean get() = !fresh && quiet > SETTLED
 
     override fun create(gl: Gl) {
         this.gl = gl
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
         simulate = GlProgram.compute(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + SIMULATE)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        val vertex = Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + NOTES + NoteTint.SHADER + GRAIN_VERTEX
+        grains = GlProgram.draw(gl, vertex, Glsl.OUTPUT + GrainArt.FRAGMENT)
         ribbon = GlProgram.draw(gl, RIBBON_VERTEX, RIBBON_FRAGMENT)
         fade = GlProgram.draw(gl, FullScreen.VERTEX, FADE_FRAGMENT)
-        dust = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DUST_FRAGMENT)
+        dust = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DUST_NOTES + NoteTint.SHADER + DUST_FRAGMENT)
 
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
@@ -149,6 +160,8 @@ class ScopeEffect : GlEffect {
         // No drop o cordão estala e joga areia para os dois lados.
         if (music.lead.sinceDrop < 0.15f && frame.score?.hasKicks == true) drive = SLAM
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
+        if (moved()) quiet = min(quiet, SETTLED - 2f)
+        shed = (shed + dt * (0.35f + 0.75f * drive)) % 1024f
         // Com a música inteira, um traço só, do tamanho da área livre: dois teriam metade cada um e diriam quase o mesmo.
         val split = !music.lead.active && (frame.voiceCount > 1 && loud && trace.isStereo() || apart > 0.02f && loud && trace.isStereo())
         apart += ((if (split) 1f else 0f) - apart) * (1f - exp(-dt / 0.22f))
@@ -160,17 +173,25 @@ class ScopeEffect : GlEffect {
             isNoise(frame) -> settings.theme.grainColor
             else -> settings.theme.note(frame.leadMidi)
         }
-        tint.follow(wanted, 1f - exp(-dt / if (music.lead.sinceDrop < 0.3f) 0.02f else 0.12f))
+        val pace = if (music.lead.active && music.lead.sinceDrop < 0.3f) NoteTint.SLAM else NoteTint.CHANGE
+        tint.follow(wanted, dt, pace)
         if (music.lead.active) {
             // A cor é a da onda que se vê, e não a de tudo que soa junto.
-            for (i in 0 until THREADS * TINTS) setTint(i, tint.color, 1f, 1f)
+            for (i in tints.indices) setTint(i, wanted, 1f, dt, pace)
         } else {
-            for (t in 0 until THREADS) shareColors(frame, settings, t, dt)
+            for (t in 0 until THREADS) shareColors(frame, settings, t, wanted, dt)
         }
     }
 
+    private fun moved(): Boolean {
+        val now = floatArrayOf(space.left, space.top, space.right, space.bottom)
+        if (now.contentEquals(layout)) return false
+        now.copyInto(layout)
+        return true
+    }
+
     /** Os grãos se dividem entre as cores das ondas daquele lado, na proporção do volume: dá para ver quantas são. */
-    private fun shareColors(frame: SoundFrame, settings: StageSettings, thread: Int, dt: Float) {
+    private fun shareColors(frame: SoundFrame, settings: StageSettings, thread: Int, main: LinearColor, dt: Float) {
         val side = if (apart > 0.02f) thread else 2
         var total = 0f
         var n = 0
@@ -181,7 +202,6 @@ class ScopeEffect : GlEffect {
             n++
         }
         val first = thread * TINTS
-        val pace = 1f - exp(-dt / 0.10f)
         var share = 0f
         var k = 0
         for (i in 0 until frame.voiceCount) {
@@ -189,16 +209,16 @@ class ScopeEffect : GlEffect {
             val level = heardOn(v, side)
             if (k >= TINTS || level <= 0.03f) continue
             share += level / total
-            setTint(first + k++, if (v.noise > 0.5f) settings.theme.grainColor else settings.theme.frequency(v.hz), share, pace)
+            val own = if (v.noise > 0.5f) settings.theme.grainColor else settings.theme.frequency(v.hz)
+            setTint(first + k++, own, share, dt, NoteTint.CHANGE)
         }
-        while (k < TINTS) setTint(first + k++, tint.color, 1f, pace)
+        while (k < TINTS) setTint(first + k++, main, 1f, dt, NoteTint.CHANGE)
     }
 
-    private fun setTint(i: Int, c: LinearColor, share: Float, a: Float) {
-        tints[i * 4] += (c.r - tints[i * 4]) * a
-        tints[i * 4 + 1] += (c.g - tints[i * 4 + 1]) * a
-        tints[i * 4 + 2] += (c.b - tints[i * 4 + 2]) * a
-        tints[i * 4 + 3] = share
+    private fun setTint(i: Int, c: LinearColor, share: Float, dt: Float, pace: Float) {
+        tints[i].follow(c, dt, pace)
+        tints[i].put(notes, i)
+        shares[i] = share
     }
 
     /** Frequência que trava o traço: a mais grave entre as fortes daquele lado, porque o ciclo dela contém os das outras. */
@@ -314,23 +334,22 @@ class ScopeEffect : GlEffect {
 
     private fun place(thread: Int, x0: Float, x1: Float, middle: Float, gain: Float, fit: Float, settings: StageSettings) {
         val dx = (x1 - x0) / RAW
-        if (tiedLeft || tiedRight) for (i in 0..RAW) raw[i] *= slack(i * dx, x1 - x0, 0.34f)
+        if (tiedLeft || tiedRight) for (i in 0..RAW) raw[i] *= 0.55f + 0.45f * slack(i * dx, x1 - x0, 0.34f)
         length[0] = 0f
         for (i in 1..RAW) length[i] = length[i - 1] + hypot(dx, (raw[i] - raw[i - 1]) * gain)
         val total = length[RAW]
         // A areia é sempre a mesma: quanto mais comprido o cordão, mais fino ele fica.
         val share = if (apart > 0.02f) 0.5f else 1f
         val grain = grainSize(settings)
-        val thick = CORD * share * grain * grain * 3.6f / (total * space.unit * 2f * 2.3f)
-        radius[thread] = thick.coerceIn(settings.density * 1.7f, settings.density * 3.6f) / space.unit
+        val thick = CORD * share * grain * grain * 3.8f / (total * space.unit * 2f * 2.3f)
+        radius[thread] = thick.coerceIn(settings.density * 1.9f, settings.density * 4.6f) / space.unit
         var i = 0
         for (k in 0 until POINTS) {
             val at = total * k / (POINTS - 1)
             while (i < RAW - 1 && length[i + 1] < at) i++
             val f = ((at - length[i]) / max(1e-6f, length[i + 1] - length[i])).coerceIn(0f, 1f)
             val v = raw[i] + (raw[i + 1] - raw[i]) * f
-            path.put(x0 + (i + f) * dx).put(middle - v * gain).put((v * gain / fit).coerceIn(-1f, 1f))
-                .put(radius[thread] * (0.12f + 0.88f * slack((i + f) * dx, x1 - x0, 0.16f)))
+            path.put(x0 + (i + f) * dx).put(middle - v * gain).put((v * gain / fit).coerceIn(-1f, 1f)).put(radius[thread])
         }
         // A fita é o mesmo caminho com dois lados, para a sombra e o rastro.
         val base = thread * POINTS * 4
@@ -346,7 +365,7 @@ class ScopeEffect : GlEffect {
         }
     }
 
-    /** Onde os controles começam, o cordão é preso como uma corda: para de vibrar e afina, em vez de acabar em um corte. */
+    /** Perto dos controles a onda baixa um pouco; ali o próprio cordão se desmancha em grãos, em vez de acabar em um corte. */
     private fun slack(at: Float, whole: Float, reach: Float): Float {
         val near = min(if (tiedLeft) at else reach, if (tiedRight) whole - at else reach)
         val t = (near / reach).coerceIn(0f, 1f)
@@ -364,6 +383,11 @@ class ScopeEffect : GlEffect {
         simulate.set("uDrive", drive * if (s.reduced) 0.35f else 1f)
         simulate.set("uEnergy", energy)
         simulate.set("uThreads", if (apart > 0.02f) 2 else 1)
+        simulate.set("uCalm", if (quiet > 0.2f) 1 else 0)
+        simulate.set("uShed", shed)
+        simulate.set("uDark", if (s.theme.isDark) 1f else 0f)
+        val far = 1e3f
+        simulate.set("uEnds", if (tiedLeft) space.x(space.left) + 0.03f else -far, if (tiedRight) space.x(space.right) - 0.03f else far)
         simulate.set("uTurns", (ln(lockHz / 25.0) / ln(640.0)).toFloat().coerceIn(0f, 1f))
         simulate.set("uMin", space.x(0f), space.y(0f))
         simulate.set("uMax", space.x(width.toFloat()), space.y(height.toFloat()))
@@ -394,7 +418,7 @@ class ScopeEffect : GlEffect {
         gl.disable(Gl.DEPTH_TEST)
         gl.blendFunc(Gl.ZERO, Gl.SRC_ALPHA)
         fade.use()
-        fade.set("uKeep", exp(-dt / 0.55f))
+        fade.set("uKeep", exp(-dt / if (quiet > 0.2f) 0.22f else 0.55f))
         screen.draw()
         gl.blendFunc(Gl.ONE, Gl.ONE)
         gl.blendEquation(Gl.MAX)
@@ -416,7 +440,8 @@ class ScopeEffect : GlEffect {
         dust.set("uDensity", s.density)
         dust.set("uDark", if (s.theme.isDark) 1f else 0f)
         dust.set("uResting", s.theme.grainRestingColor)
-        dust.set("uTint", tint.color)
+        tint.put(dustNotes, 0)
+        dust.set4("uNotes", NoteTint.LAYERS, dustNotes)
         dust.set("uEnergy", energy)
         screen.draw()
     }
@@ -428,11 +453,13 @@ class ScopeEffect : GlEffect {
         grains.set("uDark", if (s.theme.isDark) 1f else 0f)
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
-        grains.set4("uTints", THREADS * TINTS, tints)
+        grains.set4("uNotes", THREADS * TINTS * NoteTint.LAYERS, notes)
+        grains.set4("uShares", THREADS, shares)
         grains.set("uThreads", if (apart > 0.02f) THREADS else 1)
         grains.set("uEnergy", energy)
         gl.bindVertexArray(grainArray)
-        val loose = ((GRAINS - CORD) * max(0.35f, s.quality)).toInt()
+        // A limalha pesa mais no claro do que a areia no escuro: com metade dos grãos soltos, os dois temas dizem o mesmo.
+        val loose = ((GRAINS - CORD) * max(0.35f, s.quality) * if (s.theme.isDark) 1f else 0.5f).toInt()
         grains.set("uShadow", 1f)
         // Vibrando, o cordão descola da placa: a sombra se afasta e amacia. Cada grão faz a sua, e por isso ela nunca se solta dele.
         val lift = min(drive, 1f) * if (s.reduced) 0.4f else 1f
@@ -470,52 +497,89 @@ class ScopeEffect : GlEffect {
         const val GRAIN_BYTES = 32
 
         /** Os primeiros formam o cordão; os outros são a poeira, que sai dele e volta. */
-        const val CORD = 30_720
-        const val GRAINS = CORD + 30_720
+        const val CORD = 45_056
+        const val GRAINS = CORD + 16_384
+
+        /** Segundos de silêncio até a poeira toda voltar para a linha. */
+        const val SETTLED = 4f
+        const val NOTES = "uniform vec4 uNotes[32];\n"
+        const val DUST_NOTES = "uniform vec4 uNotes[4];\n"
 
         const val SIMULATE = """
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, idade (negativa: no cordão)
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 layout(std430, binding = 1) readonly buffer Path { vec4 path[]; };  // x, y, desvio de -1 a 1, raio do cordão
-uniform int uFrame, uReset, uCoveredCount, uThreads;
-uniform float uDt, uDrive, uEnergy, uTurns;
-uniform vec2 uMin, uMax;
+uniform int uFrame, uReset, uCoveredCount, uThreads, uCalm;
+uniform float uDt, uDrive, uEnergy, uTurns, uShed, uDark;
+uniform vec2 uMin, uMax, uEnds;  // uEnds: onde o cordão precisa ter acabado, dos dois lados
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
 const int POINTS = 512;
-const uint CORD = 30720u;
+const uint CORD = 45056u;
+const float LOOSENS = 0.62;  // a que distância do fim o cordão começa a se desmanchar
+
+vec4 cord(int thread, float along, out vec2 way) {
+  float at = along * float(POINTS - 1);
+  int k = min(int(at), POINTS - 2);
+  vec4 p0 = path[thread * POINTS + k], p1 = path[thread * POINTS + k + 1];
+  way = normalize(p1.xy - p0.xy + vec2(1e-6, 0.0));
+  return mix(p0, p1, at - float(k));
+}
 
 void main() {
   uint i = gl_GlobalInvocationID.x;
   uint s = pcg(i * 1973u + uint(uFrame) * 26699u);
   uint own = pcg(i * 7919u + 13u);
-  float along = rand(own), haste = rand(own), a = rand(own), b = rand(own), c = rand(own);
+  float along = rand(own), haste = rand(own), a = rand(own), b = rand(own), c = rand(own), e = rand(own);
+  float bell = sqrt(-2.0 * log(rand(own) + 1e-4)) * cos(6.2831853 * rand(own)), aside = rand(own) - 0.5;
   int thread = int(i % uint(uThreads));
+  bool loose = i >= CORD;
 
-  float at = along * float(POINTS - 1);
-  int k = min(int(at), POINTS - 2);
-  vec4 p0 = path[thread * POINTS + k], p1 = path[thread * POINTS + k + 1];
-  vec4 p = mix(p0, p1, at - float(k));
-  vec2 way = normalize(p1.xy - p0.xy + vec2(1e-6, 0.0));
+  vec2 way;
+  vec4 p = cord(thread, along, way);
+  // Onde os controles começam sobram cada vez menos grãos no cordão; os outros ficam onde ele está inteiro.
+  float whole = 1.0;
+  bool moved = false;
+  for (int n = 0; n < 4; ++n) {
+    whole = clamp(min(p.x - uEnds.x, uEnds.y - p.x) / LOOSENS, 0.0, 1.0);
+    if (rand(own) < whole * 1.4) break;
+    moved = true;
+    along = rand(own);
+    p = cord(thread, along, way);
+  }
   vec2 side = vec2(-way.y, way.x);
   float off = a + b - 1.0;  // mais grãos no meio do cordão que nas beiras
-  vec2 home = p.xy + side * off * p.w;
+  float steep = smoothstep(0.50, 0.97, abs(way.y));
+  vec2 home = p.xy + side * off * p.w * mix(1.30, 0.85, steep);
+  float frayed = 1.0 - whole;
+  frayed *= frayed * step(e, 0.75);
+  home += vec2(aside, bell * 0.5) * frayed * 0.34;
+  // Quem passaria do fim volta para dentro: parados nele, os grãos desenhariam uma linha em pé.
+  home.x = uEnds.y - abs(uEnds.y - (uEnds.x + abs(home.x - uEnds.x)));
+
+  // Na encosta a onda corre, e uma parte do cordão não acompanha: ela verte pela placa, abrindo, e some no caminho.
+  float shed = 0.0;
+  if (!loose && c < 0.42 && uCalm == 0) {
+    shed = fract(e * 13.0 + uShed * mix(0.55, 1.25, haste));
+    float go = (0.12 + 0.88 * steep) * (0.55 + 0.55 * min(uDrive, 1.2)) * mix(0.05, 0.75, a * a);
+    home += side * off * shed * go * 0.45 + vec2(0.0, (0.25 * shed + 0.75 * shed * shed) * go);
+  }
   // O dedo empurra o cordão para o lado, como empurraria um fio de areia de verdade.
   vec2 finger = home - uTouch.xy;
   float near = exp(-dot(finger, finger) / 0.030) * uTouch.z;
   home += normalize(finger + 1e-4) * near * 0.16;
 
+  // Em silêncio, uma parte da poeira descansa em volta da linha: a placa de quem usa nunca está limpa.
+  bool around = loose && c < 0.34;
+  vec2 rest = around ? home + side * bell * mix(0.022, 0.085, haste * haste) : home;
+
+  // Assentada, ela já está a ponto de encolher: quando o som volta, a linha antiga some logo.
+  float settled = mix(0.5, 2.6, c) * 0.6;
+
   vec4 g = grains[i].place, v = grains[i].speed;
-  bool loose = i >= CORD;
   if (uReset == 1) {
-    g.xyz = vec3(home, 0.0);
-    v = vec4(0.0, 0.0, 0.0, -1.0);
-    // Uma parte da poeira já nasce assentada em volta: a placa de quem usa nunca está limpa.
-    if (loose && c < 0.30) {
-      float r1 = rand(s) + 1e-4, r2 = rand(s);
-      g.xy = p.xy + side * sqrt(-2.0 * log(r1)) * cos(6.2831853 * r2) * mix(0.05, 0.34, haste * haste);
-      v.w = 0.0;
-    }
+    g.xyz = vec3(rest, 0.0);
+    v = vec4(0.0, 0.0, 0.0, around ? settled : -1.0);
   }
 
   float shade = 0.0, lean = 0.0;
@@ -523,12 +587,16 @@ void main() {
     vec2 before = g.xy;
     // No estalo do drop até o grão mais lento acompanha: atrasado, ele achataria a onda na hora em que ela é maior.
     float chase = mix(16.0, 85.0, haste) * (1.0 + 6.0 * clamp(uDrive - 1.3, 0.0, 0.5));
-    g.xy += (home - g.xy) * (1.0 - exp(-uDt * chase));
+    // Quem chegou ao fim da encosta, ou trocou a ponta por outro lugar, recomeça no cordão sem atravessar a placa. Os outros só
+    // escorregam por ele quando a onda muda, e recomeçar abriria falhas no meio; no drop é melhor saltar do que se arrastar.
+    bool again = -1.0 - v.w > shed + 0.4 || abs(home.x - g.x) > (moved || whole < 1.0 || uDrive > 1.35 ? 0.22 : 0.90);
+    g.xy = again ? home : g.xy + (home - g.xy) * (1.0 - exp(-uDt * chase));
     g.z = 0.0;
-    v.xy = (g.xy - before) / uDt;
+    v.xy = again ? vec2(0.0) : (g.xy - before) / uDt;
+    v.w = -1.0 - shed;
     shade = dot(side, normalize(vec2(-0.42, -0.72))) * off * 1.5;
     lean = heading(way) / 3.14159265;
-    if (loose && uEnergy > 0.2) {
+    if (loose && uCalm == 0) {
       // Nas cristas o cordão freia e volta: é ali que ele arremessa os grãos.
       float crest = p.z * p.z;
       float chance = (0.05 + 1.5 * crest) * uDrive * uDt * 1.5;
@@ -539,6 +607,8 @@ void main() {
         v = vec4(sin(turn) * push, outward * cos(turn) * push, (0.25 + 0.75 * rand(s)) * uDrive * mix(0.9, 0.5, uTurns), 0.0);
         g.z = 0.001;
       }
+    } else if (around && uCalm == 1) {
+      v.w = settled;
     }
   } else {
     if (g.z > 0.0) {
@@ -546,13 +616,14 @@ void main() {
       v.xy *= exp(-uDt * 1.3);
     } else {
       v.xy *= exp(-uDt * 14.0);
-      // Só envelhece com som: no silêncio a poeira fica onde caiu.
-      v.w += uDt * uEnergy;
+      v.w += uDt * (uDark > 0.5 ? 1.0 : 1.6);
     }
     for (int n = 0; n < uCoveredCount; ++n) {
       vec2 outward;
       float inside = buried(g.xy, uCovered[n], outward);
       if (inside > -0.02) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
+      // Perto dos controles o grão some mais cedo, cada um na sua distância: parados na divisa, eles a desenhariam.
+      if (inside > -0.20 * a * a - 0.01) v.w += uDt * 7.0;
     }
     vec2 d = g.xy - uTouch.xy;
     // Cada grão tem o seu atrito: a clareira aberta pelo dedo fica com a borda solta, e não recortada.
@@ -564,7 +635,16 @@ void main() {
       v.z = v.z < -0.25 ? -v.z * 0.28 : 0.0;
       v.xy *= 0.6;
     }
-    if (v.w > mix(0.5, 2.6, c) || any(lessThan(g.xy, uMin)) || any(greaterThan(g.xy, uMax))) {
+    bool gone = any(lessThan(g.xy, uMin)) || any(greaterThan(g.xy, uMax));
+    if (uCalm == 1) {
+      // O som acabou: cada grão desliza de volta para a linha na sua pressa, e em um segundo a onda antiga sumiu.
+      g.xy += (rest - g.xy) * (1.0 - exp(-uDt * mix(4.4, 10.0, haste)));
+      v.w = max(min(v.w, settled), v.w - uDt * 3.0);
+      if (gone || !around && distance(g.xy, rest) < 0.006) {
+        g.xy = rest;
+        v = vec4(0.0, 0.0, 0.0, around ? settled : -1.0);
+      }
+    } else if (gone || v.w > mix(0.5, 2.6, c)) {
       v = vec4(0.0, 0.0, 0.0, -1.0);
       g.xy = home;
     }
@@ -580,7 +660,7 @@ layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
-uniform vec4 uTints[8];  // quatro por cordão: cor e soma das partes até ela
+uniform vec4 uShares[2];  // um por cordão: a soma das partes de cada onda até ela
 uniform int uThreads;
 uniform float uGrain, uDark, uEnergy;
 uniform vec2 uShift, uBlot;  // para onde cai a sombra do cordão; tamanho e força da mancha de cada grão dele
@@ -598,7 +678,8 @@ void main() {
   uint own = pcg(uint(gl_VertexID) * 7919u + 13u);
   rand(own); rand(own); rand(own); rand(own);
   float life = mix(0.5, 2.6, rand(own));
-  if (!rides) size *= 1.0 - smoothstep(life * 0.6, life, aSpeed.w);
+  float left = 1.0 - (rides ? smoothstep(0.35, 1.0, -1.0 - aSpeed.w) : smoothstep(life * 0.6, life, aSpeed.w));
+  size *= left;
   vec2 px = uStage.xy + aPlace.xy * uStage.z;
   float stretch = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(2.2, 5.0, r2 * r2);
   float angle = r3 * 6.2831853;
@@ -609,21 +690,24 @@ void main() {
     px += vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uStage.z * 0.42;
     size *= 1.0 + up * 3.0;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 26.0);
+    vAlpha = (uDark > 0.5 ? 0.60 : 0.12) * left / (1.0 + up * 26.0);
     if (rides) {
       px += uShift;
       size = uGrain * uBlot.x;
       stretch = 1.0;
-      vAlpha = uBlot.y;
+      // Longe do cordão o grão já caiu na placa, e a sombra some com ele.
+      vAlpha = uBlot.y * left * (2.0 + aSpeed.w) * (2.0 + aSpeed.w);
     }
   } else {
     px.y -= up * uStage.z * 0.34;
-    int first = gl_VertexID % uThreads * 4;
-    vec3 tint = uTints[first + 3].rgb;
-    for (int n = 2; n >= 0; --n) if (r5 < uTints[first + n].w) tint = uTints[first + n].rgb;
-    vec3 awake = mix(uAwake, tint, 0.66 + 0.30 * stir);
+    int thread = gl_VertexID % uThreads;
+    vec4 upTo = uShares[thread];
+    int wave = r5 < upTo.x ? 0 : r5 < upTo.y ? 1 : r5 < upTo.z ? 2 : 3;
+    vec3 tint = noteOf(thread * 4 + wave, turnAt(px.x / uSize.x, rand(s)));
+    // No claro o grão solto não tem o brilho que o separa da placa: ele leva a cor da nota inteira, ou pareceria sujeira.
+    vec3 awake = mix(uAwake, tint, uDark > 0.5 || rides ? 0.66 + 0.30 * stir : 0.96);
     float ridge = rides ? max(0.30, 1.0 + look.x * (uDark > 0.5 ? 0.75 : 0.55)) : 1.0;
-    vColor = mix(uResting, awake, uEnergy * (0.78 + 0.22 * stir)) * mix(0.66, 1.16, r4) * ridge;
+    vColor = mix(uResting, awake, uEnergy * (uDark > 0.5 || rides ? 0.78 + 0.22 * stir : 1.0)) * mix(0.66, 1.16, r4) * ridge;
     vAlpha = 1.0;
   }
   putGrain(px, uSize, size, stretch, angle, r2 * 6.2831853);
@@ -665,24 +749,33 @@ in vec2 vUv;
 out vec4 oColor;
 uniform highp sampler2D uWake;
 uniform vec2 uSize;
-uniform vec3 uResting, uTint;
+uniform vec3 uResting;
 uniform float uDensity, uDark, uEnergy;
 void main() {
-  float left = texture(uWake, vUv).r;
-  if (left < 0.02) discard;
   vec2 q = vec2(vUv.x, 1.0 - vUv.y) * uSize / (uDensity * 1.5);
-  vec2 cell = floor(q);
-  float a = hash21(cell), b = hash21(cell + 51.0), c = hash21(cell + 17.0);
-  float grown = clamp((left * 0.55 - a) * 6.0, 0.0, 1.0);
-  if (grown <= 0.0) discard;
-  float size = mix(0.20, 0.36, b) * grown;
-  vec2 d = q - cell - mix(vec2(0.36), vec2(0.64), vec2(b, c));
-  float r = length(d) / size;
-  float soft = 1.0 / (size * uDensity * 1.5) + 0.02;
-  float cover = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r);
-  vec3 col = mix(uResting, uTint, uEnergy * 0.8) * (0.62 + 0.5 * c) * (uDark > 0.5 ? 0.55 : 1.0);
+  if (texture(uWake, vUv).r < 0.02) discard;
+  vec2 first = floor(q - 0.5);
+  vec3 col = vec3(0.0);
+  float cover = 0.0;
+  // O grão mora em qualquer ponto da célula dele e pode passar da borda: no meio delas, todos formariam linhas e colunas.
+  for (int n = 0; n < 4; ++n) {
+    vec2 cell = first + vec2(float(n & 1), float(n >> 1));
+    float a = hash21(cell), b = hash21(cell + 51.0), c = hash21(cell + 17.0);
+    vec2 heart = cell + vec2(b, c);
+    vec2 at = heart * uDensity * 1.5 / uSize;
+    float left = texture(uWake, vec2(at.x, 1.0 - at.y)).r;
+    float grown = clamp((left * (uDark > 0.5 ? 0.55 : 0.46) - (uDark > 0.5 ? 0.0 : 0.16) - a) * 6.0, 0.0, 1.0);
+    if (grown <= 0.0) continue;
+    float size = mix(0.20, 0.36, fract(b * 7.0 + a * 3.0)) * grown;
+    float soft = 1.0 / (size * uDensity * 1.5) + 0.02;
+    float here = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, length(q - heart) / size);
+    if (here <= cover) continue;
+    cover = here;
+    col = mix(uResting, noteOf(0, turnAt(at.x, fract(c * 5.0 + a * 11.0))), uEnergy * (uDark > 0.5 ? 0.8 : 1.0)) * (0.62 + 0.5 * c);
+  }
+  if (cover <= 0.0) discard;
   float alpha = cover * (uDark > 0.5 ? 0.9 : 0.75);
-  oColor = vec4(toScreen(col, gl_FragCoord.xy) * alpha, alpha);
+  oColor = vec4(toScreen(col * (uDark > 0.5 ? 0.55 : 1.0), gl_FragCoord.xy) * alpha, alpha);
 }
 """
     }
