@@ -81,6 +81,9 @@ class RiverEffect : GlEffect {
     private var high = 84f
     private var line = 0f
 
+    /** Quanto o fio andou neste quadro, porque o palco mudou de tamanho. A areia que caiu perto dele vai junto. */
+    private var moved = 0f
+
     /** O trecho das raias em uso por estes segundos e a largura das margens da bateria. */
     private var banks: Banks? = null
     private var bank = BANK
@@ -183,7 +186,8 @@ class RiverEffect : GlEffect {
         if (score != null) banks!!.follow(timeline!!.seconds(frame.tick), frame.mutedTracks, dt)
         val room = (space.bottom - space.top) / space.unit
         val to = space.y(space.top) + room * if (upstream) 0.70f else 0.80f
-        line = if (fresh) to else line + (to - line) * (1f - exp(-dt / 0.3f))
+        moved = if (fresh) 0f else (to - line) * (1f - exp(-dt / 0.3f))
+        line = if (fresh) to else line + moved
     }
 
     private fun material(role: Role, hz: Double): Int = when (role) {
@@ -645,6 +649,7 @@ class RiverEffect : GlEffect {
         spray.set("uDt", dt)
         spray.set("uEnergy", energy)
         spray.set("uForce", (if (s.reduced) 0.35f else 1f) * (1f + swell))
+        spray.set("uMoved", moved)
         spray.set("uContactCount", contactCount)
         spray.set4("uContacts", CONTACTS, contacts)
         spray.set4("uContactTints", CONTACTS, contactTints)
@@ -1174,7 +1179,7 @@ void main() {
 struct Grain { vec4 place; vec4 speed; vec4 tint; };  // x, y, altura, idade | velocidade, duração | cor, tamanho
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uContactCount;
-uniform float uDt, uEnergy, uForce;
+uniform float uDt, uEnergy, uForce, uMoved;
 uniform vec4 uContacts[16];
 uniform vec4 uContactTints[16];
 uniform vec3 uTouch;
@@ -1201,6 +1206,7 @@ void main() {
       c = vec4(uContactTints[k].rgb, mix(1.0, 0.8, metal));
     }
   } else {
+    g.y += uMoved;
     if (g.z > 0.0) { v.z -= 3.6 * uDt; } else { v.xy *= exp(-uDt * 4.2); }
     vec2 d = g.xy - uTouch.xy;
     float near = exp(-dot(d, d) / 0.020) * uTouch.z;

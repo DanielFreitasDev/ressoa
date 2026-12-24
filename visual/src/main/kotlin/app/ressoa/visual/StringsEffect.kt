@@ -74,6 +74,11 @@ class StringsEffect : GlEffect {
     private var half = 1f
     private var gap = 0.1f
 
+    /** As cordas do quadro anterior. Quando elas mudam de lugar, a areia caída entre elas vai junto. */
+    private var wasLying = true
+    private var wasHalf = 1f
+    private var wasGap = 0.1f
+
     private var pull = 0f
     private var sections = -1
     private var energy = 0f
@@ -147,6 +152,9 @@ class StringsEffect : GlEffect {
 
     /** As cordas acompanham o lado comprido da área livre. */
     private fun stretch() {
+        wasLying = lying
+        wasHalf = half
+        wasGap = gap
         val wide = (space.right - space.left) / space.unit
         val tall = (space.bottom - space.top) / space.unit
         lying = wide >= tall * 0.92f
@@ -155,7 +163,8 @@ class StringsEffect : GlEffect {
         gap = room / (WIRES + 1.2f)
     }
 
-    private fun across(wire: Int): Float = (wire - (WIRES - 1) / 2f) * gap * if (lying) -1f else 1f
+    private fun across(wire: Int, gap: Float = this.gap, lying: Boolean = this.lying): Float =
+        (wire - (WIRES - 1) / 2f) * gap * if (lying) -1f else 1f
 
     /** Meia espessura da corda, em pixels: a do Dó é a mais grossa. */
     private fun gauge(wire: Int, settings: StageSettings): Float {
@@ -316,6 +325,7 @@ class StringsEffect : GlEffect {
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         for (i in 0 until WIRES) {
             setWire(simulate, i, s)
+            simulate.set("uWas", wasHalf, across(i, wasGap, wasLying), if (wasLying) 1f else 0f, wasGap)
             simulate.set("uFirst", i * GRAINS)
             gl.dispatchCompute(GRAINS / GROUP, 1, 1)
         }
@@ -639,6 +649,7 @@ struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uCoveredCount;
 uniform vec4 uCovered[4];
+uniform vec4 uWas;  // a corda no quadro anterior: meio comprimento, lugar entre as outras, 1 se deitada e a distância até a vizinha
 uniform float uDt, uEnergy, uGap, uJolt, uCling;
 uniform vec3 uTouch;
 
@@ -681,6 +692,10 @@ void main() {
     }
     if (g.w < 0.5 && (g.x < 0.004 || g.x > 0.996)) g.x = clamp(g.x, 0.004 + 0.02 * nature2, 0.996 - 0.02 * nature2);
   } else {
+    if (uReset == 0 && uWas != vec4(uLay.xyz, uGap)) {
+      vec2 at = uWas.z > 0.5 ? g.xy : g.yx;
+      g.xy = lay((at.x / uWas.x + 1.0) * 0.5, uLay.y + (at.y - uWas.y) / uWas.w * uGap);
+    }
     if (g.z > 0.0) {
       v.z -= 3.4 * uDt;
       v.xy *= exp(-uDt * 1.1);

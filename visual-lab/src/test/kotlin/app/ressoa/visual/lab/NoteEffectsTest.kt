@@ -172,6 +172,34 @@ class NoteEffectsTest {
     )
 
     /** O que se vê no claro são as notas; a limalha solta entre as cordas não pode pesar mais do que elas. */
+    /** Em tela cheia as cordas ficam em pé. Ao sair dela elas deitam, e a areia caída entre elas ficava para trás, em colunas. */
+    @Test
+    fun `quando as cordas mudam de lugar, a areia solta vai junto`() {
+        for (theme in StageTheme.entries) Stage(EffectId.STRINGS, theme, 360, 780).use { stage ->
+            floatArrayOf(0f, 77f, 360f, 550f).copyInto(stage.settings.focus)
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "18")
+                repeat(4 * FPS) { stage.step(sound) }
+            }
+            stage.hush(2 * FPS)
+            floatArrayOf(0f, 77f, 360f, 275f).copyInto(stage.settings.focus)
+            stage.hush(2)
+            val image = stage.image()
+            // Só as linhas longe das cordas, que agora estão a cada 15 pontos a partir do meio.
+            val between = (92 until 260).filter { abs(((it - 176 + 150) % 15) - 7) >= 3 }
+            val grains = IntArray(360)
+            for (y in between) {
+                val plate = (0 until 360).map { image.getRGB(it, y) shr 8 and 0xFF }.sorted()[180]
+                for (x in 24 until 336) if (abs((image.getRGB(x, y) shr 8 and 0xFF) - plate) > 30) grains[x]++
+            }
+            val all = grains.sum()
+            val ends = (24 until 102).sumOf { grains[it] } + (258 until 336).sumOf { grains[it] }
+            println("Cordas $theme: $all pontos de areia entre as cordas, $ends nas duas pontas")
+            if (theme.isDark) assertTrue(ends > all * 0.35, "só $ends de $all grãos chegaram às pontas das cordas")
+            else assertTrue(all < 500, "$all pontos de limalha longe das cordas")
+        }
+    }
+
     @Test
     fun `no claro, as cordas tem mais cor do que limalha solta`() {
         Stage(EffectId.STRINGS, StageTheme.LIGHT, 360, 780).use { stage ->
