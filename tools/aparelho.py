@@ -134,6 +134,9 @@ def abertura(vezes: int = 10) -> None:
         time.sleep(1.5)
         tempos.append(abre())
         time.sleep(1.0)
+    # Sem resposta do Android não há medida: contar como zero faria a mediana parecer melhor.
+    if min(tempos) <= 0:
+        return confere("o Android informou o tempo de todas as aberturas", False, f"{tempos}")
     tempos.sort()
     print(f"abertura do zero, {vezes} vezes: mediana {statistics.median(tempos):.0f} ms, de {tempos[0]} a {tempos[-1]} ms")
     confere("abre em até 1 s", statistics.median(tempos) <= 1000)
