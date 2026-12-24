@@ -378,6 +378,7 @@ class SpeakerEffect : GlEffect {
         simulate.set("uToss", toss)
         simulate.set("uHoming", homing)
         simulate.set("uEnergy", energy)
+        simulate.set("uTidy", if (quiet > TIDY_AFTER) 1f else 0f)
         simulate.set("uTilt", cos(tilt), sin(tilt))
         simulate.set("uFit", fit)
         simulate.set("uCoveredCount", space.coveredCount)
@@ -594,16 +595,30 @@ vec3 project(vec3 p, vec2 tilt) {
 }
 """
 
+        /** Segundos de silêncio até a areia voltar para os anéis do repouso: em uma pausa entre duas notas ela não sai do lugar. */
+        const val TIDY_AFTER = 0.45f
+
         const val SIMULATE = """
 struct Grain { vec4 place; vec4 speed; };  // x, y, z, no ar há quanto tempo | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uCoveredCount;
-uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming;
+uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming, uTidy;
 uniform vec4 uRings, uShares;
 uniform vec2 uPush, uTilt;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
 const float G = 2.7;
+
+// Onde o grão descansa: os dois anéis que uma nota média deixa no papel, e poucos fora deles.
+float restingAt(uint i) {
+  uint own = pcg(i * 4211u + 17u);
+  float nature = rand(own);
+  float bell = sqrt(-2.0 * log(rand(own) + 1e-4)) * cos(6.2831853 * rand(own));
+  float far = nature < 0.74 ? mix(CAP, CONE, 0.21) + 0.021 * bell : mix(CAP, CONE, 0.87) + 0.007 * bell;
+  if (nature > 0.980) far = mix(CAP, CONE, sqrt(rand(own)));
+  far = max(far, CAP + 0.012);
+  return nature > 0.994 ? CAP * (0.17 + 0.05 * bell) : far;
+}
 
 void main() {
   uint i = gl_GlobalInvocationID.x;
@@ -612,14 +627,8 @@ void main() {
   float nature = rand(own), nature2 = rand(own), pick = rand(own);
   float circles = pick < uShares.x ? uRings.x : pick < uShares.y ? uRings.y : pick < uShares.z ? uRings.z : uRings.w;
   if (uReset == 1) {
-    // Como a areia descansa depois de um som: os dois anéis que uma nota média deixa no papel, e poucos grãos fora deles.
-    float bell = sqrt(-2.0 * log(rand(s) + 1e-4)) * cos(6.2831853 * rand(s));
-    float far = nature < 0.74 ? mix(CAP, CONE, 0.21) + 0.021 * bell : mix(CAP, CONE, 0.87) + 0.007 * bell;
-    if (nature > 0.980) far = mix(CAP, CONE, sqrt(rand(s)));
-    far = max(far, CAP + 0.012);
-    if (nature > 0.994) far = CAP * (0.17 + 0.05 * bell);
     float round_ = rand(s) * 6.2831853;
-    vec2 at = vec2(cos(round_), sin(round_)) * far;
+    vec2 at = vec2(cos(round_), sin(round_)) * restingAt(i);
     grains[i].place = vec4(at, surface(length(at), uPush.x), 0.0);
     grains[i].speed = vec4(0.0);
     return;
@@ -638,7 +647,7 @@ void main() {
     g.z = ground;
     float hit = lift - v.z;  // positivo quando a superfície vem de encontro ao grão
     float slope = slopeOf(r, uPush.x);
-    if (hit > 0.12) {
+    if (hit > 0.12 && uTidy < 0.5) {
       // O papel não é liso: parte do choque vira movimento de lado.
       float turn = rand(s) * 6.2831853;
       hit = min(hit, 1.2);
@@ -670,6 +679,19 @@ void main() {
       float du = -sin((r - CAP) * k + 0.6) * k;
       float home = clamp(-u / (abs(du) + 0.3 * k) * sign(du), -1.0, 1.0);
       if (shake > grip) v.xy += away * home * uDt * uHoming;
+    }
+  }
+  // O som acabou: em saltos curtos, cada grão volta para o anel em que descansa. Onde caísse ele ficaria, e o cone pareceria sujo.
+  if (uTidy > 0.5 && landed) {
+    float far = restingAt(i);
+    v.xy = vec2(0.0);  // escorregando, ele passaria do anel em que acabou de cair
+    if (abs(far - r) > 0.006 && rand(s) < uDt * 9.0) {
+      // O papel é curvo, e a calota e a borracha são altas: um arco baixo bateria nelas, e o grão pararia fora do lugar.
+      float over = min(r, far) < CAP + 0.02 ? 0.14 : r > CONE ? 0.26 : 0.0;
+      float time = 0.10 + 0.10 * rand(s) + 0.40 * min(abs(far - r), 0.6) + over;
+      v.xy = away * (far - r) / time;
+      v.z = (surface(far, uPush.x) - ground) / time + 0.5 * G * time;
+      g.z += 2e-4;
     }
   }
   vec2 d = g.xy - uTouch.xy;
