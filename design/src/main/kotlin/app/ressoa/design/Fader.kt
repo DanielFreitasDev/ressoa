@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +55,8 @@ import kotlin.math.abs
  * Controle deslizante de mesa de som: uma peça usinada que corre em um sulco da placa. [value] vai de 0 a 1.
  *
  * Com [center], o traço cheio nasce no meio, para valores que vão para os dois lados, e o meio segura de leve. Com [large], o
- * nome tem o corpo de um título: é para quando ele é uma linha da tela, e não uma peça entre outras.
+ * nome tem o corpo de um título: é para quando ele é uma linha da tela, e não uma peça entre outras. Com [stacked], o valor desce para uma
+ * linha embaixo do nome: com letra grande, lado a lado, sobrava ao nome um pedaço em que ele não se lia.
  */
 @Composable
 fun Fader(
@@ -66,6 +69,7 @@ fun Fader(
     center: Boolean = false,
     height: Dp = 44.dp,
     large: Boolean = false,
+    stacked: Boolean = false,
     onDone: () -> Unit = {},
 ) {
     val m = Ressoa.material
@@ -130,10 +134,18 @@ fun Fader(
             },
     ) {
         val cuts = if (large) listOf(RessoaType.material.titleMedium.upTo(26.dp)) else RessoaType.tightCuts.map { it.upTo(18.dp) }
-        Row(Modifier.fillMaxWidth()) {
-            val name = Modifier.weight(1f).alignByBaseline().padding(end = 6.dp)
-            SnugText(label, cuts, if (large) m.grain else m.resting, name, single = true, smallest = 9.dp)
-            Text(valueText, Modifier.alignByBaseline(), m.grain, maxLines = 1, softWrap = false, style = cuts.first())
+        val ink = if (large) m.grain else m.resting
+        if (stacked) {
+            // Um nome que encolheu ocupa a mesma linha: os valores de dois controles vizinhos ficam no mesmo nível.
+            val line = with(LocalDensity.current) { cuts.first().lineHeight.toDp() }
+            SnugText(label, cuts, ink, Modifier.heightIn(min = line), single = true, smallest = 9.dp)
+            SnugText(valueText, cuts, m.grain, single = true, smallest = 9.dp)
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                val name = Modifier.weight(1f).alignByBaseline().padding(end = 6.dp)
+                SnugText(label, cuts, ink, name, single = true, smallest = 9.dp)
+                Text(valueText, Modifier.alignByBaseline(), m.grain, maxLines = 1, softWrap = false, style = cuts.first())
+            }
         }
         Spacer(Modifier.fillMaxWidth().weight(1f).drawBehind { drawFader(m, value(), center, press, accent()) })
     }

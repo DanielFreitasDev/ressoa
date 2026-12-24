@@ -2,6 +2,7 @@ package app.ressoa.feature.factory
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -51,9 +54,9 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** O valor de um controle em palavras de gente: tempos em segundos, velocidades em vezes por segundo. */
+/** O valor de um controle em palavras de gente: tempos em segundos, velocidades em vezes por segundo. [short] abrevia a unidade. */
 @Composable
-internal fun knobText(knob: Knob, value: Float): String {
+internal fun knobText(knob: Knob, value: Float, short: Boolean = false): String {
     val locale = LocalConfiguration.current.locales[0]
     return when (knob.unit) {
         KnobUnit.AMOUNT -> "${(value * 100).roundToInt()}%"
@@ -62,8 +65,13 @@ internal fun knobText(knob: Knob, value: Float): String {
             knob == Knob.CUT -> String.format(locale, "%,d Hz", pretty(value))
             else -> String.format(locale, if (value < 10) "%.1f/s" else "%.0f/s", value)
         }
-        KnobUnit.SEMITONES -> stringResource(R.string.knob_semitones, String.format(locale, "%.1f", value))
-        KnobUnit.OCTAVES -> stringResource(R.string.octaves_short, String.format(locale, if (knob.low < 0) "%+.1f" else "%.1f", value))
+        KnobUnit.SEMITONES -> stringResource(
+            if (short) R.string.knob_semitones_short else R.string.knob_semitones, String.format(locale, "%.1f", value),
+        )
+        KnobUnit.OCTAVES -> stringResource(
+            if (short) R.string.knob_octaves_short else R.string.knob_octaves,
+            String.format(locale, if (knob.low < 0) "%+.1f" else "%.1f", value),
+        )
         KnobUnit.COPIES -> value.roundToInt().let {
             if (it == 1) stringResource(R.string.unison_one) else stringResource(R.string.unison_many, it)
         }
@@ -82,9 +90,17 @@ private fun pretty(hz: Float): Int = if (hz < 1000) (hz / 10).roundToInt() * 10 
 @Composable
 internal fun knobName(knob: Knob) = if (Ressoa.english) knob.en else knob.pt
 
+/** Com letra grande, dois controles lado a lado põem o valor embaixo do nome, para os dois caberem inteiros. */
+internal val stackedKnobs: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f
+
+/** A altura de uma fileira com dois controles, contando a folga. */
+internal val pairHeight: Dp @Composable get() = if (stackedKnobs) 76.dp else 50.dp
+
 /** Um controle do timbre em um deslizante. Os que vão para os dois lados nascem no meio, mesmo com faixas desiguais. */
 @Composable
-internal fun KnobFader(state: FactoryState, knob: Knob, accent: () -> Color, modifier: Modifier = Modifier) {
+internal fun KnobFader(
+    state: FactoryState, knob: Knob, accent: () -> Color, modifier: Modifier = Modifier, stacked: Boolean = false, short: Boolean = false,
+) {
     val value = state.design?.get(knob) ?: return
     val split = knob.low < 0
     fun place(value: Float) = when {
@@ -98,9 +114,10 @@ internal fun KnobFader(state: FactoryState, knob: Knob, accent: () -> Color, mod
         else -> (2 * position - 1) * knob.high
     }
     Fader(
-        { place(state.design?.get(knob) ?: knob.base) }, { state.set(knob to at(it)) }, knobName(knob), knobText(knob, value), accent,
+        { place(state.design?.get(knob) ?: knob.base) }, { state.set(knob to at(it)) },
+        knobName(knob), knobText(knob, value, short), accent,
         if (knob.scale == KnobScale.WHOLE) modifier.byOnes(knob, value) { state.set(knob to it); state.settle() } else modifier,
-        center = split, onDone = state::settle,
+        center = split, height = if (stacked) pairHeight - 6.dp else 44.dp, stacked = stacked, onDone = state::settle,
     )
 }
 
@@ -117,9 +134,12 @@ private fun Modifier.byOnes(knob: Knob, value: Float, onChange: (Float) -> Unit)
         true
     }
 
-/** Nome e valor de um ponto das curvas. É por aqui que o leitor de tela e o teclado mudam o que o dedo arrasta no desenho. */
+/**
+ * Nome e valor de um ponto das curvas. É por aqui que o leitor de tela e o teclado mudam o que o dedo arrasta no desenho. Com [line], os
+ * dois ficam nas pontas de uma linha, como nos deslizantes ao lado.
+ */
 @Composable
-internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Modifier, enabled: Boolean = true, line: Boolean = false) {
     val m = Ressoa.material
     val value = state.design?.get(knob) ?: return
     val name = knobName(knob)
@@ -128,31 +148,38 @@ internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Mod
         state.set(knob to knob.at(position))
         state.settle()
     }
-    Column(
-        modifier
-            .semantics(mergeDescendants = true) {
-                contentDescription = name
-                stateDescription = text
-                if (enabled) {
-                    progressBarRangeInfo = ProgressBarRangeInfo(knob.position(value), 0f..1f)
-                    setProgress { move(it); true }
-                }
+    val place = modifier
+        .semantics(mergeDescendants = true) {
+            contentDescription = name
+            stateDescription = text
+            if (enabled) {
+                progressBarRangeInfo = ProgressBarRangeInfo(knob.position(value), 0f..1f)
+                setProgress { move(it); true }
             }
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown || !enabled) return@onKeyEvent false
-                when (event.key) {
-                    Key.DirectionRight -> move(knob.position(value) + 0.02f)
-                    Key.DirectionLeft -> move(knob.position(value) - 0.02f)
-                    else -> return@onKeyEvent false
-                }
-                true
+        }
+        .onKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown || !enabled) return@onKeyEvent false
+            when (event.key) {
+                Key.DirectionRight -> move(knob.position(value) + 0.02f)
+                Key.DirectionLeft -> move(knob.position(value) - 0.02f)
+                else -> return@onKeyEvent false
             }
-            .focusable(enabled),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+            true
+        }
+        .focusable(enabled)
+    val ink = if (enabled) m.grain else m.resting
+    if (line) {
+        val cuts = RessoaType.tightCuts.map { it.upTo(18.dp) }
+        Row(place.padding(bottom = 8.dp)) {
+            SnugText(name, cuts, m.resting, Modifier.weight(1f).alignByBaseline().padding(end = 6.dp), single = true, smallest = 9.dp)
+            Text(text, Modifier.alignByBaseline(), ink, maxLines = 1, softWrap = false, style = cuts.first())
+        }
+        return
+    }
+    Column(place, horizontalAlignment = Alignment.CenterHorizontally) {
         val cuts = RessoaType.tightCuts.map { it.upTo(17.dp) }
         SnugText(name, cuts, m.resting, single = true, smallest = 9.dp)
-        SnugText(text, cuts, if (enabled) m.grain else m.resting, single = true, smallest = 9.dp)
+        SnugText(text, cuts, ink, single = true, smallest = 9.dp)
     }
 }
 
@@ -182,18 +209,27 @@ internal fun MovementPanel(state: FactoryState, accent: () -> Color, cells: Dp, 
 @Composable
 internal fun EffectsPanel(state: FactoryState, accent: () -> Color, modifier: Modifier) {
     Column(modifier.plateScroll().padding(horizontal = 20.dp), verticalArrangement = Arrangement.SpaceEvenly) {
-        PairOf(state, Knob.UNISON, Knob.SPREAD, accent)
-        PairOf(state, Knob.DIRT, Knob.METAL, accent)
-        PairOf(state, Knob.BREATH, Knob.CHORUS, accent)
-        PairOf(state, Knob.ROOM, Knob.ECHO, accent)
+        PairOf(state, Knob.UNISON, Knob.SPREAD, accent, brief = true)
+        PairOf(state, Knob.DIRT, Knob.METAL, accent, brief = true)
+        PairOf(state, Knob.BREATH, Knob.CHORUS, accent, brief = true)
+        PairOf(state, Knob.ROOM, Knob.ECHO, accent, brief = true)
     }
 }
 
+/** Dois controles lado a lado. Com nomes curtos ([brief]), o valor só desce para baixo do nome em uma janela estreita. */
 @Composable
-internal fun PairOf(state: FactoryState, left: Knob, right: Knob, accent: () -> Color, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        KnobFader(state, left, accent, Modifier.weight(1f))
-        KnobFader(state, right, accent, Modifier.weight(1f))
+internal fun PairOf(
+    state: FactoryState, left: Knob, right: Knob, accent: () -> Color, modifier: Modifier = Modifier, brief: Boolean = false,
+) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        val slim = maxWidth < 300.dp
+        val stacked = stackedKnobs && (slim || !brief)
+        // Em meia tela dividida, "oitavas" por extenso tomaria o lugar do nome do controle.
+        val short = slim && !stacked
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            KnobFader(state, left, accent, Modifier.weight(1f), stacked, short)
+            KnobFader(state, right, accent, Modifier.weight(1f), stacked, short)
+        }
     }
 }
 

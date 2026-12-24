@@ -34,8 +34,10 @@
     <string name="harmonic">Harmonic %1$d</string>
     <string name="harmonic_now">Harmonic %1$d: %2$d%%</string>
     <string name="envelope_let_go">key released</string>
-    <string name="knob_semitones">%1$s semit.</string>
-    <string name="octaves_short">%1$s oct.</string>
+    <string name="knob_semitones">%1$s semitones</string>
+    <string name="knob_semitones_short">%1$s semit.</string>
+    <string name="knob_octaves">%1$s octaves</string>
+    <string name="knob_octaves_short">%1$s oct.</string>
     <string name="unison_one">1 voice</string>
     <string name="unison_many">%1$d voices</string>
     <string name="tone_text">This sound came from Frequency and plays just like there. To shape it, turn it into bars. It may change a little.</string>

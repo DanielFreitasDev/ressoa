@@ -114,7 +114,7 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
 
     // Girar ou dividir a tela muda as peças de lugar sem recriar nenhuma: o nome que se escreve, a rolagem e o gesto continuam.
     val name = remember(state) {
-        movableContentOf { bare: Boolean, place: Modifier -> NameLine(state, naming, { naming = it }, bare, place) }
+        movableContentOf { bare: Boolean, sign: Boolean, place: Modifier -> NameLine(state, naming, { naming = it }, bare, sign, place) }
     }
     val wave = remember(state) { movableContentOf { place: Modifier -> WaveDesk(state, accent, place) } }
     val tabs = remember(state) { movableContentOf { sizes: PlateSizes, place: Modifier -> Tabs(state, accent, sizes, place) } }
@@ -137,13 +137,15 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
         val font = LocalDensity.current.fontScale
         val line = 20.dp + 24.dp * font.coerceAtMost(1.6f)
         val side = sideWidth(maxWidth)
+        // Em meia tela e com letra grande, a palavra ao lado deixava o nome do timbre menor que ela.
+        fun signs(beside: Dp) = font > 1.4f && maxWidth - beside < 320.dp
         if (isWide(maxWidth, maxHeight)) {
             val short = maxHeight < 560.dp
             val sizes = PlateSizes(if (short) maxHeight * 1.7f else maxHeight, font, short)
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     PlateHeader(title, onBack)
-                    name(false, Modifier.fillMaxWidth().height(line).padding(start = 20.dp))
+                    name(false, signs(side), Modifier.fillMaxWidth().height(line).padding(start = 20.dp))
                     wave(Modifier.fillMaxWidth().weight(1f))
                     val tall = if (short) 84.dp else 132.dp
                     piano(Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 12.dp).height(tall))
@@ -162,7 +164,7 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
             if (!isLow(maxHeight, font) && maxHeight - taken >= LEAST_WAVE) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     PlateHeader(title, onBack)
-                    name(false, Modifier.fillMaxWidth().height(line).padding(start = 20.dp))
+                    name(false, signs(0.dp), Modifier.fillMaxWidth().height(line).padding(start = 20.dp))
                     wave(Modifier.fillMaxWidth().weight(1f))
                     Column(Modifier.widthIn(max = 640.dp)) {
                         tabs(sizes, Modifier.fillMaxWidth())
@@ -184,7 +186,7 @@ fun FactoryScreen(state: FactoryState, timbreId: String?, onBack: () -> Unit, mo
                         }
                         if (!roomy && naming == null) tabs(sizes, Modifier.weight(1f))
                         val beside = if (!roomy && naming == null) Modifier else Modifier.weight(1f)
-                        name(!roomy, beside.padding(start = if (naming == null) 4.dp else 16.dp))
+                        name(!roomy, !roomy || signs(48.dp), beside.padding(start = if (naming == null) 4.dp else 16.dp))
                     }
                     val waves = rest - keys >= LEAST_WAVE
                     if (waves) wave(Modifier.fillMaxWidth().weight(1f))
@@ -210,15 +212,17 @@ private val LEAST_WAVE = 48.dp
 private val LOW_FOOT = 60.dp
 
 /**
- * O nome do timbre e, à direita, guardar. Com [bare], só o desenho de guardar. Ao guardar, o nome é escrito no lugar dele, onde o teclado
- * não alcança.
+ * O nome do timbre e, à direita, salvar. Com [sign], só o desenho de salvar; com [bare], nem o nome. Ao salvar, o nome é escrito no lugar
+ * dele, onde o teclado não alcança.
  */
 @Composable
-private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -> Unit, bare: Boolean, modifier: Modifier) {
+private fun NameLine(
+    state: FactoryState, naming: Naming?, onNaming: (Naming?) -> Unit, bare: Boolean, sign: Boolean, modifier: Modifier,
+) {
     val m = Ressoa.material
     val unnamed = stringResource(R.string.factory_unnamed)
     val name = state.bench.name?.get(Ressoa.english) ?: unnamed
-    Row(modifier.padding(end = if (bare) 8.dp else 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+    Row(modifier.padding(end = if (sign) 8.dp else 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         if (naming != null) {
             val initial = naming.timbre?.name ?: name
             var text by remember(naming) { mutableStateOf(initial) }
@@ -237,10 +241,10 @@ private fun NameLine(state: FactoryState, naming: Naming?, onNaming: (Naming?) -
             )
             if (state.saved) {
                 QuietAction(
-                    stringResource(R.string.timbre_saved), RessoaIcons.Check, { onNaming(Naming()) }, bare = bare, tint = { m.resting },
+                    stringResource(R.string.timbre_saved), RessoaIcons.Check, { onNaming(Naming()) }, bare = sign, tint = { m.resting },
                 )
             } else {
-                QuietAction(stringResource(R.string.timbre_save), RessoaIcons.Save, { onNaming(Naming()) }, bare = bare)
+                QuietAction(stringResource(R.string.timbre_save), RessoaIcons.Save, { onNaming(Naming()) }, bare = sign)
             }
         }
     }

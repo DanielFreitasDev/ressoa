@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,6 +45,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.softEdges
+import app.ressoa.design.upTo
 import app.ressoa.design.wavePath
 
 /** Os timbres que a pessoa guardou. Tocar em um o põe na bancada e o deixa ouvir; o que está aberto mostra o que dá para fazer com ele. */
@@ -55,17 +58,29 @@ internal fun MyTimbres(
     PlateSheet(visible, stringResource(R.string.mine_title), onDismiss, share = 0.58f) {
         val erased = state.erased
         AnimatedVisibility(erased != null, enter = unfold, exit = fold) {
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    when {
-                        erased == null -> ""
-                        erased.songs == 0 -> stringResource(R.string.mine_erased, erased.timbre.name)
-                        else -> pluralStringResource(R.plurals.mine_erased_used, erased.songs, erased.timbre.name, erased.songs)
-                    },
-                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    color = m.resting, style = RessoaType.material.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis,
-                )
-                QuietAction(stringResource(R.string.timbre_undo), RessoaIcons.Undo, state::restore)
+            val notice = when {
+                erased == null -> ""
+                erased.songs == 0 -> stringResource(R.string.mine_erased, erased.timbre.name)
+                else -> pluralStringResource(R.plurals.mine_erased_used, erased.songs, erased.timbre.name, erased.songs)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp)) {
+                val text = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                val style = RessoaType.material.bodyMedium
+                // Com letra grande, o botão ao lado espremia o aviso em uma coluna estreita, e o fim dele se perdia.
+                if (LocalDensity.current.fontScale > 1.3f && maxHeight > 300.dp) {
+                    Column {
+                        Text(notice, text, color = m.resting, style = style)
+                        QuietAction(stringResource(R.string.timbre_undo), RessoaIcons.Undo, state::restore, Modifier.align(Alignment.End))
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            notice, text.weight(1f), color = m.resting, style = style.upTo(20.dp), maxLines = 4,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        QuietAction(stringResource(R.string.timbre_undo), RessoaIcons.Undo, state::restore)
+                    }
+                }
             }
         }
         if (state.shelf.isEmpty()) {

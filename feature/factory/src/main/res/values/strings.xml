@@ -35,8 +35,10 @@
     <string name="harmonic">Harmônico %1$d</string>
     <string name="harmonic_now">Harmônico %1$d: %2$d%%</string>
     <string name="envelope_let_go">solta a tecla</string>
-    <string name="knob_semitones">%1$s semit.</string>
-    <string name="octaves_short">%1$s oit.</string>
+    <string name="knob_semitones">%1$s semitons</string>
+    <string name="knob_semitones_short">%1$s semit.</string>
+    <string name="knob_octaves">%1$s oitavas</string>
+    <string name="knob_octaves_short">%1$s oit.</string>
     <string name="unison_one">1 som</string>
     <string name="unison_many">%1$d sons</string>
     <string name="tone_text">Este som veio da Frequência e toca como lá. Para mexer nele, transforme em barras. Ele pode mudar um pouco.</string>
