@@ -378,7 +378,7 @@ private fun ColumnScope.GuardControls(
         when {
             // Em uma tira só cabe a pergunta, que espera a resposta.
             sizes.low && state.askingToUnprotect -> Unit
-            from > 0 -> {
+            route.lowHz != null -> {
                 HzNumber(
                     { plainHz(from, locale) }, { from }, ink, m.resting,
                     Modifier.padding(horizontal = 20.dp).semantics { contentDescription = plainHz(from, locale) + " Hz" }, sizes.number,
@@ -387,7 +387,8 @@ private fun ColumnScope.GuardControls(
             }
             else -> {
                 Statement(
-                    stringResource(R.string.guard_unknown), stringResource(R.string.guard_unknown_text),
+                    stringResource(R.string.guard_unknown),
+                    if (on) stringResource(R.string.guard_unknown_text, plainHz(from, locale)) else stringResource(R.string.guard_off),
                     Modifier.padding(vertical = if (sizes.low) 2.dp else 10.dp), sizes.low,
                 )
                 PlateKey(

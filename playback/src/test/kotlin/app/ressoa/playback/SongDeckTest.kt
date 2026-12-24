@@ -299,6 +299,33 @@ class SongDeckTest {
     }
 
     @Test
+    fun `o ponto novo da caixinha muda o baixo de oitava, e so no Treme-caixa`() {
+        var spot = 60.0
+        val shaker = SongDeck(hub, scope, {}, { spot })
+        fun bass() = shaker.state.value.song!!.tracks.filter { Layer.BASS == Layer.of(it.role) }.flatMap { it.notes }.maxOf { it.pitch }
+        shaker.open(song("a", bars = 8))
+        waitFor("a música") { shaker.state.value.let { !it.loading && it.song != null } }
+        val plain = shaker.state.value.song
+        spot = 120.0
+        shaker.respot()
+        assertFalse(shaker.state.value.loading)
+        assertSame(plain, shaker.state.value.song)
+
+        spot = 60.0
+        shaker.setSkin(Skin.SPEAKER_SHAKER)
+        waitFor("o Treme-caixa") { shaker.state.value.let { !it.loading && it.song !== plain } }
+        val dressed = shaker.state.value.song
+        val low = bass()
+        pass(1.0)
+        spot = 120.0
+        shaker.respot()
+        waitFor("a oitava nova") { shaker.state.value.let { !it.loading && it.song !== dressed } }
+        assertEquals(low + 12, bass())
+        assertTrue(shaker.playing.value)
+        assertTrue(shaker.position() > 0.5, "a música seguiu do mesmo ponto")
+    }
+
+    @Test
     fun `o sono abaixa devagar, para e devolve o volume`() {
         deck.open(listOf(cue("a")), 0)
         ready("a")

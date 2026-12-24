@@ -121,12 +121,13 @@ class AppContainer(app: RessoaApp) {
     private val haptics = BassHaptics(hub, scope, Shaker.of(app))
     val frequency = FrequencyState(hub, data, scope)
 
-    /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. */
-    private val shakeHz = MutableStateFlow(DEFAULT_SHAKE_HZ)
+    /** A frequência em que a caixinha em uso treme mais, medida na tela Caixinha. Nula enquanto ninguém mediu. */
+    private val spot = MutableStateFlow<Double?>(null)
 
-    /** A que as músicas usam. Nos Ajustes, a pessoa pode deixá-las na frequência de sempre. */
-    private val songShakeHz = combine(shakeHz, settings) { hz, now -> if (now?.songsUseSpot == false) DEFAULT_SHAKE_HZ else hz }
-        .stateIn(scope, SharingStarted.Eagerly, DEFAULT_SHAKE_HZ)
+    /** A que as músicas usam. Sem medida, ou se a pessoa não quer o ponto nelas, vale a que se espera de uma caixinha dessas. */
+    private val songShakeHz = combine(spot, hub.route, settings) { measured, route, now ->
+        measured?.takeIf { now?.songsUseSpot != false } ?: route.likelySpotHz
+    }.stateIn(scope, SharingStarted.Eagerly, hub.route.value.likelySpotHz)
     private val phone = PhoneAudio(app, scope)
     private val catalog = SongCatalog(app.assets)
     val songs = SongsState(
@@ -161,7 +162,7 @@ class AppContainer(app: RessoaApp) {
         scope.launch {
             @OptIn(ExperimentalCoroutinesApi::class)
             hub.route.map { it.key }.distinctUntilChanged().flatMapLatest(data.speakers::observe).collect { saved ->
-                shakeHz.value = saved?.shakeHz?.toDouble() ?: DEFAULT_SHAKE_HZ
+                spot.value = saved?.shakeHz?.toDouble()
                 hub.setKnownSpeaker(saved?.let { KnownSpeaker(it.deviceKey, it.bassLimitHz?.toDouble(), it.syncOffsetMs / 1000f) })
             }
         }
@@ -258,7 +259,6 @@ class AppContainer(app: RessoaApp) {
     }
 
     private companion object {
-        const val DEFAULT_SHAKE_HZ = 60.0
         const val FADE_MS = 500L
     }
 }

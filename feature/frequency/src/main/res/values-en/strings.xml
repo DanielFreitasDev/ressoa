@@ -56,6 +56,7 @@
     <string name="hint_phone_low">Bass this deep needs a speaker or headphones</string>
     <string name="hint_speaker_low">%1$s can’t reach this bass: volume lowered</string>
     <string name="hint_speaker_low_open">%1$s can’t reach this bass</string>
+    <string name="hint_speaker_unknown">Not sure %1$s reaches this bass: volume lowered</string>
     <string name="hint_high">Children can hear this: volume lowered</string>
     <string name="hint_high_open">Children can hear this</string>
     <string name="draw_save">Save</string>

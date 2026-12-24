@@ -113,9 +113,21 @@ class SpeakerStateTest {
     }
 
     @Test
-    fun `caixinha que ninguem conhece ouve a varredura mais baixa`() {
-        val known = sweepSound().peak(10.0, 28.0)
-        assertEquals(0.5f, sweepSound("Caixa da Ana").peak(10.0, 28.0) / known, 0.03f)
+    fun `caixinha que ninguem conhece ouve a varredura mais baixa, e com a protecao de uma comum`() {
+        // A Flip 7 alcança 60 Hz, como a maioria: a desconhecida tem que perder força nos mesmos graves que ela.
+        val known = sweepSound()
+        val unknown = sweepSound("Caixa da Ana")
+        val end = SweepPlan().total
+        for ((from, to) in listOf(10.0 to 28.0, end - 6.05 to end - 5.95, end - 4.05 to end - 3.95)) {
+            assertEquals(0.5f, unknown.peak(from, to) / known.peak(from, to), 0.03f, "aos $from s")
+        }
+    }
+
+    @Test
+    fun `sem medida, o treme-caixa comeca no grave que a caixinha deve alcancar`() {
+        for ((name, hz) in listOf("JBL Go 4" to 90.0, "JBL Flip 7" to 60.0, "JBL Xtreme 4" to 60.0, "Caixa da Ana" to 60.0)) {
+            assertEquals(hz, open(name).state.shakeHz(null), name)
+        }
     }
 
     @Test

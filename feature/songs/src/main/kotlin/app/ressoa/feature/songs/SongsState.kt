@@ -124,7 +124,12 @@ class SongsState(
                 source to if (source === files) file.cue?.uri else song.cue?.id
             }.distinctUntilChanged().collect { (source, id) -> onStage(source, id) }
         }
-        scope.launch { shakeHz.collect { hub.engine.setOutput(OutputParam.SHAKE_HZ, it.toFloat()) } }
+        scope.launch {
+            shakeHz.collect {
+                hub.engine.setOutput(OutputParam.SHAKE_HZ, it.toFloat())
+                deck.respot()
+            }
+        }
         // Tirar um arquivo da lista o tira também da fila que está tocando.
         scope.launch { phone.collect { list -> files.renew(list.map { it.cue() }) } }
         deck.onStarted = { cue -> if (find(cue.id) != null) scope.launch { data.catalog.recordPlay(cue.id) } }

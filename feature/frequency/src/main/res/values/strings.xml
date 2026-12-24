@@ -56,6 +56,7 @@
     <string name="hint_phone_low">Grave assim só em caixinha ou fone</string>
     <string name="hint_speaker_low">%1$s não alcança este grave: volume menor</string>
     <string name="hint_speaker_low_open">%1$s não alcança este grave</string>
+    <string name="hint_speaker_unknown">Não sei se %1$s alcança este grave: volume menor</string>
     <string name="hint_high">Crianças ouvem este agudo: volume menor</string>
     <string name="hint_high_open">Crianças ouvem este agudo</string>
     <string name="draw_save">Salvar</string>

@@ -331,8 +331,7 @@ class SpeakerState internal constructor(
     /** Frequência escolhida fora do ponto; nula segue o ponto. */
     private var offTheSpot by mutableStateOf<Double?>(null)
 
-    internal fun shakeHz(saved: Speaker?): Double =
-        offTheSpot ?: saved?.shakeHz?.toDouble() ?: maxOf(DEFAULT_HZ, route.value.lowHz ?: 0.0).coerceAtMost(sweep.toHz)
+    internal fun shakeHz(saved: Speaker?): Double = offTheSpot ?: saved?.shakeHz?.toDouble() ?: route.value.likelySpotHz
 
     /** A frequência no ar ainda não é a guardada como ponto. */
     internal fun isOffTheSpot(saved: Speaker?): Boolean = saved?.shakeHz?.toDouble()?.let { tenth(it) != tenth(shakeHz(saved)) } ?: true
@@ -529,11 +528,9 @@ class SpeakerState internal constructor(
     }
 
     internal companion object {
-        /** Um grave comum de caixinha, para quem ainda não mediu a sua. */
-        const val DEFAULT_HZ = 60.0
         const val SWEEP_GAIN = 0.8f
 
-        /** Sem saber até onde ela vai, a proteção não tem de onde partir: a varredura toca com metade da força. */
+        /** Sem saber até onde ela vai, o limite da proteção é só um palpite: a varredura toca com metade da força. */
         const val UNKNOWN_GAIN = 0.4f
 
         /** A varredura começa do silêncio e leva isto até o volume cheio, ainda no grave mais fundo. */

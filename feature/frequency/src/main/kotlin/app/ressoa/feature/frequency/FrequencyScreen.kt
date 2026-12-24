@@ -351,6 +351,7 @@ private fun soundWarning(state: FrequencyState): String? {
         RouteHint.MUTED -> stringResource(R.string.hint_muted)
         RouteHint.PHONE_TOO_LOW -> stringResource(R.string.hint_phone_low)
         RouteHint.SPEAKER_TOO_LOW -> stringResource(if (guarded) R.string.hint_speaker_low else R.string.hint_speaker_low_open, route.name)
+        RouteHint.SPEAKER_UNKNOWN -> if (guarded) stringResource(R.string.hint_speaker_unknown, route.name) else null
         RouteHint.TOO_HIGH -> stringResource(if (guarded) R.string.hint_high else R.string.hint_high_open)
         null -> null
     }

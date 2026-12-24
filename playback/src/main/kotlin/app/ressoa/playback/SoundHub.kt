@@ -288,7 +288,9 @@ class SoundHub(
 
     private fun protect(route: OutputRoute) {
         engine.setGuard(SpeakerGuard(protection, route.guardHz, OutputRoute.HIGH_HZ))
-        engine.setOutput(OutputParam.SPEAKER_LOW_HZ, (route.lowHz ?: 0.0).toFloat())
+        // No alto-falante do celular o corte só abre espaço para o que se ouve: não é proteção, e não se desliga com ela.
+        val cuts = protection || route.kind == OutputKind.PHONE
+        engine.setOutput(OutputParam.SPEAKER_LOW_HZ, if (cuts) (route.lowHz ?: 0.0).toFloat() else 0f)
         engine.setOutput(OutputParam.BASS_HARMONICS, if (route.lowHz == null || !bassHarmonics) 0f else HARMONICS)
     }
 

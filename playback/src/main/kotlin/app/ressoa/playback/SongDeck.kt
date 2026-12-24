@@ -202,6 +202,11 @@ class SongDeck(
         dressAgain()
     }
 
+    /** O ponto da caixinha mudou: vestida de Treme-caixa, a música leva o baixo para a oitava nova. */
+    fun respot() {
+        if (_state.value.skin == Skin.SPEAKER_SHAKER) dressAgain()
+    }
+
     /** Recria a música com outro ritmo, modo ou enfeites. Nulo volta à original. */
     fun setVariation(variation: Variation?) {
         _state.update { it.copy(variation = variation) }

@@ -82,4 +82,14 @@ class HintTest {
         expect(15_000.0, "Crianças ouvem este agudo")
         expect(60.0, "JBL Go 4 não alcança este grave")
     }
+
+    @Test
+    fun `de uma caixinha que ninguem conhece, o aviso conta que e um palpite`() {
+        open("Caixa da Ana")
+        expect(40.0, "Não sei se Caixa da Ana alcança este grave: volume menor")
+        expect(80.0, null)
+        // Sem a proteção nada muda no som, e não há o que contar.
+        protect(false)
+        expect(40.0, null)
+    }
 }

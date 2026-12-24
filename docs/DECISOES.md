@@ -396,3 +396,9 @@ O pedido manda uma camada entrar ou sair a cada 8 compassos nas 50 eletrônicas.
 camadas em 22% das voltas, quase sempre dentro de um drop longo. Agora o segundo drop começa sem a novidade dele, que chega na segunda
 volta, e depois o apoio sai e volta; a pausa longa começa mais nua; a parte B ganha o pad. Em 2.610 músicas, de 20 s a 5 min, nenhuma volta
 repete a anterior.
+
+## D93. De uma caixinha desconhecida se espera o grave de uma comum
+A lista de modelos tem 59 caixinhas, e a do meio alcança 60 Hz. Esse é o limite provisório da proteção para uma que não está na lista, até a
+pessoa achar o ponto ou digitar o número da embalagem, e as telas dizem que ainda é um palpite. O Bluetooth clássico apresenta fone e
+caixinha do mesmo jeito. O fone, que alcança o grave inteiro, é reconhecido pelo nome ("Buds", "Pods", "Fone") e fica sem limite.
+Com a proteção desligada, o grave das músicas também sai inteiro.

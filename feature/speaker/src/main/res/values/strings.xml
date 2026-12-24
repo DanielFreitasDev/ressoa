@@ -71,7 +71,7 @@
     <string name="guard_keep">Deixar ligada</string>
     <string name="guard_turn_off">Desligar</string>
     <string name="guard_unknown">Até onde ela alcança?</string>
-    <string name="guard_unknown_text">Sem saber isso, só os agudos ficam protegidos. Ache o ponto ou diga o número da embalagem.</string>
+    <string name="guard_unknown_text">Por enquanto o volume baixa de %1$s Hz para o grave. Ache o ponto ou diga o número da embalagem.</string>
     <string name="guard_tell">Dizer o número</string>
 
     <string name="sync_stage">Bola que bate na placa junto com a palma</string>

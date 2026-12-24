@@ -27,13 +27,18 @@ data class OutputRoute(
 ) {
     /**
      * Abaixo daqui a proteção baixa o volume; 0 quando não há o que proteger. O alto-falante do celular já se protege sozinho: baixar
-     * o volume dele só esconderia o som.
+     * o volume dele só esconderia o som. De uma caixinha que ninguém conhece se espera o mesmo que de uma comum.
      */
-    val guardHz: Double get() = if (kind == OutputKind.PHONE) 0.0 else (lowHz ?: 0.0) * GUARD_MARGIN
+    val guardHz: Double get() = if (kind == OutputKind.SPEAKER) (lowHz ?: COMMON_LOW_HZ) * GUARD_MARGIN else 0.0
+
+    /** Onde ela deve tremer mais, enquanto ninguém mede: em um grave comum ou, se ela não chega nele, no mais fundo que alcança. */
+    val likelySpotHz: Double
+        get() = if (kind == OutputKind.SPEAKER) (lowHz ?: 0.0).coerceIn(COMMON_LOW_HZ, TOP_SPOT_HZ) else COMMON_LOW_HZ
 
     /** O que atrapalha ouvir uma frequência por aqui. */
     fun hint(hz: Double): RouteHint? = when {
         hz > HIGH_HZ -> RouteHint.TOO_HIGH
+        kind == OutputKind.SPEAKER && lowHz == null -> RouteHint.SPEAKER_UNKNOWN.takeIf { hz < COMMON_LOW_HZ }
         lowHz == null || hz >= lowHz -> null
         kind == OutputKind.PHONE -> RouteHint.PHONE_TOO_LOW
         else -> RouteHint.SPEAKER_TOO_LOW
@@ -46,12 +51,18 @@ data class OutputRoute(
         /** Criança escuta agudos que adulto já não percebe: daqui para cima o volume cai. */
         const val HIGH_HZ = 12_000.0
 
+        /** O grave da caixinha do meio do [SpeakerCatalog]: o melhor palpite para uma que não está nele. */
+        private const val COMMON_LOW_HZ = 60.0
+
+        /** O ponto se procura até aqui. */
+        private const val TOP_SPOT_HZ = 200.0
+
         /** O grave anunciado é otimista, então a redução começa um pouco acima dele. */
         private const val GUARD_MARGIN = 1.15
     }
 }
 
-enum class RouteHint { MUTED, PHONE_TOO_LOW, SPEAKER_TOO_LOW, TOO_HIGH }
+enum class RouteHint { MUTED, PHONE_TOO_LOW, SPEAKER_TOO_LOW, SPEAKER_UNKNOWN, TOO_HIGH }
 
 /** Acompanha a saída que o Android escolheu para a música do app, e se o volume está no zero. */
 internal class RouteWatcher(context: Context, private val attributes: AudioAttributes) {
@@ -98,15 +109,23 @@ internal class RouteWatcher(context: Context, private val attributes: AudioAttri
         audio.getAudioDevicesForAttributes(attributes).firstOrNull()?.let { routeOf(it.type, it.productName.toString()) } ?: OutputRoute()
 }
 
+/** O Bluetooth clássico não conta ao app se é fone ou caixinha. Nestes, o próprio nome diz: fone alcança o grave inteiro. */
+private val HEADPHONE_NAME = Regex("""buds|pods|fone|phone|headset|\bW[HF]-""", RegexOption.IGNORE_CASE)
+
 /** Do tipo de aparelho do Android para o que importa aqui. O mesmo nome por Bluetooth clássico ou LE é a mesma caixinha. */
-internal fun routeOf(type: Int, name: String): OutputRoute = when (type) {
-    AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> OutputRoute()
-    AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET ->
-        OutputRoute(OutputKind.HEADPHONES, name, "wired", lowHz = null)
-    AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID, AudioDeviceInfo.TYPE_BLE_HEARING_AID ->
-        OutputRoute(OutputKind.HEADPHONES, name, "bt:$name", lowHz = null, wireless = true)
-    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_BLE_BROADCAST,
-    AudioDeviceInfo.TYPE_BLUETOOTH_SCO ->
-        OutputRoute(OutputKind.SPEAKER, name, "bt:$name", SpeakerCatalog.match(name)?.lowHz, wireless = true)
-    else -> OutputRoute(OutputKind.SPEAKER, name, "other:$name", SpeakerCatalog.match(name)?.lowHz)
+internal fun routeOf(type: Int, name: String): OutputRoute {
+    fun wireless(kind: OutputKind) =
+        OutputRoute(kind, name, "bt:$name", SpeakerCatalog.match(name)?.lowHz.takeIf { kind == OutputKind.SPEAKER }, wireless = true)
+    return when (type) {
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE ->
+            OutputRoute()
+        AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET ->
+            OutputRoute(OutputKind.HEADPHONES, name, "wired", lowHz = null)
+        AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID, AudioDeviceInfo.TYPE_BLE_HEARING_AID ->
+            wireless(OutputKind.HEADPHONES)
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO ->
+            wireless(if (HEADPHONE_NAME in name) OutputKind.HEADPHONES else OutputKind.SPEAKER)
+        AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_BLE_BROADCAST -> wireless(OutputKind.SPEAKER)
+        else -> OutputRoute(OutputKind.SPEAKER, name, "other:$name", SpeakerCatalog.match(name)?.lowHz)
+    }
 }

@@ -71,7 +71,7 @@
     <string name="guard_keep">Keep it on</string>
     <string name="guard_turn_off">Turn off</string>
     <string name="guard_unknown">How low does it go?</string>
-    <string name="guard_unknown_text">Without that, only the highs are protected. Find the spot or type the number on the box.</string>
+    <string name="guard_unknown_text">For now the volume drops from %1$s Hz down. Find the spot or type the number on the box.</string>
     <string name="guard_tell">Type the number</string>
 
     <string name="sync_stage">Ball that hits the plate along with the clap</string>
