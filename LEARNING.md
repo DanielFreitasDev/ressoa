@@ -16,6 +16,11 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Com a saída fechada, a fila de comandos enchia e o "tocar" era recusado](docs/learning/bug-fila-com-saida-fechada.md): ninguém a esvazia em silêncio.
 - [A qualidade automática nunca baixava em quem era lento desde o começo](docs/learning/bug-qualidade-automatica-cega.md): a régua vem de fora do que se mede.
 - [A abertura esperava o que ninguém via](docs/learning/bug-abertura-lenta.md): olhe todas as threads até o primeiro quadro, e não só a da tela.
+- [Pedir ponto flutuante estragava todo WAV e FLAC](docs/learning/bug-wav-e-flac-lidos-errado.md): decodificador do aparelho se testa no aparelho.
+- [Uma música em pausa continuava dona do palco](docs/learning/bug-musica-parada-manda-no-palco.md): teste cada som com outro em pausa por trás.
+- [Uma música de poucos segundos fechava o app](docs/learning/bug-musica-curta-derruba-o-app.md): teste com o que a pessoa grava, e não só com o catálogo.
+- [Uma tela mostrava a palavra de outra](docs/learning/bug-texto-de-uma-tela-em-outra.md): no app montado, nome repetido vira um recurso só.
+- [Um grão sem tamanho virava um quadradinho cinza](docs/learning/bug-grao-sem-tamanho.md): o que some encolhendo passa por zero.
 
 ## Som e música
 
@@ -29,6 +34,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Baixar só a largura da Roboto Flex quase não estreita a letra](docs/learning/gotcha-largura-da-roboto-flex.md): suba o tamanho óptico junto.
 - [Duas cópias resolveram a mesma coisa, e juntas a tela ficou errada](docs/learning/gotcha-juntar-copias.md): regrave e abra as capturas depois de juntar.
 - [Efeito visto só com a área livre parada esconde a prateleira de areia](docs/learning/gotcha-palco-muda-em-silencio.md): mude `focus` e `covered` no roteiro.
+- [Texto desenhado em contorno continua em contorno](docs/learning/gotcha-estilo-do-texto-no-compose.md): peça `Fill` no desenho seguinte.
 
 ## Ambiente e bibliotecas
 
