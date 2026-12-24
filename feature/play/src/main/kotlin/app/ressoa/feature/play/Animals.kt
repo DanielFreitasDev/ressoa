@@ -121,7 +121,7 @@ internal class Animals(sound: KidSound) : World(sound, Voices.animals, seed = 5)
         figure: Figure, toyId: String, val label: Int, val seconds: Float, val beats: Int, jawTop: Float, val size: Float,
     ) {
         val toy: Toy = checkNotNull(Toys[toyId])
-        val critter = Critter(figure, label, jawTop)
+        val critter = Critter(figure, toyId.hashCode(), jawTop)
         val ladder = ladder(toy)
         var turn = 0
         var midi = ladder[0]
