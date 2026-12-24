@@ -15,6 +15,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Gesto, tecla e campo seguem com o valor de quando nasceram](docs/learning/bug-valor-velho-no-compose.md): captura de tela não mostra.
 - [Com a saída fechada, a fila de comandos enchia e o "tocar" era recusado](docs/learning/bug-fila-com-saida-fechada.md): ninguém a esvazia em silêncio.
 - [A qualidade automática nunca baixava em quem era lento desde o começo](docs/learning/bug-qualidade-automatica-cega.md): a régua vem de fora do que se mede.
+- [A abertura esperava o que ninguém via](docs/learning/bug-abertura-lenta.md): olhe todas as threads até o primeiro quadro, e não só a da tela.
 
 ## Som e música
 
@@ -44,6 +45,8 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [`runBlocking` em teste de tela trava para sempre](docs/learning/gotcha-espera-na-thread-da-tela.md): a resposta volta pela mesma thread.
 - [O `FileProvider` lembra as pastas do teste anterior](docs/learning/gotcha-fileprovider-no-robolectric.md): limpe o mapa dele antes de cada teste.
 - [O motor só abre em um carregador de classes por processo](docs/learning/gotcha-motor-em-dois-carregadores.md): use o Robolectric em todas as classes que o tocam.
+- [Tempo de placa de vídeo só se compara no mesmo quadro](docs/learning/gotcha-tempo-de-placa-no-mesmo-quadro.md): meça as duas versões alternadas.
 - [Captura que muda sozinha espera algo de fora do relógio do teste](docs/learning/gotcha-captura-que-varia.md): não aumente a tolerância.
+- [Uma classe inteira de testes de tela falha de vez em quando](docs/learning/gotcha-aviso-do-compose-preso.md): ande o relógio só com `pass`.
 - [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
 - [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.

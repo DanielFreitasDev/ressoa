@@ -369,3 +369,13 @@ computador, quadro a quadro ao lado dos da NVIDIA. Os grupos de cálculo têm 12
 No instante do ataque, uma nota de baixo é igual a um bumbo, e nenhum ajuste do detector servia ao mesmo tempo às eletrônicas e às músicas com
 bumbo gravado. O som de um arquivo é calculado pelo menos 80 ms antes de ser ouvido, então o palco usa essa folga: espera 50 ms, vê se o tom
 caiu e só então confirma a batida, que ainda aparece na hora certa. A vibração não pode esperar e segue reagindo a todo ataque do grave.
+
+## D88. Em silêncio, cada efeito descansa em uma imagem que é só dele
+"Com o som desligado, nada continua dançando" não quer dizer tela vazia: parado, o palco é a primeira coisa que se vê ao abrir o app. A
+placa guarda a última figura, com cada grão em um lugar que depende só dele; a água parada mostra os anéis da nota escolhida; Formas deixa a
+areia no gabarito da figura; a Aurora mantém os cordões. O desenho fica igual de um quadro para o outro, e o palco para de gastar bateria.
+
+## D89. A cena espera a interface
+Na abertura, o palco e a interface disputavam o processador e a placa de vídeo, e o palco desenhava por baixo da tela de abertura, sem que
+ninguém visse. Agora ele só pinta a cor da placa até a interface entregar o primeiro quadro, e aí a areia aparece. O motor de som faz o
+contrário: começa a se preparar antes da tela, porque ela precisa dele assim que nasce.
