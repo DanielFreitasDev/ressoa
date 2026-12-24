@@ -1,5 +1,8 @@
 #include "tone.h"
 
+#include <thread>
+#include <vector>
+
 namespace ressoa {
 
 namespace {
@@ -66,11 +69,14 @@ const WaveBank& WaveBank::shared() {
 }
 
 WaveBank::WaveBank() {
+  // A abertura do app espera por isto. Uma tabela não depende da outra: juntas, elas levam o tempo da mais demorada.
+  std::vector<std::thread> builders;
   for (int i = 0; i < static_cast<int>(Wave::Count); ++i) {
     const Wave w = static_cast<Wave>(i);
     if (isNoise(w) || w == Wave::Custom || w == Wave::Pulse) continue;  // o pulso é a diferença de duas serras
-    tables_[static_cast<size_t>(i)] = WaveTable::fromIdeal(w);
+    builders.emplace_back([this, i, w] { tables_[static_cast<size_t>(i)] = WaveTable::fromIdeal(w); });
   }
+  for (auto& b : builders) b.join();
 }
 
 LayerParams defaultLayerParams() {
@@ -468,7 +474,9 @@ void ToneGenerator::setCustom(int layer, const WaveTable* table) {
 }
 
 bool ToneGenerator::uses(const void* table) const {
-  const auto in = [&](const Bank& bank) { return std::any_of(bank.begin(), bank.end(), [&](const ToneLayer& l) { return l.uses(table); }); };
+  const auto in = [&](const Bank& bank) {
+    return std::any_of(bank.begin(), bank.end(), [&](const ToneLayer& l) { return l.uses(table); });
+  };
   if (in(banks_[static_cast<size_t>(active_)]) || (cross_ < 1.0f && in(banks_[static_cast<size_t>(active_ ^ 1)]))) return true;
   return waiting_ && std::find(next_.custom.begin(), next_.custom.end(), table) != next_.custom.end();
 }
