@@ -464,3 +464,8 @@ cima e as teclas embaixo parados. O palco passou a aceitar até 6 áreas limpas,
 O pedido queria tudo medido antes de publicar. No dia 24/12/2026 o dono pediu para ver o app antes disso. A 0.9.0 sai com o que já foi
 testado, dito no README como está, e a 1.0.0 sai quando a seção 12 estiver inteira em `docs/RESULTADOS.md`. As duas têm a mesma assinatura:
 uma instala por cima da outra sem apagar nada.
+
+## D108. O histórico público guarda só a última versão das imagens
+Cada mudança de tela regravava centenas de capturas, e as versões antigas somavam mais de 200 MB em um clone. Antes da primeira publicação,
+o histórico foi reescrito: cada pasta de capturas e as imagens do README entram uma vez, no commit em que chegaram ao que são. Os commits de
+código seguem um a um, com data e texto. O pedido original, `PROMPT.md`, também ficou de fora, porque tem dados pessoais.
