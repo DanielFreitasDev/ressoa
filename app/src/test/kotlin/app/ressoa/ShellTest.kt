@@ -6,17 +6,20 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.shots.pass
 import app.ressoa.theory.Note
@@ -34,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -185,10 +189,31 @@ class ShellTest {
     @Config(qualifiers = "pt-rBR-w1280dp-h752dp-land")
     fun `no tablet, a areia desvia de tudo o que se toca`() = checkSand()
 
-    private fun openEffects(): Rect {
+    private fun openEffects(area: String = "Frequência"): Rect {
         compose.onNode(hasContentDescription("Efeito: ", substring = true)).performClick()
         compose.mainClock.pass(1_500)
-        return compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Efeito em Frequência")).fetchSemanticsNode().boundsInRoot
+        val sheet = SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Efeito em $area")
+        return compose.onNode(sheet).fetchSemanticsNode().boundsInRoot
+    }
+
+    /** O lado do palco que a gaveta move, a cada quadro do que [action] começa. */
+    private fun follow(side: (Rect) -> Float, action: () -> Unit): List<Float> {
+        val path = arrayListOf(side(stage.request.focus!!))
+        action()
+        repeat(90) {
+            compose.mainClock.pass(16)
+            path += side(stage.request.focus!!)
+        }
+        return path
+    }
+
+    /** Uma gaveta corre e chega devagar. Depois do passo maior, um passo que volta a crescer é o desenho dando um salto. */
+    private fun assertGlides(path: List<Float>) {
+        val steps = path.zipWithNext { a, b -> abs(b - a) / compose.density.density }
+        val fastest = steps.indices.maxBy { steps[it] }
+        assertTrue(steps[fastest] > 1f, "o palco não se mexeu")
+        val jumps = (fastest + 1..steps.lastIndex).filter { steps[it] > steps[it - 1] + 3 }
+        assertTrue(jumps.isEmpty(), "salto nos quadros $jumps. Passos, em dp: ${steps.joinToString(" ") { "%.1f".format(it) }}")
     }
 
     /** Quem escolhe um efeito quer vê-lo inteiro: o cone aparecia cortado ao meio pela gaveta. */
@@ -213,6 +238,31 @@ class ShellTest {
         val whole = assertNotNull(stage.request.focus)
         openEffects()
         assertEquals(whole, stage.request.focus)
+    }
+
+    /** O palco das Notas vai de um lado ao outro da tela deitada, e a gaveta fica na frente da metade direita. */
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, em Notas, o desenho passa para o lado da gaveta`() {
+        go("Notas")
+        val whole = assertNotNull(stage.request.focus)
+        val sheet = openEffects("Notas")
+        assertTrue(sheet.left < whole.center.x, "a gaveta nem chega ao meio do palco")
+        val left = assertNotNull(stage.request.focus)
+        assertEquals(whole.copy(right = left.right), left, "só o lado direito muda")
+        assertTrue(left.right < sheet.left && left.right > sheet.left - whole.width / 10, "sobrou $left de $whole, com a gaveta em $sheet")
+        assertGlides(follow(Rect::right) { compose.onNodeWithContentDescription("Fechar").performClick() })
+        assertEquals(whole, stage.request.focus)
+        assertGlides(follow(Rect::right) { compose.onNode(hasContentDescription("Efeito: ", substring = true)).performClick() })
+    }
+
+    @Test
+    fun `a gaveta que desce na tela cheia nao da um salto no fim`() {
+        go("Frequência")
+        openEffects()
+        val shown = compose.onNode(hasContentDescription("Palco", substring = true))
+        assertGlides(follow(Rect::bottom) { shown.performTouchInput { doubleClick(topCenter + Offset(0f, height / 4f)) } })
+        assertEquals(compose.onNodeWithContentDescription("Sair da tela cheia").fetchSemanticsNode().boundsInRoot, stage.request.focus)
     }
 
     /** O dedo entra pela borda, arrasta e solta: a tela de trás aparece enquanto ele anda. */

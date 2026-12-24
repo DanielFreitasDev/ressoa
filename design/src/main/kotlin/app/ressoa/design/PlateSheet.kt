@@ -63,8 +63,7 @@ import kotlinx.coroutines.launch
  * e ouvir o efeito de cada escolha antes de fechar.
  *
  * Fecha com o botão, puxando para baixo ou com o gesto de voltar, que ela acompanha. Em tela larga fica do lado dos controles e toma o
- * lugar deles: no meio, deixaria botões aparecendo pela metade. [panel] recebe os ajustes de quem chama, como a área de onde a areia
- * desvia.
+ * lugar deles: no meio, deixaria botões aparecendo pela metade.
  */
 @Composable
 fun PlateSheet(
@@ -72,7 +71,6 @@ fun PlateSheet(
     title: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    panel: Modifier = Modifier,
     share: Float = 0.52f,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -120,8 +118,7 @@ fun PlateSheet(
             else -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).heightIn(max = maxHeight * 0.8f)
         }
         Column(
-            panel
-                .then(room)
+            room
                 .stageSheet(LocalStage.current, FADE) { away.value * height + pull }
                 .onSizeChanged { height = it.height }
                 .graphicsLayer { translationY = away.value * height + pull }

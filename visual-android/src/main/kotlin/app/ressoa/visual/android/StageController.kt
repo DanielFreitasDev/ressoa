@@ -105,7 +105,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     private val covers = LinkedHashMap<Any, Rect>()
     private val focuses = LinkedHashMap<Any, Rect>()
-    private val sheets = LinkedHashMap<Any, Rect>()
+    private val sheets = LinkedHashMap<Any, StageSheet>()
 
     fun update(change: (StageRequest) -> StageRequest) {
         val next = change(request)
@@ -159,25 +159,44 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         aim()
     }
 
-    /** A gaveta [key] cobre [bounds]. */
-    internal fun sheet(key: Any, bounds: Rect?) {
-        if (bounds == null) sheets.remove(key) else sheets[key] = bounds
+    internal fun sheet(key: Any, sheet: StageSheet?) {
+        if (sheet == null) sheets.remove(key) else sheets[key] = sheet
         aim()
     }
 
-    /** A parte livre termina onde começa a gaveta que passa pela frente dela. A que fica do lado, como no celular deitado, não a corta. */
     private fun aim() {
-        val whole = focuses.values.lastOrNull()
-        val free = whole?.let {
-            val edge = sheets.values.filter { s -> minOf(s.right, it.right) - maxOf(s.left, it.left) > it.width / 2 }.minOfOrNull { s -> s.top }
-            it.copy(bottom = minOf(it.bottom, maxOf(edge ?: it.bottom, it.top + it.height * LEAST)))
-        }
+        val free = focuses.values.lastOrNull()?.let { whole -> sheets.values.fold(whole) { left, sheet -> sheet.cut(left) } }
         update { it.copy(focus = free) }
+    }
+}
+
+/** Uma gaveta que para em [place] e ainda está [down] pixels abaixo dele. Nos últimos [fade] antes da borda dela o palco já some. */
+internal data class StageSheet(val place: Rect, val fade: Float, val down: Float) {
+    /** Zero com ela fora da tela, e 1 no lugar. */
+    private val risen get() = 1f - (down / place.height).coerceIn(0f, 1f)
+
+    /**
+     * O que fica à vista de [free]. A gaveta que passa pela frente corta embaixo. A que fica do lado, como no celular deitado, corta a
+     * direita, e quando só encosta na beira não muda nada. Quem decide é o lugar onde ela para: no caminho, a conta trocaria de lado.
+     */
+    fun cut(free: Rect): Rect {
+        val covered = free.intersect(place)
+        if (covered.isEmpty || covered.width < free.width * TOUCH) return free
+        val above = (place.top - free.top) * free.width
+        val beside = (place.left - free.left) * free.height
+        if (beside > maxOf(above, 0f)) {
+            val right = maxOf(place.left - fade, free.left + free.width * LEAST)
+            return free.copy(right = free.right + (minOf(right, free.right) - free.right) * risen)
+        }
+        return free.copy(bottom = minOf(free.bottom, maxOf(place.top + down - fade * risen, free.top + free.height * LEAST)))
     }
 
     private companion object {
         /** Com a tela dividida, uma gaveta pode cobrir o palco quase todo. Menos que isto, o desenho seria um risco. */
         const val LEAST = 0.3f
+
+        /** Parte da largura do palco que ainda conta como beira. */
+        const val TOUCH = 0.12f
     }
 }
 
@@ -201,7 +220,7 @@ fun Modifier.stageSheet(stage: StageController?, fade: Dp, down: () -> Float): M
     var place by remember { mutableStateOf<Rect?>(null) }
     LaunchedEffect(stage, above) {
         try {
-            snapshotFlow { place?.let { it.copy(top = it.top - above + now()) } }.collect { stage.sheet(key, it) }
+            snapshotFlow { place?.let { StageSheet(it, above, now()) } }.collect { stage.sheet(key, it) }
         } finally {
             stage.sheet(key, null)
         }

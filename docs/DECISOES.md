@@ -478,7 +478,8 @@ nada explicava por que se ouvia outra coisa. Agora um grão por mudança pousa n
 ## D110. A gaveta empurra o desenho do palco para cima dela
 A gaveta deixa o palco à vista para a pessoa ver cada escolha, mas o desenho ficava no lugar de antes: o cone aparecia cortado ao meio, e o
 chão dos Fogos sumia. Agora a área livre acaba onde a gaveta começa, e acompanha a gaveta quadro a quadro. No laboratório, os 12 efeitos
-sobem junto sem salto, nos dois temas.
+sobem junto sem salto, nos dois temas. Com o celular deitado a gaveta fica do lado direito. Em Notas, onde o palco vai de ponta a ponta, o
+desenho passa para a esquerda dela; nas outras áreas o palco já está à esquerda, e nada se mexe.
 
 ## D111. A troca de telas é nossa, e a pilha é da Navigation 3
 O pedido cita a Navigation 3. A parte dela que desenha a troca, o `NavDisplay`, fechava o app quando um toque caía no quadro em que a troca
