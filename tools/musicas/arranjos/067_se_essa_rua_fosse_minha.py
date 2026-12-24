@@ -1,7 +1,8 @@
 """Se Essa Rua Fosse Minha, para caixinha de música, harpa, celesta, violoncelo, cordas e coro. Duas estrofes e uma lembrança.
 
 A melodia vem da fonte; as cifras da primeira estrofe, de um livro escolar. Na segunda o violoncelo canta junto, uma oitava abaixo, e a
-harmonia vira modinha. As partituras se dividem em duas notas, e aqui vale a forma mais comum: a conta está em `versoes.json`.
+harmonia vira modinha. As partituras se dividem em dois pontos: na sexta nota vale a forma mais comum; na entrada da última frase há empate, e
+vale a das duas fontes. A conta está em `versoes.json`.
 """
 
 from fractions import Fraction as F
