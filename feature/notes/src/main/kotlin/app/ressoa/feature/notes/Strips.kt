@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -45,7 +47,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import app.ressoa.design.Fader
 import app.ressoa.design.FitText
 import app.ressoa.design.PlateSheet
@@ -78,13 +90,59 @@ import kotlin.math.sin
 @Composable
 internal fun ChordStrip(state: NotesState) {
     val group = stringResource(R.string.notes_chords)
-    Row(Modifier.fillMaxSize().padding(horizontal = 12.dp).semantics { contentDescription = group }) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp).semantics { contentDescription = group }) {
         val chords = state.coach.chords
-        repeat(ChordMood.entries.size) { i ->
-            val place = Modifier.weight(1f).fillMaxHeight()
-            chords.getOrNull(i)?.let { ChordCell(state, it, place) } ?: Spacer(place)
+        val english = Ressoa.english
+        val names = remember(chords, state.coach.key, english) { chords.map { it.chord.label(state.coach.key, english) } }
+        val letters = chordLetters(names, maxWidth / (ChordMood.entries.size + COMPLETE_SHARE))
+        Row {
+            repeat(ChordMood.entries.size) { i ->
+                val place = Modifier.weight(1f).fillMaxHeight()
+                chords.getOrNull(i)?.let { ChordCell(state, it, names[i], letters, place) } ?: Spacer(place)
+            }
+            CompleteCell(state, Modifier.weight(COMPLETE_SHARE))
         }
-        CompleteCell(state, Modifier.weight(1.6f))
+    }
+}
+
+/** "Completar" é mais larga que a casa de um acorde. */
+private const val COMPLETE_SHARE = 1.6f
+
+/** A letra em que cabe o mais comprido dos acordes, para a fileira sair igual. Um nome comprido demais encolhe o resto dele sozinho. */
+@Composable
+private fun chordLetters(names: List<String>, room: Dp): TextStyle {
+    val cuts = RessoaType.tinyCuts.map { it.upTo(CHORD_LETTER) }
+    if (names.isEmpty()) return cuts.first()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val raised = raisesChords
+    return remember(names, room, density, raised) {
+        with(density) {
+            val space = (room - NAME_SIDE * 2).toPx()
+            fun widest(cut: TextStyle) = names.maxOf { measurer.measure(chordName(it, raised), cut, maxLines = 1).size.width }
+            cuts.firstOrNull { widest(it) <= space } ?: cuts.last().let { cut ->
+                cut.copy(fontSize = (cut.fontSize.toPx() * (space * 0.98f / widest(cut)).coerceIn(0.94f, 1f)).toSp())
+            }
+        }
+    }
+}
+
+private val CHORD_LETTER = 18.dp
+private val NAME_SIDE = 1.dp
+
+/** Na letra pequena, o complemento menor e levantado não se leria. */
+private val raisesChords: Boolean @Composable get() = with(LocalDensity.current) { RessoaType.tiny.fontSize.toDp() >= 15.dp }
+
+/** O que vem depois do nome da nota e do "m" de menor, até a barra do baixo. */
+private val COMPLEMENT = Regex("([0-9(]|sus|maj)[^/]*")
+
+/** A cifra como nas partituras: o complemento, como em "Fá♯m7(♭5)", menor e levantado. É ele que faz um acorde caber ao lado dos outros. */
+private fun chordName(name: String, raised: Boolean): AnnotatedString {
+    val rest = (if (raised) COMPLEMENT.find(name) else null) ?: return noteName(name)
+    return buildAnnotatedString {
+        append(noteName(name.take(rest.range.first)))
+        withStyle(SpanStyle(fontSize = 0.65.em, baselineShift = BaselineShift(0.36f))) { append(noteName(rest.value)) }
+        append(noteName(name.drop(rest.range.last + 1)))
     }
 }
 
@@ -103,9 +161,8 @@ internal fun CompleteCell(state: NotesState, modifier: Modifier = Modifier) {
 
 /** O acorde soa enquanto o dedo fica. */
 @Composable
-private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, modifier: Modifier) {
+private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, name: String, letters: TextStyle, modifier: Modifier) {
     val m = Ressoa.material
-    val name = suggestion.chord.label(state.coach.key, Ressoa.english)
     val mood = stringResource(
         when (suggestion.mood) {
             ChordMood.SAFE -> R.string.notes_mood_safe
@@ -140,19 +197,18 @@ private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, modifier: 
         Arrangement.Center, Alignment.CenterHorizontally,
     ) {
         ChordGlyph(suggestion.chord.pitchClasses, color, { down }, Modifier.size(28.dp))
-        NoteLabel(name, m.grain)
+        NoteLabel(chordName(name, raisesChords), letters, m.grain)
     }
 }
 
 /** O sustenido e o bemol levantados deixam a linha mais alta. Presos pela base, todos os nomes ficam no mesmo nível. */
 @Composable
-private fun NoteLabel(name: String, color: Color, modifier: Modifier = Modifier) {
-    // Um nome como "Fá♯m7(♭5)" só cabe ao lado dos outros com a letra estreita.
-    val style = RessoaType.tinyCuts[if (name.length > 5) 1 else 0].upTo(18.dp)
+private fun NoteLabel(name: AnnotatedString, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     FitText(
-        noteName(name), style, color,
-        modifier.padding(horizontal = 1.dp).layout { measurable, constraints ->
-            val text = measurable.measure(constraints)
+        name, style, color,
+        modifier.padding(horizontal = NAME_SIDE).layout { measurable, constraints ->
+            // Sem limite de altura: medido no que sobra da fileira, o nome com sinais levantados encolhia ou perdia o pé.
+            val text = measurable.measure(constraints.copy(maxHeight = Constraints.Infinity))
             val base = (style.fontSize.toPx() * 0.93f).roundToInt()
             layout(text.width, style.lineHeight.roundToPx()) { text.place(0, base - text[FirstBaseline]) }
         },
@@ -299,7 +355,8 @@ internal fun ScaleSheet(state: NotesState, visible: Boolean, accent: () -> Color
                             val dot = if (on) 6.dp else 4.dp
                             Spacer(Modifier.size(24.dp, 14.dp).drawBehind { drawCircle(m.note(tonic + 60), dot.toPx()) })
                             val name = Pitch.className(tonic, english, Scale(tonic, state.scale.kind).prefersFlats)
-                            NoteLabel(name, if (on) m.grain else m.resting, Modifier.padding(top = 4.dp))
+                            val letters = RessoaType.tiny.upTo(CHORD_LETTER)
+                            NoteLabel(noteName(name), letters, if (on) m.grain else m.resting, Modifier.padding(top = 4.dp))
                         }
                     }
                 }
