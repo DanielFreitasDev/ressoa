@@ -1,7 +1,8 @@
 # Resultados dos testes
 
-Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. O que ainda não foi medido está escrito
-como `a medir`, e o que depende do celular de verdade, como `não testado no celular`.
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.0. O
+que ainda não foi medido está escrito como `a medir` e fica para a 1.0.0; o que depende do celular de verdade, como `não testado no
+celular`.
 
 - **Computador:** Ryzen 5 4600G, RTX 3060 12 GB, Kubuntu 26.04.
 - **Emulador:** Android 17 (`ressoa_s24`), 1440 x 3120 a 120 Hz, desenhado pela RTX 3060.
@@ -15,29 +16,29 @@ muda no aparelho é só a saída de som dele.
 | O quê | Pedido | Medido | Passa |
 |---|---|---|---|
 | Frequência exata | erro até 0,01 Hz | erro abaixo de 0,000001 Hz em 20, 60, 440, 1.000 e 10.000 Hz | sim |
-| Pureza do seno | THD+N de −100 dB ou melhor | −146,6 a −153,7 dB, de 20 Hz a 18 kHz | sim |
-| Quadrada e serra limpas | 70 dB abaixo da fundamental | −141,8 dB na pior onda, em 5 kHz | sim |
+| Pureza do seno | THD+N de −100 dB ou melhor | −145,1 dB no pior caso, de 20 Hz a 18 kHz | sim |
+| Quadrada e serra limpas | 70 dB abaixo da fundamental | −140,9 dB na pior onda, em 5 kHz | sim |
 | Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
 | Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,00 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
-| Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz na versão de desenvolvimento; a medir na final | |
+| Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz, com o APK da 0.9.0 no emulador; as notas das músicas, a medir | em parte |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
-| Salvar | volta idêntica | a medir no emulador | |
-| Compartilhar | todos abrem e soam certo | a medir no emulador | |
+| Salvar | volta idêntica | a música voltou depois de o app ser encerrado à força; comparar nota por nota, a medir | em parte |
+| Compartilhar | todos abrem e soam certo | os seis formatos saem do app e abrem no computador; `.ressoa` em outro aparelho, a medir | em parte |
 | Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | a medir | |
-| Tema | muda na hora, sem falha no som | a medir | |
+| Tema | muda na hora, sem falha no som | muda na hora com música tocando; a gravação do som na troca, a medir | em parte |
 | Jornadas | todas completas | a medir | |
 | Resistência | 100 mil eventos e 2 horas tocando | a medir | |
-| Interrupções | reage como um bom player | a medir | |
+| Interrupções | reage como um bom player | tela apagada, rotação, app encerrado e reaberto: sim; ligação, outro app e troca de saída, a medir | em parte |
 | Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | a medir no emulador; não testado no celular | |
-| Memória e abertura | até 400 MB; abre em até 1 s | a medir | |
+| Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando; abertura de 0,7 a 1,4 s, a medir de novo na final | em parte |
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
 | Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −58 dB ou menos nas músicas | sim |
 | Drop | 3 LU acima da pausa | 3,5 LU no menor das 50 | sim |
 | Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,15 dBTP, em 300 dessas medidas | sim |
-| Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | a medir no emulador | |
+| Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | os cinco tocam no emulador e movem o palco | sim |
 
 ## Som
 
@@ -47,17 +48,17 @@ muda no aparelho é só a saída de som dele.
 
 | Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
 |---|---|---|
-| 20 Hz | 20,000000 Hz | −146,7 dB |
+| 20 Hz | 20,000000 Hz | −146,8 dB |
 | 60 Hz | 60,000000 Hz | −146,7 dB |
-| 440 Hz | 440,000000 Hz | −146,6 dB |
+| 440 Hz | 440,000000 Hz | −146,5 dB |
 | 1.000 Hz | 1000,000000 Hz | −146,7 dB (medida em 997 Hz) |
-| 10.000 Hz | 10000,000000 Hz | −146,9 dB |
+| 10.000 Hz | 10000,000000 Hz | −145,1 dB |
 
 Energia fora dos harmônicos em 5 kHz, em relação à fundamental:
 
 | Quadrada | Serra subindo | Serra descendo | Triangular | Pulso | Meia-onda | Escada |
 |---|---|---|---|---|---|---|
-| −146,1 dB | −143,5 dB | −143,5 dB | −149,2 dB | −141,8 dB | −146,3 dB | −143,8 dB |
+| −144,9 dB | −141,0 dB | −141,0 dB | −142,8 dB | −140,9 dB | −142,3 dB | −141,6 dB |
 
 ### Estalos
 
@@ -71,6 +72,8 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 | Começar e soltar uma nota | −88,9 dBFS |
 | Trocar de voz com as 64 ocupadas | −98,4 dBFS |
 | Soltar, calar e chegar ao fim de uma gravação | −87,8 dBFS |
+| Calar uma nota no meio | −86,9 dBFS |
+| Mexer em cada controle dos efeitos de som, com 60 Hz passando | −85,7 dBFS no pior deles |
 | Volume subindo e descendo sem parar | −82,7 dBFS |
 | Pausar, pular e secar um arquivo do celular | −142,0 dBFS |
 
@@ -238,3 +241,42 @@ O emulador não informa quanta memória de vídeo o app usa. `VideoMemoryTest` s
 | Fogos | 4,3 MB |
 
 O palco guarda no máximo três efeitos, e uma troca pede mais 34,3 MB enquanto dura. O pior caso fica abaixo de 100 MB.
+
+## No emulador
+
+Medido em 24/12/2026, no Android 17 e com o APK assinado. O que está `a medir` no resumo é o que falta desta parte.
+
+### Compartilhar
+
+A mesma música, "Batuque da noite", saiu do app em cada formato, foi puxada do emulador e aberta no computador:
+
+| Formato | O que saiu |
+|---|---|
+| Áudio | M4A em AAC-LC, 48 kHz, 256 kb/s; −16,8 LUFS, pico de −1,3 dBTP |
+| WAV | 24 bits |
+| Vídeo | MP4 em H.264, 1080 x 1920, 60 quadros por segundo; som a −16,9 LUFS |
+| MIDI | formato 1, com as 3 faixas |
+| Retrato | PNG de 1440 x 3120 |
+| `.ressoa` | 676 bytes; aberto de novo, dá a mesma música |
+
+O vídeo termina mesmo com o app fora da tela: o Android aceita o serviço que segura a exportação (`dumpsys activity services` mostra
+`types=0x00002000`), e o arquivo aparece pronto em `Movies/Ressoa`.
+
+### Arquivos do celular
+
+`PcmReaderTest` roda no aparelho, decodifica oito arquivos e compara cada um com o som original: WAV e FLAC de 16 e de 24 bits, WAV em ponto
+flutuante, MP3, M4A e OGG. Os cinco sem perda voltam iguais. Os três com perda ficam acima de 0,995 de semelhança e a menos de 1% do volume.
+
+No app, um arquivo de cada formato foi escolhido em "Do meu celular", tocou e moveu o palco. O volume medido na saída foi de −16,2 LUFS no
+WAV, −15,5 no FLAC e −14,5 em MP3, M4A e OGG.
+
+### Memória e abertura
+
+Tocando, com as quatro áreas já abertas e vários timbres carregados, o app ficou entre 372 e 392 MB. A abertura levou de 676 a 1.411 ms, com
+a mediana pouco abaixo de 1 s, ainda sem o perfil que o Android usa para compilar o começo do app antes da hora (Baseline Profile).
+
+### Vida do app
+
+Vistos funcionando: controles na tela bloqueada, timer de sono com a tela apagada, widget, botão das Configurações rápidas, botão da
+caixinha depois de o app sair da memória, troca de tema com música tocando e rotação. Depois de encerrado à força, o app volta com a
+música, o ponto, a roupagem, a fita de Notas e o rascunho de Criar.

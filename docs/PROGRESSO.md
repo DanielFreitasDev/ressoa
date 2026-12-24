@@ -2,30 +2,42 @@
 
 Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do projeto e fora do Git, e este arquivo.
 
+## Versões
+
+- **0.9.0**, 24/12/2026: a primeira versão pública, antes das medidas finais, a pedido do dono do projeto (D107).
+- **1.0.0**: sai quando os doze itens abaixo estiverem feitos. O trabalho segue em uma branch criada a partir da `main`.
+
 ## Pronto quando (seção 14)
 
-| # | Item | Estado | Prova |
+| # | Item | Estado | O que falta |
 |---|---|---|---|
-| 1 | Release compila e testes passam | a versão final compila, assina e abre no emulador (23/12/2026); testes de tudo no fim | `tools/testes.sh` |
-| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | Frequência, Músicas, Criar, Editor, Caixinha e Brincar abertos na versão final, no escuro; falta o claro, Notas, os efeitos novos e os acertos de hoje | log: `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 |
-| 3 | 60 Hz da tela sai a 60 Hz no PipeWire | feito em debug, repetir na versão final | 60,0000 Hz em 5,97 s sem corte (`tools/medir_saida.py 6 60`), 23/12/2026 |
-| 4 | 100 músicas aprovadas | feito: 112 de 112, e o volume das 162 medido depois da última mudança | `docs/MUSICAS.md`, `tools/musicas/teste_lista.py`, `docs/RESULTADOS.md` |
-| 5 | Comando de contagens | feito; falha se faltar algo do que foi pedido | `tools/contar.sh` |
-| 6 | Seção 12 medida em `docs/RESULTADOS.md` | medido o que dá para medir no computador; o que pede emulador está marcado `a medir` | `docs/RESULTADOS.md` |
-| 7 | Três rodadas de revisão visual | duas feitas, com antes e depois; na terceira, nada impede publicar, e a última lista de efeitos está sendo corrigida | `docs/revisao/README.md` |
-| 8 | Conferência independente do pedido | a prévia de 23/12/2026 foi corrigida; a final começou em 24/12/2026, com três auditores, e volta ao emulador no fim | |
-| 9 | Créditos completos | feito; os testes acusam som, partitura ou biblioteca sem crédito | `docs/CREDITOS.md`, `tools/teste_creditos.py`, `:app:confereBibliotecas` |
-| 10 | Repositório público e README conferido | a fazer | |
-| 11 | Release publicada e APK testado | a fazer | |
+| 1 | Release compila e testes passam | feito na 0.9.0 | repetir na versão final |
+| 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | feito: o passeio de `tools/passeio.py` fotografa as telas no claro e no escuro. O registro do Android mostra `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 | repetir na versão final |
+| 3 | 60 Hz da tela sai a 60 Hz na saída de som | feito: `tools/medir_saida.py 6 60` | repetir na versão final |
+| 4 | 100 músicas aprovadas | feito: 112 de 112, e o volume das 162 medido (`docs/MUSICAS.md`, `docs/RESULTADOS.md`) | |
+| 5 | Comando de contagens | feito: `tools/contar.sh` falha se faltar algo do pedido | |
+| 6 | Seção 12 medida em `docs/RESULTADOS.md` | medido o que cabe no computador | o que está marcado `a medir` |
+| 7 | Três rodadas de revisão visual | feito, com antes e depois (`docs/revisao/README.md`) | |
+| 8 | Conferência independente do pedido | os três auditores passaram uma vez, e o que apontaram foi corrigido | a segunda passada, com o app no emulador |
+| 9 | Créditos completos | feito: os testes acusam som, partitura ou biblioteca sem crédito (`docs/CREDITOS.md`) | |
+| 10 | Repositório público e README conferido | no ar desde 24/12/2026, com a 0.9.0 | conferir a página, e os resultados finais |
+| 11 | Release publicada e APK testado | 0.9.0 publicada | instalar o APK baixado em um emulador zerado, e a Release 1.0.0 |
 | 12 | Relatório final | a fazer | |
+
+## O que falta para a 1.0.0
+
+1. No emulador: abertura, memória e fluidez com o Baseline Profile, 100 mil toques ao acaso, 2 horas tocando, troca de tema com som,
+   interrupções, os 13 roteiros de `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas estão
+   prontas: `tools/aparelho.py`, `:benchmark` e `tools/passeio.py`.
+2. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
+3. Uma rodada completa da seção 12 na versão final.
 
 ## Ambiente (22/12/2026)
 
-- GitHub: `gh` logado, com permissão `repo` e `workflow`. O repositório `ressoa` ainda não existe lá.
 - Celular S24 Ultra: não conectado.
 - Android CLI 1.1, NDK 30.0.16248370, CMake 4.4.5, Clang 22 (RealtimeSanitizer testado: acusa alocação e trava).
 - Emuladores: `ressoa_s24` (Android 17, 1440 x 3120, 120 Hz), `ressoa_a13` (Android 13), `ressoa_tablet` (Android 17).
-- Há emuladores de outro projeto rodando nesta máquina: não encerrar. O limite é de 3 ao mesmo tempo, somando todos.
+- O limite é de 3 emuladores ao mesmo tempo, somando os de outros projetos, que não se encerram.
 
 ## Etapas
 
@@ -34,9 +46,9 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 - [x] 3. Motor completo, timbres, músicas e sons. Tudo feito, conferido por quem não fez e corrigido. As 162 músicas estão aprovadas.
 - [x] 4. Notas, Criar, Músicas, Brincar, Caixinha. Feitas, conferidas por outro agente e corrigidas.
 - [x] 5. Os 12 efeitos. Todos feitos, conferidos por três agentes que não os escreveram e corrigidos.
-- [ ] 6. Revisão visual
-- [ ] 7. Testes da seção 12
-- [ ] 8. README, GitHub e Release
+- [x] 6. Revisão visual: três rodadas, com antes e depois.
+- [ ] 7. Testes da seção 12: falta o que pede o emulador.
+- [ ] 8. README, GitHub e Release: publicada a 0.9.0, falta a 1.0.0.
 
 ## Partes
 
@@ -56,13 +68,13 @@ tudo junto, e só depois `main` avança até `integra`.
 | Timbres da pessoa em Notas, Criar e Editor; nomes das faixas em inglês | prontos |
 | 112 músicas: as 100 do Anexo A e 12 reservas | prontas, cada uma aprovada por um conferente que não a escreveu |
 | 30 eletrônicas originais e 20 versões de clássicos | prontas, no volume certo e aprovadas por conferentes que não as escreveram |
-| 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos e conferidos; falta provar no aparelho |
+| 40 toques, compartilhar em M4A, WAV, MIDI, vídeo, retrato e `.ressoa` | prontos, conferidos e exportados no emulador |
 | Os 12 efeitos, modo automático, vibração com o grave, qualidade automática | prontos, conferidos e corrigidos; as contas passam pelo compilador de referência do OpenGL ES e os quadros batem em duas placas (NVIDIA e AMD) |
 | Batida das músicas do celular | pronta: separa bumbo de baixo em duas etapas e atrasa a imagem junto com o som |
-| Assinatura, versão final otimizada, testes no GitHub Actions | prontos; o Actions só roda depois do primeiro envio, e foi simulado aqui sem placa de vídeo |
+| Assinatura, versão final otimizada, testes no GitHub Actions | prontos |
 | Medidas de abertura e fluidez, Baseline Profile (`:benchmark`), provas no aparelho (`tools/aparelho.py`), 13 jornadas (`docs/jornadas/`) | escritas; falta rodar no emulador |
 | Créditos, tela Créditos, `docs/MUSICAS.md` e `docs/CREDITOS.md` | prontos |
-| README nas duas línguas | texto pronto, com a capa, a animação da placa e os 12 efeitos (`tools/readme/imagens.py`); faltam a galeria do emulador e os resultados |
+| README nas duas línguas | pronto, com imagens feitas pelo próprio app (`tools/readme/`) |
 
 ## O que falta lembrar
 
@@ -79,4 +91,3 @@ tudo junto, e só depois `main` avança até `integra`.
 - Chave que assina o APK: `~/.config/ressoa/assinatura/`, com um LEIA-ME. Ela nunca entra no repositório.
 - Abrir pela primeira vez no emulador, com a máquina ocupada, levou 3,0 s: medir de novo com ela livre e com o Baseline Profile.
 - Reservas aprovadas e ainda sem uso: 103, 108, 109, 110, 117, 122.
-- Antes de publicar: quebrar em 72 colunas o corpo dos commits antigos que passaram disso.
