@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -63,6 +66,22 @@ class EffectSheetTest {
         }
         compose.onNodeWithText("Automático").performScrollTo().performClick()
         assertEquals(null, locked)
+    }
+
+    @Test
+    fun `efeito que o aparelho recusa nao se escolhe, e a gaveta diz qual e`() {
+        locked = EffectId.WATER
+        compose.setContent {
+            RessoaTheme {
+                EffectSheet(
+                    true, AppArea.SONGS, locked, playing = EffectId.PLATE, onLock = { locked = it }, onDismiss = {},
+                    refused = setOf(EffectId.FIREWORKS, EffectId.WATER),
+                )
+            }
+        }
+        compose.onNode(hasContentDescription("Água.", substring = true)).assertIsNotEnabled().assertIsNotSelected()
+        compose.onNode(hasContentDescription("Placa.", substring = true)).assertIsSelected()
+        compose.onNodeWithText("Água, Fogos.", substring = true).assertExists()
     }
 
     @Test

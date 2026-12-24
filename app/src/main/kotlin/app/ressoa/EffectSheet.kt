@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -60,8 +61,10 @@ internal fun EffectSheet(
     onLock: (EffectId?) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Os que a placa de vídeo do aparelho não consegue desenhar. */
+    refused: Set<EffectId> = emptySet(),
 ) {
-    val on = locked ?: playing
+    val on = locked?.takeUnless { it in refused } ?: playing
     PlateSheet(
         visible, stringResource(area.effectTitle), onDismiss,
         modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(TOP_AND_SIDES)), share = 0.58f,
@@ -71,11 +74,16 @@ internal fun EffectSheet(
                 stringResource(R.string.effect_auto), locked == null, { onLock(if (it) null else playing) },
                 detail = stringResource(if (area.followsSong) R.string.effect_auto_song else R.string.effect_auto_area),
             )
-            EffectGrid(on, onLock)
-            Text(
-                stringResource(on.about), Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 16.dp),
-                style = RessoaType.material.bodyMedium, color = Ressoa.material.resting, minLines = 2,
-            )
+            EffectGrid(on, refused, onLock)
+            val said = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 16.dp)
+            Text(stringResource(on.about), said, style = RessoaType.material.bodyMedium, color = Ressoa.material.resting, minLines = 2)
+            if (refused.isNotEmpty()) {
+                val names = refused.sorted().map { it.name(Ressoa.english) }.joinToString()
+                Text(
+                    stringResource(R.string.effects_refused, names), said,
+                    style = RessoaType.material.bodyMedium, color = Ressoa.material.resting,
+                )
+            }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
@@ -84,7 +92,7 @@ internal fun EffectSheet(
 private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 
 @Composable
-private fun EffectGrid(selected: EffectId, onPick: (EffectId) -> Unit) {
+private fun EffectGrid(selected: EffectId, refused: Set<EffectId>, onPick: (EffectId) -> Unit) {
     val font = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
         // Com letra grande, cada nome precisa de mais espaço. Só entram contas que fecham os 12, sem uma fileira pela metade.
@@ -92,14 +100,14 @@ private fun EffectGrid(selected: EffectId, onPick: (EffectId) -> Unit) {
         val columns = listOf(6, 4, 3).firstOrNull { it <= fit } ?: 2
         Column(Modifier.selectableGroup()) {
             for (row in EffectId.entries.chunked(columns)) Row {
-                for (effect in row) EffectCell(effect, effect == selected, { onPick(effect) }, Modifier.weight(1f))
+                for (effect in row) EffectCell(effect, effect == selected, effect !in refused, { onPick(effect) }, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun EffectCell(effect: EffectId, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun EffectCell(effect: EffectId, selected: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val m = Ressoa.material
     val ink = if (selected) m.grain else m.resting
     val name = effect.name(Ressoa.english)
@@ -107,7 +115,8 @@ private fun EffectCell(effect: EffectId, selected: Boolean, onClick: () -> Unit,
     Column(
         modifier
             .heightIn(min = 84.dp)
-            .selectable(selected, remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected, remember { MutableInteractionSource() }, null, enabled, Role.RadioButton, onClick)
+            .alpha(if (enabled) 1f else 0.4f)
             .semantics { contentDescription = spoken }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -25,6 +25,7 @@
     <string name="effect_auto">Automático</string>
     <string name="effect_auto_song">A música escolhe, e a cena muda com ela</string>
     <string name="effect_auto_area">O app escolhe pelo que você toca</string>
+    <string name="effects_refused">A placa de vídeo deste aparelho não consegue desenhar: %1$s.</string>
     <string name="about_plate">Os grãos correm para onde o metal não se mexe.</string>
     <string name="about_scope">A onda do som, com um rastro que some aos poucos.</string>
     <string name="about_water">Anéis que se cruzam, mais juntos no agudo.</string>

@@ -335,6 +335,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
             container.change { it.copy(effects = if (effect == null) it.effects - appArea else it.effects + (appArea to effect)) }
         },
         onDismiss = { picking = false },
+        refused = container.stage.refused,
     )
     KidsSheet(
         introducing,

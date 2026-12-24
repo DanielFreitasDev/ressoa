@@ -24,6 +24,7 @@
     <string name="effect_auto">Automatic</string>
     <string name="effect_auto_song">The song chooses, and the scene changes with it</string>
     <string name="effect_auto_area">The app chooses from what you play</string>
+    <string name="effects_refused">The graphics chip in this device can’t draw: %1$s.</string>
     <string name="about_plate">Grains run to where the metal stays still.</string>
     <string name="about_scope">The sound wave, with a trail that slowly fades.</string>
     <string name="about_water">Rings that cross, closer together on high notes.</string>
