@@ -42,7 +42,8 @@ class KickFinderTest {
     @Test
     fun `um baixo que nunca para nao esconde o bumbo`() {
         for (hz in listOf(41.2, 55.0, 98.0)) {
-            val found = hits(20) { t -> kick(t % 0.5) * 0.5 + (sin(2 * PI * hz * t) + 0.4 * sin(4 * PI * hz * t)) * 0.22 }.filter { it > 3.9 }
+            fun held(t: Double) = (sin(2 * PI * hz * t) + 0.4 * sin(4 * PI * hz * t)) * 0.22
+            val found = hits(20) { t -> kick(t % 0.5) * 0.5 + held(t) }.filter { it > 3.9 }
             assertEquals(32, found.size, "baixo em $hz Hz: $found")
         }
     }

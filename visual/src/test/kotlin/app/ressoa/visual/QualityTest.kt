@@ -44,7 +44,8 @@ class QualityTest {
             assertTrue(cost * (0.25 + 0.75 * phone.quality) <= 1.0, "com $cost ainda atrasa em ${phone.quality}")
             phone.run(600)
             val best = (1 / cost - 0.25) / 0.75
-            assertTrue(phone.quality <= best + 0.001 && phone.quality >= max(0.3, best - 0.2), "com $cost parou em ${phone.quality}, e cabe $best")
+            val fits = max(0.3, best - 0.2)..best + 0.001
+            assertTrue(phone.quality in fits, "com $cost parou em ${phone.quality}, e cabe $best")
             assertTrue(phone.late < phone.frames * 0.01, "com $cost, ${phone.late} de ${phone.frames} quadros atrasaram")
         }
     }

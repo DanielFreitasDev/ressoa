@@ -194,7 +194,9 @@ object ClubStyles {
         "techno-pesado", "Techno pesado", "Hard techno", 138, listOf(4, 5, 6, 7), SHADOW, ClubRhythms.HYPNO, ClubGrooves.HARD_TECHNO,
         layers = listOf(
             lead("lead-hoover", "lead-sharp", velocity = 84, gain = -2f, drive = 0.25f, high = 7000f),
-            arp("chord-stab", "square", patterns = listOf("0.0.1.0.2.0.1.0.", "0..0..1.0..2..1."), on = "iaBUDEk", low = 300f, high = 5500f),
+            arp(
+                "chord-stab", "square", patterns = listOf("0.0.1.0.2.0.1.0.", "0..0..1.0..2..1."), on = "iaBUDEk", low = 300f, high = 5500f,
+            ),
             // A cauda do bumbo: baixo escuro, sem ataque, que a batida empurra para baixo.
             deepBass("bass-reese", "sub", on = "IABDEO", duck = 0.85f, drive = 0.4f, highCut = 220f, motions = emptyList()),
             drums(Kit.TECHNO, velocity = 108, drive = 0.25f), pad("pad-dark", on = "KE", high = 2500f), RISER,

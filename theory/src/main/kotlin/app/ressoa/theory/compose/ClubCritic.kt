@@ -129,7 +129,7 @@ internal class ClubCritic(private val song: Song) {
             .flatMap { (from, to) -> (from until to step 8 * bar).map { it until minOf(it + 8 * bar, to) } }
         val casts = turns.map { cast(it) }
         val same = turns.indices.drop(1).filter { casts[it] == casts[it - 1] }.map { turns[it] }
-        val still = turns.filter { t -> song.tracks.none { track -> track.notes.any { it.start in t } && moves(track, t.first, t.last + 1) } }
+        val still = turns.filter { t -> song.tracks.none { part -> part.notes.any { it.start in t } && moves(part, t.first, t.last + 1) } }
         fun bars(list: List<IntRange>) = list.map { it.first / bar + 1 }
         return RuleResult(
             Rule.MOTION, same.isEmpty() && still.isEmpty(),
