@@ -16,6 +16,10 @@ SAIDA = "ressoa_teste"
 
 
 def grava(segundos: float, destino: str) -> None:
+    """Grava só a saída de teste. Sem ela, o gravador cairia sozinho em outra do computador, até no microfone."""
+    saidas = subprocess.run(["pactl", "list", "short", "sinks"], capture_output=True, text=True, check=True).stdout
+    if SAIDA not in saidas.split():
+        sys.exit(f"a saída {SAIDA} não existe: ligue o emulador com tools/emulador.sh")
     comando = ["timeout", "--signal=INT", str(segundos), "pw-record", "--target", SAIDA, "-P", "{ stream.capture.sink=true }",
                "--rate", "48000", "--channels", "2", "--format", "f32", destino]
     subprocess.run(comando, capture_output=True, check=False)
