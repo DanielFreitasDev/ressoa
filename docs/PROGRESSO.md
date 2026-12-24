@@ -1,6 +1,6 @@
 # Progresso
 
-Para continuar em uma sessão nova: leia `PROMPT.md` e este arquivo.
+Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do projeto e fora do Git, e este arquivo.
 
 ## Pronto quando (seção 14)
 

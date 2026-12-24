@@ -1,6 +1,6 @@
 # Design do Ressoa
 
-Para quem vai construir ou revisar uma tela. A direção visual completa é a seção 8 do `PROMPT.md`; aqui está como ela virou
+Para quem vai construir ou revisar uma tela. A direção visual completa é a seção 8 do pedido original; aqui está como ela virou
 peças, medidas e regras. A tela Frequência é a régua: em dúvida, abra `feature/frequency` e faça parecido.
 
 ## A ideia

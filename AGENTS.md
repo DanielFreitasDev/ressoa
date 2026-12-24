@@ -1,7 +1,8 @@
 # Ressoa
 
 Android app that turns frequencies into notes, notes into music and every sound into moving matter. The full request is
-`PROMPT.md` (Portuguese) and it is the source of truth. Status and proof of each item: `docs/PROGRESSO.md`. Plan: `docs/PLANO.md`.
+`PROMPT.md` (Portuguese). It is the source of truth and stays out of Git, because it has personal details. Status and proof of each item:
+`docs/PROGRESSO.md`. Plan: `docs/PLANO.md`.
 
 ## Commands
 

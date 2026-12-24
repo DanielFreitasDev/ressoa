@@ -35,5 +35,8 @@ CLAUDE.local.md
 # Capturas e áudio gerados pelos testes
 saida/
 
-# cópias isoladas dos agentes
+# Cópias isoladas dos agentes
 .wt/
+
+# O pedido original, com dados pessoais
+/PROMPT.md

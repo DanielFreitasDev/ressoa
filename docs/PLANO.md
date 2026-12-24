@@ -1,6 +1,6 @@
 # Plano do Ressoa
 
-O pedido completo está em `PROMPT.md`. Este arquivo diz como ele vai ser construído, em que ordem e por quê.
+O pedido original tem dados pessoais e fica fora do repositório. Este arquivo diz como o app vai ser construído, em que ordem e por quê.
 O estado de cada item fica em `docs/PROGRESSO.md` e as escolhas em `docs/DECISOES.md`.
 
 ## Módulos
@@ -57,4 +57,4 @@ Entra nas mesmas etapas, sem etapa nova:
 
 - Quem escreve código usa uma worktree própria (cópia isolada ligada ao mesmo repositório) e uma lista fechada de arquivos.
 - Builds do Gradle e uso do emulador passam por uma trava (`tools/exclusivo.sh`), porque a memória do computador é limitada.
-- Quem faz não aprova: outro agente confere contra o `PROMPT.md`.
+- Quem faz não aprova: outro agente confere contra o pedido.
