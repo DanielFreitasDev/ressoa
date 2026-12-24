@@ -57,9 +57,8 @@ class PlateEffect : GlEffect {
     private var quietSeconds = 0f
     private var beats = 0
 
-    /** Segundos desde que a areia começou a saltar para a figura nova, e que parte dela já tinha saltado no passo anterior. */
-    private var hopAge = 9f
-    private var hopped = 1f
+    /** Por onde a nota nova já passou, de 0 a 1. Ela se espalha do centro, e cada grão salta para a figura dela ao trocar de cor. */
+    private var front = 1f
 
     /** Até onde cada grão pode saltar: mais ou menos a distância entre duas linhas da figura que sai. */
     private var reach = 0f
@@ -84,8 +83,8 @@ class PlateEffect : GlEffect {
 
     override fun create(gl: Gl) {
         this.gl = gl
-        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + SIMULATE)
-        val vertex = Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + NOTES + NoteTint.SHADER + GRAIN_VERTEX
+        simulate = GlProgram.compute(gl, FIELD + Glsl.RANDOM + Glsl.PAIR + GrainArt.BURIED + NoteTint.TURN + ARRIVAL + SIMULATE)
+        val vertex = Glsl.RANDOM + Glsl.PAIR + GrainArt.PUT + NOTES + NoteTint.SHADER + ARRIVAL + GRAIN_VERTEX
         grains = GlProgram.draw(gl, vertex, Glsl.OUTPUT + GrainArt.FRAGMENT)
         plate = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + Shading.PLATE + PLATE_FRAGMENT)
         fieldPass = GlProgram.draw(gl, FullScreen.VERTEX, FIELD + FIELD_FRAGMENT)
@@ -183,11 +182,9 @@ class PlateEffect : GlEffect {
         sinceBeat = if (frame.beatCount != beats) 0f else sinceBeat + dt
         // Sem batida por perto não há o que esperar: a nota sozinha treme a chapa.
         val still = if (sinceBeat < 0.9f) 0.05f else 0.42f
-        hopAge += dt
-        // No drop a areia toda já sobe de uma vez.
-        if (modes.changed && modes.lead.sinceDrop > 0.3f) {
-            hopAge = 0f
-            hopped = 0f
+        if (modes.changed) {
+            // No drop a areia toda já sobe de uma vez.
+            front = if (modes.lead.sinceDrop > 0.3f) NoteTint.WAIT else 1f
             reach = (0.8f * modes.halfWave).coerceIn(0.05f, 0.30f)
         }
         val shake = if (music) min(1f, loud * (still + 0.80f * frame.beat * frame.beat + 0.30f * frame.build + hurry)) else loud
@@ -253,10 +250,9 @@ class PlateEffect : GlEffect {
         simulate.set("uLaunch", if (launch) (if (s.reduced) 0.35f else 1f) else 0f)
         simulate.set("uHalfWave", modes.halfWave)
         simulate.set("uNextHalf", modes.nextHalfWave)
-        // A troca se espalha por alguns quadros: a areia sai aos poucos, e a conta de cada destino não pesa toda em um quadro só.
-        val hopping = if (modes.nextCount > 0) min(1f, (hopAge + dt) / HOP) else 1f
-        simulate.set("uHop", hopped, hopping, reach)
-        hopped = hopping
+        val from = front
+        front = min(1f, front + dt / NoteTint.CHANGE)
+        simulate.set("uHop", from, front, reach)
         val quiet = quietSeconds > TIDY_AFTER && lastNoise < 0.5f
         simulate.set("uTidy", if (quiet) 1f else 0f)
         simulate.set("uStick", if (quiet || modes.lead.active) 0.3f else 1f)
@@ -321,6 +317,9 @@ class PlateEffect : GlEffect {
         color.put(notes, 0)
         grains.set4("uNotes", NoteTint.LAYERS, notes)
         grains.set("uEnergy", energy)
+        // No claro, a limalha que voa perde nitidez, como em uma foto. Inteiras, ela e a sombra escureceriam a tela toda a cada nota.
+        // No drop é essa pancada que se quer.
+        grains.set("uBlur", if (s.theme.isDark) 0f else 1.8f * (1f - rush))
         gl.bindVertexArray(vao)
         if (s.quality > 0.35f) {
             grains.set("uShadow", 1f)
@@ -352,9 +351,6 @@ class PlateEffect : GlEffect {
         /** Segundos de silêncio até os últimos grãos caírem. */
         const val STILL_AFTER = 0.6f
 
-        /** Em quantos segundos a areia toda salta para a figura nova. */
-        const val HOP = 0.09f
-
         /** Segundos de silêncio até os grãos que ficaram fora do lugar irem para a linha. */
         const val TIDY_AFTER = 0.25f
 
@@ -385,7 +381,7 @@ struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empaco
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uCount, uFrame, uLay, uCoveredCount;
 uniform float uDt, uDrive, uJolt, uRush, uLaunch, uNoise, uHalfWave, uNextHalf, uUnit, uGrain, uTidy, uStick;
-uniform vec3 uHop;  // que parte da areia salta neste passo, de quanto até quanto, e até onde
+uniform vec3 uHop;  // por onde a nota nova passa neste passo, de quanto até quanto, e até onde os grãos saltam
 uniform vec2 uMin, uMax;
 uniform vec4 uCovered[4];
 uniform vec3 uTouch;
@@ -421,7 +417,7 @@ bool openSpot(inout uint s, float stubborn, out vec2 at) {
 
 // Desce o morro até perto da linha que não se move.
 vec2 toLine(vec2 p, float aim, float wave) {
-  for (int n = 0; n < 12; ++n) {
+  for (int n = 0; n < 7; ++n) {
     vec2 slope;
     float u = field(p, slope) - aim, steep = length(slope);
     p -= sign(u) * slope / max(steep, 1e-4) * min(abs(u) / max(steep, 0.4 / wave), wave * 0.5) * 0.8;
@@ -477,17 +473,19 @@ void toss(inout vec4 g, inout vec4 v, vec2 to, float time) {
 // A figura trocou. Correndo só para a linha mais próxima, os grãos chegariam amontoados onde a figura antiga os deixou, e a nova seria
 // feita de traços soltos: cada um sorteia um ponto em volta de si e salta para a linha de lá, e ela fica cheia por igual.
 void hop(inout vec4 g, inout vec4 v, inout uint s, float grip, float stubborn, float side) {
-  figure = 10;
-  float aim = (rand(s) * 2.0 - 1.0) * grip * 0.45;
-  for (int n = 0; n < 3; ++n) {
+  vec2 spot;
+  bool found = false;
+  for (int n = 0; n < 4 && !found; ++n) {
     float turn = rand(s) * 2.0 * PI;
-    vec2 spot = g.xy + vec2(cos(turn), sin(turn)) * uHop.z * sqrt(-2.0 * log(rand(s) + 1e-4));
-    vec2 to = toPlace(spot, aim, uNextHalf, side);
-    if (!clear(to, stubborn)) continue;
-    toss(g, v, to, mix(0.11, 0.25, rand(s)));
-    break;
+    spot = g.xy + vec2(cos(turn), sin(turn)) * uHop.z * strays(rand(s));
+    found = clear(spot, stubborn);
   }
+  if (!found) return;
+  // Procurar a linha é a conta cara: uma vez por grão.
+  figure = 10;
+  vec2 to = toPlace(spot, (rand(s) * 2.0 - 1.0) * grip * 0.45, uNextHalf, side);
   figure = 0;
+  if (clear(to, stubborn)) toss(g, v, to, mix(0.09, 0.17, rand(s)));
 }
 
 // O som acabou. Quem ficou longe da linha dá um último salto até ela; uns poucos param no caminho, como no repouso de antes do som.
@@ -499,10 +497,10 @@ void tidy(inout vec4 g, inout vec4 v, inout uint s, float away, float grip, floa
   toss(g, v, mix(to, g.xy, 0.3 * loose), mix(0.12, 0.24, rand(s)));
 }
 
-// Um instante do grão na chapa que treme.
-void tremble(inout vec4 g, inout vec4 v, inout uint s, float u, vec2 slope, float grip, float stubborn) {
+// Um instante do grão na chapa que treme. Aonde a nota nova ainda não chegou, [still], a figura antiga espera por ela inteira.
+void tremble(inout vec4 g, inout vec4 v, inout uint s, float u, vec2 slope, float grip, float stubborn, bool still) {
   float steep = max(length(slope), 0.4 / uHalfWave);
-  float shake = abs(u) * uDrive;
+  float shake = still ? 0.0 : abs(u) * uDrive;
   // Com ruído não existe linha parada: a chapa inteira treme sem ordem.
   shake = mix(shake, uDrive * (0.35 + 0.5 * rand(s)), uNoise * 0.85);
 
@@ -598,15 +596,11 @@ void main() {
   vec2 slope;
   float u = field(g.xy, slope);
   if (uLay == 0 && g.z >= 0.0) {
-    if (uHop.y > uHop.x) {
-      // Grãos do mesmo grupo de trabalho saltam juntos: os outros grupos nem fazem a conta.
-      uint batch = pcg(gl_WorkGroupID.x * 6151u + 5u);
-      float when = rand(batch);
-      if (when >= uHop.x && when < uHop.y) hop(g, v, s, grip, nature2, side);
-    }
-    float still = u - frayed(g.xy, slope, side) * length(slope);
-    if (uTidy > 0.5 && g.z <= 0.0) tidy(g, v, s, min(abs(still) / max(length(slope), 0.4 / uHalfWave), uHalfWave), grip, side, i);
-    tremble(g, v, s, still, slope, grip, nature2);
+    float turn = arrival(i, g.xy);
+    if (turn >= uHop.x && turn < uHop.y) hop(g, v, s, grip, nature2, side);
+    float off = u - frayed(g.xy, slope, side) * length(slope);
+    if (uTidy > 0.5 && g.z <= 0.0) tidy(g, v, s, min(abs(off) / max(length(slope), 0.4 / uHalfWave), uHalfWave), grip, side, i);
+    tremble(g, v, s, off, slope, grip, nature2, turn >= uHop.y);
   }
   float stir = clamp(length(v.xy) * 1.6 + g.z * 6.0, 0.0, 1.0);
   v.w += (stir - v.w) * (1.0 - exp(-uDt * (stir > v.w ? 18.0 : 3.0)));
@@ -665,12 +659,20 @@ void main() {
 
         const val NOTES = "uniform vec4 uNotes[4];\n"
 
+        /** Uma conta só para a simulação e o desenho: o grão troca de cor e de figura no mesmo instante. */
+        const val ARRIVAL = """
+float arrival(uint i, vec2 at) {
+  uint own = pcg(i * 5449u + 31u);
+  return turnAt(length(at) / 1.3, rand(own));
+}
+"""
+
         const val GRAIN_VERTEX = """
 layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize, uCenter;
 uniform vec3 uResting, uAwake;
-uniform float uUnit, uGrain, uDark, uEnergy;
+uniform float uUnit, uGrain, uDark, uEnergy, uBlur;
 out vec3 vColor;
 out float vAlpha;
 
@@ -693,19 +695,20 @@ void main() {
   float ridge = 1.0 + look.x * 0.55;
   if (uDark < 0.5 && look.y != 0.0) angle = mix(angle, look.y * 3.14159265 + (r3 - 0.5) * 1.1, (1.0 - aSpeed.w) * 0.85);
   ridge = max(ridge, 0.35);
+  float sharp = 1.0 / (1.0 + uBlur * length(aSpeed.xyz));
 
   if (uShadow > 0.5) {
     px += (vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uUnit * 0.42);
     size *= 1.0 + up * 3.0;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 26.0);
+    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) * sharp / (1.0 + up * 26.0);
   } else {
     px.y -= up * uUnit * 0.34;  // a câmera olha um pouco de lado, então o pulo aparece
     float tone = mix(0.60, 1.18, r4) * (uDark > 0.5 ? ridge : mix(1.0, ridge, 0.6));
-    vec3 awake = mix(uAwake, noteOf(0, turnAt(length(aPlace.xy) / 1.3, rand(s))), 0.62 + 0.34 * aSpeed.w);
+    vec3 awake = mix(uAwake, noteOf(0, arrival(uint(gl_VertexID), aPlace.xy)), 0.62 + 0.34 * aSpeed.w);
     vec3 c = mix(uResting, awake, uEnergy * (0.72 + 0.28 * aSpeed.w));
     vColor = c * tone;
-    vAlpha = 1.0;
+    vAlpha = sharp;
   }
   putGrain(px, uSize, size, stretch, angle, r2 * 6.2831853);
 }

@@ -92,14 +92,18 @@ internal class NoteTint {
         const val SLAM = 0.09f
 
         /** Onde a troca começa: abaixo de zero, é a espera para ver se a nota nova fica. São 36 ms em uma troca comum. */
-        private const val WAIT = -0.15f
+        const val WAIT = -0.15f
 
         /** Até quantos graus do círculo das notas a cor escorrega; mais que isso é outra nota. */
         private const val SLIDE = 20.0
 
-        /** Quem usa declara antes `uniform vec4 uNotes[…]`, com quatro por porção de areia. */
-        const val SHADER = """
+        /** A hora em que a nota nova chega a um grão, de 0 a 1. */
+        const val TURN = """
 float turnAt(float along, float luck) { return min(0.72 * clamp(along, 0.0, 1.0) + 0.28 * luck, 0.999); }
+"""
+
+        /** Quem usa declara antes `uniform vec4 uNotes[…]`, com quatro por porção de areia. */
+        const val SHADER = TURN + """
 vec3 noteOf(int group, float turn) {
   vec3 c = uNotes[group * 4].rgb;
   for (int k = 1; k < 4; ++k) if (turn < uNotes[group * 4 + k].w) c = uNotes[group * 4 + k].rgb;
