@@ -28,24 +28,24 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
     /** Dos dois que ficam no motor em pausa, a música e o arquivo do celular, foi o arquivo que soou por último. */
     private var file = false
 
-    /** Depois deles soou uma onda ou uma nota que a pessoa toca. */
-    private var live = false
+    /** Nenhum dos dois está em cena. */
+    private var away = false
 
     /**
      * Atualiza a parte da música em [frame]. Vem antes das vozes, que tiram o papel de cada uma de [SoundFrame.score]. [touched] conta que
-     * uma onda ou nota ao vivo soa, e [keepsSong], que a área aberta mostra uma música: nela, nem isso tira da cena a que está em pausa.
+     * uma onda ou nota ao vivo soa, e [still], quem pode ficar em cena quando nada mais toca.
      */
-    fun update(audible: Long, delta: Float, touched: Boolean, keepsSong: Boolean) {
+    fun update(audible: Long, delta: Float, touched: Boolean, still: StillSound) {
         val f = frame
         val before = f.score
         val song = engine.song.compiled?.score
         val known = engine.song.listen(audible, heard)
         val phase = if (known) PHASES[heard[SongField.PHASE].toInt()] else SongPhase.STOPPED
-        cast(song, phase.sounds, touched, keepsSong, delta)
-        val score = if (file || live) null else song
+        cast(song, phase.sounds, touched, still, delta)
+        val score = if (file || away) null else song
         val inScene = known && score != null
         f.score = score
-        f.fromFile = file && !live
+        f.fromFile = file && !away
         f.phase = if (inScene) phase else SongPhase.STOPPED
         f.tick = if (inScene) heard[SongField.TICK] else 0.0
         f.bpm = if (inScene) heard[SongField.BPM] else 0.0
@@ -67,8 +67,8 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
         f.tension += ((chord?.quality?.tension ?: 0f) - f.tension) * (1f - exp(-delta / 0.3f))
     }
 
-    /** Em cena fica quem soou por último. */
-    private fun cast(song: SongScore?, songSounds: Boolean, touched: Boolean, keepsSong: Boolean, delta: Float) {
+    /** Decide quem está em cena. */
+    private fun cast(song: SongScore?, songSounds: Boolean, touched: Boolean, still: StillSound, delta: Float) {
         val place = heard[SongField.FILE_FRAME]
         // O motor anota o lugar do arquivo a cada 8 ms: em uma tela rápida, dois quadros seguidos veem o mesmo sem que ele tenha parado.
         fileStill = if (engine.hasFile && place != fileFrame) 0f else fileStill + delta
@@ -77,11 +77,17 @@ internal class SongSense(private val engine: AudioEngine, private val frame: Sou
         when {
             songSounds -> file = false
             fileSounds -> file = true
+            still == StillSound.SONG -> file = false
+            still == StillSound.FILE -> file = true
             song != null && song !== loaded -> file = false
         }
         // A música que só foi aberta espera o arquivo parar para entrar em cena.
         if (!fileSounds) loaded = song
-        live = !keepsSong && !songSounds && !fileSounds && (live || touched)
+        away = !songSounds && !fileSounds && when (still) {
+            StillSound.LAST -> away || touched
+            StillSound.SONG, StillSound.FILE -> false
+            StillSound.NONE -> true
+        }
     }
 
     /**

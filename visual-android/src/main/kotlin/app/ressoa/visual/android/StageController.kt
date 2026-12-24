@@ -24,6 +24,7 @@ import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StageTransition
+import app.ressoa.visual.StillSound
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.roundToInt
 
@@ -34,6 +35,8 @@ data class StageRequest(
     val locked: EffectId? = null,
     val rest: EffectId = EffectId.PLATE,
     val followsSong: Boolean = false,
+    /** Que som parado combina com a tela aberta. */
+    val still: StillSound = StillSound.LAST,
     val reduced: Boolean = false,
     val density: Float = 3f,
     /** Parte livre da tela, onde o desenho se centraliza. */

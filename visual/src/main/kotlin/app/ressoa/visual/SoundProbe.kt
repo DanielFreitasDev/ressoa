@@ -17,6 +17,21 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/** Que som parado pode estar em cena. O que soa aparece sempre. */
+enum class StillSound {
+    /** O último que soou: a onda ou a nota que a pessoa toca tira de cena a música em pausa. */
+    LAST,
+
+    /** A música em notas, que é a que a tela mostra. */
+    SONG,
+
+    /** O arquivo do celular, que é o que a tela mostra. */
+    FILE,
+
+    /** Nenhum: o que está parado no motor é de outra tela. */
+    NONE,
+}
+
 /**
  * Transforma o áudio que o ouvido está escutando em dados para os efeitos. Uma por palco, sempre na mesma thread.
  * Nada aqui aloca memória por quadro.
@@ -32,8 +47,7 @@ class SoundProbe(private val engine: AudioEngine) {
     private var last = 0L
     private var touched = false
 
-    /** A área aberta mostra uma música: em pausa, ela segue em cena. Nas outras, o palco passa para a onda ou a nota que a pessoa toca. */
-    var keepsSong = true
+    var still = StillSound.LAST
 
     /** Atualiza [frame] para a amostra [audible] do motor. */
     fun update(audible: Long, delta: Float): SoundFrame {
@@ -41,7 +55,7 @@ class SoundProbe(private val engine: AudioEngine) {
         f.delta = delta
         f.seconds = audible.toDouble() / AudioEngine.SAMPLE_RATE
         engine.history(audible, f.waveLeft, f.waveRight, SoundFrame.WAVE_SIZE)
-        song.update(audible, delta, touched, keepsSong)
+        song.update(audible, delta, touched, still)
         readVoices(audible)
         meter.measure((audible - last).coerceIn(0L, SoundFrame.WAVE_SIZE.toLong()).toInt(), delta)
         last = audible

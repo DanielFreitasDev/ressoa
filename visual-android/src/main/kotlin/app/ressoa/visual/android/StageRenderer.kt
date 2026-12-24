@@ -263,7 +263,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         }
         hidden = false
         lastPresent = present
-        probe.keepsSong = request.followsSong
+        probe.still = request.still
         val sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz
         if (to != null) controller.direct(sound, present)

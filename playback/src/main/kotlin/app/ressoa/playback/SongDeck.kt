@@ -398,7 +398,7 @@ class SongDeck(
         val song = state.song ?: return
         val was = _transport.value
         val tick = _place.value.tick
-        player.load(song, state.compiled)
+        player.load(song, state.compiled, owner = this)
         given = song
         applyGains(song)
         player.setSpeed(was.speed)

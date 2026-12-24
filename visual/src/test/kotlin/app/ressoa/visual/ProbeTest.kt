@@ -253,7 +253,6 @@ class ProbeTest {
             return rig.probe.frame
         }
         rig.bank.assign(engine, LiveNotes.FIRST_CHANNEL, Role.MELODY, "organ")
-        rig.probe.keepsSong = false
         engine.song.load(song)
         engine.song.play()
         val over = engine.live.start(60f)
@@ -269,10 +268,40 @@ class ProbeTest {
         repeat(3) { later() }
         assertTrue(later().run { score == null && voiceCount == 0 }, "e a pausa não volta quando ela acaba")
 
-        rig.probe.keepsSong = true
+        rig.probe.still = StillSound.SONG
         assertTrue(later().run { score != null && phase == SongPhase.PAUSED }, "volta na área de música")
         engine.live.start(67f)
         assertTrue(later().run { score != null }, "e ali a nota não a tira")
+    }
+
+    @Test
+    fun `a musica ou o arquivo de outra tela sai de cena quando para`() = Rig(latency = 0).use { rig ->
+        val feed = PcmFeed(48_000, 3f)
+        feed.write(recording(2))
+        fun later(): SoundFrame {
+            repeat(40) { rig.next(step) }
+            return rig.probe.frame
+        }
+        rig.probe.still = StillSound.NONE
+        rig.engine.song.load(song)
+        assertTrue(later().run { score == null && !fromFile }, "só abrir não a põe em cena")
+        rig.engine.song.play()
+        assertTrue(later().run { score != null && phase == SongPhase.PLAYING }, "enquanto soa, é ela que se vê")
+        rig.engine.song.pause()
+        assertTrue(later().run { score == null && phase == SongPhase.STOPPED }, "parada, ela sai")
+        rig.probe.still = StillSound.SONG
+        assertTrue(later().run { score != null && phase == SongPhase.PAUSED }, "e volta na tela dela")
+
+        rig.engine.attach(feed)
+        feed.playing = true
+        assertTrue(later().fromFile, "o arquivo soa")
+        feed.playing = false
+        assertTrue(later().run { score != null && !fromFile }, "parado, ele não cobre a música que a tela mostra")
+        rig.probe.still = StillSound.FILE
+        assertTrue(later().run { score == null && fromFile }, "e volta na tela dele, com a música em pausa por trás")
+        rig.probe.still = StillSound.NONE
+        assertTrue(later().run { score == null && !fromFile }, "nas outras, nenhum dos dois")
+        feed.close()
     }
 
     @Test
@@ -280,7 +309,6 @@ class ProbeTest {
         val feed = PcmFeed(48_000, 3f)
         feed.write(recording(2))
         rig.bank.assign(rig.engine, LiveNotes.FIRST_CHANNEL, Role.MELODY, "organ")
-        rig.probe.keepsSong = false
         rig.engine.attach(feed)
         feed.playing = true
         repeat(40) { rig.next(step) }
@@ -290,7 +318,7 @@ class ProbeTest {
         rig.engine.song.load(song)
         repeat(40) { assertTrue(rig.next(step / 2).fromFile, "uma música que só foi aberta também espera") }
         rig.engine.live.releaseAll()
-        rig.probe.keepsSong = true
+        rig.probe.still = StillSound.SONG
         feed.playing = false
         repeat(40) { rig.next(step) }
         assertTrue(rig.probe.frame.run { score != null && !fromFile }, "e entra em cena quando o arquivo para")

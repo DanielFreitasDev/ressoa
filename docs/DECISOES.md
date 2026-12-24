@@ -388,7 +388,7 @@ perde som, e o resto do app cabe com folga nos 400 MB. Quando falta espaço, sai
 
 ## D91. No GitHub, os testes longos de desenho ficam de fora
 As máquinas do GitHub Actions não têm placa de vídeo, e quem desenha ali é o processador, cem vezes mais devagar. Rodam os testes de conta,
-os sombreadores no compilador de referência e um teste que desenha os 12 efeitos. Os nove grupos que desenham músicas inteiras ou medem o
+os sombreadores no compilador de referência e um teste que desenha os 12 efeitos. Os dez grupos que desenham músicas inteiras ou medem o
 tempo da placa aparecem como pulados, com o motivo escrito. Em um computador com placa de vídeo, nada é pulado.
 
 ## D92. As músicas de pista compostas na hora também andam a cada 8 compassos
@@ -446,3 +446,11 @@ pelas batidas. O dedo continua encaixando no começo do compasso.
 Quem toca bateria adianta algumas batidas em poucos milésimos. Na grade, elas caíam no fim do passo anterior e viravam um risco quase
 invisível. Agora, a batida que cai a menos de um dezesseis avos de tempo antes de uma linha aparece no passo que essa linha abre. O tempo
 dela continua o que a mão tocou: só muda o lugar em que o dedo a encontra.
+
+## D104. A prancheta de desenhar toma o lugar do palco
+Com "Desenhe sua onda" aberto, qualquer efeito por trás atrapalha o risco. A areia para, o botão de efeito sai, e o palco volta igual quando
+a pessoa termina.
+
+## D105. Parada, uma música só fica no palco da tela dela
+O motor guarda uma música por vez, e Criar e Músicas têm cada um a sua. Se a pessoa pausa em Músicas e abre Criar, o palco mostra a placa em
+repouso: o retrato da outra, acima do nome desta, enganaria. O que está soando aparece em qualquer tela, com o nome na barra de baixo.

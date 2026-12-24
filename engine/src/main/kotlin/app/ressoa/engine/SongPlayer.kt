@@ -53,6 +53,11 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
     var compiled: CompiledSong? = null
         private set
 
+    private val _owner = MutableStateFlow<Any?>(null)
+
+    /** Quem entregou a música que está no motor. Parada, ela só combina com a tela dele. */
+    val owner: StateFlow<Any?> = _owner.asStateFlow()
+
     private var tempo: TempoMap? = null
     private val heard = DoubleArray(SongField.COUNT)
 
@@ -68,10 +73,13 @@ class SongPlayer internal constructor(private val engine: AudioEngine) {
 
     /**
      * Troca a música, ou tira a atual com nulo. Velocidade e tom continuam; laço, repetição e faixas desligadas, não.
-     * Compilar leva alguns milissegundos: em telas, passe [ready] calculado em outra thread.
+     * Compilar leva alguns milissegundos: em telas, passe [ready] calculado em outra thread. Quem toca várias se apresenta em [owner].
      */
-    fun load(song: Song?, ready: CompiledSong? = song?.let(SongCompiler::compile)): Boolean = synchronized(this) {
+    fun load(
+        song: Song?, ready: CompiledSong? = song?.let(SongCompiler::compile), owner: Any? = null,
+    ): Boolean = synchronized(this) {
         if (!engine.loadSong(ready)) return false
+        _owner.value = owner
         sent++
         phaseSince = sent
         positionSince = sent

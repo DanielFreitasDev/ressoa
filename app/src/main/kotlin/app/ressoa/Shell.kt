@@ -105,6 +105,7 @@ import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Song
 import app.ressoa.visual.EffectId
+import app.ressoa.visual.StillSound
 import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.Stage
 import app.ressoa.visual.android.StageEdge
@@ -346,10 +347,28 @@ private fun StageDirection(container: AppContainer, area: AppArea, locked: Effec
         else -> EffectId.PLATE
     }
     LaunchedEffect(stage, area, locked, rest) { stage.choose(locked, rest, area.followsSong) }
+    val still = stillSound(container, area)
+    LaunchedEffect(stage, still) { stage.update { it.copy(still = still) } }
     LaunchedEffect(stage, hidden) {
         // A tela nova ainda está entrando, e o palco aparece por trás dela.
         if (hidden) delay(400)
         stage.update { it.copy(paused = hidden) }
+    }
+}
+
+/** O som parado que o palco pode mostrar em cada área. O retrato de uma música que está em outra tela sairia com o nome errado embaixo. */
+@Composable
+private fun stillSound(container: AppContainer, area: AppArea): StillSound {
+    val owner by container.hub.engine.song.owner.collectAsStateWithLifecycle()
+    val create = container.create
+    val songs = container.songs
+    return when {
+        !area.followsSong -> StillSound.LAST
+        area == AppArea.SONGS && songs.front === songs.files -> StillSound.FILE
+        owner === if (area == AppArea.SONGS) songs.deck else create.deck -> StillSound.SONG
+        // Com a gaveta aberta, a que se mostra é a parecida que a pessoa ouve.
+        area == AppArea.CREATE && create.similar != null && owner === create.preview -> StillSound.SONG
+        else -> StillSound.NONE
     }
 }
 
