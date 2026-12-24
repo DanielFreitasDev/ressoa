@@ -349,6 +349,23 @@ class NoteEffectsTest {
         }
     }
 
+    /** De muitas notas para nenhuma, o pó na placa clara virava uma mancha. */
+    @Test
+    fun `no claro, o po das notas de Formas sai logo`() {
+        Stage(EffectId.SHAPES, StageTheme.LIGHT, 360, 780).use { stage ->
+            val chord = List(24) { Note(it / 8 * Song.PPQ, Song.PPQ * 9 / 10, 48 + it % 8 * 5, 110) }
+            play(song("teste-po", Role.HARMONY, chord)).use { sound ->
+                repeat(FPS * 5 / 4) { stage.step(sound) }
+                val full = stage.image().count(::strong)
+                // O último acorde acaba perto de 1,5 s.
+                repeat(FPS * 5 / 4) { stage.step(sound) }
+                val left = stage.image().count(::strong)
+                println("Formas LIGHT: cor em $full pontos com o acorde e em $left um segundo depois dele")
+                assertTrue(left < full * 0.01, "Formas no claro: sobram $left pontos de pó, de $full do acorde")
+            }
+        }
+    }
+
     @Test
     fun `por mais forte que soe, a figura de Lissajous cabe na area livre`() {
         for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
@@ -371,6 +388,14 @@ class NoteEffectsTest {
     private fun densest(strip: BufferedImage) = (0..strip.height - 40 step 20).maxOf {
         strip.getSubimage(0, it, strip.width, 40).count(::strong)
     }
+
+    private fun song(id: String, role: Role, notes: List<Note>) = Song(
+        id = id,
+        title = id,
+        lengthTicks = 32 * Song.PPQ,
+        tempos = listOf(TempoMark(0, 120.0)),
+        tracks = listOf(Track(role, "synth-flute", notes)),
+    )
 
     /** Duas frases de um segundo e meio, com um e meio de silêncio entre elas. */
     private val phrases = Song(

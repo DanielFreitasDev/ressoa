@@ -658,6 +658,8 @@ class ShapesEffect : GlEffect {
         simulate.set("uRoom", across, tall)
         // O gabarito soprado se desfaz em um véu; uma nuvem cheia pareceria fuligem na placa clara.
         simulate.set("uBare", if (woken > 1f) 1f else if (s.theme.isDark) 0.30f else 0.12f)
+        // Na placa clara a limalha contrasta mais: o pó de muitas notas juntas viraria uma mancha.
+        simulate.set("uFade", if (s.theme.isDark) 1.3f else 4.2f)
         simulate.set("uGust", if (woken < 0.25f) (if (s.reduced) 0.5f else 1f) else 0f)
         simulate.set("uCoveredCount", space.coveredCount)
         simulate.set4("uCovered", 4, space.covered)
@@ -837,7 +839,7 @@ float leaving(vec3 side, vec3 at, float chance) {
 struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uAlive, uCoveredCount;
-uniform float uDt, uJolt, uHit, uGust, uBare;
+uniform float uDt, uJolt, uHit, uGust, uBare, uFade;
 uniform vec2 uRoom;         // meia largura e meia altura da área livre
 uniform vec4 uCovered[4];
 uniform vec4 uShock;        // de onde o bumbo saiu, há quanto tempo, força
@@ -936,14 +938,14 @@ void main() {
     if (fast > most) v.xyz *= most / fast;
     if (g.z > 0.0) {
       // Quem só pula no lugar mal aparece: senão, cada batida acenderia o leito inteiro.
-      g.w = max(abs(g.w), clamp(g.z * 5.0, 0.0, 1.0) * uBare);
+      g.w = max(abs(g.w) * exp(-uDt * mix(0.5, 1.5, nature) * (uFade - 1.0)), clamp(g.z * 5.0, 0.0, 1.0) * uBare);
       v.z -= 2.6 * uDt;
       v.xy *= exp(-uDt * 1.2);
       v.w = 0.0;
     } else {
       v.xy *= exp(-uDt * 11.0);
       v.w = -1.0;
-      g.w = abs(g.w) * exp(-uDt * mix(2.0, 5.5, nature));
+      g.w = abs(g.w) * exp(-uDt * mix(2.0, 5.5, nature) * uFade);
       if (rand(s) < uGust * uDt * 14.0) v.xyz = vec3((vec2(rand(s), rand(s)) - 0.5) * 1.5, 0.35 + 0.65 * rand(s));
       if (uNest.w > 0.0) g.xy += (nest(own) - g.xy) * (1.0 - exp(-uDt * mix(2.2, 5.0, nature3)));
       if (uJolt > 0.5 && rand(s) < uDt * 12.0) v.z = uJolt * (0.10 + 0.50 * rand(s) * nature3);
