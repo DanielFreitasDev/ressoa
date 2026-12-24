@@ -764,7 +764,7 @@
    "en": "In 1940 the Toccata opened Disney's Fantasia, in Leopold Stokowski's version for orchestra."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BachJS/BWV565/ToccataFugue/ToccataFugue.mid); conferida com KernScores (https://github.com/automata/ana-music/blob/master/corpus/classical/users/craig/classical/bach/organ/bwv0565.krn)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 192,
   "key": {
    "tonic": 4,
@@ -789,7 +789,7 @@
    "en": "In 1990 The Farm built All Together Now on the Canon's chord sequence: it was already near the dance floor."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/PachelbelJ/Canon_per_3_Violini_e_Basso/Canon_per_3_Violini_e_Basso-mids.zip); conferida com Wikipedia (https://fr.wikipedia.org/wiki/Canon_de_Pachelbel)",
-  "sourceLicense": "CC-BY-4.0",
+  "sourceLicense": "CC BY 4.0",
   "seconds": 195,
   "key": {
    "tonic": 0,
@@ -814,7 +814,7 @@
    "en": "The sonnet that goes with this movement describes hail cutting down the ears of wheat."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/VivaldiA/O8/summer/summer-mids.zip); conferida com KernScores/CCARH (https://raw.githubusercontent.com/shanahdt/corpus-studies-class/HEAD/data/humdrum_scores/Vivaldi/op8.seasons/op8n02c.krn)",
-  "sourceLicense": "CC-BY-SA-3.0",
+  "sourceLicense": "CC BY-SA 3.0",
   "seconds": 166,
   "key": {
    "tonic": 11,
@@ -839,7 +839,7 @@
    "en": "The Fifth had already gone disco in 1976: Walter Murphy's A Fifth of Beethoven reached No. 1 in the US."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O67/beethoven_fifth_op67/beethoven_fifth_op67.mid); conferida com Mutopia (https://www.mutopiaproject.org/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1.mid)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 195,
   "key": {
    "tonic": 0,
@@ -864,7 +864,7 @@
    "en": "In Taiwan, garbage trucks play Für Elise to announce that they are coming."
   },
   "source": "Mutopia (https://raw.githubusercontent.com/MutopiaProject/MutopiaProject/master/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly); conferida com Wikipedia (https://en.wikipedia.org/wiki/F%C3%BCr_Elise)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 212,
   "key": {
    "tonic": 9,
@@ -889,7 +889,7 @@
    "en": "In 1802 Beethoven dedicated the sonata to his pupil Giulietta Guicciardi and called it “almost a fantasy”."
   },
   "source": "GitHub DCMLab (https://raw.githubusercontent.com/DCMLab/beethoven_piano_sonatas/HEAD/MS3/14-1.mscx); conferida com GitHub craigsapp (https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/HEAD/kern/sonata14-1.krn)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 203,
   "key": {
    "tonic": 0,
@@ -914,7 +914,7 @@
    "en": "A hardstyle kick rings long enough to play notes: here it joins the Janissary band."
   },
   "source": "GitHub craigsapp/mozart-piano-sonatas (https://raw.githubusercontent.com/craigsapp/mozart-piano-sonatas/HEAD/kern/sonata11-3.krn); conferida com Mutopia (https://www.mutopiaproject.org/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurcaNotes.ly)",
-  "sourceLicense": "CC-BY-NC-SA-4.0",
+  "sourceLicense": "CC BY-NC-SA 4.0",
   "seconds": 173,
   "key": {
    "tonic": 0,
@@ -964,7 +964,7 @@
    "en": "Grieg said he could not bear to hear this piece, which to him reeked of cowpats."
   },
   "source": "Mutopia (https://www.mutopiaproject.org/ftp/GriegE/O46/Dans_l_antre_du_roi_de_la_montagne/Dans_l_antre_du_roi_de_la_montagne.mid); conferida com Wikipedia (https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King)",
-  "sourceLicense": "CC0-1.0",
+  "sourceLicense": "CC0 1.0",
   "seconds": 192,
   "key": {
    "tonic": 4,
@@ -992,7 +992,7 @@
    "en": "Most companies today dance the 1895 version by Petipa and Ivanov, not the original staging."
   },
   "source": "GitHub baobach/abc_search (https://raw.githubusercontent.com/baobach/abc_search/HEAD/database/abc/QmYn2QKJtcR4QysEtdVvZKNp6FZ6dKtV3PKJCdZQJHS7VQ.abc); conferida com Internet Archive (https://archive.org/details/31761034852855)",
-  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por mim",
+  "sourceLicense": "arranjo em domínio público (Langer, m. 1905); a transcrição vem do acervo baobach/abc_search (dados PDMX/MuseScore), sem licença conferida por este projeto",
   "seconds": 213,
   "key": {
    "tonic": 11,
@@ -1045,7 +1045,7 @@
    "en": "In the 1979 film Apocalypse Now, helicopters attack with the Ride playing on loudspeakers."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mid.tar.gz#mid/8/44/QmQtZmp1rcfVhrWJbtFZbxuBnJiga4P75d2jGRt99HLi8X.mid)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 203,
   "key": {
    "tonic": 4,
@@ -1095,7 +1095,7 @@
    "en": "Saint-Saëns slowed this galop right down to portray tortoises. The break in this version does the same."
   },
   "source": "PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/15/25/QmXimg3N725CEV233qDrFP8FDeri6NSd73rG94WN7T9jBG.mxl); conferida com PDMX (https://zenodo.org/records/15571083/files/mxl.tar.gz#mxl/16/40/QmYrSYVJNDkzpBAYT6ecUwVs8PiCXnaU8x448mdzEH87YP.mxl)",
-  "sourceLicense": "CC0-1.0 (conforme os metadados do PDMX)",
+  "sourceLicense": "CC0 1.0 (conforme os metadados do PDMX)",
   "seconds": 192,
   "key": {
    "tonic": 9,
@@ -1170,7 +1170,7 @@
    "en": "The original lyrics have no bells or Christmas: a swallow announces a year of plenty."
   },
   "source": "Wikipedia (https://en.wikipedia.org/w/index.php?title=Shchedryk_(song)&action=raw); conferida com GitHub jbfavre/lilypond-music (https://raw.githubusercontent.com/jbfavre/lilypond-music/master/Leontovych-Shchedryk.ly)",
-  "sourceLicense": "CC-BY-SA-4.0",
+  "sourceLicense": "CC BY-SA 4.0",
   "seconds": 179,
   "key": {
    "tonic": 4,
