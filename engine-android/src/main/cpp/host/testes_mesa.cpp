@@ -448,6 +448,69 @@ CASO("caixa pequena: o ouvido recebe harmônicos, e o visual continua com o grav
   CONFERE(erros == 0, "%zu amostras do visual diferentes da música", erros);
 }
 
+CASO("acerto feito em silêncio já vale inteiro na primeira nota") {
+  struct Acerto {
+    const char* nome;
+    std::function<void(Palco&)> manda;
+  };
+  const auto saida = [](OutputParam p, double v) { return [p, v](Palco& x) { x.saida(p, v); }; };
+  const std::vector<Acerto> acertos{
+      {"grave", saida(OutputParam::BassDb, 9)},
+      {"agudo", saida(OutputParam::TrebleDb, -9)},
+      {"filtro de DJ", saida(OutputParam::DjFilter, -0.5)},
+      {"corte da caixinha", saida(OutputParam::SpeakerLowHz, 150)},
+      {"harmônicos da caixinha", saida(OutputParam::BassHarmonics, 0.6)},
+      {"ponto da caixinha", saida(OutputParam::ShakeDb, 9)},
+      {"volume da música", saida(OutputParam::MusicGainDb, -20)},
+      {"modo infantil", [](Palco& x) { x.manda(Cmd::Kids, 1, 0.3); }},
+  };
+  auto s = partitura(1, 1920 * 4);
+  s.notes.push_back({0, 1920 * 4, 0, 60, 1.0f});
+  for (const auto& a : acertos) {
+    const auto toca = [&](double espera) {
+      Palco p;
+      p.notas->som[0] = Gerador::Som::Ruido;
+      p.motor->loadSong(Score::build(s));
+      p.grava(0.128);
+      a.manda(p);
+      if (espera > 0.0) p.grava(espera);
+      p.manda(Cmd::SongPlay);
+      return p.grava(0.5);
+    };
+    const auto certo = toca(1.024), agora = toca(0.0);
+    double maior = 0.0;
+    for (size_t i = 0; i < agora.l.size(); ++i) {
+      maior = std::max(maior, static_cast<double>(std::max(std::abs(agora.l[i] - certo.l[i]), std::abs(agora.r[i] - certo.r[i]))));
+    }
+    std::printf("  %s: diferença de até %.1f dBFS\n", a.nome, db(maior));
+    CONFERE(maior < 1.0e-5, "%s ainda estava entrando na primeira nota: %.1f dBFS", a.nome, db(maior));
+  }
+}
+
+CASO("a música já começa com os acertos dela: a primeira vez é igual à segunda") {
+  auto s = partitura(1, 1920);
+  s.master[static_cast<size_t>(MasterParam::MonoBass)] = 1.0f;
+  s.master[static_cast<size_t>(MasterParam::Glue)] = 1.0f;
+  s.master[static_cast<size_t>(MasterParam::GainDb)] = -12.0f;
+  s.tracks[0].fixed[static_cast<size_t>(Control::Pan)] = -1.0f;
+  s.notes.push_back({0, 960, 0, 36, 1.0f});
+  Palco p;
+  p.motor->loadSong(Score::build(s));
+  p.manda(Cmd::SongPlay);
+  const auto primeira = p.grava(1.024);
+  p.manda(Cmd::SongStop);
+  p.grava(4.096);
+  p.manda(Cmd::SongPlay);
+  const auto segunda = p.grava(1.024);
+  double maior = 0.0, pico = 0.0;
+  for (size_t i = 0; i < primeira.l.size(); ++i) {
+    maior = std::max(maior, static_cast<double>(std::max(std::abs(primeira.l[i] - segunda.l[i]), std::abs(primeira.r[i] - segunda.r[i]))));
+    pico = std::max(pico, static_cast<double>(std::abs(primeira.l[i])));
+  }
+  std::printf("  diferença de até %.1f dBFS, com pico em %.1f\n", db(maior), db(pico));
+  CONFERE(pico > 0.01 && maior < 1.0e-5, "a primeira nota saiu diferente: %.1f dBFS", db(maior));
+}
+
 CASO("arquivo do celular: pausar, pular e secar não estala, e a posição acompanha") {
   constexpr int kTaxa = 44100;
   auto f = std::make_shared<PcmSource>(kTaxa, 0.5f);

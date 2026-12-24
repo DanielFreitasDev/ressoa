@@ -32,6 +32,8 @@ class Mixer {
   const Channel& channel(int i) const { return channels_[static_cast<size_t>(i)]; }
   void setMaster(MasterParam param, float value);
   void setOutput(OutputParam param, float value);
+  // Leva os acertos da saída direto ao valor pedido. Só com tudo em silêncio: com som, seria um estalo.
+  void settleOutput();
   void setBeat(double seconds);  // quanto dura a semínima agora: prende o eco e a volta do abaixamento ao andamento
   void kick() { duck_.trigger(0); }
 
@@ -55,6 +57,7 @@ class Mixer {
 
  private:
   void retime();
+  void settleGain();
 
   struct Rack {
     Reverb reverb;
@@ -86,6 +89,7 @@ class Mixer {
   BassEnhancer harmonics_;
   double delayBeats_ = 0.75, beat_ = 0.5;
   float delaySeconds_ = 0.375f;
+  bool awake_ = false;  // a música soa, contando a cauda
   int faded_ = 1 << 24;
   float shakeHz_ = 60.0f, shakeDb_ = 0.0f;
 };

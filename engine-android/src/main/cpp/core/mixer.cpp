@@ -74,14 +74,18 @@ void Mixer::setMaster(MasterParam param, float value) {
     case MasterParam::MonoBass: monoBass_.setEnabled(value >= 0.5f); break;
     case MasterParam::GainDb:
       songDb_.set(static_cast<double>(within(value, -24.0f, 24.0f)));
-      // Com a música em silêncio não há o que suavizar, e a rampa comeria o ataque da primeira nota.
-      if (musicFaded()) {
-        songDb_.jump(songDb_.target());
-        musicGain_.jump(dbToGain(static_cast<float>(musicDb_.value() + songDb_.value())));
-      }
+      settleGain();
       break;
     case MasterParam::Count: break;
   }
+}
+
+// Com a música em silêncio não há o que suavizar, e a rampa comeria o ataque da primeira nota.
+void Mixer::settleGain() {
+  if (!musicFaded()) return;
+  musicDb_.jump(musicDb_.target());
+  songDb_.jump(songDb_.target());
+  musicGain_.jump(dbToGain(static_cast<float>(musicDb_.value() + songDb_.value())));
 }
 
 void Mixer::setOutput(OutputParam param, float value) {
@@ -92,7 +96,10 @@ void Mixer::setOutput(OutputParam param, float value) {
     case OutputParam::DjFilter: dj_.setPosition(value); break;
     case OutputParam::SpeakerLowHz: harmonics_.setLimitHz(value); break;
     case OutputParam::BassHarmonics: harmonics_.setAmount(value); break;
-    case OutputParam::MusicGainDb: musicDb_.set(static_cast<double>(within(value, -60.0f, 24.0f))); break;
+    case OutputParam::MusicGainDb:
+      musicDb_.set(static_cast<double>(within(value, -60.0f, 24.0f)));
+      settleGain();
+      break;
     case OutputParam::ShakeHz:
       shakeHz_ = value;
       tone_.setBand(EqBand::Bell1, shakeHz_, shakeDb_, kShakeQ);
@@ -103,6 +110,12 @@ void Mixer::setOutput(OutputParam param, float value) {
       break;
     case OutputParam::Count: break;
   }
+}
+
+void Mixer::settleOutput() {
+  tone_.clear();
+  dj_.clear();
+  harmonics_.clear();
 }
 
 void Mixer::setBeat(double seconds) {
@@ -164,6 +177,11 @@ void Mixer::process(Voices& voices, const Heard& heard, Bus out, int at, int n) 
   float peak = 0.0f;
   if (awake) {
     const Bus m = musicOut_.bus();
+    if (!awake_) {
+      // A cola que parou em um trecho forte voltaria ainda apertada por ele, e a primeira nota sairia fraca.
+      monoBass_.clear();
+      glue_.clear();
+    }
     music_.process(m, n);
     monoBass_.process(m, n);
     glue_.process(m, n);
@@ -174,6 +192,7 @@ void Mixer::process(Voices& voices, const Heard& heard, Bus out, int at, int n) 
       out.r[i] += m.r[i] * g;
     }
   }
+  awake_ = awake;
   faded_ = peak > kInaudible ? 0 : std::min(faded_ + n, 1 << 24);
 
   const MixBus liveBus = live_.bus(out);

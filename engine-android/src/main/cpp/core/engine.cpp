@@ -192,6 +192,12 @@ void Engine::apply(const Command& c) {
     case Cmd::Kids:
       kidsMix_.set(c.a != 0 ? 1.0 : 0.0);
       if (c.x > 0.0) kidsLevel_.set(std::min(c.x, 1.0));
+      if (quiet_ > 0) {
+        kidsMix_.jump(kidsMix_.target());
+        kidsLevel_.jump(kidsLevel_.target());
+        kidsFilter_ = {};
+        limiter_.setCeiling(Limiter::kCeiling * static_cast<float>(1.0 + (kidsLevel_.value() - 1.0) * kidsMix_.value()));
+      }
       break;
     case Cmd::Eco: eco_ = c.a != 0; break;
 
@@ -212,7 +218,11 @@ void Engine::apply(const Command& c) {
       else song_.setControl(c.a, static_cast<Control>(c.b), static_cast<float>(c.x));
       break;
     case Cmd::MasterControl: mixer_.setMaster(static_cast<MasterParam>(c.b), static_cast<float>(c.x)); break;
-    case Cmd::OutputControl: mixer_.setOutput(static_cast<OutputParam>(c.b), static_cast<float>(c.x)); break;
+    case Cmd::OutputControl:
+      mixer_.setOutput(static_cast<OutputParam>(c.b), static_cast<float>(c.x));
+      // Em silêncio não há o que suavizar: a primeira nota já sai com o acerto inteiro.
+      if (quiet_ > 0) mixer_.settleOutput();
+      break;
 
     case Cmd::LiveStart:
     case Cmd::LiveRelease:

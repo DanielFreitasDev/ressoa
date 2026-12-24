@@ -133,7 +133,7 @@ class Engine {
   std::array<Svf, 4> kidsFilter_{};
   SvfCoefs kidsA_, kidsB_;
   int64_t now_ = 0;
-  int quiet_ = 0;
+  int quiet_ = 1;  // há quantas amostras nada soa, e o motor nasce calado
   Snapshot shot_;
   BusBlock out_, toneDry_, plain_;
 
