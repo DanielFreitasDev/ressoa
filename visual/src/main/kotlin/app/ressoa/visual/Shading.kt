@@ -59,14 +59,16 @@ vec3 plateSurface(vec3 plate, vec3 tint, float dark, float drive, vec2 at, float
 }
 """
 
-    /** Troca de efeito: a matéria chega e vai embora grão por grão. */
+    /** Troca de efeito: a matéria chega e vai embora grão por grão, e a chapa não se mexe. */
     const val GRAINS = """
-// Dois números no ponto: quanto dele já chegou e quanto está perto da borda de um grão. `amount` de 0 (nada) a 1 (tudo).
-vec2 grainMask(vec2 px, float density, float amount) {
-  if (amount <= 0.0) return vec2(0.0);
-  if (amount >= 1.0) return vec2(1.0, 0.0);
+// O grão que cobre o ponto: quanto dele já chegou, quanto o ponto está perto da borda dele e a célula em que ele mora.
+// `amount` vai de 0 (nada chegou) a 1 (chegou tudo).
+vec4 grainAt(vec2 px, float density, float amount) {
+  if (amount <= 0.0) return vec4(0.0);
+  if (amount >= 1.0) return vec4(1.0, 0.0, 0.0, 0.0);
   vec2 q = px / (density * 2.1);
   vec2 cell = floor(q);
+  vec2 home = cell;
   float best = -9.0;
   for (int y = -1; y <= 1; ++y) {
     for (int x = -1; x <= 1; ++x) {
@@ -76,17 +78,25 @@ vec2 grainMask(vec2 px, float density, float amount) {
       // Manchas largas dão a ordem; o sorteio de cada grão quebra a borda delas.
       float order = 0.78 * (0.52 * turn + 0.48 * noise2(c / 34.0));
       float grown = clamp((amount - order) / 0.22, 0.0, 1.0);
-      best = max(best, grown * 1.32 - length(q - heart) - step(grown, 0.0) * 9.0);
+      float deep = grown * 1.32 - length(q - heart) - step(grown, 0.0) * 9.0;
+      if (deep > best) {
+        best = deep;
+        home = c;
+      }
     }
   }
   float inside = clamp(best * density * 2.1 + 0.5, 0.0, 1.0);
-  return vec2(inside, 1.0 - smoothstep(0.0, 0.42, best));
+  return vec4(inside, 1.0 - smoothstep(0.0, 0.42, best), home);
 }
-// De onde veio o grão que está neste ponto: ele ainda voa um pouco enquanto não assentou.
-vec2 grainDrift(vec2 px, float density, float amount) {
-  vec2 c = floor(px / (density * 2.1));
+// De quão longe vem o que o grão de `home` traz: ele ainda voa um pouco enquanto não assentou.
+vec2 grainDrift(vec2 home, float density, float amount) {
   float loose = 1.0 - amount;
-  return px + (vec2(hash21(c + 5.0), hash21(c + 43.0)) - vec2(0.5, 0.35)) * loose * loose * density * 26.0;
+  return (vec2(hash21(home + 5.0), hash21(home + 43.0)) - vec2(0.5, 0.35)) * loose * loose * density * 26.0;
+}
+// De 0, quando as duas cores são a mesma chapa, a 1, quando uma delas tem matéria.
+float matter(vec3 a, vec3 b) {
+  vec3 d = abs(a - b);
+  return smoothstep(0.03, 0.14, max(d.x, max(d.y, d.z)));
 }
 """
 }

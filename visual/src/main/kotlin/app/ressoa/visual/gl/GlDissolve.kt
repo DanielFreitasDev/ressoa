@@ -63,9 +63,15 @@ uniform float uDensity, uAmount;
 vec3 look(sampler2D image, vec2 px) { return texture(image, vec2(px.x, uSize.y - px.y) / uSize).rgb; }
 void main() {
   vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-  vec2 grain = grainMask(px, uDensity, uAmount);
+  vec4 grain = grainAt(px, uDensity, uAmount);
   vec3 c = look(uOld, px);
-  if (grain.x > 0.0) c = mix(c, look(uNew, grainDrift(px, uDensity, uAmount)) * (1.0 - 0.25 * grain.y), grain.x);
+  if (grain.x > 0.0) {
+    // Onde o grão não traz matéria vale a chapa daqui, com os riscos do metal no lugar.
+    vec3 here = look(uNew, px);
+    vec3 n = look(uNew, px + grainDrift(grain.zw, uDensity, uAmount));
+    n = mix(here, n, matter(n, here));
+    c = mix(c, n * (1.0 - 0.25 * grain.y * matter(n, c)), grain.x);
+  }
   oColor = vec4(c, 1.0);
 }
 """

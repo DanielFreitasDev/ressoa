@@ -68,11 +68,16 @@ float freeSpace(vec2 at) {
 """
 
     private const val DISSOLVED = """
+vec3 bare(vec2 px) { return plateSurface(uPlate, vec3(0.0), uDark, 0.0, toStage(px), brushedMetal(px, uStage.w) - 0.5, 0.0); }
 vec4 dissolved(vec2 px) {
   if (uDissolve >= 1.0) return vec4(toScreen(paint(px), px), 1.0);
-  vec2 grain = grainMask(px, uStage.w, uDissolve);
+  vec4 grain = grainAt(px, uStage.w, uDissolve);
   if (grain.x <= 0.0) return vec4(0.0);
-  vec3 c = paint(grainDrift(px, uStage.w, uDissolve)) * (1.0 - 0.45 * grain.y);
+  // O grão traz a matéria de onde veio. A chapa é a daqui, senão os riscos do metal sairiam do lugar.
+  vec2 from = px + grainDrift(grain.zw, uStage.w, uDissolve);
+  vec3 plate = bare(px);
+  vec3 c = max(paint(from) - bare(from) + plate, vec3(0.0));
+  c *= 1.0 - 0.45 * grain.y * matter(toScreen(c, px), toScreen(plate, px));
   return vec4(toScreen(c, px) * grain.x, grain.x);
 }
 """
