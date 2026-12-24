@@ -18,7 +18,25 @@ class Caption(val x: Int, val y: Int, val width: Int, val height: Int, val alpha
 internal fun videoEffect(id: EffectId): GlEffect =
     if (Effects.isShader(id)) ShaderPicture(Effects.createShader(id)) else Effects.createGl(id)
 
-/** Um quadro do vídeo: a cena na tela inteira e o letreiro no canto, de que a matéria desvia. */
+/** O palco do vídeo: a figura acaba acima do letreiro, e a matéria solta desvia dele. */
+internal fun videoStage(look: VideoLook, width: Int, caption: Caption) = StageSettings().apply {
+    theme = look.theme
+    reduced = look.reduced
+    density = width / PHONE_WIDTH
+    val room = 12 * density
+    focus[2] = width.toFloat()
+    focus[3] = caption.y - room
+    covered[0][0] = caption.x - room
+    covered[0][1] = caption.y - room
+    covered[0][2] = caption.x + caption.width + room
+    covered[0][3] = caption.y + caption.height + room
+    coveredCount = 1
+}
+
+/** Largura de um celular comum, em dp: o grão do vídeo fica do tamanho do grão da tela. */
+private const val PHONE_WIDTH = 384f
+
+/** Um quadro do vídeo: a cena e, embaixo dela, o letreiro. */
 class VideoPicture(
     private val gl: Gl,
     engine: AudioEngine,
@@ -30,17 +48,7 @@ class VideoPicture(
     private val probe = SoundProbe(engine)
     private val scene = VideoScene(gl, look.effect, width, height)
     private var drawn = 0L
-    private val settings = StageSettings().apply {
-        theme = look.theme
-        reduced = look.reduced
-        density = width / PHONE_WIDTH
-        val room = 12 * density
-        covered[0][0] = caption.x - room
-        covered[0][1] = caption.y - room
-        covered[0][2] = caption.x + caption.width + room
-        covered[0][3] = caption.y + caption.height + room
-        coveredCount = 1
-    }
+    private val settings = videoStage(look, width, caption)
     private val screen = FullScreen(gl)
     private val stamp = GlProgram.draw(gl, FullScreen.VERTEX, STAMP)
     private val letters = gl.genTexture()
@@ -82,9 +90,6 @@ class VideoPicture(
     }
 
     private companion object {
-        /** Largura de um celular comum, em dp: o grão do vídeo fica do tamanho do grão da tela. */
-        const val PHONE_WIDTH = 384f
-
         const val STAMP = """
 in vec2 vUv;
 out vec4 oColor;

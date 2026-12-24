@@ -8,6 +8,7 @@ import app.ressoa.visual.GlEffect
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.SoundProbe
 import app.ressoa.visual.StageSettings
+import app.ressoa.visual.StageSpace
 import app.ressoa.visual.gl.Gl
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -16,6 +17,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.lang.reflect.Proxy
+import java.nio.ByteBuffer
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -82,6 +84,15 @@ class VideoSceneTest {
         }
         runBlocking { exporter(codecs).write(song, ShareFormat.VIDEO, look, folder.newFile(), clip) {} }
         changes.removeIf { it == 0 }
+    }
+
+    @Test
+    fun `a figura acaba acima do letreiro`() {
+        val caption = Caption(x = 72, y = 1596, width = 350, height = 104, alpha = ByteBuffer.allocate(0))
+        val space = StageSpace()
+        space.fit(videoStage(VideoLook(), VIDEO_WIDTH, caption), VIDEO_WIDTH, VIDEO_HEIGHT, bleeds = false)
+        assertTrue(space.bottom < caption.y, "a figura desce até ${space.bottom}, e o letreiro começa em ${caption.y}")
+        assertEquals(VIDEO_WIDTH.toFloat(), space.right - space.left)
     }
 
     @Test
