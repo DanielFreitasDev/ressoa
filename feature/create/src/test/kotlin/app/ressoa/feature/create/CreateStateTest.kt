@@ -112,18 +112,27 @@ class CreateStateTest {
     }
 
     @Test
-    fun `o volume mexido enquanto a musica e refeita entra na nova`() {
+    fun `o volume mexido em qualquer passo da escrita entra na musica nova`() {
         app.enter()
-        val before = compose("samba")
+        compose("samba")
         state.lock(Layer.MELODY, true)
-        state.recompose()
-        // A escrita só volta para cá quando a linha principal anda: a mudança cai sempre no meio dela.
-        state.setGain(Layer.MELODY, -20f)
-        state.gainDone(Layer.MELODY)
-        waitFor("refazer") { state.song?.id != before.id }
-        app.ready()
-        assertEquals(-20f, app.song.gain(Layer.MELODY), 0.01f)
-        assertEquals(before.layer(Layer.MELODY).map { it.notes }, app.song.layer(Layer.MELODY).map { it.notes })
+        var steps = 0
+        do {
+            val before = app.song
+            val stored = app.stored()
+            state.recompose()
+            val inside = app.walk(steps) { state.writing != null }
+            val gain = -10f - steps
+            state.setGain(Layer.MELODY, gain)
+            state.gainDone(Layer.MELODY)
+            waitFor("refazer") { state.song?.id != before.id }
+            app.ready()
+            assertEquals(gain, app.song.gain(Layer.MELODY), 0.01f, "mexido depois de $steps passos")
+            assertEquals(before.layer(Layer.MELODY).map { it.notes }, app.song.layer(Layer.MELODY).map { it.notes })
+            assertEquals(stored + app.song.id, app.stored(), "a versão abandonada ficou no disco")
+            steps++
+        } while (inside)
+        assertTrue(steps > 2, "a escrita tem pelo menos a composição e a ida ao disco: $steps")
     }
 
     @Test

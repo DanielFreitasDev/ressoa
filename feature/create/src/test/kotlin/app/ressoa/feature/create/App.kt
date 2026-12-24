@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -67,6 +68,24 @@ class App(seed: Int = 7) {
         val id = await { timbres.save(name, SavedTimbre.DESIGN, design.toJson()) }
         waitFor("o timbre chegar à tela") { state.mine.value.orEmpty().any { it.id == id } }
         return id
+    }
+
+    /** As músicas no disco, guardadas pela pessoa ou não. */
+    fun stored(): Set<String> = await { songs.observeSongs().first() + songs.observeDrafts().first() }.mapTo(HashSet()) { it.id }
+
+    /** Anda [steps] tarefas da linha principal, uma por vez, enquanto [going]. Falso se acabou antes. */
+    fun walk(steps: Int, going: () -> Boolean): Boolean {
+        val main = ShadowLooper.shadowMainLooper()
+        repeat(steps) {
+            val limit = System.nanoTime() + 30_000_000_000
+            while (going() && main.isIdle) {
+                assertTrue(System.nanoTime() < limit, "a linha principal não recebeu mais nada")
+                Thread.sleep(1)
+            }
+            if (!going()) return false
+            main.runOneTask()
+        }
+        return going()
     }
 
     /** O prazo do autossalvamento, com folga. O relógio dele é o de verdade. */

@@ -33,6 +33,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Em trecho cheio, um sólido de Formas sumia de repente](docs/learning/bug-solido-que-sumia.md): atenda primeiro quem já tem lugar.
 - [O som neutro ficava no lugar do timbre da pessoa](docs/learning/bug-som-velho-no-banco.md): quem monta fora da trava confere antes de guardar.
 - [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
+- [O volume mexido enquanto a música ia ao disco se perdia](docs/learning/bug-volume-perdido-ao-guardar.md): depois de suspender, confira de novo.
 
 ## Som e música
 

@@ -225,8 +225,8 @@ class CreateState(
                 }
             } ?: return@work
             // Um volume, um timbre ou um cadeado mudou nesse meio-tempo: a escrita recomeça do que a pessoa quer agora.
-            if (deck.state.value.original !== base || locked != kept) continue
-            keep(song, recipe.copy(seed = seed))
+            val wanted = { deck.state.value.original === base && locked == kept }
+            if (!wanted() || !keep(song, recipe.copy(seed = seed), wanted)) continue
             if (base.tracks.any { it.role in roles }) deck.replace(song) else deck.open(song)
             return@work
         }
@@ -272,12 +272,20 @@ class CreateState(
         }
     }
 
-    /** Guarda a música e o pedido no disco antes de ela virar a aberta: o app pode morrer a qualquer momento. */
-    private suspend fun keep(song: Song, recipe: Recipe) {
+    /**
+     * Guarda a música e o pedido no disco antes de ela virar a aberta: o app pode morrer a qualquer momento. Se durante a ida ao disco ela
+     * deixou de ser [wanted], desfaz e devolve falso.
+     */
+    private suspend fun keep(song: Song, recipe: Recipe, wanted: () -> Boolean = { true }): Boolean {
         data.songs.autosave(song, SongOrigin.COMPOSED, recipe)
         data.songs.flush()
+        if (!wanted()) {
+            data.songs.discardDraft(song.id)
+            return false
+        }
         recipes[song.id] = recipe
         push(song.id)
+        return true
     }
 
     private fun push(id: String) {
