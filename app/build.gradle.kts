@@ -106,6 +106,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.process)
     implementation(libs.navigation3.runtime)
+    implementation(libs.navigationevent.compose)
     implementation(libs.coroutines.android)
     implementation(libs.serialization.json)
     implementation(libs.media3.session)

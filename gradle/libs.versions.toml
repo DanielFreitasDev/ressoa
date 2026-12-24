@@ -7,6 +7,7 @@ serialization = "1.13.0"
 composeBom = "2026.12.00"
 material3 = "1.5.0"
 navigation3 = "1.2.2"
+navigationevent = "1.1.1"
 lifecycle = "2.11.1"
 activity = "1.13.1"
 core = "1.20.0"
@@ -59,6 +60,7 @@ splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "spla
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 
 media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
 media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }

@@ -116,13 +116,12 @@ class ScreensTest {
 
     @Test
     fun `em qualquer quadro da volta comeca outra volta`() {
-        // Falta o caso de zero: dois gestos presos na mesma fila ainda contam como um só (pendência em PROGRESSO.md).
-        for (wait in 16L..480L step 16) {
+        for (wait in 0L..480L step 16) {
             show("B", "C")
             settle()
             pull(0.4f)
             release()
-            compose.mainClock.pass(wait)
+            if (wait > 0) compose.mainClock.pass(wait)
             pull(0.4f)
             release()
             settle()
