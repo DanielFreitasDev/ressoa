@@ -346,7 +346,7 @@ class LissajousEffect : GlEffect {
         simulate.set("uForce", energy, if (asleep) 0f else unrest, punch * if (s.reduced) 0.3f else 1f, burst)
         simulate.set("uThick", if (asleep) RESTING_THICK else thick)
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         // Só anda quem pode aparecer nesta qualidade; ao nascer, todos ganham lugar.
@@ -469,7 +469,7 @@ uniform vec3 uTurns, uReach, uTouch;
 uniform vec4 uMove;   // fase, correnteza, balanço, agitação
 uniform vec4 uForce;  // som, inquietação, bumbo, estouro
 uniform vec4 uShape;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 const float TAU = 6.2831853;
 const float FLOOR = -0.62;
 

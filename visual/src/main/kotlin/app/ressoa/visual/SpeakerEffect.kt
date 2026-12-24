@@ -394,7 +394,7 @@ class SpeakerEffect : GlEffect {
         simulate.set("uTilt", cos(tilt), sin(tilt))
         simulate.set("uFit", fit)
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", space.x(s.touchX) / fit, space.y(s.touchY) / fit / cos(tilt), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         gl.dispatchCompute(GRAINS / GROUP, 1, 1)
@@ -447,7 +447,7 @@ class SpeakerEffect : GlEffect {
         grains.set("uEnergy", energy)
         grains.set("uFit", fit)
         grains.set("uCoveredCount", space.coveredCount)
-        grains.set4("uCovered", 4, space.covered)
+        grains.set4("uCovered", StageSettings.COVERS, space.covered)
         gl.bindVertexArray(grainArray)
         val used = (GRAINS * max(0.4f, s.quality)).toInt()
         grains.set("uShadow", 1f)
@@ -618,7 +618,7 @@ uniform int uFrame, uReset, uCoveredCount;
 uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming, uTidy;
 uniform vec4 uRings, uShares;
 uniform vec2 uPush, uTilt;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec3 uTouch;
 const float G = 2.7;
 
@@ -899,7 +899,7 @@ uniform vec3 uResting, uAwake;
 uniform vec4 uShares;
 uniform float uScale, uPush, uGrain, uDark, uEnergy, uFit;
 uniform int uCoveredCount;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 out vec3 vColor;
 out float vAlpha;
 

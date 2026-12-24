@@ -45,7 +45,7 @@ uniform vec3 uPlate;             // cores do tema, em luz linear
 uniform vec3 uGrain;
 uniform vec3 uGrainResting;
 uniform vec4 uCalm;              // maior área coberta, em pixels
-uniform vec4 uCovered[4];        // áreas cobertas, em unidades do palco
+uniform vec4 uCovered[${StageSettings.COVERS}];        // áreas cobertas, em unidades do palco
 uniform float uCoveredCount;
 uniform vec3 uTouch;             // dedo, em unidades do palco, e força
 uniform float uDissolve;         // 1 fora das trocas de efeito
@@ -56,7 +56,7 @@ vec2 toStage(vec2 px) { return (px - uStage.xy) / uStage.z; }
 // Distância até a área coberta mais próxima, em unidades do palco. Negativa é dentro dela.
 float freeSpace(vec2 at) {
   float d = 20.0;
-  for (int i = 0; i < 4; ++i) {
+  for (int i = 0; i < ${StageSettings.COVERS}; ++i) {
     if (float(i) < uCoveredCount) {
       vec4 a = uCovered[i];
       vec2 q = abs(at - (a.xy + a.zw) * 0.5) - (a.zw - a.xy) * 0.5;

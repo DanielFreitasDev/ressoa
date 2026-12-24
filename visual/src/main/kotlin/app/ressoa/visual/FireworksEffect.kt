@@ -949,7 +949,7 @@ class FireworksEffect : GlEffect {
         shells.set("uResting", s.theme.grainRestingColor)
         shells.set("uAwake", s.theme.grainColor)
         shells.set("uCoveredCount", space.coveredCount)
-        shells.set4("uCovered", 4, space.covered)
+        shells.set4("uCovered", StageSettings.COVERS, space.covered)
         shells.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         for (b in bursts) {
             if (b.kind == Kind.NONE) continue
@@ -1079,7 +1079,7 @@ uniform vec4 uShape;  // seno, triângulo, quadrada, serra
 uniform vec4 uLook;   // tipo, calor da cor, vida, distância
 uniform vec4 uRise;   // de onde saiu, tempo de voo, até onde subiu
 uniform vec4 uTint;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform int uCoveredCount;
 uniform float uGrain, uDark;
 out vec3 vColor;

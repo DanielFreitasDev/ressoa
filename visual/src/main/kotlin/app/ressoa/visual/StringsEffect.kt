@@ -318,7 +318,7 @@ class StringsEffect : GlEffect {
         // Areia não gruda em aço; limalha, sim: no claro a corda é um ímã, e o que ela solta volta logo.
         simulate.set("uCling", if (s.theme.isDark) 0f else 1f)
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         for (i in 0 until WIRES) {
@@ -647,7 +647,7 @@ void main() {
 struct Grain { vec4 place; vec4 speed; };
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uCoveredCount;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec4 uWas;  // a corda no quadro anterior: meio comprimento, lugar entre as outras, 1 se deitada e a distância até a vizinha
 uniform float uDt, uEnergy, uGap, uJolt, uCling;
 uniform vec3 uTouch;

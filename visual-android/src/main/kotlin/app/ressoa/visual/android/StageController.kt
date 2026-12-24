@@ -41,7 +41,7 @@ data class StageRequest(
     val density: Float = 3f,
     /** Parte livre da tela, onde o desenho se centraliza. */
     val focus: Rect? = null,
-    /** Áreas com texto, de que a matéria desvia. */
+    /** Áreas com texto, de que a matéria desvia, da maior para a menor. Os efeitos aceitam até [StageSettings.COVERS]. */
     val covered: List<Rect> = emptyList(),
     /** Frequência da figura de antes do primeiro som. Zero enquanto o app não leu a da última vez: a placa espera sem areia. */
     val idleHz: Double = 0.0,
@@ -57,8 +57,8 @@ data class StageRequest(
         settings.reduced = reduced
         settings.density = density
         copy(focus, settings.focus)
-        settings.coveredCount = covered.size
-        covered.forEachIndexed { i, rect -> copy(rect, settings.covered[i]) }
+        settings.coveredCount = minOf(covered.size, StageSettings.COVERS)
+        for (i in 0 until settings.coveredCount) copy(covered[i], settings.covered[i])
         settings.touchX = touchX
         settings.touchY = touchY
         settings.touchForce = touchForce
@@ -141,10 +141,10 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     internal fun cover(key: Any, bounds: Rect?) {
         if (bounds == null || bounds.isEmpty) covers.remove(key) else covers[key] = bounds
-        // O shader aceita quatro. O que já está dentro de outra, como o painel atrás de uma folha aberta, não ocupa vaga.
+        // O que já está dentro de outra, como o painel atrás de uma folha aberta, não ocupa vaga nos efeitos.
         val all = covers.values.distinct()
         val open = all.filter { r -> all.none { it != r && it.holds(r) } }
-        update { r -> r.copy(covered = open.sortedByDescending { it.width * it.height }.take(MAX_COVERED)) }
+        update { r -> r.copy(covered = open.sortedByDescending { it.width * it.height }) }
     }
 
     private fun Rect.holds(o: Rect) = left <= o.left && top <= o.top && right >= o.right && bottom >= o.bottom
@@ -153,10 +153,6 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         focuses.remove(key)
         if (bounds != null && !bounds.isEmpty) focuses[key] = bounds
         update { it.copy(focus = focuses.values.lastOrNull()) }
-    }
-
-    private companion object {
-        const val MAX_COVERED = 4
     }
 }
 
@@ -196,12 +192,13 @@ fun Modifier.stageClear(stage: StageController?, vararg upTo: StageEdge, margin:
 }
 
 /**
- * Área limpa em volta de algo que muda de largura sem novo layout, como o número de Hz: a areia corre rente a ele. Encosta na
- * borda esquerda da janela.
+ * Área limpa em volta de algo que muda de largura sem novo layout, como o número de Hz: a areia corre rente a ele. Encosta na borda da
+ * janela que estiver perto. Com o palco de um lado, como no celular deitado, não o atravessa.
  */
 @Stable
 class StageIsland internal constructor(private val stage: StageController?, private val margin: Float) {
     private var place = Rect.Zero
+    private var window = 0f
     private var width = 0f
 
     fun resize(width: Float) {
@@ -209,8 +206,9 @@ class StageIsland internal constructor(private val stage: StageController?, priv
         publish()
     }
 
-    internal fun place(bounds: Rect) {
+    internal fun place(bounds: Rect, window: Float) {
         place = bounds
+        this.window = window
         publish()
     }
 
@@ -218,7 +216,15 @@ class StageIsland internal constructor(private val stage: StageController?, priv
 
     private fun publish() {
         if (place.isEmpty || width <= 0f) return
-        stage?.cover(this, Rect(0f, place.top - margin / 2, place.left + width + margin, place.bottom + margin))
+        val near = margin * 3
+        val end = place.left + width + margin
+        stage?.cover(
+            this,
+            Rect(
+                if (place.left <= near) 0f else place.left - margin, place.top - margin / 2,
+                if (end >= window - near) window else end, place.bottom + margin,
+            ),
+        )
     }
 }
 
@@ -231,4 +237,5 @@ fun rememberStageIsland(margin: Dp = 10.dp): StageIsland {
     return island
 }
 
-fun Modifier.stageIsland(island: StageIsland): Modifier = onGloballyPositioned { island.place(it.boundsInWindow()) }
+fun Modifier.stageIsland(island: StageIsland): Modifier =
+    onGloballyPositioned { island.place(it.boundsInWindow(), it.findRootCoordinates().size.width.toFloat()) }

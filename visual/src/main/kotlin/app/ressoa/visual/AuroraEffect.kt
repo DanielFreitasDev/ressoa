@@ -330,7 +330,7 @@ class AuroraEffect : GlEffect {
         p.set4("uRays", RAYS, rays)
         p.set4("uRayTints", RAYS, rayTints)
         p.set("uCoveredCount", space.coveredCount)
-        p.set4("uCovered", 4, space.covered)
+        p.set4("uCovered", StageSettings.COVERS, space.covered)
         // O véu só acaba do lado em que o palco acaba antes da tela, como no painel do telefone deitado.
         val leftEnd = if (space.left > 1f) space.x(space.left) else -99f
         val rightEnd = if (space.right < width - 1f) space.x(space.right) else 99f
@@ -472,7 +472,7 @@ vec4 onScreen(vec2 at) {
         /** Quanto do véu se vê em `at`: ele se desfaz a `high` do texto de cima; do painel, embaixo, o chão pode chegar perto. */
         const val CLEAR = """
 uniform int uCoveredCount;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec2 uEnds;
 float clearAt(vec2 at, float high) {
   float room = smoothstep(0.0, 0.34, min(at.x - uEnds.x, uEnds.y - at.x));

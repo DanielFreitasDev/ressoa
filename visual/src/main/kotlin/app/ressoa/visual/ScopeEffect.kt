@@ -390,7 +390,7 @@ class ScopeEffect : GlEffect {
         simulate.set("uMin", space.x(0f), space.y(0f))
         simulate.set("uMax", space.x(width.toFloat()), space.y(height.toFloat()))
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 1, pathBuffer)
@@ -518,7 +518,7 @@ layout(std430, binding = 1) readonly buffer Path { vec4 path[]; };  // x, y, des
 uniform int uFrame, uReset, uCoveredCount, uThreads, uCalm;
 uniform float uDt, uDrive, uEnergy, uTurns, uShed, uDark;
 uniform vec2 uMin, uMax, uEnds;  // uEnds: onde o cordão precisa ter acabado, dos dois lados
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec3 uTouch;
 const int POINTS = 512;
 const uint CORD = 45056u;

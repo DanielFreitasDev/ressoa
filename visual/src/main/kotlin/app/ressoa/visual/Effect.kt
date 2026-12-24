@@ -35,13 +35,18 @@ class StageSettings {
     val focus = FloatArray(4)
 
     /** Áreas cobertas por texto, em pixels (esquerda, topo, direita, base): a matéria desvia delas. */
-    val covered = Array(4) { FloatArray(4) }
+    val covered = Array(COVERS) { FloatArray(4) }
     var coveredCount: Int = 0
 
     /** Toque no palco: posição em pixels e força. Força zero é ninguém tocando. */
     var touchX: Float = 0f
     var touchY: Float = 0f
     var touchForce: Float = 0f
+
+    companion object {
+        /** Quantas áreas cobertas cabem. Um tablet chega a cinco: o nome, os atalhos, a barra das áreas, o número e o painel. */
+        const val COVERS = 6
+    }
 }
 
 /** Efeito desenhado em OpenGL ES. Todos os métodos rodam na mesma thread, dona do contexto. */

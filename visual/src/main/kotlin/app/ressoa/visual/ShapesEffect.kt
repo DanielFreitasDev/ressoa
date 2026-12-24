@@ -730,7 +730,7 @@ class ShapesEffect : GlEffect {
         simulate.set("uFade", if (s.theme.isDark) 1.3f else 4.2f)
         simulate.set("uGust", if (woken < 0.25f) (if (s.reduced) 0.5f else 1f) else 0f)
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         for ((i, k) in solids.withIndex()) {
@@ -918,7 +918,7 @@ layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform int uFrame, uReset, uFirst, uAlive, uCoveredCount;
 uniform float uDt, uJolt, uHit, uGust, uBare, uFade;
 uniform vec2 uRoom;         // meia largura e meia altura da área livre
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec4 uShock;        // de onde o bumbo saiu, há quanto tempo, força
 uniform vec4 uBall;         // raio, quanto já se juntou, estouro, quanto treme
 uniform vec4 uBallTurn[3];

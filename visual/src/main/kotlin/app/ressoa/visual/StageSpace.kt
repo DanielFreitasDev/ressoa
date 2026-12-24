@@ -31,10 +31,10 @@ class StageSpace {
         private set
 
     /** Áreas cobertas em unidades do palco. A que encosta na borda da tela continua para fora: a matéria só sai pelo palco. */
-    val covered = FloatArray(16)
+    val covered = FloatArray(StageSettings.COVERS * 4)
     var coveredCount = 0
         private set
-    private val joined = Array(4) { FloatArray(4) }
+    private val joined = Array(StageSettings.COVERS) { FloatArray(4) }
 
     /** A maior área coberta, em pixels, onde o fundo fica mais calmo. Sem nenhuma, fica bem fora da tela. */
     val calm = FloatArray(4)

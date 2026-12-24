@@ -455,7 +455,7 @@ internal class StarSky(private val gl: Gl) {
         chart.set("uDark", dark)
         chart.set("uLine", s.theme.grainRestingColor)
         chart.set("uCoveredCount", space.coveredCount)
-        chart.set4("uCovered", 4, space.covered)
+        chart.set4("uCovered", StageSettings.COVERS, space.covered)
         screen.draw()
 
         grains.use()
@@ -491,7 +491,7 @@ internal class StarSky(private val gl: Gl) {
         grains.set4("uRuns", RUNS, runs)
         grains.set4("uRunTints", RUNS, runTints)
         grains.set("uCoveredCount", space.coveredCount)
-        grains.set4("uCovered", 4, space.covered)
+        grains.set4("uCovered", StageSettings.COVERS, space.covered)
         grains.set("uEdge", space.x(space.left), space.y(space.top), space.x(space.right), space.y(space.bottom))
         grains.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindVertexArray(array)
@@ -589,7 +589,7 @@ uniform vec2 uSize;
 uniform vec3 uStage, uLine;
 uniform float uDensity, uDark;
 uniform int uCoveredCount;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 // Um sulco de um terço de dp: a borda de baixo pega a luz.
 vec2 groove(float d) {
   float w = 0.32 * uDensity;
@@ -643,7 +643,7 @@ uniform vec4 uBands[18];
 uniform vec4 uWays[6];
 uniform vec4 uRuns[6];   // quanto já correu, força
 uniform vec4 uRunTints[6];
-uniform vec4 uCovered[4], uEdge;  // áreas com texto | esquerda, alto, direita e baixo do palco
+uniform vec4 uCovered[${StageSettings.COVERS}], uEdge;  // áreas com texto | esquerda, alto, direita e baixo do palco
 out vec3 vColor;
 out float vAlpha;
 void hide() { gl_Position = vec4(3.0); gl_PointSize = 1.0; vColor = vec3(0.0); vAlpha = 0.0; vShape = vec4(0.0, 1.0, 1.0, 0.0); }

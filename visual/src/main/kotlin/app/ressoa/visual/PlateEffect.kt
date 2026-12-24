@@ -64,7 +64,7 @@ class PlateEffect : GlEffect {
     private var reach = 0f
 
     /** O palco como estava no último quadro: centro, unidade e áreas cobertas. */
-    private val layout = FloatArray(4 + 16)
+    private val layout = FloatArray(4 + StageSettings.COVERS * 4)
 
     /** A areia não está no lugar dela: a superfície é nova, ou a área livre mudou e a chapa não tremeu o bastante para arrumá-la. */
     private var astray = true
@@ -261,7 +261,7 @@ class PlateEffect : GlEffect {
         simulate.set("uMin", -cx / unit, -cy / unit)
         simulate.set("uMax", (width - cx) / unit, (height - cy) / unit)
         simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", 4, space.covered)
+        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
         simulate.set("uTouch", (s.touchX - cx) / unit, (s.touchY - cy) / unit, s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, buffer)
         gl.dispatchCompute(used / GROUP, 1, 1)
@@ -383,7 +383,7 @@ uniform int uCount, uFrame, uLay, uCoveredCount;
 uniform float uDt, uDrive, uJolt, uRush, uLaunch, uNoise, uHalfWave, uNextHalf, uUnit, uGrain, uTidy, uStick;
 uniform vec3 uHop;  // por onde a nota nova passa neste passo, de quanto até quanto, e até onde os grãos saltam
 uniform vec2 uMin, uMax;
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[${StageSettings.COVERS}];
 uniform vec3 uTouch;
 
 // Quanto o grão ainda precisa andar para sair de perto do texto. Cada um tem a sua distância: a linha que chega ali vai perdendo grãos até
