@@ -6,9 +6,13 @@ import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class RiverTest {
     private val frame = SoundFrame().apply { fromFile = true }
@@ -85,5 +89,39 @@ class RiverTest {
         val timeline = RiverEffect.Timeline(SongCompiler.compile(song).score)
         assertEquals(listOf(2, 3, 1, 0, 0), timeline.joined.toList())
         assertEquals(0.5, timeline.next[0], 0.01)
+    }
+
+    @Test
+    fun `nenhuma nota sai do rio enquanto soa, em musica nenhuma`() {
+        val lists = setOf("catalogo.json", "eletronica.json", "volumes.json")
+        val files = File("../songs/src/main/assets/songs").listFiles { file -> file.name !in lists }!!
+        val lost = files.mapNotNull { file ->
+            val timeline = RiverEffect.Timeline(SongCompiler.compile(Song.decode(file.readText())).score)
+            val farthest = farthestSounding(timeline)
+            if (farthest > 1.02f) "${file.nameWithoutExtension} %.2f".format(farthest) else null
+        }
+        assertTrue(files.size > 150, "só ${files.size} músicas")
+        assertTrue(lost.isEmpty(), "${lost.size} de ${files.size} músicas com nota fora das margens: $lost")
+    }
+
+    /** A maior distância do meio do rio a que uma nota chega soando, com a música tocada do começo ao fim: 1 é a margem. */
+    private fun farthestSounding(t: RiverEffect.Timeline): Float {
+        val banks = RiverEffect.Banks(t)
+        val score = t.score
+        val step = 0.05
+        var farthest = 0f
+        var time = 0.0
+        val length = t.end.max()
+        while (time < length) {
+            banks.follow(time, 0, step.toFloat())
+            var i = score.firstFrom(t.tick(time) - score.longest)
+            while (i < score.size && t.start[i] <= time) {
+                val sounds = t.end[i] >= time && score.role(i) != Role.DRUMS
+                if (sounds) farthest = max(farthest, abs(banks.place(score.pitch[i], score.role(i))))
+                i++
+            }
+            time += step
+        }
+        return farthest
     }
 }

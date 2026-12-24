@@ -81,9 +81,8 @@ class RiverEffect : GlEffect {
     private var high = 84f
     private var line = 0f
 
-    /** Trecho das raias em uso por estes segundos, que se abre até as margens, e a largura das margens da bateria. */
-    private var leftmost = -1f
-    private var rightmost = 1f
+    /** O trecho das raias em uso por estes segundos e a largura das margens da bateria. */
+    private var banks: Banks? = null
     private var bank = BANK
     private var energy = 0f
     private var quiet = 0f
@@ -176,12 +175,12 @@ class RiverEffect : GlEffect {
             timeline = Timeline(score)
             low = timeline!!.low
             high = timeline!!.high
-            spread(frame, score, 1f)
+            banks = Banks(timeline!!)
         }
         upstream = score != null
         // Sem bateria as margens não têm o que fazer.
         bank = if (score == null || Role.DRUMS in score.roles) BANK else BANK * 0.8f
-        if (score != null) spread(frame, score, 1f - exp(-dt / 1.4f))
+        if (score != null) banks!!.follow(timeline!!.seconds(frame.tick), frame.mutedTracks, dt)
         val room = (space.bottom - space.top) / space.unit
         val to = space.y(space.top) + room * if (upstream) 0.70f else 0.80f
         line = if (fresh) to else line + (to - line) * (1f - exp(-dt / 0.3f))
@@ -201,31 +200,7 @@ class RiverEffect : GlEffect {
     }
 
     /** Lugar de uma nota da partitura. */
-    private fun lane(pitch: Int, role: Role): Float {
-        val at = (timeline!!.lane(pitch, role) - leftmost) / (rightmost - leftmost)
-        return (at * 2f - 1f) * (reach() - bank)
-    }
-
-    /** Poucas notas também ocupam o rio inteiro: as raias se abrem devagar até as notas dos próximos segundos tocarem as margens. */
-    private fun spread(frame: SoundFrame, score: SongScore, ease: Float) {
-        val t = timeline!!
-        val time = t.seconds(frame.tick)
-        var from = 1f
-        var to = -1f
-        var i = score.firstFrom(t.tick(time - LIFE))
-        while (i < score.size && t.start[i] < time + AHEAD) {
-            val note = i++
-            val role = score.role(note)
-            if (role == Role.DRUMS || frame.mutedTracks ushr score.track[note] and 1 == 1) continue
-            from = min(from, t.lane(score.pitch[note], role))
-            to = max(to, t.lane(score.pitch[note], role))
-        }
-        if (from > to) return
-        val middle = (from + to) / 2f
-        val half = max(NARROWEST, (to - from) / 2f)
-        leftmost += (middle - half - leftmost) * ease
-        rightmost += (middle + half - rightmost) * ease
-    }
+    private fun lane(pitch: Int, role: Role): Float = banks!!.place(pitch, role) * (reach() - bank)
 
     private fun reach() = (space.right - space.left) / 2f / space.unit * 0.95f
 
@@ -707,6 +682,39 @@ class RiverEffect : GlEffect {
         gl.deleteVertexArray(strandArray)
         gl.deleteVertexArray(cordArray)
         gl.deleteVertexArray(grainArray)
+    }
+
+    /** Poucas notas também ocupam o rio inteiro: as raias se abrem devagar até as notas destes segundos tocarem as margens. */
+    internal class Banks(private val t: Timeline) {
+        private var left = -1f
+        private var right = 1f
+        private var last = Double.NaN
+
+        fun follow(time: Double, muted: Int, dt: Float) {
+            // Um salto na música é outro lugar do rio: não há de onde chegar devagar.
+            val ease = if (abs(time - last) < 1.0) 1f - exp(-dt / 1.4f) else 1f
+            last = time
+            val score = t.score
+            var from = 1f
+            var to = -1f
+            // A nota longa conta até ir embora: olhando só o começo dela, a margem a deixaria de fora ainda soando.
+            var i = score.firstFrom(t.tick(time - LIFE) - score.longest)
+            while (i < score.size && t.start[i] < time + AHEAD) {
+                val note = i++
+                val role = score.role(note)
+                if (role == Role.DRUMS || t.end[note] < time - LIFE || muted ushr score.track[note] and 1 == 1) continue
+                from = min(from, t.lane(score.pitch[note], role))
+                to = max(to, t.lane(score.pitch[note], role))
+            }
+            if (from > to) return
+            val middle = (from + to) / 2f
+            val half = max(NARROWEST, (to - from) / 2f)
+            left += (middle - half - left) * ease
+            right += (middle + half - right) * ease
+        }
+
+        /** Lugar da nota entre as margens, de -1 a 1. */
+        fun place(pitch: Int, role: Role): Float = (t.lane(pitch, role) - left) / (right - left) * 2f - 1f
     }
 
     /** A partitura em segundos: na tela a distância é tempo, e um andamento que muda não pode esticar as notas. */
