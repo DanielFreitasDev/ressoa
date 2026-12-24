@@ -182,6 +182,8 @@ class FileDeck(context: Context, private val hub: SoundHub, private val scope: C
 
     private fun refresh() {
         val feed = feed ?: return
+        // O decodificador do arquivo que acabou demora a fechar. Contar o fim dele outra vez pularia o seguinte.
+        if (_state.value.loading) return
         if (feed.ended && landing == null) {
             when {
                 _order.value == PlayOrder.SAME -> seek(0.0)

@@ -1,6 +1,7 @@
 package app.ressoa.playback
 
 import android.app.Application
+import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
@@ -21,10 +22,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowMediaCodec
 import org.robolectric.shadows.ShadowMediaExtractor
 import org.robolectric.shadows.util.DataSource
+import org.robolectric.util.ReflectionHelpers
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.time.Duration
@@ -38,8 +43,35 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/** O leitor simulado do Robolectric só anda para a frente. Este também pula e diz onde está, como o do celular. */
+@Implements(MediaExtractor::class)
+class SeekingExtractor : ShadowMediaExtractor() {
+    private val places: IntArray get() = ReflectionHelpers.getField(this, "trackSampleReadPositions")
+
+    @Implementation
+    fun seekTo(micros: Long, @Suppress("UNUSED_PARAMETER") mode: Int) {
+        places[0] = (micros * RATE / 1_000_000).toInt() * FRAME_BYTES
+    }
+
+    @Implementation
+    fun getSampleTime(): Long = places[0] / FRAME_BYTES * 1_000_000L / RATE
+
+    @Implementation
+    fun release() = Thread.sleep(slowToClose)
+
+    companion object {
+        const val RATE = 48_000
+        const val FRAME_BYTES = 4
+
+        /** Quantos milésimos de segundo o Android leva para largar um arquivo. */
+        @Volatile
+        var slowToClose = 0L
+    }
+}
+
 /** O que acontece quando uma música ou um arquivo não abre, demora ou vem vazio. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [SeekingExtractor::class])
 class DeckFailureTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
@@ -51,6 +83,7 @@ class DeckFailureTest {
 
     @After
     fun fecha() {
+        SeekingExtractor.slowToClose = 0
         scope.cancel()
         hub.engine.close()
     }
@@ -145,10 +178,11 @@ class DeckFailureTest {
 
     private fun file(name: String, seconds: Double, mime: String): PhoneCue {
         val uri = Uri.parse("content://teste/$name")
-        val n = (48_000 * seconds).toInt()
-        val bytes = ByteBuffer.allocate(n * 4).order(ByteOrder.nativeOrder())
-        repeat(n) { bytes.putFloat((0.3 * sin(2 * PI * 440 * it / 48_000)).toFloat()) }
-        val format = MediaFormat.createAudioFormat(mime, 48_000, 1).apply { setLong(MediaFormat.KEY_DURATION, (seconds * 1e6).toLong()) }
+        val n = (SeekingExtractor.RATE * seconds).toInt()
+        val bytes = ByteBuffer.allocate(n * SeekingExtractor.FRAME_BYTES).order(ByteOrder.nativeOrder())
+        repeat(n) { bytes.putFloat((0.3 * sin(2 * PI * 440 * it / SeekingExtractor.RATE)).toFloat()) }
+        val format = MediaFormat.createAudioFormat(mime, SeekingExtractor.RATE, 1)
+            .apply { setLong(MediaFormat.KEY_DURATION, (seconds * 1e6).toLong()) }
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(app, uri, null), format, bytes.array())
         return PhoneCue(uri.toString(), name, "", seconds)
     }
@@ -248,6 +282,15 @@ class DeckFailureTest {
         files.renew(emptyList())
         assertNull(files.state.value.cue)
         assertNull(files.now.value)
+    }
+
+    @Test
+    fun `a fila anda um arquivo por vez, mesmo se o anterior demora a fechar`() {
+        SeekingExtractor.slowToClose = 300
+        codec("audio/bom")
+        files.open(listOf(file("a", 1.0, "audio/bom"), file("b", 20.0, "audio/bom"), file("c", 20.0, "audio/bom")), 0)
+        waitFor("o seguinte soando") { files.state.value.let { it.cue?.title != "a" && !it.loading } && loudness() > 0.01 }
+        assertEquals("b", files.state.value.cue?.title)
     }
 
     @Test
