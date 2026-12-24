@@ -292,9 +292,15 @@ object WorldScores {
             listOf(
                 use(Role.MELODY, "lead-sharp"),
                 use(Role.DRUMS, Kit.TAMBORZAO.id, "lm mmmm # mmmm .. # xxxx xx xxxx ml"),
-                perc(Kit.BRAZIL, ".. ..mm . ..mm .. . ..mm mm mmmm m.", Drum.AGOGO_HIGH to "x..x............|x..x......x.....",
-                    Drum.AGOGO_LOW to "......x...x..x..|......x......x..", Drum.CUICA_HIGH to "................|..............x.",
-                    gain = -9f, pan = 0.35f),
+                perc(
+                    Kit.BREAKS, ".. ..mm . ..mm .. . ..mm mm mmmm m.",
+                    Drum.AGOGO_HIGH to "X..x........,...|X..x......x.....|X..x........,...|X..x..o...x..X..",
+                    Drum.AGOGO_LOW to "......x...X..x..|......x......X..|......x...X..x..|........x.....x.",
+                    // A cuíca aguda pergunta e, no fim da volta, a grave responde.
+                    Drum.CUICA_HIGH to "................|..............x.|................|..........x.....",
+                    Drum.CUICA_LOW to "................|................|................|.............X..",
+                    Drum.SHAKER to "..o,..o,..o,..o,|..o,..o,..o,.oo,", gain = -9f, pan = 0.35f,
+                ),
                 use(Role.BASS, "bass-808", ".. 1111 . 1122 .. . 2222 11 2233 11"),
                 use(Role.HARMONY, "synth-brass", ".. .... . 1111 .. . ..22 33 ..22 1.", "x..x..x.........|................",
                     "x..x..x.........|...x..x.....x...", "x-----x---......"),
@@ -445,8 +451,11 @@ object WorldScores {
                 use(Role.ARPEGGIO, "glass", ".1 11 1 1122 11 1 22.. 22 11", "0---2---3---1---", "..0---1-..3---2-|..0---1-..3---1-"),
                 use(Role.BASS, "bass-round", ".. 11 . 1122 .. . 2222 11 11"),
                 use(Role.DRUMS, Kit.LOFI.id, "ll mm # mmmm .. # xxxx xx ml"),
-                perc(Kit.BRAZIL, ".. .m . ..mm .. . mmmm mm m.", Drum.SHAKER to "o.x.o.x.o.x.o.x.",
-                    Drum.TRIANGLE_OPEN to "..............x.|................", gain = -13f, pan = 0.35f),
+                perc(
+                    Kit.LOFI, ".. .m . ..mm .. . mmmm mm m.",
+                    Drum.SHAKER to "o,x,o,X,o,x,o,X,|o,x,o,X,o,x.oox,",
+                    Drum.TRIANGLE_OPEN to "..............x.|................|..............x.|......o.........", gain = -8f, pan = 0.35f,
+                ),
                 use(Role.PAD, "pad-warm", "11 .1 1 1111 11 1 1111 11 11"),
                 double("lead-soft", ".. .. . .... .. . 11.. 11 ..", semitones = 0, gain = -4f),
                 use(Role.COUNTER, "synth-strings", ".. .. . ..11 11 . ..11 11 .."),

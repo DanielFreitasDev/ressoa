@@ -311,8 +311,8 @@ object TechnoScores {
                 // O detalhe é a música: cada percussão tem um ciclo diferente e quase nunca caem juntas.
                 perc(Kit.TR808, "..mm mmmm . mmmm .. . mmmm ..mm mm",
                     Drum.CLAVES to "...x.....x......|......x.........|...x.......x....|.............x..", gain = -11f, pan = -0.5f),
-                perc(Kit.ACOUSTIC, ".... ..mm . ..mm .. . ..mm ..mm m.",
-                    Drum.WOODBLOCK to ".x......x.......|....x......x....|..............x.", gain = -13f, pan = 0.5f),
+                perc(Kit.BREAKS, ".... ..mm . ..mm .. . ..mm ..mm m.",
+                    Drum.WOODBLOCK to ".X.,....x.......|....x..,...x....|......,.......X.", gain = -13f, pan = 0.5f),
                 perc(Kit.TR909, ".... .... . .... .. . mm.. mmmm ..", Drum.SHAKER to "o.,o.,o.o.,o.,o.",
                     Drum.CONGA_MUTE to ".......x........|..........x..x..", gain = -11f, pan = 0.2f),
                 riff("glass", ".... .... . .... .1 . ..22 ..11 ..", "r:16 | r:5 b6:1 r:10 | r:16 | r:13 g#6:1 r:2",
@@ -470,8 +470,13 @@ object TechnoScores {
                 ),
                 use(Role.BASS, "bass-gallop", ".111 1111 .. 1111 .... .. 1111 2222 11 11"),
                 use(Role.DRUMS, Kit.TECHNO.id, "llmm mmmm ## mmmm .... ## xxxx mmxx xx ml"),
-                perc(Kit.BRAZIL, ".... ..mm .. ..mm .... .. ..mm mmmm mm m.", Drum.CONGA_MUTE to "...x..x....x..x.",
-                    Drum.CONGA_OPEN to "x.....x...x.....|.......x......x.", gain = -10f, pan = -0.3f),
+                perc(
+                    Kit.TAMBORZAO, ".... ..mm .. ..mm .... .. ..mm mmmm mm m.",
+                    Drum.CONGA_MUTE to "..,x..x.,..x..x.|..,x,.x...,x..x,|..,x..x.,..x..x.|,.,x..x.,.,X..,.",
+                    Drum.CONGA_OPEN to "X.....x...x.....|.......X......x.|X.....x...x.....|.......X.....x..",
+                    // O toque grave só fecha a volta de quatro compassos: é ele que chama a volta seguinte.
+                    Drum.CONGA_LOW to "................|................|................|..............X.", gain = -10f, pan = -0.3f,
+                ),
                 riff("theremin", ".... .... .. .... 1111 22 .... ..11 .. ..",
                     "r:12 d6:4 | b5:16 | r:16 | r:12 g5:4 | r:12 f#5:4 | b5:16 | r:12 d6:4 | c#6:16",
                     "r:12 c#6:4 | f#5:16 | r:16 | r:12 d6:4 | r:12 c#6:4 | a5:16 | r:12 g5:4 | f#5:16", gain = -13f,

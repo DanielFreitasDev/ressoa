@@ -315,8 +315,12 @@ object HouseScores {
                 use(Role.BASS, "bass-synthwave", "...1 1111 .. 2222 .... .. 2222 22 11"),
                 use(Role.SUB, "sub", ".... 1111 .. 1111 .... .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .... ## xxxx xx ml"),
-                perc(Kit.BRAZIL, ".... ..mm .. ..mm .... .. mmmm mm m.", Drum.TRIANGLE_OPEN to "......x.........|..............x.",
-                    Drum.CONGA_OPEN to "...x..x....x....", gain = -11f),
+                perc(
+                    Kit.BREAKS, ".... ..mm .. ..mm .... .. mmmm mm m.",
+                    Drum.TRIANGLE_OPEN to "......x.........|..............x.|......x.........|......o.......X.",
+                    Drum.CONGA_OPEN to "...x..X....x....|...x..x....x..o.|...x..X....x....|...x..x..o.x..X.",
+                    Drum.CONGA_MUTE to ",....,..,....,..|,.,...,.,....,..", gain = -11f,
+                ),
                 use(Role.PAD, "synth-strings", ".... ..11 11 .... 1111 11 .... 11 11"),
                 double("supersaw", ".... .... .. ..11 .... .. 1111 11 ..", semitones = 0, gain = -5f),
                 // O contracanto do segundo drop sobe por grau enquanto a melodia gira no lugar.
@@ -489,8 +493,12 @@ object HouseScores {
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .. .. 1122 1122 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .. .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx mmxx ml"),
-                perc(Kit.ACOUSTIC, ".... ..mm .. ..mm .. .. mm.. mmmm m.", Drum.TAMBOURINE to "..x...x...x...x.",
-                    Drum.CONGA_OPEN to "...x..xx...x..x.", gain = -9f, pan = 0.3f),
+                perc(
+                    Kit.BREAKS, ".... ..mm .. ..mm .. .. mm.. mmmm m.",
+                    Drum.TAMBOURINE to ",.x.,.X.,.x.,.X.|,.x.,.X.,.x.,,X,",
+                    Drum.CONGA_OPEN to "...x..Xx...x..x.|...x..Xx...x..o.|...x..Xx...x..x.|...x..Xo.o.x.xX.",
+                    Drum.CONGA_MUTE to ",....,....,.,...", gain = -9f, pan = 0.3f,
+                ),
                 use(Role.PAD, "synth-strings", ".... .... 11 ..11 11 11 ..11 ..11 11"),
                 riff(
                     "fm-keys", ".... .... .. .... 11 .. ..22 ..11 ..",
@@ -572,8 +580,12 @@ object HouseScores {
                 ),
                 use(Role.SUB, "sub", ".. ..11 .. 1111 .. 11 .. 1111 11 11"),
                 use(Role.DRUMS, Kit.TR909.id, "lm mmmm ## mmmm .. tm ## xxxx xx ml"),
-                perc(Kit.BRAZIL, ".. ..mm .. ..mm .. mm .. mmmm mm m.", Drum.TAMBORIM to "x.x.x..x.x.x..x.",
-                    Drum.SHAKER to "xo,oxo,oxo,oxo,o", gain = -10f, pan = 0.3f),
+                perc(
+                    Kit.TAMBORZAO, ".. ..mm .. ..mm .. mm .. mmmm mm m.",
+                    // As notas leves são o tamborim virado; no quarto compasso ele chama a volta.
+                    Drum.TAMBORIM to "X,x,x,.X,x,x,.x,|X,x,x,.X,x,x,.xo|X,x,x,.X,x,x,.x,|x,Xo,x.X,x,Xo,Xx",
+                    Drum.SHAKER to "Xo,oxo,oXo,oxo,o|Xo,oxo,oXo,oxoxo", gain = -10f, pan = 0.3f,
+                ),
                 double("mallet", ".. .... .. .... .. .. .. 11.. 11 ..", gain = -6f),
                 use(Role.PAD, "pad-warm", ".. .... 11 .... 11 11 11 .... 11 11"),
                 riff("synth-flute", ".. .... .. ..11 .. .. .. ..11 22 ..", "r:12 f#6:1 r:1 d6:2 | r:16 | r:12 b5:1 r:1 d6:2 | r:16",
