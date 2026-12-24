@@ -3,6 +3,7 @@ package app.ressoa
 import android.app.Application
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -45,6 +47,10 @@ class ScreensTest {
 
     private val stack = mutableStateListOf<NavKey>(Key("A"))
     private val events = ArrayList<String>()
+
+    /** A tela que usa o "voltar" para si, como Músicas com uma música aberta, e quantas vezes ele chegou nela. */
+    private var greedy by mutableStateOf<String?>(null)
+    private var caught = 0
     private lateinit var back: OnBackPressedDispatcher
 
     @Before
@@ -69,6 +75,7 @@ class ScreensTest {
                 events += "$name saiu"
             }
         }
+        BackHandler(greedy == name) { caught++ }
         BasicText("$name $touches", Modifier.fillMaxSize().clickable { touches++ })
     }
 
@@ -138,6 +145,33 @@ class ScreensTest {
         settle()
         assertEquals(listOf("A"), shown())
         assertEquals("A ON_RESUME", events.last { it.startsWith("A") })
+    }
+
+    @Test
+    fun `quem esta por baixo nao recebe o voltar de quem abriu por cima`() {
+        greedy = "B"
+        for (wait in 16L..480L step 16) {
+            show("B")
+            settle()
+            compose.runOnUiThread { stack += Key("C") }
+            compose.mainClock.pass(wait)
+            release()
+            settle()
+            assertEquals(listOf("B"), shown(), "voltar $wait ms depois de abrir C")
+        }
+        for (wait in 16L..480L step 16) {
+            show("B", "C")
+            settle()
+            pull(0.6f)
+            compose.runOnUiThread { back.dispatchOnBackCancelled() }
+            compose.mainClock.pass(wait)
+            release()
+            settle()
+            assertEquals(listOf("B"), shown(), "voltar $wait ms depois de desistir do gesto")
+        }
+        assertEquals(0, caught)
+        release()
+        assertEquals(1, caught, "em cima, B recebe o voltar")
     }
 
     @Test

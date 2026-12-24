@@ -56,11 +56,12 @@ internal fun Screens(backStack: List<NavKey>, onBack: () -> Unit, modifier: Modi
         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) using null },
         contentKey = { it.contentKey },
     ) { entry ->
-        // Quem saiu da pilha é parado já no começo da troca: uma nota presa não pode soar até o fim dela.
-        val most = when {
-            entries.none { it.contentKey == entry.contentKey } -> Lifecycle.State.CREATED
-            transition.currentState == transition.targetState -> Lifecycle.State.RESUMED
-            else -> Lifecycle.State.STARTED
+        // Quem deu lugar a outra tela para já no começo da troca, e não no fim: uma nota presa não pode soar até lá, e o "voltar" dela não
+        // pode passar na frente do da tela de cima.
+        val most = when (entry.contentKey) {
+            top.contentKey -> if (transition.currentState == transition.targetState) Lifecycle.State.RESUMED else Lifecycle.State.STARTED
+            below?.contentKey -> if (pulled != null) Lifecycle.State.STARTED else Lifecycle.State.CREATED
+            else -> Lifecycle.State.CREATED
         }
         CompositionLocalProvider(LocalLifecycleOwner provides rememberLifecycleOwner(most)) { entry.Content() }
     }

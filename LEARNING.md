@@ -37,6 +37,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Um toque no último quadro da troca de tela fechava o app](docs/learning/bug-toque-no-ultimo-quadro-da-troca.md): teste cada quadro da animação.
 - [Uma única música do catálogo fechava o app](docs/learning/bug-ceu-com-fio-demais.md): passe o catálogo inteiro por todo código que o lê.
 - [Trocar de timbre depressa travava o app](docs/learning/bug-tela-espera-as-gravacoes.md): não leia arquivo com uma trava que a tela usa.
+- [O "voltar" ia para a tela de baixo](docs/learning/bug-voltar-da-tela-de-baixo.md): repita o gesto em cada quadro da troca.
 
 ## Som e música
 

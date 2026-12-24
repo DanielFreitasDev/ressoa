@@ -87,6 +87,15 @@ class ShellTest {
 
     private fun effectButton() = compose.onAllNodes(hasContentDescription("Efeito: ", substring = true)).fetchSemanticsNodes().isNotEmpty()
 
+    /** Com o celular travado, os dois toques chegam antes de a tela mudar. */
+    @Test
+    fun `voltar duas vezes no mesmo quadro para em Frequencia`() {
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        waitFor("Ajustes por cima") { !effectButton() }
+        compose.runOnUiThread { repeat(2) { back.onBackPressed() } }
+        waitFor("a volta") { effectButton() }
+    }
+
     @Test
     fun `a prancheta de desenhar toma o lugar do palco e o devolve`() {
         assertFalse(stage.request.paused)

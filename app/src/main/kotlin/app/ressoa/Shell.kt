@@ -202,8 +202,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
         if (key != FrequencyKey) backStack.add(key)
     }
 
+    /** Dois toques no mesmo quadro não tiram a base da pilha. */
     fun leave() {
-        backStack.removeLastOrNull()
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
     /** Abre por cima do que está à vista. Dois toques seguidos na mesma tecla abrem uma tela só. */
