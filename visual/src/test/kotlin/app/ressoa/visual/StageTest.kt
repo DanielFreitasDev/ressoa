@@ -122,6 +122,54 @@ class StageTest {
     }
 
     @Test
+    fun `a areia nao sobe pelo vao entre o titulo e os atalhos`() {
+        val settings = StageSettings().apply {
+            floatArrayOf(0f, 285f, 1440f, 1540f).copyInto(focus)
+            floatArrayOf(0f, 0f, 400f, 271f).copyInto(covered[0])
+            floatArrayOf(660f, 0f, 1440f, 308f).copyInto(covered[1])
+            floatArrayOf(0f, 1540f, 1440f, 3120f).copyInto(covered[2])
+            coveredCount = 3
+        }
+        val space = StageSpace().apply { fit(settings, 1440, 3120, bleeds = true) }
+        assertEquals(space.covered[6], space.covered[2], "o título segue por baixo dos atalhos")
+        assertEquals(space.y(308f), space.covered[3], "e desce até a mesma linha, sem degrau")
+        assertEquals(space.x(660f), space.covered[4], "os atalhos não mudam")
+        assertEquals(space.y(308f), space.covered[7])
+        // Com o teclado aberto, o palco fica baixo: o espaço entre o título e o painel é ele, e não um vão.
+        settings.focus[3] = 520f
+        settings.covered[2][1] = 520f
+        space.fit(settings, 1440, 3120, bleeds = true)
+        assertEquals(space.y(308f), space.covered[3])
+        assertEquals(space.y(520f), space.covered[9])
+    }
+
+    @Test
+    fun `um vizinho bem mais fundo nao leva o titulo junto`() {
+        val settings = StageSettings().apply {
+            floatArrayOf(0f, 285f, 1440f, 1540f).copyInto(focus)
+            floatArrayOf(0f, 0f, 400f, 271f).copyInto(covered[0])
+            floatArrayOf(660f, 0f, 1440f, 700f).copyInto(covered[1])
+            coveredCount = 2
+        }
+        val space = StageSpace().apply { fit(settings, 1440, 3120, bleeds = true) }
+        assertEquals(space.y(271f), space.covered[3])
+        assertEquals(space.y(700f), space.covered[7])
+    }
+
+    @Test
+    fun `em tela larga, a areia usa o espaco entre o titulo e os atalhos`() {
+        val settings = StageSettings().apply {
+            floatArrayOf(0f, 285f, 3120f, 900f).copyInto(focus)
+            floatArrayOf(0f, 0f, 400f, 271f).copyInto(covered[0])
+            floatArrayOf(2340f, 0f, 3120f, 308f).copyInto(covered[1])
+            coveredCount = 2
+        }
+        val space = StageSpace().apply { fit(settings, 3120, 1440, bleeds = true) }
+        assertEquals(space.x(400f), space.covered[2])
+        assertEquals(space.x(2340f), space.covered[4])
+    }
+
+    @Test
     fun `a onda fica parada na tela em qualquer frequencia`() {
         for (hz in listOf(20.0, 60.0, 440.0, 3000.0, 12_000.0)) {
             val trace = WaveTrace()

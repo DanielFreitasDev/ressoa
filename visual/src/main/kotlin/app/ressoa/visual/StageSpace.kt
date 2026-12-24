@@ -58,6 +58,7 @@ class StageSpace {
         centerY = (top + bottom) / 2f
         coveredCount = settings.coveredCount
         joinNeighbors(settings)
+        closeGaps()
         var largest = 0f
         calm.fill(NOWHERE)
         for (i in 0 until coveredCount) {
@@ -97,6 +98,45 @@ class StageSpace {
         }
     }
 
+    /**
+     * Um vão estreito entre duas áreas da mesma borda viraria um cano, com a areia subindo entre o título e os atalhos. A mais rasa
+     * passa a cobri-lo e segue por baixo da outra. Quando as duas têm quase a mesma altura, ela também desce até a linha da outra: um
+     * degrau de poucos pixels dobraria a duna em uma ponta. Só vale fora da área livre: ali, o vão é o próprio palco.
+     */
+    private fun closeGaps() {
+        val narrow = unit * NARROW
+        val even = unit * EVEN
+        for (i in 0 until coveredCount) {
+            val a = joined[i]
+            for (k in 0 until coveredCount) {
+                if (k == i) continue
+                val b = joined[k]
+                for (along in 0..1) {
+                    val across = 1 - along
+                    val end = (if (across == 0) width else height) - 2f
+                    val atStart = max(a[across], b[across]) <= 2f && a[across + 2] <= min(b[across + 2], free(across) + SEAM)
+                    val atEnd = min(a[across + 2], b[across + 2]) >= end && a[across] >= max(b[across], free(across + 2) - SEAM)
+                    if (!atStart && !atEnd) continue
+                    val after = b[along] - a[along + 2] in 0f..narrow
+                    val before = a[along] - b[along + 2] in 0f..narrow
+                    if (after) a[along + 2] = b[along + 2]
+                    if (before) a[along] = b[along]
+                    if (!after && !before) continue
+                    if (atStart && b[across + 2] - a[across + 2] <= even) a[across + 2] = b[across + 2]
+                    if (atEnd && a[across] - b[across] <= even) a[across] = b[across]
+                }
+            }
+        }
+    }
+
+    /** Os lados da área livre, na ordem das áreas cobertas: esquerda, alto, direita, baixo. */
+    private fun free(side: Int) = when (side) {
+        0 -> left
+        1 -> top
+        2 -> right
+        else -> bottom
+    }
+
     fun x(pixel: Float) = (pixel - centerX) / unit
     fun y(pixel: Float) = (pixel - centerY) / unit
 
@@ -106,5 +146,11 @@ class StageSpace {
 
         /** Folga, em pixels, para duas áreas contarem como encostadas. */
         const val SEAM = 24f
+
+        /** Um vão até esta largura, em unidades do palco, não é lugar de areia. */
+        const val NARROW = 0.6f
+
+        /** Diferença de altura, em unidades do palco, até a qual duas áreas vizinhas terminam na mesma linha. */
+        const val EVEN = 0.12f
     }
 }
