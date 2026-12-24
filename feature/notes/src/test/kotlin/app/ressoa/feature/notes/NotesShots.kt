@@ -22,6 +22,7 @@ import app.ressoa.design.AreaTab
 import app.ressoa.design.RessoaIcons
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.pass
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
@@ -134,11 +135,14 @@ class NotesShots {
 
     @Test
     fun timbres() = shoot("timbres") {
+        // O destaque tem a cor da nota que soa: a prova da foto anterior acaba antes, e a desta para na última nota.
+        bench.waitFor("o silêncio") { bench.pass(50); state.heard == null }
         onNodeWithContentDescription("Timbre", substring = true).performClick()
-        repeat(8) { ShadowLooper.idleMainLooper(); mainClock.advanceTimeBy(100) }
+        mainClock.pass(800)
         // Com a máquina ocupada, a gaveta demora mais a chegar.
-        bench.waitFor("a gaveta") { mainClock.advanceTimeBy(20); onAllNodesWithText("Cravo").fetchSemanticsNodes().isNotEmpty() }
+        bench.waitFor("a gaveta") { mainClock.pass(20); onAllNodesWithText("Cravo").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Cravo").performClick()
+        bench.waitFor("a última nota da prova") { bench.pass(20); state.heard?.mod(12) == 7 }
     }
 
     @Test
@@ -166,7 +170,7 @@ class NotesShots {
         bench.waitFor("a fita") { state.draft != null }
         shoot("andamento", Look.main + Look.ENGLISH + Look.TABLET + Look.split) {
             onNodeWithContentDescription("120", substring = true).performClick()
-            repeat(8) { ShadowLooper.idleMainLooper(); mainClock.advanceTimeBy(100) }
+            mainClock.pass(800)
         }
     }
 

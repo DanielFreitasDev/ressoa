@@ -15,6 +15,7 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
+import app.ressoa.shots.pass
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -136,7 +137,7 @@ class SpeakerShots {
             rig.state.typingReach = true
             repeat(6) {
                 rig.pass(0.1)
-                mainClock.advanceTimeBy(100)
+                mainClock.pass(100)
             }
             onNodeWithContentDescription("6").performClick()
             onNodeWithContentDescription("5").performClick()

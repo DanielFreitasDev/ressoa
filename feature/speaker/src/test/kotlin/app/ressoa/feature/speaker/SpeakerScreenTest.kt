@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.Speaker
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
+import app.ressoa.shots.pass
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -62,7 +63,7 @@ class SpeakerScreenTest {
 
     private fun settle(seconds: Double = 0.6) = repeat(6) {
         rig.pass(seconds / 6)
-        compose.mainClock.advanceTimeBy((seconds * 1000 / 6).toLong())
+        compose.mainClock.pass((seconds * 1000 / 6).toLong())
     }
 
     private fun press(text: String) {

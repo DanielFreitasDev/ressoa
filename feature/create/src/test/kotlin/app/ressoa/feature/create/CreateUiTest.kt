@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import app.ressoa.design.RessoaTheme
 import app.ressoa.playback.Layer
+import app.ressoa.shots.pass
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -39,7 +40,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -70,10 +70,7 @@ class CreateUiTest {
     @After
     fun fecha() = app.close()
 
-    private fun settle() = repeat(8) {
-        ShadowLooper.idleMainLooper()
-        compose.mainClock.advanceTimeBy(120)
-    }
+    private fun settle() = compose.mainClock.pass(1_000)
 
     private fun node(name: String): SemanticsNodeInteraction {
         // O que tem descrição se acha por ela: a casa vazia de número 4 também mostra "4".

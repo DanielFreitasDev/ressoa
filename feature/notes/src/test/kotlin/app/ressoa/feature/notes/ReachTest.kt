@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.Material
+import app.ressoa.shots.pass
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
@@ -107,10 +108,10 @@ class ReachTest {
     fun `girar com a tecla tocada pelo leitor de tela solta a nota`() {
         compose.mainClock.autoAdvance = false
         compose.onNodeWithContentDescription("Dó4").performSemanticsAction(SemanticsActions.OnClick)
-        compose.mainClock.advanceTimeBy(100)
+        compose.mainClock.pass(100)
         assertTrue(state.hand.busy)
         turned = true
-        repeat(20) { compose.mainClock.advanceTimeBy(100); bench.pass(100) }
+        repeat(20) { compose.mainClock.pass(100); bench.pass(100) }
         assertTrue(!state.hand.busy)
         bench.quiet()
         assertTrue(bench.hub.engine.idle)

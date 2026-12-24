@@ -21,6 +21,7 @@ import app.ressoa.playback.SongDeck
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
 import app.ressoa.songs.ToneKind
@@ -218,10 +219,10 @@ class SongsShots {
         val tone = state.tones[0]
         shots.take("toque-usado", listOf(Look.DARK), act = {
             onNodeWithText(tone.title.pt).performClick()
-            waitFor("o toque soar") { mainClock.advanceTimeBy(50); state.toneDeck.playing.value && state.toneDeck.state.value.song != null }
-            mainClock.advanceTimeBy(600)
+            waitFor("o toque soar") { mainClock.pass(50); state.toneDeck.playing.value && state.toneDeck.state.value.song != null }
+            mainClock.pass(600)
             onNodeWithText("Alarme").performClick()
-            waitFor("o pedido") { mainClock.advanceTimeBy(50); used != null }
+            waitFor("o pedido") { mainClock.pass(50); used != null }
             onNodeWithText(tone.title.pt).performClick()
         }) { Screen() }
         assertEquals(tone.title.pt to ToneKind.ALARM, used?.let { it.first.title to it.second })
