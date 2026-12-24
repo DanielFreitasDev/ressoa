@@ -11,11 +11,14 @@ import androidx.compose.ui.test.performTouchInput
 import app.ressoa.shots.Look
 import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
+import app.ressoa.shots.isBusyOn
 import app.ressoa.shots.pass
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
 import app.ressoa.theory.ScaleKind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.job
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +50,11 @@ class NotesShots {
 
     private fun shoot(name: String, looks: List<Look> = Look.main, act: ComposeTestRule.() -> Unit = {}) {
         bench.waitFor("os desenhos") { !state.loading }
-        shots.take(name, looks, act = { act(); Thread.sleep(400) }) { NotesScreen(state, rememberNotesGlow(state), {}, {}, {}) }
+        val settle: ComposeTestRule.() -> Unit = {
+            act()
+            bench.waitFor("as contas") { !bench.scope.coroutineContext.job.isBusyOn(Dispatchers.Default) }
+        }
+        shots.take(name, looks, act = settle) { NotesScreen(state, rememberNotesGlow(state), {}, {}, {}) }
     }
 
     @Test

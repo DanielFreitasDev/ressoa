@@ -1,7 +1,7 @@
 package app.ressoa.feature.notes
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import app.ressoa.design.RessoaTheme
 import app.ressoa.engine.MonoMode
 import app.ressoa.engine.SynthTimbres

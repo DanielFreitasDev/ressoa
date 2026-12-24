@@ -7,10 +7,12 @@ import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.SoundBank
 import app.ressoa.playback.KnownSpeaker
 import app.ressoa.playback.SoundHub
+import app.ressoa.shots.isBusyOn
 import app.ressoa.shots.stopAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
@@ -103,6 +105,8 @@ internal class SpeakerRig(private val app: Application, val sensor: PlannedSenso
                 }
             }
             idle(16)
+            // A curva ao vivo é calculada em outra thread. O relógio daqui para até ela chegar: em um computador lento a tela seria outra.
+            waitFor("a conta da curva") { !scope.coroutineContext.job.isBusyOn(Dispatchers.Default) }
         }
         val all = FloatArray(heard.size + parts.size * STEP)
         heard.copyInto(all)

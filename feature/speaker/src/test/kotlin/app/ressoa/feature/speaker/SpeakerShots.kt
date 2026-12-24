@@ -86,10 +86,7 @@ class SpeakerShots {
             val from = ((quiet until rig.heard.size).first { rig.heard[it] != 0f } + LateOutput.LATE) * 1_000_000_000L / 48_000
             // O celular escorrega um pouco no caminho, para o aviso aparecer.
             val box = ShakyBox(listOf(Resonance(74.0, 2.6), Resonance(150.0, 5.0, 0.7)), push = 3.0, slips = listOf(3.0))
-            rig.pass(8.1, from to box.feel(IdealSweep(rig.state.sweep).sound(69.0), IdealSweep.RATE))
-            // A curva ao vivo é calculada em outra thread.
-            Thread.sleep(400)
-            rig.pass(0.3)
+            rig.pass(8.4, from to box.feel(IdealSweep(rig.state.sweep).sound(69.0), IdealSweep.RATE))
         }
     }
 

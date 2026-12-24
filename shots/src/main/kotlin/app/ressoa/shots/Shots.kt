@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -19,7 +20,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
@@ -32,6 +33,10 @@ import app.ressoa.design.isWide
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -118,6 +123,9 @@ enum class Look(val label: String, val width: Int, val height: Int, val dark: Bo
 class Shots(private val place: Place = Place.SCREEN) : TestRule {
     private val compose = createEmptyComposeRule()
 
+    /** As tarefas da tela aberta. */
+    private var work: Job? = null
+
     override fun apply(base: Statement, description: Description): Statement = compose.apply(base, description)
 
     /** [act] mexe na tela antes da foto (toques, texto), e depois dele a tela tem [settle] milissegundos para se acomodar. */
@@ -136,7 +144,7 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
     }
 
     /** O relógio das animações é parado e só anda com [pass], porque uma tela com som tocando nunca fica ociosa. */
-    @OptIn(ExperimentalRoborazziApi::class)
+    @OptIn(ExperimentalRoborazziApi::class, ExperimentalCoroutinesApi::class)
     private fun shoot(
         file: String, look: Look, dark: Boolean, font: Float, settle: Long = 900, act: ComposeTestRule.() -> Unit,
         content: @Composable () -> Unit,
@@ -148,6 +156,7 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContent {
+                    work = rememberCoroutineScope().coroutineContext.job.parent
                     RessoaTheme(if (dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
                         // A onda do toque corre na thread de desenho, no relógio de verdade: cada foto a pegaria em um ponto.
                         CompositionLocalProvider(LocalRippleConfiguration provides null) {
@@ -156,13 +165,28 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
                     }
                 }
             }
-            clock.pass(settle)
+            pass(settle)
             compose.act()
-            clock.pass(settle)
+            pass(settle)
             paintNow()
             captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
             check(cutKeys().isEmpty()) { "$file: a palavra não cabe na tecla: ${cutKeys()}" }
             check(thinKeys().isEmpty()) { "$file: baixas demais para o dedo: ${thinKeys()}" }
+        }
+    }
+
+    /** A cada quadro, espera o que a tela foi buscar em outra thread: um desenho, um texto do disco. */
+    private fun pass(millis: Long) {
+        val clock = compose.mainClock
+        val end = clock.currentTime + millis
+        val limit = System.nanoTime() + 60_000_000_000
+        while (clock.currentTime < end) {
+            clock.pass(FRAME_MS)
+            while (work?.isBusyOn(Dispatchers.Default, Dispatchers.IO) == true) {
+                check(System.nanoTime() < limit) { "a tela não terminou o que fazia em outra thread" }
+                Thread.sleep(1)
+                ShadowLooper.idleMainLooper()
+            }
         }
     }
 
