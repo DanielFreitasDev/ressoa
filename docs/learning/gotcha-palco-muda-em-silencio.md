@@ -33,6 +33,10 @@ antiga a borda tinha três vezes mais areia que o palco.
 - **A gaveta de efeitos apagava a Constelação.** Ela montava o céu de novo quando o tamanho mudava mais de 8%, e jogava fora as estrelas de
   quem tinha acabado de tocar. A conferência dos doze efeitos com a gaveta subindo não viu, porque começava com o palco vazio. Olhe também
   com o que a pessoa já fez na tela (`SheetTest`).
+- **Uma mancha de luz no teclado deitado, e areia atrás dos nomes das áreas.** Ali o palco é uma tira de 33 dp, e tudo que se mede em
+  unidades dele encolhe junto: a luz larga da chapa, a figura da Placa e até o "fora da tela", que era fixo em vinte unidades. Nenhum
+  roteiro do laboratório tinha um palco tão baixo; só as fotos do app deitado mostraram. Prove também com a tira:
+  `--size 3120x1440 --focus 315,195,3120,319`.
 
 Um roteiro para os doze efeitos: tocar, pausar, encurtar o palco, esperar, abrir em tela cheia. Provas em `StageTest`, `NoteEffectsTest` e
 `MatterTest`.
