@@ -78,6 +78,9 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     val route: StateFlow<OutputRoute> get() = hub.route
     val muted: StateFlow<Boolean> get() = hub.muted
+
+    /** A proteção da caixinha está ligada: só com ela o aviso pode dizer que o volume baixou. */
+    val guarded: StateFlow<Boolean> = data.preferences.settings.map { it.speakerProtection }.stateIn(scope, SharingStarted.Lazily, true)
     val playing get() = hub.tonePlaying
     val voice: ToneVoice get() = tone.voices[selected.coerceIn(tone.voices.indices)]
 

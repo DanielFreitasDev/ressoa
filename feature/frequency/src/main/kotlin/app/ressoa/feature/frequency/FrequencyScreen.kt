@@ -346,11 +346,12 @@ private fun Readout(
 private fun soundWarning(state: FrequencyState): String? {
     val route by state.route.collectAsStateWithLifecycle()
     val muted by state.muted.collectAsStateWithLifecycle()
+    val guarded by state.guarded.collectAsStateWithLifecycle()
     return when (if (muted) RouteHint.MUTED else state.hint(route)) {
         RouteHint.MUTED -> stringResource(R.string.hint_muted)
         RouteHint.PHONE_TOO_LOW -> stringResource(R.string.hint_phone_low)
-        RouteHint.SPEAKER_TOO_LOW -> stringResource(R.string.hint_speaker_low, route.name)
-        RouteHint.TOO_HIGH -> stringResource(R.string.hint_high)
+        RouteHint.SPEAKER_TOO_LOW -> stringResource(if (guarded) R.string.hint_speaker_low else R.string.hint_speaker_low_open, route.name)
+        RouteHint.TOO_HIGH -> stringResource(if (guarded) R.string.hint_high else R.string.hint_high_open)
         null -> null
     }
 }
