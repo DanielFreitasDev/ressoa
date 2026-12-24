@@ -1,6 +1,7 @@
 package app.ressoa.feature.notes
 
 import androidx.compose.runtime.Immutable
+import app.ressoa.data.Tape
 import app.ressoa.theory.KeyMark
 import app.ressoa.theory.MasterSound
 import app.ressoa.theory.Note
@@ -46,6 +47,7 @@ internal class Recorder(private val start: Double) {
 /** O que foi gravado, em segundos. */
 @Immutable
 internal class Recording(private val parts: List<Pair<PartKey, Take>>) {
+    constructor(tape: Tape) : this(tape.parts.map { PartKey(it.role, it.timbre) to it.take })
     /** Tudo junto, para a bateria e a melodia terem um andamento só. O número da faixa vai por cima da altura. */
     private val whole = Take(
         parts.flatMapIndexed { i, (_, take) -> take.notes.map { it.copy(pitch = it.pitch + i * PART) } }
@@ -53,6 +55,10 @@ internal class Recording(private val parts: List<Pair<PartKey, Take>>) {
     )
 
     val noteCount: Int get() = whole.notes.size
+
+    /** A gravação como vai para o disco, com o acerto de tempo que a pessoa escolheu. */
+    fun tape(song: String, groove: Groove, strength: Float): Tape =
+        Tape(song, parts.map { (key, take) -> Tape.Part(key.role, key.timbre, take) }, groove, strength)
 
     fun groove(): Groove = whole.groove()
 

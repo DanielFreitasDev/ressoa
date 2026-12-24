@@ -290,6 +290,27 @@ class RecordingTest {
     }
 
     @Test
+    fun `o tempo da fita ainda se acerta depois de o app reabrir`() {
+        record(60, 62, 64, 65)
+        state.tighten(0.5f)
+        // O ajuste espera o dedo parar um instante.
+        bench.pass(100)
+        bench.waitFor("o ajuste no disco") { bench.read { bench.data.tape.load() }?.strength == 0.5f }
+        bench.waitFor("a música ajustada no disco") { bench.read { bench.data.songs.load(state.draft!!.song.id) } == state.draft!!.song }
+        val again = reopen()
+        bench.waitFor("a fita de volta") { again.draft != null }
+        assertEquals(state.draft!!.song, again.draft!!.song)
+        assertEquals(state.draft!!.groove, again.draft!!.groove)
+        assertEquals(0.5f, again.draft!!.strength)
+
+        val before = again.draft!!.song
+        for (each in listOf(state, again)) each.halfTime()
+        bench.pass(100)
+        bench.waitFor("a metade nas duas") { listOf(state, again).all { it.draft!!.song != before } }
+        assertEquals(state.draft!!.song, again.draft!!.song)
+    }
+
+    @Test
     fun `a fita descartada sai do disco quando ja nao da para desfazer`() {
         val first = record(60, 62, 64, 65).song.id
         bench.waitFor("a fita no disco") { drafts() == listOf(first) }
@@ -298,6 +319,7 @@ class RecordingTest {
         assertEquals(listOf(first), drafts(), "ainda dá para desfazer")
         bench.pass(NotesState.UNDO_MILLIS + 100)
         bench.waitFor("a fita fora do disco") { drafts().isEmpty() }
+        assertNull(bench.read { bench.data.tape.load() })
     }
 
     @Test

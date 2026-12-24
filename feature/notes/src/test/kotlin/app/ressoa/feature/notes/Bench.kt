@@ -65,11 +65,11 @@ internal class Bench(recorded: Boolean = false) {
     fun advised() = waitFor("as sugestões") { pass(20); !state.coach.thinking && state.coach.chords.size == 4 }
 
     /** O que [block] lê do disco. Esperar parado travaria: a resposta volta por esta mesma thread. */
-    fun <T : Any> read(block: suspend () -> T): T {
-        var out: T? = null
-        scope.launch { out = block() }
+    fun <T> read(block: suspend () -> T): T {
+        var out: Result<T>? = null
+        scope.launch { out = runCatching { block() } }
         waitFor("a leitura") { out != null }
-        return out!!
+        return out!!.getOrThrow()
     }
 
     fun settings(): Settings = read { data.preferences.settings.first() }

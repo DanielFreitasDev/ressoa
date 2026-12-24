@@ -9,10 +9,12 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.theory.suggest.Harmony
 import app.ressoa.theory.suggest.KeyFinder
+import kotlinx.serialization.Serializable
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Nota como foi tocada, em segundos desde o começo da gravação. */
+@Serializable
 data class PlayedNote(val pitch: Int, val velocity: Int, val start: Double, val end: Double)
 
 /** Junta o que é tocado ao vivo. Use sempre na mesma thread: a dos toques. */
@@ -47,6 +49,7 @@ class LiveRecorder {
 }
 
 /** Uma gravação. Continua em segundos até alguém escolher um [Groove]: errar o andamento não estraga o que foi tocado. */
+@Serializable
 data class Take(val notes: List<PlayedNote>) {
     /** O andamento e a grade mais prováveis. */
     fun groove(): Groove = GrooveFinder.find(this)

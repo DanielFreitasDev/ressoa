@@ -2,6 +2,7 @@ package app.ressoa.theory.record
 
 import app.ressoa.theory.MeterMark
 import app.ressoa.theory.Song
+import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -16,6 +17,7 @@ import kotlin.math.sqrt
  * [downbeat], o segundo em que cai o primeiro tempo forte; [beats], quantas semínimas tem o compasso; [confidence], de 0 a 1, o quanto
  * as notas se encaixam. [lead] é a distância, em tiques, do tempo forte até o primeiro ataque: negativa quando há anacruse.
  */
+@Serializable
 data class Groove(
     val bpm: Double, val grid: Int, val downbeat: Double, val confidence: Float, val beats: Int = 4, private val lead: Int? = null,
 ) {

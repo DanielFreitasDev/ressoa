@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import app.ressoa.data.NoteStand
 import app.ressoa.data.RessoaData
 import app.ressoa.data.SongOrigin
+import app.ressoa.data.Tape
 import app.ressoa.data.UserTimbre
 import app.ressoa.engine.ChannelControl
 import app.ressoa.engine.LiveNotes
@@ -38,7 +39,10 @@ import kotlin.math.roundToInt
 enum class NotesTab { KEYS, GRID, THEREMIN, DRUMS }
 
 /** O que a fita mostra depois de gravar ou de completar. [recording] e [groove] são nulos no que o app completou. */
-internal data class Draft(val song: Song, val recording: Recording? = null, val groove: Groove? = null, val strength: Float = 0f)
+internal data class Draft(val song: Song, val recording: Recording? = null, val groove: Groove? = null, val strength: Float = 0f) {
+    /** O que o disco precisa guardar além da música para o tempo continuar ajustável. */
+    fun tape(): Tape? = groove?.let { recording?.tape(song.id, it, strength) }
+}
 
 /** O que a área Notas mostra e lembra enquanto o app vive. */
 @Stable
@@ -499,19 +503,21 @@ class NotesState(
             data.songs.autosave(it, SongOrigin.RECORDED)
             stored += it.id
         }
-        val tape = (draft ?: replaced)?.song?.id
-        saveStand { it.copy(tape = tape) }
+        val kept = draft ?: replaced
+        saveStand { it.copy(tape = kept?.song?.id) }
+        scope.launch { data.tape.save(kept?.tape()) }
         val lost = stored - listOfNotNull(draft, replaced, removed).mapTo(HashSet()) { it.song.id }
         if (lost.isEmpty()) return
         stored -= lost
         scope.launch { lost.forEach { data.songs.discardDraft(it) } }
     }
 
-    /** A fita [id], de quando o Android encerrou o app. Ela toca e vai para Criar, mas o tempo dela já não se ajusta. */
+    /** A fita [id], de quando o Android encerrou o app. */
     private suspend fun bringBack(id: String?) {
         val song = id?.let { data.songs.load(it) }
+        val tape = data.tape.load()?.takeIf { it.song == id }
         if (song != null && draft == null && !recording) {
-            draft = Draft(song)
+            draft = if (tape == null) Draft(song) else Draft(song, Recording(tape), tape.groove, tape.strength)
             stored += song.id
             if (shown) lay()
         }

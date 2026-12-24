@@ -1,6 +1,9 @@
 package app.ressoa.data
 
 import android.database.sqlite.SQLiteDatabase
+import app.ressoa.theory.Role
+import app.ressoa.theory.record.PlayedNote
+import app.ressoa.theory.record.Take
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -33,6 +36,26 @@ class StoresTest {
         session.data.timbres.delete(timbre)
         assertTrue(session.data.drawings.observe().first().isEmpty())
         assertTrue(session.data.timbres.observe().first().isEmpty())
+        session.close()
+    }
+
+    @Test
+    fun theTapeKeepsEveryTimeAndADamagedOneIsLeftAside() = runBlocking {
+        val take = Take(listOf(PlayedNote(60, 90, 0.123456789, 0.5), PlayedNote(64, 1, 0.75, 12.0)))
+        val tape = Tape("fita", listOf(Tape.Part(Role.MELODY, "piano", take)), take.groove().halved().shifted(1), 0.25f)
+        var session = Session()
+        assertNull(session.data.tape.load())
+        session.data.tape.save(tape)
+        session.close()
+
+        session = Session()
+        assertEquals(tape, session.data.tape.load())
+        context.filesDir.resolve("tape.json").writeText("""{"song":"fita","parts":[""")
+        assertNull(session.data.tape.load())
+        session.data.tape.save(tape)
+        assertEquals(tape, session.data.tape.load())
+        session.data.tape.save(null)
+        assertNull(session.data.tape.load())
         session.close()
     }
 
