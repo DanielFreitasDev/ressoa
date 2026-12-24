@@ -196,9 +196,9 @@ private fun Instrument(
     onFullScreen: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        val drawing = state.drawing && (sizes.low || sizes.tight)
+        val drawing = state.drawing && (sizes.stageless || sizes.tight)
         if (!sizes.low && !drawing) {
-            Readout(state, playing, glow, sizes.number, onType)
+            Readout(state, playing, glow, sizes.number, onType, held = sizes.short)
             Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
                 NoteLine(state, glow.live, sizes, onToNote)
                 Panels(state, glow, sizes, onAllToys)
@@ -215,11 +215,11 @@ private fun Instrument(
         }
         // Desenhar pede altura: na tela dividida, a prancheta fica com a dos controles que não mudam o desenho.
         if (drawing && sizes.tight) Readout(state, playing, glow, sizes.number, onType)
-        // Em uma tira de tela dividida, o número e o disco não saem do lugar: o resto rola entre eles.
+        // Sem altura para tudo, o número e o disco não saem do lugar: o resto rola entre eles.
         if (!drawing) {
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Readout(state, playing, glow, LOW_ROW, onType, Modifier.weight(1f))
-                IconButton(onFullScreen) {
+                if (sizes.stageless) IconButton(onFullScreen) {
                     Icon(RessoaIcons.FullScreen, stringResource(R.string.freq_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
                 }
             }
@@ -240,7 +240,7 @@ private fun Instrument(
     }
 }
 
-/** Uma fileira de teclas na tira de tela dividida. */
+/** Uma fileira de teclas quando os controles rolam. */
 private val LOW_ROW = 48.dp
 
 @Composable
@@ -293,7 +293,7 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
 
 /**
  * O número, pousado na placa: a areia desvia só dos algarismos e continua à direita deles. Quando a saída atrapalha o som, o aviso
- * fica logo acima.
+ * fica logo acima. Deitado não sobra altura: com [held], ele ocupa um pedaço da do número, e nenhuma tecla sai do lugar.
  */
 @Composable
 private fun Readout(
@@ -303,6 +303,7 @@ private fun Readout(
     height: Dp,
     onType: () -> Unit,
     modifier: Modifier = Modifier,
+    held: Boolean = false,
 ) {
     val m = Ressoa.material
     val english = Ressoa.english
@@ -317,7 +318,8 @@ private fun Readout(
 
     val spoken = stringResource(R.string.freq_hertz_spoken, formatHz(state.shownHz, locale), Pitch.nearest(state.shownHz).label(english))
     val warning = if (playing) soundWarning(state) else null
-    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)) {
+    val whole = modifier.fillMaxWidth().padding(horizontal = 20.dp).stageIsland(island)
+    Column(if (held) whole.height(height) else whole) {
         AnimatedVisibility(
             warning != null, enter = fadeIn(tween(200)) + expandVertically(), exit = fadeOut(tween(120)) + shrinkVertically(),
         ) {
@@ -327,13 +329,14 @@ private fun Readout(
             FitText(
                 text.value, RessoaType.material.labelLarge, m.warning,
                 // A beira da areia ondula para dentro da área limpa: a folga em cima deixa essa beira longe das letras.
-                Modifier.padding(top = height / 5).wrapContentWidth(Alignment.Start).onSizeChanged { fit(1, it.width.toFloat()) }
+                Modifier.padding(top = if (held) 0.dp else height / 5).wrapContentWidth(Alignment.Start)
+                    .onSizeChanged { fit(1, it.width.toFloat()) }
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         HzNumber(
             { formatHz(hz(), locale) }, hz, glow.color, m.resting,
-            Modifier
+            (if (held) Modifier.weight(1f) else Modifier)
                 .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onType)
                 .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onType(); true } },
             height, { fit(0, it) },

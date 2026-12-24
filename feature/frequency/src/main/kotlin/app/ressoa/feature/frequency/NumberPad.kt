@@ -114,7 +114,7 @@ internal fun NumberPad(
             if (typed.isEmpty() || wrong && sizes.low) ink else accent, m.resting,
             Modifier.padding(horizontal = 20.dp).stageIsland(island)
                 .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" },
-            if (sizes.low) 44.dp else 82.dp, island::resize,
+            if (sizes.low) 44.dp else if (sizes.short) 60.dp else 82.dp, island::resize,
         )
         BoxWithConstraints(panel) {
             // Na tira mais baixa da tela dividida, o aviso dá lugar às teclas.
@@ -129,7 +129,7 @@ internal fun NumberPad(
                         color = if (typed.isEmpty() || valid) m.resting else m.warning, maxLines = if (sizes.low) 1 else Int.MAX_VALUE,
                     )
                 }
-                if (sizes.low) LowKeys(comma, ::press, onDelete = { typed = typed.dropLast(1) }, ::done)
+                if (sizes.short) LowKeys(comma, ::press, onDelete = { typed = typed.dropLast(1) }, ::done)
                 else Keys(comma, ::press, onDelete = { typed = typed.dropLast(1) }, ::done)
             }
         }
@@ -138,7 +138,7 @@ internal fun NumberPad(
 
 @Composable
 private fun Keys(comma: Char, onPress: (Char) -> Unit, onDelete: () -> Unit, onDone: () -> Unit) {
-    // As cinco fileiras dividem a altura que houver: deitado, nenhuma fica espremida.
+    // As cinco fileiras dividem a altura que houver.
     BoxWithConstraints(Modifier.padding(16.dp, 14.dp, 16.dp, 12.dp)) {
         val key = Modifier.height(if (constraints.hasBoundedHeight) min(50.dp, (maxHeight - GAP * 4) / 5) else 50.dp)
         Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -157,7 +157,7 @@ private fun Keys(comma: Char, onPress: (Char) -> Unit, onDelete: () -> Unit, onD
     }
 }
 
-/** Os algarismos em duas fileiras, como na linha de cima de um teclado: três fileiras no total, para caber na tela dividida. */
+/** Os algarismos em duas fileiras, como na linha de cima de um teclado: três no total, para caber deitado e na tela dividida. */
 @Composable
 private fun LowKeys(comma: Char, onPress: (Char) -> Unit, onDelete: () -> Unit, onDone: () -> Unit) {
     BoxWithConstraints(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
