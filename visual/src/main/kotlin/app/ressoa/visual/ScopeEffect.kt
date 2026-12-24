@@ -11,6 +11,7 @@ import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.RenderTexture
 import app.ressoa.visual.gl.floatBuffer
+import app.ressoa.visual.gl.readGrains
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -41,6 +42,7 @@ class ScopeEffect : GlEffect {
     private var wake: RenderTexture? = null
     private var grainBuffer = 0
     private var grainArray = 0
+    private var looseArray = 0
     private var pathBuffer = 0
     private var stripBuffer = 0
     private var stripArray = 0
@@ -104,12 +106,9 @@ class ScopeEffect : GlEffect {
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, pathBuffer)
         gl.bufferData(Gl.SHADER_STORAGE_BUFFER, THREADS * POINTS * 16, Gl.DYNAMIC_DRAW)
         grainArray = gl.genVertexArray()
-        gl.bindVertexArray(grainArray)
-        gl.bindBuffer(Gl.ARRAY_BUFFER, grainBuffer)
-        gl.enableVertexAttribArray(0)
-        gl.vertexAttribPointer(0, 4, Gl.FLOAT, false, GRAIN_BYTES, 0)
-        gl.enableVertexAttribArray(1)
-        gl.vertexAttribPointer(1, 4, Gl.FLOAT, false, GRAIN_BYTES, 16)
+        gl.readGrains(grainArray, grainBuffer, GRAIN_BYTES / 16)
+        looseArray = gl.genVertexArray()
+        gl.readGrains(looseArray, grainBuffer, GRAIN_BYTES / 16, first = CORD)
         stripBuffer = gl.genBuffer()
         stripArray = gl.genVertexArray()
         gl.bindVertexArray(stripArray)
@@ -457,7 +456,6 @@ class ScopeEffect : GlEffect {
         grains.set4("uShares", THREADS, shares)
         grains.set("uThreads", if (apart > 0.02f) THREADS else 1)
         grains.set("uEnergy", energy)
-        gl.bindVertexArray(grainArray)
         // A limalha pesa mais no claro do que a areia no escuro: com metade dos grãos soltos, os dois temas dizem o mesmo.
         val loose = ((GRAINS - CORD) * max(0.35f, s.quality) * if (s.theme.isDark) 1f else 0.5f).toInt()
         grains.set("uShadow", 1f)
@@ -466,11 +464,17 @@ class ScopeEffect : GlEffect {
         val r = radius[0] * space.unit
         grains.set("uShift", r * (0.40f + 0.8f * lift), r * (0.85f + 1.8f * lift))
         grains.set("uBlot", 2.4f + 1.2f * lift, (if (s.theme.isDark) 0.34f else 0.11f) / (1f + 0.8f * lift))
-        gl.drawArrays(Gl.POINTS, 0, (CORD * 0.5f * max(0.5f, s.quality)).toInt())
-        gl.drawArrays(Gl.POINTS, CORD, loose)
+        drawGrains(grainArray, 0, (CORD * 0.5f * max(0.5f, s.quality)).toInt())
+        drawGrains(looseArray, CORD, loose)
         grains.set("uShadow", 0f)
-        gl.drawArrays(Gl.POINTS, 0, CORD + loose)
+        drawGrains(grainArray, 0, CORD + loose)
         gl.bindVertexArray(0)
+    }
+
+    private fun drawGrains(array: Int, first: Int, count: Int) {
+        grains.set("uFirst", first)
+        gl.bindVertexArray(array)
+        gl.drawArrays(Gl.POINTS, 0, count)
     }
 
     override fun destroy() {
@@ -482,6 +486,7 @@ class ScopeEffect : GlEffect {
         gl.deleteBuffer(pathBuffer)
         gl.deleteBuffer(stripBuffer)
         gl.deleteVertexArray(grainArray)
+        gl.deleteVertexArray(looseArray)
         gl.deleteVertexArray(stripArray)
     }
 
@@ -661,7 +666,7 @@ layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
 uniform vec4 uShares[2];  // um por cordão: a soma das partes de cada onda até ela
-uniform int uThreads;
+uniform int uThreads, uFirst;
 uniform float uGrain, uDark, uEnergy;
 uniform vec2 uShift, uBlot;  // para onde cai a sombra do cordão; tamanho e força da mancha de cada grão dele
 out vec3 vColor;
@@ -669,13 +674,14 @@ out float vAlpha;
 
 void main() {
   vec2 look = unpair(aPlace.w);
-  uint s = pcg(uint(gl_VertexID) * 9781u + 77u);
+  int grain = uFirst + gl_VertexID;
+  uint s = pcg(uint(grain) * 9781u + 77u);
   float r1 = rand(s), r2 = rand(s), r3 = rand(s), r4 = rand(s), r5 = rand(s);
   bool rides = aSpeed.w < 0.0;
   float up = aPlace.z;
   float size = uGrain * mix(0.72, 1.70, r1 * r1 * r1) * (1.0 + up * 1.5);
   // A poeira velha encolhe antes de voltar para o cordão.
-  uint own = pcg(uint(gl_VertexID) * 7919u + 13u);
+  uint own = pcg(uint(grain) * 7919u + 13u);
   rand(own); rand(own); rand(own); rand(own);
   float life = mix(0.5, 2.6, rand(own));
   float left = 1.0 - (rides ? smoothstep(0.35, 1.0, -1.0 - aSpeed.w) : smoothstep(life * 0.6, life, aSpeed.w));
@@ -700,7 +706,7 @@ void main() {
     }
   } else {
     px.y -= up * uStage.z * 0.34;
-    int thread = gl_VertexID % uThreads;
+    int thread = grain % uThreads;
     vec4 upTo = uShares[thread];
     int wave = r5 < upTo.x ? 0 : r5 < upTo.y ? 1 : r5 < upTo.z ? 2 : 3;
     vec3 tint = noteOf(thread * 4 + wave, turnAt(px.x / uSize.x, rand(s)));

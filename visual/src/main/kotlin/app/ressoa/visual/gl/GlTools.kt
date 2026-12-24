@@ -96,6 +96,23 @@ class RenderTexture(
     }
 }
 
+/**
+ * Faz [array] ler [buffer] como grãos de [parts] grupos de quatro números, com o vértice 0 no grão [first].
+ *
+ * Quem desenha um pedaço da memória aponta para ele e começa do zero. Depois de um desenho que começa no meio, o OpenGL do emulador
+ * encurta a leitura do seguinte: os grãos do fim chegam zerados e se empilham no centro do palco.
+ */
+fun Gl.readGrains(array: Int, buffer: Int, parts: Int, first: Int = 0) {
+    val bytes = parts * 16
+    bindVertexArray(array)
+    bindBuffer(Gl.ARRAY_BUFFER, buffer)
+    for (i in 0 until parts) {
+        enableVertexAttribArray(i)
+        vertexAttribPointer(i, 4, Gl.FLOAT, false, bytes, first * bytes + i * 16)
+    }
+    bindVertexArray(0)
+}
+
 /** Triângulo que cobre a tela inteira; o vértice nasce do próprio número, sem buffer. */
 class FullScreen(private val gl: Gl) {
     private val vao = gl.genVertexArray()

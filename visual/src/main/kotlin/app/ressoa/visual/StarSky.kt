@@ -9,6 +9,7 @@ import app.ressoa.visual.gl.GlProgram
 import app.ressoa.visual.gl.Glsl
 import app.ressoa.visual.gl.GrainArt
 import app.ressoa.visual.gl.floatBuffer
+import app.ressoa.visual.gl.readGrains
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -31,6 +32,7 @@ internal class StarSky(private val gl: Gl) {
     private val grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
     private val buffer = gl.genBuffer()
     private val array = gl.genVertexArray()
+    private val dustArray = gl.genVertexArray()
     private val data = floatBuffer(GRAINS * FLOATS)
 
     /** Os primeiros grãos fazem sombra; os outros são pó fino demais para isso. */
@@ -100,14 +102,9 @@ internal class StarSky(private val gl: Gl) {
     private var nextRun = 0
 
     init {
-        gl.bindVertexArray(array)
         gl.bindBuffer(Gl.ARRAY_BUFFER, buffer)
         gl.bufferData(Gl.ARRAY_BUFFER, GRAINS * FLOATS * 4, Gl.DYNAMIC_DRAW)
-        for (i in 0 until 3) {
-            gl.enableVertexAttribArray(i)
-            gl.vertexAttribPointer(i, 4, Gl.FLOAT, false, FLOATS * 4, i * 16)
-        }
-        gl.bindVertexArray(0)
+        gl.readGrains(array, buffer, FLOATS / 4)
     }
 
     fun step(dt: Float) {
@@ -249,6 +246,7 @@ internal class StarSky(private val gl: Gl) {
         data.flip()
         gl.bindBuffer(Gl.ARRAY_BUFFER, buffer)
         gl.bufferSubData(Gl.ARRAY_BUFFER, 0, data)
+        gl.readGrains(dustArray, buffer, FLOATS / 4, first = solid)
     }
 
     /** Escreve uma estrela e o fio que chega nela no lugar [slot], por cima da mais antiga. */
@@ -501,7 +499,9 @@ internal class StarSky(private val gl: Gl) {
         gl.drawArrays(Gl.POINTS, 0, solid)
         grains.set("uShadow", 0f)
         // O pó vai por baixo das estrelas.
-        gl.drawArrays(Gl.POINTS, solid, count - solid)
+        gl.bindVertexArray(dustArray)
+        gl.drawArrays(Gl.POINTS, 0, count - solid)
+        gl.bindVertexArray(array)
         gl.drawArrays(Gl.POINTS, 0, solid)
         gl.bindVertexArray(0)
         gl.disable(Gl.BLEND)
@@ -514,6 +514,7 @@ internal class StarSky(private val gl: Gl) {
         screen.delete()
         gl.deleteBuffer(buffer)
         gl.deleteVertexArray(array)
+        gl.deleteVertexArray(dustArray)
     }
 
     companion object {
