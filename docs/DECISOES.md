@@ -407,3 +407,37 @@ Com a proteção desligada, o grave das músicas também sai inteiro.
 O app guarda a aba, a música, o ponto, a ordem da fila, a roupagem, a velocidade e o tom. A música volta parada, e só quando a área Músicas
 aparece, para não pesar na abertura do app. Se o Android já encerrou o app, o botão de tocar da caixinha traz a mesma música do disco e
 segue do ponto guardado. Variação, camadas caladas e trecho em repetição não voltam: são um jeito de ouvir daquele momento.
+
+## D95. O pedido original fica fora do repositório
+O documento que descreve o app inteiro tem detalhes pessoais. Ele continua na pasta do projeto, fora do Git. O que interessa a quem lê o
+código está aqui, em `docs/PLANO.md` e no README, e a lista das músicas, em `docs/MUSICAS.md`.
+
+## D96. A ação de guardar se chama "Salvar"
+O app usava "Guardar" em umas telas e "Salvar" em outras. Ficou uma palavra só, a do pedido.
+
+## D97. A percussão das eletrônicas também é sintetizada
+O pedido quer bateria, baixo e efeitos por síntese nas 50 eletrônicas, e nove delas ainda usavam atabaque, cuíca e pandeiro gravados. As
+peças agora nascem no app (`KitPercussion`), cada uma medida contra a gravada. As baterias gravadas continuam em Compor e nas músicas
+acústicas.
+
+## D98. A versão de uma cantiga se escolhe ponto a ponto
+Cantiga muda de região para região, e quase nenhuma partitura é igual a outra do começo ao fim. A escolha olha cada ponto em que as edições
+divergem e fica com a forma mais comum. Se houver empate, vale a das duas fontes comparadas. Cada escolha está em `docs/MUSICAS.md`.
+
+## D99. A fita de Notas guarda os tempos da mão
+Acertar o tempo muda o começo de cada nota, e a pessoa pode voltar atrás. Por isso a fita guarda, em um arquivo só dela, os tempos como
+foram tocados e o quanto acertar. Se o Android encerrar o app, ela volta inteira, com o ajuste ainda em aberto.
+
+## D100. Clarão se conta por pedaço da tela
+O limite é de 3 clarões fortes por segundo, e a luz média da tela escondia efeito que piscava de um lado só. O `FlashTest` divide a tela em
+32 partes e conta um clarão quando um quarto delas clareia junto. Para caber no limite, o rastro do Osciloscópio ganhou peso e as Cordas
+fecham mais devagar. Na música mais agitada do catálogo, nenhum efeito passa de 2 por segundo.
+
+## D101. Na Placa, a nota nova chega em onda
+Quando todos os grãos saltavam juntos para a figura nova, a sombra deles escurecia a tela clara a cada nota. Agora a nota sai do centro,
+onde o som entra em uma placa de verdade, e leva um quarto de segundo até a borda. O grão espera a onda na figura antiga e troca de lugar e
+de cor no mesmo instante: dentro da onda já se vê a figura nova, e fora dela a antiga continua inteira.
+
+## D102. A fita da música tem pelo menos 24 riscos
+A fita mostra um risco por compasso, e uma gravação de dois compassos virava dois riscos soltos. Com poucos compassos, cada um se divide
+pelas batidas. O dedo continua encaixando no começo do compasso.
