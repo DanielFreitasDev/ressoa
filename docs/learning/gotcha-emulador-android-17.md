@@ -18,10 +18,14 @@ Só `GLDirectMem` não basta.
 
 **Correção:** `-qt-hide-window`, que esconde a janela do executável completo.
 
-**Sintoma 3:** a gravação da saída tem saltos na onda. Com a máquina cheia (carga 22 em 12 threads) foram de 47 a 71 cortes em
-5 s; com carga 8, nenhum corte em 6 s.
+**Sintoma 3:** a gravação da saída tem saltos na onda, e o app não anotou falha nenhuma.
 
-**Como medir:** `tools/medir_saida.py` usa o maior trecho sem corte e conta os cortes à parte. `QEMU_PA_SAMPLES` acima de 4096
+**Causa:** quando a ponte de som do emulador se atrasa, ela enfia 34 amostras de chiado (±2 passos de 16 bits) a cada quatro blocos do
+Android, e o som do app continua no ponto exato em que parou. O caminho até a gravação também perde blocos de 256 amostras, tamanho que nem
+o app nem o Android usam. Fotografar a tela durante a gravação provoca os dois: foram 13 cortes em 10 s com fotos e nenhum sem elas.
+
+**Como medir:** `emenda`, em `tools/medir_saida.py`, tira os pedaços enfiados pela assinatura deles. O corte que sobrar pode ser do app, e
+quem decide é a linha `saída fechada: N blocos, 0 falhas` no registro. Nunca fotografe durante uma gravação. `QEMU_PA_SAMPLES` acima de 4096
 piora: o som sai em rajadas.
 
-**Evidência:** `tools/emulador.sh` com os recursos ligados; 60,0000 Hz medidos em 5,97 s seguidos.
+**Evidência:** `tools/emulador.sh` com os recursos ligados; 20, 60, 440, 1.000 e 10.000 Hz medidos com erro de 0,0000 Hz e sem corte.

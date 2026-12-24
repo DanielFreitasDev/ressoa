@@ -38,6 +38,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Uma única música do catálogo fechava o app](docs/learning/bug-ceu-com-fio-demais.md): passe o catálogo inteiro por todo código que o lê.
 - [Trocar de timbre depressa travava o app](docs/learning/bug-tela-espera-as-gravacoes.md): não leia arquivo com uma trava que a tela usa.
 - [O "voltar" ia para a tela de baixo](docs/learning/bug-voltar-da-tela-de-baixo.md): repita o gesto em cada quadro da troca.
+- [A primeira nota depois do silêncio saía mais fraca](docs/learning/bug-primeira-nota-fraca.md): compare a primeira vez com a segunda.
 
 ## Som e música
 
@@ -61,7 +62,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [A taxa do acelerômetro sai da mediana, e não da média](docs/learning/gotcha-taxa-do-acelerometro.md): leituras perdidas enganam a média.
 - [O build-logic não herda o gradle.properties da raiz](docs/learning/gotcha-build-incluido-propriedades.md): ele abria um segundo compilador de 1 GB.
 - [music21 trava em `stripTies()` com muitas ligaduras de expressão](docs/learning/gotcha-music21-ligaduras.md): some as notas ligadas com código próprio.
-- [O emulador do Android 17 não liga sem dois recursos e fica mudo com `-no-window`](docs/learning/gotcha-emulador-android-17.md): use `tools/emulador.sh`.
+- [O emulador do Android 17 não liga sem dois recursos, e corta o som que se grava dele](docs/learning/gotcha-emulador-android-17.md): use `tools/emulador.sh`.
 
 ## Testes
 
