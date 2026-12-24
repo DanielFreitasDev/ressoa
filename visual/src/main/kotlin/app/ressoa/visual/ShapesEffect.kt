@@ -42,7 +42,7 @@ class ShapesEffect : GlEffect {
     private class Solid {
         var id = 0
 
-        /** O que faz duas notas serem a mesma: a altura, ou [KICK] e [LONER]. */
+        /** O que faz duas notas serem a mesma: a altura, ou [KICK], [LONER] e [TONE]. */
         var key = LONER
         var used = false
         var fed = false
@@ -84,6 +84,27 @@ class ShapesEffect : GlEffect {
 
         /** Qual dos desenhos do gabarito é o desta areia. */
         var nest = 0
+
+        /** O corpo de [o] como está agora, sem a areia solta em volta. */
+        fun body(o: Solid) {
+            used = true
+            tinted = o.tinted
+            tint = o.tint
+            hot = o.hot
+            x = o.x
+            y = o.y
+            vx = o.vx
+            vy = o.vy
+            radius = o.radius
+            level = o.level
+            top = o.top
+            gone = o.gone
+            hit = o.hit
+            waves = o.waves
+            ripple = o.ripple
+            o.form.copyInto(form)
+            o.turn.copyInto(turn)
+        }
     }
 
     /** Uma silhueta do gabarito: a coluna é o timbre, e a linha, a altura da nota. */
@@ -117,6 +138,13 @@ class ShapesEffect : GlEffect {
 
     private val space = StageSpace()
     private val solids = Array(SOLIDS) { Solid() }
+
+    /** Os corpos de quem deu a vaga a outra nota: a areia já corre para ela, e o que se via termina de se desfazer. */
+    private val parting = Array(PARTING) { Solid() }
+
+    /** As últimas notas que ganharam um sólido. Cada uma tem um só: quem o cedeu e ainda soa o tomaria de volta no quadro seguinte. */
+    private val served = IntArray(256) { NOBODY }
+    private var servedAt = 0
     private val nests = Array(SOLIDS) { Nest(it % COLUMNS, it / COLUMNS) }
     private var across = 1f
     private var tall = 1f
@@ -235,6 +263,7 @@ class ShapesEffect : GlEffect {
             val body = min(1f, s.formed / 0.15f) * if (s.tinted == 0f) 1f - 0.9f * gather else 1f
             drawShade(settings, s, (1f - s.gone).pow(0.7f) * body)
         }
+        for (s in parting) if (s.used) drawShade(settings, s, (1f - s.gone).pow(0.7f))
         drawBodies(settings)
         drawGrains(settings, flying = true)
         gl.bindVertexArray(0)
@@ -260,6 +289,8 @@ class ShapesEffect : GlEffect {
     private fun heap() {
         quiet = BETWEEN_PHRASES
         rested = 0.001f
+        for (s in parting) s.used = false
+        served.fill(NOBODY)
         for ((i, s) in solids.withIndex()) {
             s.used = false
             s.nest = i
@@ -290,7 +321,10 @@ class ShapesEffect : GlEffect {
         woken = if (loud && rested > 0f) 0f else woken + dt
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         val still = quiet >= if (frame.phase.sounds || frame.fromFile) BETWEEN_PHRASES else STILL_AFTER
-        if (still && rested == 0f) settle()
+        if (still && rested == 0f) {
+            settle()
+            served.fill(NOBODY)
+        }
         rested = if (still) rested + dt else 0f
         if (loud) swept += (1f - swept) * (1f - exp(-dt / 0.18f)) else if (still) swept *= exp(-dt / 0.6f)
         jolt = max(if (loud) frame.beat else 0f, jolt * exp(-dt / 0.10f)) * if (settings.reduced) 0.4f else 1f
@@ -311,10 +345,15 @@ class ShapesEffect : GlEffect {
         for (s in solids) s.fed = false
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.level < 0.006f || v.role == Role.EFFECTS) continue
+            if (!shows(v)) continue
             music = music || !v.tone
             kicks = kicks || v.role == Role.DRUMS && v.noise <= 0.5f && v.age < 0.2f
-            feed(v, frame, settings)
+            find(v.id)?.let { feed(it, v, settings) }
+        }
+        // As que chegam vêm depois de todas as que já têm sólido, na ordem que for: senão tomariam o de uma que ainda soa.
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (shows(v) && find(v.id) == null) raise(v, frame)?.let { feed(it, v, settings) }
         }
         shock[2] += dt
         if (beats >= 0 && frame.beatCount != beats && loud && music) {
@@ -337,22 +376,35 @@ class ShapesEffect : GlEffect {
         pose(ball)
     }
 
-    private fun feed(v: SoundVoice, frame: SoundFrame, settings: StageSettings) {
+    private fun shows(v: SoundVoice) = v.level >= 0.006f && v.role != Role.EFFECTS
+
+    private fun find(id: Int): Solid? {
+        for (s in solids) if (s.used && s.id == id) return s
+        return null
+    }
+
+    /** O sólido de uma nota que chega, ou nulo se ela não ganha um. */
+    private fun raise(v: SoundVoice, frame: SoundFrame): Solid? {
+        val noisy = v.noise > 0.5f
+        val kick = v.role == Role.DRUMS && !noisy
+        // Nota que já ia embora quando o efeito entrou não nasce agora. Uma onda contínua tem sempre o mesmo número.
+        if (v.releasing || kick && v.age > 0.12f || !v.tone && v.id in served) return null
+        val midi = Pitch.hzToMidi(v.hz).toFloat()
+        val key = if (kick) KICK else if (noisy) LONER else if (v.tone) TONE else midi.roundToInt()
+        val s = again(key, frame) ?: start(v, key, midi) ?: return null
+        served[servedAt] = v.id
+        servedAt = (servedAt + 1) % served.size
+        s.id = v.id
+        s.age = 0f
+        s.top = 0f
+        s.hit = 0.5f + 0.5f * v.velocity
+        return s
+    }
+
+    private fun feed(s: Solid, v: SoundVoice, settings: StageSettings) {
         val noisy = v.noise > 0.5f
         val kick = v.role == Role.DRUMS && !noisy
         val midi = Pitch.hzToMidi(v.hz).toFloat()
-        var s: Solid? = null
-        for (k in solids) if (k.used && k.id == v.id) s = k
-        if (s == null) {
-            // Nota que já ia embora quando o efeito entrou não nasce agora.
-            if (v.releasing || kick && v.age > 0.12f) return
-            val key = if (kick) KICK else if (noisy || v.tone) LONER else midi.roundToInt()
-            s = again(key, frame) ?: start(v, key, midi) ?: return
-            s.id = v.id
-            s.age = 0f
-            s.top = 0f
-            s.hit = 0.5f + 0.5f * v.velocity
-        }
         s.fed = true
         // Uma onda contínua muda de volume no caminho, e o tamanho vai junto; uma nota guarda a força com que nasceu.
         s.top = if (v.tone) v.level else max(s.top, v.level)
@@ -382,7 +434,7 @@ class ShapesEffect : GlEffect {
 
     /** O sólido que a mesma nota deixou há pouco: tocada de novo, ela o refaz em vez de juntar outro. */
     private fun again(key: Int, frame: SoundFrame): Solid? {
-        if (key == LONER) return null
+        if (key == LONER || key == TONE) return null
         for (s in solids) if (s.used && s.key == key && (key == KICK || !held(s.id, frame))) return s
         return null
     }
@@ -414,8 +466,7 @@ class ShapesEffect : GlEffect {
         var best: Solid? = null
         // A areia mais perto é que se junta: a de longe atravessaria a tela.
         for (k in solids) if (!k.used && (best == null || far(k, homeX, homeY) < far(best, homeX, homeY))) best = k
-        if (best == null) for (k in solids) if (!k.fed && k.key != KICK && (best == null || k.gone > best.gone)) best = k
-        val s = best ?: return null
+        val s = best ?: yielded(noisy) ?: return null
         s.key = key
         s.used = true
         s.formed = 0f
@@ -432,6 +483,19 @@ class ShapesEffect : GlEffect {
         s.lean = random() * 2f * PI.toFloat()
         return s
     }
+
+    /** Com todas as vagas ocupadas, cede a sua o sólido mais apagado; entre iguais, o mais velho. Uma pedrinha não apaga uma nota. */
+    private fun yielded(noisy: Boolean): Solid? {
+        var s: Solid? = null
+        for (k in solids) {
+            if (k.key == KICK || k.key == TONE || noisy && k.fed) continue
+            if (s == null || faded(k) > faded(s)) s = k
+        }
+        if (s != null && s.gone < 0.9f) (parting.firstOrNull { !it.used } ?: parting.maxBy { it.gone }).body(s)
+        return s
+    }
+
+    private fun faded(s: Solid) = (if (s.fed) 0f else 10f) + s.gone + 0.002f * min(s.age, 60f)
 
     /** Do grave à esquerda ao agudo à direita, como no teclado, dentro do que a música está usando. */
     private fun place(midi: Float): Float {
@@ -565,6 +629,12 @@ class ShapesEffect : GlEffect {
             pose(s)
         }
         repeat(3) { spread() }
+        for (s in parting) if (s.used) {
+            s.gone += (1.05f - s.gone) * (1f - exp(-dt / 0.10f))
+            s.x += s.vx * dt
+            s.y += s.vy * dt
+            s.used = s.gone < 0.97f
+        }
     }
 
     /** O monte do bumbo não sai do lugar: é ele que empurra os outros. */
@@ -701,18 +771,21 @@ class ShapesEffect : GlEffect {
         val fine = s.quality > 0.5f
         body.set("uFine", if (fine) 1f else 0f)
         gl.bindVertexArray(meshArray)
-        for (k in solids) {
-            if (!k.used || k.gone > 0.97f) continue
-            setSolid(body, k)
-            body.set("uTint", k.tint.r, k.tint.g, k.tint.b, k.tinted * k.hot)
-            // Pelos buracos vê-se o lado de dentro: primeiro as costas, depois a frente.
-            if (fine && k.gone > 0.02f) {
-                body.set("uFront", 0f)
-                gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
-            }
-            body.set("uFront", 1f)
+        for (k in parting) drawBody(k, fine)
+        for (k in solids) drawBody(k, fine)
+    }
+
+    private fun drawBody(k: Solid, fine: Boolean) {
+        if (!k.used || k.gone > 0.97f) return
+        setSolid(body, k)
+        body.set("uTint", k.tint.r, k.tint.g, k.tint.b, k.tinted * k.hot)
+        // Pelos buracos vê-se o lado de dentro: primeiro as costas, depois a frente.
+        if (fine && k.gone > 0.02f) {
+            body.set("uFront", 0f)
             gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
         }
+        body.set("uFront", 1f)
+        gl.drawElements(Gl.TRIANGLES, indexCount, Gl.UNSIGNED_INT, 0)
     }
 
     private fun drawGrains(s: StageSettings, flying: Boolean) {
@@ -748,12 +821,17 @@ class ShapesEffect : GlEffect {
 
     private companion object {
         const val SOLIDS = 16
+        const val PARTING = 6
         const val PEBBLES = 3
+
+        /** Nenhuma nota tem este número. */
+        const val NOBODY = Int.MIN_VALUE
         const val LARGEST = 0.50f
         const val KICK_X = 0.50f
         const val KICK_Y = 0.56f
         const val KICK = -1
         const val LONER = -2
+        const val TONE = -3
 
         /** O gabarito: seno, triângulo, quadrada e serra, o tamanho de cada linha, a areia que sobra nela e o vão entre as silhuetas. */
         const val COLUMNS = 4

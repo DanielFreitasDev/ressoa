@@ -442,6 +442,43 @@ class NoteEffectsTest {
         }
     }
 
+    /** Com mais notas do que sólidos, o corpo de um já sumiu de um quadro para o outro, e os vizinhos trocavam de lugar juntos. */
+    @Test
+    fun `em trecho cheio, nenhum solido de Formas some de repente`() {
+        for (theme in StageTheme.entries) Stage(EffectId.SHAPES, theme, 360, 780).use { stage ->
+            // A primeira nota acaba logo, e a vaga dela no motor é a primeira da fila: quem chega depois é visto antes de quem já soava.
+            val short = Note(0, Song.PPQ, 35, 100)
+            val held = List(18) { Note(240 + it, 14 * Song.PPQ, 36 + it * 3, 100) }
+            val late = List(8) { Note((4 + it) * Song.PPQ, Song.PPQ * 9 / 10, 91 + it, 100) }
+            play(song("teste-cheio", Role.HARMONY, listOf(short) + held + late)).use { sound ->
+                repeat(FPS * 3 / 2) { stage.step(sound) }
+                var before = stage.image()
+                var worst = 0.0
+                repeat(5 * FPS) {
+                    stage.step(sound)
+                    val now = stage.image()
+                    worst = maxOf(worst, faded(before, now))
+                    before = now
+                }
+                println("Formas $theme: no pior quadro, %.1f%% da cor some de uma vez".format(worst * 100))
+                assertTrue(worst < 0.05, "Formas $theme: ${worst * 100}% da cor some em um quadro")
+            }
+        }
+    }
+
+    /** Quanto da cor de [before] virou placa ou outra cor em [now]. Em quadrados: os grãos trocam de lugar dentro de cada um. */
+    private fun faded(before: BufferedImage, now: BufferedImage): Double {
+        var all = 0
+        var lost = 0
+        for (y in 0 until before.height - BLOCK step BLOCK) for (x in 0 until before.width - BLOCK step BLOCK) {
+            val was = before.getSubimage(x, y, BLOCK, BLOCK).count(::strong)
+            if (was < BLOCK * BLOCK / 2) continue
+            all++
+            if (now.getSubimage(x, y, BLOCK, BLOCK).count(::strong) < was / 3) lost++
+        }
+        return if (all == 0) 0.0 else lost.toDouble() / all
+    }
+
     @Test
     fun `por mais forte que soe, a figura de Lissajous cabe na area livre`() {
         for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
