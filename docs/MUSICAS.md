@@ -620,9 +620,9 @@ Tradicional, Brasil.
 Tradicional, Brasil.
 
 - Partitura: [Clave de C](<https://clavedec.com.br/2020/08/musicas-faceis-para-flauta-doce-contralto-nesta-rua/>). Nesta Rua, flauta doce contralto, 25/8/2020; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada.
-- Conferida com: [GitHub noggyamamoto/Flutter_App](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/se_essa_rua_fosse_minha.musicxml>). Arquivo MusicXML do aplicativo, piano, 16 compassos com a notação dobrada. Licença: GPL-3.0 (licença do repositório).
+- Conferida com: [GitHub noggyamamoto/Flutter_App](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/se_essa_rua_fosse_minha.musicxml>). Adaptação para piano exportada do flat.io, no arquivo MusicXML do aplicativo, 16 compassos com a notação dobrada. Licença: GPL-3.0 (licença do repositório).
 - Tema: 45 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
-- Versão: a mais comum em treze edições. Na sexta nota do primeiro compasso, sete têm a escolhida e seis têm outra. Na entrada da última frase, seis têm a escolhida, cinco têm outra e duas fogem das duas formas.
+- Versão: a cantiga varia muito. Em catorze edições, a sexta nota do primeiro compasso é a mais comum, oito contra seis. Na entrada da última frase há empate, seis a seis, e vale a das duas fontes.
 
 ### 68. Cai, Cai, Balão
 
