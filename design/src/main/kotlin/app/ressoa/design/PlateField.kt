@@ -42,10 +42,14 @@ fun PlateField(
 ) {
     val m = Ressoa.material
     val focus = remember { FocusRequester() }
-    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length)))
+    val opening = TextRange(minOf(1, initial.length))
+    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial, opening)) }
+    LaunchedEffect(Unit) {
+        focus.requestFocus()
+        // Em um campo estreito aparece a ponta da seleção que se moveu. Saindo da primeira letra, quem se move é o começo, e é por ele
+        // que se reconhece o nome.
+        if (text.selection == opening && text.text == initial) text = text.copy(selection = TextRange(0, initial.length))
     }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     BasicTextField(
         text,
         { next ->
