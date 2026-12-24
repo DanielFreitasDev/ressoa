@@ -18,6 +18,9 @@ jobs:
     # Traz o Clang 22, o mesmo do computador em que o motor foi escrito.
     runs-on: ubuntu-26.04
     timeout-minutes: 120
+    env:
+      # Não há placa de vídeo aqui: o Mesa desenha pelo processador, e os testes longos de desenho ficam de fora.
+      LIBGL_ALWAYS_SOFTWARE: 1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -27,8 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Completa o SDK do Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "ndk;30.0.16248370" "cmake;4.4.5" > /dev/null
-      - name: Instala quem confere os arquivos exportados e os programas de vídeo
-        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg glslang-tools
+      - name: Instala quem confere os arquivos exportados e desenha os efeitos
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg glslang-tools libegl1 libegl-mesa0 libgles2 libgl1-mesa-dri
       - name: Testes
         run: tools/testes.sh
       - name: APK

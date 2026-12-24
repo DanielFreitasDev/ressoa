@@ -27,12 +27,16 @@ import org.lwjgl.egl.EGL15.eglGetPlatformDisplay
 import org.lwjgl.egl.EXTDeviceEnumeration.eglQueryDevicesEXT
 import org.lwjgl.egl.EXTPlatformDevice.EGL_PLATFORM_DEVICE_EXT
 import org.lwjgl.opengles.GLES
+import org.lwjgl.opengles.GLES20
 import org.lwjgl.system.MemoryStack
 
 /** Contexto OpenGL ES sem janela, direto na placa de vídeo. */
 class LabContext : AutoCloseable {
     private val display: Long
     private val context: Long
+
+    /** Falso onde não há placa de vídeo e o processador faz o desenho, como nas máquinas do GitHub. */
+    val onCard: Boolean
 
     init {
         MemoryStack.stackPush().use { stack ->
@@ -58,6 +62,7 @@ class LabContext : AutoCloseable {
             check(eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, context)) { "não ativou o contexto: ${eglGetError()}" }
         }
         GLES.createCapabilities()
+        onCard = !GLES20.glGetString(GLES20.GL_RENDERER).orEmpty().startsWith("llvmpipe")
     }
 
     override fun close() {

@@ -511,6 +511,7 @@ class NoteEffectsTest {
         @JvmStatic
         fun open() {
             context = LabContext()
+            context.needsCard()
             gl = LabGl()
             println("placa: ${gl.getString(Gl.RENDERER)}")
         }

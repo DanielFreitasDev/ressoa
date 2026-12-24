@@ -384,3 +384,8 @@ contrário: começa a se preparar antes da tela, porque ela precisa dele assim q
 Cada instrumento gravado fica na memória sem compressão, e só o piano inteiro ocupa 122 MB. O limite sai de uma conta sobre as 162
 músicas: a que mais usa gravações pede 90 MB, e a pior dupla de música e piano inteiro, a do "Tocar junto", pede 163 MB. Com 168 MB ninguém
 perde som, e o resto do app cabe com folga nos 400 MB. Quando falta espaço, sai primeiro a gravação que ninguém usa há mais tempo.
+
+## D91. No GitHub, os testes longos de desenho ficam de fora
+As máquinas do GitHub Actions não têm placa de vídeo, e quem desenha ali é o processador, cem vezes mais devagar. Rodam os testes de conta,
+os sombreadores no compilador de referência e um teste que desenha os 12 efeitos. Os cinco grupos que desenham músicas inteiras ou medem o
+tempo da placa aparecem como pulados, com o motivo escrito. Em um computador com placa de vídeo, nada é pulado.

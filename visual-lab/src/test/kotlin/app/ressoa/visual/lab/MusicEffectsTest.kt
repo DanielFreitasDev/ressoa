@@ -17,6 +17,7 @@ import app.ressoa.visual.StageTheme
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.RenderTexture
 import org.junit.AfterClass
+import org.junit.BeforeClass
 import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.math.max
@@ -465,18 +466,20 @@ class MusicEffectsTest {
             floatArrayOf(0f, 0f, 400f, 271f), floatArrayOf(660f, 0f, 1440f, 308f), floatArrayOf(0f, 1540f, 1440f, 3120f),
         )
 
-        private val context = lazy { LabContext() }
-
         /** Um contexto para a classe inteira: com um segundo no mesmo processo, o driver da NVIDIA recusa os comandos. */
-        private val gl: Gl by lazy {
-            context.value
-            LabGl()
+        private lateinit var context: LabContext
+        private lateinit var gl: Gl
+
+        @BeforeClass
+        @JvmStatic
+        fun open() {
+            context = LabContext()
+            context.needsCard()
+            gl = LabGl()
         }
 
-        @JvmStatic
         @AfterClass
-        fun closeContext() {
-            if (context.isInitialized()) context.value.close()
-        }
+        @JvmStatic
+        fun close() = context.close()
     }
 }

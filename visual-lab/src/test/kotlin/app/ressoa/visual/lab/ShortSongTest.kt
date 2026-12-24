@@ -82,6 +82,7 @@ class ShortSongTest {
         @JvmStatic
         fun open() {
             context = LabContext()
+            context.needsCard()
             gl = LabGl()
         }
 

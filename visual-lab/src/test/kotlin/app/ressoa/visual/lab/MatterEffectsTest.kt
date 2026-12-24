@@ -288,6 +288,7 @@ class MatterEffectsTest {
         @JvmStatic
         fun open() {
             context = LabContext()
+            context.needsCard()
             gl = LabGl()
         }
 
