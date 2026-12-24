@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Escreve o nome do app com grãos de areia no meio de um quadro da Placa, para a capa do README.
 
-Uso: tools/.venv/bin/python tools/readme/capa.py quadro.png saida.webp [--claro] [--largura 1600] [--letra 0.36]
+Uso: tools/.venv/bin/python tools/readme/capa.py quadro.png saida.webp [--claro] [--largura 1600] [--letra 0.3]
 
 O quadro sai do laboratório, com a área do nome coberta para a areia desviar dela (`tools/readme/imagens.py`). Os grãos do nome têm o
 tamanho, a cor e a luz dos que a placa já tem: a cor é medida no próprio quadro.
@@ -21,7 +21,8 @@ def letters(size, height):
     """Onde há letra, de 0 a 1, com o nome no centro da imagem."""
     font = ImageFont.truetype(str(FONT), height)
     names = [a["name"] for a in font.get_variation_axes()]
-    values = {b"Weight": 560, b"Width": 118, b"Optical Size": 144}
+    # Os mesmos números do nome no alto do app (`RessoaType.wordmark`).
+    values = {b"Weight": 800, b"Width": 151, b"Optical Size": 24}
     font.set_variation_by_axes([values.get(n, a["default"]) for n, a in zip(names, font.get_variation_axes())])
     mask = Image.new("L", size, 0)
     ImageDraw.Draw(mask).text((size[0] / 2, size[1] / 2), WORD, 255, font, anchor="mm")
@@ -80,7 +81,7 @@ def main():
     parser.add_argument("saida", type=Path)
     parser.add_argument("--claro", action="store_true")
     parser.add_argument("--largura", type=int, default=1600)
-    parser.add_argument("--letra", type=float, default=0.36, help="a altura da letra, em partes da altura da imagem")
+    parser.add_argument("--letra", type=float, default=0.3, help="a altura da letra, em partes da altura da imagem")
     options = parser.parse_args()
     image = np.asarray(Image.open(options.quadro).convert("RGB"), np.float32) / 255
     h, w, _ = image.shape

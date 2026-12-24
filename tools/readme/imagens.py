@@ -60,12 +60,12 @@ GALLERY = [
     ("notas", "Notas", "Notes", ["notas-teclado-claro", "notas-grade-escuro", "notas-teremim-claro", "notas-bateria-escuro"]),
     ("criar", "Criar", "Create", ["criar-compor-escuro", "criar-camadas-claro", "editor-escuro", "fabrica-claro"]),
     ("musicas", "Músicas", "Songs", ["musicas-claro", "musicas-tocador-escuro", "musicas-junto-claro", "musicas-eletronica-escuro"]),
-    ("resto", "Brincar, Caixinha, efeitos e compartilhar", "Play, Speaker, effects and sharing",
-     ["brincar-escuro", "caixinha-claro", "efeitos-escuro", "compartilhar-claro"]),
+    ("resto", "Brincar, efeitos e compartilhar", "Play, effects and sharing",
+     ["brincar-fogos-escuro", "brincar-bichos-claro", "efeitos-escuro", "compartilhar-claro"]),
 ]
 
 # A escala que a placa toca na animação: cada figura fica o bastante para a areia se arrumar.
-MELODY = [98, 147, 220, 330, 494, 98]
+MELODY = [98, 147, 220, 330, 98]
 HOLD = 1.7
 
 
@@ -101,7 +101,7 @@ def plate(folder):
     lab(folder, "--effect", "plate", "--theme", "dark", "--size", "1080x1080", "--density", 2.6, "--script", script,
         "--at", end, "--png", 0, "--video", 1)
     video = next(Path(folder).glob("*.mp4"))
-    run("animacao.py", video, OUT / "placa.webp", "--de", 0.6, "--ate", end, "--largura", 400, "--fps", 15, "--limite", 7)
+    run("animacao.py", video, OUT / "placa.webp", "--de", 0.6, "--ate", end, "--largura", 360, "--fps", 15, "--limite", 4.5)
 
 
 def effects(folder, wanted):
