@@ -27,13 +27,11 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 
 ## O que falta para a 1.0.0
 
-1. No emulador: abertura, memória e fluidez com o Baseline Profile, 2 horas tocando, troca de tema com som, interrupções, as notas de cinco
-   músicas na saída de som, os 13 roteiros de `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas
-   estão prontas: `tools/aparelho.py`, `tools/caminho.py`, `tools/passeio.py` e `:benchmark`.
-2. Dois gestos de voltar feitos com o celular travado contam como um só: o segundo cancela o primeiro, que ainda esperava na fila. Em
-   `Screens.kt`, voltar assim que o gesto termina, e devolver o caso de zero milissegundo ao `ScreensTest`.
-3. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
-4. Uma rodada completa da seção 12 na versão final.
+1. No emulador: a carga de 64 vozes, abertura e memória com o Baseline Profile, 2 horas tocando, interrupções, os 13 roteiros de
+   `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas estão prontas: `tools/aparelho.py`,
+   `tools/caminho.py`, `tools/passeio.py` e `:benchmark`.
+2. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
+3. Uma rodada completa da seção 12 na versão final.
 
 ## Ambiente (22/12/2026)
 

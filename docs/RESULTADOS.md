@@ -22,17 +22,17 @@ muda no aparelho é só a saída de som dele.
 | Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,00 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
-| Caminho completo | 60 Hz ±0,1 na saída do computador | 60,0000 Hz, com o APK da 0.9.0 no emulador; as notas das músicas, a medir | em parte |
+| Caminho completo | 60 Hz ±0,1 na saída do computador | 20, 60, 440, 1.000 e 10.000 Hz com erro de 0,0000 Hz e nenhum corte; as notas de sete músicas na hora e na altura escritas | sim |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
 | Salvar | volta idêntica | criada, salva, app encerrado à força e reaberto: a música volta igual, byte a byte, e toca | sim |
 | Compartilhar | todos abrem e soam certo | os seis formatos saem do app e abrem no computador; `.ressoa` em outro aparelho, a medir | em parte |
 | Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | 593 testes de tela, nenhuma falha; 1.031 capturas iguais às aprovadas | sim |
-| Tema | muda na hora, sem falha no som | muda na hora com música tocando; a gravação do som na troca, a medir | em parte |
+| Tema | muda na hora, sem falha no som | muda em até 1 s; seis trocas com o seno de 60 Hz soando, nenhum corte na gravação | sim |
 | Jornadas | todas completas | a medir | |
 | Resistência | 100 mil eventos e 2 horas tocando | 100 mil toques ao acaso: nenhuma queda, nenhum travamento, memória até 175 MB; 2 horas tocando, a medir | em parte |
 | Interrupções | reage como um bom player | tela apagada, rotação, app encerrado e reaberto: sim; ligação, outro app e troca de saída, a medir | em parte |
-| Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | a medir no emulador; não testado no celular | |
+| Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | de 84 a 119 quadros por segundo nos 12 efeitos, no emulador; não testado no celular | em parte |
 | Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando; abertura de 0,7 a 1,4 s, a medir de novo na final | em parte |
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
 | Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −58 dB ou menos nas músicas | sim |
@@ -269,6 +269,70 @@ Tirar a foto também confere a tela: ela falha se uma palavra não cabe na tecla
 ## No emulador
 
 Medido em 24/12/2026, no Android 17 e com o APK assinado. O que está `a medir` no resumo é o que falta desta parte.
+
+### O caminho completo do som
+
+`tools/caminho.py hertz` digita a frequência na tela, toca e grava a saída de som do computador:
+
+| Escolhida na tela | Medida na saída | Trecho seguido | Cortes no som do app |
+|---|---|---|---|
+| 20 Hz | 20,0000 Hz | 5,7 s | 0 |
+| 60 Hz | 60,0000 Hz | 5,8 s | 0 |
+| 440 Hz | 440,0000 Hz | 5,8 s | 0 |
+| 1.000 Hz | 1.000,0000 Hz | 5,7 s | 0 |
+| 10.000 Hz | 10.000,0000 Hz | 5,8 s | 0 |
+
+`tools/caminho.py notas` toca o começo de sete músicas e confere 15 segundos de cada uma de dois jeitos: contra a mesma partitura tocada no
+computador, a cada meio segundo, e nota por nota da melodia, contra o que está escrito.
+
+| Música | Meios segundos iguais | Notas da melodia certas | Com tudo um semitom acima |
+|---|---|---|---|
+| Für Elise | 97% | 51 de 51 | 4 de 51 |
+| Ode à Alegria | 100% | 29 de 29 | 1 de 29 |
+| Cânone em Ré | 100% | 7 de 7 | 1 de 7 |
+| Odeon | 100% | 44 de 44 | 4 de 44 |
+| Sonata ao Luar Synthwave | 100% | 45 de 45 | 2 de 45 |
+| Dança da Fada Açucarada Trap | 100% | 43 de 43 | 6 de 43 |
+| The Entertainer Electro Swing | 100% | 21 de 21 | 1 de 21 |
+
+A última coluna é o controle: a mesma conta com a partitura errada de propósito, para mostrar que a prova não aceita qualquer coisa. Os 3% da
+Für Elise são meio segundo em que a gravação, e não o app, pulou um pedaço.
+
+O emulador corta o próprio som: quando se atrasa, enfia 34 amostras de chiado a cada quatro blocos. As ferramentas reconhecem esses pedaços e
+os tiram. O som do app continua depois deles no ponto exato em que parou, e o registro dele não anota falha nenhuma.
+
+### Troca de tema com som
+
+`tools/aparelho.py tema` troca o tema do celular seis vezes em nove segundos, com o seno de 60 Hz soando. A gravação saiu inteira, sem corte,
+o app anotou 3.012 blocos e nenhuma falha, e a tela já estava no outro tema um segundo depois de cada troca.
+
+### Fluidez
+
+`tools/aparelho.py efeitos` passa pelos 12 efeitos com "Motor a Mil" tocando e lê, por 10 segundos em cada um, os quadros que o Android
+mostrou:
+
+| Efeito | Quadros por segundo | 95% dos quadros vêm em até |
+|---|---|---|
+| Placa | 90 | 17 ms |
+| Osciloscópio | 89 | 17 ms |
+| Água | 119 | 10 ms |
+| Alto-falante | 88 | 17 ms |
+| Lissajous | 88 | 17 ms |
+| Cordas | 89 | 17 ms |
+| Formas | 84 | 20 ms |
+| Rio de notas | 89 | 17 ms |
+| Aurora | 87 | 18 ms |
+| Dunas | 89 | 17 ms |
+| Constelação | 88 | 17 ms |
+| Fogos | 87 | 17 ms |
+
+Em Brincar, uma chuva de toques no cenário Fogos, com dezenas de fogos no céu, ficou acima de 110 quadros por segundo, com 1% a 3% deles
+atrasados. Sem som, o palco para de desenhar em poucos segundos.
+
+### O som de Brincar
+
+Nos seis cenários, sob a mesma chuva de toques e com o volume do Android no máximo, o pico ficou entre −18,5 e −8,0 dBFS. O que passa de
+8 kHz ficou pelo menos 54 dB abaixo do resto do som.
 
 ### Compartilhar
 
