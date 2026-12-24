@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Escreve o nome do app com grãos de areia no meio de um quadro da Placa, para a capa do README.
 
-Uso: tools/.venv/bin/python tools/readme/capa.py quadro.png saida.webp [--claro] [--largura 1600]
+Uso: tools/.venv/bin/python tools/readme/capa.py quadro.png saida.webp [--claro] [--largura 1600] [--letra 0.36]
 
 O quadro sai do laboratório, com a área do nome coberta para a areia desviar dela (`tools/readme/imagens.py`). Os grãos do nome têm o
 tamanho, a cor e a luz dos que a placa já tem: a cor é medida no próprio quadro.
@@ -80,6 +80,7 @@ def main():
     parser.add_argument("saida", type=Path)
     parser.add_argument("--claro", action="store_true")
     parser.add_argument("--largura", type=int, default=1600)
+    parser.add_argument("--letra", type=float, default=0.36, help="a altura da letra, em partes da altura da imagem")
     options = parser.parse_args()
     image = np.asarray(Image.open(options.quadro).convert("RGB"), np.float32) / 255
     h, w, _ = image.shape
@@ -88,8 +89,9 @@ def main():
     bright = image.mean(axis=2)
     heap = bright < np.quantile(bright, 0.02) if options.claro else bright > np.quantile(bright, 0.98)
     color = image[heap].mean(axis=0) * (1.0 if options.claro else 1.22)
-    unit = h / 960
-    x, y = scatter(letters((w, h), int(h * 0.36)), 2.5 * unit, rng)
+    # Os grãos crescem com a letra: 960 é a altura do quadro da capa, onde o tamanho deles foi escolhido.
+    unit = h * options.letra / (960 * 0.36)
+    x, y = scatter(letters((w, h), int(h * options.letra)), 2.5 * unit, rng)
     if options.claro:
         pour(image, x, y, rng.uniform(1.1, 1.8, x.size) * unit, 3.2, color * 1.55, False, rng)
     else:
