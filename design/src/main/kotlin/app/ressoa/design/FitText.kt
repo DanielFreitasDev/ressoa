@@ -82,7 +82,7 @@ fun SnugText(
     Layout({}, modifier.then(spoken).drawBehind { shown?.let { drawText(it, color) } }) { _, room ->
         val cut = cuts.firstOrNull { measurer.widest(words, it) <= room.maxWidth }
         val best = when {
-            cut != null -> measurer.measure(text, cut, maxLines = 1, softWrap = false)
+            cut != null -> measurer.measure(noteName(text), cut, maxLines = 1, softWrap = false)
             single -> {
                 val last = cuts.last()
                 val least = smallest?.let { min(it, last.fontSize.toDp()).toSp() } ?: (last.fontSize * 0.6f)
@@ -90,7 +90,7 @@ fun SnugText(
             }
             else -> {
                 val line = Constraints(maxWidth = room.maxWidth)
-                measurer.measure(text, cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = line)
+                measurer.measure(noteName(text), cuts[cuts.lastIndex / 2], TextOverflow.Ellipsis, maxLines = 2, constraints = line)
             }
         }
         shown = best
@@ -102,7 +102,7 @@ fun SnugText(
 
 /** A largura da mais comprida das [words] em uma linha. */
 internal fun TextMeasurer.widest(words: List<String>, style: TextStyle): Int =
-    words.maxOf { measure(it, style, maxLines = 1, softWrap = false).size.width }
+    words.maxOf { measure(noteName(it), style, maxLines = 1, softWrap = false).size.width }
 
 /** [text] na maior letra em que qualquer das [words] cabe em [room] pixels, entre [smallest] e [style]. */
 internal fun TextMeasurer.alike(text: String, words: List<String>, style: TextStyle, smallest: TextStyle, room: Int): TextLayoutResult {
@@ -115,7 +115,8 @@ internal fun TextMeasurer.alike(text: String, words: List<String>, style: TextSt
         size = (size * 0.985f * room / wide).coerceAtLeast(smallest.fontSize.value)
     }
     val line = Constraints(maxWidth = room)
-    return measure(text, style.copy(fontSize = size.sp), TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = line)
+    val shown = noteName(text)
+    return measure(shown, style.copy(fontSize = size.sp), TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = line)
 }
 
 /**
