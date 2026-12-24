@@ -38,7 +38,7 @@ def framed(path: Path, height: int) -> Image.Image:
     return body
 
 
-def row(images, gap):
+def row(images, gap, shadow=True):
     """As molduras lado a lado, alinhadas pelo meio, com uma sombra curta para a placa clara não sumir no fundo branco."""
     margin = gap
     width = sum(i.width for i in images) + gap * (len(images) - 1) + margin * 2
@@ -48,6 +48,8 @@ def row(images, gap):
     for image in images:
         sheet.alpha_composite(image, (x, (height - image.height) // 2))
         x += image.width + gap
+    if not shadow:
+        return sheet
     shade = Image.new("RGBA", sheet.size, (0, 0, 0, 0))
     shade.putalpha(ImageChops.offset(sheet.getchannel("A"), 0, gap // 5).filter(ImageFilter.GaussianBlur(gap / 4)).point(lambda a: a * 0.35))
     shade.alpha_composite(sheet)
