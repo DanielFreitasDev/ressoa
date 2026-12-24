@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Material
@@ -156,22 +157,35 @@ fun FrequencyWheel(
                     0.80f to Color.Transparent, 1f to Color.Black.copy(alpha = if (m.isDark) 0.35f else 0.10f),
                 )
                 val notch = Path()
+                val numbers = numberLine(measurer.measure("0", RessoaType.tiny), size.height, this)
                 onDrawBehind {
                     drawRect(body)
                     drawRect(shade)
                     drawLine(m.groove, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
                     drawLine(m.groove, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
                     val shown = if (held) position else live()?.let { log2(it.coerceAtLeast(ToneSettings.MIN_HZ)) } ?: position
-                    drawScale(m, shown, radius, octave) { exponent, digit ->
+                    drawScale(m, shown, radius, octave, numbers) { exponent, digit ->
                         labels.getOrPut(exponent * 10 + digit) { measurer.measure(scaleLabel(exponent, digit), RessoaType.tiny) }
                     }
-                    drawNeedle(notch, accent.value)
+                    drawNeedle(notch, accent.value, numbers)
                 }
             },
     )
 }
 
-private inline fun DrawScope.drawScale(m: Material, position: Double, radius: Float, octave: Float, label: (Int, Int) -> TextLayoutResult) {
+/**
+ * A linha em que os números pousam: entre o bico do ponteiro, em cima, e o traço dele, embaixo. A letra grande quase não deixa folga, e o
+ * que conta é a altura do algarismo, e não a da linha de texto.
+ */
+private fun numberLine(digit: TextLayoutResult, height: Float, density: Density): Float = with(density) {
+    val tall = digit.layoutInput.style.fontSize.toPx() * DIGIT_HEIGHT
+    val easy = minOf(height * 0.24f + digit.firstBaseline, height * 0.47f)
+    maxOf(easy, (NOTCH * 1.35f + 1.5.dp).toPx() + tall)
+}
+
+private inline fun DrawScope.drawScale(
+    m: Material, position: Double, radius: Float, octave: Float, numbers: Float, label: (Int, Int) -> TextLayoutResult,
+) {
     val reach = radius * 1.32f / octave
     val fine = 1.dp.toPx()
     val first = floor((position - reach) / LOG2_OF_10).toInt().coerceAtLeast(0)
@@ -189,21 +203,43 @@ private inline fun DrawScope.drawScale(m: Material, position: Double, radius: Fl
         drawLine(ink, Offset(x, size.height - length), Offset(x, size.height - 1f), fine * if (tick.rank == 0) 1.6f else 1f)
         if (tick.rank == 0 && near > 0.35f) {
             val text = label(exponent, tick.digit)
-            // Com letra grande, os números do fim da década se encostariam: some o que não couber antes do vizinho.
-            val next = if (tick.digit == 9) label(exponent + 1, 1) else label(exponent, tick.digit + 1)
-            val needed = (text.size.width + next.size.width) / 2f + text.size.height * 0.4f
-            if (tick.digit > 1 && needed > octave * log2((tick.digit + 1f) / tick.digit)) continue
-            // A letra grande sobe, para a agulha não entrar no número.
-            val y = minOf(size.height * 0.24f, size.height * 0.48f - text.size.height)
-            drawText(text, ink.copy(alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f)), Offset(x - text.size.width / 2f, y))
+            val shown = clearance(tick.digit, angle, octave / radius, radius) { away ->
+                if (tick.digit + away == 10) label(exponent + 1, 1) else label(exponent, tick.digit + away)
+            }
+            if (shown == 0f) continue
+            val alpha = ((near - 0.35f) / 0.4f).coerceIn(0f, 1f) * shown
+            drawText(text, ink.copy(alpha = alpha), Offset(x - text.size.width / 2f, numbers - text.firstBaseline))
         }
     }
 }
 
-private fun DrawScope.drawNeedle(notch: Path, color: Color) {
+/**
+ * Quanto o número [digit] aparece, de 0 a 1. A beirada do cilindro aperta a escala: ali cada um cede ao vizinho mais perto do meio, e some
+ * aos poucos enquanto a roda gira. Quem nem no meio da roda teria folga até o de antes não aparece nunca. O 9 cede aos dois, porque o 1 da
+ * década seguinte fica sempre.
+ */
+private inline fun clearance(digit: Int, angle: Float, turn: Float, radius: Float, label: (away: Int) -> TextLayoutResult): Float {
+    if (digit == 1) return 1f
+    val text = label(0).size
+    val inner = if (angle > 0) -1 else 1
+    var shown = 1f
+    for (away in -1..1 step 2) {
+        val apart = turn * log2((digit + away) / digit.toFloat())
+        val words = (text.width + label(away).size.width) / 2f
+        val yields = away < 0 || digit == 9
+        if (yields && abs(apart) * radius - words < text.height * 0.4f) return 0f
+        if (away != inner && digit != 9) continue
+        // Do outro lado do cilindro não há mais nada: a conta para no horizonte.
+        val seen = abs(sin((angle + apart).coerceIn(-HORIZON, HORIZON)) - sin(angle)) * radius
+        shown = minOf(shown, ((seen - words) / text.height - 0.25f) / 0.15f)
+    }
+    return shown.coerceIn(0f, 1f)
+}
+
+private fun DrawScope.drawNeedle(notch: Path, color: Color, numbers: Float) {
     val x = size.width / 2
-    val w = 6.dp.toPx()
-    drawLine(color, Offset(x, size.height * 0.50f), Offset(x, size.height), 2.2.dp.toPx())
+    val w = NOTCH.toPx()
+    drawLine(color, Offset(x, maxOf(size.height * 0.50f, numbers + 2.dp.toPx())), Offset(x, size.height), 2.2.dp.toPx())
     notch.reset()
     notch.moveTo(x - w, 0f)
     notch.lineTo(x + w, 0f)
@@ -212,6 +248,13 @@ private fun DrawScope.drawNeedle(notch: Path, color: Color) {
     drawPath(notch, color)
     drawRect(color, Offset(x - w * 0.5f, size.height - 1.5.dp.toPx()), Size(w, 1.5.dp.toPx()))
 }
+
+/** Metade da largura do bico do ponteiro. */
+private val NOTCH = 6.dp
+
+/** Altura de um algarismo da Roboto Flex, em partes do corpo da letra. */
+private const val DIGIT_HEIGHT = 0.711f
+private const val HORIZON = (PI / 2).toFloat()
 
 private class Tick(val octaves: Double, val digit: Int, val rank: Int)
 
