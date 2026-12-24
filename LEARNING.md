@@ -23,6 +23,11 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Um grão sem tamanho virava um quadradinho cinza](docs/learning/bug-grao-sem-tamanho.md): o que some encolhendo passa por zero.
 - [Uma faixa do celular era pulada de vez em quando](docs/learning/bug-fim-de-arquivo-contado-duas-vezes.md): teste que oscila pode ser defeito do app.
 - [Dois efeitos piscavam em um pedaço da tela, e a média não mostrava](docs/learning/bug-clarao-em-um-pedaco-da-tela.md): clarão se conta por região.
+- [No emulador, parte dos grãos chegava zerada ao centro do palco](docs/learning/bug-graos-zerados-no-emulador.md): todo desenho começa em zero.
+- [Um grão em cada dez mil sumia para sempre](docs/learning/bug-grao-sem-numero.md): leia o buffer de volta, porque a foto não mostra.
+- [A Placa clara piscava a cada nota por causa da sombra dos grãos](docs/learning/bug-placa-pisca-a-cada-nota.md): meça a luz quadro a quadro.
+- [O som neutro ficava no lugar do timbre da pessoa](docs/learning/bug-som-velho-no-banco.md): quem monta fora da trava confere antes de guardar.
+- [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
 
 ## Som e música
 
