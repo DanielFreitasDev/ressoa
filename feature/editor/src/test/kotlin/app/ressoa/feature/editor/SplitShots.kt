@@ -23,7 +23,7 @@ class SplitShots {
     private fun shoot(name: String, id: String, act: ComposeTestRule.() -> Unit = {}) = shots.split(
         name,
         act = {
-            bench.waitFor("a música abrir") { bench.state.song?.id == id }
+            bench.settle(mainClock, id)
             act()
         },
     ) { bench.Screen(id) }
@@ -59,12 +59,7 @@ class SplitShots {
     @Test
     fun `aviso com a tela dividida`() {
         bench.open(FIRST_LIGHT)
-        shoot("copia", FIRST_LIGHT) {
-            runOnIdle {
-                bench.state.addNote(480, 72)
-                bench.state.clearSelection()
-            }
-        }
+        shoot("copia", FIRST_LIGHT) { runOnIdle { bench.touchIn(480) } }
     }
 
     @Test

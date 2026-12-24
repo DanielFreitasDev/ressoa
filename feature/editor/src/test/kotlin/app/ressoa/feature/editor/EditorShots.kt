@@ -39,7 +39,7 @@ class EditorShots {
         name, looks,
         act = {
             // Cada foto abre a tela de novo, e a música que não é da pessoa volta a ser a original.
-            bench.waitFor("a música abrir") { bench.state.song?.id == id }
+            bench.settle(mainClock, id)
             act()
         },
     ) { bench.Screen(id) }
@@ -95,12 +95,7 @@ class EditorShots {
     @Test
     fun `aviso de copia com faixas unidas`() {
         bench.open(FIRST_LIGHT)
-        shoot("copia", FIRST_LIGHT, listOf(Look.DARK, Look.LANDSCAPE_LIGHT, Look.BIG_TEXT)) {
-            runOnIdle {
-                bench.state.addNote(480, 72)
-                bench.state.clearSelection()
-            }
-        }
+        shoot("copia", FIRST_LIGHT, listOf(Look.DARK, Look.LANDSCAPE_LIGHT, Look.BIG_TEXT)) { runOnIdle { bench.touchIn(480) } }
     }
 
     @Test
@@ -130,8 +125,6 @@ class EditorShots {
         bench.tone("Zumbido 60 Hz", ToneSettings(listOf(ToneVoice(hz = 60.0), ToneVoice(wave = WaveKind.SQUARE, hz = 90.0))))
         bench.open(ELISE)
         shoot("timbres", ELISE, Look.main + Look.SPLIT_SQUARE) {
-            // A música pode ter acabado de abrir, sem quadro nenhum desenhado com ela.
-            settle()
             runOnIdle { bench.state.setTimbre(0, bell) }
             bench.waitFor("a troca de timbre") { bench.song.tracks[0].timbre == bell }
             settle()

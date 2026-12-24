@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.MainTestClock
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.engine.ToneSettings
@@ -14,6 +15,7 @@ import app.ressoa.engine.factory.ToyNote
 import app.ressoa.engine.factory.ToyTimbre
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
 import app.ressoa.sound.ui.UserSounds
 import app.ressoa.theory.Role
@@ -47,6 +49,23 @@ internal class Bench(extra: Song? = null) {
             Thread.sleep(2)
             ShadowLooper.idleMainLooper()
         }
+    }
+
+    /**
+     * Espera a tela abrir [id] e a placa ir às notas dela. Quem mexe antes disso ora vê a placa seguir a mudança, ora não, conforme a
+     * pressa do disco.
+     */
+    fun settle(clock: MainTestClock, id: String) {
+        waitFor("a música abrir") { state.song?.id == id }
+        clock.pass(100)
+        assertTrue(state.view.height > 0f, "a placa não foi medida")
+    }
+
+    /** Cria uma nota no meio do que a placa mostra, como faria um dedo, e a deixa sem escolher. */
+    fun touchIn(start: Int) {
+        val seen = state.view.whole
+        state.addNote(start, (seen.first + seen.last) / 2)
+        state.clearSelection()
     }
 
     fun open(id: String) {
