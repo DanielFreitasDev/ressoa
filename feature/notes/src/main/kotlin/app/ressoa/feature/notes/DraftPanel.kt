@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Fader
+import app.ressoa.design.KeyGroup
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlayDisc
 import app.ressoa.design.Ressoa
@@ -81,30 +82,36 @@ internal fun DraftPanel(
                         "${(draft.strength * 100).roundToInt()}%", { glow.value },
                         Modifier.weight(1f),
                     )
-                    PlateKey(
-                        stringResource(R.string.notes_half), state::halfTime, side,
-                        description = stringResource(R.string.notes_half_spoken), enabled = groove.bpm > 50 && groove.grid % 2 == 0,
-                    )
-                    // Entre "Metade" e "Dobro", o número que os dois mudam. Ele abre o resto dos acertos.
-                    TempoNumber(groove.bpm.roundToInt(), onTempo)
-                    PlateKey(
-                        stringResource(R.string.notes_double), state::doubleTime, side,
-                        description = stringResource(R.string.notes_double_spoken), enabled = groove.bpm < 200,
-                    )
+                    KeyGroup(R.string.notes_half, R.string.notes_double) {
+                        PlateKey(
+                            stringResource(R.string.notes_half), state::halfTime, side,
+                            description = stringResource(R.string.notes_half_spoken), enabled = groove.bpm > 50 && groove.grid % 2 == 0,
+                        )
+                        // Entre "Metade" e "Dobro", o número que os dois mudam. Ele abre o resto dos acertos.
+                        TempoNumber(groove.bpm.roundToInt(), onTempo)
+                        PlateKey(
+                            stringResource(R.string.notes_double), state::doubleTime, side,
+                            description = stringResource(R.string.notes_double_spoken), enabled = groove.bpm < 200,
+                        )
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlateKey(stringResource(R.string.notes_discard), state::discard, Modifier.weight(if (slim) 0.75f else 1f).height(48.dp))
-                PlayDisc(
-                    playing, TimbreShape.of(timbreWave(draft.song.tracks.first().timbre)), glow,
-                    stringResource(if (playing) R.string.notes_pause else R.string.notes_play), state.deck::toggle,
-                    Modifier.padding(horizontal = if (slim) 6.dp else 10.dp), disc,
-                )
-                PlateKey(
-                    stringResource(R.string.notes_to_create), { state.send(onToCreate) },
-                    Modifier.weight(if (slim) 1.25f else 1f).height(48.dp),
-                    selected = true, accent = { glow.value },
-                )
+                // Só para teclas da mesma largura: na estreita, "Descartar" encolheria até a frase da outra caber ali.
+                val words = if (slim) intArrayOf() else intArrayOf(R.string.notes_discard, R.string.notes_to_create)
+                KeyGroup(*words) {
+                    PlateKey(stringResource(R.string.notes_discard), state::discard, Modifier.weight(if (slim) 0.75f else 1f).height(48.dp))
+                    PlayDisc(
+                        playing, TimbreShape.of(timbreWave(draft.song.tracks.first().timbre)), glow,
+                        stringResource(if (playing) R.string.notes_pause else R.string.notes_play), state.deck::toggle,
+                        Modifier.padding(horizontal = if (slim) 6.dp else 10.dp), disc,
+                    )
+                    PlateKey(
+                        stringResource(R.string.notes_to_create), { state.send(onToCreate) },
+                        Modifier.weight(if (slim) 1.25f else 1f).height(48.dp),
+                        selected = true, accent = { glow.value },
+                    )
+                }
             }
         }
     }

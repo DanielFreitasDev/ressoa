@@ -144,26 +144,25 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
 }
 
 /**
- * Os nomes inteiros, porque um nome cortado não diz qual é a peça. A letra se estreita e, se ainda não couber, o nome passa para duas
- * linhas, com [spare], ou diminui. Quando um diminui, os outros o acompanham até [LEAST]: lado a lado, letra de dois tamanhos parece erro.
+ * Os nomes inteiros, porque um nome cortado não diz qual é a peça, e todos no mesmo corte: lado a lado, letra de dois tamanhos parece erro.
+ * A letra se estreita até o mais comprido caber; se não couber, os compridos passam para duas linhas, com [spare], ou todos diminuem até
+ * [LEAST]. Só então um diminui sozinho.
  */
 private fun TextMeasurer.fit(names: List<String>, style: TextStyle, width: Int, spare: Boolean): List<TextLayoutResult> {
     val cuts = listOf(style) + RessoaType.detailCuts.drop(1).map { it.copy(fontSize = style.fontSize, lineHeight = style.lineHeight) }
-    fun whole(name: String): TextLayoutResult? {
-        cuts.firstNotNullOfOrNull { cut -> measure(name, cut, maxLines = 1).takeIf { it.size.width <= width } }?.let { return it }
-        if (!spare) return null
-        val cut = cuts.firstOrNull { cut -> name.split(' ').all { measure(it, cut).size.width <= width } } ?: return null
-        return measure(name, cut.copy(textAlign = TextAlign.Center), maxLines = 2, constraints = Constraints(maxWidth = width))
+    fun widest(words: List<String>, cut: TextStyle) = words.maxOf { measure(it, cut, maxLines = 1).size.width }
+    cuts.firstOrNull { widest(names, it) <= width }?.let { cut -> return names.map { measure(it, cut, maxLines = 1) } }
+    val words = names.flatMap { it.split(' ') }
+    if (spare) cuts.firstOrNull { widest(words, it) <= width }?.let { cut ->
+        val centered = cut.copy(textAlign = TextAlign.Center)
+        return names.map { measure(it, centered, maxLines = 2, constraints = Constraints(maxWidth = width)) }
     }
-
-    val shown = names.map(::whole)
-    if (null !in shown) return shown.filterNotNull()
     val narrow = names.map { width * 0.98f / measure(it, cuts.last(), maxLines = 1).size.width }
-    val common = narrow.min().coerceAtLeast(LEAST)
+    val common = narrow.min().coerceIn(LEAST, 1f)
     return names.mapIndexed { i, name ->
-        cuts.map { it.copy(fontSize = style.fontSize * common, lineHeight = style.lineHeight * common) }
-            .firstNotNullOfOrNull { cut -> measure(name, cut, maxLines = 1).takeIf { it.size.width <= width } }
-            ?: measure(name, cuts.last().copy(fontSize = style.fontSize * narrow[i]), overflow = TextOverflow.Ellipsis, maxLines = 1)
+        val size = minOf(narrow[i], common)
+        val cut = cuts.last().copy(fontSize = style.fontSize * size, lineHeight = style.lineHeight * size)
+        measure(name, cut, overflow = TextOverflow.Ellipsis, maxLines = 1)
     }
 }
 
