@@ -6,14 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -64,7 +62,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
 import app.ressoa.data.AppArea
 import app.ressoa.data.Settings
 import app.ressoa.data.UserTimbre
@@ -257,14 +254,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
             val vertical = isWide(maxWidth, maxHeight)
             val screen: @Composable (Modifier) -> Unit = { modifier ->
-                NavDisplay(
-                    backStack = backStack,
-                    modifier = modifier,
-                    onBack = ::leave,
-                    transitionSpec = { crossfade() },
-                    popTransitionSpec = { crossfade() },
-                    predictivePopTransitionSpec = { crossfade() },
-                    entryProvider = entryProvider {
+                Screens(
+                    backStack, ::leave, modifier,
+                    entryProvider {
                         entry<FrequencyKey> {
                             val toNote = rememberToNote(container.factory) { id ->
                                 // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
@@ -422,8 +414,6 @@ private fun PlateCover(on: Boolean) {
     val cover = animateFloatAsState(if (on) 1f else 0f, tween(200), label = "placa sobre o palco")
     Spacer(Modifier.fillMaxSize().drawBehind { if (cover.value > 0f) drawRect(m.plate, alpha = cover.value) })
 }
-
-private fun crossfade(): ContentTransform = fadeIn(tween(200)) togetherWith fadeOut(tween(120))
 
 @Composable
 private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (NavKey) -> Unit, onBack: () -> Unit) {

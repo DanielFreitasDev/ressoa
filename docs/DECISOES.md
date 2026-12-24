@@ -479,3 +479,9 @@ nada explicava por que se ouvia outra coisa. Agora um grão por mudança pousa n
 A gaveta deixa o palco à vista para a pessoa ver cada escolha, mas o desenho ficava no lugar de antes: o cone aparecia cortado ao meio, e o
 chão dos Fogos sumia. Agora a área livre acaba onde a gaveta começa, e acompanha a gaveta quadro a quadro. No laboratório, os 12 efeitos
 sobem junto sem salto, nos dois temas.
+
+## D111. A troca de telas é nossa, e a pilha é da Navigation 3
+O pedido cita a Navigation 3. A parte dela que desenha a troca, o `NavDisplay`, fechava o app quando um toque caía no quadro em que a troca
+anterior terminava. A versão usada, 1.2.2, é a última estável. Ficou o que o app precisa dela: a pilha, o estado guardado de cada tela e o
+contrato das entradas. A troca, com a prévia do gesto de voltar, cabe em `Screens`, com a transição do Compose. A 1.3.0, ainda em teste
+(alpha07), muda justamente o trecho do defeito: quando ela sair, dá para voltar trocando um arquivo.

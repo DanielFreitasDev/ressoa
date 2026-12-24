@@ -1,5 +1,8 @@
 package app.ressoa
 
+import androidx.activity.BackEventCompat
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,12 +49,16 @@ class ShellTest {
     private val app = ApplicationProvider.getApplicationContext<RessoaApp>()
     private val stage get() = app.container.stage
     private var open by mutableStateOf(true)
+    private lateinit var back: OnBackPressedDispatcher
 
     @Before
     fun abre() {
         // Com som, a tela nunca sossega: o relógio só anda quando o teste manda.
         compose.mainClock.autoAdvance = false
-        compose.setContent { if (open) RessoaRoot(app.container) }
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            if (open) RessoaRoot(app.container)
+        }
         waitFor("o app abrir") { effectButton() }
     }
 
@@ -107,7 +114,7 @@ class ShellTest {
     }
 
     private fun SemanticsNode.name() =
-        config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
+        (config.getOrNull(SemanticsProperties.ContentDescription) ?: config.getOrNull(SemanticsProperties.Text))?.joinToString()
 
     /** Tudo o que se toca, com o lugar de cada um. O palco também se toca, e não é tecla. */
     private fun keys(): Set<Pair<String?, Rect>> = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
@@ -206,6 +213,44 @@ class ShellTest {
         val whole = assertNotNull(stage.request.focus)
         openEffects()
         assertEquals(whole, stage.request.focus)
+    }
+
+    /** O dedo entra pela borda, arrasta e solta: a tela de trás aparece enquanto ele anda. */
+    private fun swipeBack() {
+        compose.runOnUiThread { back.dispatchOnBackStarted(BackEventCompat(0f, 900f, 0f, BackEventCompat.EDGE_LEFT)) }
+        for (step in 1..4) {
+            compose.mainClock.pass(32)
+            compose.runOnUiThread { back.dispatchOnBackProgressed(BackEventCompat(60f * step, 900f, step / 10f, BackEventCompat.EDGE_LEFT)) }
+        }
+        compose.mainClock.pass(32)
+        compose.runOnUiThread { back.onBackPressed() }
+    }
+
+    private fun hears(area: String) = compose.onNodeWithText(area).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+
+    @Test
+    fun `voltar no meio da troca de area leva a Frequencia`() {
+        for (wait in listOf(16L, 60L, 120L, 200L, 300L)) {
+            go("Criar")
+            compose.onNodeWithText("Notas").performClick()
+            compose.mainClock.pass(wait)
+            swipeBack()
+            compose.mainClock.pass(1_500)
+            assertTrue(hears("Frequência"), "voltando $wait ms depois de tocar em Notas")
+        }
+    }
+
+    /** O toque que cai no quadro em que a troca de antes acaba. `ScreensTest` passa por todos os quadros. */
+    @Test
+    fun `tocar em outra area no fim da troca nao derruba o app`() {
+        go("Criar")
+        for (wait in 176L..272L step 16) {
+            compose.onNodeWithText("Notas").performClick()
+            compose.mainClock.pass(wait)
+            compose.onNodeWithText("Criar").performClick()
+            compose.mainClock.pass(800)
+            assertTrue(hears("Criar"), "tocando em Criar $wait ms depois de Notas")
+        }
     }
 
     private companion object {

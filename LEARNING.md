@@ -34,6 +34,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O som neutro ficava no lugar do timbre da pessoa](docs/learning/bug-som-velho-no-banco.md): quem monta fora da trava confere antes de guardar.
 - [Música com timbre da pessoa saía mais fraca ao compartilhar](docs/learning/bug-timbre-da-pessoa-sem-medida.md): meça antes de calcular o volume.
 - [O volume mexido enquanto a música ia ao disco se perdia](docs/learning/bug-volume-perdido-ao-guardar.md): depois de suspender, confira de novo.
+- [Um toque no último quadro da troca de tela fechava o app](docs/learning/bug-toque-no-ultimo-quadro-da-troca.md): teste cada quadro da animação.
 
 ## Som e música
 

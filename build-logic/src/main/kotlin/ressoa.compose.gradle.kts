@@ -20,6 +20,5 @@ dependencies {
     "implementation"(lib("compose-material3"))
     "implementation"(lib("compose-tooling-preview"))
     "implementation"(lib("lifecycle-runtime-compose"))
-    "implementation"(lib("lifecycle-viewmodel-compose"))
     "debugImplementation"(lib("compose-tooling"))
 }
