@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -58,7 +57,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.FitText
 import app.ressoa.design.KeyGroup
@@ -78,6 +76,7 @@ import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.plateScroll
+import app.ressoa.design.rememberTitleSize
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Deck
 import app.ressoa.playback.DeckState
@@ -223,8 +222,8 @@ private fun <T : Any> briefly(value: T?): T? = produceState(value, value) {
 }.value
 
 /**
- * O título em cima, o disco embaixo e, entre eles, o que cada tocador tem de seu. Em uma tira de tela dividida, os dois ficam no lugar e
- * o meio rola, já com as teclas que não couberam ao lado do disco.
+ * O título em cima, o disco embaixo e, entre eles, o que cada tocador tem de seu. Sem altura para tudo, os dois ficam no lugar e o meio
+ * rola, já com as teclas que não couberam ao lado do disco.
  */
 @Composable
 private fun ColumnScope.Plate(
@@ -248,7 +247,7 @@ private fun ColumnScope.Plate(
     Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Title(title, sizes, Modifier.weight(1f))
         if (aside != null) ShareKey(aside)
-        IconButton(onFullScreen) {
+        if (sizes.stageless) IconButton(onFullScreen) {
             Icon(RessoaIcons.FullScreen, stringResource(R.string.player_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
         }
     }
@@ -268,7 +267,7 @@ private fun ColumnScope.Plate(
     }
 }
 
-/** Com a letra grande ou em uma tira de tela dividida, a linha de quem compôs não divide lugar com Compartilhar, que sobe até o título. */
+/** Com a letra grande ou sem altura para tudo, a linha de quem compôs não divide lugar com Compartilhar, que sobe até o título. */
 @Composable
 private fun PlateSizes.crowded(): Boolean = low || LocalDensity.current.fontScale > 1.4f
 
@@ -289,18 +288,19 @@ private fun tapeBars(volume: FloatArray?): FloatArray {
 private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier, beside: Dp = 0.dp) {
     val style = RessoaType.material.headlineLarge
     val island = rememberStageIsland()
-    val smallest = with(LocalDensity.current) { 17.dp.toSp() }
     val key = with(LocalDensity.current) { beside.toPx() }
-    val room = if (sizes.low) Modifier.height(48.dp) else Modifier.heightIn(max = sizes.number * 1.25f)
+    val room = if (sizes.low) 48.dp else sizes.number * 1.25f
     Box(
-        modifier.fillMaxWidth().then(room).padding(start = 20.dp, end = if (sizes.low) 4.dp else 20.dp, bottom = 2.dp),
+        modifier.fillMaxWidth().then(if (sizes.low) Modifier.height(room) else Modifier.heightIn(max = room))
+            .padding(start = 20.dp, end = if (sizes.low) 4.dp else 20.dp, bottom = 2.dp),
         Alignment.BottomStart,
     ) {
         Text(
             text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
             color = Ressoa.material.grain, style = style,
-            autoSize = remember(smallest) { TextAutoSize.StepBased(smallest, style.fontSize, 0.5.sp) },
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            autoSize = rememberTitleSize(style, room - 2.dp),
+            // Deitado, uma segunda linha de título sairia da altura das teclas.
+            maxLines = if (sizes.short && !sizes.stageless) 1 else 2, overflow = TextOverflow.Ellipsis,
             onTextLayout = { layout ->
                 val edge = (0 until layout.lineCount).maxOfOrNull(layout::getLineRight) ?: 0f
                 island.resize(if (key > 0f) layout.size.width + key else edge)

@@ -52,15 +52,15 @@ fun SongsScreen(
     ) { open -> if (open) Player(state, glow, onFullScreen, onShare) else SongList(state, glow, onRingtone) }
 }
 
-/** O tocador pequeno, acima das áreas, para quando a música segue tocando e a pessoa está em outra tela. */
+/** O tocador pequeno, para quando a música segue tocando e a pessoa está em outra tela. */
 @Composable
-fun MiniPlayer(state: SongsState, glow: State<Color>, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayer(state: SongsState, glow: State<Color>, onOpen: () -> Unit, modifier: Modifier = Modifier, onTop: Boolean = false) {
     val front = state.front
     if (front === state.files) {
         val deck by state.files.state.collectAsStateWithLifecycle()
         val cue = deck.cue ?: return
         val progress = { if (cue.seconds > 0) (deck.seconds / cue.seconds).toFloat() else 0f }
-        MiniBar(front, cue.title, cue.artist, progress, glow, onOpen, modifier) {}
+        MiniBar(front, cue.title, cue.artist, progress, glow, onOpen, modifier, onTop)
         return
     }
     val deck by state.deck.state.collectAsStateWithLifecycle()
@@ -68,7 +68,7 @@ fun MiniPlayer(state: SongsState, glow: State<Color>, onOpen: () -> Unit, modifi
     val listed = state.find(cue.id)
     val outline = remember(listed, deck.original) { listed?.contour() ?: deck.original?.let { Outline.of(it) } }
     val progress = rememberDeckProgress(state.deck)
-    MiniBar(front, listed?.title?.get(Ressoa.english) ?: cue.title, cue.artist, progress, glow, onOpen, modifier) {
+    MiniBar(front, listed?.title?.get(Ressoa.english) ?: cue.title, cue.artist, progress, glow, onOpen, modifier, onTop) {
         if (outline != null) Contour(outline, Modifier.padding(end = 14.dp).size(56.dp, 26.dp), 2.dp, progress)
     }
 }
