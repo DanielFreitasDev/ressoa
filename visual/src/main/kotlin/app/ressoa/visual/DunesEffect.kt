@@ -42,6 +42,8 @@ class DunesEffect : GlEffect {
     private lateinit var sand: GlProgram
     private lateinit var blow: GlProgram
     private lateinit var grains: GlProgram
+    private lateinit var line: GlProgram
+    private lateinit var ridge: RenderTexture
     private var relief: RenderTexture? = null
     private var lit: RenderTexture? = null
     private var profile = 0
@@ -58,10 +60,13 @@ class DunesEffect : GlEffect {
 
     private val space = StageSpace()
 
-    /** Altura e cor de cada duna em cada coluna: é a memória do espectro. */
+    /** Altura e cor de cada duna em cada coluna: é a memória do espectro. Ela passa das duas bordas da tela, como a areia. */
     private val crest = FloatArray(DUNES * COLUMNS)
     private val shade = FloatArray(DUNES * COLUMNS * 3)
     private val texels = floatBuffer(DUNES * COLUMNS * 4)
+
+    /** A crista mais alta de agora: dela para cima nada faz sombra. */
+    private var tallest = 0f
 
     /** Quem já acordou desde o último silêncio, e há quanto tempo o som voltou. */
     private val awake = BooleanArray(DUNES)
@@ -74,6 +79,7 @@ class DunesEffect : GlEffect {
     private val hue = FloatArray(COLUMNS * 3)
     private val weight = FloatArray(COLUMNS)
     private var loudest = 0.2f
+    private var strongest = FAINTEST
 
     /** Onde está a duna de cada linha da textura, em distância já soprada, e o sorteio da curva dela. */
     private val born = FloatArray(DUNES)
@@ -97,10 +103,13 @@ class DunesEffect : GlEffect {
         this.gl = gl
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
+        line = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + CREST + RIDGE_FRAGMENT)
+        ridge = RenderTexture(gl, RIDGE_POINTS, DUNES, Gl.RGBA16F)
         raise = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + GrainArt.BURIED + Clearing.GLSL + VIEW + CREST + RAISE_FRAGMENT)
-        light = GlProgram.draw(gl, FullScreen.VERTEX, VIEW + LIGHT_FRAGMENT)
+        light = GlProgram.draw(gl, FullScreen.VERTEX, GrainArt.BURIED + Clearing.GLSL + VIEW + LIGHT_FRAGMENT)
         sand = GlProgram.draw(
-            gl, VIEW + SAND_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + GrainArt.BURIED + Clearing.GLSL + SandSkin.GLSL + VIEW + SAND_FRAGMENT,
+            gl, Glsl.RANDOM + VIEW + SAND_VERTEX,
+            Glsl.RANDOM + Glsl.OUTPUT + GrainArt.BURIED + Clearing.GLSL + SandSkin.GLSL + VIEW + SAND_FRAGMENT,
         )
         blow = GlProgram.compute(gl, Glsl.RANDOM + VIEW + CREST + BLOW)
         grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + VIEW + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
@@ -178,6 +187,7 @@ class DunesEffect : GlEffect {
 
         gl.disable(Gl.BLEND)
         gl.disable(Gl.DEPTH_TEST)
+        drawRidges()
         drawRelief(settings)
         drawLight(settings)
         fly(settings, dt, first)
@@ -209,7 +219,7 @@ class DunesEffect : GlEffect {
     }
 
     private fun asleep(dune: Int, column: Int): Float {
-        val x = column.toFloat() / COLUMNS
+        val x = (column - PAD).toFloat() / PITCHES
         return 0.20f + 0.09f * sin(x * 5.1f + dune * 2.4f) + 0.06f * sin(x * 11.7f - dune * 1.3f)
     }
 
@@ -222,7 +232,10 @@ class DunesEffect : GlEffect {
         for (b in frame.bands) top = max(top, b)
         loudest = max(max(top, 0.25f), loudest * exp(-dt / 3f))
         for (c in 0 until COLUMNS) {
-            val at = (c + 0.5f) * SoundFrame.BANDS / COLUMNS - 0.5f
+            // Fora da tela o relevo é o espelho do de dentro: assim ele chega à borda sem dobra.
+            val pitch = c - PAD
+            val inside = if (pitch < 0) -1 - pitch else if (pitch >= PITCHES) 2 * PITCHES - 1 - pitch else pitch
+            val at = (inside + 0.5f) * SoundFrame.BANDS / PITCHES - 0.5f
             val b = at.toInt().coerceIn(0, SoundFrame.BANDS - 2)
             val v = frame.bands[b] + (frame.bands[b + 1] - frame.bands[b]) * (at - b).coerceIn(0f, 1f)
             // O contraste separa as notas do fundo: sem ele o espectro inteiro viraria um platô.
@@ -258,26 +271,31 @@ class DunesEffect : GlEffect {
         val sand = settings.theme.grainColor
         val a = 1f - exp(-dt / 0.09f)
         for (c in 0 until COLUMNS) for (i in 0 until 3) hue[c * 3 + i] *= 1f - a
+        // A nota mais forte de agora sempre pinta: em trecho calmo a cor seria a primeira coisa a sumir.
+        strongest = max(FAINTEST, strongest * exp(-dt / 1.5f))
+        for (i in 0 until frame.voiceCount) if (paints(frame.voices[i])) strongest = max(strongest, frame.voices[i].level)
         // No escuro a areia é clara e lava a cor: ali ela pesa menos na mistura.
         val plain = if (settings.theme.isDark) 0.03f else 0.08f
         for (c in 0 until COLUMNS) weight[c] = plain
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS || v.level < 0.02f) continue
+            if (!paints(v)) continue
             val at = columnOf(v.hz)
-            for (c in max(0, (at - REACH).toInt())..min(COLUMNS - 1, (at + 3 * REACH).toInt())) weight[c] += tintOf(v, c - at)
+            for (c in max(0, (at - 2 * REACH).toInt())..min(COLUMNS - 1, (at + 3 * REACH).toInt())) weight[c] += tintOf(v, c - at)
         }
         for (c in 0 until COLUMNS) add(c, sand, a * plain / weight[c])
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
-            if (v.noise > 0.5f || v.role == Role.DRUMS || v.level < 0.02f) continue
+            if (!paints(v)) continue
             val at = columnOf(v.hz)
             val color = settings.theme.frequency(v.hz)
-            for (c in max(0, (at - REACH).toInt())..min(COLUMNS - 1, (at + 3 * REACH).toInt())) {
+            for (c in max(0, (at - 2 * REACH).toInt())..min(COLUMNS - 1, (at + 3 * REACH).toInt())) {
                 add(c, color, a * tintOf(v, c - at) / weight[c])
             }
         }
     }
+
+    private fun paints(v: SoundVoice) = v.noise <= 0.5f && v.role != Role.DRUMS && v.level > 0.004f
 
     private fun add(column: Int, c: LinearColor, k: Float) {
         hue[column * 3] += c.r * k
@@ -288,11 +306,11 @@ class DunesEffect : GlEffect {
     /** A nota pinta forte em volta dela e, mais fraco, para o lado do agudo, onde estão os harmônicos. */
     private fun tintOf(v: SoundVoice, away: Float): Float {
         val spread = if (away < 0f) REACH * 0.7f else REACH * 1.2f
-        return v.level * exp(-(away / spread).pow(2))
+        return v.level / strongest * exp(-(away / spread).pow(2))
     }
 
     private fun columnOf(hz: Double) =
-        ((ln(hz / SoundFrame.BAND_LOW_HZ) / LN2 * 7.8 / SoundFrame.BANDS).coerceIn(0.0, 1.0) * COLUMNS - 0.5).toFloat()
+        (PAD + (ln(hz / SoundFrame.BAND_LOW_HZ) / LN2 * 7.8 / SoundFrame.BANDS).coerceIn(0.0, 1.0) * PITCHES - 0.5).toFloat()
 
     /** O vento sopra com o volume e dá uma rajada em cada batida. Uma duna nova nasce quando a última já andou o bastante. */
     private fun blowWind(frame: SoundFrame, settings: StageSettings, dt: Float) {
@@ -366,7 +384,9 @@ class DunesEffect : GlEffect {
 
     private fun upload() {
         texels.clear()
+        tallest = 0f
         for (i in 0 until DUNES * COLUMNS) {
+            tallest = max(tallest, crest[i] * TALLEST)
             texels.put(crest[i] * TALLEST).put(shade[i * 3]).put(shade[i * 3 + 1]).put(shade[i * 3 + 2])
         }
         texels.flip()
@@ -384,7 +404,28 @@ class DunesEffect : GlEffect {
     private fun setCrests(p: GlProgram) {
         p.set4("uDunes", DUNES, places)
         p.set("uTop", space.y(0f) / cos(TILT))
-        p.set("uPitch", space.x(space.left), space.x(space.right))
+        val left = space.x(space.left)
+        val right = space.x(space.right)
+        val pad = (right - left) * PAD / PITCHES
+        p.set("uPitch", left - pad, right + pad)
+        p.set("uNewest", newest)
+        gl.activeTexture(Gl.TEXTURE0)
+        gl.bindTexture(Gl.TEXTURE_2D, profile)
+        p.set("uProfile", 0)
+    }
+
+    private fun bindRidges(p: GlProgram) {
+        gl.activeTexture(Gl.TEXTURE0 + 1)
+        gl.bindTexture(Gl.TEXTURE_2D, ridge.texture)
+        p.set("uRidge", 1)
+    }
+
+    /** A linha de cada crista só depende da coluna: calculada uma vez por coluna, ela não se repete em cada ponto do relevo. */
+    private fun drawRidges() {
+        ridge.bind()
+        line.use()
+        setCrests(line)
+        screen.draw()
     }
 
     private fun drawRelief(s: StageSettings) {
@@ -392,13 +433,10 @@ class DunesEffect : GlEffect {
         raise.use()
         setView(raise)
         setCrests(raise)
-        raise.set("uNewest", newest)
+        bindRidges(raise)
         raise.set("uCoveredCount", space.coveredCount)
         raise.set4("uCovered", 4, space.covered)
         raise.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
-        gl.activeTexture(Gl.TEXTURE0)
-        gl.bindTexture(Gl.TEXTURE_2D, profile)
-        raise.set("uProfile", 0)
         screen.draw()
     }
 
@@ -409,6 +447,9 @@ class DunesEffect : GlEffect {
         gl.activeTexture(Gl.TEXTURE0)
         gl.bindTexture(Gl.TEXTURE_2D, relief!!.texture)
         light.set("uRelief", 0)
+        light.set("uPeak", tallest + 0.06f)
+        light.set("uCoveredCount", space.coveredCount)
+        light.set4("uCovered", 4, space.covered)
         // Com menos passos, passos maiores: a sombra alcança o mesmo lugar e só a borda dela fica menos fina.
         if (s.quality > 0.6f) light.set("uMarch", 26f, 1.17f, 0.004f) else light.set("uMarch", 11f, 1.45f, 0.010f)
         screen.draw()
@@ -444,13 +485,10 @@ class DunesEffect : GlEffect {
         blow.set("uDt", dt)
         blow.set("uWind", wind)
         blow.set("uGust", gust * if (s.reduced) 0.3f else 1f)
-        blow.set("uNewest", newest)
-        gl.activeTexture(Gl.TEXTURE0)
-        gl.bindTexture(Gl.TEXTURE_2D, profile)
-        gl.activeTexture(Gl.TEXTURE0 + 1)
+        bindRidges(blow)
+        gl.activeTexture(Gl.TEXTURE0 + 2)
         gl.bindTexture(Gl.TEXTURE_2D, relief!!.texture)
-        blow.set("uProfile", 0)
-        blow.set("uRelief", 1)
+        blow.set("uRelief", 2)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         gl.dispatchCompute(used(s) / GROUP, 1, 1)
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
@@ -476,7 +514,8 @@ class DunesEffect : GlEffect {
     }
 
     override fun destroy() {
-        listOf(raise, light, sand, blow, grains).forEach { it.delete() }
+        listOf(line, raise, light, sand, blow, grains).forEach { it.delete() }
+        ridge.delete()
         plate.delete()
         screen.delete()
         relief?.delete()
@@ -489,7 +528,14 @@ class DunesEffect : GlEffect {
 
     private companion object {
         const val DUNES = 14
-        const val COLUMNS = 128
+
+        /** Colunas do espectro na tela, as que sobram de cada lado e o total. */
+        const val PITCHES = 128
+        const val PAD = 24
+        const val COLUMNS = PITCHES + 2 * PAD
+
+        /** Em quantos pontos se guarda a linha de uma crista. */
+        const val RIDGE_POINTS = 512
         const val BLUR = 22
         const val STEEPEST = 0.034f
 
@@ -497,6 +543,9 @@ class DunesEffect : GlEffect {
         const val WAKE = 0.35f
         const val WAKE_EACH = 0.06f
         const val REACH = 13f
+
+        /** Abaixo deste volume a nota mais forte já não vale por uma cor inteira. */
+        const val FAINTEST = 0.03f
         const val ACROSS = 240
         const val DEEP = 520
         const val GRAINS = 16_384
@@ -537,45 +586,76 @@ uniform highp sampler2D uProfile;
 uniform vec4 uDunes[14];  // nascimento, caminho andado, sorteio, quanto já cresceu
 uniform float uTop;
 uniform vec2 uPitch;
-float column(float x) { return clamp((x - uPitch.x) / (uPitch.y - uPitch.x), 0.0, 1.0); }
+uniform int uNewest;
+float column(float x) { return (x - uPitch.x) / (uPitch.y - uPitch.x); }
+float row(int k) { return (float(k) + 0.5) / float(DUNES); }
 vec4 duneAt(int k, float x) {
   // Cada duna anda um pouco para o lado: os morros de uma nunca ficam bem na frente dos da outra.
   float aside = sin(uDunes[k].z * 1.7) * 0.09 + 0.05 * sin(uDunes[k].z * 0.9 + x * 2.3);
-  vec4 p = textureLod(uProfile, vec2(column(x + aside), (float(k) + 0.5) / float(DUNES)), 0.0);
+  vec4 p = textureLod(uProfile, vec2(column(x + aside), row(k)), 0.0);
   p.x *= uDunes[k].w;
   return p;
 }
-float crestAt(int k, float x, float tall) {
-  float seed = uDunes[k].z;
-  float bend = (noise2(vec2(x * 1.15 + seed, seed)) - 0.5) * 0.62 + (noise2(vec2(x * 2.7 - seed, seed * 2.0)) - 0.5) * 0.20;
-  // A parte alta tem mais areia para levar e fica para trás: as pontas baixas correm na frente, como nas dunas em meia-lua.
-  return uTop - 0.35 + uDunes[k].y + bend - tall * 1.15;
+// Onde a crista estaria se fosse uma linha reta.
+float lineOf(int k) { return uTop - 0.35 + uDunes[k].y; }
+"""
+
+        /** Uma linha por duna: quanto a crista se afasta da reta e a altura dela ali. */
+        const val RIDGE_FRAGMENT = """
+in vec2 vUv;
+out vec4 oColor;
+const float APART = 0.17;
+void main() {
+  float x = mix(uPitch.x, uPitch.y, vUv.x), front = 1e3, tall = 0.0, crest = 0.0;
+  int wanted = int(vUv.y * float(DUNES)), k = 0;
+  // Da mais velha, na frente, para a mais nova.
+  for (int i = 1; i <= DUNES; ++i) {
+    k = (uNewest + i) % DUNES;
+    float seed = uDunes[k].z;
+    tall = duneAt(k, x).x;
+    float bend = (noise2(vec2(x * 1.15 + seed, seed)) - 0.5) * 0.62 + (noise2(vec2(x * 2.7 - seed, seed * 2.0)) - 0.5) * 0.20;
+    // A parte alta tem mais areia para levar e fica para trás: as pontas baixas correm na frente, como nas dunas em meia-lua.
+    crest = lineOf(k) + bend - tall * 1.15;
+    // Nenhuma crista encosta na da frente: coladas, elas deixariam um fiapo claro no meio, como uma moeda.
+    float push = max(APART - abs(front - APART - crest), 0.0);
+    crest = min(crest, front - APART) - push * push / (4.0 * APART);
+    front = crest;
+    if (k == wanted) break;
+  }
+  oColor = vec4(crest - lineOf(k), tall, 0.0, 1.0);
 }
 """
 
         const val RAISE_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
+uniform highp sampler2D uRidge;
 uniform vec3 uTouch;
-uniform int uNewest;
 const float REPOSE = 0.95;  // a areia escorrega até esta inclinação
 const float MEET = 0.09;   // o quanto a areia enche o canto entre duas dunas
-const float APART = 0.17;
+// Quanto da altura cabe em `at`. De frente a duna acaba logo antes do texto; de lado ela precisa de mais chão, ou acabaria em um muro.
+float roomFor(vec2 at) {
+  float room = 1.0;
+  for (int n = 0; n < uCoveredCount; ++n) {
+    vec2 q = abs(at - (uCovered[n].xy + uCovered[n].zw) * 0.5) - (uCovered[n].zw - uCovered[n].xy) * 0.5;
+    // Cada duna acaba em um lugar: todas na mesma linha ainda pareceriam um corte.
+    float side = smoothstep(0.02, 1.70, q.x * mix(0.50, 2.10, noise2(vec2(at.y * 2.3, 7.0))));
+    // Entre dois textos o menor dos dois faria uma quina no meio; o produto passa liso.
+    room *= max(side * side, smoothstep(0.02, 0.42, q.y));
+  }
+  return room;
+}
 void main() {
-  vec2 g = uvToGround(vUv);
+  vec2 g = uvToGround(vUv), at = project(vec3(g, 0.0));
+  float free_ = freeSpace(at);
+  if (free_ < -0.35) { oColor = vec4(0.0); return; }
   float h = 0.0, total = 1e-4;
   vec3 tint = vec3(0.0);
-  float front = 1e3;
   // Da mais velha, na frente, para a mais nova.
   for (int i = 1; i <= DUNES; ++i) {
     int k = (uNewest + i) % DUNES;
-    vec4 dune = duneAt(k, g.x);
-    float tall = dune.x, crest = crestAt(k, g.x, tall);
-    // Nenhuma crista encosta na da frente: coladas, elas deixariam um fiapo claro no meio, como uma moeda.
-    float push = max(APART - abs(front - APART - crest), 0.0);
-    crest = min(crest, front - APART) - push * push / (4.0 * APART);
-    float d = g.y - crest;
-    front = crest;
+    vec2 line = textureLod(uRidge, vec2(column(g.x), row(k)), 0.0).xy;
+    float tall = line.y, d = g.y - lineOf(k) - line.x;
     float foot = 0.30 + tall * 3.4;
     if (d < -foot || d * REPOSE > tall) continue;
     float t = 1.0 + d / foot;
@@ -590,9 +670,7 @@ void main() {
     float soft = min(MEET, min(h, here)) + 1e-5, meet = max(soft - abs(h - here), 0.0);
     h = max(h, here) + meet * meet / (4.0 * soft);
   }
-  vec2 at = project(vec3(g, 0.0));
-  float free_ = freeSpace(at) + 0.10 * (noise2(at * 4.0) - 0.5);
-  h *= smoothstep(0.02, 0.42, free_);
+  h *= roomFor(at + 0.10 * (noise2(at * 4.0) - 0.5));
   // O dedo afunda a areia e ela sobe em volta.
   vec2 d = g - ground(uTouch.xy);
   float near = dot(d, d) / 0.022;
@@ -607,20 +685,24 @@ in vec2 vUv;
 out vec4 oColor;
 uniform highp sampler2D uRelief;
 uniform vec3 uMarch;  // passos, quanto cada um cresce, e o mínimo que ele soma
+uniform float uPeak;
 float high(vec2 g) { return textureLod(uRelief, groundToUv(g), 0.0).r; }
 void main() {
   vec2 g = uvToGround(vUv);
   float h = textureLod(uRelief, vUv, 0.0).r;
+  // Bem debaixo do texto não há areia nem chega sombra.
+  if (freeSpace(project(vec3(g, 0.0))) < -uPeak * 2.2 - 0.1) { oColor = vec4(0.0, 0.0, 1.0, 1.0); return; }
   float e = 2.2 / uStage.z * 1.5;
   vec2 slope = vec2(high(g + vec2(e, 0.0)) - high(g - vec2(e, 0.0)), high(g + vec2(0.0, e)) - high(g - vec2(0.0, e))) / (2.0 * e);
   vec2 way = normalize(vec2(-0.72, -0.55));
   float open = 1.0;
   float far = 0.010;
   for (int i = 0; i < int(uMarch.x); ++i) {
-    float ray = h + 0.004 + far * 0.50;
+    float ray = h + 0.004 + far * 0.50, soft = 0.010 + far * 0.13;
+    if (ray - soft * 0.5 > uPeak || open <= 0.0) break;
     float block = high(g + way * far) - ray;
     // Longe da crista a sombra amacia.
-    open = min(open, 1.0 - clamp(0.5 + block / (0.010 + far * 0.13), 0.0, 1.0));
+    open = min(open, 1.0 - clamp(0.5 + block / soft, 0.0, 1.0));
     far = far * uMarch.y + uMarch.z;
   }
   // Fundo entre duas dunas recebe menos céu.
@@ -633,11 +715,18 @@ void main() {
         const val SAND_VERTEX = """
 layout(location = 0) in vec2 aAt;
 uniform highp sampler2D uRelief;
+uniform float uTravel;
 out vec2 vUv;
 out vec2 vGround;
+out vec3 vWind;  // onde corre cada marca de vento, a força dela, e as línguas de areia do outro lado
 void main() {
   vUv = aAt;
   vGround = uvToGround(aAt);
+  // Estes ruídos são bem mais largos que a malha: feitos aqui saem iguais, e em cada ponto da tela eram um quinto do quadro.
+  vec2 r = vec2(vGround.x, vGround.y - uTravel);
+  vWind.x = noise2(r * vec2(2.1, 2.6) + 40.0) * 1.7 + noise2(r * vec2(5.0, 4.0)) * 0.5;
+  vWind.y = smoothstep(0.30, 0.75, noise2(r * vec2(1.7, 2.3) + 11.0));
+  vWind.z = noise2(vec2(r.x * 17.0 + r.y * 3.0, r.y * 5.0)) - 0.5;
   float h = textureLod(uRelief, aAt, 0.0).r;
   vec2 px = project(vec3(vGround, h)) * uStage.z + uStage.xy;
   gl_Position = vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
@@ -647,11 +736,12 @@ void main() {
         const val SAND_FRAGMENT = """
 in vec2 vUv;
 in vec2 vGround;
+in vec3 vWind;
 out vec4 oColor;
 uniform highp sampler2D uRelief, uLit;
 uniform float uDark, uDensity, uTravel;
 uniform int uLayers;
-
+const float STRAY = 0.16;
 void main() {
   vec4 land = texture(uRelief, vUv);
   vec4 lit = texture(uLit, vUv);
@@ -660,24 +750,24 @@ void main() {
   vec2 slope = lit.xy;
   vec3 tint = land.gba;
 
+  float thick = smoothstep(0.003, 0.020, h);
+  float full = max(thick, 0.020 * smoothstep(-0.05, 0.25, freeSpace(project(vec3(vGround, 0.0)))) + 0.85 * smoothstep(0.0, 0.012, h));
   float pitch = uStage.z / (uDensity * 0.92);
   vec2 q = vec2(vGround.x, vGround.y * uTilt.x * 1.2 - uTravel * uTilt.x * 1.2) * pitch;
+  if (full < 1e-3 && open > 0.999) { oColor = vec4(0.0); return; }
   // Marcas de vento: cordões finos atravessados, só na subida da duna, que o vento varre.
-  vec2 r = vec2(vGround.x, vGround.y - uTravel);
-  float wavy = noise2(r * vec2(2.1, 2.6) + 40.0) * 1.7 + noise2(r * vec2(5.0, 4.0)) * 0.5;
-  float comb = sin(r.y * 128.0 + wavy * 17.0);
   float swept = (1.0 - smoothstep(-0.02, 0.10, -slope.y)) * smoothstep(0.02, 0.10, h) * (1.0 - smoothstep(0.5, 0.75, abs(slope.y)));
-  slope.y += comb * 0.15 * swept * smoothstep(0.30, 0.75, noise2(r * vec2(1.7, 2.3) + 11.0));
+  slope.y += sin((vGround.y - uTravel) * 128.0 + vWind.x * 17.0) * 0.15 * swept * vWind.y;
   // Do outro lado a areia desce em línguas.
-  float fallen = smoothstep(0.35, 0.60, -slope.y) * smoothstep(0.01, 0.05, h);
-  slope.x += (noise2(vec2(r.x * 17.0 + r.y * 3.0, r.y * 5.0)) - 0.5) * 0.30 * fallen;
+  slope.x += vWind.z * 0.30 * smoothstep(0.35, 0.60, -slope.y) * smoothstep(0.01, 0.05, h);
 
   vec3 n = normalize(vec3(-slope, 1.0));
   vec3 lamp = normalize(vec3(-0.72, -0.55, 0.50));
   float face = max(dot(n, lamp), 0.0) * open;
-  float thick = smoothstep(0.003, 0.020, h);
-  float full = max(thick, 0.020 * smoothstep(-0.05, 0.25, freeSpace(project(vec3(vGround, 0.0)))) + 0.85 * smoothstep(0.0, 0.012, h));
   vec3 g = sandSkin(q, full, uDark > 0.5 ? 1.10 : 1.6, uLayers);
+  // Cada grão traz a cor de um lugar ali perto: na divisa de duas notas a areia das duas se mistura.
+  float from = fract(g.y * 37.0) + fract(g.y * 91.0) - 1.0;
+  tint = mix(tint, texture(uRelief, vUv + vec2(from * STRAY * uStage.z / uSize.x, 0.0)).gba, g.x);
 
   vec3 c;
   if (uDark > 0.5) {
@@ -709,7 +799,8 @@ void main() {
 struct Grain { vec4 place; vec4 speed; vec4 tint; };  // x, y, z, vida | velocidade, tamanho | cor
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
 uniform highp sampler2D uRelief;
-uniform int uFrame, uReset, uNewest;
+uniform highp sampler2D uRidge;
+uniform int uFrame, uReset;
 uniform float uDt, uWind, uGust;
 void main() {
   uint i = gl_GlobalInvocationID.x;
@@ -719,9 +810,9 @@ void main() {
   if (g.w < 0.0) {
     // O vento arranca areia da crista: mais onde ela é alta, e quase só nas rajadas.
     int k = int(rand(s) * float(DUNES));
-    float x = mix(uPitch.x - 0.1, uPitch.y + 0.1, rand(s));
+    float x = (rand(s) * uSize.x - uStage.x) / uStage.z * 1.1;
     vec4 dune = duneAt(k, x);
-    float y = crestAt(k, x, dune.x);
+    float y = lineOf(k) + textureLod(uRidge, vec2(column(x), row(k)), 0.0).x;
     float h = textureLod(uRelief, groundToUv(vec2(x, y)), 0.0).r;
     float chance = (uWind * 1.2 + uGust * 3.0) * smoothstep(0.10, 0.28, h) * uDt * 2.0;
     if (rand(s) < chance && h > dune.x * 0.6) {
