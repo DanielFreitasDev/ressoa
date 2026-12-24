@@ -16,6 +16,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -61,6 +62,9 @@ class FireworksEffect : GlEffect {
 
     private enum class Kind { NONE, SHELL, MINE, PUFF }
 
+    /** Uma flor da figura de um compasso do drop: onde começa, quanto anda no compasso, as alturas que usa e o tamanho. */
+    private class Spot(val x: Float, val along: Float, val low: Float, val span: Float, val size: Float)
+
     override val id = EffectId.FIREWORKS
 
     private lateinit var gl: Gl
@@ -90,6 +94,9 @@ class FireworksEffect : GlEffect {
     private var luck = 7
     private var spacing = 0f
     private var toneClock = 0f
+
+    /** Quanto o céu está cheio, de 0 a 1: com muitas notas, cada flor é menor e a cinza dela some antes. */
+    private var busy = 0f
 
     /** O monte de areia: altura e cor em cada coluna, da esquerda para a direita. */
     private val dune = FloatArray(COLUMNS)
@@ -176,7 +183,7 @@ class FireworksEffect : GlEffect {
         ceiling = space.y(space.top)
         // Embaixo há controles ou o fim da tela: o monte se apoia no fim da área livre.
         floor = space.y(space.bottom) - if (space.bottom < height - 2f) 0.02f else 0f
-        scale = ((floor - ceiling) / 1.86f).coerceIn(0.8f, 1.30f)
+        scale = ((floor - ceiling) / 1.86f).coerceIn(0.8f, 1.45f)
     }
 
     private fun shapeOf(i: Int): Float {
@@ -206,7 +213,7 @@ class FireworksEffect : GlEffect {
     // ---- som ----
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
-        val loud = frame.level > 0.01f
+        val loud = frame.isHeard
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
         tremble += ((if (loud) frame.bass else 0f) - tremble) * (1f - exp(-dt / 0.06f))
@@ -265,6 +272,27 @@ class FireworksEffect : GlEffect {
             b.tinted = 0.30f
             b.tint = tint
         }
+    }
+
+    /** O lugar mais livre perto de [x]: uma flor em cima da outra não deixa contar as notas. */
+    private fun clear(b: Burst, x: Float, y: Float, reach: Float): Float {
+        // Do lado dos controles, a flor inteira cabe na área livre; na beira da tela ela pode passar um pouco.
+        val from = left + reach * if (space.left > 2f) 1f else 0.4f
+        val to = max(from, right - reach * if (space.right < width - 2f) 1f else 0.4f)
+        var best = x.coerceIn(from, to)
+        var least = Float.MAX_VALUE
+        for (step in STEPS) {
+            val spot = (x + step * (right - left)).coerceIn(from, to)
+            var cost = 0.9f * abs(spot - x)
+            for (other in bursts) {
+                if (other === b || other.kind != Kind.SHELL || other.age > 0.9f) continue
+                cost += max(0f, 1f - hypot(other.x - spot, other.y - y) / (0.85f * (reach + other.reach)))
+            }
+            if (cost >= least) continue
+            least = cost
+            best = spot
+        }
+        return best
     }
 
     /** Acompanha a partitura: solta cada nota um pouco antes, para ela abrir na hora. */
@@ -346,14 +374,14 @@ class FireworksEffect : GlEffect {
         val dropping = !settings.reduced && at >= 0 && s.sectionKind(at) == SectionKind.DROP
         when (role) {
             Role.MELODY, Role.COUNTER -> if (dropping) {
-                // No drop a frase toma o céu inteiro: cada nota abre em par, espelhada, do meio para as pontas a cada compasso.
-                val bar = (s.start[n] / (Song.PPQ * 4.0) % 1.0).toFloat()
-                val x = if (role == Role.COUNTER) 0.80f - 0.50f * bar else 0.24f + 0.56f * bar
-                val y = skyAt(0.30f + 0.70f * height)
-                note(b, x, y, midi, force, hold, WIDE, settings)
-                take()?.let {
-                    note(it, -x, y, midi, force, hold, WIDE, settings)
-                    prepare(it, s, n, ahead)
+                // No drop a frase toma o céu inteiro, e cada compasso tem a sua figura: par, flor única, leque e escada.
+                val bars = s.start[n] / (Song.PPQ * 4.0)
+                val figure = FIGURES[(bars.toInt() + if (role == Role.COUNTER) 2 else 0) % FIGURES.size]
+                for ((i, spot) in figure.withIndex()) {
+                    val one = (if (i == 0) b else take()) ?: break
+                    val x = spot.x + spot.along * (bars % 1.0).toFloat()
+                    note(one, x, skyAt(spot.low + spot.span * height), midi, force, hold, spot.size, settings)
+                    if (i > 0) prepare(one, s, n, ahead)
                 }
             } else {
                 // A frase anda de um lado ao outro em dois compassos e volta: o céu guarda o desenho dela por um instante.
@@ -383,8 +411,10 @@ class FireworksEffect : GlEffect {
     }
 
     private fun skyAt(height: Float): Float {
-        val low = floor - 0.62f * scale
-        val high = ceiling + 0.36f * scale
+        // Em uma tela alta, as notas graves também sobem: senão, metade do céu ficaria vazia.
+        val room = floor - ceiling
+        val low = floor - 0.62f * scale - 0.45f * max(0f, room - 2.2f)
+        val high = ceiling + 0.22f * scale
         return low + (high - low) * height
     }
 
@@ -392,13 +422,15 @@ class FireworksEffect : GlEffect {
         // Grave é grande e lento; agudo é pequeno e rápido. Nota curta abre menos: numa corrida, uma não cobre a outra.
         val low = (1f - (midi - 40) / 52f).coerceIn(0f, 1f)
         val room = (hold / 0.45f).coerceIn(if (size > 1f) 0.60f else 0.30f, 1f)
-        val reach = (0.42f + 0.36f * low) * size * (0.72f + 0.38f * force) * sqrt(room) * scale
+        val reach = (0.42f + 0.36f * low) * size * (0.72f + 0.38f * force) * sqrt(room) * scale * (1f - 0.28f * busy)
         val stars = (44 + 150 * reach / 0.5f).toInt()
-        start(b, Kind.SHELL, x * min(1f, (right - left) / 2f), y + 0.05f * signed(), reach, stars, settings)
+        val high = y + 0.05f * signed()
+        val at = clear(b, (left + right) / 2f + x * min(1.3f, (right - left) / 2f), high, reach)
+        start(b, Kind.SHELL, at, high, reach, stars, settings)
         b.drag = 4.4f - 1.9f * low
-        b.life = (1.7f + 1.3f * low) * (0.72f + 0.28f * room) + min(hold, 2f) * 0.35f
+        b.life = ((1.7f + 1.3f * low) * (0.72f + 0.28f * room) + min(hold, 2f) * 0.35f) * (1f - 0.35f * busy)
         b.hold = hold
-        b.depth = 1f - size
+        b.depth = 1f - min(size, WIDE)
         b.tint = settings.theme.note(midi.toDouble())
         b.fromX = b.x * 0.86f + 0.10f * signed()
         b.fromY = groundAt(b.fromX)
@@ -575,6 +607,7 @@ class FireworksEffect : GlEffect {
     private fun age(frame: SoundFrame, settings: StageSettings, dt: Float) {
         var flash = 0f
         var longest = 0f
+        var shells = 0
         for (b in bursts) {
             if (b.kind == Kind.NONE) continue
             if (b.note < 0) b.age += dt
@@ -583,8 +616,12 @@ class FireworksEffect : GlEffect {
                 continue
             }
             longest = 1f
+            if (b.kind == Kind.SHELL && b.age < 1.2f) shells++
+            // A cinza cede o céu às notas novas.
+            if (b.kind == Kind.SHELL && b.age > 0.5f) b.life -= dt * busy
             if (b.age >= 0f && b.stop >= 1f) flash = max(flash, b.reach * exp(-b.age / 0.22f) * 1.3f)
         }
+        busy += (((shells - 4) / 9f).coerceIn(0f, 1f) - busy) * (1f - exp(-dt / 0.3f))
         settling = if (longest > 0f || kicks[1] > 0f && kicks[0] < 1f || kicks[3] > 0f && kicks[2] < 1f || blastAge < 2.5f) 1f else 0f
         light = guard.limit(flash, dt, settings.reduced)
     }
@@ -746,12 +783,23 @@ class FireworksEffect : GlEffect {
         const val FLIGHT = 0.85f
         const val TRAIL = 0.9f
 
-        /** Tamanho das flores do drop, perto do das outras. */
+        /** Tamanho das flores do drop, perto do das outras, e a figura de cada compasso dele. */
         const val WIDE = 1.30f
+        val FIGURES = arrayOf(
+            arrayOf(Spot(0.24f, 0.50f, 0.25f, 0.60f, WIDE), Spot(-0.24f, -0.50f, 0.25f, 0.60f, WIDE)),
+            arrayOf(Spot(-0.45f, 0.90f, 0.55f, 0.45f, 1.65f)),
+            arrayOf(Spot(0f, 0f, 0.65f, 0.35f, 1.05f), Spot(-0.70f, 0.15f, 0.05f, 0.45f, 0.85f), Spot(0.70f, -0.15f, 0.05f, 0.45f, 0.85f)),
+            arrayOf(Spot(-0.70f, 0.40f, 0.05f, 0.50f, WIDE), Spot(0.70f, -0.40f, 0.60f, 0.40f, 1f)),
+        )
+
+        /** Até onde uma flor sai do lugar dela para não cobrir outra, em larguras da área livre. */
+        val STEPS = floatArrayOf(0f, 0.14f, -0.14f, 0.28f, -0.28f, 0.42f, -0.42f)
 
         const val BASE = 0.105f
         const val STEEPEST = 0.42f
-        val CRASHES = 49..57
+
+        /** Só os pratos de ataque abrem no céu: condução e pandeiro batem sem parar, e cobririam as notas de cinza. */
+        val CRASHES = setOf(49, 52, 55, 57)
 
         /** O chão, igual no monte, nos grãos soltos e nos que caem. */
         const val HEAP = """
@@ -878,8 +926,8 @@ void main() {
     float life = uLook.z * mix(0.55, 1.0, r4) * (uLook.x > 1.5 ? 1.0 : mix(1.0, 0.82, r3));
     size *= 1.0 - smoothstep(life * 0.72, life, age);
     size *= smoothstep(-0.02, 0.05, age + 0.02 * r5);
-    pale = heart ? 0.35 : 0.0;
-    pale = max(pale, exp(-age * 7.0) * 0.55);
+    // No claro, a areia sem cor é preta: misturada na flor, ela a deixaria marrom.
+    pale = max(heart ? 0.35 : 0.0, exp(-age * 7.0) * 0.55) * (uDark > 0.5 ? 1.0 : 0.25);
     at.xy += uAt.xy;
     warm *= mix(0.72, 1.0, r7);
   }
@@ -891,6 +939,8 @@ void main() {
     speed = vec3(0.0);
     warm *= 0.6;
   }
+  // O foguete sai de trás do monte.
+  if (at.y > ground - 0.01 && uLook.x > 2.5) size = 0.0;
   vec2 d = at.xy - uTouch.xy;
   float near = exp(-dot(d, d) / 0.045) * uTouch.z;
   at.xy += normalize(d + 1e-4) * near * (0.10 + 0.12 * r4);
@@ -919,12 +969,15 @@ void main() {
     px += vec2(0.30, 0.62) * max(lift, 0.02) * uStage.z * 0.42;
     vColor = vec3(0.0);
     // Ainda juntos, os grãos somariam uma mancha preta.
-    vAlpha = (uDark > 0.5 ? 0.40 : 0.095) * (0.45 + 0.55 * warm) * (uLook.x > 2.5 ? 0.5 : mix(0.30, 1.0, smoothstep(0.0, 0.5, age)));
+    vAlpha = (uDark > 0.5 ? 0.40 : 0.060) * (0.45 + 0.55 * warm);
+    vAlpha *= uLook.x > 2.5 ? (uDark > 0.5 ? 0.35 : 0.16) : mix(uDark > 0.5 ? 0.30 : 0.0, 1.0, smoothstep(0.0, 0.5, age));
+    // Sobre o monte não há placa onde a sombra caia.
+    vAlpha *= smoothstep(0.02, 0.16, ground - at.y);
     grain *= 1.5;
   } else {
     vec3 body = mix(uAwake, uTint.rgb, uTint.a * (1.0 - pale) * 0.94);
     // A brasa apagada guarda um resto da cor: sem isso, ela viraria só pó cinza.
-    vec3 cold = mix(uResting * (uDark > 0.5 ? 0.62 : 1.0), uTint.rgb * (uDark > 0.5 ? 0.72 : 1.0), uTint.a * (uDark > 0.5 ? 0.62 : 0.80));
+    vec3 cold = mix(uResting * (uDark > 0.5 ? 0.62 : 1.0), uTint.rgb * (uDark > 0.5 ? 0.72 : 1.0), uTint.a * (uDark > 0.5 ? 0.62 : 0.94));
     vColor = mix(cold, body, clamp(warm * (0.80 + 0.35 * hot), 0.0, 1.0));
     vColor *= mix(0.62, 1.14, r6) * (1.0 + 0.45 * clamp(at.z, -0.8, 0.8)) * (1.0 - 0.30 * max(uLook.w, 0.0) * uDark);
     vAlpha = 1.0;
@@ -971,6 +1024,12 @@ void main() {
       rush = throw_ - 3.8 * t;
     }
   }
+  // Do lado dos controles o grão que saltaria para eles volta para dentro. Quanto mais alto, mais cedo volta: a cortina
+  // rareia até sumir, em vez de acabar em linha reta.
+  vec2 shut = vec2(step(2.0, uStage.x + uSpan.x * uStage.z), step(uStage.x + uSpan.y * uStage.z, uSize.x - 2.0));
+  vec2 wall = uSpan.xy + vec2(1.0, -1.0) * shut * 0.22 * r4 * smoothstep(0.0, 0.25, up);
+  side = wall.y - abs(wall.y - x - side) - x;
+  side = wall.x + abs(x + side - wall.x) - x;
   float deep = r3 * r3 * min(pile, 0.030);
   vec2 at = vec2(x + side, uSpan.z - pileAt(x + side) + deep - up);
   float grain = uGrain * mix(0.75, 1.9, r4 * r4 * r4) * smoothstep(0.002, 0.012, pile);
@@ -983,6 +1042,11 @@ void main() {
   vec3 dyed = mix(uAwake, uStain[c].rgb, 0.75 * uStain[c].a);
   float stir = clamp(up * 5.0, 0.0, 1.0);
   vColor = mix(uResting, dyed, uEnergy * (0.55 + 0.45 * stir)) * mix(0.60, 1.18, r6);
+  // No claro, a limalha preta que salta esconderia as notas: longe do monte ela é mais miúda e mais clara.
+  if (uDark < 0.5) {
+    vColor = mix(vColor, uResting * 1.8, 0.45 * stir * (1.0 - uLift.x));
+    grain *= 1.0 - 0.42 * stir * (1.0 - uLift.x);
+  }
   vAlpha = 1.0;
   float stretch = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(1.8, 4.5, r2 * r2);
   float angle = r5 * 6.2831853;
