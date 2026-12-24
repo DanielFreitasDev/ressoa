@@ -38,7 +38,7 @@ internal class ClubBeat(private val style: Style, private val finalCell: Int) {
             'I' -> if (half) 'm' else 'l'
             'O' -> if (half) 'l' else 'm'
             'K', 'C' -> 't'
-            'D' -> if (half && section.cells >= 8) 'x' else 'm'
+            'D' -> if (half) 'x' else 'm'
             'E' -> 'x'
             else -> if (section.energy < 0.55 && !half) 'l' else 'm'
         }

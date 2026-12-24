@@ -63,14 +63,15 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
     // --- Pista ----------------------------------------------------------------------------------------------------
 
     private val stages = ClubStage.letters(plan.sections)
+    private val turns = ClubTurns(plan.sections, style.layers)
     private val motion = ClubMotion(plan.sections, cell, end)
 
-    private fun cued(cue: Cue): List<Spot> = plan.sections.flatMapIndexed { i, section ->
+    private fun cued(layer: Layer, cue: Cue): List<Spot> = plan.sections.flatMapIndexed { i, section ->
         (0 until section.cells).mapNotNull { index ->
             val start = section.start + index * cell
             val mark = when (cue) {
                 is Blocks -> cue.marks.getOrElse(start / cell / BLOCK) { '.' }
-                is Stages -> if (stages[i] in cue.text || index >= section.cells / 2 && stages[i].lowercaseChar() in cue.text) '#' else '.'
+                is Stages -> turns.mark(layer, i, index)
             }
             if (mark == '.') null else Spot(section, index, start, stages[i], mark)
         }
@@ -204,7 +205,7 @@ class Arranger(private val plan: Blueprint, private val rng: Rng, private val so
     // --- Forma ---------------------------------------------------------------------------------------------------
 
     /** Células em que a camada toca, com o trecho a que pertencem. */
-    private fun cells(layer: Layer): List<Spot> = layer.cue?.let { cued(it) } ?: plan.sections.flatMap { section ->
+    private fun cells(layer: Layer): List<Spot> = layer.cue?.let { cued(layer, it) } ?: plan.sections.flatMap { section ->
         val margin = section.energy - layer.from
         if (section.energy !in layer.from..layer.to) return@flatMap emptyList()
         // Quem mal alcança a energia do trecho entra só na segunda metade: o arranjo cresce por dentro. No primeiro

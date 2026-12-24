@@ -389,3 +389,9 @@ perde som, e o resto do app cabe com folga nos 400 MB. Quando falta espaço, sai
 As máquinas do GitHub Actions não têm placa de vídeo, e quem desenha ali é o processador, cem vezes mais devagar. Rodam os testes de conta,
 os sombreadores no compilador de referência e um teste que desenha os 12 efeitos. Os cinco grupos que desenham músicas inteiras ou medem o
 tempo da placa aparecem como pulados, com o motivo escrito. Em um computador com placa de vídeo, nada é pulado.
+
+## D92. As músicas de pista compostas na hora também andam a cada 8 compassos
+O pedido manda uma camada entrar ou sair a cada 8 compassos nas 50 eletrônicas. Medidas com a mesma régua, as que o app compõe repetiam as
+camadas em 22% das voltas, quase sempre dentro de um drop longo. Agora o segundo drop começa sem a novidade dele, que chega na segunda
+volta, e depois o apoio sai e volta; a pausa longa começa mais nua; a parte B ganha o pad. Em 2.610 músicas, de 20 s a 5 min, nenhuma volta
+repete a anterior.

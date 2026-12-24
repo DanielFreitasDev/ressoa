@@ -8,6 +8,7 @@ import app.ressoa.theory.Track
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Estraga uma faixa de pista boa, uma regra por vez. */
 class ClubCriticTest {
@@ -89,5 +90,17 @@ class ClubCriticTest {
         val beats = (0 until good.lengthTicks step Song.PPQ).toList()
         val frozen = good.tracks.map { t -> t.copy(notes = beats.map { Note(it, 240, t.notes[0].pitch, 90) }, automation = emptyList()) }
         assertCaught(Rule.MOTION, good.copy(tracks = frozen))
+        // Mesmas notas com a mesa parada, e a mesa andando com as mesmas camadas do começo ao fim: cada metade da regra vale sozinha.
+        assertCaught(Rule.MOTION, good.copy(tracks = good.tracks.map { it.copy(automation = emptyList()) }))
+        assertCaught(Rule.MOTION, good.copy(tracks = frozen.zip(good.tracks) { still, t -> still.copy(automation = t.automation) }))
+    }
+
+    @Test
+    fun `percebe segundo drop sem novidade na segunda volta`() {
+        val turn = 8 * good.meters.first().barTicks
+        val late = good.track(Role.COUNTER)!!.notes.filter { it.start in lastDrop }
+        assertTrue(late.first().start >= lastDrop.first + turn, "a dobra do tema devia esperar a segunda volta")
+        val early = late.map { it.copy(start = it.start - turn) }.filter { it.start in lastDrop && it.end <= late.first().start }
+        assertCaught(Rule.MOTION, good.track(Role.COUNTER) { t -> t.copy(notes = (early + t.notes).sortedBy { it.start }) })
     }
 }

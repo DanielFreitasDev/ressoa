@@ -123,20 +123,34 @@ internal class ClubCritic(private val song: Song) {
         return RuleResult(Rule.CLEAN_ENDING, rubbing.isEmpty(), rubbing.joinToString { it.timbre })
     }
 
-    /** A cada 8 compassos alguma faixa entra ou sai, ou algum controle da mesa anda de verdade. */
+    /** A cada 8 compassos, contados do começo de cada trecho, alguma camada entra ou sai e algum controle da mesa anda de verdade. */
     private fun motion(): RuleResult {
-        val span = 8 * bar
-        val still = (0 until song.lengthTicks step span).filter { from ->
-            val to = minOf(from + span, song.lengthTicks)
-            !layersChange(from, to) && song.tracks.none { t -> t.notes.any { it.start in from until to } && moves(t, from, to) }
-        }
-        return RuleResult(Rule.MOTION, still.isEmpty(), "parado a partir dos compassos ${still.map { it / bar + 1 }}")
+        val turns = (song.sections.map { it.tick } + song.lengthTicks).zipWithNext()
+            .flatMap { (from, to) -> (from until to step 8 * bar).map { it until minOf(it + 8 * bar, to) } }
+        val casts = turns.map { cast(it) }
+        val same = turns.indices.drop(1).filter { casts[it] == casts[it - 1] }.map { turns[it] }
+        val still = turns.filter { t -> song.tracks.none { track -> track.notes.any { it.start in t } && moves(track, t.first, t.last + 1) } }
+        fun bars(list: List<IntRange>) = list.map { it.first / bar + 1 }
+        return RuleResult(
+            Rule.MOTION, same.isEmpty() && still.isEmpty(),
+            "mesmas camadas da volta anterior nos compassos ${bars(same)}; mesa parada nos compassos ${bars(still)}",
+        )
     }
 
-    private fun layersChange(from: Int, to: Int): Boolean {
-        fun playing(a: Int, b: Int) = song.tracks.indices.filter { i -> song.tracks[i].notes.any { it.start in a until b } }
-        val inside = (from until to step 4 * bar).map { playing(it, it + 4 * bar) }
-        return inside.distinct().size > 1 || from > 0 && inside.first() != playing(from - 4 * bar, from)
+    /**
+     * Quem está em cena: as faixas que soam em mais de um quarto dos compassos de [turn] e, na bateria, as peças batidas em mais de um
+     * quarto. Um prato no primeiro tempo marca a virada, mas não muda o arranjo.
+     */
+    private fun cast(turn: IntRange): Set<Pair<Int, Int>> {
+        val bars = (turn.last + 1 - turn.first) / bar
+        return song.tracks.flatMapIndexed { i, track ->
+            val drums = track.role == Role.DRUMS
+            track.notes.filter { it.start <= turn.last && (if (drums) it.start + 1 else it.end) > turn.first }.flatMap { n ->
+                val last = if (drums) n.start else n.end - 1
+                ((maxOf(n.start, turn.first) - turn.first) / bar..(minOf(last, turn.last) - turn.first) / bar)
+                    .map { (i to if (drums) n.pitch else 0) to it }
+            }
+        }.distinct().groupingBy { it.first }.eachCount().filterValues { it * 4 > bars }.keys
     }
 
     private fun moves(track: Track, from: Int, to: Int): Boolean = track.automation.any { lane ->

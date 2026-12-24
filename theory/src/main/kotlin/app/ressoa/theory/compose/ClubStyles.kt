@@ -194,7 +194,7 @@ object ClubStyles {
         "techno-pesado", "Techno pesado", "Hard techno", 138, listOf(4, 5, 6, 7), SHADOW, ClubRhythms.HYPNO, ClubGrooves.HARD_TECHNO,
         layers = listOf(
             lead("lead-hoover", "lead-sharp", velocity = 84, gain = -2f, drive = 0.25f, high = 7000f),
-            arp("chord-stab", "square", patterns = listOf("0.0.1.0.2.0.1.0.", "0..0..1.0..2..1."), on = "iaBUDE", low = 300f, high = 5500f),
+            arp("chord-stab", "square", patterns = listOf("0.0.1.0.2.0.1.0.", "0..0..1.0..2..1."), on = "iaBUDEk", low = 300f, high = 5500f),
             // A cauda do bumbo: baixo escuro, sem ataque, que a batida empurra para baixo.
             deepBass("bass-reese", "sub", on = "IABDEO", duck = 0.85f, drive = 0.4f, highCut = 220f, motions = emptyList()),
             drums(Kit.TECHNO, velocity = 108, drive = 0.25f), pad("pad-dark", on = "KE", high = 2500f), RISER,
@@ -225,7 +225,7 @@ object ClubStyles {
         "minimal", "Minimal", "Minimal", 126, DARK, SHADOW, ClubRhythms.HYPNO, ClubGrooves.MINIMAL, swing = 0.18f,
         layers = listOf(
             lead("mallet", "glass", "pluck", velocity = 74, delay = 0.35f, high = 8000f),
-            arp("pluck", "square", patterns = listOf("0.....1.........", "..0..0.....2....", "0......2..1....."), on = "aBUDE", low = 400f,
+            arp("pluck", "square", patterns = listOf("0.....1.........", "..0..0.....2....", "0......2..1....."), on = "aBUDEk", low = 400f,
                 high = 5000f),
             deepBass("bass-round", "bass-pluck", on = "iABDEO"), drums(Kit.TECHNO, velocity = 84), pad("pad-air", "pad-dark", on = "KE",
                 gain = -9f),
@@ -317,7 +317,7 @@ object ClubStyles {
             Layer(
                 Role.PAD, listOf("synth-strings"), Part.Sustain(4, 60, 82), velocity = 62,
                 sound = TrackSound(gainDb = -6f, reverb = 0.3f, chorus = 0.4f, lowCutHz = 300f, sidechain = 0.75f),
-                cue = Stages("bUKE"), motions = listOf(waving(AutomationTarget.LOW_PASS_HZ, 350f, 9000f, 8)),
+                cue = Stages("BUKE"), motions = listOf(waving(AutomationTarget.LOW_PASS_HZ, 350f, 9000f, 8)),
             ),
             RISER,
         ),
@@ -414,7 +414,7 @@ object ClubStyles {
             club = Club(gap = 2),
         layers = listOf(
             lead("lead-soft", "bell", "theremin", reverb = 0.4f, delay = 0.3f),
-            arp("glass", "pluck", patterns = listOf("0---2---1---3---", "0-..2-..3-..1-.."), on = "IaUK", velocity = 52),
+            arp("glass", "pluck", patterns = listOf("0---2---1---3---", "0-..2-..3-..1-.."), on = "IaUKO", velocity = 52),
             midBass(
                 "bass-wobble", on = "bDEO", drive = 0.4f, gain = 2f, high = 43,
                 motions = listOf(
@@ -505,7 +505,7 @@ object ClubStyles {
             arp("pluck", "fm-keys", patterns = listOf("0.1.2.3.2.1.2.3.", "0123210123210121"), on = "aBUDEK"),
             midBass("bass-synthwave", on = "IABDEO", high = 48), sub(on = "ABDEO", duck = 0.4f), drums(Kit.SYNTHWAVE, velocity = 98,
                 reverb = 0.22f),
-            pad("synth-strings", "pad-warm", on = "IaBKUDE"), stabs("synth-brass", patterns = listOf("x-....x---......",
+            pad("synth-strings", "pad-warm", on = "IBKUDE"), stabs("synth-brass", patterns = listOf("x-....x---......",
                 "x---......x-x-.."), on = "E", velocity = 68), RISER,
         ),
         master = MasterSound(reverbSize = 0.8f, delayBeats = 0.75f, glue = 0.5f),
