@@ -1,7 +1,8 @@
 #!/bin/bash
 # Liga um emulador do Ressoa desenhado pela NVIDIA, com o som indo para uma saída virtual que dá para gravar.
 #
-# Uso: tools/emulador.sh [avd] [porta]      padrão: ressoa_s24 5590
+# Uso: tools/emulador.sh [avd] [porta] [opções do emulador]      padrão: ressoa_s24 5590
+#      tools/emulador.sh ressoa_s24 5590 -wipe-data              liga como saído da caixa
 #
 # A imagem do Android 17 lê a tela por memória compartilhada, e o emulador 37.3 só oferece isso com os dois recursos de
 # FEATURES ligados. Sem eles, o SurfaceFlinger cai em repetição e o boot nunca termina.
@@ -24,4 +25,4 @@ export QEMU_AUDIO_DAC_FIXED_FREQ=48000 QEMU_PA_SAMPLES=${QEMU_PA_SAMPLES:-4096}
 export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia
 export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
 exec "$sdk/emulator/emulator" -avd "$avd" -port "$porta" -gpu host -feature "$FEATURES" \
-  -qt-hide-window -no-boot-anim -no-snapshot -audio pa -memory 3072
+  -qt-hide-window -no-boot-anim -no-snapshot -audio pa -memory 3072 "${@:3}"
