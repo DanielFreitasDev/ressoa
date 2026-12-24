@@ -979,6 +979,7 @@ class FireworksEffect : GlEffect {
         heap.set("uAwake", s.theme.grainColor)
         heap.set("uEnergy", energy)
         heap.set4("uStain", STAINS, stain)
+        heap.set("uOpen", if (space.bottom < height - 2f) 1f else 0f)
         gl.drawArrays(Gl.TRIANGLE_STRIP, COLUMNS * 2)
     }
 
@@ -1428,7 +1429,7 @@ out float vSlope;
 void main() {
   float t = float(gl_VertexID >> 1) / 255.0;
   float x = mix(uSpan.x, uSpan.y, t), pile = pileAt(x);
-  float y = (gl_VertexID & 1) == 0 ? uSpan.z - pile : uSpan.z + 0.03;
+  float y = (gl_VertexID & 1) == 0 ? uSpan.z - pile : uSpan.z + 0.05;
   vAt = vec3(x, pile, y - (uSpan.z - pile));
   float near = (uSpan.y - uSpan.x) * 0.012;
   vSlope = (pileAt(x + near) - pileAt(x - near)) / (2.0 * near);
@@ -1445,6 +1446,7 @@ uniform vec2 uSize;
 uniform vec3 uStage, uSpan, uResting, uAwake;
 uniform vec4 uStain[64];
 uniform float uGrain, uDark, uEnergy;
+uniform float uOpen;  // 1 quando há placa abaixo do monte, 0 quando ele se apoia na borda da tela
 in float vSlope;
 
 // Luz, quanto cobre e a sorte de cada grão.
@@ -1471,8 +1473,9 @@ void main() {
   vec3 dyed = mix(uAwake, uStain[c].rgb, 0.75 * uStain[c].a * exp(-vAt.z * 22.0));
   vec3 sand = mix(uResting, dyed, uEnergy * 0.62 * exp(-vAt.z * 9.0));
   vec3 col = sand * 0.30;
-  // A base e o alto se desfazem grão por grão: ali não há miolo, só os que sobraram.
-  float foot = clamp((vAt.y - vAt.z) / 0.045 + 0.55, 0.0, 1.0);
+  // A base e o alto se desfazem grão por grão: ali não há miolo, só os que sobraram. A base ondula, porque areia não acaba em linha reta.
+  float uneven = 0.010 * sin(vAt.x * 6.0 + 0.8) + 0.007 * sin(vAt.x * 15.0 + 2.0);
+  float foot = clamp((vAt.y - (vAt.z + uneven) * uOpen) / 0.045 + 0.55, 0.0, 1.0);
   under.y *= step(under.z, foot);
   over.y *= step(over.z, foot);
   col = mix(col, sand * under.x, under.y);
