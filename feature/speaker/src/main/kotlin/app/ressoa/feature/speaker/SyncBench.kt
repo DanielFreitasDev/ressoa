@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +99,8 @@ private fun SyncControls(state: SpeakerState, here: Speaker?, sizes: PlateSizes)
             // Com a letra grande, o texto precisa da largura, e a bola se vê bem em uma faixa estreita.
             val ball = if (LocalDensity.current.fontScale > 1.5f) 0.45f else 0.8f
             Row(Modifier.fillMaxWidth().weight(1f)) {
-                SyncPlate(state, true, Modifier.weight(ball).fillMaxHeight())
+                // Deitado, a bola já tem a coluna dela.
+                if (sizes.stageless) SyncPlate(state, true, Modifier.weight(ball).fillMaxHeight()) else Spacer(Modifier.width(20.dp))
                 if (!blind) Column(Modifier.weight(1f).fillMaxHeight().plateScroll(roll)) {
                     FitText(
                         "$signed ms", RessoaType.material.headlineMedium.upTo(40.dp), m.grain,

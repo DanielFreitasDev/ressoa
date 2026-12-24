@@ -117,6 +117,15 @@ class SpeakerScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w832dp-h336dp-land-notnight-hdpi")
+    fun `deitado, a sincronia tem uma bola so`() {
+        press("Sincronia")
+        compose.onNodeWithContentDescription("Bola que bate na placa junto com a palma").assertExists()
+        press("Só de ouvido")
+        compose.onNodeWithContentDescription("Toque aqui junto com cada palma").assertExists()
+    }
+
+    @Test
     fun `esquece uma guardada e desfaz`() {
         press("Salvas")
         compose.onNode(hasText("A da cozinha") and hasClickAction()).performClick()
