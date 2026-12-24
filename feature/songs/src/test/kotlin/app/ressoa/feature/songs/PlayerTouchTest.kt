@@ -47,10 +47,12 @@ import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.Role
 import app.ressoa.theory.skins.Skin
+import app.ressoa.theory.vary.ModeChange
 import app.ressoa.theory.vary.Ornament
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
 import kotlin.math.log10
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -275,6 +277,29 @@ class PlayerTouchTest {
         size = DpSize(700.dp, 330.dp)
         compose.waitForIdle()
         assertTrue(at() > 0f, "a ficha voltou ao começo; dá para rolar ${range().maxValue()}")
+    }
+
+    /** Os outros testes usam sempre as mesmas poucas músicas. Aqui cada uma do app abre em todas as abas, já com outra roupagem e variada. */
+    @Test
+    fun `toda musica abre em todas as abas do tocador`() {
+        openPlayer(PlayerPanel.SKIN)
+        val random = Random(3)
+        for (entry in state.songs) {
+            load(entry.id)
+            val plain = state.deck.state.value.song
+            state.deck.setSkin(Skin.entries.random(random))
+            state.deck.setVariation(
+                Variation(
+                    RhythmChange.entries.drop(1).random(random), ModeChange.entries.random(random),
+                    Ornament.entries.filter { random.nextBoolean() }.toSet(), random.nextLong(),
+                ),
+            )
+            waitFor("${entry.id} mudada") { state.deck.state.value.let { !it.loading && it.song !== plain } }
+            for (panel in PlayerPanel.entries) {
+                state.panel = panel
+                compose.waitForIdle()
+            }
+        }
     }
 
     /** Na largura da fita em um celular de 384 dp. */
