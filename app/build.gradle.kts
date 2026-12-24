@@ -27,7 +27,7 @@ android {
         minSdk = 33
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // O motor só existe para 64 bits. Sem isto, as bibliotecas de terceiros ofereceriam o app a aparelhos em que ele não abre.
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
