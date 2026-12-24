@@ -48,9 +48,12 @@ import app.ressoa.theory.TempoMap
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** A forma de uma música inteira: onde cada compasso começa, o quanto ele é cheio e onde as seções trocam. Tudo de 0 a 1. */
+/**
+ * A forma de uma música inteira: onde cada compasso começa, o quanto ela é cheia em cada risco da fita e onde as seções trocam. Tudo
+ * de 0 a 1. Os riscos ficam em [lines]: um por compasso ou, em uma música de poucos compassos, mais de um.
+ */
 @Immutable
-class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: List<Section>) {
+class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: List<Section>, val lines: FloatArray = bars) {
     /** Um trecho da música. [names] vai do nome inteiro ao mais curto que ainda se entende. */
     @Immutable
     class Section(val names: List<String>, val from: Float, val to: Float) {
@@ -64,28 +67,42 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
         /** A fita de quando a música ainda está abrindo: só o sulco, sem compasso nenhum. */
         val NONE = SongShape(FloatArray(1), FloatArray(1), emptyList())
 
+        /** Com menos riscos que isto, a fita não desenha a música. */
+        private const val FEW = 24
+
         fun of(song: Song, english: Boolean = false): SongShape {
             val map = TempoMap(song)
             val total = map.seconds(song.lengthTicks).coerceAtLeast(0.001)
             fun part(tick: Int) = (map.seconds(tick) / total).toFloat().coerceIn(0f, 1f)
             // Mesmo sem nada para tocar, a fita tem um compasso: o toque e as setas contam com ele.
             val starts = map.barStarts(song.lengthTicks).ifEmpty { listOf(0) }
-            // Cheio é ter muita nota forte ao mesmo tempo: soma a força de cada nota pelo tempo que ela ocupa o compasso.
-            val weight = FloatArray(starts.size)
+            // Poucos compassos se dividem pelas batidas.
+            val beats = generateSequence(song.meters.firstOrNull()?.beats ?: 4) { it * 2 }
+            val split = if (starts.size >= FEW) 1 else beats.first { it * starts.size >= FEW }
+            val lines = starts.flatMapIndexed { i, from ->
+                val length = (starts.getOrNull(i + 1) ?: song.lengthTicks) - from
+                List(split) { from + length * it / split }
+            }
+            // Cheio é ter muita nota forte ao mesmo tempo: soma a força de cada nota pelo tempo que ela ocupa cada risco.
+            val weight = FloatArray(lines.size)
             for (track in song.tracks) for (note in track.notes) {
-                val bar = starts.binarySearch(note.start).let { if (it >= 0) it else -it - 2 }.coerceIn(starts.indices)
-                val length = if (track.role == Role.DRUMS) Song.PPQ / 4 else note.length
-                weight[bar] += note.velocity / 127f * sqrt(length.toFloat() / Song.PPQ)
+                val end = note.start + if (track.role == Role.DRUMS) Song.PPQ / 4 else note.length
+                var i = lines.binarySearch(note.start).let { if (it >= 0) it else -it - 2 }.coerceIn(lines.indices)
+                while (i < lines.size && lines[i] < end) {
+                    val ticks = minOf(end, lines.getOrNull(i + 1) ?: song.lengthTicks) - maxOf(note.start, lines[i])
+                    weight[i++] += note.velocity / 127f * sqrt(ticks.coerceAtLeast(0).toFloat() / Song.PPQ)
+                }
             }
             val top = weight.maxOrNull()?.takeIf { it > 0 } ?: 1f
             val marks = song.sections.sortedBy { it.tick }
             return SongShape(
                 FloatArray(starts.size) { part(starts[it]) },
-                FloatArray(starts.size) { sqrt(weight[it] / top) },
+                FloatArray(lines.size) { sqrt(weight[it] / top) },
                 marks.mapIndexed { i, mark ->
                     val end = marks.getOrNull(i + 1)?.let { part(it.tick) } ?: 1f
                     Section(sectionNames(mark, english), part(mark.tick), end)
                 },
+                FloatArray(lines.size) { part(lines[it]) },
             )
         }
     }
@@ -144,8 +161,8 @@ fun SongShape.fittingNames(
 }
 
 /**
- * A fita da música: um risco por compasso, da altura do que toca nele, com as seções marcadas e a agulha do agora. Tocar ou arrastar
- * leva a música para aquele ponto, encaixando no compasso.
+ * A fita da música: riscos da altura do que toca em cada ponto, com as seções marcadas e a agulha do agora. Tocar ou arrastar leva a
+ * música para aquele ponto, encaixando no compasso.
  *
  * Com [loop], o trecho repetido fica entre dois limites, que [onLoop] deixa arrastar.
  */
@@ -242,7 +259,7 @@ fun Ribbon(
                 val under = if (shape.sections.isEmpty()) 0f else text.measure("A", style, maxLines = 1).size.height + 2.dp.toPx()
                 val bottom = size.height - under
                 val tall = bottom - 6.dp.toPx()
-                val step = if (shape.bars.size > 1) size.width / shape.bars.size else size.width
+                val step = size.width / shape.lines.size
                 val thick = (step * 0.42f).coerceIn(1.dp.toPx(), 4.dp.toPx())
                 val fine = 1.dp.toPx()
                 onDrawBehind {
@@ -257,7 +274,7 @@ fun Ribbon(
                         )
                     }
                     if (shape !== SongShape.NONE) {
-                        shape.bars.forEachIndexed { i, from ->
+                        shape.lines.forEachIndexed { i, from ->
                             val x = from * size.width + step / 2
                             val h = maxOf(tall * shape.fullness[i], fine * 2)
                             drawLine(if (from <= now) color else m.outline, Offset(x, bottom - fine), Offset(x, bottom - h), thick)
