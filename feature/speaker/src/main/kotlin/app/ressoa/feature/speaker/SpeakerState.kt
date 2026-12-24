@@ -132,6 +132,8 @@ class SpeakerState internal constructor(
     }
 
     private fun edit(key: String, name: String, change: (Speaker) -> Speaker) {
+        // Quem mediu de novo a que tinha esquecido já não quer a medida velha de volta por cima.
+        if (forgotten?.deviceKey == key) forgotten = null
         scope.launch { editing.withLock { data.speakers.save(change(data.speakers.get(key) ?: Speaker(key, name))) } }
     }
 

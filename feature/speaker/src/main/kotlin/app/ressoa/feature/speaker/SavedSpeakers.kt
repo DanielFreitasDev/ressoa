@@ -49,10 +49,12 @@ import kotlin.math.abs
 @Composable
 internal fun SavedSpeakers(state: SpeakerState, connected: String) {
     val m = Ressoa.material
-    val all by state.saved.collectAsStateWithLifecycle()
+    val saved by state.saved.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var naming by rememberSaveable { mutableStateOf<String?>(null) }
     val forgotten = state.forgotten
+    // O disco leva um instante para apagar: sem isto, o aviso diria que ela saiu com a linha ainda na lista.
+    val all = saved.filter { it.deviceKey != forgotten?.deviceKey }
     Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp)) {
         if (all.isEmpty() && forgotten == null) {
             Text(

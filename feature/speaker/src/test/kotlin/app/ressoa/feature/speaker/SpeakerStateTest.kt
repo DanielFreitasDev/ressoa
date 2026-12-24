@@ -383,6 +383,19 @@ class SpeakerStateTest {
     }
 
     @Test
+    fun `salvar de novo a esquecida tira o desfazer`() {
+        val rig = open()
+        val old = Speaker(rig.state.route.value.key, "JBL Flip 7", shakeHz = 73.4f)
+        runBlocking { rig.data.speakers.save(old) }
+        rig.waitFor("a guardada aparecer") { rig.state.saved.value.isNotEmpty() }
+        rig.state.forget(old)
+        rig.state.setReach(82.0)
+        assertNull(rig.state.forgotten)
+        rig.waitFor("a nova ficar no lugar") { rig.state.saved.value.singleOrNull()?.bassLimitHz == 82f }
+        assertNull(rig.state.saved.value.single().shakeHz)
+    }
+
+    @Test
     fun `a conta da protecao na tela e a mesma do motor`() {
         val rig = open()
         rig.state.open(SpeakerTab.SHAKE)
