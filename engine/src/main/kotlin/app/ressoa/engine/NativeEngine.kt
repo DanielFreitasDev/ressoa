@@ -8,6 +8,8 @@ internal object NativeEngine {
         if (path != null) System.load(path) else System.loadLibrary("ressoa")
     }
 
+    /** Monta as tabelas de onda, que todos os motores dividem. */
+    external fun prepare()
     external fun create(): Long
     external fun destroy(handle: Long)
     external fun command(handle: Long, type: Int, a: Int, b: Int, c: Int, x: Double, y: Double): Boolean

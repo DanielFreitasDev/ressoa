@@ -1,6 +1,7 @@
 package app.ressoa
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.database.SQLException
 import android.os.SystemClock
@@ -13,6 +14,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.ressoa.data.RessoaData
 import app.ressoa.data.Settings
 import app.ressoa.design.inEnglish
+import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.SoundBank
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
@@ -64,6 +66,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.concurrent.thread
 
 class RessoaApp : Application(), ShareOwner {
     private var warnedAt = 0L
@@ -83,6 +86,12 @@ class RessoaApp : Application(), ShareOwner {
     val container by parts
 
     override val share get() = container.share
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // A tela pede o motor assim que nasce. Daqui ele se prepara enquanto o Android ainda abre o app.
+        thread(name = "motor") { AudioEngine.warmUp() }
+    }
 
     /** O app já está montado. */
     val running: Boolean get() = parts.isInitialized()

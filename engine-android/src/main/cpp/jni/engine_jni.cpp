@@ -13,6 +13,8 @@ using namespace ressoa;
 
 static Engine* engine(jlong handle) { return reinterpret_cast<Engine*>(handle); }
 
+ENGINE(void, prepare)(JNIEnv*, jobject) { WaveBank::shared(); }
+
 ENGINE(jlong, create)(JNIEnv*, jobject) { return reinterpret_cast<jlong>(new Engine()); }
 
 ENGINE(void, destroy)(JNIEnv*, jobject, jlong handle) { delete engine(handle); }

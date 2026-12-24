@@ -175,6 +175,9 @@ class AudioEngine(internal val bank: InstrumentBank = InstrumentBank.NONE) : Aut
         /** id, canal, forma, Hz, nível, lado, idade. */
         const val SNAPSHOT_STRIDE = 7
         const val SNAPSHOT_MAX = 32
+
+        /** Carrega a biblioteca e o que todos os motores dividem. Chamado cedo, de outra thread, poupa a espera do primeiro. */
+        fun warmUp() = NativeEngine.prepare()
     }
 }
 
