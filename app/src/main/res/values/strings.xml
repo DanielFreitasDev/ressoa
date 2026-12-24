@@ -6,6 +6,8 @@
     <string name="area_create">Criar</string>
     <string name="area_songs">Músicas</string>
     <string name="open_kids">Brincar</string>
+    <string name="kids_intro">Tela cheia para criança, sem texto nem menu. Para sair, segure os dois discos dos cantos por 2 segundos.</string>
+    <string name="kids_start">Começar</string>
     <string name="open_speaker">Caixinha</string>
     <string name="open_settings">Ajustes</string>
     <string name="full_exit">Sair da tela cheia</string>

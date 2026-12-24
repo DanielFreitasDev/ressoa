@@ -199,7 +199,8 @@ Uma mesa com uma música sempre pronta para tocar. Na primeira vez, o app já co
 
 Para uma criança que ainda não lê. Tela cheia, até as bordas, sem palavra nenhuma. Nove figuras em arco no alto trocam de cenário (seis,
 por fora) ou de jogo (três, por dentro); o resto é palco. Cada dedo faz um som e uma forma. Sai segurando os dois cantos de cima por 2
-segundos: um anel enche em cada canto enquanto segura.
+segundos: um anel enche em cada canto enquanto segura. Quem lê é o adulto, e só antes de entrar pela primeira vez: uma gaveta diz como se
+sai, até ele tocar em "Começar".
 
 - As figuras são de areia, como na placa. Na placa escura a areia é clara: o olho dos bichos é branco de areia com a pupila vazia. Na
   clara, a pupila é a areia escura. Pupila acesa assusta.

@@ -75,6 +75,8 @@ data class Settings(
     val lastTimbre: String = "piano",
     val lastScale: Scale = Scale(0, ScaleKind.MAJOR),
     val kidsMaxVolume: Float = 0.5f,
+    /** A pessoa já leu como se sai de Brincar. */
+    val kidsIntroSeen: Boolean = false,
     val speakerProtection: Boolean = true,
     /** O Treme-caixa das músicas usa o ponto medido em cada caixinha. */
     val songsUseSpot: Boolean = true,
@@ -125,6 +127,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             lastTimbre = text(LAST_TIMBRE)?.takeIf { it.isNotBlank() } ?: default.lastTimbre,
             lastScale = decode(LAST_SCALE, Scale.serializer())?.takeIf { it.tonic in 0..11 } ?: default.lastScale,
             kidsMaxVolume = (raw[KIDS_VOLUME.name] as? Float)?.takeIf { it in 0f..1f } ?: default.kidsMaxVolume,
+            kidsIntroSeen = flag(KIDS_INTRO_SEEN, default.kidsIntroSeen),
             speakerProtection = flag(SPEAKER_PROTECTION, default.speakerProtection),
             songsUseSpot = flag(SONGS_USE_SPOT, default.songsUseSpot),
             bassHarmonics = flag(BASS_HARMONICS, default.bassHarmonics),
@@ -146,6 +149,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[LAST_TIMBRE] = value.lastTimbre
         out[LAST_SCALE] = json.encodeToString(Scale.serializer(), value.lastScale)
         out[KIDS_VOLUME] = value.kidsMaxVolume
+        out[KIDS_INTRO_SEEN] = value.kidsIntroSeen
         out[SPEAKER_PROTECTION] = value.speakerProtection
         out[SONGS_USE_SPOT] = value.songsUseSpot
         out[BASS_HARMONICS] = value.bassHarmonics
@@ -173,6 +177,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val LAST_TIMBRE = stringPreferencesKey("last_timbre")
         val LAST_SCALE = stringPreferencesKey("last_scale")
         val KIDS_VOLUME = floatPreferencesKey("kids_max_volume")
+        val KIDS_INTRO_SEEN = booleanPreferencesKey("kids_intro_seen")
         val SPEAKER_PROTECTION = booleanPreferencesKey("speaker_protection")
         val SONGS_USE_SPOT = booleanPreferencesKey("songs_use_spot")
         val BASS_HARMONICS = booleanPreferencesKey("bass_harmonics")

@@ -426,7 +426,10 @@ def _():
 @parada("brincar", segura=True)
 def _():
     area("Frequência")
-    toca("Brincar", pausa=2.5)
+    toca("Brincar", pausa=1.2)
+    # Só na primeira vez, uma gaveta explica a saída.
+    toca_se("Começar")
+    time.sleep(2.0)
     for x, y in ((0.3, 0.7), (0.7, 0.5), (0.5, 0.35)):
         dedo(x, y)
         time.sleep(0.2)

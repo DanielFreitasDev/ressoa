@@ -54,6 +54,7 @@ class PreferencesTest {
             lastTimbre = "harp",
             lastScale = Scale(7, ScaleKind.BLUES),
             kidsMaxVolume = 0.3f,
+            kidsIntroSeen = true,
             speakerProtection = false,
             songsUseSpot = false,
             bassHarmonics = false,

@@ -7,6 +7,9 @@
        Abra o app Ressoa e toque no botão "Brincar", no alto
      </action>
      <action>
+       Na primeira vez, verifique se uma gaveta explica como sair e toque em "Começar"
+     </action>
+     <action>
        Verifique se a tela ficou cheia, sem texto e sem a barra de áreas
      </action>
      <action>
@@ -26,6 +29,9 @@
      </action>
      <action>
        Verifique se o app voltou para a tela de antes
+     </action>
+     <action>
+       Toque de novo em "Brincar" e verifique se a tela cheia abre direto, sem a gaveta
      </action>
    </actions>
 </journey>

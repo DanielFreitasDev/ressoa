@@ -219,8 +219,11 @@ private fun Shell(container: AppContainer, settings: Settings) {
     StageDirection(container, appArea, locked, hidden)
     var picking by rememberSaveable { mutableStateOf(false) }
     if (hidden) picking = false
+    var introducing by rememberSaveable { mutableStateOf(false) }
     val top: @Composable () -> Unit = {
-        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }, onOpen = ::push)
+        if (inArea) TopBar(container.stage.effect.takeUnless { hidden }, onEffect = { picking = true }) { key ->
+            if (key == PlayKey && !settings.kidsIntroSeen) introducing = true else push(key)
+        }
     }
     val mini: @Composable () -> Unit = {
         MiniSlot(inArea && songIsOn && !(inSongs && songs.open)) {
@@ -319,6 +322,15 @@ private fun Shell(container: AppContainer, settings: Settings) {
             container.change { it.copy(effects = if (effect == null) it.effects - appArea else it.effects + (appArea to effect)) }
         },
         onDismiss = { picking = false },
+    )
+    KidsSheet(
+        introducing,
+        onStart = {
+            introducing = false
+            container.change { it.copy(kidsIntroSeen = true) }
+            push(PlayKey)
+        },
+        onDismiss = { introducing = false },
     )
     ShareSheet(share, share.open, onDismiss = share::hide)
     ArrivalSheet(share, onSong = { push(EditorKey(it)) })
