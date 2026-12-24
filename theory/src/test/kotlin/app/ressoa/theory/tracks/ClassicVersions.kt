@@ -489,6 +489,9 @@ object ClassicVersions {
             ) + fx("fx-riser", "fx-impact", "fx-downlifter")
         },
         voices = listOf(
+            // O passo grave dos violoncelos do original: sem ele, os primeiros compassos quase não se ouvem.
+            quote("synth-brass", "passo passo | . | . | . | . | . | . | . | .", own = mapOf("passo" to listOf(bars(3, 4, 4.0 / 3))),
+                track = 6, gain = -4f, reverb = 0.45f, delay = 0f, lowCut = 60f, motions = opening(350f, 2500f)),
             // As cordas que soluçam, da faixa delas no original: sempre depois do tempo, nunca nele. Cada frase do coro tem as suas.
             quote(
                 "synth-strings",
@@ -504,7 +507,7 @@ object ClassicVersions {
         factPt = "Quem completou o Lacrimosa depois da morte de Mozart foi Franz Xaver Süssmayr.",
         factEn = "It was Franz Xaver Süssmayr who completed the Lacrimosa after Mozart's death.",
         bass = listOf("R-----R--.R.", "R--R--R-R-R-"), groove = TOLL, mood = Mood.SAD,
-        levels = mapOf(SectionKind.BUILD to Level(-6f)),
+        levels = mapOf(SectionKind.INTRO to Level(2f, -3f), SectionKind.BUILD to Level(-6f)),
     )
 
     val all = listOf(TOCCATA, CANON, SUMMER, FIFTH, ELISE, MOONLIGHT, RONDO, LACRIMOSA)
