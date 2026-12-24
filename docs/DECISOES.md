@@ -454,3 +454,13 @@ a pessoa termina.
 ## D105. Parada, uma música só fica no palco da tela dela
 O motor guarda uma música por vez, e Criar e Músicas têm cada um a sua. Se a pessoa pausa em Músicas e abre Criar, o palco mostra a placa em
 repouso: o retrato da outra, acima do nome desta, enganaria. O que está soando aparece em qualquer tela, com o nome na barra de baixo.
+
+## D106. Deitado, a música em pausa vai para a barra do alto
+O celular deitado tem 284 dp de altura para uma área, e a barra da música tirava 56 deles: com letra grande, sobravam teclas de 12 dp.
+Agora ela divide a linha do alto com os ícones quando as áreas ficam ao lado. O que ainda não couber rola no meio da tela, com o número em
+cima e as teclas embaixo parados. O palco passou a aceitar até 6 áreas limpas, porque deitado há uma a mais, a da barra ao lado.
+
+## D107. A primeira versão pública é a 0.9.0
+O pedido queria tudo medido antes de publicar. No dia 24/12/2026 o dono pediu para ver o app antes disso. A 0.9.0 sai com o que já foi
+testado, dito no README como está, e a 1.0.0 sai quando a seção 12 estiver inteira em `docs/RESULTADOS.md`. As duas têm a mesma assinatura:
+uma instala por cima da outra sem apagar nada.

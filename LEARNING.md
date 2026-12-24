@@ -47,6 +47,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Duas cópias resolveram a mesma coisa, e juntas a tela ficou errada](docs/learning/gotcha-juntar-copias.md): regrave e abra as capturas depois de juntar.
 - [Efeito visto só com a área livre parada esconde a prateleira de areia](docs/learning/gotcha-palco-muda-em-silencio.md): mude `focus` e `covered` no roteiro.
 - [Texto desenhado em contorno continua em contorno](docs/learning/gotcha-estilo-do-texto-no-compose.md): peça `Fill` no desenho seguinte.
+- [Deitado e com letra grande, as teclas ficavam com 2 milímetros](docs/learning/bug-teclas-espremidas-deitado.md): fotografe no espaço que a tela tem no app.
 - [Quatro amostras por ponto pesam oito vezes a imagem](docs/learning/gotcha-memoria-das-amostras.md): o emulador diz zero, então some você.
 
 ## Ambiente e bibliotecas
