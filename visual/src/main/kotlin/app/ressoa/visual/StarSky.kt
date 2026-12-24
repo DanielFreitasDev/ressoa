@@ -232,8 +232,9 @@ internal class StarSky(private val gl: Gl) {
         luck = 7
         skipTo(SLOTS * SLOT_GRAINS)
         dust(theme)
+        asleep(theme)
         solid = data.position() / FLOATS
-        haze(theme, SLOPE)
+        haze(theme, SLOPE, HAZE_ALONE)
         skipTo(POURS_AT + POURS * POUR_GRAINS)
         runners()
         upload()
@@ -297,6 +298,26 @@ internal class StarSky(private val gl: Gl) {
             val a = random() * TURN
             grain(x, y, r * cos(a), r * sin(a), at, kind, 0.28f + 0.26f * random(), index, color)
         }
+        // A coroa só se levanta enquanto a estrela canta. O tamanho negativo diz ao shader quem é dela.
+        repeat((AURA * detail).toInt()) {
+            val r = radius + 15f * random().pow(1.6f)
+            val a = random() * TURN
+            grain(x, y, r * cos(a), r * sin(a), at, kind, -0.34f - 0.26f * random(), index, color)
+        }
+    }
+
+    /** Montinhos sem cor, espalhados: antes do primeiro som o céu já tem estrelas, todas dormindo. */
+    private fun asleep(theme: StageTheme) = repeat(SLEEPERS) {
+        // O ângulo de ouro espalha sem sorteio: nenhum canto fica vazio e nada se alinha.
+        val a = it * 2.3999632f
+        val r = 0.17f + 0.88f * ((it + 0.5f) / SLEEPERS).pow(0.62f) + 0.05f * bell()
+        val radius = 1.0f + 2.3f * random().pow(2.5f)
+        repeat(((radius * radius * 13f + 5f) * detail).toInt()) {
+            grain(
+                r * cos(a), r * sin(a), bell() * radius * 0.55f, bell() * radius * 0.55f, ALWAYS, SPECK, 0.44f + 0.30f * random(), 0,
+                theme.grainRestingColor,
+            )
+        }
     }
 
     /** Um fio de grãos, fino e sem falhas, que para um pouco antes de cada estrela, como nos atlas do céu. */
@@ -311,15 +332,15 @@ internal class StarSky(private val gl: Gl) {
         if (to <= from) return
         val nx = -(y1 - y0) / far
         val ny = (x1 - x0) / far
-        val n = (far * dp * (to - from) * 5.0f * detail).toInt()
+        val n = (far * dp * (to - from) * 8.5f * detail).toInt()
         for (i in 0 until n) {
             // Um grão em cada trecho, e não um sorteio solto: sorteio deixa buracos.
             val t = from + (to - from) * (i + random()) / n
             // O desvio leva junto o lado do fio, para o shader saber para onde ele vibra.
-            val off = SIDE + (random() + random() - 1f) * 0.52f
+            val off = SIDE + (random() + random() - 1f) * 0.85f
             val at = t0 + (t1 - t0) * t
             grain(
-                x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx * off, ny * off, at, THREAD + 0.9f * t, 0.42f + 0.16f * random(),
+                x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx * off, ny * off, at, THREAD + 0.9f * t, 0.48f + 0.18f * random(),
                 a + 256 * b, c0.mix(c1, t), far,
             )
         }
@@ -331,10 +352,10 @@ internal class StarSky(private val gl: Gl) {
     }
 
     /** O começo da via láctea, que já está lá antes do som. */
-    private fun haze(theme: StageTheme, slope: Float) {
-        val n = (HAZE * detail).toInt() / 24
+    private fun haze(theme: StageTheme, slope: Float, grains: Int) {
+        val n = (grains * detail).toInt() / 24
         repeat(n) {
-            val midi = 60f + 46f * (random() * 2f - 1f)
+            val midi = 60f + 21f * bell()
             handful(24, midi, ALWAYS, 0f, theme.note(midi.toDouble()), slope)
         }
     }
@@ -344,7 +365,7 @@ internal class StarSky(private val gl: Gl) {
         // Cada música tem a faixa dela inclinada do seu jeito.
         val tilt = stars.pitch.sum().mod(7) / 6f
         val slope = (0.72f + 0.62f * tilt) * if (stars.size % 2 == 0) 1f else -1f
-        haze(theme, slope)
+        haze(theme, slope, HAZE)
         if (stars.note.isEmpty()) return
         val lead = score.role(stars.note[0])
         var total = 0f
@@ -382,7 +403,7 @@ internal class StarSky(private val gl: Gl) {
                     val side = v + 0.13f * sin(u * 1.6f + slope * 2f)
                     val c = cos(slope)
                     val s = sin(slope)
-                    val size = 0.27f + 0.33f * random().pow(3f)
+                    val size = 0.31f + 0.33f * random().pow(3f)
                     // O lugar ao longo da faixa é a altura do som: é por ele que o espectro a acende.
                     grain(u * c + side * s, -u * s + side * c, 24f * u + 60f, 0f, at, MILKY, size, track.toInt(), color)
                 }
@@ -473,6 +494,7 @@ internal class StarSky(private val gl: Gl) {
         grains.set4("uRunTints", RUNS, runTints)
         grains.set("uCoveredCount", space.coveredCount)
         grains.set4("uCovered", 4, space.covered)
+        grains.set("uEdge", space.x(space.left), space.y(space.top), space.x(space.right), space.y(space.bottom))
         grains.set("uTouch", space.x(s.touchX), space.y(s.touchY), s.touchForce)
         gl.bindVertexArray(array)
         grains.set("uShadow", 1f)
@@ -516,8 +538,8 @@ internal class StarSky(private val gl: Gl) {
         private const val SPARKS = 700
 
         /** Raio da menor estrela e quanto a maior tem a mais, em dp. */
-        private const val CORE = 0.9f
-        private const val CORE_GROWTH = 4.0f
+        private const val CORE = 1.2f
+        private const val CORE_GROWTH = 4.8f
 
         /** Somado ao desvio de um grão de fio, para o sinal não se perder. */
         private const val SIDE = 4f
@@ -525,13 +547,21 @@ internal class StarSky(private val gl: Gl) {
         private const val RUN_GRAINS = 420
         private const val RUN_HEAD = 26
         private const val FLOATS = 12
-        private const val GRAINS = 230_000
+        private const val GRAINS = 290_000
         private const val DUST = 6000
+
+        /** A via láctea antes do som: com partitura ela ainda vai receber o pó das notas; sem ela, precisa encher o céu sozinha. */
         private const val HAZE = 24_000
+        private const val HAZE_ALONE = 56_000
+
+        /** Grãos da coroa de uma estrela, e quantos montinhos dormem no céu sem partitura, com lugar para os grãos deles. */
+        private const val AURA = 260
+        private const val SLEEPERS = 54
+        private const val SLEEPING = 3000
         private const val MILK = 90_000
-        private const val SLOT_GRAINS = 1500
+        private const val SLOT_GRAINS = 1900
         private const val POUR_GRAINS = 400
-        private const val POURS_AT = SLOTS * SLOT_GRAINS + DUST + HAZE
+        private const val POURS_AT = SLOTS * SLOT_GRAINS + DUST + SLEEPING + HAZE_ALONE
 
         /** Espaço entre a ponta do fio e a estrela, em dp. */
         private const val GAP = 3.2f
@@ -586,7 +616,7 @@ void main() {
   }
   // A luz bate de cima: o anel some um pouco do lado de baixo, como um risco de verdade.
   float lamp = 0.65 + 0.35 * clamp(-at.y * 0.6 - at.x * 0.3 + 0.4, 0.0, 1.0);
-  float shade = cut.x * (uDark > 0.5 ? 0.55 : 0.20) * room, shine = cut.y * (uDark > 0.5 ? 0.36 : 0.55) * lamp * room;
+  float shade = cut.x * (uDark > 0.5 ? 0.62 : 0.26) * room, shine = cut.y * (uDark > 0.5 ? 0.46 : 0.60) * lamp * room;
   vec3 bright = toScreen(uDark > 0.5 ? uLine * 0.8 : vec3(1.0), gl_FragCoord.xy);
   oColor = vec4(bright * shine, 1.0 - (1.0 - shade) * (1.0 - shine));
 }
@@ -612,7 +642,7 @@ uniform vec4 uBands[18];
 uniform vec4 uWays[6];
 uniform vec4 uRuns[6];   // quanto já correu, força
 uniform vec4 uRunTints[6];
-uniform vec4 uCovered[4];
+uniform vec4 uCovered[4], uEdge;  // áreas com texto | esquerda, alto, direita e baixo do palco
 out vec3 vColor;
 out float vAlpha;
 void hide() { gl_Position = vec4(3.0); gl_PointSize = 1.0; vColor = vec3(0.0); vAlpha = 0.0; vShape = vec4(0.0, 1.0, 1.0, 0.0); }
@@ -682,10 +712,12 @@ void main() {
     // A estrela já está inteira quando se ouve a nota; o fio e o pó chegam com calma.
     come = clamp(star ? since * 4.0 - r5 : since - r5 * 0.6, 0.0, 1.0);
     come = 1.0 - pow(1.0 - come, 3.0);
+    // Enquanto a melodia não chega, outra voz acende por um instante uma estrela que ainda é dela.
+    if (star) come = max(come, clamp(glowOf(index) * 1.8 - 0.5 * r5, 0.0, 1.0));
     if (kind == 1 && ((uMuted >> index) & 1) == 1 && aKind.x > -1e4) { hide(); return; }
   }
   // Uma estrela que ainda não soou é só uma pitada de areia sem cor.
-  bool seed = star && come <= 0.0 && luck < 0.16 && length(off) < 2.4;
+  bool seed = star && come <= 0.0 && luck < 0.30 && length(off) < 2.4 && aKind.z > 0.0;
   if (come <= 0.0 && !seed) { hide(); return; }
   float light = star ? fract(aKind.y) / 0.9 : 0.0, beat = 0.0;
   if (star || thread) {
@@ -703,14 +735,15 @@ void main() {
     beat *= come;
     if (star) {
       lit = glowOf(index) * come;
-      off *= 1.0 + 1.1 * lit + 0.9 * beat;
+      if (aKind.z < 0.0 && luck > lit * lit * 1.3 + 0.3 * beat) { hide(); return; }
+      off *= 1.0 + 1.0 * lit + 0.8 * beat;
     } else {
       // O fio é uma corda: vibra quando uma das pontas soa, e a cor passa de uma nota para a outra.
       float side = length(off) - 4.0, near = mix(glowOf(a), glowOf(b), t);
       vec2 across = normalize(off + 1e-4);
       lit = near * come * 0.85;
       float shake = sin(t * 3.1415927) * sin(uClock * 43.0 + float(index)) * min(near * near * 3.2 + beat * 1.6, 3.2);
-      off = across * (side * (1.0 + 2.6 * beat + 0.8 * lit) + shake);
+      off = across * (side * (1.0 + 2.0 * beat + 0.8 * lit) + shake);
       luck = r2;
     }
     big += 0.75 * beat + 0.30 * lit;
@@ -765,33 +798,38 @@ void main() {
   vec2 stage = (px - uStage.xy) / uStage.z;
   for (int n = 0; n < uCoveredCount; ++n) {
     vec2 q = abs(stage - (uCovered[n].xy + uCovered[n].zw) * 0.5) - (uCovered[n].zw - uCovered[n].xy) * 0.5;
-    if (max(q.x, q.y) < 0.02 + 0.16 * r4 * r4) { hide(); return; }
+    // O pó rareia bem antes do texto; cortado na linha, ele desenharia a caixa que devia sumir.
+    if (max(q.x, q.y) < 0.02 + (kind < 2 ? 0.45 * r4 : 0.16 * r4 * r4)) { hide(); return; }
+  }
+  if (kind < 2) {
+    vec2 q = min(stage - uEdge.xy, uEdge.zw - stage);
+    if (min(q.x, q.y) < 0.38 * r4) { hide(); return; }
   }
   // O miolo não faz sombra nele mesmo: seriam furos pretos no meio da areia.
   // Um fio e o pó soltos na placa quase não fazem sombra; no alumínio ela os engrossaria.
   if (uShadow > 0.5 && (kind == 0 || (kind == 2 && uDark < 0.5))) { hide(); return; }
-  if (uShadow > 0.5 && (seed || (star && length(off) < 0.6 + 2.6 * light))) { hide(); return; }
+  if (uShadow > 0.5 && (seed || (star && (aKind.z < 0.0 || length(off) < 0.6 + 2.6 * light)))) { hide(); return; }
 
   float old = aKind.x < -1e4 || runner || trail || spark ? 0.0 : clamp(since * uSoft * uFades * (kind == 1 ? 0.6 : 1.0), 0.0, 1.0);
   if (old >= 1.0) { hide(); return; }
   float left = 1.0 - smoothstep(0.35, 1.0, old);
-  float size = uGrain * aKind.z * mix(0.85, 1.35, r1 * r1 * r1) * (1.0 + up * 3.0) * mix(0.55, 1.0, left) * big;
+  float size = uGrain * abs(aKind.z) * mix(0.85, 1.35, r1 * r1 * r1) * (1.0 + up * 3.0) * mix(0.55, 1.0, left) * big;
   if (uShadow > 0.5) {
     px += vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uStage.z * 0.42;
     size *= 1.0 + up * 6.0;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.55 : 0.16) * left / (1.0 + up * 26.0);
+    vAlpha = (uDark > 0.5 ? 0.55 : star ? 0.09 : 0.16) * left * come / (1.0 + up * 26.0);
   } else {
     px.y -= up * uStage.z * 0.34;
     float tone = mix(0.72, 1.18, r4);
     if (kind == 0) {
-      vColor = mix(uResting * (uDark > 0.5 ? 1.0 + wave : 1.0), uAwake, clamp(lit, 0.0, 1.0)) * tone;
-      vAlpha = mix(uDark > 0.5 ? 0.90 : 0.42, 1.0, clamp(lit, 0.0, 1.0));
+      vColor = mix(uResting * (uDark > 0.5 ? 1.45 + wave : 1.0), uAwake, clamp(lit, 0.0, 1.0)) * tone;
+      vAlpha = mix(uDark > 0.5 ? 0.95 : 0.60, 1.0, clamp(lit, 0.0, 1.0));
     } else if (kind == 1) {
       // Em silêncio a via láctea quase não tem cor: o olho percebe a mancha, e não o grão.
-      vec3 calm = mix(uResting, tint, aKind.x < -1e4 ? 0.0 : 0.34 * uWarmth) * (uDark > 0.5 ? 0.80 + 0.35 * uWarmth + 0.8 * wave : 1.0);
+      vec3 calm = mix(uResting, tint, aKind.x < -1e4 ? 0.0 : 0.34 * uWarmth) * (uDark > 0.5 ? 1.35 + 0.15 * uWarmth + 0.8 * wave : 1.0);
       vColor = mix(calm, mix(uAwake, tint, uDark > 0.5 ? 0.78 : 0.60) * (uDark > 0.5 ? 1.15 : 1.0), clamp(lit * 1.1, 0.0, 1.0)) * tone;
-      vAlpha = mix(uDark > 0.5 ? 0.80 : 0.44, 1.0, clamp(lit, 0.0, 1.0)) * left;
+      vAlpha = mix(uDark > 0.5 ? 0.85 : 0.56, 1.0, clamp(lit, 0.0, 1.0)) * left;
     } else if (trail) {
       vColor = mix(uAwake, tint, 0.85) * tone * (uDark > 0.5 ? mix(0.60, 1.45, lit) : 1.0);
       vAlpha = mix(0.25, uDark > 0.5 ? 0.95 : 0.85, lit) * smoothstep(0.0, 0.25, come);
@@ -799,22 +837,23 @@ void main() {
       vColor = mix(uAwake, tint, 0.85) * tone * (uDark > 0.5 ? 1.15 : 1.0);
       vAlpha = smoothstep(0.0, 0.35, lit);
     } else if (kind == 2 || runner) {
-      vec3 sand = mix(uAwake, tint, 0.42 * uWarmth);
-      vColor = mix(sand * (uDark > 0.5 ? (0.55 + 0.30 * uWarmth) * uLoud : 1.0), mix(uAwake, tint, 0.85) * 1.15, lit);
+      vec3 sand = mix(uAwake, tint, 0.60 * uWarmth);
+      vColor = mix(sand * (uDark > 0.5 ? (0.80 + 0.35 * uWarmth) * uLoud : 1.0), mix(uAwake, tint, 0.85) * 1.15, lit);
       vColor = mix(vColor, mix(uAwake, tint, 0.80) * 1.35, clamp(beat * 1.2, 0.0, 1.0)) * tone;
-      vAlpha = (uDark > 0.5 ? 0.95 : mix(0.58 * uLoud, 1.0, max(lit, min(beat, 1.0)))) * left * (runner ? come : 1.0);
+      vAlpha = (uDark > 0.5 ? 0.95 : mix(0.80 * uLoud, 1.0, max(lit, min(beat, 1.0)))) * left * (runner ? come : 1.0);
       if (runner && aPlace.y > 0.5) { vColor = mix(uAwake, tint, uDark > 0.5 ? 0.45 : 0.8) * 1.25; size *= 1.8; }
     } else {
       // Em silêncio a estrela é da cor da areia; com som, o halo tem a cor da nota, e o miolo brilha mais do que ele.
-      float middle = 1.0 - smoothstep(0.5, 1.6, length(aPlace.zw) / (0.9 + 4.0 * light));
-      vec3 calm = mix(uAwake, tint, (uDark > 0.5 ? mix(0.80, 0.45, middle) : 0.40 + 0.26 * light) * mix(0.45, 1.0, uWarmth));
-      calm *= (uDark > 0.5 ? mix(0.92, 1.45, middle) : 1.0) * mix(0.72, 1.0, uWarmth) * uLoud;
-      vColor = mix(calm, tint * (uDark > 0.5 ? 1.30 : 1.05), lit * 0.9);
+      float middle = 1.0 - smoothstep(0.5, 1.6, length(aPlace.zw) / (1.2 + 4.8 * light));
+      vec3 calm = mix(uAwake, tint, (uDark > 0.5 ? mix(0.85, 0.55, middle) : 0.68 + 0.20 * light) * mix(0.45, 1.0, uWarmth));
+      calm *= (uDark > 0.5 ? mix(1.05, 1.55, middle) : 1.0) * mix(0.72, 1.0, uWarmth) * uLoud;
+      // Quem canta agora se vê de relance: no escuro o miolo passa do claro da areia, no alumínio a cor fica pura.
+      vColor = mix(calm, uDark > 0.5 ? mix(tint * 1.5, mix(uAwake, tint, 0.35) * 2.0, middle) : tint * 1.1, lit);
       vColor = mix(vColor, mix(uAwake, tint, 0.80) * 1.35, clamp(beat, 0.0, 1.0)) * tone;
       vAlpha = mix(uDark > 0.5 ? 0.90 : 0.70, 1.0, middle) * left;
       if (seed) {
-        vColor = uResting * tone;
-        vAlpha = uDark > 0.5 ? 0.80 : 0.45;
+        vColor = uResting * tone * (uDark > 0.5 ? 1.3 : 1.0);
+        vAlpha = uDark > 0.5 ? 0.95 : 0.65;
       }
     }
   }

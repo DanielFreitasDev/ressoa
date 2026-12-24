@@ -10,6 +10,7 @@ import app.ressoa.visual.gl.Gl
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -19,7 +20,8 @@ import kotlin.math.pow
  *
  * Cada nota corre por um fio até a estrela dela e a acende; quando a frase volta, volta pelo mesmo caminho ([StarMap]). O baixo e a
  * harmonia deixam a via láctea. No fim sobra o retrato, que só aquela música tem. Quem chega no meio vê o que já passou se desenhar
- * depressa, e segue dali. Sem partitura, o caminho se faz na hora, e as estrelas velhas se apagam devagar.
+ * depressa, e segue dali. Enquanto a melodia não entra, a voz mais aguda acende as estrelas que serão dela, sem deixar nada no retrato.
+ * Sem partitura, o caminho se faz na hora, e as estrelas velhas se apagam devagar.
  *
  * Enquanto a música toca o céu inteiro responde: a nota levanta um anel de areia na estrela dela, a batida corre pelos fios a partir
  * dali, o que acompanha a melodia risca arcos em volta do meio ([StarTrails]) e o espectro acende a via láctea. Nada disso fica no
@@ -40,6 +42,12 @@ class ConstellationEffect : GlEffect {
     private var walk: Walk? = null
     private var shown = 0f
     private var sounding = -1
+
+    /** Quem canta no lugar da melodia, a estrela em que está e há quanto tempo chegou nela. */
+    private var guest = -1
+    private var guestId = -1
+    private var guestMidi = 0f
+    private var sinceGuest = 10f
 
     // Com que cara o céu está na placa de vídeo. Mudou alguma coisa, ele é montado de novo.
     private var loaded: StageTheme? = null
@@ -166,6 +174,7 @@ class ConstellationEffect : GlEffect {
             shown = 0f
             sounding = -1
             singer = -1
+            guest = -1
             loaded = null
         }
         val stars = map!!
@@ -195,6 +204,9 @@ class ConstellationEffect : GlEffect {
         val wanted = if (over || now >= 0.999f) 1f else 0.35f + 0.65f * energy
         warmth += (wanted - warmth) * (1f - exp(-dt / 0.5f))
         if (last >= 0 && frame.phase.sounds && !isMuted(frame, song.track[stars.note[last]])) light(frame, song, stars, last, settings)
+        sinceGuest += dt
+        val alone = last < 0 || frame.tick > song.end[stars.note[last]] + 2 * Song.PPQ
+        if (alone && !over && frame.phase.sounds) lend(frame, stars, settings)
         return abs(behind) > 1e-4f || abs(wanted - warmth) > 0.01f
     }
 
@@ -218,6 +230,45 @@ class ConstellationEffect : GlEffect {
         if (t == s) return
         val seconds = (song.start[stars.note[last + 1]] - song.start[stars.note[last]]) / (frame.bpm / 60.0 * Song.PPQ)
         sky.run(stars.x[s], stars.y[s], stars.x[t], stars.y[t], seconds.toFloat(), settings.theme.note(midi.toDouble()))
+    }
+
+    /** Sem melodia, a voz mais aguda que soa passeia pelas estrelas da altura dela. */
+    private fun lend(frame: SoundFrame, stars: StarMap, settings: StageSettings) {
+        var high: SoundVoice? = null
+        for (i in 0 until frame.voiceCount) {
+            val v = frame.voices[i]
+            if (v.role == Role.DRUMS || v.noise > 0.5f || v.releasing || v.level < 0.02f) continue
+            if (high == null || v.hz > high.hz) high = v
+        }
+        if (high == null || stars.size == 0) return
+        val midi = Pitch.hzToMidi(high.hz).toFloat()
+        val same = guest >= 0 && high.id == guestId && abs(midi - guestMidi) < 0.7f
+        if (!same && sinceGuest > 0.09f) {
+            val before = guest
+            guest = starFor(stars, midi - frame.transpose, before)
+            guestId = high.id
+            guestMidi = midi
+            sinceGuest = 0f
+            val color = settings.theme.frequency(high.hz)
+            strike(guest, stars.x[guest], stars.y[guest], midi, high.velocity, color, settings)
+            if (before >= 0) sky.run(stars.x[before], stars.y[before], stars.x[guest], stars.y[guest], 0.20f, color)
+        }
+        if (guest >= 0) sky.shine(guest, 0.45f + 0.55f * high.level)
+    }
+
+    /** A estrela que combina com [midi]: primeiro a mesma nota, em qualquer oitava; entre iguais, a mais perto de [before]. */
+    private fun starFor(stars: StarMap, midi: Float, before: Int): Int {
+        var best = 0
+        var least = Float.MAX_VALUE
+        for (s in 0 until stars.size) {
+            if (s == before && stars.size > 1) continue
+            val away = abs(stars.pitch[s] - midi)
+            val fold = abs((away + 6f) % 12f - 6f)
+            val far = if (before < 0) hypot(stars.x[s], stars.y[s]) else hypot(stars.x[s] - stars.x[before], stars.y[s] - stars.y[before])
+            val cost = fold + 0.02f * away + 0.6f * far
+            if (cost < least) { least = cost; best = s }
+        }
+        return best
     }
 
     private fun isMuted(frame: SoundFrame, track: Int) = frame.mutedTracks ushr track and 1 == 1
