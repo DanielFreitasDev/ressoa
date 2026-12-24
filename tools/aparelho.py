@@ -73,7 +73,8 @@ def quedas() -> list[str]:
 
 def memoria() -> dict[str, int]:
     """Megabytes por parte. PSS divide entre os apps o que eles usam juntos: é o número que o Android cobra do app."""
-    texto = sh(f"dumpsys meminfo {APP}")
+    # O Android desiste em 10 segundos se ninguém pedir mais, e em um emulador ocupado a conta passa disso.
+    texto = sh(f"dumpsys -t 90 meminfo {APP}")
     achados = {nome: re.search(padrao, texto) for nome, padrao in {
         "PSS": r"TOTAL PSS:\s+(\d+)", "RSS": r"TOTAL RSS:\s+(\d+)", "Java": r"Java Heap:\s+(\d+)", "nativo": r"Native Heap:\s+(\d+)",
         "gráficos": r"Graphics:\s+(\d+)"}.items()}
