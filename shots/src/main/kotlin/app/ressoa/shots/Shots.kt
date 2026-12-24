@@ -24,6 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
+import app.ressoa.design.LocalSheetHeader
 import app.ressoa.design.R
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaTheme
@@ -159,7 +160,10 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
                     work = rememberCoroutineScope().coroutineContext.job.parent
                     RessoaTheme(if (dark) ThemeChoice.DARK else ThemeChoice.LIGHT) {
                         // A onda do toque corre na thread de desenho, no relógio de verdade: cada foto a pegaria em um ponto.
-                        CompositionLocalProvider(LocalRippleConfiguration provides null) {
+                        CompositionLocalProvider(
+                            LocalRippleConfiguration provides null,
+                            LocalSheetHeader provides if (place == Place.AREA) 0.dp else LocalSheetHeader.current,
+                        ) {
                             Box(Modifier.fillMaxSize().background(Ressoa.material.plate)) { content() }
                         }
                     }

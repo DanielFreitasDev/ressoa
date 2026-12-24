@@ -67,6 +67,7 @@ import app.ressoa.data.Settings
 import app.ressoa.data.UserTimbre
 import app.ressoa.design.AreaBar
 import app.ressoa.design.AreaTab
+import app.ressoa.design.LocalSheetHeader
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaTheme
@@ -259,39 +260,47 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     backStack, ::leave, modifier,
                     entryProvider {
                         entry<FrequencyKey> {
-                            val toNote = rememberToNote(container.factory) { id ->
-                                // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
-                                if (backStack.last() == FrequencyKey) {
-                                    container.notes.welcome(id)
-                                    open(areas.indexOf(NotesKey))
+                            Area {
+                                val toNote = rememberToNote(container.factory) { id ->
+                                    // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
+                                    if (backStack.last() == FrequencyKey) {
+                                        container.notes.welcome(id)
+                                        open(areas.indexOf(NotesKey))
+                                    }
                                 }
+                                FrequencyScreen(
+                                    container.frequency, toneGlow, onFullScreen = { full = true },
+                                    onToNote = { toNote(container.frequency.tone, container.frequency.toyNote) },
+                                )
                             }
-                            FrequencyScreen(
-                                container.frequency, toneGlow, onFullScreen = { full = true },
-                                onToNote = { toNote(container.frequency.tone, container.frequency.toyNote) },
-                            )
                         }
                         entry<NotesKey> {
-                            NotesScreen(
-                                container.notes, notesGlow, onFullScreen = { full = true },
-                                onToCreate = {
-                                    create.play(it)
-                                    open(areas.indexOf(CreateKey))
-                                },
-                                onFactory = { push(FactoryKey(container.notes.current.takeIf { it.startsWith(UserTimbre.ID_PREFIX) })) },
-                            )
+                            Area {
+                                NotesScreen(
+                                    container.notes, notesGlow, onFullScreen = { full = true },
+                                    onToCreate = {
+                                        create.play(it)
+                                        open(areas.indexOf(CreateKey))
+                                    },
+                                    onFactory = { push(FactoryKey(container.notes.current.takeIf { it.startsWith(UserTimbre.ID_PREFIX) })) },
+                                )
+                            }
                         }
                         entry<CreateKey> {
-                            CreateScreen(
-                                create, createGlow, onFullScreen = { full = true }, onEdit = { push(EditorKey(it)) },
-                                onShare = { shareLeveled(create.deck.heard(it)) },
-                            )
+                            Area {
+                                CreateScreen(
+                                    create, createGlow, onFullScreen = { full = true }, onEdit = { push(EditorKey(it)) },
+                                    onShare = { shareLeveled(create.deck.heard(it)) },
+                                )
+                            }
                         }
                         entry<SongsKey> {
-                            SongsScreen(
-                                songs, songGlow, onFullScreen = { full = true }, onShare = shareSong,
-                                onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
-                            )
+                            Area {
+                                SongsScreen(
+                                    songs, songGlow, onFullScreen = { full = true }, onShare = shareSong,
+                                    onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
+                                )
+                            }
                         }
                         entry<SettingsKey> { SettingsEntry(container, settings, onOpen = ::push, onBack = ::leave) }
                         entry<CreditsKey> { CreditsScreen(::leave, Modifier.background(plate)) }
@@ -339,6 +348,10 @@ private fun Shell(container: AppContainer, settings: Settings) {
     ShareSheet(share, share.open, onDismiss = share::hide)
     ArrivalSheet(share, onSong = { push(EditorKey(it)) })
 }
+
+/** Uma das quatro áreas. O alto do app fica por cima dela, e as gavetas dela podem ir até ele. */
+@Composable
+private fun Area(content: @Composable () -> Unit) = CompositionLocalProvider(LocalSheetHeader provides 0.dp, content = content)
 
 /** Diz ao palco quem deve estar em cena na área aberta e o deixa descansar quando outra tela o cobre. */
 @Composable

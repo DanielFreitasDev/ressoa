@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,6 +58,12 @@ import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.stageSheet
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
+
+/**
+ * Quanto do alto da tela a gaveta deixa à vista no celular deitado: o cabeçalho dela. Nas quatro áreas ele é o alto do app e fica de fora:
+ * ali a gaveta toma a altura toda, senão cortaria ao meio o nome que está embaixo dele.
+ */
+val LocalSheetHeader = compositionLocalOf { 56.dp }
 
 /**
  * Gaveta que sobe da borda de baixo para uma escolha longa. Não escurece a tela, e o desenho do palco se muda para cima dela: dá para ver
@@ -107,6 +114,7 @@ fun PlateSheet(
         }
     }
     val m = Ressoa.material
+    val header = LocalSheetHeader.current
     BoxWithConstraints(modifier.fillMaxSize()) {
         val side = isWide(maxWidth, maxHeight)
         val room = when {
@@ -114,16 +122,18 @@ fun PlateSheet(
                 // Em uma tira de tela dividida, a parte de sempre não mostraria nem duas linhas.
                 .heightIn(max = maxOf(maxHeight * share, minOf(maxHeight, 300.dp)))
             // No celular deitado a altura é pouca: só o cabeçalho da tela continua à vista.
-            maxHeight < 560.dp -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).height(maxHeight - 56.dp)
+            maxHeight < 560.dp -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).height(maxHeight - header)
             else -> Modifier.align(Alignment.BottomEnd).width(sideWidth(maxWidth)).heightIn(max = maxHeight * 0.8f)
         }
+        // Quando ela vai até o alto da área, o que está por cima é do app, e não some.
+        val whole = side && maxHeight < 560.dp && header == 0.dp
         Column(
             room
                 .stageSheet(LocalStage.current, FADE) { away.value * height + pull }
                 .onSizeChanged { height = it.height }
                 .graphicsLayer { translationY = away.value * height + pull }
                 .drawBehind {
-                    veil(m.plate, side)
+                    veil(m.plate, side, above = !whole)
                     drawRect(m.plate)
                     engravedLine(m, 0.5.dp.toPx())
                 }
@@ -159,14 +169,16 @@ fun PlateSheet(
 
 private val FADE = 28.dp
 
-/** O que está atrás da gaveta some antes da borda dela, em cima e, se ela fica do [side], ali também. Nenhum nome aparece pela metade. */
-private fun DrawScope.veil(plate: Color, side: Boolean) {
+/**
+ * O que está atrás da gaveta some antes da borda dela, [above] e, se ela fica do [side], ali também. Nenhum nome aparece pela metade.
+ */
+private fun DrawScope.veil(plate: Color, side: Boolean, above: Boolean) {
     val reach = FADE.toPx()
     val fade = listOf(plate, plate.copy(alpha = 0f))
-    drawRect(Brush.verticalGradient(fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
+    if (above) drawRect(Brush.verticalGradient(fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
     if (!side) return
     drawRect(Brush.horizontalGradient(fade, startX = 0f, endX = -reach), Offset(-reach, 0f), Size(reach, size.height))
-    drawRect(Brush.radialGradient(fade, Offset.Zero, reach), Offset(-reach, -reach), Size(reach, reach))
+    if (above) drawRect(Brush.radialGradient(fade, Offset.Zero, reach), Offset(-reach, -reach), Size(reach, reach))
 }
 
 /**
