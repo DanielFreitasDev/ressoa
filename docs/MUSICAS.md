@@ -9,7 +9,8 @@ arranjo escrito para ele, e não distribui nenhuma delas.
 
 Um programa comparou o tema de duas fontes, nota por nota: a distância de uma nota à seguinte e o ritmo. O tom pode ser outro.
 Só entra no app a música em que as duas concordam em 98% ou mais. Uma exceção é um ponto em que o app foge da partitura ou de uma
-regra da conferência, sempre com o motivo. Os números que faltam são de músicas que não entraram.
+regra da conferência, sempre com o motivo. Cantiga muda de região para região: a linha “Versão” diz qual ficou no app e por quê.
+Os números que faltam são de músicas que não entraram.
 
 **112 de 112 aprovadas.** Quem fez cada partitura e cada som está em [CREDITOS.md](CREDITOS.md).
 
@@ -585,6 +586,7 @@ Tradicional, Brasil.
 - Partitura: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/atirei-o-pau-no-gato-v-5.jpg>). Método impresso de teclado/órgão, marchinha com acordes (editor não identificado); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/atirei-o-pau-no-gato.jpg>). Arranjo para teclado (Polka/Disco), outro editor; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Tema: 38 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: as duas fontes são iguais até o compasso 14. O álbum de flauta doce de Jorge Nobre só difere em uma nota do compasso 8, e uma terceira partitura, em uma nota dos compassos 12 e 13.
 
 ### 64. Ciranda, Cirandinha
 
@@ -593,6 +595,7 @@ Tradicional, Brasil.
 - Partitura: [Wikimedia Commons (imagem de partitura)](<https://commons.wikimedia.org/wiki/File:Ciranda_cirandinha.JPG>). LeonardoG; transcrito para ABC por agente de IA olhando a imagem. Licença: CC BY-SA 3.0.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/ciranda--cirandinha-e-a-canoa-virou.jpg>). Página 128 de livro escolar não identificado (digitalização); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (página de livro digitalizada).
 - Tema: 28 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais comum, também no blog de Inês McGutti. Portal Partituras e Felipe Monteiro mudam uma nota do compasso 3, e Mama Lisa tem outra primeira metade.
 
 ### 65. Marcha Soldado
 
@@ -601,6 +604,7 @@ Tradicional, Brasil.
 - Partitura: [GitHub noggyamamoto/Flutter_App (MusicXML)](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/marcha_soldado.musicxml>). Arquivo do próprio repositório, exportado do flat.io. Licença: GPL-3.0 (licença do repositório).
 - Conferida com: [Portal Brasil Sonoro (PDF)](<https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf>). Jorge Nobre do Sax, Álbum de partituras para flauta doce, 2012, página 11 impressa (12ª do PDF); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (álbum didático distribuído de graça).
 - Tema: 50 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais comum: cinco partituras concordam. A de Mario Mascarenhas tem ritmo pontuado em “preso”.
 
 ### 66. O Cravo e a Rosa
 
@@ -609,6 +613,7 @@ Tradicional, Brasil.
 - Partitura: [Clave de C (imagem de partitura)](<https://clavedec.com.br/2020/04/o-cravo-brigou-com-a-rosa-partitura/>). Clave de C, piano com letra e acordes; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/o-cravo.jpg>). Partitura de teclado com letra, outro editor; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Tema: 61 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a das duas fontes, iguais do começo ao fim. O livro de Pinto, de 1911, difere em dois pontos, e Mama Lisa, na segunda metade.
 
 ### 67. Se Essa Rua Fosse Minha
 
@@ -617,6 +622,7 @@ Tradicional, Brasil.
 - Partitura: [Clave de C](<https://clavedec.com.br/2020/08/musicas-faceis-para-flauta-doce-contralto-nesta-rua/>). Nesta Rua, flauta doce contralto, 25/8/2020; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada.
 - Conferida com: [GitHub noggyamamoto/Flutter_App](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/se_essa_rua_fosse_minha.musicxml>). Arquivo MusicXML do aplicativo, piano, 16 compassos com a notação dobrada. Licença: GPL-3.0 (licença do repositório).
 - Tema: 45 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais comum em treze edições. Na sexta nota do primeiro compasso, sete têm a escolhida e seis têm outra. Na entrada da última frase, seis têm a escolhida, cinco têm outra e duas fogem das duas formas.
 
 ### 68. Cai, Cai, Balão
 
@@ -625,6 +631,7 @@ Tradicional, Brasil.
 - Partitura: [GitHub noggyamamoto/Flutter_App (MusicXML)](<https://raw.githubusercontent.com/noggyamamoto/Flutter_App/HEAD/flutter_app/assets/partituras/cai_cai_balao.musicxml>). Arquivo do próprio repositório, exportado do flat.io. Licença: GPL-3.0 (licença do repositório).
 - Conferida com: [Mama Lisa's World (MIDI e imagem)](<https://www.mamalisa.com/midi/cai_cai_balao.mid>). Colaborador do Mama Lisa; o MIDI bate com a imagem da partitura. Licença: não informada.
 - Tema: 29 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais comum: outras duas partituras concordam com as fontes.
 
 ### 69. Escravos de Jó
 
@@ -633,6 +640,7 @@ Tradicional, Brasil.
 - Partitura: [Wikimedia Commons (imagem de partitura)](<https://commons.wikimedia.org/wiki/File:Escravos_de_j%C3%B3.JPG>). LeonardoG; transcrito para ABC por agente de IA olhando a imagem. Licença: CC BY-SA 3.0.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/escravos-de-jo-e-joao-balalao.jpg>). Página 129 de livro escolar não identificado (digitalização); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (página de livro digitalizada).
 - Tema: 50 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a cantiga varia muito. Em “guerreiros”, quatro fontes independentes têm a escolhida, contra três. No “Zé Pereira” há empate, e vale o das duas fontes.
 
 ### 70. Peixe Vivo
 
@@ -641,6 +649,7 @@ Tradicional, Brasil.
 - Partitura: [Portal Brasil Sonoro (PDF)](<https://brasilsonoro.com/wp-content/uploads/2015/01/PortalBrasilSonoro-album-de-partituras-para-flauta-doce-pdf.pdf>). Jorge Nobre do Sax, Álbum de partituras para flauta doce, 2012, página 8 impressa (9ª do PDF); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (álbum didático distribuído de graça).
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/peixe-vivo.jpg>). Arranjo para acordeom do Prof. Ismar Fernandes; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Tema: 30 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a estrofe é igual nas duas. Em “Como poderei viver” as notas são as mesmas e o ritmo difere: vale o da primeira fonte, com notas longas.
 
 ### 71. Terezinha de Jesus
 
@@ -649,6 +658,7 @@ Tradicional, Brasil.
 - Partitura: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-4.jpg>). Página 147 de livro escolar não identificado (digitalização); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (página de livro digitalizada).
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/terezinha-de-jesus-v-5.jpg>). Partitura em valsa, outro editor; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Tema: 25 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: as duas concordam até “todos três”. Em “chapéu na mão” a segunda repete uma nota; vale a primeira, igual ali à do livro de Pinto, de 1911.
 
 ### 72. A Canoa Virou
 
@@ -657,6 +667,7 @@ Tradicional, Brasil.
 - Partitura: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/a-canoa-virou.jpg>). Felipe Monteiro (Resende-RJ); transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/a-canoa-virou-v-4.jpg>). Cris do Cavaco; transcrito para ABC por agente de IA olhando a imagem. Licença: não informada (imagem de demonstração pública do site).
 - Tema: 41 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a estrofe tem as mesmas notas em Mama Lisa. O refrão “Siri pra cá” muda de uma partitura para outra, e as duas fontes podem ter a mesma origem.
 
 ### 73. Sapo Cururu
 
@@ -665,6 +676,7 @@ Tradicional, Brasil.
 - Partitura: [UNIRIO, Canções do Brasil, Tomo III](<https://www.unirio.br/cla/ivl/publicacoes/cancoes_do_brasil_tomo3.pdf>). Waismann, Silva, Souza e outros (página 44, "Sapo Jururú"); linha do canto transcrita do PDF para ABC por este projeto. Licença: não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público.
 - Conferida com: [Mama Lisa's World](<https://www.mamalisa.com/images/scores/sapo_jururu.gif>). Partitura para flauta da página "Sapo Jururu"; transcrita da imagem para ABC por este projeto. Licença: não declarada (© Mama Lisa's World); melodia tradicional.
 - Tema: 26 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: as duas fontes têm as mesmas notas e o mesmo ritmo, e chamam a cantiga de “Sapo Jururu”.
 
 ### 74. Samba Lelê
 
@@ -673,6 +685,7 @@ Tradicional, Brasil.
 - Partitura: [UNIRIO, Canções do Brasil, Tomo I](<https://www.unirio.br/cla/ivl/publicacoes/cancoes_do_brasil_tomo1.pdf>). A. F. de Souza e outros (páginas 36 a 37); linha do canto transcrita do PDF para ABC por este projeto. Licença: não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/sambalele-v-2.jpg>). Arranjo para viola e violão de Antônio Célio (2006), página 1; melodia transcrita da imagem de amostra para ABC por este projeto. Licença: não declarada (envio de usuário do site); melodia tradicional em domínio público.
 - Tema: 32 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a sincopada, que é a mais comum; em Mama Lisa a síncope não aparece. O ritmo do refrão tem uma fonte só, a da UNIRIO.
 
 ### 75. Pirulito que Bate Bate
 
@@ -681,6 +694,7 @@ Tradicional, Brasil.
 - Partitura: [UNIRIO, Canções do Brasil, Tomo IV](<https://www.unirio.br/cla/ivl/publicacoes/serie_orff_tomo_4_ivl_unirio.pdf>). Machado, Barreiros, Ozório e outros (página 47); linha do canto transcrita do PDF para ABC por este projeto. Licença: não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/pirulito-que-bate-bate.jpg>). Página 113 de um livro de folclore escaneado (título do livro não aparece); transcrita da imagem para ABC por este projeto. Licença: não declarada (envio de usuário do site); melodia tradicional em domínio público.
 - Tema: 32 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: as duas fontes são iguais na cantiga inteira. Em Mama Lisa a síncope de “que bate” não aparece.
 
 ### 76. Fui no Tororó
 
@@ -689,6 +703,7 @@ Tradicional, Brasil.
 - Partitura: [PUC Goiás](<https://tede2.pucgoias.edu.br/bitstream/tede/2320/1/Cleonice%20Abreu%20Fialho.pdf>). Figura 54 (página 78) da dissertação de Cleonice Abreu Fialho, PUC Goiás: Coletânea dos Boletins do Serviço de Educação Física e Recreação, Prefeitura do Distrito Federal, 1953, nº 66 (páginas 98 a 99); só a melodia, transcrita da imagem para ABC por este projeto. Licença: melodia tradicional em domínio público; licença da edição de 1953 não declarada.
 - Conferida com: [UNIRIO](<https://seer.unirio.br/coloquio/article/download/83/48/230>). Exemplo I b (página 114) de Manoel Correia do Lago, Cadernos do Colóquio, 2003: H. Villa-Lobos, Guia Prático, volume I, nº 55, 2ª versão (1932); voz de cima transcrita da imagem para ABC por este projeto. Licença: arranjo protegido, usado só para conferir a melodia; melodia tradicional em domínio público.
 - Tema: 26 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a de duas edições do Rio de Janeiro, iguais em tudo o que o app toca. A UNIRIO e o Super Partituras têm variantes.
 
 ### 77. Boi da Cara Preta
 
@@ -697,6 +712,7 @@ Tradicional, Brasil.
 - Partitura: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/boi-da-cara-preta-v-3.jpg>). Página 117 de um método de órgão escaneado (título do livro não aparece); melodia e cifra impressa transcritas da imagem para ABC por este projeto. Licença: não declarada (envio de usuário do site); melodia tradicional em domínio público.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/boi-da-cara-preta.jpg>). Partitura "Canção de Ninar" enviada por usuário; transcrita da imagem para ABC por este projeto. Licença: não declarada (envio de usuário do site); melodia tradicional em domínio público.
 - Tema: 18 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais repetida: a segunda frase é a mesma no manuscrito de Aloysio de Alencar Pinto e em dois sites. A da UNIRIO é outra.
 
 ### 78. Alecrim Dourado
 
@@ -705,6 +721,7 @@ Tradicional, Brasil.
 - Partitura: [UNIRIO, Canções do Brasil, Tomo IV](<https://www.unirio.br/cla/ivl/publicacoes/serie_orff_tomo_4_ivl_unirio.pdf>). Loureiro, Pessoa, Bandeira e Keller (página 26); linha do canto transcrita do PDF para ABC por este projeto. Licença: não declarada (publicação acadêmica da UNIRIO); melodia tradicional em domínio público.
 - Conferida com: [Super Partituras](<https://www.superpartituras.com/Content/demonstracoes/alecrim-dourado.jpg>). Débora Ildêncio (2011); transcrita da imagem de amostra para ABC por este projeto. Licença: não declarada (© Débora Ildêncio 2011); melodia tradicional.
 - Tema: 21 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a primeira parte é igual nas duas fontes. A segunda, “Foi meu amor”, tem uma fonte só, a do Super Partituras.
 
 ## Infantis do mundo
 
@@ -723,6 +740,7 @@ Tradicional, França, c. 1780.
 - Partitura: [Wikibooks (de) Liederbuch](<https://de.wikibooks.org/wiki/Liederbuch/_Bruder_Jakob_f%C3%BCr_Gitarre>). Trecho de partitura "Brother John" (mjchael), melodia com acordes. Licença: CC BY-SA 4.0.
 - Conferida com: [Digital Tradition (cópia no GitHub yetist/music-score)](<https://raw.githubusercontent.com/yetist/music-score/HEAD/abc/abc_dtrad/FRERJACQ.abc>). Conversão swtoabc de Erich Rickheit. Licença: não declarada (melodia em domínio público).
 - Tema: 32 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a mais comum, com notas iguais nos compassos 5 e 6. A Wikipédia em alemão usa ritmo pontuado ali.
 
 ### 81. Seu Lobato tinha um sítio
 
@@ -739,6 +757,7 @@ Tradicional, Inglaterra, 1879.
 - Partitura: [GitHub adamborecki/duets](<https://raw.githubusercontent.com/adamborecki/duets/HEAD/library/children/nursery-songs.abc>). X:3, escrito à mão no projeto duets, com acordes. Licença: domínio público (declarado no arquivo).
 - Conferida com: [Wikipédia (ja)](<https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E6%A9%8B%E8%90%BD%E3%81%A1%E3%81%9F>). Trecho de partitura do artigo. Licença: CC BY-SA 4.0.
 - Tema: 22 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: as duas só diferem no ritmo do último compasso, e vale o da primeira fonte.
 
 ### 83. Mary Had a Little Lamb
 
@@ -747,6 +766,7 @@ Tradicional, Estados Unidos, 1867.
 - Partitura: [GitHub jcowgar/easynotes](<https://raw.githubusercontent.com/jcowgar/easynotes/HEAD/easymary.abc>). Melodia e acompanhamento de baixo (V:2). Licença: não declarada (melodia em domínio público).
 - Conferida com: [GitHub syntithenai/abc2book (coleção ABC "jc")](<https://raw.githubusercontent.com/syntithenai/abc2book/HEAD/abcresources/jc/abc_tune_jc_201307679.abc>). Transcrição da coleção jc. Licença: não declarada (melodia em domínio público).
 - Tema: 26 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a de começo pontuado, como nas duas fontes. A Wikipédia em italiano usa notas iguais.
 
 ### 84. Parabéns a Você
 
@@ -755,6 +775,7 @@ Mildred e Patty Hill, 1893.
 - Partitura: [GitHub Bill-Gray/abc](<https://raw.githubusercontent.com/Bill-Gray/abc/HEAD/happy.abc>). Primeira música do arquivo (X:1), melodia com acordes. Licença: não declarada (melodia em domínio público).
 - Conferida com: [Wikipédia (en)](<https://en.wikipedia.org/wiki/Happy_Birthday_to_You>). Trecho de partitura do artigo. Licença: CC BY-SA 4.0.
 - Tema: 25 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a de entrada pontuada. Outras três partituras usam duas notas iguais.
 
 ### 85. Pop Goes the Weasel
 
@@ -763,6 +784,7 @@ Tradicional, Inglaterra, 1852.
 - Partitura: [Internet Archive](<https://archive.org/details/b10252435>). "Pop Goes the Weasel", por Hunter, Baltimore, Henry McCaffrey, 1854; melodia e mão esquerda transcritas do PDF para ABC por este projeto. Licença: domínio público (edição de 1854).
 - Conferida com: [Library of Congress](<https://archive.org/details/loc-american-sheet-mus-2023810951-pop-goes-the-weasel>). Piano a quatro mãos, Boston, Oliver Ditson, 1856; parte de cima transcrita da imagem para ABC por este projeto. Licença: domínio público (edição de 1856).
 - Tema: 51 notas comparadas, melodia e ritmo iguais nas duas. **Aprovada.**
+- Versão: a de três edições impressas da época. Um livro de rabeca de 1883 muda uma nota do compasso 3.
 
 ## Clássicos do Brasil
 

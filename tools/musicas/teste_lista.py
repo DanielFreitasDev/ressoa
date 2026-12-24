@@ -31,6 +31,14 @@ class Lista(unittest.TestCase):
             with self.subTest(m["id"]):
                 self.assertIn(f"\n| {m['numero']} | {lista.pt(m['title'])} |", self.texto)
 
+    def test_toda_cantiga_brasileira_diz_a_versao_escolhida(self):
+        versoes = lista.le(lista.VERSOES)
+        self.assertLessEqual({int(n) for n in versoes}, {m["numero"] for m in self.musicas})
+        for m in self.musicas:
+            if m["category"] == "brasil-infantil":
+                with self.subTest(m["id"]):
+                    self.assertIn(str(m["numero"]), versoes)
+
     def test_nenhuma_pendente(self):
         self.assertEqual(self.texto.count("**Aprovada.**"), len(self.musicas))
         self.assertNotIn("PENDENTE", self.texto)

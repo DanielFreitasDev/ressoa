@@ -19,6 +19,8 @@ CATALOGOS = RAIZ / "songs/src/main/assets/songs"
 FONTES = RAIZ / "fontes/musicas"
 CONFERENCIAS = pathlib.Path(__file__).resolve().parent / "conferencias"
 AUTORES = pathlib.Path(__file__).resolve().parent / "autores.json"
+# Por número: qual versão da cantiga ficou no app, e por quê. Cantiga muda de região para região.
+VERSOES = pathlib.Path(__file__).resolve().parent / "versoes.json"
 # O que o leitor precisa saber sobre a autoria e que a conta de `protegidas` não vê.
 RESSALVAS = {
     100: "Ressalva: a obra é livre pela autoria registrada, a de Matos Rodríguez, morto em 1948. Roberto Firpo, morto em 1969, dizia "
@@ -140,10 +142,12 @@ def excecoes(id_: str) -> list[str]:
     return linhas
 
 
-def bloco(m: dict, ficha: dict) -> list[str]:
+def bloco(m: dict, ficha: dict, versoes: dict[str, str]) -> list[str]:
+    versao = versoes.get(str(m["numero"]))
     credito = ", ".join(x for x in (pt(m["composer"]), pt(m.get("country", "")), pt(m["year"])) if x)
     return [f"### {m['numero']}. {pt(m['title'])}", "", f"{credito}.", "", fonte("Partitura", ficha["a"]),
-            fonte("Conferida com", ficha["b"]), resultado(ficha["resultado"]), *excecoes(m["id"]),
+            fonte("Conferida com", ficha["b"]), resultado(ficha["resultado"]),
+            *([f"- Versão: {versao}."] if versao else []), *excecoes(m["id"]),
             *([f"- {RESSALVAS[m['numero']]}"] if m["numero"] in RESSALVAS else []), ""]
 
 
@@ -178,7 +182,7 @@ def eletronicas(lista: list[dict], musicas: list[dict]) -> list[str]:
 
 
 def documento() -> str:
-    musicas, prontas = catalogo("catalogo"), fichas()
+    musicas, prontas, versoes = catalogo("catalogo"), fichas(), le(VERSOES)
     aprovadas = sum(prontas[m["numero"]]["resultado"]["aprovado"] for m in musicas)
     linhas = [
         "# Músicas do Ressoa", "",
@@ -188,14 +192,15 @@ def documento() -> str:
         "## Como cada uma foi conferida", "",
         "Um programa comparou o tema de duas fontes, nota por nota: a distância de uma nota à seguinte e o ritmo. O tom pode ser outro.",
         "Só entra no app a música em que as duas concordam em 98% ou mais. Uma exceção é um ponto em que o app foge da partitura ou de uma",
-        "regra da conferência, sempre com o motivo. Os números que faltam são de músicas que não entraram.", "",
+        "regra da conferência, sempre com o motivo. Cantiga muda de região para região: a linha “Versão” diz qual ficou no app e por quê.",
+        "Os números que faltam são de músicas que não entraram.", "",
         f"**{aprovadas} de {len(musicas)} aprovadas.** Quem fez cada partitura e cada som está em [CREDITOS.md](CREDITOS.md).", "",
     ]
     for grupo, nome in GRUPOS.items():
         linhas += [f"## {nome}", ""]
         for m in musicas:
             if m["category"] == grupo:
-                linhas += bloco(m, prontas[m["numero"]])
+                linhas += bloco(m, prontas[m["numero"]], versoes)
     return "\n".join(linhas + eletronicas(catalogo("eletronica"), musicas)).rstrip() + "\n"
 
 
