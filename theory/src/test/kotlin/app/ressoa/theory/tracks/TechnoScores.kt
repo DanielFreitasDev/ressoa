@@ -5,6 +5,7 @@ import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
 import app.ressoa.theory.ScaleKind
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.compose.ClubStyles
 import app.ressoa.theory.compose.Motion
 
@@ -82,6 +83,8 @@ object TechnoScores {
                         "r:12 b4+d#5:2 r:2 | r:12 b4+e5:1 r:3 | r:16", gain = -5f, pan = 0.3f),
             ) + fx("fx-sweep", "fx-impact", "fx-downlifter", gain = -9f)
         },
+        // O sub sobe no drop para o grave não ceder com o resto da base, e o Final recua: o auge do grave fica no drop, não na despedida.
+        levels = mapOf(SectionKind.OUTRO to Level(-3.5f)),
         factPt = "O nome techno pegou no mundo com uma coletânea britânica de 1988 dedicada aos produtores de Detroit.",
         factEn = "The name techno spread worldwide with a 1988 British compilation devoted to Detroit producers.",
     )

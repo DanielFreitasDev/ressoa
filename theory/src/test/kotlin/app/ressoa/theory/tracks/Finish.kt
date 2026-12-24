@@ -130,7 +130,7 @@ private object Lifts {
         1 to "REST -1.2, HARMONY piano 0 2.9, COUNTER piano 2.0, BASS bass-pluck 3.0, SUB sub 2.0, DRUMS kit-808 2.5",
         2 to "COUNTER synth-flute 3.5",
         3 to "REST -1.2, BASS bass-acid 2.5 2.7",
-        4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0, " +
+        4 to "COUNTER synth-strings 2.0, COUNTER lead-soft 1.0, COUNTER synth-brass 5.5, BASS bass-pluck 4.5, SUB sub 3.0 3.0, " +
             "REST -1.8, HARMONY chord-stab 0 3.7",
         5 to "PAD pad-dark 3.0, ARPEGGIO square 4.0, BASS bass-reese 1.5, COUNTER fx-siren 7.0",
         6 to "COUNTER lead-sharp 1.0, PAD pad-dark 2.0, ARPEGGIO pluck 1.0, BASS bass-reese 4.5",
