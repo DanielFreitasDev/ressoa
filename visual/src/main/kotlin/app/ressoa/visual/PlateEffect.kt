@@ -585,7 +585,7 @@ void main() {
   uint own = pcg(i * 7919u + 13u);
   float nature = rand(own), nature2 = rand(own);
   float grip = mix(0.010, 0.060, nature * nature);  // cada grão tem o próprio atrito
-  float side = sqrt(-2.0 * log(rand(own) + 1e-4)) * cos(6.2831853 * rand(own));
+  float side = strays(rand(own)) * cos(6.2831853 * rand(own));
   if (uLay == 1) {
     v = vec4(0.0);
     g.z = rest(i, grip, nature2, side, g.xy) ? 0.0 : -1.0;

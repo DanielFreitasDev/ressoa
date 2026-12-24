@@ -873,7 +873,7 @@ vec2 nest(uint own) {
     if (rand(own) * sum <= walk) { from = p; to = q; }
   }
   // O traço tem a mesma espessura em todas, de alguns grãos, e uns poucos caíram ao lado.
-  float r = 0.0065 * sqrt(-2.0 * log(rand(own) + 1e-4)) + 0.12 * pow(rand(own), 16.0), way = rand(own) * TAU;
+  float r = 0.0065 * strays(rand(own)) + 0.12 * pow(rand(own), 16.0), way = rand(own) * TAU;
   return at.xy + at.z * mix(from, to, rand(own)) + r * vec2(cos(way), sin(way));
 }
 

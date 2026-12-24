@@ -542,7 +542,7 @@ void main() {
   if (uAsleep == 1) {
     // O traço deitado: quase todo no lugar, com uns poucos grãos caídos ao lado. O dedo ainda o empurra.
     float stray = 0.010 + 0.07 * pow(haste, 11.0);
-    vec3 rest = vec3(home.xy + stray * sqrt(-2.0 * log(d1 + 1e-3)) * vec2(cos(d2 * TAU), sin(d2 * TAU)), FLOOR);
+    vec3 rest = vec3(home.xy + stray * strays(d1) * vec2(cos(d2 * TAU), sin(d2 * TAU)), FLOOR);
     g.xyz = uReset == 1 ? rest : mix(g.xyz, rest, 1.0 - exp(-uDt * mix(3.6, 8.0, a)));
     v = vec4(0.0, 0.0, 0.0, -2.0);
   } else if (v.w < -0.5) {

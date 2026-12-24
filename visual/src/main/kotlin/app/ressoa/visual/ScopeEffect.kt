@@ -531,7 +531,7 @@ void main() {
   uint s = pcg(i * 1973u + uint(uFrame) * 26699u);
   uint own = pcg(i * 7919u + 13u);
   float along = rand(own), haste = rand(own), a = rand(own), b = rand(own), c = rand(own), e = rand(own);
-  float bell = sqrt(-2.0 * log(rand(own) + 1e-4)) * cos(6.2831853 * rand(own)), aside = rand(own) - 0.5;
+  float bell = strays(rand(own)) * cos(6.2831853 * rand(own)), aside = rand(own) - 0.5;
   int thread = int(i % uint(uThreads));
   bool loose = i >= CORD;
 

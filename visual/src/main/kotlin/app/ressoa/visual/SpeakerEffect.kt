@@ -613,7 +613,7 @@ const float G = 2.7;
 float restingAt(uint i) {
   uint own = pcg(i * 4211u + 17u);
   float nature = rand(own);
-  float bell = sqrt(-2.0 * log(rand(own) + 1e-4)) * cos(6.2831853 * rand(own));
+  float bell = strays(rand(own)) * cos(6.2831853 * rand(own));
   float far = nature < 0.74 ? mix(CAP, CONE, 0.21) + 0.021 * bell : mix(CAP, CONE, 0.87) + 0.007 * bell;
   if (nature > 0.980) far = mix(CAP, CONE, sqrt(rand(own)));
   far = max(far, CAP + 0.012);

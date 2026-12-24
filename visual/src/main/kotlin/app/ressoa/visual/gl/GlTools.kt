@@ -131,6 +131,9 @@ uint pcg(uint v) {
   return (w >> 22u) ^ w;
 }
 float rand(inout uint s) { s = pcg(s); return float(s >> 8u) * (1.0 / 16777216.0); }
+// Distância de um sorteio em sino: a maioria perto de zero, poucos longe. `even` vai de 0 a 1. Perto de 1 o logaritmo passa de zero, e
+// a raiz de um negativo tiraria o grão da tela para sempre.
+float strays(float even) { return sqrt(max(0.0, -2.0 * log(even + 1e-4))); }
 float hash21(vec2 p) {
   uvec2 q = uvec2(ivec2(floor(p)) + 32768);
   return float(pcg(q.x + pcg(q.y)) >> 8u) * (1.0 / 16777216.0);
