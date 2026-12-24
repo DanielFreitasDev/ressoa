@@ -1,6 +1,8 @@
 package app.ressoa.benchmark
 
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiAutomatorTestScope
 import androidx.test.uiautomator.textAsString
 
@@ -56,8 +58,18 @@ fun UiAutomatorTestScope.speakPortuguese() {
     device.executeShellCommand("cmd locale set-app-locales $APP --locales pt-BR")
 }
 
-/** Toca na peça com esse nome, escrito na tela ou dito pelo leitor de tela. */
-fun UiAutomatorTestScope.tap(name: String) = onElement { named(name) }.click()
+/**
+ * Toca na peça com esse nome, escrito na tela ou dito pelo leitor de tela. A ferramenta guarda uma cópia da tela e, logo depois de uma troca
+ * de aba, pode achar nela uma peça que já saiu: aí joga a cópia fora e procura de novo.
+ */
+fun UiAutomatorTestScope.tap(name: String) {
+    try {
+        onElement { named(name) }.click()
+    } catch (_: StaleObjectException) {
+        InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+        onElement { named(name) }.click()
+    }
+}
 
 fun AccessibilityNodeInfo.named(name: String) = textAsString() == name || contentDescription?.toString() == name
 
