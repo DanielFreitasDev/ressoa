@@ -202,7 +202,7 @@ private fun LongKeyboard(
         StageArea(onFullScreen, Modifier.weight(1f).fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically) {
             Headline(state, glow, sizes, Modifier.weight(1f), onTimbres)
-            Tabs(state, accent, sizes, Modifier.weight(1.2f))
+            Tabs(state, accent, sizes, Modifier.weight(1.2f).stageClear(LocalStage.current, StageEdge.BOTTOM, StageEdge.END))
         }
         Column(Modifier.stageClear(LocalStage.current, StageEdge.BOTTOM, StageEdge.START, StageEdge.END)) {
             Row(Modifier.height(sizes.strip), verticalAlignment = Alignment.CenterVertically) {
