@@ -22,6 +22,7 @@ import app.ressoa.playback.OutputRoute
 import app.ressoa.playback.RouteHint
 import app.ressoa.playback.SoundHub
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
@@ -228,12 +229,10 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     fun addVoice() {
         if (tone.voices.size >= ToneSettings.MAX_VOICES) return
-        // A onda nova entra uma quinta acima: combina com a primeira e já mostra a diferença.
-        apply(
-            tone.copy(
-                voices = tone.voices + ToneVoice(wave = voice.wave, hz = (voice.hz * 1.5).exact(), gain = 0.8f, drawing = voice.drawing),
-            ),
-        )
+        val first = tone.voices.first().hz
+        // Uma altura que já soa só somaria volume: vale a primeira do acorde que ainda falta.
+        val hz = CHORD.map { (first * it).exact() }.first { new -> tone.voices.none { abs(it.hz - new) < new * 0.01 } }
+        apply(tone.copy(voices = tone.voices + ToneVoice(wave = voice.wave, hz = hz, gain = 0.8f, drawing = voice.drawing)))
         selected = tone.voices.lastIndex
     }
 
@@ -316,6 +315,12 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
 
     companion object {
         const val DRAWN_POINTS = 256
+
+        /**
+         * Quinta, oitava e terça da primeira onda: as quatro juntas formam um acorde maior. As de baixo são para quem já está perto do
+         * limite do agudo.
+         */
+        private val CHORD = listOf(1.5, 2.0, 2.5, 1.25, 0.75, 0.5, 0.625)
     }
 }
 

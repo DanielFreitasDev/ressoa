@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
-/** O widget toca a favorita sem apagar o que a pessoa montava na tela. */
+/** A mistura de ondas da pessoa: como ela cresce, e como volta depois que o widget toca a favorita por cima. */
 @RunWith(RobolectricTestRunner::class)
 class RecallTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
@@ -30,6 +30,23 @@ class RecallTest {
         repeat(2) { state.addVoice() }
         state.setHz(300.0)
         return state.tone
+    }
+
+    @Test
+    fun `cada onda nova soma uma nota ao acorde e nunca repete a que ja soa`() {
+        state.setHz(220.0)
+        repeat(3) { state.addVoice() }
+        assertEquals(listOf(220.0, 330.0, 440.0, 550.0), state.tone.voices.map { it.hz })
+        state.removeVoice(1)
+        state.select(0)
+        state.addVoice()
+        assertEquals(listOf(220.0, 440.0, 550.0, 330.0), state.tone.voices.map { it.hz })
+        for (edge in listOf(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ)) {
+            while (state.tone.voices.size > 1) state.removeVoice()
+            state.setHz(edge)
+            repeat(3) { state.addVoice() }
+            assertEquals(4, state.tone.voices.map { it.hz }.distinct().size, "$edge Hz")
+        }
     }
 
     @Test
