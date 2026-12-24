@@ -5,11 +5,17 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import app.ressoa.data.Bench
+import app.ressoa.data.Recipe
+import app.ressoa.data.SongOrigin
 import app.ressoa.feature.songs.Shelf
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
+import app.ressoa.theory.compose.Composer
+import app.ressoa.theory.compose.Mood
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -66,7 +72,19 @@ class ShellShots {
     fun notas() = shoot("casca-notas", "Notas", listOf(Look.LIGHT, Look.LANDSCAPE, Look.LANDSCAPE_BIG_TEXT_LIGHT))
 
     @Test
-    fun criar() = shoot("casca-criar", "Criar", listOf(Look.DARK, Look.LANDSCAPE_LIGHT, Look.LANDSCAPE_BIG_TEXT))
+    fun criar() {
+        keepSong()
+        shoot("casca-criar", "Criar", listOf(Look.DARK, Look.LANDSCAPE_LIGHT, Look.LANDSCAPE_BIG_TEXT))
+    }
+
+    /** Em um app recém-instalado, a primeira música é sorteada. Com esta já guardada, a foto sai sempre igual. */
+    private fun keepSong() = runBlocking {
+        val recipe = Recipe(style = "ciranda", mood = Mood.HAPPY, seconds = 90, seed = 7)
+        val song = Composer.compose(recipe.request()!!)
+        app.data.songs.autosave(song, SongOrigin.COMPOSED, recipe)
+        app.data.songs.flush()
+        app.data.preferences.update { it.copy(bench = Bench(trail = listOf(song.id), at = 0)) }
+    }
 
     @Test
     fun musicas() = shoot("casca-musicas", "Músicas", listOf(Look.LIGHT, Look.LANDSCAPE, Look.LANDSCAPE_BIG_TEXT_LIGHT))
