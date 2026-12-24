@@ -3,7 +3,7 @@
 Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/caminho.py hertz|notas|salvar
 
   hertz   digita 20, 60, 440, 1.000 e 10.000 Hz na Frequência e mede cada um: erro de até 0,1 Hz
-  notas   toca o começo de cinco músicas e confere as notas com a partitura (`tools/medir_musica.py`)
+  notas   toca o começo de sete músicas e confere as notas com a partitura (`tools/medir_musica.py`)
   salvar  compõe, salva, encerra o app, reabre e compara a música nota por nota, pelo arquivo que ele compartilha
 
 O app começa como recém-instalado: uma segunda onda ou um vibrato que ficou ligado mudaria a medida. Para `notas`, o estúdio toca a mesma
@@ -27,9 +27,12 @@ from passeio import APP, Falta, aba, acha, adb, area, centro, hertz, limpa, peca
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PASTA = RAIZ / "build/caminho"
 FREQUENCIAS = (20, 60, 440, 1000, 10000)
+# As eletrônicas daqui têm melodia desde o começo: quase todas as outras passam meio minuto só com ritmo e acordes.
 MUSICAS = {
     "fur-elise": ("Für Elise", "Clássicos"), "ode-a-alegria": ("Ode à Alegria", "Clássicos"), "canone-em-re": ("Cânone em Ré", "Clássicos"),
-    "odeon": ("Odeon", "Brasil"), "ea01-piano-na-janela": ("Piano na Janela", "Eletrônica"),
+    "odeon": ("Odeon", "Brasil"), "eb36-sonata-ao-luar-synthwave": ("Sonata ao Luar Synthwave", "Eletrônica"),
+    "eb41-fada-acucarada-trap": ("Dança da Fada Açucarada Trap", "Eletrônica"),
+    "eb45-the-entertainer-electro-swing": ("The Entertainer Electro Swing", "Eletrônica"),
 }
 # Quanto da música se confere, e a folga para ela abrir em um emulador ocupado.
 TRECHO, FOLGA = 15.0, 9.0

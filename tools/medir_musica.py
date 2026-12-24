@@ -8,7 +8,9 @@ grave do alto-falante do celular). São duas provas:
 1. a gravação e a referência são o mesmo som, trecho a trecho de meio segundo;
 2. cada nota da melodia está na gravação, na hora e na altura escritas, sem usar a referência.
 
-O emulador às vezes perde ou repete um pedaço de som. Por isso cada trecho se alinha sozinho, e o que muda de lugar é contado à parte.
+Os pedaços que o emulador enfia no som saem antes (`emenda`, em `medir_saida.py`). Em um computador ocupado, o caminho até a gravação também
+perde blocos de 256 amostras, tamanho que nem o app nem o Android usam. Por isso cada trecho se alinha sozinho, o que tem um pulo no meio se
+compara com os dois lados emendados, e os pulos são contados à parte.
 
 Uma prova que aceita qualquer coisa não prova nada: as duas são repetidas com tudo um semitom acima, e aí quase nada pode passar.
 """
@@ -20,6 +22,8 @@ import sys
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, resample_poly, sosfiltfilt
+
+from medir_saida import emenda
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 MUSICAS = RAIZ / "songs/src/main/assets/songs"
@@ -33,7 +37,7 @@ CENTS = 25
 
 def abre(caminho: str) -> np.ndarray:
     x, taxa = sf.read(caminho, always_2d=True)
-    mono = x.mean(axis=1)
+    mono = emenda(x, menor=4)[0].mean(axis=1)
     if taxa != TAXA:
         mono = resample_poly(mono, TAXA, taxa)
     # Fora do que o celular reproduz, a comparação mediria o filtro do caminho e não a nota.
@@ -50,6 +54,19 @@ def encaixe(trecho: np.ndarray, som: np.ndarray) -> tuple[int, float]:
     r = c / energia
     k = int(np.argmax(r))
     return k, float(r[k])
+
+
+def costura(trecho: np.ndarray, som: np.ndarray, antes: int, depois: int) -> float:
+    """Quanto `trecho` se parece com `som` quando a gravação pula no meio dele: `antes` e `depois` são os lugares de cada lado do pulo."""
+    x, y = som[antes:antes + len(trecho)], som[depois:depois + len(trecho)]
+    if min(len(x), len(y)) < len(trecho):
+        return 0.0
+
+    def cortado(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return np.concatenate([[0.0], np.cumsum(a)]) + b.sum() - np.concatenate([[0.0], np.cumsum(b)])
+
+    energia = np.sqrt(np.maximum(cortado(x * x, y * y), 1e-12) * max(float(np.dot(trecho, trecho)), 1e-12))
+    return float(np.max(cortado(x * trecho, y * trecho) / energia))
 
 
 def relogio(musica: dict):
@@ -114,19 +131,21 @@ def main() -> int:
     som, ref = abre(gravacao), abre(referencia)
     musica = json.loads((MUSICAS / f"{id_}.json").read_text(encoding="utf-8"))
 
-    # O primeiro trecho com som diz onde a música começa na gravação.
+    # Os primeiros segundos dizem onde a música está na gravação. São vários pedaços, porque o emulador pode ter perdido som bem em um deles.
     voz = np.abs(ref[:int(pedido * TAXA)])
     comeco = int(np.argmax(voz > 0.05 * voz.max()))
-    largo = ref[comeco:comeco + 3 * TAXA]
-    lugar, quanto = encaixe(largo, som)
+    quanto, atraso = max((r, k - a) for a in range(comeco, comeco + 4 * TAXA, TAXA) for k, r in [encaixe(ref[a:a + 2 * TAXA], som)])
     if quanto < 0.6:
         print(f"{id_}: não achei a música na gravação (semelhança {quanto:.2f})")
         return 2
-    atraso = lugar - comeco
 
-    ate = min(pedido, (len(som) - lugar + comeco) / TAXA)
+    ate = min(pedido, (len(som) - atraso) / TAXA)
     agudo = 2 ** (1 / 12)
-    semelhancas, trocadas, lugares = [], [], {}
+    semelhancas, trocadas, lugares = {}, {}, {}
+
+    def acima(trecho: np.ndarray) -> np.ndarray:
+        return np.interp(np.arange(JANELA / agudo) * agudo, np.arange(JANELA), trecho)
+
     for n, a in enumerate(range(comeco, int(ate * TAXA) - JANELA, JANELA)):
         trecho = ref[a:a + JANELA]
         if np.sqrt(np.mean(trecho ** 2)) < 1e-4:
@@ -134,23 +153,31 @@ def main() -> int:
         de = max(0, a + atraso - 4800)
         perto = som[de:a + atraso + JANELA + 4800]
         k, r = encaixe(trecho, perto)
-        semelhancas.append(r)
-        trocadas.append(encaixe(np.interp(np.arange(JANELA / agudo) * agudo, np.arange(JANELA), trecho), perto)[1])
+        semelhancas[n], trocadas[n] = r, encaixe(acima(trecho), perto)[1]
         lugares[n] = de + k - a
         if r > IGUAL:
             atraso = lugares[n]
-    s = np.array(semelhancas)
-    pulos = int(np.sum(np.abs(np.diff(list(lugares.values()))) > 48))
+    certos = [n for n, r in semelhancas.items() if r > IGUAL]
+    for n in set(semelhancas) - set(certos):
+        antes, depois = max((c for c in certos if c < n), default=None), min((c for c in certos if c > n), default=None)
+        if antes is None or depois is None:
+            continue
+        a = comeco + n * JANELA
+        trecho, lados = ref[a:a + JANELA], (a + lugares[antes], a + lugares[depois])
+        semelhancas[n] = max(semelhancas[n], costura(trecho, som, *lados))
+        trocadas[n] = max(trocadas[n], costura(acima(trecho), som, *lados))
+    s = np.array(list(semelhancas.values()))
+    pulos = int(np.sum(np.abs(np.diff([lugares[n] for n in certos])) > 48))
     iguais = float(np.mean(s > IGUAL))
-    falsos = float(np.mean(np.array(trocadas) > IGUAL))
+    falsos = float(np.mean(np.array(list(trocadas.values())) > IGUAL))
     print(f"{id_}: {len(s)} trechos de meio segundo, {iguais:.0%} iguais à referência, mediana {np.median(s):.4f}, pior {s.min():.3f}; "
-          f"cortes do emulador: {pulos}")
+          f"pulos da gravação: {pulos}")
 
-    def confere(acima: int) -> tuple[int, list]:
+    def confere(mais: int) -> tuple[int, list]:
         certas, erros = 0, []
         for a, b, altura in melodia(musica, ate):
             lado = lugares.get(int((a * TAXA - comeco) // JANELA), atraso) / TAXA
-            cents = desvio(som, a + lado, b + lado, altura + acima)
+            cents = desvio(som, a + lado, b + lado, altura + mais)
             if cents is not None and abs(cents) <= CENTS:
                 certas += 1
             else:

@@ -40,10 +40,33 @@ def frequencia(x: np.ndarray, taxa: int) -> float:
     return (esperado + desvio) / (2 * np.pi * passo) * taxa
 
 
+def emenda(x: np.ndarray, menor: int = 2) -> tuple[np.ndarray, int]:
+    """Os dois canais sem os pedaços que o emulador enfia neles, e quantos eram.
+
+    Quando a ponte de som do emulador se atrasa, ela completa a saída com um chiado de ±2 passos de 16 bits, quase sempre 34 amostras a cada
+    quatro blocos do Android. O som do app continua depois dele no ponto exato em que parou, e o app não anota falha nenhuma. O corte que
+    ainda sobrar aqui não é desse tipo.
+
+    Um som puro no volume máximo nunca passa duas amostras seguidas nesse nível, nos dois canais. Música pode passar: use [menor] 4.
+    """
+    chiado = np.all(np.abs(np.abs(x) * 32768 - 2) < 0.25, axis=1)
+    alto = np.abs(x).max(axis=1)
+    bordas = np.flatnonzero(np.diff(np.concatenate([[0], chiado.astype(np.int8), [0]])))
+    fica = np.ones(len(x), bool)
+    enfiados = 0
+    for a, b in zip(bordas[::2], bordas[1::2]):
+        # Em um trecho quase calado, o próprio som pode ficar nesse nível por um instante: ali só sai o que é longo.
+        cercado = max(alto[max(0, a - 60):a].max(initial=0), alto[b:b + 60].max(initial=0)) > 2e-3
+        if b - a >= (menor if cercado else 16):
+            fica[a:b] = False
+            enfiados += 1
+    return x[fica], enfiados
+
+
 def trecho_inteiro(x: np.ndarray) -> tuple[int, int, int]:
     """Maior trecho sem corte, e quantos cortes há na gravação.
 
-    Num som puro, cada amostra se calcula pelas duas anteriores; onde a conta não fecha, o emulador perdeu ou repetiu um pedaço.
+    Num som puro, cada amostra se calcula pelas duas anteriores; onde a conta não fecha, algum pedaço se perdeu ou se repetiu.
     """
     n = len(x)
     giro = float(np.dot(x[1:-1], x[2:] + x[:-2]) / max(np.dot(x[1:-1], x[1:-1]), 1e-20))
@@ -61,18 +84,21 @@ def main() -> int:
     arquivo = sys.argv[3] if len(sys.argv) > 3 else tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
     grava(segundos, arquivo)
     x, taxa = sf.read(arquivo, always_2d=True)
-    mono = x.mean(axis=1)
     pico = float(np.max(np.abs(x))) if len(x) else 0.0
     if pico < 1e-4:
         print(f"silêncio na saída (pico {pico:.6f}, {len(x) / taxa:.2f} s gravados)")
         return 2
-    inicio, fim, cortes = trecho_inteiro(mono)
+    # No começo o gravador ainda está se ligando à saída.
+    inteiro, enfiados = emenda(x[taxa // 5:])
+    onda = inteiro.mean(axis=1)
+    inicio, fim, cortes = trecho_inteiro(onda)
     duracao = (fim - inicio) / taxa
-    print(f"gravação de {len(x) / taxa:.2f} s em {arquivo}, pico {20 * np.log10(pico):.1f} dBFS, cortes do emulador: {cortes}")
+    print(f"gravação de {len(x) / taxa:.2f} s em {arquivo}, pico {20 * np.log10(pico):.1f} dBFS; "
+          f"pedaços enfiados pelo emulador: {enfiados}, cortes no som do app: {cortes}")
     if duracao < 0.5:
         print(f"NÃO PASSA: o maior trecho sem corte tem só {duracao:.2f} s")
         return 2
-    hz = frequencia(mono[inicio:fim], taxa)
+    hz = frequencia(onda[inicio:fim], taxa)
     print(f"{hz:.4f} Hz, medidos em {duracao:.2f} s seguidos sem corte")
     if esperada is None:
         return 0
