@@ -1,0 +1,38 @@
+name: Algo não funcionou
+description: Conte o que aconteceu e em qual aparelho. English is welcome too.
+labels: [bug]
+body:
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e versão do Android
+      placeholder: Galaxy S24 Ultra, Android 17
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Ressoa
+      description: Fica no fim da tela Ajustes.
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: textarea
+    id: relato
+    attributes:
+      label: O que aconteceu
+      description: O que você tocou, o que esperava e o que veio. Vídeo ou foto da tela ajuda muito.
+    validations:
+      required: true
+  - type: dropdown
+    id: saida
+    attributes:
+      label: Por onde o som saía
+      options:
+        - Alto-falante do celular
+        - Fone com fio ou USB
+        - Fone Bluetooth
+        - Caixa de som Bluetooth
+        - Não tem a ver com o som
+    validations:
+      required: true
