@@ -196,14 +196,14 @@ class FactoryTouchTest {
         bench.waitFor("a prévia") { state.hand == third.note }
         compose.onNodeWithContentDescription(assertNotNull(third.name).pt).performTouchInput { up() }
 
-        compose.onNodeWithText("Guardar").performClick()
+        compose.onNodeWithText("Salvar").performClick()
         compose.waitForIdle()
         compose.onNode(hasSetTextAction()).performTextReplacement("Trovão")
-        compose.onNodeWithText("Guardar").performClick()
+        compose.onNodeWithText("Salvar").performClick()
         bench.waitFor("guardado") { state.saved }
         compose.waitForIdle()
         compose.onNodeWithText("Trovão").assertIsDisplayed()
-        compose.onNodeWithText("Guardado").assertIsDisplayed()
+        compose.onNodeWithText("Salvo").assertIsDisplayed()
 
         compose.onNodeWithText("Meus").performClick()
         compose.waitForIdle()
@@ -231,7 +231,7 @@ class FactoryTouchTest {
         state.save("Sino")
         bench.waitFor("guardado") { state.saved }
         compose.waitForIdle()
-        compose.onNodeWithText("Guardado").performClick()
+        compose.onNodeWithText("Salvo").performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("Trovão")
         state.duplicate(state.shelf.single().timbre)
         bench.waitFor("a cópia") { state.shelf.size == 2 }
@@ -252,7 +252,7 @@ class FactoryTouchTest {
             compose.waitForIdle()
             compose.onAllNodes(isRoot())[0].performKeyInput { pressKey(Key.Spacebar) }
         }
-        compose.onNodeWithText("Guardar").performClick()
+        compose.onNodeWithText("Salvar").performClick()
         compose.onNodeWithContentDescription("Cancelar").performClick()
         space()
         bench.waitFor("a frase tocar") { state.deck.playing.value }

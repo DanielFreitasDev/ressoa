@@ -141,14 +141,14 @@ class ResizeTest {
 
     @Test
     fun `o nome que se escreve continua ao girar e ao dividir a tela`() {
-        compose.onNode(hasText("Guardar") and hasClickAction()).performClick()
+        compose.onNode(hasText("Salvar") and hasClickAction()).performClick()
         compose.waitForIdle()
         compose.onNode(hasSetTextAction()).performTextReplacement("Serra da vovó")
         for (next in listOf(LYING, STRIP, UPRIGHT)) {
             resize(next)
             compose.onNode(hasSetTextAction() and hasText("Serra da vovó")).assertExists("sumiu em $next")
         }
-        compose.onNode(hasText("Guardar") and hasClickAction()).performClick()
+        compose.onNode(hasText("Salvar") and hasClickAction()).performClick()
         bench.waitFor("guardar") { state.shelf.isNotEmpty() }
         assertEquals("Serra da vovó", state.shelf.single().timbre.name)
     }

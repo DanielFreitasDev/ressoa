@@ -67,7 +67,7 @@ class SplitShots {
         state.set(Knob.CUT to 900f)
         state.settle()
         shoot("guardar") {
-            onNode((hasText("Guardar") or hasContentDescription("Guardar")) and hasClickAction()).performClick()
+            onNode((hasText("Salvar") or hasContentDescription("Salvar")) and hasClickAction()).performClick()
         }
     }
 }

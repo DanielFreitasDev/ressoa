@@ -164,7 +164,7 @@ class FactoryShots {
         put(playing = false)
         state.set(Knob.CUT to 900f)
         state.settle()
-        shoot("guardar") { onNodeWithText("Guardar").performClick() }
+        shoot("guardar") { onNodeWithText("Salvar").performClick() }
     }
 
     @Test
