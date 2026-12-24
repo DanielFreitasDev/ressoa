@@ -493,9 +493,9 @@ object HouseScores {
                 use(Role.BASS, "bass-pluck", "..11 1111 .. 1122 .. .. 1122 1122 11"),
                 use(Role.SUB, "sub", "..11 1111 .. 1111 .. .. 1111 1111 11"),
                 use(Role.DRUMS, Kit.TR909.id, "llmm mmmm ## mmmm .. ## xxxx mmxx ml"),
+                // O pandeiro já está na bateria do estilo, em semicolcheias: um segundo cairia nos mesmos pontos e sumiria.
                 perc(
                     Kit.BREAKS, ".... ..mm .. ..mm .. .. mm.. mmmm m.",
-                    Drum.TAMBOURINE to ",.x.,.X.,.x.,.X.|,.x.,.X.,.x.,,X,",
                     Drum.CONGA_OPEN to "...x..Xx...x..x.|...x..Xx...x..o.|...x..Xx...x..x.|...x..Xo.o.x.xX.",
                     Drum.CONGA_MUTE to ",....,....,.,...", gain = -9f, pan = 0.3f,
                 ),
