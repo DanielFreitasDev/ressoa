@@ -37,9 +37,20 @@ class PlateModes {
     private val target = FloatArray(modes.size)
     private val weight = FloatArray(modes.size)
 
-    /** Quatro números por modo escolhido: a, b, sinal e peso. Pronto para o shader. */
-    val selected = FloatArray(SELECTED * 4)
+    /**
+     * Quatro números por modo escolhido: a, b, sinal e peso. Pronto para o shader. A segunda metade é a figura que está chegando: no
+     * quadro da troca o desenho ainda é o antigo, e a areia já precisa saber para onde vai.
+     */
+    val selected = FloatArray(SELECTED * 4 * 2)
     var count = 0
+        private set
+    var nextCount = 0
+        private set
+    var nextHalfWave = 1f
+        private set
+
+    /** A música trocou de figura neste quadro. */
+    var changed = false
         private set
 
     /** Meia onda típica do desenho atual, em unidades da placa (a tela tem 2 de largura). */
@@ -86,6 +97,7 @@ class PlateModes {
     fun update(frame: SoundFrame) {
         target.fill(0f)
         lead.update(frame)
+        changed = false
         val energy = if (lead.active) followMusic(frame) else followVoices(frame)
         if (energy > 0f) for (i in target.indices) target[i] = target[i] / energy
         if (energy > 0f) idleHz = null
@@ -104,7 +116,12 @@ class PlateModes {
             val k = if (lead.active && lead.sinceDrop < 0.4f && figureAge == 0f) 1f else 1f - exp(-frame.delta / 0.09f)
             for (i in weight.indices) weight[i] += (target[i] - weight[i]) * k
         }
-        select()
+        count = select(weight, 0)
+        halfWave = wave
+        if (changed) {
+            nextCount = select(target, SELECTED)
+            nextHalfWave = wave
+        }
     }
 
     /**
@@ -129,6 +146,7 @@ class PlateModes {
             figureHz = wanted
             figureMidi = midi
             figureAge = 0f
+            changed = true
         }
         if (figureHz == 0.0) return 0f
         excite(figureHz, 1f)
@@ -238,15 +256,16 @@ class PlateModes {
         }
     }
 
-    private fun select() {
-        count = 0
+    /** Escolhe os modos mais fortes de [weight], grava-os a partir da vaga [first] e diz quantos são. A meia onda deles fica em [wave]. */
+    private fun select(weight: FloatArray, first: Int): Int {
+        var count = 0
         var floor = 0f
         repeat(SELECTED) {
             var best = -1
             var bestWeight = 1e-5f
             for (i in weight.indices) {
                 val w = weight[i]
-                if (w > bestWeight && !taken(i)) {
+                if (w > bestWeight && !taken(i, count)) {
                     best = i
                     bestWeight = w
                 }
@@ -265,20 +284,24 @@ class PlateModes {
         for (k in 0 until count) {
             val m = modes[picked[k]]
             val w = weight[picked[k]] * scale
-            selected[k * 4] = m.a.toFloat()
-            selected[k * 4 + 1] = m.b.toFloat()
+            val at = (first + k) * 4
+            selected[at] = m.a.toFloat()
+            selected[at + 1] = m.b.toFloat()
             // Em repouso as duas metades do modo pesam igual e a figura tem os oito lados iguais. O atrito desequilibra as duas: as linhas
             // se torcem, e a simetria das diagonais se perde.
-            selected[k * 4 + 2] = m.sign * (1f - TWIST * strain)
-            selected[k * 4 + 3] = w * m.phase
+            selected[at + 2] = m.sign * (1f - TWIST * strain)
+            selected[at + 3] = w * m.phase
             order += m.order * w * w
             total += w * w
         }
-        halfWave = if (total > 0) (1.0 / sqrt(order / total)).toFloat().coerceIn(0.02f, 1f) else 1f
+        wave = if (total > 0) (1.0 / sqrt(order / total)).toFloat().coerceIn(0.02f, 1f) else 1f
+        return count
     }
 
     private val picked = IntArray(SELECTED)
-    private fun taken(i: Int): Boolean {
+    private var wave = 1f
+
+    private fun taken(i: Int, count: Int): Boolean {
         for (k in 0 until count) if (picked[k] == i) return true
         return false
     }
