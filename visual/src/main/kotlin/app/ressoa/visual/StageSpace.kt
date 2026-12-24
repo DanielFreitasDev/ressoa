@@ -25,6 +25,13 @@ class StageSpace {
     /** Quantos pixels vale uma unidade do palco. */
     var unit = 1f
         private set
+
+    /**
+     * Quantos pixels vale uma unidade na luz da chapa. Ela segue o palco, mas não encolhe com ele: na tira que sobra acima do teclado
+     * com o celular deitado, a luz larga viraria uma mancha.
+     */
+    var light = 1f
+        private set
     var centerX = 0f
         private set
     var centerY = 0f
@@ -40,8 +47,8 @@ class StageSpace {
     val calm = FloatArray(4)
 
     /**
-     * Com [bleeds], o desenho é uma superfície e precisa sangrar pelos dois lados da tela em pé, mesmo quando a área livre fica baixa e
-     * larga (teclado aberto). Sem ele, é um objeto, e cabe inteiro na área livre.
+     * Com [bleeds], o desenho é uma superfície: com a tela em pé ele sangra pelos dois lados, mesmo quando a área livre fica baixa e
+     * larga (teclado aberto), e deitada ele não encolhe abaixo de [LEAST]. Sem [bleeds], é um objeto, e cabe inteiro na área livre.
      */
     fun fit(settings: StageSettings, width: Int, height: Int, bleeds: Boolean) {
         this.width = width
@@ -52,21 +59,25 @@ class StageSpace {
         top = if (hasFocus) f[1] else 0f
         right = if (hasFocus) f[2] else width.toFloat()
         bottom = if (hasFocus) f[3] else height.toFloat()
+        val half = min(width, height) / 2f
         unit = min(right - left, bottom - top) / 2f
-        if (bleeds && width < height) unit = max(unit, width / 2f)
+        if (bleeds) unit = max(unit, if (width < height) half else half * LEAST)
+        light = max(unit, half * LEAST)
         centerX = (left + right) / 2f
         centerY = (top + bottom) / 2f
         coveredCount = settings.coveredCount
         joinNeighbors(settings)
         closeGaps()
+        // Em uma tira de palco a unidade é pequena, e a borda da tela fica a mais de vinte delas.
+        val far = max(FAR, (width + height) / unit)
         var largest = 0f
         calm.fill(NOWHERE)
         for (i in 0 until coveredCount) {
             val c = joined[i]
-            covered[i * 4] = if (c[0] <= 2f) -FAR else x(c[0])
-            covered[i * 4 + 1] = if (c[1] <= 2f) -FAR else y(c[1])
-            covered[i * 4 + 2] = if (c[2] >= width - 2f) FAR else x(c[2])
-            covered[i * 4 + 3] = if (c[3] >= height - 2f) FAR else y(c[3])
+            covered[i * 4] = if (c[0] <= 2f) -far else x(c[0])
+            covered[i * 4 + 1] = if (c[1] <= 2f) -far else y(c[1])
+            covered[i * 4 + 2] = if (c[2] >= width - 2f) far else x(c[2])
+            covered[i * 4 + 3] = if (c[3] >= height - 2f) far else y(c[3])
             val area = (c[2] - c[0]) * (c[3] - c[1])
             if (area > largest) {
                 largest = area
@@ -150,7 +161,10 @@ class StageSpace {
         /** Folga, em pixels, para duas áreas contarem como encostadas. */
         const val SEAM = 24f
 
-        /** Um vão até esta largura não é lugar de areia. Em metades do lado menor da tela, como [EVEN]. */
+        /** A menor unidade de uma superfície deitada e da luz. Em metades do lado menor da tela, como [NARROW] e [EVEN]. */
+        const val LEAST = 0.5f
+
+        /** Um vão até esta largura não é lugar de areia. */
         const val NARROW = 0.6f
 
         /** Diferença de altura até a qual duas áreas vizinhas terminam na mesma linha. */

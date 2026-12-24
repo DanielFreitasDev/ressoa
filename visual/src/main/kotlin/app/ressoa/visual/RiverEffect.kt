@@ -580,6 +580,7 @@ class RiverEffect : GlEffect {
         setFlow(strands)
         strands.set("uDark", if (s.theme.isDark) 1f else 0f)
         strands.set("uDensity", s.density)
+        strands.set("uLight", space.light)
         strands.set("uPlate", s.theme.plateColor)
         strands.set("uGrain", s.theme.grainColor)
         strands.set("uResting", s.theme.grainRestingColor)
@@ -931,7 +932,7 @@ out vec4 oColor;
 uniform sampler2D uBrushed;
 uniform vec2 uSize;
 uniform vec3 uStage, uPlate, uGrain, uResting;
-uniform float uDark, uDensity, uEnergy, uClock, uLife, uSpeed, uWay, uLine;
+uniform float uDark, uDensity, uLight, uEnergy, uClock, uLife, uSpeed, uWay, uLine;
 uniform int uLayers;
 
 const vec3 LAMP = vec3(-0.42, -0.72, 0.62);
@@ -939,7 +940,7 @@ const vec3 LAMP = vec3(-0.42, -0.72, 0.62);
 vec3 metalAt(vec2 at) {
   vec2 px = uStage.xy + at * uStage.z;
   float brushed = texture(uBrushed, vec2(px.x, uSize.y - px.y) / uSize).r - 0.5;
-  return plateSurface(uPlate, uGrain, uDark, 0.0, at, brushed, 0.0);
+  return plateSurface(uPlate, uGrain, uDark, 0.0, at * uStage.z / uLight, brushed, 0.0);
 }
 
 void main() {

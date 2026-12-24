@@ -729,7 +729,7 @@ vec3 paint(vec2 px) {
   float thread = clamp((gather - 1.0) / 8.0, 0.0, 1.0) * mix(0.45, 1.0, alone);
   float shade_ = clamp(1.0 - gather, 0.0, 1.0);
   float brushed = brushedMetal(below, uStage.w) - 0.5;
-  vec3 c = plateSurface(uPlate, hue, uDark, 0.0, toStage(below), brushed, 0.0);
+  vec3 c = plateSurface(uPlate, hue, uDark, 0.0, toLight(below), brushed, 0.0);
 
   float free_ = smoothstep(0.0, 0.16, freeSpace(at) + 0.10 * (noise2(at * 4.0) - 0.5));
   // O pó boia: a água o leva das cristas para os vales e o larga onde as ondas se anulam. Quem o empurra dá a cor.

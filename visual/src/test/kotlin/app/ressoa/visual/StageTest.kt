@@ -120,6 +120,40 @@ class StageTest {
         assertEquals(550f, space.unit)
     }
 
+    /** O que sobra acima do teclado, com o celular deitado: 33 dp de altura, com a barra das áreas à esquerda. */
+    private fun strip() = StageSettings().apply {
+        floatArrayOf(315f, 195f, 3120f, 319f).copyInto(focus)
+        floatArrayOf(0f, 0f, 315f, 1440f).copyInto(covered[0])
+        floatArrayOf(315f, 319f, 3120f, 1440f).copyInto(covered[1])
+        coveredCount = 2
+    }
+
+    @Test
+    fun `em uma tira de palco a areia nao passa por tras dos nomes das areas`() {
+        val space = StageSpace().apply { fit(strip(), 3120, 1440, bleeds = false) }
+        assertEquals(62f, space.unit)
+        assertTrue(space.covered[0] <= space.x(0f), "a barra das áreas vai até a borda esquerda")
+        assertTrue(space.covered[6] >= space.x(3120f), "e o teclado, até a direita")
+        assertTrue(space.covered[7] >= space.y(1440f))
+    }
+
+    @Test
+    fun `em uma tira de palco a superficie e a luz continuam largas`() {
+        val space = StageSpace().apply { fit(strip(), 3120, 1440, bleeds = false) }
+        assertEquals(360f, space.light)
+        space.fit(strip(), 3120, 1440, bleeds = true)
+        assertEquals(360f, space.unit)
+        // Nas outras telas as duas têm o tamanho do palco: deitado ao lado dos controles, e em pé com uma gaveta aberta.
+        val beside = StageSettings().apply { floatArrayOf(315f, 285f, 1770f, 1350f).copyInto(focus) }
+        space.fit(beside, 3120, 1440, bleeds = true)
+        assertEquals(532.5f, space.unit)
+        assertEquals(space.unit, space.light)
+        val drawer = StageSettings().apply { floatArrayOf(0f, 285f, 1440f, 1166f).copyInto(focus) }
+        space.fit(drawer, 1440, 3120, bleeds = false)
+        assertEquals(440.5f, space.unit)
+        assertEquals(space.unit, space.light)
+    }
+
     @Test
     fun `areas encostadas nao prendem a areia na emenda`() {
         val settings = StageSettings().apply {

@@ -39,6 +39,7 @@ object ShaderSource {
     private const val HEAD = """
 uniform vec2 uSize;              // tela, em pixels
 uniform vec4 uStage;             // centro (x, y) e unidade do palco em pixels; pontos por dp
+uniform float uLight;            // unidade da luz da chapa, em pixels
 uniform float uPixel;            // lado de um pixel desenhado, em pixels da tela: cresce quando a qualidade baixa
 uniform float uDark;             // 1 no tema escuro, 0 no claro
 uniform vec3 uPlate;             // cores do tema, em luz linear
@@ -53,6 +54,7 @@ uniform float uDissolve;         // 1 fora das trocas de efeito
 
     private const val TOOLS = """
 vec2 toStage(vec2 px) { return (px - uStage.xy) / uStage.z; }
+vec2 toLight(vec2 px) { return (px - uStage.xy) / uLight; }
 // Distância até a área coberta mais próxima, em unidades do palco. Negativa é dentro dela.
 float freeSpace(vec2 at) {
   float d = 20.0;
@@ -68,7 +70,7 @@ float freeSpace(vec2 at) {
 """
 
     private const val DISSOLVED = """
-vec3 bare(vec2 px) { return plateSurface(uPlate, vec3(0.0), uDark, 0.0, toStage(px), brushedMetal(px, uStage.w) - 0.5, 0.0); }
+vec3 bare(vec2 px) { return plateSurface(uPlate, vec3(0.0), uDark, 0.0, toLight(px), brushedMetal(px, uStage.w) - 0.5, 0.0); }
 vec4 dissolved(vec2 px) {
   if (uDissolve >= 1.0) return vec4(toScreen(paint(px), px), 1.0);
   vec4 grain = grainAt(px, uStage.w, uDissolve);
@@ -112,6 +114,7 @@ class ShaderStage {
         val theme = settings.theme
         uniforms.set("uSize", width.toFloat(), height.toFloat())
         uniforms.set("uStage", space.centerX, space.centerY, space.unit, settings.density)
+        uniforms.set("uLight", space.light)
         uniforms.set("uPixel", pixel)
         uniforms.set("uDark", if (theme.isDark) 1f else 0f)
         uniforms.set("uPlate", theme.plateColor)

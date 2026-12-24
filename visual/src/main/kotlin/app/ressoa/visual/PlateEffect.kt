@@ -293,6 +293,7 @@ class PlateEffect : GlEffect {
         plate.set("uSize", width.toFloat(), height.toFloat())
         plate.set("uCenter", cx, cy)
         plate.set("uUnit", unit)
+        plate.set("uLight", space.light)
         plate.set("uCalm", space.calm[0], space.calm[1], space.calm[2], space.calm[3])
         plate.set("uPlate", LinearColor.fromArgb(s.theme.plate))
         plate.set("uTint", color.color)
@@ -640,7 +641,7 @@ uniform sampler2D uBrushed;
 uniform vec2 uSize, uCenter;
 uniform vec3 uPlate, uTint;
 uniform vec4 uCalm;
-uniform float uUnit, uDark, uDrive, uPhase, uHalfWave;
+uniform float uUnit, uLight, uDark, uDrive, uPhase, uHalfWave;
 
 void main() {
   vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize;
@@ -648,7 +649,7 @@ void main() {
   float sway = cos(uPhase);
   // A chapa ondula: a inclinação muda por onde a luz passa.
   vec2 tilt = f.yz * uHalfWave * uDrive * sway;
-  vec2 at = (px - uCenter) / uUnit;
+  vec2 at = (px - uCenter) / uLight;
   float grain = texture(uBrushed, vUv).r - 0.5;
 
   float ripple = dot(tilt, vec2(0.45, 0.9)) * calmness(px, uCalm, uUnit);

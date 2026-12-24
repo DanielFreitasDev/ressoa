@@ -65,7 +65,7 @@ class GlPlate(private val gl: Gl, private val screen: FullScreen) {
         gl.bindTexture(Gl.TEXTURE_2D, brushed.texture)
         program.set("uBrushed", 0)
         program.set("uSize", space.width.toFloat(), space.height.toFloat())
-        program.set("uStage", space.centerX, space.centerY, space.unit)
+        program.set("uLight", space.centerX, space.centerY, space.light)
         program.set("uPlate", settings.theme.plateColor)
         program.set("uTint", tint)
         program.set("uDark", if (settings.theme.isDark) 1f else 0f)
@@ -84,11 +84,11 @@ in vec2 vUv;
 out vec4 oColor;
 uniform sampler2D uBrushed;
 uniform vec2 uSize;
-uniform vec3 uStage, uPlate, uTint;
+uniform vec3 uLight, uPlate, uTint;  // uLight: centro do palco e unidade da luz, em pixels
 uniform float uDark, uDrive;
 void main() {
   vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-  vec3 c = plateSurface(uPlate, uTint, uDark, uDrive, (px - uStage.xy) / uStage.z, texture(uBrushed, vUv).r - 0.5, 0.0);
+  vec3 c = plateSurface(uPlate, uTint, uDark, uDrive, (px - uLight.xy) / uLight.z, texture(uBrushed, vUv).r - 0.5, 0.0);
   oColor = vec4(toScreen(c, gl_FragCoord.xy), 1.0);
 }
 """
