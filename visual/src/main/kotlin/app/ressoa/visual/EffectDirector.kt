@@ -109,6 +109,9 @@ class EffectDirector {
         /** O ápice de uma música sem bumbo cresce, não bate: um alto-falante de grave não combina com um piano. */
         private val SWELL = listOf(EffectId.DUNES, EffectId.SHAPES, EffectId.PLATE, EffectId.RIVER)
 
+        /** Respondem já na primeira nota: servem para o que acaba em poucos segundos. */
+        private val BRIEF = listOf(EffectId.STRINGS, EffectId.SHAPES, EffectId.PLATE, EffectId.WATER)
+
         /** O retrato leva este tempo para se completar, em segundos. */
         private const val PORTRAIT = 8f
 
@@ -123,10 +126,18 @@ class EffectDirector {
         internal fun plan(score: SongScore): List<Scene> {
             val map = TempoMap(score.song)
             val end = map.seconds(score.lengthTicks)
+            val seed = score.song.id.hashCode() and 0xFFFF
+            // Quatro notas gravadas ou um toque de mensagem acabam antes de o retrato se completar: uma cena só, do começo ao fim.
+            if (end < PORTRAIT) {
+                val effect = if (score.melody.isEmpty()) EffectId.SHAPES else BRIEF[seed % BRIEF.size]
+                return listOf(Scene(0, effect, false))
+            }
             val bars = map.barStarts(score.lengthTicks)
             // Onde as cenas podem começar: nas seções e, dentro de uma seção longa, no compasso que a divide em partes parecidas.
             val spots = ArrayList<Pair<Int, SectionKind>>()
+            // Um MIDI de fora pode ter duas marcas no mesmo lugar: a seção que fica vazia não ganha cena.
             val sections = (0 until score.sectionCount).map { Triple(score.sectionStart(it), score.sectionEnd(it), score.sectionKind(it)) }
+                .filter { (from, to) -> to > from }
             for ((from, to, kind) in sections.ifEmpty { listOf(Triple(0, score.lengthTicks, SectionKind.A)) }) {
                 val seconds = map.seconds(to) - map.seconds(from)
                 val parts = max(1, (seconds / LONG + 0.4).toInt())
@@ -140,7 +151,6 @@ class EffectDirector {
             val finale = finale(spots, bars, map, end)
 
             val used = HashMap<EffectId, Int>()
-            val seed = score.song.id.hashCode() and 0xFFFF
             val scenes = ArrayList<Scene>()
             for ((i, spot) in spots.withIndex()) {
                 val (tick, kind) = spot

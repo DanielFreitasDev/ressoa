@@ -19,6 +19,7 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import java.io.File
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -91,6 +92,42 @@ class DirectorTest {
             val scenes = EffectDirector.plan(score("sem secoes $bars", A to bars))
             assertEquals(EffectId.CONSTELLATION, scenes.last().effect, "$bars compassos")
             assertTrue(scenes.last().tick in 0..<bars * bar)
+        }
+    }
+
+    @Test
+    fun `musica curta demais para um retrato tem uma cena so`() {
+        // Quatro batidas gravadas em Notas e metade dos toques do celular acabam antes de um retrato se completar.
+        for (kind in SectionKind.entries) for (bars in 1..3) for (kit in listOf(null, "kit-909")) {
+            val scenes = EffectDirector.plan(score("curta $bars", kind to bars, kit = kit))
+            assertEquals(listOf(0), scenes.map { it.tick }, "$bars compassos de $kind")
+            assertNotEquals(EffectId.CONSTELLATION, scenes.single().effect, "$bars compassos de $kind")
+        }
+        val tones = File("../songs/src/main/assets/tones").listFiles { file -> file.name != "toques.json" }!!
+        assertTrue(tones.size >= 40)
+        for (file in tones) {
+            val score = SongCompiler.compile(Song.decode(file.readText())).score
+            assertEquals(0, EffectDirector.plan(score).first().tick, file.name)
+        }
+    }
+
+    @Test
+    fun `qualquer formato de musica ganha um roteiro que cabe nela`() {
+        val random = Random(17)
+        repeat(3_000) { round ->
+            val sections = List(random.nextInt(0, 7)) { SectionKind.entries.random(random) to random.nextInt(0, 9) }
+            var at = random.nextInt(0, 3) * bar
+            val marks = sections.map { (kind, bars) -> SectionMark(at, kind).also { at += bars * bar } }
+            val length = maxOf(60, at + random.nextInt(-bar, 2 * bar))
+            val song = Song(
+                id = "forma-$round", title = "", lengthTicks = length, sections = marks,
+                tempos = listOf(TempoMark(0, random.nextDouble(40.0, 260.0)), TempoMark(length / 2, random.nextDouble(40.0, 260.0))),
+                tracks = listOf(Track(Role.MELODY, "sine", List(length / bar) { Note(it * bar, bar / 2, 72, 90) })),
+            )
+            val scenes = EffectDirector.plan(SongCompiler.compile(song).score)
+            val ticks = scenes.map { it.tick }
+            assertEquals(0, ticks.first(), "$sections, $length")
+            assertTrue(ticks.zipWithNext().all { (a, b) -> a < b } && ticks.last() <= length, "$ticks em $length: $sections")
         }
     }
 
