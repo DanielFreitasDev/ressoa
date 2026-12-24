@@ -66,6 +66,9 @@ class StringsEffect : GlEffect {
     private val space = StageSpace()
     private val wires = Array(WIRES) { Wire() }
 
+    /** Cor e força de cada corda agora: o grão solto toma a da corda mais perto dele. */
+    private val sounding = FloatArray(WIRES * 4)
+
     /** Verdade quando as cordas vão da esquerda para a direita. */
     private var lying = true
     private var half = 1f
@@ -79,6 +82,9 @@ class StringsEffect : GlEffect {
     private var jolt = 0f
     private var tint = LinearColor(1f, 1f, 1f)
     private var tinted = false
+
+    /** Quanto as cordas caladas se recolhem: com som, sim; puxadas pela subida, elas voltam todas à cena. */
+    private val hush: Float get() = energy * (1f - 0.8f * min(1f, pull * 1.5f))
 
     override val resting: Boolean get() = !fresh && quiet > 2.5f
 
@@ -160,7 +166,7 @@ class StringsEffect : GlEffect {
     // ---- som ----
 
     private fun follow(frame: SoundFrame, settings: StageSettings, dt: Float) {
-        val loud = frame.level > 0.01f
+        val loud = frame.isHeard
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.45f))
         drive += (frame.level.pow(0.5f) - drive) * (1f - exp(-dt / 0.10f))
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
@@ -349,6 +355,7 @@ class StringsEffect : GlEffect {
             val w = wires[i]
             setWire(steel, i, s)
             steel.set("uTurn", w.turn)
+            steel.set("uHush", hush)
             steel.set("uWound", if (i < 7) 1f else 0f)
             steel.set("uTint", w.tint.r, w.tint.g, w.tint.b, if (shadow) -1f else min(1f, w.level * 1.3f))
             gl.drawArrays(Gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2)
@@ -385,14 +392,23 @@ class StringsEffect : GlEffect {
         grains.set("uResting", s.theme.grainRestingColor)
         grains.set("uAwake", s.theme.grainColor)
         grains.set("uEnergy", energy)
+        grains.set("uHush", hush)
         grains.set("uLoose", if (loose) 1f else 0f)
+        grains.set("uGap", gap * if (lying) -1f else 1f)
+        for ((i, w) in wires.withIndex()) {
+            sounding[i * 4] = w.tint.r
+            sounding[i * 4 + 1] = w.tint.g
+            sounding[i * 4 + 2] = w.tint.b
+            sounding[i * 4 + 3] = min(1f, w.level * 1.5f)
+        }
+        grains.set4("uSounding", WIRES, sounding)
         gl.bindVertexArray(grainArray)
         val used = (GRAINS * (0.4f + 0.6f * s.quality)).toInt()
         for (i in 0 until WIRES) {
             val w = wires[i]
             setWire(grains, i, s)
             grains.set("uTurn", w.turn)
-            grains.set("uTint", w.tint.r, w.tint.g, w.tint.b, min(1f, w.level * 1.5f))
+            grains.set("uOwn", i)
             if (loose) {
                 grains.set("uShadow", 1f)
                 gl.drawArrays(Gl.POINTS, i * GRAINS, used)
@@ -495,7 +511,7 @@ void main() {
   // No claro, a cor precisa de mais corpo, até na nota fraca: um véu fino sobre o alumínio só parece sujo.
   float dose = clamp(uTint.a, 0.0, 1.0);
   if (uDark < 0.5) dose = sqrt(dose);
-  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 7.0 : 12.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
+  float a = (1.0 - exp(-vDense * (uDark > 0.5 ? 11.0 : 12.0) * mix(uDark > 0.5 ? 0.10 : 0.03, 1.0, dose))) * uSeen;
   vec3 c = mix(uAwake * (uDark > 0.5 ? 0.6 : 1.0), uTint.rgb, uTint.a);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a);
 }
@@ -533,7 +549,7 @@ in vec2 vAt;
 in float vWide;
 out vec4 oColor;
 uniform vec4 uTint, uLay;
-uniform float uDark, uWound;
+uniform float uDark, uWound, uHush;
 void main() {
   float g = vWide - (uTint.a < 0.0 ? 3.0 : 1.0);
   float across = vAt.y * vWide;
@@ -554,10 +570,12 @@ void main() {
   vec3 c = metal * (0.35 + 0.65 * body) * mix(0.45, 1.0, coil);
   c += (uDark > 0.5 ? 0.36 : 0.62) * shine * mix(0.35, 1.0, coil * coil) * vec3(1.0, 0.99, 0.97);
   c += (uDark > 0.5 ? 0.030 : 0.10) * back;
+  // No escuro, a corda calada se recolhe enquanto outra soa: quem brilha é a nota.
+  if (uDark > 0.5) c *= 1.0 - 0.45 * uHush;
   // No claro o fio soa na cor da nota por inteiro: o branco do brilho a lavaria.
-  vec3 dyed = uTint.rgb * (uDark > 0.5 ? 0.55 + 0.85 * shine : 0.80 + 0.90 * shine) * mix(0.70, 1.0, coil);
+  vec3 dyed = uTint.rgb * (uDark > 0.5 ? 0.85 + 1.05 * shine : 0.80 + 0.90 * shine) * mix(0.70, 1.0, coil);
   dyed += (uDark > 0.5 ? 0.20 : 0.06) * shine;
-  c = mix(c, dyed, uDark > 0.5 ? uTint.a * 0.85 : sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.97);
+  c = mix(c, dyed, uDark > 0.5 ? sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.92 : sqrt(clamp(uTint.a, 0.0, 1.0)) * 0.97);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * cover, cover);
 }
 """
@@ -696,8 +714,9 @@ layout(location = 0) in vec4 aPlace;
 layout(location = 1) in vec4 aSpeed;
 uniform vec2 uSize;
 uniform vec3 uStage, uResting, uAwake;
-uniform vec4 uTint;
-uniform float uTurn, uGrain, uDark, uEnergy, uLoose;
+uniform vec4 uSounding[12];  // cor e força de cada corda
+uniform int uOwn;
+uniform float uTurn, uGrain, uDark, uEnergy, uHush, uLoose, uGap;
 out vec3 vColor;
 out float vAlpha;
 void main() {
@@ -712,7 +731,8 @@ void main() {
     return;
   }
   float size = uGrain * mix(0.72, 1.75, r1 * r1 * r1), up = rides ? 0.0 : aPlace.z;
-  if (uDark < 0.5 && low) size *= 0.80;
+  // No claro, a limalha solta entre as cordas é miúda, e com som metade dela some: ela não pode disputar com a nota.
+  if (uDark < 0.5 && low) size *= 0.70 * (1.0 - 0.95 * uHush * step(0.5, fract(r4 * 13.0)));
   vec2 at = rides ? lay(aPlace.x, uLay.y + held(aPlace.x) + wave(aPlace.x, uTurn) + aPlace.y * uLay.w * 1.25) : aPlace.xy;
   vec2 px = uStage.xy + at * uStage.z;
   float stir = clamp(length(aSpeed.xy) * 1.6 + up * 5.0, 0.0, 1.0);
@@ -726,14 +746,20 @@ void main() {
     px += vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uStage.z * 0.42;
     size *= 1.0 + up * 3.0;
     vColor = vec3(0.0);
-    vAlpha = (uDark > 0.5 ? 0.60 : 0.22) / (1.0 + up * 26.0);
+    vAlpha = (uDark > 0.5 ? 0.60 : 0.15) / (1.0 + up * 26.0);
   } else {
     px.y -= up * uStage.z * 0.34;
-    float dyed = uTint.a * (rides ? 0.80 : mix(0.45, 0.95, stir));
-    vec3 awake = mix(uAwake, uTint.rgb, dyed);
-    vColor = mix(uResting, awake, uEnergy * (0.70 + 0.30 * max(stir, uTint.a))) * mix(0.62, 1.16, r4);
-    // Solta na placa clara, a limalha não pode ter mais contraste do que a nota.
-    if (uDark < 0.5 && low) vColor = mix(vColor, uResting * 1.7, 0.7 * (1.0 - stir));
+    float beside = (uLay.z > 0.5 ? at.y : at.x) / uGap + 5.5;
+    vec4 tint = uSounding[rides ? uOwn : clamp(int(beside + 0.5), 0, 11)];
+    // Entre duas cordas, o grão toma menos cor do que encostado em uma.
+    if (!rides) tint.a *= 1.0 - 0.45 * smoothstep(0.20, 0.55, abs(fract(beside + 0.5) - 0.5));
+    float heard = clamp(tint.a * 1.6, 0.0, 1.0);
+    vec3 awake = mix(uAwake, tint.rgb, 0.92 * heard);
+    vColor = mix(uResting, awake, max(uEnergy * max(stir, heard), uEnergy - uHush)) * mix(0.62, 1.16, r4);
+    // Longe da nota, a areia fica em segundo plano: apagada no escuro e, no claro, sem o contraste do preto.
+    float aside = uHush * (1.0 - heard) * (low ? 1.0 : 1.0 - 0.7 * stir);
+    if (uDark > 0.5) vColor *= 1.0 - (low ? 0.80 : 0.70) * aside;
+    else vColor = mix(vColor * (1.0 + 0.35 * uEnergy * heard), uResting * 1.9, (low ? 0.80 : 0.55) * aside);
     vAlpha = 1.0;
   }
   putGrain(px, uSize, size * (1.0 + up * 1.2), stretch, angle, r2 * 6.2831853);
