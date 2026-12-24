@@ -380,7 +380,7 @@ The app needs Android 13 or newer on a 64-bit phone.
 
 ### From the APK
 
-1. Download `ressoa-v0.9.0.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Download `ressoa-v0.9.1.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Open the file on the phone and allow installs from that source when Android asks.
 
 To check that the file arrived whole, compare its SHA-256 with the one on the release page.
@@ -391,7 +391,7 @@ To check that the file arrived whole, compare its SHA-256 with the one on the re
 2. Plug in the cable, accept the computer on the phone screen and run:
 
 ```sh
-adb install ressoa-v0.9.0.apk
+adb install -r ressoa-v0.9.1.apk
 ```
 
 ### On a Galaxy phone
@@ -471,7 +471,7 @@ Portuguese.
 
 <!-- resultados -->
 Measured on 24 December 2026 on a computer (Ryzen 5 4600G, RTX 3060) and on the Android 17 emulator running on it. **No real phone has run
-the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That is why this version is 0.9.0.
+the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That is why this version is 0.9.1.
 
 | What | Goal | Measured |
 |---|---|---|

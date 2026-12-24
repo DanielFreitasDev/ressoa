@@ -380,7 +380,7 @@ O app precisa de Android 13 ou mais novo, em celular de 64 bits.
 
 ### Pelo APK
 
-1. Baixe `ressoa-v0.9.0.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Baixe `ressoa-v0.9.1.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Abra o arquivo no celular e aceite instalar por essa fonte quando o Android perguntar.
 
 Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que está na página da versão.
@@ -391,7 +391,7 @@ Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que est
 2. Conecte o cabo, aceite o computador na tela do celular e rode:
 
 ```sh
-adb install ressoa-v0.9.0.apk
+adb install -r ressoa-v0.9.1.apk
 ```
 
 ### Em celular Galaxy
@@ -470,7 +470,7 @@ As escolhas do projeto e os motivos estão em [docs/DECISOES.md](docs/DECISOES.m
 
 <!-- resultados -->
 Medido em 24/12/2026 em um computador (Ryzen 5 4600G, RTX 3060) e no emulador do Android 17 que roda nele. **Nenhum celular de verdade
-rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não estava conectado. É por isso que esta versão é a 0.9.0.
+rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não estava conectado. É por isso que esta versão é a 0.9.1.
 
 | O quê | Meta | Medido |
 |---|---|---|

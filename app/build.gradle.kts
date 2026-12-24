@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.danielfreitasdev.ressoa"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.9.0"
+        versionCode = 2
+        versionName = "0.9.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // O motor só existe para 64 bits. Sem isto, as bibliotecas de terceiros ofereceriam o app a aparelhos em que ele não abre.
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
