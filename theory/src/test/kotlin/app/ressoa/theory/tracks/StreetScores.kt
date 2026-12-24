@@ -12,12 +12,12 @@ import app.ressoa.theory.compose.Motion
 /** Bumbo quebrado: aqui o balanço mora no espaço entre as batidas. */
 object StreetScores {
     private const val CITY = "d#5:6 r:2 b4:2 c#5:2 d#5:4 | f#5:6 d#5:10 | b4:6 r:2 g#4:2 b4:2 d#5:4 | a#4:12 r:4 | " +
-        "d#5:6 r:2 b4:2 c#5:2 d#5:4 | f#5:6 g#5:2 b5:8 | a#5:6 f#5:2 c#5:8 | b4:4 a#4:4 g#4:8"
+        "d#5:6 r:2 b4:2 c#5:2 d#5:4 | f#5:6 g#5:2 b5:8 | a#5:6 f#5:2 c#5:8 | b4:4 c#5:4 d#5:8"
     private const val TUNNEL = "e5:3 c#5:3 g#4:2 b4:4 c#5:4 | c#5:3 a#4:3 f#4:2 a#4:8 | d#5:3 b4:3 f#4:2 b4:4 d#5:4 | c#5:6 a#4:10 | " +
-        "e5:3 b4:3 g#4:2 e5:4 b4:4 | a#5:3 f#5:3 c#5:2 f#5:8 | f#5:3 d#5:3 a#4:2 d#5:4 c#5:4 | b4:4 a#4:4 g#4:8"
+        "e5:3 b4:3 g#4:2 e5:4 b4:4 | a#5:3 f#5:3 c#5:2 f#5:8 | f#5:3 d#5:3 a#4:2 d#5:4 c#5:4 | b4:4 g#4:4 d#5:8"
 
     private const val CITY_DROP = "b4:6 r:2 e5:2 d#5:2 b4:4 | d#5:6 g#5:10 | f#5:6 r:2 b5:2 a#5:2 f#5:4 | a#5:4 f#5:4 c#5:8 | " +
-        "b4:6 r:2 e5:2 d#5:2 b4:4 | d#5:6 g#5:4 b5:6 | a#5:6 f#5:2 c#5:4 f#5:4 | d#5:4 a#4:4 g#4:8"
+        "b4:6 r:2 e5:2 d#5:2 b4:4 | d#5:6 g#5:4 b5:6 | a#5:6 f#5:2 c#5:4 f#5:4 | d#5:4 a#4:4 b4:8"
 
     val DRUM_AND_BASS = Score(
         17, "ea17-cidade-acesa", "Cidade Acesa", "City Lit Up", ClubStyles.DRUM_AND_BASS, 174, 8, ScaleKind.NATURAL_MINOR,
@@ -28,20 +28,25 @@ object StreetScores {
         ),
         tunes = mapOf(
             "tema" to CITY,
-            "tema2" to CITY.vary(2 to "f#5:6 d#5:4 b4:2 d#5:4", 6 to "f#5:4 b5:4 d#6:8"),
+            "tema2" to CITY.vary(2 to "f#5:6 d#5:4 b4:2 d#5:4", 6 to "f#5:4 b5:4 d#6:8", 8 to "b4:4 a#4:4 g#4:8"),
             "túnel" to TUNNEL,
-            "túnel2" to TUNNEL.vary(2 to "c#5:3 a#4:3 f#4:2 c#5:8", 6 to "a#5:3 f#5:3 a#5:2 c#6:8", 7 to "a#5:3 f#5:3 d#5:2 a#4:4 c#5:4"),
+            "túnel2" to TUNNEL.vary(2 to "c#5:3 a#4:3 f#4:2 c#5:8", 6 to "a#5:3 f#5:3 a#5:2 c#6:8", 7 to "a#5:3 f#5:3 d#5:2 a#4:4 c#5:4",
+                8 to "b4:4 a#4:4 g#4:8"),
             "gancho" to CITY_DROP,
-            "gancho2" to CITY_DROP.vary(2 to "d#5:6 g#5:4 d#5:6", 6 to "d#5:4 g#5:4 d#6:8", 7 to "c#6:6 a#5:2 f#5:4 c#5:4"),
+            "gancho2" to CITY_DROP.vary(2 to "d#5:6 g#5:4 d#5:6", 6 to "d#5:4 g#5:4 d#6:8", 7 to "c#6:6 a#5:2 f#5:4 c#5:4",
+                8 to "d#5:4 a#4:4 g#4:8"),
+            "gancho3" to CITY_DROP.vary(8 to "d#5:4 f#5:4 d#5:8"),
             "volta" to CITY_DROP.vary(
                 1 to "b4:2 b4:2 b4:2 e5:2 e5:2 d#5:2 b4:2 d#5:2", 2 to "d#5:2 g#5:2 d#5:2 g#5:6 f#5:2 d#5:2",
                 3 to "f#5:2 f#5:2 f#5:2 b5:2 b5:2 a#5:2 f#5:2 d#5:2", 4 to "a#5:2 f#5:2 c#5:2 f#5:2 a#5:2 c#6:2 a#5:4",
                 6 to "d#5:2 g#5:2 d#5:2 g#5:4 b5:4 g#5:2", 7 to "a#5:2 a#5:2 a#5:2 f#5:2 c#5:4 f#5:4",
+                8 to "d#5:4 g#5:4 b5:8",
             ),
             "volta2" to CITY_DROP.vary(
                 1 to "b4:2 b4:2 b4:2 e5:2 e5:2 d#5:2 b4:2 d#5:2", 2 to "g#5:2 b5:2 g#5:2 d#5:6 g#5:2 b5:2",
                 3 to "f#5:2 f#5:2 f#5:2 b5:2 b5:2 a#5:2 f#5:2 d#5:2", 4 to "a#5:2 c#6:2 a#5:2 f#5:6 a#5:4",
                 6 to "d#5:2 g#5:2 b5:2 d#6:6 b5:4", 7 to "c#6:2 c#6:2 a#5:2 f#5:2 c#5:4 f#5:4",
+                8 to "d#5:4 a#4:4 g#4:8",
             ),
             "fim" to "d#5:6 r:2 b4:2 c#5:2 d#5:4 | f#5:6 d#5:10 | c#5:6 a#4:6 r:4 | g#4:16",
         ),
@@ -49,7 +54,7 @@ object StreetScores {
             I 16 a
             A 16 a: tema tema2
             U 8 a
-            D/C 32 d: gancho gancho gancho2 gancho
+            D/C 32 d: gancho gancho3 gancho2 gancho
             K 16 b: _ _ túnel
             U 8 b
             D/C 16 d: volta volta2
