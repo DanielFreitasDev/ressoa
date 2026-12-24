@@ -13,6 +13,13 @@ uniform float uShadow;
 flat out vec4 vShape;  // ângulo, alongamento, borda em pontos, fase do contorno
 // Põe um grão na tela: `size` é o raio em pixels e `turn` sorteia o contorno.
 void putGrain(vec2 px, vec2 screen, float size, float stretch, float angle, float turn) {
+  // Um grão que encolheu até sumir não tem contorno: a divisão lá embaixo daria infinito, e o ponto sairia inteiro pintado.
+  if (!(size > 0.0)) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 1.0;
+    vShape = vec4(0.0, 1.0, 1.0, 0.0);
+    return;
+  }
   // A borda da sombra é mais larga que a do grão e precisa caber no ponto.
   float extent = size * stretch + 1.0 + 2.2 * uShadow;
   gl_Position = vec4(px.x / screen.x * 2.0 - 1.0, 1.0 - px.y / screen.y * 2.0, 0.0, 1.0);
@@ -50,7 +57,9 @@ void main() {
   float a = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * (uShadow > 0.5 ? 3.0 : 0.6), r);
   if (a <= 0.003) discard;
   if (uShadow > 0.5) {
-    oColor = vec4(0.0, 0.0, 0.0, a * vAlpha);
+    // A borda macia da sombra não encolhe com o grão. Abaixo de um ponto de largura, quem encolhe é a tinta.
+    float size = 3.2 / (vShape.z - vShape.y);
+    oColor = vec4(0.0, 0.0, 0.0, a * vAlpha * min(1.0, size * 2.0));
     return;
   }
   vec3 n = normalize(vec3(q / edge, sqrt(max(0.0, 1.0 - min(r * r, 1.0))) + 0.25));
