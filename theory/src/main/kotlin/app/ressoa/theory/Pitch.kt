@@ -28,8 +28,11 @@ object Pitch {
         return names[pitchClass.mod(12)]
     }
 
-    fun name(midi: Int, english: Boolean = false, flats: Boolean = false): String =
-        className(pitchClass(midi), english, flats) + octave(midi)
+    /** Abaixo de 16 Hz a oitava é negativa, com o mesmo sinal de menos dos cents: o hífen pareceria separar a nota do número. */
+    fun name(midi: Int, english: Boolean = false, flats: Boolean = false): String {
+        val octave = octave(midi)
+        return className(pitchClass(midi), english, flats) + if (octave < 0) "\u2212${-octave}" else "$octave"
+    }
 
     fun nearest(hz: Double): NearestNote {
         val exact = hzToMidi(hz)

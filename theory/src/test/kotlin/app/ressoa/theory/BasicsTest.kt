@@ -10,6 +10,7 @@ class BasicsTest {
         assertEquals("Si1, \u221249 cents", Pitch.nearest(60.0).label())
         assertEquals("B1, \u221249 cents", Pitch.nearest(60.0).label(english = true))
         assertEquals("Lá4", Pitch.nearest(440.0).label())
+        assertEquals("Fá\u22121, \u221218 cents", Pitch.nearest(10.8).label())
     }
 
     @Test
