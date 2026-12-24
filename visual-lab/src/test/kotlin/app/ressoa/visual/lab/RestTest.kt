@@ -209,7 +209,8 @@ class RestTest {
     /** Brilho médio em quadrados de 9 pontos: os grãos trocam de lugar entre si, e o desenho é o mesmo. */
     private fun blocks(image: BufferedImage) = List((PANEL / BLOCK).toInt()) { row ->
         List(WIDTH / BLOCK) { column ->
-            (0 until BLOCK * BLOCK).sumOf { light(image, column * BLOCK + it % BLOCK, row * BLOCK + it / BLOCK) } / (BLOCK * BLOCK).toFloat()
+            val points = BLOCK * BLOCK
+            (0 until points).sumOf { light(image, column * BLOCK + it % BLOCK, row * BLOCK + it / BLOCK) } / points.toFloat()
         }
     }.flatten()
 

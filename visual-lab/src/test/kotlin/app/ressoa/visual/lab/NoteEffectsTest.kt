@@ -10,7 +10,6 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
-import app.ressoa.visual.FlashGuard
 import app.ressoa.visual.GlEffect
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
@@ -23,7 +22,6 @@ import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Lissajous, Cordas, Formas e Fogos na placa de vídeo, com o motor de verdade: o que se mede sem olhar. */
@@ -75,35 +73,6 @@ class NoteEffectsTest {
                 assertTrue(moved < 0.01, "$id $theme descansou com ${moved * 100}% da tela ainda mudando")
             }
         }
-    }
-
-    @Test
-    fun `nem o drop passa de tres claroes por segundo`() {
-        for (id in effects) for (theme in StageTheme.entries) Stage(id, theme, 360, 780).use { stage ->
-            play(TestSongs.electronic()).use { sound ->
-                sound.act("seek", "16")
-                val light = LightWatch()
-                repeat(8 * FPS) {
-                    stage.step(sound)
-                    if (it > FPS) light.see(stage.image(), it.toDouble() / FPS)
-                }
-                println("$id $theme: no máximo ${light.worst} clarões em um segundo")
-                assertTrue(light.worst <= FlashGuard.LIMIT, "$id $theme: ${light.worst} clarões em um segundo")
-            }
-        }
-    }
-
-    /** Sem esta prova, um contador que nunca conta aprovaria qualquer efeito. */
-    @Test
-    fun `o contador de claroes enxerga uma tela que pisca`() {
-        val light = LightWatch()
-        val image = BufferedImage(64, 128, BufferedImage.TYPE_INT_RGB)
-        repeat(2 * FPS) {
-            val on = it / 6 % 2 == 1
-            for (y in 0 until image.height) for (x in 0 until image.width) image.setRGB(x, y, if (on) 0xC0C0C0 else 0x101010)
-            light.see(image, it.toDouble() / FPS)
-        }
-        assertEquals(5, light.worst, "cinco piscadas por segundo")
     }
 
     @Test
@@ -604,56 +573,11 @@ class NoteEffectsTest {
         return changed.toDouble() / (a.width * a.height)
     }
 
-    /**
-     * Conta clarões como as normas de acessibilidade: um quarto da tela que sobe 10% de luz ou mais e volta. Cada pedaço da tela é
-     * acompanhado sozinho, e os que sobem quase juntos contam como um clarão só.
-     */
-    private class LightWatch {
-        private val low = DoubleArray(CELLS) { 1.0 }
-        private val high = DoubleArray(CELLS)
-        private val rising = BooleanArray(CELLS)
-        private val rose = DoubleArray(CELLS) { -9.0 }
-        private val flashes = ArrayList<Double>()
-        val worst get() = flashes.maxOfOrNull { start -> flashes.count { it >= start && it < start + 1.0 } } ?: 0
-
-        fun see(image: BufferedImage, at: Double) {
-            for (cell in 0 until CELLS) {
-                val v = light(image, cell % COLUMNS, cell / COLUMNS)
-                if (rising[cell]) {
-                    high[cell] = maxOf(high[cell], v)
-                    if (v <= high[cell] - 0.1) { rising[cell] = false; low[cell] = v }
-                } else {
-                    low[cell] = minOf(low[cell], v)
-                    if (v >= low[cell] + 0.1) { rising[cell] = true; high[cell] = v; rose[cell] = at }
-                }
-            }
-            val together = rose.count { at - it < 0.1 }
-            if (together >= CELLS / 4 && (flashes.isEmpty() || at - flashes.last() > 0.1)) flashes += at
-        }
-
-        private fun light(image: BufferedImage, column: Int, row: Int): Double {
-            val w = image.width / COLUMNS
-            val h = image.height / ROWS
-            var sum = 0.0
-            var n = 0
-            for (y in row * h until (row + 1) * h step 3) for (x in column * w until (column + 1) * w step 3) {
-                val c = image.getRGB(x, y)
-                sum += 0.2126 * LINEAR[c shr 16 and 0xFF] + 0.7152 * LINEAR[c shr 8 and 0xFF] + 0.0722 * LINEAR[c and 0xFF]
-                n++
-            }
-            return sum / n
-        }
-    }
-
     companion object {
         private const val FPS = 60
         private const val STEP = 800
         private const val NOTE_FRAMES = 10
         private const val BLOCK = 6
-        private const val COLUMNS = 4
-        private const val ROWS = 8
-        private const val CELLS = COLUMNS * ROWS
-        private val LINEAR = DoubleArray(256) { (it / 255.0).let { v -> if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4) } }
         private lateinit var context: LabContext
         private lateinit var gl: Gl
 

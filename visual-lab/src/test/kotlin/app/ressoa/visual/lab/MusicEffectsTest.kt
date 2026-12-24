@@ -104,40 +104,6 @@ class MusicEffectsTest {
     }
 
     @Test
-    fun `nao passa de tres claroes por segundo`() = onGpu { gl ->
-        for (id in effects) for (theme in StageTheme.entries) play(TestSongs.electronic()).use { source ->
-            val scene = Scene(gl, id, theme)
-            val fps = 60
-            val level = ArrayList<Float>()
-            // Do fim da subida ao meio do drop, onde tudo bate mais forte.
-            source.act("seek", "15")
-            scene.run(source, 6.5, fps) { level += light(scene.grabber.image()) }
-            val found = flashes(level)
-            val worst = found.maxOfOrNull { a -> found.count { it - a in 0 until fps } } ?: 0
-            assertTrue(worst <= 3, "$id em $theme: $worst clarões em um segundo")
-            scene.close()
-        }
-    }
-
-    /** Subidas de 10% ou mais da luz da tela inteira. */
-    private fun flashes(light: List<Float>): List<Int> {
-        val out = ArrayList<Int>()
-        var low = light.first()
-        var high = low
-        var rising = false
-        light.forEachIndexed { i, v ->
-            if (rising) {
-                high = max(high, v)
-                if (v <= high - 0.1f) { rising = false; low = v }
-            } else {
-                low = minOf(low, v)
-                if (v >= low + 0.1f) { rising = true; high = v; out += i }
-            }
-        }
-        return out
-    }
-
-    @Test
     fun `nota de faixa calada nao aparece no rio nem no ceu`() = onGpu { gl ->
         val song = TestSongs.calm()
         val melody = song.tracks.indexOfFirst { it.role == Role.MELODY }

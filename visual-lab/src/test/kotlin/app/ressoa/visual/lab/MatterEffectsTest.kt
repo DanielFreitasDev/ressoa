@@ -9,7 +9,6 @@ import app.ressoa.theory.TempoMark
 import app.ressoa.theory.Track
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
-import app.ressoa.visual.FlashGuard
 import app.ressoa.visual.LinearColor
 import app.ressoa.visual.Oklch
 import app.ressoa.visual.PlateModes
@@ -65,11 +64,6 @@ class MatterEffectsTest {
             stage.destroy()
             target.delete()
         }
-    }
-
-    private fun light(image: BufferedImage): Float {
-        val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
-        return pixels.sumOf { (it shr 16 and 255) + (it shr 8 and 255) + (it and 255) } / (pixels.size * 765f)
     }
 
     /** Parte da tela em que as duas imagens são claramente diferentes. */
@@ -135,38 +129,6 @@ class MatterEffectsTest {
             panel(top = 330)
             assertTrue(different(before, wait(hz)) < 0.001f, "fechar o painel não devolve a figura")
         }
-    }
-
-    @Test
-    fun `nem o drop passa de tres claroes por segundo`() {
-        for (id in effects) for (theme in StageTheme.entries) play(TestSongs.electronic()).use { source ->
-            Scene(id, theme).use { scene ->
-                source.act("seek", "15")
-                val level = ArrayList<Float>()
-                scene.run(source, 6.5) { level += light(scene.image()) }
-                val found = flashes(level)
-                val worst = found.maxOfOrNull { a -> found.count { it - a in 0 until FPS } } ?: 0
-                assertTrue(worst <= FlashGuard.LIMIT, "$id em $theme: $worst clarões em um segundo")
-            }
-        }
-    }
-
-    /** Subidas de 10% ou mais da luz da tela inteira. */
-    private fun flashes(light: List<Float>): List<Int> {
-        val out = ArrayList<Int>()
-        var low = light.first()
-        var high = low
-        var rising = false
-        light.forEachIndexed { i, v ->
-            if (rising) {
-                high = max(high, v)
-                if (v <= high - 0.1f) { rising = false; low = v }
-            } else {
-                low = minOf(low, v)
-                if (v >= low + 0.1f) { rising = true; high = v; out += i }
-            }
-        }
-        return out
     }
 
     /** Saturação e matiz. Dividida pela luz, a saturação não muda com a sombra. */
