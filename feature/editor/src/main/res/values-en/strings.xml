@@ -69,8 +69,11 @@
         <item quantity="other">%1$d notes</item>
     </plurals>
 
-    <string name="notice_copied">You are changing a copy. It is in My songs.</string>
-    <string name="notice_joined">This is your copy, with similar tracks joined into 8.</string>
+    <string name="notice_copied">This is your copy. It is in My songs.</string>
+    <plurals name="notice_joined">
+        <item quantity="one">This is your copy. We joined similar tracks: %1$d is left.</item>
+        <item quantity="other">This is your copy. We joined similar tracks: %1$d are left.</item>
+    </plurals>
     <string name="notice_ok">Got it</string>
 
     <string name="reader_board">%1$s, bar %2$d of %3$d.</string>

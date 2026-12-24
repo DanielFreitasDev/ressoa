@@ -158,7 +158,7 @@ internal fun NoticeLine(state: EditorState, snug: Boolean, modifier: Modifier = 
     val m = Ressoa.material
     val notice = state.notice
     // Enquanto a tira sai, ela ainda diz o que dizia.
-    var last by remember { mutableStateOf(Notice.COPIED) }
+    var last by remember { mutableStateOf<Notice>(Notice.Copied) }
     LaunchedEffect(notice) {
         if (notice == null) return@LaunchedEffect
         last = notice
@@ -175,7 +175,10 @@ internal fun NoticeLine(state: EditorState, snug: Boolean, modifier: Modifier = 
         ) {
             val style = RessoaType.material.bodyMedium
             Text(
-                stringResource(if ((notice ?: last) == Notice.JOINED) R.string.notice_joined else R.string.notice_copied),
+                when (val said = notice ?: last) {
+                    Notice.Copied -> stringResource(R.string.notice_copied)
+                    is Notice.Joined -> pluralStringResource(R.plurals.notice_joined, said.tracks, said.tracks)
+                },
                 Modifier.weight(1f).padding(vertical = if (snug) 2.dp else 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 color = m.grain, style = if (snug) RessoaType.detailCuts.last().upTo(17.dp).copy(lineBreak = LineBreak.Heading) else style,
                 maxLines = if (snug) 2 else Int.MAX_VALUE,

@@ -70,8 +70,12 @@
         <item quantity="other">%1$d notas</item>
     </plurals>
 
-    <string name="notice_copied">Você está mudando uma cópia. Ela fica em Minhas músicas.</string>
-    <string name="notice_joined">Esta é uma cópia sua, com as faixas parecidas unidas em 8.</string>
+    <string name="notice_copied">Esta é a sua cópia. Ela fica em Minhas músicas.</string>
+    <plurals name="notice_joined">
+        <item quantity="one">Esta é a sua cópia. Juntamos faixas parecidas: ficou %1$d.</item>
+        <item quantity="many">Esta é a sua cópia. Juntamos faixas parecidas: ficaram %1$d.</item>
+        <item quantity="other">Esta é a sua cópia. Juntamos faixas parecidas: ficaram %1$d.</item>
+    </plurals>
     <string name="notice_ok">Entendi</string>
 
     <string name="reader_board">%1$s, compasso %2$d de %3$d.</string>

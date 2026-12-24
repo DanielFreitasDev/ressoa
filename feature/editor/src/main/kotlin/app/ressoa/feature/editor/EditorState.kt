@@ -34,7 +34,13 @@ import java.util.UUID
 import kotlin.math.abs
 
 /** O que a pessoa precisa saber sobre a música que abriu. */
-internal enum class Notice { COPIED, JOINED }
+internal sealed interface Notice {
+    /** Ela virou uma cópia. */
+    data object Copied : Notice
+
+    /** O mesmo, e as faixas parecidas se juntaram em [tracks]. */
+    data class Joined(val tracks: Int) : Notice
+}
 
 /** A nota ou a peça em que o dedo mexe agora, para a tela dizer o nome dela. */
 internal data class Touched(val pitch: Int, val velocity: Int)
@@ -237,7 +243,7 @@ class EditorState(
         val fitted = fitTracks(now.song)
         val copy = fitted.song.copy(id = UUID.randomUUID().toString(), title = copyTitle(now.song.title))
         val chosen = now.selection
-        pending = PendingCopy(copy, now, track, silent, borrowed, if (many) Notice.JOINED else Notice.COPIED)
+        pending = PendingCopy(copy, now, track, silent, borrowed, if (many) Notice.Joined(copy.tracks.size) else Notice.Copied)
         track = fitted.place.getOrElse(track) { 0 }
         editor = SongEditor(copy).let { if (chosen.isEmpty) it else it.select(fitted.place[chosen.track], chosen.notes) }
         silent = silent.mapTo(HashSet()) { fitted.place[it] }

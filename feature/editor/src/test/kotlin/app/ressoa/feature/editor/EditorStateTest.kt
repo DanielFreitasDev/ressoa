@@ -77,7 +77,7 @@ class EditorStateTest {
 
         state.addNote(0, 72)
         val copy = bench.song
-        assertEquals(Notice.JOINED, state.notice)
+        assertEquals(Notice.Joined(SongEditor.MAX_TRACKS), state.notice)
         assertNotEquals(original.id, copy.id)
         assertTrue(copy.tracks.size <= SongEditor.MAX_TRACKS)
         assertTrue(original.tracks.map { it.role }.toSet().contains(copy.tracks[state.track].role))
