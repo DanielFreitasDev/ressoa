@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -82,7 +83,7 @@ class TimbreTaste(private val hub: SoundHub, private val sounds: UserSounds, pri
             sounds.bring(timbre)
             // Quem prova um timbre costuma ficar com ele: a medida já se faz enquanto ele toca.
             scope.launch { sounds.measure(timbre) }
-            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) }
+            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) { isActive } }
             hub.bank.assign(hub.engine, LiveNotes.FIRST_CHANNEL, track.role, timbre)
             val move = if (track.role == Role.DRUMS) 0 else shift
             for (pitch in notes(track, from)) {

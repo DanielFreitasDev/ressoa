@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -292,8 +293,8 @@ class NotesState(
         hub.engine.live.releaseAll(CHORD_CHANNEL)
         trying = scope.launch {
             if (tab == NotesTab.THEREMIN) theremin.reset(listOf(CHORD_CHANNEL))
+            withContext(Dispatchers.IO) { hub.bank.prepare(id) { isActive } }
             voice(CHORD_CHANNEL, id)
-            withContext(Dispatchers.IO) { hub.bank.prepare(id) }
             val drums = Kit.byId(id) != null
             val notes = if (drums) TASTE_DRUMS else sampleNotes(id)
             var last = LiveNotes.NONE
@@ -361,17 +362,22 @@ class NotesState(
         opening?.cancel()
         opening = scope.launch {
             loading = true
-            withContext(Dispatchers.IO) { hub.bank.prepare(current) }
+            withContext(Dispatchers.IO) { hub.bank.prepare(current) { isActive } }
+            voice(Hand.CHANNEL, timbre)
             loading = false
             // Os outros vêm depois, sem fazer ninguém esperar.
-            withContext(Dispatchers.IO) { listOf(timbre, chordTimbre(timbre), kit.id, thereminTimbre).forEach { hub.bank.prepare(it) } }
+            withContext(Dispatchers.IO) {
+                listOf(timbre, chordTimbre(timbre), kit.id, thereminTimbre).forEach { hub.bank.prepare(it) { isActive } }
+            }
             val sung = thereminTimbre
             if (tab != NotesTab.THEREMIN || sung in evenness) return@launch
             theremin.evenness = Evenness.measure(hub.bank, sung, Span.middle(Timbres[sung])).also { evenness[sung] = it }
         }
     }
 
+    /** Uma brincadeira que virou nota ainda vai ser gravada, e a tela não espera por isso: até lá o canal fica com o som de antes. */
     private fun voice(channel: Int, id: String) {
+        if (!hub.bank.ready(id)) return
         if (voiced.put(channel, id) != id) hub.bank.assign(hub.engine, channel, if (Kit.byId(id) != null) Role.DRUMS else Role.MELODY, id)
     }
 

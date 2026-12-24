@@ -3,6 +3,12 @@ package app.ressoa.engine
 import app.ressoa.theory.Drum
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.util.Collections
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -183,7 +189,7 @@ class InstrumentsTest {
         Regex("0x([0-9a-f]{2})").findAll(File(cpp, "host/flac_de_teste.h").readText())
             .map { it.groupValues[1].toInt(16).toByte() }.toList().toByteArray()
     }
-    private val opened = mutableListOf<String>()
+    private val opened = Collections.synchronizedList(mutableListOf<String>())
 
     private fun zone(file: String, low: Int, high: Int, velLow: Int = 1, velHigh: Int = 127) =
         """{"file":"$file","root":${(low + high) / 2},"cents":0.0,"low":$low,"high":$high,"velLow":$velLow,"velHigh":$velHigh,
@@ -207,6 +213,35 @@ class InstrumentsTest {
         opened += path
         if ("absent" in path) throw IOException(path)
         (files[path] ?: flac).inputStream()
+    }
+
+    /** Uma fonte que para em [path], como um arquivo grande em um celular ocupado, até [open]. */
+    private inner class Slow(path: String) : SampleSource {
+        private val reached = CountDownLatch(1)
+        private val gate = CountDownLatch(1)
+        private val held = path
+
+        override fun open(path: String): InputStream {
+            if (path == held) {
+                reached.countDown()
+                check(gate.await(20, TimeUnit.SECONDS)) { "ninguém deixou $held abrir" }
+            }
+            return source.open(path)
+        }
+
+        /** Pede [work] em outra thread e volta com ela parada no arquivo. */
+        fun stuck(work: () -> Unit): Thread = thread { work() }.also { assertTrue(reached.await(20, TimeUnit.SECONDS), "$held não foi pedido") }
+
+        fun release() = gate.countDown()
+    }
+
+    /** Volta com [work] parado na fila de quem abre arquivos. */
+    private fun waiting(work: () -> Unit): Thread = thread { work() }.also {
+        val limit = System.nanoTime() + 20_000_000_000
+        while (it.state != Thread.State.WAITING) {
+            assertTrue(System.nanoTime() < limit, "não entrou na fila")
+            Thread.sleep(1)
+        }
     }
 
     @Test
@@ -247,6 +282,64 @@ class InstrumentsTest {
         val tooMuch = library.prepare(one, listOf(SampleNeed(53, 0.3f), SampleNeed(53, 0.9f), SampleNeed(60, 0.3f)))
         assertEquals(listOf("flute/a2.flac"), tooMuch.noRoom, "o que já estava aberto e foi pedido de novo fica")
         assertFalse(tooMuch.complete)
+    }
+
+    /** A tela monta o som ao trocar de timbre: se esperasse, o app travaria. */
+    @Test
+    fun `montar um instrumento nao espera outro abrir as gravacoes`() {
+        val slow = Slow("flute/a1.flac")
+        val library = SampleLibrary(slow)
+        val flute = library.instrument("flute")
+        val opening = slow.stuck { library.prepare(flute) }
+        val made = CompletableFuture.supplyAsync { listOf(library.instrument("flute"), library.kit("drums")) }
+        assertEquals(2, made.get(10, TimeUnit.SECONDS).size)
+        assertEquals(0, library.bytes)
+        slow.release()
+        opening.join()
+        assertEquals(4 * 1800, library.bytes)
+    }
+
+    @Test
+    fun `quem pede poucas gravacoes nao espera o fim de quem pede muitas`() {
+        val slow = Slow("flute/a1.flac")
+        val library = SampleLibrary(slow)
+        val many = library.instrument("flute")
+        val few = library.kit("drums")
+        opened.clear()
+        val first = slow.stuck { library.prepare(many) }
+        val second = waiting { library.prepare(few, listOf(SampleNeed(Drum.SNARE.midi, 1f))) }
+        slow.release()
+        listOf(first, second).forEach { it.join() }
+        assertEquals(listOf("flute/a1.flac", "drums/s.flac", "flute/a2.flac"), opened.take(3))
+        assertEquals(5 * 1800, library.bytes)
+    }
+
+    @Test
+    fun `quem desiste para no arquivo em que esta`() {
+        val library = SampleLibrary(source)
+        val flute = library.instrument("flute")
+        opened.clear()
+        library.prepare(flute) { opened.isEmpty() }
+        assertEquals(listOf("flute/a1.flac"), opened)
+        assertEquals(1800, library.bytes)
+        library.prepare(flute)
+        assertEquals(4 * 1800, library.bytes)
+        assertEquals(1, opened.count { it == "flute/a1.flac" }, "o que já estava aberto não se abre de novo")
+    }
+
+    @Test
+    fun `um pedido velho nao toma a memoria de um mais novo`() {
+        val slow = Slow("flute/a1.flac")
+        val library = SampleLibrary(slow, maxBytes = 2 * 1800)
+        val old = library.instrument("flute")
+        val new = library.instrument("flute")
+        var left = emptyList<String>()
+        val first = slow.stuck { left = library.prepare(old, listOf(SampleNeed(53, 0.3f), SampleNeed(60, 0.3f))).noRoom }
+        val second = waiting { library.prepare(new, listOf(SampleNeed(53, 0.9f))) }
+        slow.release()
+        listOf(first, second).forEach { it.join() }
+        assertEquals(listOf("flute/b1.flac"), left)
+        assertTrue(old.play(53f).any { it != 0f } && new.play(53f).any { it != 0f })
     }
 
     @Test

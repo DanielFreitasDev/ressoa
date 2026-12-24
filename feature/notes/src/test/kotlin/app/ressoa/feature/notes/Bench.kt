@@ -34,12 +34,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.assertTrue
 
-/** A área Notas montada com o motor de verdade e a saída muda. Com [recorded], os instrumentos gravados também soam. */
-internal class Bench(recorded: Boolean = false) {
+/** A área Notas montada com o motor de verdade e a saída muda. Com [recordings], os instrumentos gravados também soam. */
+internal class Bench(recordings: SampleSource? = null) {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     val scope = CoroutineScope(Dispatchers.Main + Job())
     val data = RessoaData(context, scope)
-    val hub = if (recorded) SoundHub(context, scope, SoundBank(samples), ::MuteOutput) else muteHub(context, scope)
+    val hub = if (recordings != null) SoundHub(context, scope, SoundBank(recordings), ::MuteOutput) else muteHub(context, scope)
     val deck = SongDeck(hub, scope, prepare = { hub.bank.prepare(it.song, it.transpose) }, sweetSpot = { 60.0 })
     val sounds = UserSounds(data.timbres, hub.bank)
     val state = NotesState(hub, deck, data, scope, sounds)
@@ -103,7 +103,7 @@ internal class Bench(recorded: Boolean = false) {
         NotesScreen(state, rememberNotesGlow(state), {}, onToCreate, onFactory, Modifier.fillMaxSize())
 }
 
-private val samples = SampleSource { File("../../samples/src/main/assets/samples/$it").inputStream().buffered() }
+internal val samples = SampleSource { File("../../samples/src/main/assets/samples/$it").inputStream().buffered() }
 
 internal fun lufs(raw: FloatArray): Float = LoudnessMeter().use { it.add(raw); it.read().integrated }
 

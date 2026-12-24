@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -368,7 +369,7 @@ class SongsState(
         val timbre = melodyTimbre(song)
         hub.warmUp()
         try {
-            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) }
+            withContext(Dispatchers.IO) { hub.bank.prepare(timbre) { isActive } }
             awaitCancellation()
         } finally {
             hub.coolDown()

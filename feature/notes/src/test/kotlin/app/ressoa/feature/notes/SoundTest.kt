@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class SoundTest {
     @Test
     fun `a fita soa com o volume da mao`() {
-        val bench = Bench(recorded = true)
+        val bench = Bench(samples)
         val state = bench.state
         state.enter()
         for (timbre in listOf("piano", "organ", "violin", "bass-808")) {

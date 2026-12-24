@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -222,7 +223,7 @@ class AppContainer(app: RessoaApp) {
         {
             withContext(Dispatchers.IO) {
                 userSounds.bring(it.song)
-                bank.prepare(it.song, it.transpose)
+                bank.prepare(it.song, it.transpose) { isActive }
             }
         },
         songShakeHz::value, SandPicture::cover,

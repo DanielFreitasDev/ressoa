@@ -3,6 +3,8 @@ package app.ressoa.engine
 import app.ressoa.theory.Drum
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -28,6 +30,11 @@ data class Prepared(val noRoom: List<String>, val broken: List<String>) {
  * Ler e abrir arquivos demora: chame fora da thread da interface.
  */
 class SampleLibrary(private val source: SampleSource, private val maxBytes: Long = ROOM) {
+    /** Um arquivo é aberto por vez, na ordem em que pediram: quem quer um instrumento pequeno não espera o fim de um grande. */
+    private val opening = ReentrantLock(true)
+
+    // A trava deste objeto cuida das listas e da conta da memória. Ninguém a segura enquanto lê ou abre um arquivo, porque a tela passa
+    // por ela ao trocar de timbre.
     private val instruments = mutableListOf<Instrument>()
     private var clock = 0L
 
@@ -38,7 +45,6 @@ class SampleLibrary(private val source: SampleSource, private val maxBytes: Long
             return occupied()
         }
 
-    @Synchronized
     fun instrument(id: String, settings: SampleSettings = SampleSettings(), shape: Int = 0): Instrument {
         val map = json.decodeFromString<InstrumentMap>(text("$id/map.json"))
         val zones = map.zones.map { z ->
@@ -53,7 +59,6 @@ class SampleLibrary(private val source: SampleSource, private val maxBytes: Long
     }
 
     /** Conjunto de gravações. As peças de [synth] entram no lugar das gravadas de mesmo número, ou se somam a elas. */
-    @Synchronized
     fun kit(
         id: String, synth: Map<Drum, SynthPiece> = emptyMap(), settings: SampleSettings = SampleSettings(), shape: Int = 0,
     ): Instrument {
@@ -81,43 +86,60 @@ class SampleLibrary(private val source: SampleSource, private val maxBytes: Long
     }
 
     /**
-     * Abre as gravações de [needs], ou todas se for nulo. Se faltar memória, saem as que ficaram mais tempo sem ser pedidas,
-     * de qualquer instrumento, e nunca as deste pedido.
+     * Abre as gravações de [needs], ou todas se for nulo. Se faltar memória, saem as que ficaram mais tempo sem ser pedidas, de qualquer
+     * instrumento, e nunca as deste pedido nem as de um mais novo. Quando [going] diz que ninguém mais espera por elas, para no arquivo
+     * em que está.
      */
-    @Synchronized
-    fun prepare(instrument: Instrument, needs: Collection<SampleNeed>? = null): Prepared {
-        settle()
-        clock++
+    fun prepare(instrument: Instrument, needs: Collection<SampleNeed>? = null, going: () -> Boolean = { true }): Prepared {
         val wanted = if (needs == null) instrument.zones else needs.toSet().flatMap { zonesFor(instrument, it) }.distinct()
-        wanted.forEach { it.usedAt = clock }
+        val asked = ask(wanted)
         val noRoom = mutableListOf<String>()
         val broken = mutableListOf<String>()
         for (zone in wanted) {
-            if (zone.loaded) continue
-            if (!makeRoom(zone.bytes)) {
-                noRoom += zone.path
-                continue
+            when (opening.withLock { if (going()) bring(instrument, zone, asked) else Arrival.USELESS }) {
+                Arrival.HERE -> Unit
+                Arrival.NO_ROOM -> noRoom += zone.path
+                Arrival.BROKEN -> broken += zone.path
+                Arrival.USELESS -> break
             }
-            val recording = open(zone.path)
-            if (recording == 0L) {
-                broken += zone.path
-                continue
-            }
+        }
+        return Prepared(noRoom, broken)
+    }
+
+    /** O número do pedido: quanto maior, mais novo. */
+    @Synchronized
+    private fun ask(wanted: List<Zone>): Long {
+        settle()
+        clock++
+        wanted.forEach { it.usedAt = clock }
+        return clock
+    }
+
+    private enum class Arrival { HERE, NO_ROOM, BROKEN, USELESS }
+
+    private fun bring(instrument: Instrument, zone: Zone, asked: Long): Arrival {
+        synchronized(this) {
+            if (zone.loaded) return Arrival.HERE
+            if (!makeRoom(zone.bytes, asked)) return Arrival.NO_ROOM
+        }
+        val recording = open(zone.path)
+        if (recording == 0L) return Arrival.BROKEN
+        synchronized(this) {
             val delivered = instrument.whileAlive(null) { NativeInstruments.putZone(it, instrument.zones.indexOf(zone), recording) }
             if (delivered == null) {  // aposentado no meio do caminho
                 NativeInstruments.dropRecording(recording)
-                break
+                return Arrival.USELESS
             }
             zone.loaded = delivered
-            if (!delivered) broken += zone.path
+            return if (delivered) Arrival.HERE else Arrival.BROKEN
         }
-        return Prepared(noRoom, broken)
     }
 
     /** Solta todas as gravações de um instrumento que continua valendo, mas não vai tocar tão cedo. */
     @Synchronized
     fun unload(instrument: Instrument) = instrument.zones.forEachIndexed { i, zone -> if (zone.loaded) take(instrument, i, zone) }
 
+    @Synchronized
     private fun keep(instrument: Instrument) = instrument.also { instruments += it }
 
     private fun text(path: String) = source.open(path).use { it.readBytes().decodeToString() }
@@ -141,9 +163,9 @@ class SampleLibrary(private val source: SampleSource, private val maxBytes: Long
 
     private fun outside(x: Int, low: Int, high: Int) = maxOf(low - x, x - high, 0)
 
-    private fun makeRoom(needed: Long): Boolean {
+    private fun makeRoom(needed: Long, asked: Long): Boolean {
         while (occupied() + needed > maxBytes) {
-            val (owner, zone) = instruments.flatMap { i -> i.zones.filter { it.loaded && it.usedAt < clock }.map { i to it } }
+            val (owner, zone) = instruments.flatMap { i -> i.zones.filter { it.loaded && it.usedAt < asked }.map { i to it } }
                 .minByOrNull { it.second.usedAt } ?: return false
             take(owner, owner.zones.indexOf(zone), zone)
         }

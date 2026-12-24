@@ -36,6 +36,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O volume mexido enquanto a música ia ao disco se perdia](docs/learning/bug-volume-perdido-ao-guardar.md): depois de suspender, confira de novo.
 - [Um toque no último quadro da troca de tela fechava o app](docs/learning/bug-toque-no-ultimo-quadro-da-troca.md): teste cada quadro da animação.
 - [Uma única música do catálogo fechava o app](docs/learning/bug-ceu-com-fio-demais.md): passe o catálogo inteiro por todo código que o lê.
+- [Trocar de timbre depressa travava o app](docs/learning/bug-tela-espera-as-gravacoes.md): não leia arquivo com uma trava que a tela usa.
 
 ## Som e música
 

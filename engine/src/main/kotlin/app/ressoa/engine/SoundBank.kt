@@ -71,21 +71,22 @@ class SoundBank(source: SampleSource, maxBytes: Long = SampleLibrary.ROOM) : Ins
 
     /**
      * Abre as gravações que [song] usa, já no tom de [transpose]. Enquanto uma falta, a mais próxima toca no lugar dela, então
-     * chame antes de tocar. Demora: fora da thread da interface.
+     * chame antes de tocar. Demora: fora da thread da interface. Com [going] falso, para no meio: quem pula de música em música só
+     * espera pela última.
      */
-    fun prepare(song: Song, transpose: Int = 0): Prepared {
+    fun prepare(song: Song, transpose: Int = 0, going: () -> Boolean = { true }): Prepared {
         val results = song.tracks.groupBy { it.timbre }.map { (timbre, tracks) ->
             val needs = tracks.flatMapTo(HashSet()) { track ->
                 val shift = if (track.role == Role.DRUMS) 0 else transpose
                 track.notes.map { SampleNeed(it.pitch + shift, it.velocity / 127f) }
             }
-            library.prepare(sound(timbre), needs)
+            library.prepare(sound(timbre), needs, going)
         }
         return Prepared(results.flatMap { it.noRoom }, results.flatMap { it.broken })
     }
 
     /** Abre todas as gravações de um instrumento, para tocar ao vivo. Demora: fora da thread da interface. */
-    fun prepare(id: String): Prepared = library.prepare(sound(id))
+    fun prepare(id: String, going: () -> Boolean = { true }): Prepared = library.prepare(sound(id), going = going)
 
     private fun build(id: String, toy: ToyNote?): Instrument {
         val shape = SoundShape.of(id)
