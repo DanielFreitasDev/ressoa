@@ -12,6 +12,7 @@ import app.ressoa.visual.EffectId
 import app.ressoa.visual.Effects
 import app.ressoa.visual.FlashGuard
 import app.ressoa.visual.GlEffect
+import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.gl.Gl
@@ -38,6 +39,12 @@ class NoteEffectsTest {
         private val grabber = FrameGrabber(gl, target)
 
         fun step(sound: SoundSource) = effect.draw(sound.next(STEP), settings, target.framebuffer)
+
+        /** Desenha sem som nenhum. */
+        fun hush(frames: Int) = repeat(frames) {
+            effect.draw(SoundFrame().apply { delta = 1f / FPS }, settings, target.framebuffer)
+        }
+
         fun image() = grabber.image()
 
         override fun close() {
@@ -216,6 +223,137 @@ class NoteEffectsTest {
         }
     }
 
+    @Test
+    fun `em pausa, Lissajous volta logo para a figura da abertura`() {
+        for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
+            stage.hush(FPS)
+            val opening = blocks(stage.image())
+            play(TestSongs.calm()).use { sound ->
+                repeat(5 * FPS) { stage.step(sound) }
+                val playing = apart(opening, blocks(stage.image()))
+                sound.act("pause", null)
+                repeat(2 * FPS) { stage.step(sound) }
+                val paused = apart(opening, blocks(stage.image()))
+                println("Lissajous $theme: longe da abertura %.2f com som e %.2f dois segundos depois da pausa".format(playing, paused))
+                assertTrue(paused < playing * 0.25f, "Lissajous $theme não volta para a abertura: $paused em pausa e $playing com som")
+            }
+        }
+    }
+
+    /** O estouro do drop já deixou o cordão mais ralo do que na estrofe. */
+    @Test
+    fun `no drop, o cordao de Lissajous e o mais cheio da musica`() {
+        for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "4")
+                val verse = colored(stage, sound, 7 * FPS)
+                sound.act("seek", "18")
+                repeat(FPS * 3 / 2) { stage.step(sound) }
+                val drop = colored(stage, sound, 7 * FPS)
+                println("Lissajous $theme: cor em $verse pontos na estrofe e em $drop no drop")
+                assertTrue(drop > verse * 1.2, "Lissajous $theme: $drop pontos com cor no drop e $verse na estrofe")
+            }
+        }
+    }
+
+    @Test
+    fun `no escuro, a corda que soa brilha mais do que as caladas`() {
+        Stage(EffectId.STRINGS, StageTheme.DARK, 360, 780).use { stage ->
+            play(TestSongs.calm()).use { sound ->
+                var ink = 0
+                var pale = 0
+                repeat(8 * FPS) {
+                    stage.step(sound)
+                    if (it < 2 * FPS || it % 15 != 0) return@repeat
+                    val image = stage.image()
+                    ink += image.count(::strong)
+                    pale += image.count { r, g, b -> maxOf(r, g, b) > 130 && maxOf(r, g, b) - minOf(r, g, b) < 30 }
+                }
+                println("Cordas DARK: cor em $ink pontos, areia clara sem cor em $pale")
+                assertTrue(pale < ink * 0.25, "Cordas no escuro: $pale pontos claros sem cor e $ink de cor")
+            }
+        }
+    }
+
+    /** O gabarito já ficou embaixo das notas por vários segundos, e voltava no meio da música. */
+    @Test
+    fun `o gabarito de Formas some no primeiro segundo de som e nao volta entre duas frases`() {
+        for (theme in StageTheme.entries) Stage(EffectId.SHAPES, theme, 360, 780).use { stage ->
+            stage.hush(FPS)
+            val rest = stage.image()
+            val sand = if (theme.isDark) 90..255 else 0..110
+            fun left(): Double {
+                val now = stage.image()
+                var drawn = 0
+                var kept = 0
+                for (y in 0 until rest.height) for (x in 0 until rest.width) {
+                    if (rest.getRGB(x, y) shr 8 and 0xFF !in sand) continue
+                    drawn++
+                    val c = now.getRGB(x, y)
+                    if (c shr 8 and 0xFF in sand && !strong(c shr 16 and 0xFF, c shr 8 and 0xFF, c and 0xFF)) kept++
+                }
+                return kept / drawn.toDouble()
+            }
+            play(phrases).use { sound ->
+                repeat(FPS * 5 / 4) { stage.step(sound) }
+                val first = left()
+                // A segunda frase começa em 3 s: este é o fim da pausa antes dela.
+                repeat(FPS * 27 / 16) { stage.step(sound) }
+                val between = left()
+                println("Formas $theme: sobra %.0f%% do gabarito com som e %.0f%% entre as frases".format(first * 100, between * 100))
+                assertTrue(first < 0.15, "Formas $theme: sobra ${first * 100}% do gabarito depois de 1 s de som")
+                assertTrue(between < 0.25, "Formas $theme: ${between * 100}% do gabarito entre duas frases")
+            }
+        }
+    }
+
+    @Test
+    fun `deitado, Fogos nao passa para baixo dos controles`() {
+        for (theme in StageTheme.entries) Stage(EffectId.FIREWORKS, theme, 780, 360).use { stage ->
+            floatArrayOf(0f, 0f, 390f, 360f).copyInto(stage.settings.focus)
+            floatArrayOf(390f, 0f, 780f, 360f).copyInto(stage.settings.covered[0])
+            stage.settings.coveredCount = 1
+            stage.hush(FPS)
+            val empty = stage.image()
+            play(TestSongs.electronic()).use { sound ->
+                sound.act("seek", "18")
+                var worst = 0
+                repeat(6 * FPS) {
+                    stage.step(sound)
+                    if (it % 6 != 0) return@repeat
+                    val image = stage.image()
+                    var grains = 0
+                    for (y in 0 until 360) for (x in 392 until 780) {
+                        if (abs((image.getRGB(x, y) shr 8 and 0xFF) - (empty.getRGB(x, y) shr 8 and 0xFF)) > 40) grains++
+                    }
+                    worst = maxOf(worst, grains)
+                }
+                println("Fogos $theme: no máximo $worst pontos de areia embaixo dos controles")
+                assertTrue(worst < 20, "Fogos $theme: $worst pontos de areia embaixo dos controles")
+            }
+        }
+    }
+
+    /** Duas frases de um segundo e meio, com um e meio de silêncio entre elas. */
+    private val phrases = Song(
+        id = "teste-frases",
+        title = "Frases",
+        lengthTicks = 12 * Song.PPQ,
+        tempos = listOf(TempoMark(0, 120.0)),
+        tracks = listOf(
+            Track(Role.MELODY, "synth-flute", listOf(0, 1, 2, 6, 7, 8).map { Note(it * Song.PPQ, Song.PPQ * 9 / 10, 67 + it, 100) }),
+        ),
+    )
+
+    /** Brilho médio em quadrados de 6 pontos: os grãos trocam de lugar entre si, e o desenho é o mesmo. */
+    private fun blocks(image: BufferedImage) = List(image.height / BLOCK * (image.width / BLOCK)) { i ->
+        val left = i % (image.width / BLOCK) * BLOCK
+        val top = i / (image.width / BLOCK) * BLOCK
+        (0 until BLOCK * BLOCK).sumOf { image.getRGB(left + it % BLOCK, top + it / BLOCK) shr 8 and 0xFF } / (BLOCK * BLOCK).toFloat()
+    }
+
+    private fun apart(a: List<Float>, b: List<Float>) = a.indices.sumOf { abs(a[it] - b[it]).toDouble() }.toFloat() / a.size
+
     private fun strong(r: Int, g: Int, b: Int) = maxOf(r, g, b) - minOf(r, g, b) > 45
 
     private fun colored(stage: Stage, sound: SoundSource, frames: Int): Int {
@@ -361,6 +499,7 @@ class NoteEffectsTest {
         private const val FPS = 60
         private const val STEP = 800
         private const val NOTE_FRAMES = 10
+        private const val BLOCK = 6
         private const val COLUMNS = 4
         private const val ROWS = 8
         private const val CELLS = COLUMNS * ROWS
