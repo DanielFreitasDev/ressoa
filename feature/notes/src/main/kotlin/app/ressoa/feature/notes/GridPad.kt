@@ -203,7 +203,9 @@ internal fun GridPad(state: NotesState, modifier: Modifier = Modifier) {
                         val ink = if (on > 0f) m.note(midi) else if (tonic) m.resting else m.wire
                         drawRoundRect(ink, at, body, corner, style = Stroke((if (tonic) 2.4.dp else 1.dp).toPx()))
                         val color = if (on > 0.3f) m.onNote else if (tonic) m.grain else m.resting
-                        drawText(names[i], color, at + Offset(7.dp.toPx(), body.height - names[i].size.height - 5.dp.toPx()))
+                        val word = at + Offset(7.dp.toPx(), body.height - names[i].size.height - 5.dp.toPx())
+                        // Acesa, a célula já cobre a areia com a cor da nota.
+                        if (on > 0.3f) drawText(names[i], color, word) else drawOverSand(names[i], color, m.plate, word)
                         if (midi in hints) {
                             val corner = at + Offset(body.width - 12.dp.toPx(), 12.dp.toPx())
                             drawCircle(if (on > 0.3f) m.onNote else m.note(midi), 4.5.dp.toPx(), corner)

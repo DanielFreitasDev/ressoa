@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -48,6 +49,7 @@ import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.stageFocus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Que altura fica em cada ponto do palco, da esquerda para a direita. */
 @Immutable
@@ -79,6 +81,7 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val style = RessoaType.tiny.upTo(16.dp)
+    val large = RessoaType.material.titleLarge.upTo(30.dp)
     val flats = state.scale.prefersFlats
     BoxWithConstraints(modifier.clipToBounds().stageFocus(LocalStage.current).stageTouch()) {
         val span = remember(state.scale, state.thereminTimbre, maxWidth) { Span.of(state.scale, Timbres[state.thereminTimbre], maxWidth) }
@@ -94,6 +97,9 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
                     .minOrNull() ?: size.width
                 val all = names.maxOfOrNull { it.size.width } ?: 0
                 val foot = (names.firstOrNull()?.size?.height ?: 0) + 8.dp.toPx()
+                val said = HashMap<Int, TextLayoutResult>()
+                val ring = 34.dp.toPx()
+                val gap = 6.dp.toPx()
                 onDrawBehind {
                     version
                     val snap = state.snap
@@ -112,11 +118,23 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
                         if (fits) drawText(names[i], if (tonic) m.grain else m.resting, Offset(left, top))
                     }
                     marks.values.forEach { at ->
-                        val color = m.note(span.pitch(at.x, size.width).toDouble())
+                        val pitch = span.pitch(at.x, size.width)
+                        val color = m.note(pitch.toDouble())
                         drawLine(color, Offset(at.x, 0f), Offset(at.x, size.height - foot), 3.dp.toPx())
                         // O anel cresce para fora do dedo, que esconde o que está embaixo dele.
-                        drawCircle(color, 34.dp.toPx(), at, style = Stroke(3.dp.toPx()))
-                        drawCircle(color.copy(alpha = 0.25f), 34.dp.toPx(), at)
+                        drawCircle(color, ring, at, style = Stroke(3.dp.toPx()))
+                        drawCircle(color.copy(alpha = 0.25f), ring, at)
+                        // O nome anda acima do anel, onde a mão não o cobre; no alto do palco, vai para o lado.
+                        val midi = pitch.roundToInt()
+                        val name = said.getOrPut(midi) { measurer.measure(noteName(Pitch.name(midi, english, flats)), large, maxLines = 1) }
+                        val above = at.y - ring - gap - name.size.height
+                        val right = at.x + ring + gap
+                        val place = when {
+                            above >= 0 -> Offset((at.x - name.size.width / 2f).coerceIn(0f, size.width - name.size.width), above)
+                            right + name.size.width <= size.width -> Offset(right, 0f)
+                            else -> Offset(at.x - ring - gap - name.size.width, 0f)
+                        }
+                        drawOverSand(name, m.grain, m.plate, place)
                     }
                 }
             },
