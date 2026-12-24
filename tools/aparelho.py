@@ -69,8 +69,10 @@ def espera(condicao, segundos: float, passo: float = 0.5) -> bool:
 
 
 def quedas() -> list[str]:
-    return [linha for linha in adb("logcat", "-d", "-b", "crash,main,system").splitlines()
-            if ("FATAL EXCEPTION" in linha or "ANR in " + APP in linha or "Fatal signal" in linha)]
+    """As quedas e os travamentos do app. A linha seguinte à do nome dele diz o erro. As ferramentas do Android também caem, e não contam."""
+    linhas = adb("logcat", "-d", "-b", "crash,main,system").splitlines()
+    marcas = (f"Process: {APP},", f">>> {APP} <<<", f"ANR in {APP}")
+    return [" / ".join(linhas[i:i + 2]) for i, linha in enumerate(linhas) if any(marca in linha for marca in marcas)]
 
 
 def memoria() -> dict[str, int]:
@@ -279,7 +281,8 @@ def tema(vezes: int = 6) -> None:
             vistas.append(claridade())
 
     trocando = som_puro(vezes * 1.5 + 1, troca)
-    print(f"  sem trocar: {parado[0]} cortes do emulador, silêncio de até {parado[1]:.0f} ms; trocando: {trocando[0]} e {trocando[1]:.0f} ms")
+    print(f"  sem trocar: {parado[0]} cortes do emulador, silêncio de até {parado[1]:.0f} ms; "
+          f"trocando: {trocando[0]} e {trocando[1]:.0f} ms")
     print("  claridade da tela depois de cada troca: " + ", ".join(f"{v:.0f}" for v in vistas))
     confere("a tela muda em até 1 s", min(vistas[1::2]) > max(vistas[0::2]) + 60)
     confere("o som não falha", trocando[1] <= max(parado[1], 10) and trocando[0] <= parado[0] + 1)
