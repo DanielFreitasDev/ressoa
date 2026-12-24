@@ -39,12 +39,15 @@ import app.ressoa.design.fittingNames
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.OutputParam
 import app.ressoa.playback.FileDeck
+import app.ressoa.playback.Layer
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.Role
+import app.ressoa.theory.skins.Skin
+import app.ressoa.theory.vary.Ornament
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
 import kotlin.math.log10
@@ -203,6 +206,25 @@ class PlayerTouchTest {
         openPlayer(PlayerPanel.SKIN)
         val parts = listOf("Camadas", "Andamento", "Junto", "Ficha").map(::shown)
         assertTrue(parts.all { it > 0.95f } || parts.any { it in 0.15f..0.9f }, "das abas aparece $parts")
+    }
+
+    @Test
+    fun `cada aba conta o que ficou mudado nela`() {
+        openPlayer(PlayerPanel.SKIN, "ea01-piano-na-janela")
+        fun said(tab: String) = compose.onNodeWithText(tab).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        val tabs = listOf("Ao vivo", "Roupagem", "Variar", "Camadas", "Andamento")
+        assertEquals(tabs.map { null }, tabs.map(::said))
+
+        compose.runOnIdle {
+            state.setLive(OutputParam.DJ_FILTER, -0.5f)
+            state.deck.setSkin(Skin.CHIPTUNE)
+            state.deck.setVariation(Variation(rhythm = RhythmChange.SAMBA, ornaments = setOf(Ornament.PASSING), seed = 7))
+            state.deck.setLayer(Layer.DRUMS, false)
+            state.deck.setSpeed(0.8)
+            state.deck.setTranspose(2)
+        }
+        waitFor("a variação") { state.deck.state.value.let { !it.loading && it.variation != null } }
+        assertEquals(listOf("1 mudança", Skin.CHIPTUNE.pt, "2 mudanças", "1 mudança", "2 mudanças"), tabs.map(::said))
     }
 
     @Test

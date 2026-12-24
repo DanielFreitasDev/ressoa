@@ -40,12 +40,14 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.TabMark
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
 import app.ressoa.design.stripScroll
+import app.ressoa.design.tabMark
 import app.ressoa.engine.OutputParam
 import app.ressoa.playback.DeckState
 import app.ressoa.playback.Layer
@@ -338,6 +340,28 @@ internal fun panelName(panel: PlayerPanel): String = stringResource(
         PlayerPanel.ABOUT -> R.string.panel_about
     },
 )
+
+/** O que a pessoa mudou em cada aba do tocador, que continua soando com ela fechada. */
+@Composable
+internal fun panelMark(state: SongsState, deck: DeckState, panel: PlayerPanel): TabMark? {
+    val transport = state.deck.transport.collectAsStateWithLifecycle()
+    // O transporte muda a cada compasso, e daqui as abas só querem quantos ajustes há.
+    val tempo by remember {
+        derivedStateOf { with(transport.value) { listOf(speed != 1.0, transpose != 0, loop != null).count { it } } }
+    }
+    val repeating by remember { derivedStateOf { transport.value.repeatBars > 0 } }
+    return when (panel) {
+        PlayerPanel.LIVE -> tabMark(state.liveChanges + if (repeating) 1 else 0)
+        PlayerPanel.SKIN -> deck.skin.takeIf { it != Skin.INSTRUMENTS }?.let { TabMark(1, if (Ressoa.english) it.en else it.pt) }
+        PlayerPanel.VARY -> tabMark(deck.variation?.changes ?: 0)
+        PlayerPanel.LAYERS -> tabMark(deck.song?.let { song -> deck.silent.count { it.isIn(song) } } ?: 0)
+        PlayerPanel.TEMPO -> tabMark(tempo)
+        PlayerPanel.ALONG, PlayerPanel.ABOUT -> null
+    }
+}
+
+private val Variation.changes: Int
+    get() = ornaments.size + listOf(rhythm != RhythmChange.KEEP, mode != ModeChange.KEEP).count { it }
 
 @Composable
 internal fun rhythmName(rhythm: RhythmChange): String = stringResource(

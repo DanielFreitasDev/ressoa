@@ -327,6 +327,9 @@ class SongsState(
     /** Grave e agudo em dB; o filtro vai de -1 a 1. */
     internal fun live(param: OutputParam): Float = live[param] ?: 0f
 
+    /** Quantos controles ao vivo estão fora do meio. */
+    internal val liveChanges: Int get() = LIVE.count { live(it) != 0f }
+
     internal fun setLive(param: OutputParam, value: Float) {
         live[param] = value
         hub.engine.setOutput(param, value)

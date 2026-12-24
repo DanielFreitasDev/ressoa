@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -237,6 +238,13 @@ class CreateUiTest {
         assertEquals(-12f, app.song.gain(Layer.MELODY), 0.1f)
         tap("Melodia")
         assertTrue(Layer.MELODY in app.deck.state.value.silent)
+
+        // Calada ou travada, a camada continua assim com a aba fechada, e a aba conta.
+        app.state.lock(Layer.MELODY, true)
+        app.state.lock(Layer.BASS, true)
+        settle()
+        val said = compose.onNodeWithText("Camadas").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertEquals("2 mudanças", said)
     }
 
     @Test

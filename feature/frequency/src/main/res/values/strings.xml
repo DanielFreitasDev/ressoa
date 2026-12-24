@@ -15,6 +15,11 @@
     <string name="freq_wave">Onda</string>
     <string name="freq_waves">Forma da onda</string>
     <string name="freq_mix">Misturar</string>
+    <plurals name="freq_mix_waves">
+        <item quantity="one">%1$d onda</item>
+        <item quantity="many">%1$d ondas</item>
+        <item quantity="other">%1$d ondas</item>
+    </plurals>
     <string name="freq_motion">Movimento</string>
     <string name="freq_toys">Brincadeiras</string>
     <string name="freq_leave_toy">Voltar à onda</string>

@@ -175,6 +175,17 @@ class SongsShots {
         shoot("andamento")
     }
 
+    /** O que muda o som não some da vista ao trocar de aba. */
+    @Test
+    fun `graos debaixo das abas em que algo mudou`() {
+        play(ELISE, 24.0, PlayerPanel.SKIN)
+        state.deck.setLayer(Layer.BASS, false)
+        state.deck.setSpeed(0.8)
+        state.deck.setTranspose(2)
+        dress { setVariation(Variation(rhythm = RhythmChange.SAMBA, ornaments = setOf(Ornament.PASSING), seed = 7)) }
+        shoot("abas-mudadas")
+    }
+
     @Test
     fun `tocar junto`() {
         play(ELISE, 24.0, PlayerPanel.ALONG)

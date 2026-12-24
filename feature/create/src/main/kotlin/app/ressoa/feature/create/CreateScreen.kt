@@ -80,6 +80,7 @@ import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.rememberTitleSize
+import app.ressoa.design.tabMark
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Layer
 import app.ressoa.sound.ui.DeckTape
@@ -163,6 +164,7 @@ fun CreateScreen(
                             stringResource(R.string.tab_compose), stringResource(R.string.tab_layers), stringResource(R.string.tab_library),
                         ),
                         state.panel.ordinal, { state.panel = CreatePanel.entries[it] }, { glow.value }, height = sizes.tabs,
+                        marks = listOf(null, tabMark(state.heldLayers())),
                     )
                     Panels(
                         state, glow, sizes, actions, Modifier.weight(1f, fill = false), onPickTimbre = { voice = it; picking = true },
@@ -403,6 +405,14 @@ private fun Transport(
         size = if (sizes.short && inLibrary) 56.dp else sizes.pads,
         key = if (inLibrary) maxOf(40.dp, (sizes.pads - 8.dp) / 2) else (sizes.pads - 8.dp) / 2,
     )
+}
+
+/** Camadas da música aberta que estão caladas ou travadas: Compor obedece às travas mesmo com a aba delas fechada. */
+@Composable
+private fun CreateState.heldLayers(): Int {
+    val deck by deck.state.collectAsStateWithLifecycle()
+    val song = song ?: return 0
+    return (deck.silent + locked).count { it.isIn(song) }
 }
 
 /** Sobrou alguma camada destravada para refazer, ou falta a melodia, que "Refazer" escreve de qualquer jeito. */

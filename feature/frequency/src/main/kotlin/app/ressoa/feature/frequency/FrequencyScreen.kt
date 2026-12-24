@@ -60,6 +60,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -83,6 +84,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
+import app.ressoa.design.TabMark
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.plateScroll
 import app.ressoa.playback.RouteHint
@@ -175,6 +177,20 @@ private fun Controls(
     }
 }
 
+/** Uma segunda onda ou um movimento continua soando com a aba fechada, e o número grande só mostra uma altura. */
+@Composable
+private fun tabMarks(state: FrequencyState): List<TabMark?> {
+    // Com uma brincadeira no lugar delas, as ondas e os movimentos esperam calados.
+    if (state.toy != null) return emptyList()
+    val waves = state.tone.voices.size
+    val motions = MotionKind.entries.filter { state.tone.motion.has(it) }.map { motionName(it) }
+    return listOf(
+        null,
+        if (waves > 1) TabMark(waves, pluralStringResource(R.plurals.freq_mix_waves, waves, waves)) else null,
+        if (motions.isNotEmpty()) TabMark(motions.size, motions.joinToString()) else null,
+    )
+}
+
 /** Altura que se ouve agora, quando o som anda sozinho; nula com o som parado em uma frequência ou logo depois de um ajuste. */
 @Composable
 private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Double? {
@@ -264,7 +280,9 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
         stringResource(R.string.freq_toys),
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        PlateTabs(tabs, state.panel.ordinal, { state.panel = Panel.entries[it] }, { accent.value }, height = sizes.tabs)
+        PlateTabs(
+            tabs, state.panel.ordinal, { state.panel = Panel.entries[it] }, { accent.value }, height = sizes.tabs, marks = tabMarks(state),
+        )
         AnimatedContent(
             state.panel,
             Modifier.fillMaxWidth().height(sizes.strip),

@@ -15,6 +15,10 @@
     <string name="freq_wave">Wave</string>
     <string name="freq_waves">Wave shape</string>
     <string name="freq_mix">Mix</string>
+    <plurals name="freq_mix_waves">
+        <item quantity="one">%1$d wave</item>
+        <item quantity="other">%1$d waves</item>
+    </plurals>
     <string name="freq_motion">Motion</string>
     <string name="freq_toys">Toy sounds</string>
     <string name="freq_leave_toy">Back to the wave</string>

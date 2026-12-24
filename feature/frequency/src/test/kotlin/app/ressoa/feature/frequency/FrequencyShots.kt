@@ -78,6 +78,12 @@ class FrequencyShots {
     )
 
     @Test
+    fun `graos debaixo das abas com algo ligado`() = shoot(
+        "abas-ligadas",
+        state = state().apply { repeat(2) { addVoice() }; tapMotion(MotionKind.VIBRATO); play() },
+    )
+
+    @Test
     fun `varredura com os ajustes ao lado do botao`() = shoot(
         "movimento", Look.main + Look.ENGLISH, state().apply { panel = Panel.MOTION; tapMotion(MotionKind.SWEEP) },
     )

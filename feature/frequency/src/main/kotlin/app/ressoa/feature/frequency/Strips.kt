@@ -121,10 +121,7 @@ internal fun MixStrip(state: FrequencyState, accent: State<Color>) {
 internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
     val m = Ressoa.material
     val group = stringResource(R.string.freq_motion)
-    val names = listOf(
-        stringResource(R.string.motion_sweep), stringResource(R.string.motion_pulse),
-        stringResource(R.string.motion_vibrato), stringResource(R.string.motion_swing),
-    )
+    val names = MotionKind.entries.map { motionName(it) }
     Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
         MotionKind.entries.forEach { kind ->
             val on = state.toy == null && state.tone.motion.has(kind)
@@ -137,6 +134,16 @@ internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
         }
     }
 }
+
+@Composable
+internal fun motionName(kind: MotionKind): String = stringResource(
+    when (kind) {
+        MotionKind.SWEEP -> R.string.motion_sweep
+        MotionKind.PULSE -> R.string.motion_pulse
+        MotionKind.VIBRATO -> R.string.motion_vibrato
+        MotionKind.SWING -> R.string.motion_swing
+    },
+)
 
 /** A curva do movimento no tempo, com a velocidade e a força que estão valendo. */
 @Composable

@@ -147,6 +147,7 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
             if (!(sizes.short && tall)) SongTape(state, deck, glow)
             PlateTabs(
                 panels.map { panelName(it) }, panels.indexOf(panel), { state.panel = panels[it] }, { glow.value }, height = sizes.tabs,
+                marks = panels.map { panelMark(state, deck, it) },
             )
             val height by animateDpAsState(
                 if (tall) sizes.strip * 2.2f else sizes.strip, spring(dampingRatio = 0.86f, stiffness = 500f), label = "faixa",

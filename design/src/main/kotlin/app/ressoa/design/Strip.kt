@@ -3,6 +3,7 @@ package app.ressoa.design
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -22,6 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -35,12 +37,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -81,9 +86,19 @@ fun Modifier.stripScroll(strip: StripScroll): Modifier = sideEdges(strip.state).
 /** Diz à faixa onde fica a casa [key], a mesma chave que ela recebe como escolhida. */
 fun Modifier.stripPlace(strip: StripScroll, key: Any): Modifier = onGloballyPositioned { strip.place(key, it.boundsInParent()) }
 
+/** O que continua valendo com a aba fechada: [count] grãos pousam debaixo do nome dela, e o leitor de tela diz [spoken]. */
+@Immutable
+data class TabMark(val count: Int, val spoken: String)
+
+/** A marca de uma aba em que a pessoa mudou [count] coisas, ou nula se ela está como veio. */
+@Composable
+fun tabMark(count: Int): TabMark? =
+    if (count > 0) TabMark(count, pluralStringResource(R.plurals.tab_changes, count, count)) else null
+
 /**
  * Abas gravadas na placa: só palavras, com um risco embaixo da escolhida que corre de uma para outra. Quando não cabem, as letras se
- * estreitam; se ainda assim faltar lugar, a fileira rola e some na beirada da placa, a [margin] do texto.
+ * estreitam; se ainda assim faltar lugar, a fileira rola e some na beirada da placa, a [margin] do texto. Em [marks], na ordem das abas,
+ * vai o que cada uma tem ligado: sem isso, o que muda o som sumiria da vista ao trocar de aba.
  */
 @Composable
 fun PlateTabs(
@@ -94,6 +109,7 @@ fun PlateTabs(
     modifier: Modifier = Modifier,
     height: Dp = 40.dp,
     margin: Dp = 20.dp,
+    marks: List<TabMark?> = emptyList(),
 ) {
     val m = Ressoa.material
     val bounds = remember(labels.size) { mutableStateListOf<Rect>().apply { repeat(labels.size) { add(Rect.Zero) } } }
@@ -127,6 +143,9 @@ fun PlateTabs(
         ) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
+                val mark = marks.getOrNull(i)
+                // Na aba aberta o risco ocupa a linha, e o que está ligado já se vê: os grãos pousam quando ele sai.
+                val landed by animateFloatAsState(if (on || mark == null) 0f else 1f, tween(if (on) 90 else 260), label = "grãos")
                 Box(
                     Modifier
                         .padding(end = if (i == labels.lastIndex) 0.dp else fit.gap.dp)
@@ -134,6 +153,8 @@ fun PlateTabs(
                         .stripPlace(strip, i)
                         .onGloballyPositioned { bounds[i] = it.boundsInParent() }
                         .selectable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(i) }
+                        .semantics { if (mark != null) stateDescription = mark.spoken }
+                        .drawBehind { if (mark != null && landed > 0f) restingGrains(mark.count, landed, accent()) }
                         .padding(horizontal = TAB_SIDE),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -143,6 +164,18 @@ fun PlateTabs(
         }
     }
 }
+
+/** Grãos pousados na linha das abas. Com [landed] menor que 1, ainda caem. */
+private fun DrawScope.restingGrains(count: Int, landed: Float, color: Color) {
+    val radius = 2.dp.toPx()
+    val step = 7.dp.toPx()
+    val shown = minOf(count, MOST_GRAINS)
+    val y = size.height - 2.dp.toPx() - radius - 6.dp.toPx() * (1 - landed)
+    repeat(shown) { drawCircle(color, radius, Offset(center.x + (it - (shown - 1) / 2f) * step, y), alpha = landed) }
+}
+
+/** Mais que isto passaria da largura do nome mais curto. */
+private const val MOST_GRAINS = 5
 
 private val TAB_SIDE = 4.dp
 private val TAB_GAP = 7.dp

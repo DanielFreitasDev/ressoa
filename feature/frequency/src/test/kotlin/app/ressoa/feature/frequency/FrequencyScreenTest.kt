@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -37,6 +38,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
+import app.ressoa.engine.toys.Toys
 import app.ressoa.shots.muteHub
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +52,7 @@ import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** O que a pessoa faz com o dedo, e que girar o celular ou dividir a tela não pode apagar. */
@@ -288,6 +291,27 @@ class FrequencyScreenTest {
         )).assert(hasClickAction())
         // Antes, a letra desenhada na tecla era um segundo elemento, sem função e sem nome de verdade.
         for (letters in listOf("+1", "+10", "−1")) compose.onAllNodesWithText(letters).assertCountEquals(0)
+    }
+
+    /** O número grande só mostra uma altura: sem o aviso, a pessoa escolhe 60 Hz e não entende por que ouve outra coisa. */
+    @Test
+    fun `a aba fechada conta que ha outra onda ou um movimento ligado`() {
+        fun said(tab: String) = compose.onNodeWithText(tab).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertNull(said("Misturar"))
+        assertNull(said("Movimento"))
+
+        compose.runOnIdle {
+            state.addVoice()
+            state.tapMotion(MotionKind.PULSE)
+            state.tapMotion(MotionKind.VIBRATO)
+        }
+        assertEquals("2 ondas", said("Misturar"))
+        assertEquals("Pulsação, Vibrato", said("Movimento"))
+
+        // A brincadeira toca no lugar das ondas: enquanto isso, nada do que elas têm se ouve.
+        compose.runOnIdle { state.play(Toys["passarinho"]!!) }
+        assertNull(said("Misturar"))
+        assertNull(said("Movimento"))
     }
 
     private companion object {

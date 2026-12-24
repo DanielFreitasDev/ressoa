@@ -469,3 +469,8 @@ uma instala por cima da outra sem apagar nada.
 Cada mudança de tela regravava centenas de capturas, e as versões antigas somavam mais de 200 MB em um clone. Antes da primeira publicação,
 o histórico foi reescrito: cada pasta de capturas e as imagens do README entram uma vez, no commit em que chegaram ao que são. Os commits de
 código seguem um a um, com data e texto. O pedido original, `PROMPT.md`, também ficou de fora, porque tem dados pessoais.
+
+## D109. A aba mostra o que ficou ligado nela
+Uma segunda onda ou um vibrato continuam soando quando a pessoa troca de aba, e voltam quando o app reabre. O número grande dizia 60 Hz, e
+nada explicava por que se ouvia outra coisa. Agora um grão por mudança pousa na linha, embaixo do nome da aba, e o leitor de tela diz o que
+é ("2 ondas", "Vibrato"). Vale também para as abas do tocador de Músicas e de Criar.
