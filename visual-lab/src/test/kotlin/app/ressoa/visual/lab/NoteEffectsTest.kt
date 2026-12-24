@@ -479,6 +479,47 @@ class NoteEffectsTest {
         return if (all == 0) 0.0 else lost.toDouble() / all
     }
 
+    /** Quando o palco cresce, uma flor pode ficar inteira fora dele. Ela tingia a ponta do monte de verde-limão. */
+    @Test
+    fun `quando o palco cresce, a ponta do monte de Fogos fica da cor do resto`() {
+        for (theme in StageTheme.entries) Stage(EffectId.FIREWORKS, theme, 360, 780).use { stage ->
+            floatArrayOf(0f, 77f, 360f, 275f).copyInto(stage.settings.focus)
+            floatArrayOf(0f, 275f, 360f, 780f).copyInto(stage.settings.covered[0])
+            stage.settings.coveredCount = 1
+            // Flores pequenas, lado a lado na ponta direita. No palco largo e baixo, ela fica além da beira da tela cheia.
+            val chord = listOf(65, 77, 89, 70, 82, 94)
+            val notes = List(48) { Note(it / 6 * Song.PPQ, Song.PPQ / 8, chord[it % 6], 40) }
+            play(song("teste-pontas", Role.HARMONY, notes)).use { sound ->
+                repeat(5 * FPS / 2) { stage.step(sound) }
+                stage.settings.focus.fill(0f)
+                stage.settings.coveredCount = 0
+                var worst = 0f
+                repeat(5 * FPS / 2) {
+                    stage.step(sound)
+                    if (it % 6 != 0) return@repeat
+                    val image = stage.image()
+                    val tip = mean(image.getSubimage(360 - 6, 780 - 9, 6, 9))
+                    val beside = mean(image.getSubimage(360 - 36, 780 - 9, 24, 9))
+                    worst = maxOf(worst, tip.indices.maxOf { c -> abs(tip[c] - beside[c]) })
+                }
+                println("Fogos $theme: a ponta do monte fica no máximo %.0f tons longe do trecho ao lado".format(worst))
+                assertTrue(worst < 40, "Fogos $theme: a ponta do monte fica $worst tons longe do trecho ao lado")
+            }
+        }
+    }
+
+    /** A cor média, em tons de vermelho, verde e azul. */
+    private fun mean(image: BufferedImage): FloatArray {
+        val sum = FloatArray(3)
+        image.count { r, g, b ->
+            sum[0] += r.toFloat()
+            sum[1] += g.toFloat()
+            sum[2] += b.toFloat()
+            true
+        }
+        return FloatArray(3) { sum[it] / (image.width * image.height) }
+    }
+
     @Test
     fun `por mais forte que soe, a figura de Lissajous cabe na area livre`() {
         for (theme in StageTheme.entries) Stage(EffectId.LISSAJOUS, theme, 360, 780).use { stage ->

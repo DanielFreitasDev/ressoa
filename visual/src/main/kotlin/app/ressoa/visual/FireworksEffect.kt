@@ -867,14 +867,17 @@ class FireworksEffect : GlEffect {
         for (b in bursts) {
             if (b.kind == Kind.NONE || b.stop < 1f || b.age < 0.35f * b.life) continue
             val wide = b.reach * if (b.kind == Kind.MINE) 0.75f else 1f
+            // Quando o palco muda de tamanho, uma flor pode ficar inteira fora dele: nada dela cai no monte.
+            if (b.x + wide < left || b.x - wide > right) continue
             val from = ((b.x - wide - left) / step).toInt().coerceIn(0, COLUMNS - 1)
             val to = ((b.x + wide - left) / step).toInt().coerceIn(0, COLUMNS - 1)
             val gain = b.grains * 1.1e-6f * dt / wide
             for (i in from..to) {
                 val d = (left + i * step - b.x) / wide
-                dune[i] += gain * (1f - d * d) * taper(i / (COLUMNS - 1f))
+                val near = max(0f, 1f - d * d)
+                dune[i] += gain * near * taper(i / (COLUMNS - 1f))
                 val c = i * STAINS / COLUMNS * 4
-                val k = keep * (1f - d * d) * 0.10f * b.tinted
+                val k = keep * near * 0.10f * b.tinted
                 stain[c] += (b.tint.r - stain[c]) * k
                 stain[c + 1] += (b.tint.g - stain[c + 1]) * k
                 stain[c + 2] += (b.tint.b - stain[c + 2]) * k
