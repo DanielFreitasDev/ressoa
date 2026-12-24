@@ -17,7 +17,7 @@
     <string name="track_alone">Only %1$s</string>
     <string name="track_silent">Mute %1$s</string>
     <string name="track_name">Track name</string>
-    <string name="track_name_ok">Keep name</string>
+    <string name="track_name_ok">Save name</string>
     <string name="track_rename">Rename</string>
     <string name="track_remove">Delete track</string>
     <string name="sheet_up">Previous page</string>

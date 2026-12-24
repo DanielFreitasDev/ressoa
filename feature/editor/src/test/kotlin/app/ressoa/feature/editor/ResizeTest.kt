@@ -170,7 +170,7 @@ class ResizeTest {
             resize(next)
             compose.onNode(hasSetTextAction() and hasText("Mão direita")).assertExists("sumiu em $next")
         }
-        compose.onNodeWithContentDescription("Guardar nome").performClick()
+        compose.onNodeWithContentDescription("Salvar nome").performClick()
         compose.waitForIdle()
         assertEquals("Mão direita", state.current?.name)
     }

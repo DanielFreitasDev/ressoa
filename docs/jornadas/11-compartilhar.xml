@@ -19,10 +19,10 @@
        Verifique se o compartilhamento do Android abriu com um arquivo de áudio
      </action>
      <action>
-       Volte para o app, escolha "MIDI" e toque em "Guardar"
+       Volte para o app, escolha "MIDI" e toque em "Salvar"
      </action>
      <action>
-       Verifique se o app diz onde guardou o arquivo
+       Verifique se o app diz onde salvou o arquivo
      </action>
    </actions>
 </journey>

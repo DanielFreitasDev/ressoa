@@ -209,7 +209,7 @@ segundos: um anel enche em cada canto enquanto segura.
 
 Tela própria, com o nome da caixinha no alto e cinco abas: Ponto (varredura com a curva de tremor desenhada como relevo de areia),
 Treme-caixa, Proteção (a curva do volume por cima do relevo), Sincronia (clarão e palma, com um `Fader`, e o teste só de ouvido) e
-Guardadas. O aviso de proteção aparece na cor `warning`, com texto. Em uma tira saem o relevo e o desenho; medindo, "É aqui!" fica ao
+Salvas. O aviso de proteção aparece na cor `warning`, com texto. Em uma tira saem o relevo e o desenho; medindo, "É aqui!" fica ao
 lado do disco.
 
 ### Ajustes

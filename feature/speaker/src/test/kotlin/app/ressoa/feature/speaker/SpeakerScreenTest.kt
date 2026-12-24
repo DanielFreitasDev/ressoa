@@ -87,7 +87,7 @@ class SpeakerScreenTest {
         assertFalse(rig.sensor.listening)
         rig.waitFor("o ponto ser guardado") { rig.state.here.value?.shakeHz != null }
         settle()
-        compose.onNodeWithText("Guardado: o ponto é onde você sentiu.").assertExists()
+        compose.onNodeWithText("Salvo: o ponto é onde você sentiu.").assertExists()
     }
 
     @Test
@@ -117,7 +117,7 @@ class SpeakerScreenTest {
 
     @Test
     fun `esquece uma guardada e desfaz`() {
-        press("Guardadas")
+        press("Salvas")
         compose.onNode(hasText("A da cozinha") and hasClickAction()).performClick()
         settle()
         press("Esquecer")

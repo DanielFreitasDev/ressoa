@@ -12,11 +12,11 @@
     <string name="settings_protect">Proteger a caixinha</string>
     <string name="settings_protect_detail">Baixa o volume do grave que ela não alcança</string>
     <string name="settings_speakers">Caixinhas</string>
-    <string name="settings_no_speakers">Nenhuma guardada ainda</string>
+    <string name="settings_no_speakers">Nenhuma salva ainda</string>
     <plurals name="settings_speakers_saved">
-        <item quantity="one">%1$d guardada</item>
-        <item quantity="many">%1$d guardadas</item>
-        <item quantity="other">%1$d guardadas</item>
+        <item quantity="one">%1$d salva</item>
+        <item quantity="many">%1$d salvas</item>
+        <item quantity="other">%1$d salvas</item>
     </plurals>
     <string name="settings_kids_volume">Volume máximo do Brincar</string>
     <string name="settings_kids_exit">Para sair de Brincar, segure os dois cantos de cima por 2 segundos.</string>

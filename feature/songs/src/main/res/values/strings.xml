@@ -43,7 +43,7 @@
     <string name="vary_passing">Passagem</string>
     <string name="vary_neighbor">Bordadura</string>
     <string name="vary_arpeggio">Dedilhado</string>
-    <string name="vary_keep">Guardar</string>
+    <string name="vary_keep">Salvar</string>
     <string name="vary_kept">Em Minhas músicas</string>
     <string name="vary_plain">variação</string>
     <string name="vary_name">%1$s (%2$s)</string>
@@ -88,7 +88,7 @@
         <item quantity="other">O som para em %1$d minutos. Toque para mudar.</item>
     </plurals>
     <string name="shelf_phone">Do meu celular</string>
-    <string name="phone_empty">Músicas guardadas no celular tocam aqui com os efeitos e com o grave da sua caixinha.</string>
+    <string name="phone_empty">Músicas salvas no celular tocam aqui com os efeitos e com o grave da sua caixinha.</string>
     <string name="phone_choose">Escolher arquivos</string>
     <string name="phone_remove">Tirar %1$s da lista</string>
     <string name="phone_failed">Este arquivo não abriu</string>

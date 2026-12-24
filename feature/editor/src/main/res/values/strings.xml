@@ -17,7 +17,7 @@
     <string name="track_alone">Só %1$s</string>
     <string name="track_silent">Calar %1$s</string>
     <string name="track_name">Nome da faixa</string>
-    <string name="track_name_ok">Guardar nome</string>
+    <string name="track_name_ok">Salvar nome</string>
     <string name="track_rename">Renomear</string>
     <string name="track_remove">Apagar faixa</string>
     <string name="sheet_up">Página anterior</string>

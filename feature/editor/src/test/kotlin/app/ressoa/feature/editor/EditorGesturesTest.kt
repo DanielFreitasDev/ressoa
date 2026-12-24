@@ -462,7 +462,7 @@ class EditorGesturesTest {
         assertEquals("Baixo saltitante", soundOf(state.track))
         pressIcon("Renomear")
         compose.onNode(hasSetTextAction()).performTextReplacement("Grave da casa")
-        pressIcon("Guardar nome")
+        pressIcon("Salvar nome")
         assertEquals("Grave da casa", state.current?.name)
         val sound = bench.song.tracks[state.track].sound
         for (name in listOf("Volume", "Lado")) {
@@ -507,7 +507,7 @@ class EditorGesturesTest {
         compose.onAllNodesWithText("Violin, the rose").onLast().performClick()
         compose.waitForIdle()
         pressIcon("Rename")
-        pressIcon("Keep name")
+        pressIcon("Save name")
         assertEquals(before, bench.song)
     }
 

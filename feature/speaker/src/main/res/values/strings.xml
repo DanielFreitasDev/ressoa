@@ -12,7 +12,7 @@
     <string name="tab_shake">Treme-caixa</string>
     <string name="tab_guard">Proteção</string>
     <string name="tab_sync">Sincronia</string>
-    <string name="tab_saved">Guardadas</string>
+    <string name="tab_saved">Salvas</string>
 
     <string name="reach_announced">Alcança até %1$s Hz, diz o fabricante</string>
     <string name="reach_measured">Alcança até uns %1$s Hz, pela medida</string>
@@ -38,10 +38,10 @@
     <string name="spot_again">Medir de novo</string>
     <string name="spot_stop">Parar de procurar</string>
     <string name="spot_saved">É aqui que ela treme mais. Para medir de novo, toque no disco.</string>
-    <string name="spot_found">Achei: é aqui que ela treme mais. Já está guardado.</string>
-    <string name="spot_found_far">Achei e guardei. Neste agudo o celular sente menos, então confira com a mão.</string>
-    <string name="spot_found_bumped">Achei e guardei, mas o celular se mexeu. Se tiver dúvida, meça de novo.</string>
-    <string name="spot_by_hand">Guardado: o ponto é onde você sentiu.</string>
+    <string name="spot_found">Achei: é aqui que ela treme mais. Já está salvo.</string>
+    <string name="spot_found_far">Achei e salvei. Neste agudo o celular sente menos, então confira com a mão.</string>
+    <string name="spot_found_bumped">Achei e salvei, mas o celular se mexeu. Se tiver dúvida, meça de novo.</string>
+    <string name="spot_by_hand">Salvo: o ponto é onde você sentiu.</string>
     <string name="spot_weak">Quase não senti tremor. Aumente o volume e deixe o celular deitado em cima dela.</string>
     <string name="spot_moved">O celular se mexeu demais. Apoie de novo e toque no disco.</string>
     <string name="spot_disagree">As duas passadas deram pontos diferentes. Apoie bem o celular e tente de novo.</string>
@@ -54,7 +54,7 @@
     <string name="shake_on_spot">No ponto dela</string>
     <string name="shake_no_spot">Ponto ainda não achado</string>
     <string name="shake_back">Voltar</string>
-    <string name="shake_keep">Guardar</string>
+    <string name="shake_keep">Salvar</string>
     <string name="shake_less">Menos %1$s hertz</string>
     <string name="shake_more">Mais %1$s hertz</string>
     <string name="shake_guarded">A proteção baixa o volume aqui</string>
@@ -95,7 +95,7 @@
     </plurals>
     <string name="sync_blind_failed">Os toques ficaram espalhados. Escute umas palmas antes e tente de novo.</string>
 
-    <string name="saved_none">Nenhuma guardada ainda. Ache o ponto de uma caixinha e ela aparece aqui.</string>
+    <string name="saved_none">Nenhuma salva ainda. Ache o ponto de uma caixinha e ela aparece aqui.</string>
     <string name="saved_forgotten">%1$s foi esquecida</string>
     <string name="saved_undo">Desfazer</string>
     <string name="saved_name">Nome da caixinha</string>
