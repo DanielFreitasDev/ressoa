@@ -124,7 +124,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         if (interval > 0 && !now.changing) settings.quality = governor.frame(now.to, interval, data.period())
         val request = controller.request
         if (rest.takes(request, delta)) request.applyTo(settings, glide)
-        glide.follow(settings.focus, request.place, delta, jump = request.reduced)
+        glide.follow(settings, request.place, delta, width, height)
         probe.still = request.still
         sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz

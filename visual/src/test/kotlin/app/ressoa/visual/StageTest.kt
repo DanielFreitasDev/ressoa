@@ -110,21 +110,42 @@ class StageTest {
         assertFalse(rest.settled("gaveta fechada"))
     }
 
-    private fun StageGlide.aimAt(vararg place: Float) = place.copyInto(aim)
+    /** Um palco em pé a 120 quadros por segundo, com o que a tela aberta pede a ele. */
+    private class Glide(private val width: Int = 1440, private val height: Int = 3120) {
+        private val glide = StageGlide()
+        val settings = StageSettings()
+        val aim get() = glide.aim
+        val focus get() = settings.focus
+        val covered get() = settings.covered.take(settings.coveredCount).map { it.toList() }
+
+        /** Onde começa o que cobre a largura toda embaixo. Sem nada ali, é a borda da tela. */
+        val panel get() = covered.filter { it[0] <= 0f && it[2] >= 1440f && it[3] >= 3120f }.minOfOrNull { it[1] } ?: 3120f
+
+        fun aimAt(vararg free: Float) = free.copyInto(aim)
+
+        fun ask(vararg texts: Pair<String, List<Float>>) {
+            glide.uncover()
+            for ((key, a) in texts) glide.cover(key, a[0], a[1], a[2], a[3])
+        }
+
+        fun follow(place: String, frames: Int = 1) = repeat(frames) { glide.follow(settings, place, 1f / 120f, width, height) }
+
+        fun forget() = glide.forget()
+    }
 
     /** Em tela cheia a figura inteira pulava para o meio, de um quadro para o outro. */
     @Test
     fun `quando a tela troca de area, o desenho desliza ate a nova`() {
-        val glide = StageGlide()
-        val focus = FloatArray(4)
+        val glide = Glide()
+        val focus = glide.focus
         glide.aimAt(0f, 285f, 1440f, 1540f)
-        glide.follow(focus, "Frequência", 1f / 120f, jump = false)
+        glide.follow("Frequência")
         assertContentEquals(glide.aim, focus, "a primeira área vale na hora")
 
         glide.aimAt(0f, 0f, 1440f, 3120f)
         val path = arrayListOf(focus[3])
         repeat(120) {
-            glide.follow(focus, "tela cheia", 1f / 120f, jump = false)
+            glide.follow("tela cheia")
             path += focus[3]
         }
         val steps = path.zipWithNext { a, b -> b - a }
@@ -137,11 +158,11 @@ class StageTest {
 
     @Test
     fun `mudar de ideia no meio do caminho nao da um tranco`() {
-        val glide = StageGlide()
-        val focus = FloatArray(4)
+        val glide = Glide()
+        val focus = glide.focus
         fun go(place: String, bottom: Float, frames: Int) = (1..frames).map {
             glide.aimAt(0f, 0f, 1440f, bottom)
-            glide.follow(focus, place, 1f / 120f, jump = false)
+            glide.follow(place)
             focus[3]
         }
         val path = go("área", 1500f, 1) + go("tela cheia", 3000f, 12) + go("área", 1500f, 120)
@@ -153,20 +174,126 @@ class StageTest {
 
     @Test
     fun `com a gaveta o desenho anda colado, e sem animacoes ele nao atravessa a tela`() {
-        val glide = StageGlide()
-        val focus = FloatArray(4)
+        val glide = Glide()
+        glide.ask("painel" to PANEL)
         for (bottom in 1500 downTo 900 step 60) {
             glide.aimAt(0f, 285f, 1440f, bottom.toFloat())
-            glide.follow(focus, "Frequência", 1f / 120f, jump = false)
-            assertContentEquals(glide.aim, focus)
+            glide.follow("Frequência")
+            assertContentEquals(glide.aim, glide.focus)
+            assertEquals(1540f, glide.panel)
         }
+        glide.settings.reduced = true
         glide.aimAt(0f, 0f, 1440f, 3120f)
-        glide.follow(focus, "tela cheia", 1f / 120f, jump = true)
-        assertContentEquals(glide.aim, focus, "com efeitos reduzidos")
+        glide.ask()
+        glide.follow("tela cheia")
+        assertContentEquals(glide.aim, glide.focus, "com efeitos reduzidos")
+        assertEquals(emptyList(), glide.covered)
+        glide.settings.reduced = false
         glide.forget()
         glide.aimAt(0f, 285f, 1440f, 1500f)
-        glide.follow(focus, "Notas", 1f / 120f, jump = false)
-        assertContentEquals(glide.aim, focus, "depois de o palco ficar coberto")
+        glide.ask("painel" to PANEL)
+        glide.follow("Notas")
+        assertContentEquals(glide.aim, glide.focus, "depois de o palco ficar coberto")
+        assertEquals(1540f, glide.panel)
+    }
+
+    /** Na Aurora e em Dunas, o lugar dos controles ficava preto, com a forma deles em degraus, e se enchia em um quadro só. */
+    @Test
+    fun `as areas com texto saem e entram pela borda, sem pular`() {
+        val glide = Glide()
+        glide.aimAt(0f, 285f, 1440f, 1540f)
+        glide.ask("nome" to TITLE, "painel" to PANEL)
+        glide.follow("Frequência")
+        assertEquals(1540f, glide.panel, "as primeiras valem na hora")
+
+        fun path(place: String, frames: Int) = (1..frames).map {
+            glide.follow(place)
+            glide.panel to (glide.covered.firstOrNull { it[0] == 0f && it[2] == 400f }?.get(3) ?: 0f)
+        }
+        glide.aimAt(0f, 0f, 1440f, 3120f)
+        glide.ask()
+        val opens = path("tela cheia", 120)
+        glide.aimAt(0f, 285f, 1440f, 1540f)
+        glide.ask("nome" to TITLE, "painel" to PANEL)
+        val closes = path("Frequência", 120)
+        assertEquals(3120f to 0f, opens.last(), "em tela cheia não sobra nenhuma")
+        assertEquals(1540f to 271f, closes.last())
+        for ((name, way) in listOf("abre" to listOf(1540f to 271f) + opens, "fecha" to opens.takeLast(1) + closes)) {
+            val panel = way.zipWithNext { a, b -> abs(b.first - a.first) }
+            val title = way.zipWithNext { a, b -> abs(b.second - a.second) }
+            assertTrue(panel.max() < 1580f / 12, "$name: um passo de ${panel.max()} pixels do painel é um pulo")
+            assertTrue(title.max() < 271f / 12, "$name: um passo de ${title.max()} pixels do nome é um pulo")
+        }
+    }
+
+    /** A tela nova chega com o painel dela, mais alto ou mais baixo, enquanto a de antes ainda some. */
+    @Test
+    fun `de uma tela a outra, o painel vai de uma altura a outra sem se abrir no caminho`() {
+        for ((from, to) in listOf(1540f to 1200f, 1200f to 1540f)) {
+            val glide = Glide()
+            glide.aimAt(0f, 285f, 1440f, from)
+            val old = "o de antes" to listOf(0f, from, 1440f, 3120f)
+            val new = "o novo" to listOf(0f, to, 1440f, 3120f)
+            glide.ask(old)
+            glide.follow("Frequência", 30)
+            // Os textos podem chegar um instante antes da tela que os traz.
+            glide.ask(old, new)
+            glide.follow("Frequência")
+            assertEquals(from, glide.panel, "o painel novo apareceu antes da tela dele")
+            glide.aimAt(0f, 285f, 1440f, to)
+            val path = arrayListOf(glide.panel)
+            repeat(120) {
+                if (it == 15) glide.ask(new)
+                glide.follow("Notas")
+                path += glide.panel
+            }
+            assertEquals(to, path.last())
+            assertTrue(path.all { it in minOf(from, to)..maxOf(from, to) }, "o palco se abre além das duas telas: $path")
+            val most = path.zipWithNext { a, b -> abs(b - a) }.max()
+            assertTrue(most < 340f / 2, "de $from a $to, um passo de $most pixels é um pulo")
+        }
+    }
+
+    @Test
+    fun `fora de uma troca de tela, um texto aparece e some na hora, e o que ja sumia pode voltar`() {
+        val glide = Glide()
+        glide.aimAt(0f, 285f, 1440f, 1540f)
+        glide.ask("painel" to PANEL)
+        glide.follow("Músicas", 120)
+        glide.ask("painel" to PANEL, "nome" to TITLE)
+        glide.follow("Músicas", 2)
+        assertEquals(listOf(PANEL, TITLE), glide.covered)
+        glide.ask("painel" to PANEL)
+        glide.follow("Músicas")
+        assertEquals(listOf(PANEL), glide.covered)
+
+        // Dois toques seguidos: a tela cheia se desfaz antes de os controles acabarem de sair.
+        glide.ask()
+        glide.follow("tela cheia", 8)
+        val half = glide.panel
+        assertTrue(half in 1600f..3000f)
+        glide.ask("painel" to PANEL)
+        glide.follow("Músicas")
+        assertTrue(abs(glide.panel - half) < 1580f / 12, "ele voltou de um salto: $half, ${glide.panel}")
+        glide.follow("Músicas", 120)
+        assertEquals(1540f, glide.panel)
+    }
+
+    /** Os efeitos aceitam poucas áreas. Uma que está saindo não pode tomar o lugar de um texto que se lê. */
+    @Test
+    fun `com areas demais, ficam as que tem texto, e nenhuma dentro de outra`() {
+        val glide = Glide()
+        fun row(i: Int) = listOf(0f, 400f + i * 200f, 300f, 500f + i * 200f)
+        glide.aimAt(300f, 0f, 1440f, 3120f)
+        glide.ask(*Array(4) { "antes $it" to listOf(1000f, 400f + it * 200f, 1440f, 500f + it * 200f) })
+        glide.follow("Frequência")
+        glide.ask(*Array(5) { "agora $it" to row(it) }, "dentro" to listOf(0f, 410f, 100f, 490f))
+        glide.aimAt(300f, 100f, 1440f, 3120f)
+        glide.follow("Notas", 24)
+        assertEquals(StageSettings.COVERS, glide.settings.coveredCount)
+        assertEquals(5, glide.covered.count { it[0] == 0f }, "${glide.covered}")
+        glide.follow("Notas", 120)
+        assertEquals(List(5) { row(it) }, glide.covered.sortedBy { it[1] })
     }
 
     @Test
@@ -401,5 +528,10 @@ class StageTest {
         }
         assertEquals(listOf(EffectId.PLATE, EffectId.SCOPE, EffectId.WATER, EffectId.SPEAKER), Effects.forArea(StageArea.FREQUENCY))
         assertTrue(abs(StageTheme.DARK.plateColor.g - LinearColor.fromArgb(StageTheme.DARK.plate).g) < 1e-6)
+    }
+
+    private companion object {
+        val TITLE = listOf(0f, 0f, 400f, 271f)
+        val PANEL = listOf(0f, 1540f, 1440f, 3120f)
     }
 }

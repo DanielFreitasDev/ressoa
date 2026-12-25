@@ -265,7 +265,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         val request = controller.request
         val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
         if (rest.takes(request, delta)) request.applyTo(settings, glide)
-        glide.follow(settings.focus, request.place, delta, jump = request.reduced)
+        glide.follow(settings, request.place, delta, width, height)
         val transition = controller.transition
         val scene = transition.at(present)
         val to = scene.to.takeUnless(Effects::isShader)

@@ -38,6 +38,7 @@ import app.ressoa.theory.Song
 import app.ressoa.theory.Track
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StillSound
+import app.ressoa.visual.android.StageRequest
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Before
@@ -189,7 +190,8 @@ class ShellTest {
                 if (stage.crowded && low && paused) continue
                 assertFalse(stage.crowded, "$where: não sobrou palco")
                 val focus = assertNotNull(stage.request.focus, "$where: o palco não diz onde está")
-                val covered = stage.request.covered
+                val asked = stage.request.covered.values.distinct()
+                val covered = asked.filter { r -> asked.none { it != r && it.intersect(r) == r } }
                 if (covered.size > StageSettings.COVERS) wrong += "$where: ${covered.size} áreas limpas, mais do que os efeitos aceitam"
                 for (rect in covered) {
                     val cut = rect.intersect(focus)
@@ -254,7 +256,7 @@ class ShellTest {
         bars(90)
         go("Frequência")
         val area = assertNotNull(stage.request.place)
-        compose.onNode(hasContentDescription("Palco", substring = true)).performTouchInput { doubleClick(topCenter + Offset(0f, height / 4f)) }
+        doubleTapStage()
         val owners = (80 downTo 0 step 10).map { size ->
             bars(size)
             compose.mainClock.pass(16)
@@ -401,6 +403,42 @@ class ShellTest {
         assertEquals(compose.onNodeWithContentDescription("Sair da tela cheia").fetchSemanticsNode().boundsInRoot, stage.request.focus)
     }
 
+    /**
+     * O lugar dos controles ficava vazio até eles acabarem de sumir. O palco precisa saber no mesmo quadro que os textos vão sair, ou que
+     * vão voltar: é com a tela que a areia anda.
+     */
+    @Test
+    fun `os textos saem do palco no quadro em que a tela cheia abre, e voltam no quadro em que ela fecha`() {
+        go("Frequência")
+        val texts = stage.request.covered.values.toSet()
+        val area = stage.request.place
+        assertTrue(texts.size > 1)
+
+        /** O que o palco sabia no quadro em que trocou de tela. */
+        fun change(from: Rect?): StageRequest {
+            for (frame in 1..10) {
+                compose.mainClock.pass(16)
+                if (stage.request.place != from) return stage.request
+            }
+            error("o palco não trocou de tela")
+        }
+        doubleTapStage()
+        val whole = change(area)
+        assertEquals(emptyMap(), whole.covered)
+        compose.onNodeWithContentDescription("Roda de frequência", substring = true).assertExists("os controles ainda estariam sumindo")
+        compose.mainClock.pass(600)
+        assertEquals(emptyMap(), stage.request.covered)
+
+        doubleTapStage("Sair da tela cheia")
+        val back = change(whole.place)
+        assertEquals(area, back.place)
+        // A largura do número só se sabe ao desenhá-lo, e o palco ainda o espera por três quadros.
+        val late = texts - back.covered.values.toSet()
+        assertTrue(late.size <= 1, "ainda faltam $late")
+        compose.mainClock.pass(32)
+        assertEquals(texts, stage.request.covered.values.toSet())
+    }
+
     /** O dedo entra pela borda, arrasta e solta: a tela de trás aparece enquanto ele anda. */
     private fun swipeBack() {
         pull()
@@ -461,7 +499,12 @@ class ShellTest {
         assertTrue(hears("Notas"))
     }
 
-    private fun hears(area: String) = compose.onNodeWithText(area).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+    private fun hears(area: String) =
+        compose.onNodeWithText(area).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
+
+    /** O toque duplo que abre a tela cheia, em um pedaço do palco sem texto nenhum por cima. */
+    private fun doubleTapStage(name: String = "Palco") = compose.onNode(hasContentDescription(name, substring = true))
+        .performTouchInput { doubleClick(topCenter + Offset(0f, height / 4f)) }
 
     @Test
     fun `voltar no meio da troca de area leva a Frequencia`() {

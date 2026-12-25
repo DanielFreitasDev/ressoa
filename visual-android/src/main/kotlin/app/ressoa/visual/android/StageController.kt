@@ -48,8 +48,11 @@ data class StageRequest(
     val focus: Rect? = null,
     /** A área da tela aberta em que [focus] está. É maior do que ele quando uma gaveta cobre um pedaço. */
     val place: Rect? = null,
-    /** Áreas com texto, de que a matéria desvia, da maior para a menor. Os efeitos aceitam até [StageSettings.COVERS]. */
-    val covered: List<Rect> = emptyList(),
+    /**
+     * Áreas com texto, de que a matéria desvia, cada uma com quem a pediu. Fora as que estão dentro de outra, cabem
+     * [StageSettings.COVERS].
+     */
+    val covered: Map<Any, Rect> = emptyMap(),
     /** Frequência da figura de antes do primeiro som. Zero enquanto o app não leu a da última vez: a placa espera sem areia. */
     val idleHz: Double = 0.0,
     val touchX: Float = 0f,
@@ -58,24 +61,20 @@ data class StageRequest(
     /** Outra tela cobre o palco inteiro: ele para de desenhar até ela sair. */
     val paused: Boolean = false,
 ) {
-    /** Copia para [settings], que cada camada reaproveita entre os quadros. A parte livre vai para [glide], que a leva até lá. */
+    /** Copia para [settings], que cada camada reaproveita entre os quadros. As áreas vão para [glide], que as leva até o lugar. */
     internal fun applyTo(settings: StageSettings, glide: StageGlide) {
         settings.theme = theme
         settings.reduced = reduced
         settings.density = density
-        copy(focus, glide.aim)
-        settings.coveredCount = minOf(covered.size, StageSettings.COVERS)
-        for (i in 0 until settings.coveredCount) copy(covered[i], settings.covered[i])
+        glide.aim[0] = focus?.left ?: 0f
+        glide.aim[1] = focus?.top ?: 0f
+        glide.aim[2] = focus?.right ?: 0f
+        glide.aim[3] = focus?.bottom ?: 0f
+        glide.uncover()
+        for ((key, area) in covered) glide.cover(key, area.left, area.top, area.right, area.bottom)
         settings.touchX = touchX
         settings.touchY = touchY
         settings.touchForce = touchForce
-    }
-
-    private fun copy(from: Rect?, to: FloatArray) {
-        to[0] = from?.left ?: 0f
-        to[1] = from?.top ?: 0f
-        to[2] = from?.right ?: 0f
-        to[3] = from?.bottom ?: 0f
     }
 }
 
@@ -122,7 +121,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     private val director = EffectDirector()
 
     private val covers = LinkedHashMap<Any, Rect>()
-    private val focuses = LinkedHashMap<Any, Rect>()
+    private val focuses = LinkedHashMap<Any, StageFocus>()
     private val sheets = LinkedHashMap<Any, StageSheet>()
 
     fun update(change: (StageRequest) -> StageRequest) {
@@ -179,17 +178,12 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     internal fun cover(key: Any, bounds: Rect?) {
         if (bounds == null || bounds.isEmpty) covers.remove(key) else covers[key] = bounds
-        // O que já está dentro de outra, como o painel atrás de uma folha aberta, não ocupa vaga nos efeitos.
-        val all = covers.values.distinct()
-        val open = all.filter { r -> all.none { it != r && it.holds(r) } }
-        update { r -> r.copy(covered = open.sortedByDescending { it.width * it.height }) }
+        aim()
     }
 
-    private fun Rect.holds(o: Rect) = left <= o.left && top <= o.top && right >= o.right && bottom >= o.bottom
-
     /** Manda quem chegou por último. A tela que está saindo ainda se mexe, com as barras do Android, e não toma o palco de volta. */
-    internal fun focus(key: Any, bounds: Rect?) {
-        if (bounds == null) focuses.remove(key) else focuses[key] = bounds
+    internal fun focus(key: Any, focus: StageFocus?) {
+        if (focus == null) focuses.remove(key) else focuses[key] = focus
         aim()
     }
 
@@ -199,9 +193,13 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     }
 
     private fun aim() {
-        val whole = focuses.values.lastOrNull() ?: Rect.Zero
+        val ruler = focuses.values.lastOrNull()
+        val whole = ruler?.area ?: Rect.Zero
         crowded = minOf(whole.width, whole.height) < LEAST_ROOM * request.density
-        if (!crowded) update { it.copy(focus = sheets.values.fold(whole) { left, sheet -> sheet.cut(left) }, place = whole) }
+        // Os textos da tela nova podem chegar antes da área livre dela: sozinhos, valeriam para a anterior.
+        if (crowded) return
+        val free = sheets.values.fold(whole) { left, sheet -> sheet.cut(left) }
+        update { it.copy(focus = free, place = whole, covered = if (ruler?.bare == true) emptyMap() else covers.toMap()) }
     }
 
     private companion object {
@@ -209,6 +207,9 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         const val LEAST_ROOM = 24f
     }
 }
+
+/** A área livre de uma tela. Com [bare], nela não há texto: os controles que ainda estão sumindo já não seguram a cena. */
+internal data class StageFocus(val area: Rect, val bare: Boolean)
 
 /** Uma gaveta que para em [place] e ainda está [down] pixels abaixo dele. Nos últimos [fade] antes da borda dela o palco já some. */
 internal data class StageSheet(val place: Rect, val fade: Float, val down: Float) {
@@ -242,11 +243,11 @@ internal data class StageSheet(val place: Rect, val fade: Float, val down: Float
 
 val LocalStage = staticCompositionLocalOf<StageController?> { null }
 
-/** O desenho do palco se centraliza na área deste elemento. */
-fun Modifier.stageFocus(stage: StageController?): Modifier = if (stage == null) this else composed {
+/** O desenho do palco se centraliza na área deste elemento. Com [bare], ele a tem só para si, sem texto nenhum. */
+fun Modifier.stageFocus(stage: StageController?, bare: Boolean = false): Modifier = if (stage == null) this else composed {
     val key = remember { Any() }
     DisposableEffect(stage) { onDispose { stage.focus(key, null) } }
-    onGloballyPositioned { stage.focus(key, it.boundsInWindow()) }
+    onGloballyPositioned { stage.focus(key, StageFocus(it.boundsInWindow(), bare)) }
 }
 
 /**

@@ -537,7 +537,7 @@ private fun FullStage(onExit: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .stageFocus(LocalStage.current)
+            .stageFocus(LocalStage.current, bare = true)
             .semantics { contentDescription = exit }
             .stageTouch()
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onExit() }) },
