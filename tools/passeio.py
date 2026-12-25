@@ -572,9 +572,10 @@ def main() -> int:
     faltas = []
     # Na primeira tela cheia, o Android explica como sair dela, por cima do app. A explicação não faz parte das fotos.
     sh("settings put secure immersive_mode_confirmations confirmed")
-    gira("--deitado" in sys.argv)
     if "--limpo" in sys.argv:
         limpa()
+    abre()  # a tela inicial do celular não deita
+    gira("--deitado" in sys.argv)
     for nome in escolhidas:
         for vez, tema in enumerate(temas):
             sh(f"cmd uimode night {'yes' if tema == 'escuro' else 'no'}")
@@ -586,8 +587,8 @@ def main() -> int:
             with open(os.path.join(pasta, f"{nome}-{tema}.png"), "wb") as arquivo:
                 arquivo.write(adb("exec-out", "screencap", "-p"))
             print(f"  {nome}-{tema}", flush=True)
-    sh(f"am force-stop {APP}")
     gira(False)
+    sh(f"am force-stop {APP}")
     print(f"{len(escolhidas) * len(temas)} fotos, {len(faltas)} paradas com falta")
     return 1 if faltas else 0
 
