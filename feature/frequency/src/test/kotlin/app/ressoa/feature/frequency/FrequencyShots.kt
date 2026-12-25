@@ -92,6 +92,12 @@ class FrequencyShots {
     fun `prancheta de desenhar a onda`() = shoot("desenhar", state = state().apply { startDrawing() })
 
     @Test
+    fun `prancheta com uma linha reta`() = shoot(
+        "desenhar-reta", listOf(Look.LIGHT, Look.BIG_TEXT, Look.SPLIT_WIDE),
+        state().apply { startDrawing(); draw(List(FrequencyState.DRAWN_POINTS) { 1f }) },
+    )
+
+    @Test
     fun `nome da onda desenhada`() {
         val state = state().apply { startDrawing() }
         shots.take("salvar-onda", act = { onNodeWithText("Salvar").performClick() }) { Screen(state) }
