@@ -374,6 +374,37 @@ class MusicEffectsTest {
     }
 
     @Test
+    fun `o fio do rio vai de borda a borda em pe, e deitado acaba onde comecam os controles`() = onGpu { gl ->
+        /** Em quantas das colunas de [from] a [to] o fio aparece: só ele escurece a placa de um ponto para o outro. */
+        fun seen(image: BufferedImage, from: Int, to: Int) = (from until to).count { x ->
+            (1 until image.height).any { y -> abs((image.getRGB(x, y) shr 8 and 255) - (image.getRGB(x, y - 1) shr 8 and 255)) > 25 }
+        }
+        for (theme in StageTheme.entries) play(TestSongs.calm()).use { source ->
+            source.act("pause", null)
+            val upright = Scene(gl, EffectId.RIVER, theme, 720, 1560).likeTheApp()
+            upright.run(source, 0.5)
+            assertEquals(720, seen(upright.grabber.image(), 0, 720), "$theme, em pé")
+            upright.close()
+
+            // Deitado: a barra das áreas de um lado e o painel do outro.
+            val lying = Scene(gl, EffectId.RIVER, theme, 1560, 720)
+            lying.settings.apply {
+                density = 1560 / 832f
+                floatArrayOf(157f, 142f, 885f, 675f).copyInto(focus)
+                floatArrayOf(0f, 0f, 172f, 720f).copyInto(covered[0])
+                floatArrayOf(870f, 0f, 1560f, 720f).copyInto(covered[1])
+                coveredCount = 2
+            }
+            lying.run(source, 0.5)
+            val image = lying.grabber.image()
+            assertEquals(0, seen(image, 0, 150), "$theme: o fio passa por baixo das áreas")
+            assertEquals(0, seen(image, 890, 1560), "$theme: o fio passa por baixo do painel")
+            assertEquals(680, seen(image, 180, 860), "$theme: falta fio no palco")
+            lying.close()
+        }
+    }
+
+    @Test
     fun `em trecho calmo a nota mais forte colore as dunas`() = onGpu { gl ->
         val calm = TestSongs.calm()
         val soft = calm.copy(id = "teste-baixinho", tracks = calm.tracks.filter { it.role == Role.HARMONY }.map { track ->

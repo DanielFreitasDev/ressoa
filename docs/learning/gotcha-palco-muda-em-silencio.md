@@ -37,6 +37,9 @@ antiga a borda tinha três vezes mais areia que o palco.
   unidades dele encolhe junto: a luz larga da chapa, a figura da Placa e até o "fora da tela", que era fixo em vinte unidades. Nenhum
   roteiro do laboratório tinha um palco tão baixo; só as fotos do app deitado mostraram. Prove também com a tira:
   `--size 3120x1440 --focus 315,195,3120,319`.
+- **O fio do Rio por trás dos controles, com o celular deitado.** Em pé ele vai de borda a borda e não cruza nada. Deitado, riscava os
+  nomes do painel e o das áreas. O passeio deitado não viu, porque a música escolheu outro efeito para a foto. Agora ele acaba em um pino
+  onde o palco acaba. `LyingTest` olha os doze efeitos com os controles dos dois lados.
 
 Um roteiro para os doze efeitos: tocar, pausar, encurtar o palco, esperar, abrir em tela cheia. Provas em `StageTest`, `NoteEffectsTest` e
 `MatterTest`.

@@ -41,6 +41,7 @@ class RiverEffect : GlEffect {
     private lateinit var plate: GlPlate
     private lateinit var strands: GlProgram
     private lateinit var cord: GlProgram
+    private lateinit var pin: GlProgram
     private lateinit var spray: GlProgram
     private lateinit var grains: GlProgram
     private var strandArray = 0
@@ -65,9 +66,13 @@ class RiverEffect : GlEffect {
     private val picked = Array(MATERIALS) { IntArray(STRANDS) }
     private val pickedCount = IntArray(MATERIALS)
 
-    /** O fio do agora, preso nas bordas da tela. */
+    /** O fio do agora, preso nas bordas da tela ou, onde há controles ao lado, em um pino no fim do palco. */
     private val rope = Rope()
     private val ropeTint = FloatArray(Rope.POINTS * 4)
+
+    /** De onde até onde o fio vai, em pixels. */
+    private var wireFrom = 0f
+    private var wireTo = 0f
 
     /** Onde as notas tocam o fio agora: x, força, sorteio do material, e a cor. */
     private val contacts = FloatArray(CONTACTS * 4)
@@ -104,6 +109,7 @@ class RiverEffect : GlEffect {
             Glsl.RANDOM + Glsl.OUTPUT + Shading.PLATE + GrainArt.BURIED + Clearing.GLSL + SandSkin.GLSL + STRAND_FRAGMENT,
         )
         cord = GlProgram.draw(gl, FLOW + CORD_VERTEX, Glsl.OUTPUT + CORD_FRAGMENT)
+        pin = GlProgram.draw(gl, FLOW + PIN_VERTEX, Glsl.OUTPUT + PIN_FRAGMENT)
         spray = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + Clearing.GLSL + FLOW + SPRAY)
         grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + FLOW + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
 
@@ -184,9 +190,27 @@ class RiverEffect : GlEffect {
         if (score != null) banks!!.follow(timeline!!.seconds(frame.tick), frame.mutedTracks, dt)
         val room = (space.bottom - space.top) / space.unit
         val to = space.y(space.top) + room * if (upstream) 0.70f else 0.80f
-        moved = if (fresh) 0f else (to - line) * (1f - exp(-dt / 0.3f))
+        val ease = 1f - exp(-dt / 0.3f)
+        moved = if (fresh) 0f else (to - line) * ease
         line = if (fresh) to else line + moved
+        stretch(settings, space.centerY + to * space.unit, if (fresh) 1f else ease)
     }
+
+    /** O fio só atravessa o que está livre na altura [y]: um painel ao lado faz com que ele acabe antes. */
+    private fun stretch(settings: StageSettings, y: Float, ease: Float) {
+        var from = 0f
+        var to = width.toFloat()
+        for (i in 0 until settings.coveredCount) {
+            val area = settings.covered[i]
+            if (y < area[1] || y > area[3]) continue
+            if (area[2] <= space.centerX) from = max(from, area[2]) else if (area[0] >= space.centerX) to = min(to, area[0])
+        }
+        wireFrom += (from - wireFrom) * ease
+        wireTo += (to - wireTo) * ease
+    }
+
+    /** O ponto do fio que fica no pixel [x]. */
+    private fun ropeIndex(x: Float) = (x - wireFrom) / (wireTo - wireFrom) * (Rope.POINTS - 1)
 
     private fun material(role: Role, hz: Double): Int = when (role) {
         Role.DRUMS -> METAL
@@ -255,9 +279,7 @@ class RiverEffect : GlEffect {
     }
 
     private fun touchCord(x: Float, level: Float, material: Int, color: LinearColor, strike: Float) {
-        val half = (space.x(width.toFloat()) - space.x(0f)) / 2f
-        val middle = (space.x(width.toFloat()) + space.x(0f)) / 2f
-        val at = ((x - middle) / half * 0.5f + 0.5f) * (Rope.POINTS - 1)
+        val at = ropeIndex(space.centerX + x * space.unit)
         val weight = when (material) { WATER -> 1.5f; WIRE -> 0.6f; METAL -> 2.0f; else -> 1.0f }
         val spread = if (material == WATER) 5f else 2.6f
         for (k in max(1, (at - 12).toInt())..min(Rope.POINTS - 2, (at + 13).toInt())) {
@@ -286,7 +308,7 @@ class RiverEffect : GlEffect {
         val gain = (if (settings.reduced) 0.35f else 1f) * if (upstream) 26f else -26f
         for (k in 0 until Rope.POINTS) rope.push[k] *= gain
         val finger = (space.y(settings.touchY) - line).coerceIn(-0.25f, 0.25f)
-        rope.swing(dt, settings.touchX / width * (Rope.POINTS - 1), finger, settings.touchForce)
+        rope.swing(dt, ropeIndex(settings.touchX), finger, settings.touchForce)
         val fade = exp(-dt / 0.35f)
         for (k in 0 until Rope.POINTS) ropeTint[k * 4 + 3] *= fade
     }
@@ -571,6 +593,7 @@ class RiverEffect : GlEffect {
         p.set("uSpeed", SPEED * rush * if (upstream) 1f else 0.62f)
         p.set("uWay", if (upstream) 1f else -1f)
         p.set("uReach", reach())
+        p.set("uWire", wireFrom, wireTo)
         p.set4("uRope", Rope.POINTS / 4, rope.shape)
     }
 
@@ -618,7 +641,20 @@ class RiverEffect : GlEffect {
         cord.set4("uRopeTint", Rope.POINTS, ropeTint)
         gl.bindVertexArray(cordArray)
         gl.drawArrays(Gl.TRIANGLE_STRIP, CORD_POINTS * 2)
+        pin.use()
+        setFlow(pin)
+        pin.set("uDark", if (s.theme.isDark) 1f else 0f)
+        pin.set("uDensity", s.density)
+        drawPin(wireFrom, wireFrom / s.density)
+        drawPin(wireTo, (width - wireTo) / s.density)
         gl.bindVertexArray(0)
+    }
+
+    /** O pino em [x], que sai de vista ao chegar a [room] dp da borda: lá o fio está preso fora da tela. */
+    private fun drawPin(x: Float, room: Float) {
+        if (room <= 0f) return
+        pin.set("uPin", x, min(1f, room / PIN_ROOM))
+        gl.drawArrays(Gl.TRIANGLE_STRIP, 4)
     }
 
     private fun toss(s: StageSettings, dt: Float, reset: Boolean) {
@@ -663,7 +699,7 @@ class RiverEffect : GlEffect {
     }
 
     override fun destroy() {
-        listOf(strands, cord, spray, grains).forEach { it.delete() }
+        listOf(strands, cord, pin, spray, grains).forEach { it.delete() }
         plate.delete()
         screen.delete()
         gl.deleteBuffer(strandBuffer)
@@ -826,10 +862,14 @@ class RiverEffect : GlEffect {
         const val AHEAD = 7f
         const val NARROWEST = 0.30f
 
+        /** A quantos dp da borda da tela o pino do fio chega ao tamanho dele. */
+        const val PIN_ROOM = 16f
+
         const val FLOW = """
 uniform vec2 uSize;
 uniform vec3 uStage;
 uniform float uLine, uSpeed, uWay, uReach;
+uniform vec2 uWire;
 uniform vec4 uRope[32];
 // O leito do rio: curvas paradas na placa, por onde a matéria passa. Na linha do agora ele corre reto, para a nota cair no lugar dela.
 // Em cada curva só a margem de dentro avança: o rio se estreita, e quem está na outra margem não sai da tela.
@@ -845,7 +885,7 @@ vec2 flowAt(float t, float lane) {
   return vec2(lane + bend(y, lane) * step(y, uLine), y);
 }
 float ropeAt(float x) {
-  float k = clamp((x * uStage.z + uStage.x) / uSize.x, 0.0, 1.0) * 127.0;
+  float k = clamp((x * uStage.z + uStage.x - uWire.x) / (uWire.y - uWire.x), 0.0, 1.0) * 127.0;
   int i = int(min(k, 126.0));
   float f = k - float(i);
   float a = uRope[i >> 2][i & 3], b = uRope[(i + 1) >> 2][(i + 1) & 3];
@@ -1115,17 +1155,15 @@ uniform float uDensity, uDark;
 uniform vec4 uRopeTint[128];
 out float vSide;
 out vec4 vTint;
-out float vAlong;
 void main() {
   float part = float(gl_VertexID >> 1) / 255.0;
-  float x = (part * uSize.x - uStage.x) / uStage.z;
+  float x = (mix(uWire.x, uWire.y, part) - uStage.x) / uStage.z;
   float y = uLine + ropeAt(x);
   float d = 0.004;
   vec2 along = normalize(vec2(2.0 * d, ropeAt(x + d) - ropeAt(x - d)));
   vSide = (gl_VertexID & 1) == 0 ? -1.0 : 1.0;
   int i = int(part * 127.0);
   vTint = uRopeTint[i];
-  vAlong = part * uSize.x;
   vec2 at = vec2(x, y) + vec2(-along.y, along.x) * vSide * 7.0 * uDensity / uStage.z;
   gl_Position = onScreen(at);
 }
@@ -1135,7 +1173,6 @@ void main() {
         const val CORD_FRAGMENT = """
 in float vSide;
 in vec4 vTint;
-in float vAlong;
 out vec4 oColor;
 uniform float uDensity, uDark, uEnergy;
 void main() {
@@ -1151,6 +1188,37 @@ void main() {
   c = mix(c, hot, vTint.a * uEnergy);
   float shadow = (1.0 - smoothstep(0.4, 3.6, abs(d - 2.0))) * (uDark > 0.5 ? 0.65 : 0.28) * (1.0 - a);
   oColor = vec4(toScreen(c, gl_FragCoord.xy) * a, a + shadow);
+}
+"""
+
+        const val PIN_VERTEX = """
+uniform vec2 uPin;  // o lugar, em pixels, e o tamanho, de 0 a 1
+uniform float uDensity;
+out vec2 vAt;
+void main() {
+  vAt = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0) * 14.0;
+  gl_Position = onScreen(vec2((uPin.x - uStage.x) / uStage.z, uLine) + vAt * uDensity / uStage.z);
+}
+"""
+
+        /** O pino de aço em que o fio está amarrado, visto de cima: a cabeça redonda, com a luz do alto à esquerda, e a sombra. */
+        const val PIN_FRAGMENT = """
+in vec2 vAt;
+out vec4 oColor;
+uniform vec2 uPin;
+uniform float uDensity, uDark;
+void main() {
+  float size = 4.6 * uPin.y;
+  float pixel = 1.0 / uDensity;
+  vec2 n = vAt / size;
+  float cover = 1.0 - smoothstep(size - pixel * 0.6, size + pixel * 0.6, length(vAt));
+  float high = sqrt(max(0.0, 1.0 - dot(n, n)));
+  float sun = max(dot(normalize(vec3(n * 0.85, high + 0.30)), normalize(vec3(-0.40, -0.62, 0.675))), 0.0);
+  float base = uDark > 0.5 ? 0.14 : 0.42;
+  float c = base * (0.12 + sun) + (uDark > 0.5 ? 0.34 : 0.55) * pow(sun, 24.0);
+  float fall = 1.0 - smoothstep(size * 0.4, size + 4.5, length(vAt - vec2(1.5, 3.0) * uPin.y));
+  float shadow = fall * (uDark > 0.5 ? 0.80 : 0.36) * uPin.y * (1.0 - cover);
+  oColor = vec4(toScreen(vec3(0.97, 0.985, 1.0) * c, gl_FragCoord.xy) * cover, cover + shadow);
 }
 """
 
