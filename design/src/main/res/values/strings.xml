@@ -6,7 +6,6 @@
     <string name="go_back">Voltar</string>
     <string name="stage_area">Palco. Toque duas vezes para ver em tela cheia.</string>
     <string name="key_suggested">combina agora</string>
-    <string name="key_sounding">soando</string>
     <!-- Dito depois do nome de uma aba: "Camadas, 1 mudança". -->
     <plurals name="tab_changes">
         <item quantity="one">%1$d mudança</item>

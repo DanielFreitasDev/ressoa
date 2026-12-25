@@ -50,15 +50,18 @@ import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
 import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
 import app.ressoa.sound.ui.clock
+import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.ModeChange
 import app.ressoa.theory.vary.Ornament
 import app.ressoa.theory.vary.RhythmChange
 import app.ressoa.theory.vary.Variation
+import java.util.concurrent.TimeUnit
 import kotlin.math.log10
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -163,6 +166,30 @@ class PlayerTouchTest {
         compose.onNodeWithContentDescription(context.getString(R.string.player_list)).performClick()
         compose.mainClock.pass(1_000)
         reading().assertTextContains(name).assertHasClickAction()
+    }
+
+    @Test
+    fun `o teclado de Junto acompanha a melodia, menos com o leitor de tela`() {
+        openPlayer(PlayerPanel.ALONG)
+        compose.mainClock.autoAdvance = false
+        state.deck.toggle()
+        val total = state.deck.state.value.song!!.seconds
+        val keys = (21..108).associateBy { Pitch.name(it) }
+        val named = SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription)
+
+        /** A tecla mais grave à vista em cada ponto da música. */
+        fun lowest() = (1..20).map { part ->
+            state.deck.seek(total * part / 21)
+            hub.engine.render(4_800)
+            ShadowLooper.idleMainLooper(40, TimeUnit.MILLISECONDS)
+            compose.mainClock.pass(100)
+            compose.onAllNodes(named).fetchSemanticsNodes()
+                .mapNotNull { keys[it.config[SemanticsProperties.ContentDescription].single()] }.min()
+        }.toSet()
+        assertTrue(lowest().size > 1, "o teclado ficou parado")
+        compose.activity.turnReaderOn()
+        compose.mainClock.pass(300)
+        assertEquals(1, lowest().size, "a tecla em que a pessoa estava virou outra")
     }
 
     @Test

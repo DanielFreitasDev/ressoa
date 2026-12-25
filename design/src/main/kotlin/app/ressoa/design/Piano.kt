@@ -187,7 +187,6 @@ fun Piano(
     val nameStyle = pianoNameStyle(measurer, keyWidth, english)
     val scope = rememberCoroutineScope()
     val suggested = stringResource(R.string.key_suggested)
-    val sounding = stringResource(R.string.key_sounding)
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
     val slide by rememberUpdatedState(onSlide)
@@ -304,7 +303,7 @@ fun Piano(
                         .semantics {
                             contentDescription = Pitch.name(midi, english)
                             role = Role.Button
-                            if (lit(midi) > 0f) stateDescription = sounding else if (midi in hints) stateDescription = suggested
+                            if (midi in hints) stateDescription = suggested
                             onClick {
                                 scope.launch {
                                     try {

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -50,9 +49,16 @@ class FactoryTouchTest {
     private val bench = TestBench()
     private val state = bench.state
 
+    private lateinit var glow: FactoryGlow
+
     @Before
     fun abre() {
-        compose.setContent { RessoaTheme { FactoryScreen(state, null, {}) } }
+        compose.setContent {
+            RessoaTheme {
+                glow = rememberFactoryGlow(state)
+                FactoryScreen(state, null, {})
+            }
+        }
         bench.waitFor("o primeiro som") { state.wave.any { it != 0f } }
     }
 
@@ -222,7 +228,7 @@ class FactoryTouchTest {
         bench.waitFor("uma tecla acesa") {
             bench.hub.engine.render(2_400)
             compose.waitForIdle()
-            compose.onAllNodes(hasStateDescription("soando")).fetchSemanticsNodes().isNotEmpty()
+            (0..127).any { glow.lit(it) > 0f }
         }
     }
 

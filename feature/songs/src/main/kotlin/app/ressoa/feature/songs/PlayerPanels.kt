@@ -42,6 +42,7 @@ import app.ressoa.design.choiceRow
 import app.ressoa.design.namedRow
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readerIsOn
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
@@ -241,7 +242,9 @@ internal fun AlongPanel(state: SongsState, song: Song?) {
     // O teclado acompanha a melodia: quando a próxima nota cai fora da vista, ele anda até ela.
     LaunchedEffect(line, shift) { line?.let { piano.center(it.range.first + shift..it.range.last + shift) } }
     val next by remember(line, shift) { derivedStateOf { lights.indexOfFirst { it > 0.1f } } }
-    LaunchedEffect(next) { if (next >= 0) piano.reveal(next) }
+    val reader = readerIsOn()
+    // Com o leitor de tela, quem anda pelas teclas é a pessoa: a tecla em que ela está não pode virar outra.
+    LaunchedEffect(next, reader) { if (next >= 0 && !reader) piano.reveal(next) }
     val held = remember { HashMap<Pair<Long, Int>, Int>() }
     DisposableEffect(state) { onDispose { held.values.forEach(state::release) } }
     Piano(

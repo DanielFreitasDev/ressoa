@@ -24,8 +24,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
-import app.ressoa.design.RessoaTheme
 import app.ressoa.design.Material
+import app.ressoa.design.RessoaTheme
 import app.ressoa.shots.pass
 import app.ressoa.theory.Pitch
 import app.ressoa.theory.Scale
@@ -39,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A tela para quem toca com o dedo, com o leitor de tela e com a letra grande. */
@@ -145,7 +146,8 @@ class ReachTest {
         bench.advised()
         compose.runOnIdle { state.pressChord(state.coach.chords.first()) }
         compose.waitForIdle()
-        assertEquals("soando", state(Pitch.name(state.lit.first { it in 60..76 })))
+        val sounding = state.lit.first { it in 60..76 && it !in state.coach.hints }
+        assertNull(state(Pitch.name(sounding)), "o leitor falaria por cima do acorde")
         state.releaseChord()
     }
 

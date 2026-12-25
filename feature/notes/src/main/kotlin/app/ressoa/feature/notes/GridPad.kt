@@ -124,7 +124,6 @@ internal fun GridPad(state: NotesState, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val style = RessoaType.tiny.upTo(18.dp)
     val flats = state.scale.prefersFlats
-    val sounding = stringResource(DesignR.string.key_sounding)
     val suggested = stringResource(DesignR.string.key_suggested)
     BoxWithConstraints(modifier.stageFocus(LocalStage.current).stageTouch()) {
         val map = remember(state.scale, state.timbre, maxWidth, maxHeight) {
@@ -222,7 +221,7 @@ internal fun GridPad(state: NotesState, modifier: Modifier = Modifier) {
             Box(
                 Modifier.offset(wide * (i % map.columns), tall * (map.rows - 1 - i / map.columns)).size(wide, tall).semantics {
                     contentDescription = Pitch.name(midi, english, flats)
-                    if (midi in state.lit) stateDescription = sounding else if (midi in state.coach.hints) stateDescription = suggested
+                    if (midi in state.coach.hints) stateDescription = suggested
                     role = Role.Button
                     onClick {
                         scope.launch {

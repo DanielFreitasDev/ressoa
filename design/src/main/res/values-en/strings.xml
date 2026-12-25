@@ -5,7 +5,6 @@
     <string name="go_back">Back</string>
     <string name="stage_area">Stage. Double tap for full screen.</string>
     <string name="key_suggested">fits now</string>
-    <string name="key_sounding">sounding</string>
     <plurals name="tab_changes">
         <item quantity="one">%1$d change</item>
         <item quantity="other">%1$d changes</item>
