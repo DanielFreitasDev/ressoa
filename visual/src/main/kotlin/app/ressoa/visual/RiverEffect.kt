@@ -144,7 +144,7 @@ class RiverEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = true)
         follow(frame, settings, dt)
         contactCount = 0
@@ -175,7 +175,7 @@ class RiverEffect : GlEffect {
         sections = frame.sectionCount
         swell *= exp(-dt / 1.2f)
         // Na subida a correnteza aperta: as notas chegam mais espaçadas e mais depressa. No drop ela solta.
-        val wanted = 1f + if (settings.reduced) 0f else 0.55f * frame.build * frame.build + 0.25f * swell
+        val wanted = if (settings.reduced) 0.8f else 1f + 0.55f * frame.build * frame.build + 0.25f * swell
         rush += (wanted - rush) * (1f - exp(-dt / 0.35f))
         val score = frame.score
         if (score != null && timeline?.score !== score) {

@@ -496,3 +496,10 @@ nosso, como uma conta errada em quem escolhe a cena: esconder isso atrasaria o c
 ## D113. Com o mouse, um canto só basta para sair de Brincar
 O pedido manda segurar dois cantos por dois segundos, para a criança não sair sem querer. No DeX quem segura é o mouse, que é um só, e o
 adulto ficava preso. Com ele, um canto por dois segundos vale pelos dois. Para os dedos nada muda.
+
+## D114. "Reduzir efeitos" é câmera lenta
+Os Ajustes prometem "Menos movimento e nenhum clarão", e cada efeito cumpria isso do seu jeito, com um freio posto a olho. Medidos, cinco
+ainda davam clarões no tema claro, e quatro se mexiam quase como antes. Agora a ideia é uma só para os doze: a matéria anda na metade da
+velocidade, e só a música segue no tempo dela. O que clareava de uma vez ganhou um jeito próprio de mudar. A figura da Placa passa devagar
+pela chapa, a areia de Lissajous vai de uma curva à outra grão a grão, os anéis antigos da Água se apagam no passo deles, e em Formas nada
+cresce no drop. As cores e as figuras continuam as mesmas: quem liga a opção não perde o desenho da música.

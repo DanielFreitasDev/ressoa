@@ -12,7 +12,9 @@ internal class LightWatch {
     private val high = DoubleArray(CELLS)
     private val rising = BooleanArray(CELLS)
     private val rose = DoubleArray(CELLS) { -9.0 }
-    private val flashes = ArrayList<Double>()
+
+    /** O segundo de cada clarão. */
+    val flashes = ArrayList<Double>()
 
     /** O maior número de clarões em um segundo qualquer. */
     val worst get() = flashes.maxOfOrNull { start -> flashes.count { it >= start && it < start + 1.0 } } ?: 0

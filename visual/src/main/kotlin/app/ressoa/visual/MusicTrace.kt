@@ -39,7 +39,7 @@ class MusicTrace(private val points: Int) {
             val at = WaveTrace.index(trace.end - i)
             mono[at] = (trace.left[at] + trace.right[at]) * 0.5f
         }
-        lead.update(frame)
+        lead.update(frame, dt)
         if (!lead.active) return
         val hz = if (lead.hz > 0) lead.hz.coerceAtLeast(LOWEST_HZ) else DEFAULT_HZ
         val period = AudioEngine.SAMPLE_RATE / hz

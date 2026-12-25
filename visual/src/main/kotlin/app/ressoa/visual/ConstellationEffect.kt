@@ -92,7 +92,7 @@ class ConstellationEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
@@ -111,7 +111,7 @@ class ConstellationEffect : GlEffect {
             sky.beat(singer, (0.75f + 0.25f * frame.bass) * if (settings.reduced) 0.5f else 1f)
         }
         listen(frame, dt)
-        arcs.follow(frame, settings, sky, dt * calm)
+        arcs.follow(frame, settings, sky, dt)
         // O que já está no céu clareia no forte e se recolhe no fraco. Terminada a música, vale a luz do retrato.
         val wanted = if (loud) 0.62f + 0.55f * frame.level.pow(0.5f) else 1f
         sky.loud += (wanted - sky.loud) * (1f - exp(-dt / if (wanted > sky.loud) 0.06f else 0.35f))

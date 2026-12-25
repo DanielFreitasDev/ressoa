@@ -43,7 +43,12 @@ class StageSettings {
     var touchY: Float = 0f
     var touchForce: Float = 0f
 
+    /** Segundos que a matéria anda neste quadro. Com efeitos reduzidos ela anda em câmera lenta, e só a música segue no tempo dela. */
+    fun pace(frame: SoundFrame): Float = frame.delta.coerceIn(0.001f, 0.05f) * if (reduced) SLOW else 1f
+
     companion object {
+        private const val SLOW = 0.5f
+
         /** Quantas áreas cobertas cabem. Um tablet chega a cinco: o nome, os atalhos, a barra das áreas, o número e o painel. */
         const val COVERS = 6
     }

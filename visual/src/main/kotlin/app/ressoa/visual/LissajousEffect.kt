@@ -70,8 +70,13 @@ class LissajousEffect : GlEffect {
     private var offeredFor = 0f
     private var heldFor = 9f
 
+    /** A figura de que a areia está saindo, e quanto dela já passou. Só com efeitos reduzidos os grãos vão um de cada vez. */
+    private val before = FloatArray(4)
+    private var passed = 1f
+
     /** Avanço do eixo grave: parado quando a razão é justa. */
     private var phase = 0.5f
+    private var turned = 0.5f
     private var drift = 0f
     private var unrest = 0f
     private var depth = 0f
@@ -130,10 +135,10 @@ class LissajousEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
         remember(frame, dt)
-        choose(dt)
+        choose(dt, hold = if (settings.reduced) 1.2f else 0.7f)
         follow(frame, settings, dt)
         if (fresh) {
             step(settings, dt, reset = true)
@@ -193,7 +198,7 @@ class LissajousEffect : GlEffect {
     }
 
     /** A mais grave e as duas que mais se ouvem acima dela. Só troca quando a escolha nova se firma. */
-    private fun choose(dt: Float) {
+    private fun choose(dt: Float, hold: Float) {
         heldFor += dt
         var top = 0f
         for (h in heard) if (h.midi >= 0) top = max(top, h.weight)
@@ -224,7 +229,7 @@ class LissajousEffect : GlEffect {
             offeredFor = 0f
         }
         val same = offered.contentEquals(notes)
-        if (!same && (notes[0] < 0 || offeredFor > 0.07f && heldFor > 0.70f)) take()
+        if (!same && (notes[0] < 0 || offeredFor > 0.07f && heldFor > hold)) take()
     }
 
     private fun lonely(low: Int, top: Float): Boolean {
@@ -256,7 +261,14 @@ class LissajousEffect : GlEffect {
         }
         // O ponto em que a figura está mais aberta: um quarto de volta adiante, ela se fecharia em uma linha.
         val bothOdd = turns[0] % 2f == 1f && turns[1] % 2f == 1f
-        if (turns[0] != was0 || turns[1] != was1 || turns[2] != was2) phase = if (bothOdd) 0.25f / max(turns[0], turns[1]) else 0f
+        if (turns[0] != was0 || turns[1] != was1 || turns[2] != was2) {
+            phase = if (bothOdd) 0.25f / max(turns[0], turns[1]) else 0f
+            before[0] = was0
+            before[1] = was1
+            before[2] = was2
+            before[3] = turned
+            passed = 0f
+        }
     }
 
     private fun roughness(low: Int, high: Int) = if (low < 0 || high < 0) 0f else ROUGH[Pitch.pitchClass(high - low)]
@@ -280,10 +292,10 @@ class LissajousEffect : GlEffect {
         depth += ((if (notes[1] < 0) 0.62f else if (notes[2] < 0) 0.10f else 0.70f) - depth) * (1f - exp(-dt / 0.25f))
 
         val moving = dt * energy
-        phase = (phase + moving * drift * calm) % 1f
-        flow = (flow + moving * (0.045f + 0.10f * drive + 0.16f * frame.build) * calm) % 1f
-        sway += moving * 0.36f * calm
-        clock += moving * (0.7f + 1.6f * unrest) * calm
+        phase = (phase + moving * drift) % 1f
+        flow = (flow + moving * (0.045f + 0.10f * drive + 0.16f * frame.build)) % 1f
+        sway += moving * 0.36f
+        clock += moving * (0.7f + 1.6f * unrest)
 
         val wanted = 0.57f + 0.27f * drive + 0.04f * punch * calm - 0.10f * frame.build + 0.10f * dropping * calm
         size += (wanted - size) * (1f - exp(-dt / 0.09f))
@@ -337,9 +349,12 @@ class LissajousEffect : GlEffect {
         simulate.set("uDt", dt)
         // Quase em uníssono, a volta inteira passaria por um risco: o anel só abre e fecha até perto dele.
         val ring = turns[0] == 1f && turns[1] == 1f
-        val turned = if (ring) 0.25f + 0.16f * sin((phase - 0.25f) * 2f * PI.toFloat()) else phase
+        turned = if (ring) 0.25f + 0.16f * sin((phase - 0.25f) * 2f * PI.toFloat()) else phase
         val wide = if (asleep) RESTING_SIZE else fitted(across, tall, turned)
         simulate.set("uReach", wide * min(across, 1.45f), wide * min(tall, 1.45f), if (asleep) 0f else wide * depth)
+        passed = if (s.reduced && !asleep) min(1f, passed + dt / PASSAGE) else 1f
+        simulate.set("uBefore", before[0], before[1], before[2], before[3])
+        simulate.set("uPassed", passed)
         simulate.set("uMove", if (asleep) 0.5f else turned, flow, if (asleep) 0f else sway, clock)
         simulate.set("uAsleep", if (asleep) 1 else 0)
         simulate.set("uDropping", dropping)
@@ -449,6 +464,9 @@ class LissajousEffect : GlEffect {
         const val CHECKS = 96
         const val RESTING_THICK = 0.018f
 
+        /** Quanto a areia leva de uma figura à outra com efeitos reduzidos, em segundos de câmera lenta. */
+        const val PASSAGE = 1f
+
         /**
          * A razão mais simples perto de cada intervalo, de 0 a 12 semitons. Nas segundas menores e na sétima maior a mais simples está a
          * um semitom inteiro dali, e é isso que faz a figura girar sem parar.
@@ -468,6 +486,8 @@ uniform float uDt, uThick, uDropping;
 uniform vec3 uTurns, uReach, uTouch;
 uniform vec4 uMove;   // fase, correnteza, balanço, agitação
 uniform vec4 uForce;  // som, inquietação, bumbo, estouro
+uniform vec4 uBefore;  // a figura de que a areia está saindo, e a fase dela
+uniform float uPassed;  // quanto da areia já está na nova
 uniform vec4 uShape;
 uniform vec4 uCovered[${StageSettings.COVERS}];
 const float TAU = 6.2831853;
@@ -481,12 +501,12 @@ vec2 tone(float a) {
   float two = -0.24 * uShape.w, three = 0.26 * uShape.z - 0.10 * uShape.y + 0.08 * uShape.w;
   return vec2(s1 + two * s2 + three * s3, c1 + 2.0 * two * c2 + 3.0 * three * c3) / (1.0 + 0.30 * uShape.w - 0.12 * uShape.z);
 }
-void curve(float t, out vec3 at, out vec3 way) {
-  vec3 a = TAU * (uTurns * t + vec3(uMove.x, 0.0, 0.11));
-  vec2 x = tone(a.x), y = tone(a.y), z = uTurns.z > 0.5 ? tone(a.z) : vec2(0.0);
-  if (uTurns.z < 0.5) z = vec2(sin(TAU * t * 1.0), 0.0);
+void curve(float t, vec3 turns, float phase, out vec3 at, out vec3 way) {
+  vec3 a = TAU * (turns * t + vec3(phase, 0.0, 0.11));
+  vec2 x = tone(a.x), y = tone(a.y), z = turns.z > 0.5 ? tone(a.z) : vec2(0.0);
+  if (turns.z < 0.5) z = vec2(sin(TAU * t * 1.0), 0.0);
   at = vec3(x.x, y.x, z.x);
-  way = vec3(x.y, y.y, z.y) * uTurns;
+  way = vec3(x.y, y.y, z.y) * turns;
 }
 
 void main() {
@@ -498,10 +518,12 @@ void main() {
 
   float t = fract(along + uMove.y);
   vec3 at, way;
-  curve(t, at, way);
+  bool late = rand(own) >= uPassed;
+  vec3 turns = late ? uBefore.xyz : uTurns;
+  curve(t, turns, late ? uBefore.w : uMove.x, at, way);
   vec3 share = way * way;
   // Na ponta, onde o traço para e volta, os grãos se juntam: a sombra de cada um precisa ser mais leve.
-  float lag = 1.0 - min(1.0, dot(share, vec3(1.0)) / dot(uTurns, uTurns) * 2.0);
+  float lag = 1.0 - min(1.0, dot(share, vec3(1.0)) / dot(turns, turns) * 2.0);
   share /= max(share.x, max(share.y, share.z)) + 1e-9;
   // Cada trecho fica quase todo com uma nota: um décimo da cor oposta já deixaria o amarelo e o verde cinzentos.
   share *= share;

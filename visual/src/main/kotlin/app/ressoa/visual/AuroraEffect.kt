@@ -124,7 +124,7 @@ class AuroraEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = true)
         follow(frame, settings, dt)
         fresh = false
@@ -168,7 +168,7 @@ class AuroraEffect : GlEffect {
         lift += (frame.build - lift) * (1f - exp(-dt / if (frame.build > lift) 0.5f else 0.12f))
         val heard = frame.level.pow(0.5f)
         // O tempo do véu só anda com som. A tensão e as batidas o apressam.
-        stir += dt * energy * calm * (0.10f + 0.95f * tension + 0.55f * gust + 0.5f * lift) * min(1f, heard * 2f)
+        stir += dt * energy * (0.10f + 0.95f * tension + 0.55f * gust + 0.5f * lift) * min(1f, heard * 2f)
         // Os grãos caem enquanto existe algum no ar.
         val falling = head > 0f && tail < 1f
         if (falling) fall = (fall + dt * 0.36f) % 64f

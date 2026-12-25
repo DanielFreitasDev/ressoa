@@ -94,11 +94,11 @@ class PlateModes {
     /** Ainda não se sabe que figura mostrar: nada soou, e a frequência da última vez não chegou. */
     val blank: Boolean get() = idleHz == 0.0
 
-    fun update(frame: SoundFrame) {
+    fun update(frame: SoundFrame, dt: Float = frame.delta) {
         target.fill(0f)
-        lead.update(frame)
+        lead.update(frame, dt)
         changed = false
-        val energy = if (lead.active) followMusic(frame) else followVoices(frame)
+        val energy = if (lead.active) followMusic(frame, dt) else followVoices(frame)
         if (energy > 0f) for (i in target.indices) target[i] = target[i] / energy
         if (energy > 0f) idleHz = null
         changedAtRest = idleHz != null && frame.idleHz != idleHz
@@ -109,11 +109,11 @@ class PlateModes {
         }
         val rubs = if (frame.score != null || frame.fromFile) frame.tension else discord(frame)
         // Tétrades suaves ainda são repouso: a figura só se torce quando o acorde pede para sair dali.
-        strain += (((rubs - 0.3f) / 0.7f).coerceIn(0f, 1f) - strain) * (1f - exp(-frame.delta / 0.20f))
+        strain += (((rubs - 0.3f) / 0.7f).coerceIn(0f, 1f) - strain) * (1f - exp(-dt / 0.20f))
         // A placa tem inércia: o desenho antigo some enquanto o novo cresce. Em silêncio o último desenho fica.
         if (energy > 0.001f) {
             // No drop não há passagem: a figura nova já está lá quando a areia cai.
-            val k = if (lead.active && lead.sinceDrop < 0.4f && figureAge == 0f) 1f else 1f - exp(-frame.delta / 0.09f)
+            val k = if (lead.active && lead.sinceDrop < 0.4f && figureAge == 0f) 1f else 1f - exp(-dt / 0.09f)
             for (i in weight.indices) weight[i] += (target[i] - weight[i]) * k
         }
         count = select(weight, 0)
@@ -128,8 +128,8 @@ class PlateModes {
      * Com a música inteira soando, uma nota só faz a figura: dez vozes disputando os modos dariam uma mancha. Na subida antes do drop as
      * linhas vão ficando mais finas, um degrau de cada vez, e no drop a figura abre de novo.
      */
-    private fun followMusic(frame: SoundFrame): Float {
-        figureAge += frame.delta
+    private fun followMusic(frame: SoundFrame, dt: Float): Float {
+        figureAge += dt
         val climb = (frame.build * CLIMB_STEPS).toInt().toDouble() / CLIMB_STEPS
         sparse.update(frame)
         if (lead.dropped) dropNote = firstNote(frame)
@@ -140,7 +140,7 @@ class PlateModes {
         }
         val wanted = if (midi >= 0) Pitch.midiToHz(midi) * 2.0.pow(climb * CLIMB_OCTAVES) else 0.0
         // Sem partitura, as notas do drop chegam uns milésimos depois dele: vale esperar por elas para trocar uma vez só.
-        val ready = figureAge >= SHORTEST && lead.sinceDrop > 0.03f && !dropIsNear(frame) || lead.dropped && dropNote >= 0
+        val ready = figureAge >= SHORTEST && lead.sinceDrop > 0.03f && !dropIsNear(frame, dt) || lead.dropped && dropNote >= 0
         lastBuild = frame.build
         if (wanted > 0.0 && wanted != figureHz && (figureHz == 0.0 || ready)) {
             figureHz = wanted
@@ -191,9 +191,9 @@ class PlateModes {
     }
 
     /** Nos últimos instantes da subida a figura espera: trocada agora, ela seguraria a do drop. */
-    private fun dropIsNear(frame: SoundFrame): Boolean {
+    private fun dropIsNear(frame: SoundFrame, dt: Float): Boolean {
         val climbed = frame.build - lastBuild
-        return frame.build > 0.5f && climbed > 0f && (1f - frame.build) / climbed * frame.delta < SHORTEST
+        return frame.build > 0.5f && climbed > 0f && (1f - frame.build) / climbed * dt < SHORTEST
     }
 
     /** Ondas e notas ao vivo: tudo que soa entra no desenho. */

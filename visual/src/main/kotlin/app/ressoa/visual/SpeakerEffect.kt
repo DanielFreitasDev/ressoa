@@ -160,7 +160,7 @@ class SpeakerEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
         approach()
         follow(frame, settings, dt)
@@ -221,7 +221,7 @@ class SpeakerEffect : GlEffect {
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
         drive += (sqrt(frame.level) - drive) * (1f - exp(-dt / 0.08f))
-        lead.update(frame)
+        lead.update(frame, dt)
         quiet = if (loud || settings.touchForce > 0f) 0f else quiet + dt
 
         var loudest = 0f
@@ -306,7 +306,7 @@ class SpeakerEffect : GlEffect {
         for (i in 0 until frame.voiceCount) {
             val v = frame.voices[i]
             // Sem bumbo, cada nota ainda dá um toque no papel.
-            if (v.role != Role.DRUMS && v.noise < 0.5f && !v.releasing && v.age <= dt) speed += 0.16f * drive * calm
+            if (v.role != Role.DRUMS && v.noise < 0.5f && !v.releasing && v.age <= frame.delta) speed += 0.16f * drive * calm
         }
         toss = if (lead.sinceDrop < 0.1f) TOSS else 0.30f
         homing = HOMING * 2f
@@ -348,7 +348,7 @@ class SpeakerEffect : GlEffect {
         beats = frame.beatCount
         var tones = 0
         for (i in 0 until frame.voiceCount) if (frame.voices[i].noise < 0.5f) tones++
-        val x = heard(dt, settings, tones > 1)
+        val x = heard(dt, tones > 1)
         val period = AudioEngine.SAMPLE_RATE / lockHz
         listenLow((period * 1.1).coerceIn(1200.0, 9000.0).toInt())
         val reach = if (peak > 1e-4f) x / peak * peak.pow(0.55f) else 0f
@@ -362,11 +362,10 @@ class SpeakerEffect : GlEffect {
     }
 
     /** Valor da onda filtrada no ponto do ciclo em que a câmera lenta está. */
-    private fun heard(dt: Float, settings: StageSettings, chord: Boolean): Float {
+    private fun heard(dt: Float, chord: Boolean): Float {
         // Abaixo disso o próprio movimento já é lento o bastante para o olho.
         if (lockHz < SLOW_HZ) return low[WaveTrace.index(trace.end - 1)]
-        val pace = (1.15 + 0.35 * min(1.0, lockHz / 120.0)) * if (settings.reduced) 0.6 else 1.0
-        cycle = (cycle + dt * pace) % 1.0
+        cycle = (cycle + dt * (1.15 + 0.35 * min(1.0, lockHz / 120.0))) % 1.0
         val period = AudioEngine.SAMPLE_RATE / lockHz
         val start = trace.cycleStart(low, lockHz, period + 16)
         if (!chord) return trace.at(low, start + cycle * period, 1.0)

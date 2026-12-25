@@ -122,7 +122,7 @@ class StringsEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
         stretch()
         follow(frame, settings, dt)
@@ -274,7 +274,7 @@ class StringsEffect : GlEffect {
             w.swing += abs(w.now[best])
             w.count++
         }
-        val pace = (if (settings.reduced) 0.35f else 0.85f) * w.loops.toFloat().pow(0.25f) / w.loops
+        val pace = 0.85f * w.loops.toFloat().pow(0.25f) / w.loops
         w.turn = (w.turn + dt * pace * 2f * PI.toFloat()) % (2f * PI.toFloat())
 
         // O dedo empurra a corda para o lado e a deixa em dois trechos retos.

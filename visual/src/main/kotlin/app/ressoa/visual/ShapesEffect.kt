@@ -241,7 +241,7 @@ class ShapesEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
         across = (space.right - space.left) / 2f / space.unit
         tall = (space.bottom - space.top) / 2f / space.unit
@@ -367,10 +367,9 @@ class ShapesEffect : GlEffect {
     private fun roll(frame: SoundFrame, settings: StageSettings, dt: Float) {
         val wanted = frame.build.pow(0.6f) * if (settings.reduced) 0.7f else 1f
         gather += (wanted - gather) * (1f - exp(-dt / if (wanted > gather) 0.25f else 0.05f))
-        val calm = if (settings.reduced) 0.3f else 1f
-        ball.spin += dt * (0.5f + 2.2f * gather * gather) * calm
-        ball.lean += dt * 0.7f * calm
-        ball.radius = min(across, tall) * (0.74f - 0.20f * gather + 0.05f * jolt * calm)
+        ball.spin += dt * (0.5f + 2.2f * gather * gather)
+        ball.lean += dt * 0.7f
+        ball.radius = min(across, tall) * (0.74f - 0.20f * gather + 0.05f * jolt * if (settings.reduced) 0.3f else 1f)
         ball.level = 0.5f
         ball.gone = 0f
         pose(ball)
@@ -593,8 +592,8 @@ class ShapesEffect : GlEffect {
         aroundX += (middleX / max(weight, 0.01f) * 0.6f - aroundX) * shift
         aroundY += (middleY / max(weight, 0.01f) * 0.6f - aroundY) * shift
         // No drop os sólidos tomam a tela, mesmo que as notas sejam poucas e agudas.
-        val fit = min(1.25f + 0.45f * dropping, sqrt(across * tall * 4f * (0.46f + 0.10f * dropping) / max(area, 0.01f)))
-        val calm = if (settings.reduced) 0.45f else 1f
+        val full = if (settings.reduced) 0f else dropping
+        val fit = min(1.25f + 0.45f * full, sqrt(across * tall * 4f * (0.46f + 0.10f * full) / max(area, 0.01f)))
         for (s in solids) {
             // Sem nota, a cor da areia caída se perde quando ela volta ao gabarito ou vai para a bola da subida, que é de uma cor só.
             val fades = max(4f * gather, if (rested > 0f) 3.3f else 0f)
@@ -615,8 +614,8 @@ class ShapesEffect : GlEffect {
             val goal = min(s.wanted * if (pebble) 1f else fit, LARGEST) * (1f + pump * s.hit)
             s.radius += (goal - s.radius) * (1f - exp(-dt / if (s.hit > 0.5f) 0.035f else 0.08f))
             s.ripple = (s.ripple + dt * s.pace * 2f * PI.toFloat()) % (2f * PI.toFloat())
-            s.spin += dt * (0.25f + 0.5f * left) * calm * if (s.id % 2 == 0) 1f else -1f
-            s.lean += dt * 0.7f * calm
+            s.spin += dt * (0.25f + 0.5f * left) * if (s.id % 2 == 0) 1f else -1f
+            s.lean += dt * 0.7f
             s.vx += (goalX(s) - s.x) * 14f * dt
             s.vy += (goalY(s) - s.y) * 14f * dt
             if (settings.touchForce > 0f) press(s, settings, dt)

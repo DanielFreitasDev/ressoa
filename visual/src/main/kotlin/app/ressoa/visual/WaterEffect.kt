@@ -111,13 +111,13 @@ class WaterEffect : ShaderEffect {
     override val resting: Boolean get() = quiet > 3.5f
 
     override fun update(frame: SoundFrame, settings: StageSettings, space: StageSpace, uniforms: Uniforms) {
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
         depth = min(1f, (space.bottom - space.top) / space.unit / TALL)
         var tones = 0
         for (i in 0 until frame.voiceCount) if (frame.voices[i].tone) tones++
         for (s in sources) s.fed = false
         crowd = 0
-        lead.update(frame)
+        lead.update(frame, dt)
         ruffle *= exp(-dt / 0.35f)
         if (lead.active) followMusic(frame, dt, settings) else followVoices(frame, tones, dt, settings, space)
         // Muitas ondas do mesmo tamanho por toda parte viram escamas: cada uma passa a mandar perto de onde nasceu.
@@ -125,7 +125,7 @@ class WaterEffect : ShaderEffect {
         order += (rule - order) * (1f - exp(-dt / 0.25f))
         rufflePhase = (rufflePhase + dt * (0.5f + 2.2f * ruffle) * ruffle) % 256f
         touch(settings, space)
-        move(dt, settings)
+        move(dt)
 
         val loud = frame.level > 0.01f
         energy += ((if (loud) 1f else 0f) - energy) * (1f - exp(-dt / if (loud) 0.18f else 0.9f))
@@ -153,9 +153,10 @@ class WaterEffect : ShaderEffect {
         }
         loudest = max(max(top, 0.02f), loudest * exp(-dt / 8f))
         ruffle = max((backing / max(loudest, 0.2f)).coerceAtMost(1f), ruffle)
-        deep.update(frame)
+        deep.update(frame, dt)
         if (lead.dropped) {
-            for (s in sources) {
+            // A onda do drop varre os anéis antigos. Com efeitos reduzidos eles se apagam no passo deles: sumir juntos seria um clarão.
+            if (!settings.reduced) for (s in sources) {
                 s.key = 0L
                 s.hurried = true
             }
@@ -451,8 +452,7 @@ class WaterEffect : ShaderEffect {
         s.tinted = 0f
     }
 
-    private fun move(dt: Float, settings: StageSettings) {
-        val pace = if (settings.reduced) 0.5f else 1f
+    private fun move(dt: Float) {
         makeRoom()
         for (s in sources) {
             if (!s.used) continue
@@ -468,14 +468,14 @@ class WaterEffect : ShaderEffect {
             val change = 1f - exp(-dt / 0.12f)
             s.second += (s.wantedSecond - s.second) * change
             s.third += (s.wantedThird - s.third) * change
-            s.front += dt * FRONT_SPEED * s.speed * pace
+            s.front += dt * FRONT_SPEED * s.speed
             // Câmera lenta: os anéis andam devagar o bastante para o olho seguir cada um, mesmo a 22 kHz.
-            s.phase = (s.phase + dt * pace * 2f * PI.toFloat() * turns(s.waveNumber)) % (2f * PI.toFloat())
+            s.phase = (s.phase + dt * 2f * PI.toFloat() * turns(s.waveNumber)) % (2f * PI.toFloat())
             if (s.fed) {
                 s.steep += (s.wantedSteep - s.steep) * (1f - exp(-dt / 0.07f))
             } else {
                 val packet = 2f * PI.toFloat() / s.waveNumber * 1.6f
-                if (s.key != 0L || s.front > packet) s.tail += dt * FRONT_SPEED * s.speed * pace
+                if (s.key != 0L || s.front > packet) s.tail += dt * FRONT_SPEED * s.speed
                 s.steep *= exp(-dt / if (s.hurried) 0.05f else 0.75f)
                 if (s.tail > REACH || s.steep * exp(-s.tail * s.loss) < if (s.hurried) 0.02f else 0.004f) s.used = false
             }
@@ -505,7 +505,7 @@ class WaterEffect : ShaderEffect {
 
     private fun send(uniforms: Uniforms, settings: StageSettings) {
         var n = 0
-        val calm = if (settings.reduced) 0.55f else 1f
+        val calm = if (settings.reduced) 0.40f else 1f
         for (s in sources) {
             if (!s.used) continue
             put(places, n, s.x, s.y * depth, s.waveNumber, s.phase)
@@ -835,8 +835,8 @@ internal class DeepVoice {
     private var silence = 0f
     private var beaten = 0f
 
-    fun update(frame: SoundFrame) {
-        age += frame.delta
+    fun update(frame: SoundFrame, dt: Float = frame.delta) {
+        age += dt
         var mine: SoundVoice? = null
         var rival: SoundVoice? = null
         for (i in 0 until frame.voiceCount) {
@@ -849,7 +849,7 @@ internal class DeepVoice {
             }
         }
         val gone = mine == null || mine.releasing || mine.level < 0.02f
-        beaten = if (rival != null && (gone || rival.level > (mine?.level ?: 0f) * 1.5f)) beaten + frame.delta else 0f
+        beaten = if (rival != null && (gone || rival.level > (mine?.level ?: 0f) * 1.5f)) beaten + dt else 0f
         if (rival != null && (note < 0 || silence > 0.1f || beaten > 0.03f && age > HOLD)) {
             note = midi(rival)
             hz = Pitch.midiToHz(note.toDouble())
@@ -858,7 +858,7 @@ internal class DeepVoice {
             mine = rival
         }
         val heard = mine ?: rival
-        silence = if (heard == null || heard.level < 0.02f) silence + frame.delta else 0f
+        silence = if (heard == null || heard.level < 0.02f) silence + dt else 0f
         level = if (heard == null || silence > 0.1f) 0f else heard.level
         if (mine != null) {
             triangle = mine.triangle

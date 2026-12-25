@@ -122,8 +122,8 @@ class PlateEffect : GlEffect {
     }
 
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
-        modes.update(frame)
-        val dt = frame.delta.coerceIn(0.001f, 0.05f)
+        val dt = settings.pace(frame)
+        modes.update(frame, dt)
         follow(frame, settings, dt)
 
         space.fit(settings, width, height, bleeds = true)
@@ -217,7 +217,7 @@ class PlateEffect : GlEffect {
         if (frame.voiceCount > 0 && loud > 0.01f) {
             // Na música a cor é a da figura: as duas mudam juntas.
             val wanted = settings.theme.note(if (music && modes.figureHz > 0) modes.figureMidi else frame.leadMidi)
-            color.follow(wanted, dt, if (music && modes.lead.sinceDrop < 0.3f) NoteTint.SLAM else NoteTint.CHANGE)
+            color.follow(wanted, dt, if (music && modes.lead.sinceDrop < 0.3f && !settings.reduced) NoteTint.SLAM else change(settings))
             colorReady = true
         } else if (!colorReady) {
             color.follow(settings.theme.note(Pitch.hzToMidi(60.0)), dt)
@@ -227,6 +227,9 @@ class PlateEffect : GlEffect {
     }
 
     private fun grainSize(s: StageSettings) = s.density * if (s.theme.isDark) 0.50f else 0.36f
+
+    /** Quanto a figura nova leva para varrer a chapa. */
+    private fun change(s: StageSettings) = NoteTint.CHANGE * if (s.reduced) 4f else 1f
 
     private fun setModes(p: GlProgram) {
         p.set("uModeCount", modes.count)
@@ -251,7 +254,7 @@ class PlateEffect : GlEffect {
         simulate.set("uHalfWave", modes.halfWave)
         simulate.set("uNextHalf", modes.nextHalfWave)
         val from = front
-        front = min(1f, front + dt / NoteTint.CHANGE)
+        front = min(1f, front + dt / change(s))
         simulate.set("uHop", from, front, reach)
         val quiet = quietSeconds > TIDY_AFTER && lastNoise < 0.5f
         simulate.set("uTidy", if (quiet) 1f else 0f)
@@ -320,7 +323,7 @@ class PlateEffect : GlEffect {
         grains.set("uEnergy", energy)
         // No claro, a limalha que voa perde nitidez, como em uma foto. Inteiras, ela e a sombra escureceriam a tela toda a cada nota.
         // No drop é essa pancada que se quer.
-        grains.set("uBlur", if (s.theme.isDark) 0f else 1.8f * (1f - rush))
+        grains.set("uBlur", if (s.theme.isDark) 0f else 1.8f * (1f - rush) * if (s.reduced) 0.5f else 1f)
         gl.bindVertexArray(vao)
         if (s.quality > 0.35f) {
             grains.set("uShadow", 1f)

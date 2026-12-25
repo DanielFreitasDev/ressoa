@@ -44,7 +44,8 @@ class MusicLead(private val hold: Float = 0.8f) {
     var saw = 0f
         private set
 
-    fun update(frame: SoundFrame) {
+    /** [dt] é quanto a matéria anda: em câmera lenta, a nota que manda também fica mais tempo. */
+    fun update(frame: SoundFrame, dt: Float = frame.delta) {
         active = isMusic(frame)
         dropped = false
         if (!active) {
@@ -54,7 +55,6 @@ class MusicLead(private val hold: Float = 0.8f) {
             sections = frame.sectionCount
             return
         }
-        val dt = frame.delta
         age += dt
         sinceDrop += dt
         if (frame.sectionCount != sections) {

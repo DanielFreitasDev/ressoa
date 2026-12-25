@@ -24,6 +24,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O Android recusava em silêncio o serviço que mantém a exportação viva](docs/learning/bug-exportacao-sem-protecao.md): leia os avisos do app no registro.
 - [Uma faixa do celular era pulada de vez em quando](docs/learning/bug-fim-de-arquivo-contado-duas-vezes.md): teste que oscila pode ser defeito do app.
 - [Dois efeitos piscavam em um pedaço da tela, e a média não mostrava](docs/learning/bug-clarao-em-um-pedaco-da-tela.md): clarão se conta por região.
+- ["Reduzir efeitos" não reduzia todos](docs/learning/bug-reduzir-efeitos-nao-cumpria.md): o que a tela promete vira teste.
 - [No emulador, um desenho lia os grãos de outro](docs/learning/bug-graos-zerados-no-emulador.md): todo desenho começa em zero.
 - [Um grão em cada dez mil sumia para sempre](docs/learning/bug-grao-sem-numero.md): leia o buffer de volta, porque a foto não mostra.
 - [A Placa clara piscava a cada nota por causa da sombra dos grãos](docs/learning/bug-placa-pisca-a-cada-nota.md): meça a luz quadro a quadro.
