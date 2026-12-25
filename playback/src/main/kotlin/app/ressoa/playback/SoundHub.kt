@@ -234,11 +234,11 @@ class SoundHub(
     fun ready(): Boolean = (hasFocus && output.running || acquire()).also { if (it) closeWhenQuiet() }
 
     /**
-     * Toca uma nota de teclado, por cima do que estiver tocando. Devolve o número dela para `engine.live`, ou [LiveNotes.NONE]
-     * quando o app não está com a vez.
+     * Toca uma nota de teclado, por cima do que estiver tocando, na amostra [at] quando ela vem marcada. Devolve o número dela para
+     * `engine.live`, ou [LiveNotes.NONE] quando o app não está com a vez.
      */
-    fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL): Int =
-        if (ready()) engine.live.start(pitch, velocity, channel) else LiveNotes.NONE
+    fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL, at: Long = LiveNotes.NOW): Int =
+        if (ready()) engine.live.start(pitch, velocity, channel, at) else LiveNotes.NONE
 
     /** Uma tela de tocar com o dedo abriu: a saída fica pronta, para a primeira nota não atrasar. Combine com [coolDown]. */
     fun warmUp() {

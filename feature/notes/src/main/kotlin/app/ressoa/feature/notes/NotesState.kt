@@ -394,8 +394,8 @@ class NotesState(
         coach.off(midi)
     }
 
-    private fun onHit(drum: Drum, force: Float) {
-        recorder?.on(PartKey(Role.DRUMS, kit.id), drum.midi, force, now())
+    private fun onHit(drum: Drum, force: Float, at: Double) {
+        recorder?.on(PartKey(Role.DRUMS, kit.id), drum.midi, force, at)
         hear(drum.midi)
         struck[drum.ordinal] = force
         hits++

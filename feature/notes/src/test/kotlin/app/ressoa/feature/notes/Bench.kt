@@ -79,6 +79,20 @@ internal class Bench(recordings: SampleSource? = null) {
     /** Deixa o relógio dos toques andar. */
     fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
 
+    /**
+     * O tempo passa para a tela e para a saída, que pede som em blocos de [burst] milissegundos. A tela para por [stall] a cada meio
+     * segundo, como em um celular ocupado.
+     */
+    fun live(millis: Long, burst: Long = 20, stall: Long = 0): Sound {
+        var owed = 0L
+        val parts = (0 until millis / burst).map { i ->
+            owed += burst
+            if (i * burst % 500 >= stall) { pass(owed); owed = 0 }
+            hub.engine.render((burst * Sound.RATE / 1000).toInt())
+        }
+        return Sound(parts.reduce { a, b -> a + b })
+    }
+
     fun play(midi: Int, millis: Long, gap: Long = 50) {
         state.hand.press(1, midi, 0.8f)
         pass(millis - gap)

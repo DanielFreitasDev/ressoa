@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import app.ressoa.data.SongOrigin
 import app.ressoa.design.RessoaTheme
+import app.ressoa.engine.EventKind
+import app.ressoa.engine.EventReader
 import app.ressoa.engine.SoundBank
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.factory.SavedTimbre
@@ -35,6 +37,7 @@ import java.util.Locale
 import java.util.SimpleTimeZone
 import java.util.TimeZone
 import kotlin.math.abs
+import kotlin.math.roundToLong
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -102,15 +105,76 @@ class PlayingTest {
         assertEquals(before + 2, state.hits)
         compose.onNodeWithContentDescription("Bumbo").performTouchInput { up(0) }
         // A 120, quatro por tempo são oito batidas por segundo.
-        pass(1010)
+        bench.live(1040)
         val rolled = state.hits - before - 2
         assertTrue(rolled in 7..8, "$rolled batidas da rajada em um segundo")
         compose.onNodeWithContentDescription("Bumbo").performTouchInput { up(1) }
         val after = state.hits
-        pass(1000)
+        bench.live(1000)
         assertEquals(after, state.hits, "soltar para a rajada")
         bench.quiet()
         assertTrue(bench.hub.engine.idle)
+    }
+
+    /** As amostras em que as batidas da bateria saíram do motor desde a última leitura. */
+    private fun EventReader.beats(): List<Long> = buildList {
+        while (bench.hub.engine.events(this@beats) > 0) {
+            for (i in 0 until count) if (type(i) == EventKind.NOTE_ON && channel(i) == Beats.CHANNEL) add(frames[i])
+        }
+    }
+
+    @Test
+    fun `a rajada cai na amostra certa mesmo com a tela engasgando`() {
+        state.show(NotesTab.DRUMS)
+        state.choose(Kit.TR808.id)
+        state.pace(110)
+        state.rollBy(6)
+        val step = 60.0 / 110 / 6
+        for ((burst, stall) in listOf(4L to 0L, 20L to 90L, 40L to 60L)) {
+            val reader = EventReader().also { it.beats() }
+            val told = state.hits
+            state.hit(1, Drum.HAT_CLOSED, 0.9f)
+            bench.live(3000, burst, stall)
+            state.beats.lift(1)
+            bench.live(500, burst)
+            val beats = reader.beats()
+            // A rajada começa na primeira batida depois de 230 ms, que aqui é a terceira.
+            val ideal = (listOf(0) + (3..40)).map { beats.first() + (it * step * Sound.RATE).roundToLong() }.take(beats.size)
+            assertEquals(ideal, beats, "saída em blocos de $burst ms, tela parada por $stall")
+            assertTrue(beats.size in 30..32, "${beats.size} batidas em três segundos")
+            assertEquals(beats.size, state.hits - told, "a tela conta as mesmas que soaram")
+            bench.quiet()
+        }
+    }
+
+    @Test
+    fun `uma parada longa da tela deixa um vao na rajada, e nao um monte de batidas juntas`() {
+        state.show(NotesTab.DRUMS)
+        state.choose(Kit.TR808.id)
+        state.pace(120)
+        state.rollBy(4)
+        val reader = EventReader().also { it.beats() }
+        state.hit(1, Drum.SNARE, 0.9f)
+        bench.live(2000, burst = 20, stall = 400)
+        state.beats.lift(1)
+        val beats = reader.beats()
+        val gaps = beats.zipWithNext { a, b -> b - a }
+        assertTrue(gaps.all { it > 0 && it % 6000 == 0L }, "$gaps")
+        assertTrue(gaps.drop(1).any { it > 6000 }, "a tela nem chegou a atrasar: $gaps")
+    }
+
+    @Test
+    fun `a gravacao guarda a rajada com o intervalo exato`() {
+        state.show(NotesTab.DRUMS)
+        state.pace(120)
+        state.rollBy(4)
+        state.toggleRecording("Gravação")
+        state.hit(1, Drum.SNARE, 0.9f)
+        bench.live(2000, burst = 40, stall = 60)
+        state.beats.lift(1)
+        val starts = bench.stop().tape()!!.parts.single().take.notes.map { it.start }
+        assertTrue(starts.size >= 14, "$starts")
+        starts.drop(1).zipWithNext { a, b -> assertEquals(0.125, b - a, 1e-6) }
     }
 
     // ---- sugestões ----
