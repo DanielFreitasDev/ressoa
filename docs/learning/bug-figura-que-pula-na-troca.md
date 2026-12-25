@@ -29,5 +29,5 @@ pedaço do palco muda e volta em até três quadros, ou se a figura pula em vez 
 grava três quadros por segundo, e o filme não prova nada. Com "Reduzir efeitos" ligado, o corte é de propósito: desligue antes de filmar.
 
 **Evidência:** testes "em tela cheia, a area que some nao toma o palco de volta" e "o Brincar some do tamanho em que estava" (`ShellTest`),
-"quando a tela troca de area, o desenho desliza ate a nova" (`StageTest`) e "em silencio, a areia chega aos poucos ao lugar que se abriu"
-(`SheetTest`).
+"quando a tela troca de area, o desenho desliza ate a nova" (`StageTest`) e "em silencio, a areia ja esta no lugar que a cortina mostra"
+(`SheetTest`). O que vem depois está em `bug-tela-cheia-vazia-embaixo.md`.

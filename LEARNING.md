@@ -41,6 +41,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O "voltar" ia para a tela de baixo](docs/learning/bug-voltar-da-tela-de-baixo.md): repita o gesto em cada quadro da troca.
 - [A primeira nota depois do silêncio saía mais fraca](docs/learning/bug-primeira-nota-fraca.md): compare a primeira vez com a segunda.
 - [Na troca de tela, a figura pulava por um quadro](docs/learning/bug-figura-que-pula-na-troca.md): foto não mostra; filme e procure o quadro.
+- [Com música, a tela cheia abria vazia embaixo](docs/learning/bug-tela-cheia-vazia-embaixo.md): compare com um palco que nasceu assim.
 
 ## Som e música
 
@@ -84,4 +85,5 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Os toques ao acaso caíam fora do app](docs/learning/gotcha-toques-que-saem-do-app.md): fotografe a tela no meio de uma prova cega.
 - [Uma batida de prato contava como camada nova](docs/learning/gotcha-prato-conta-como-camada.md): pergunte "quanto soa?", e não "existe?".
 - [Em poucos pontos, uma onda lisa parece ter um salto](docs/learning/gotcha-curva-em-passos-grossos.md): meça a emenda com dez vezes mais pontos.
+- [O pior quadro de uma área pequena muda com o sorteio dos grãos](docs/learning/gotcha-medida-de-um-sorteio-so.md): meça com vários sorteios antes de procurar a causa.
 - [O leitor de som simulado do Robolectric não pula para um ponto](docs/learning/gotcha-leitor-simulado-nao-pula.md): estrague o código e veja o teste falhar.

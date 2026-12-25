@@ -518,5 +518,15 @@ Agora ela vai em três décimos de segundo, com uma mola que não passa do ponto
 "Reduzir efeitos" ele troca de uma vez: para quem pediu menos movimento, a tela inteira deslizando incomoda mais do que um corte.
 
 Manda no palco a tela que chegou por último. A que está saindo ainda se mexe, com as barras do Android, e por um quadro tomava o palco de
-volta. A areia parada da Placa muda de lugar grão a grão, em 0,4 segundo, e já nasce tão limpa quanto fica depois de um som: antes, a cada
+volta. A areia parada da Placa se ajeita grão a grão, em 0,4 segundo, e já nasce tão limpa quanto fica depois de um som: antes, a cada
 troca, ela passava um segundo se varrendo em silêncio.
+
+## D117. Os textos saem do palco como cortinas
+Na tela cheia, o lugar dos controles aparecia vazio. Com música, a areia levava mais de dois segundos para chegar até lá, e na volta
+sobrava matéria por cima dos controles. Agora as áreas com texto também andam: cada uma entra e sai pela borda da tela em que encosta, com a
+mesma mola do desenho, e a cena aparece pronta por baixo. Por isso a areia nova já nasce parada na figura. Vindo de longe, ela mostraria
+justamente o vazio que a cortina esconde.
+
+O que está solto some debaixo do texto que chega: os grãos no ar das Dunas, a poeira do Osciloscópio e os respingos do Rio. As Cordas
+acompanham o lado comprido da área livre e giram um quarto de volta até ele. Trocando de lado em um quadro, elas pareciam outro desenho.
+Com "Reduzir efeitos" não há cortina nem giro: tudo troca de uma vez, como no D116.
