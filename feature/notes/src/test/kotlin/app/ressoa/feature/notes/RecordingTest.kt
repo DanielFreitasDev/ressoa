@@ -1,6 +1,9 @@
 package app.ressoa.feature.notes
 
+import android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+import android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -13,6 +16,9 @@ import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.SongDeck
+import app.ressoa.shots.pass
+import app.ressoa.shots.readerDoes
+import app.ressoa.shots.turnReaderOn
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Kit
 import app.ressoa.theory.Role
@@ -124,6 +130,26 @@ class RecordingTest {
         state.choose(Kit.TRAP.id)
         assertEquals(NotesTab.DRUMS, state.tab)
         assertEquals("saw", state.timbre)
+    }
+
+    // ---- a fita, de ouvido ----
+
+    @Test
+    fun `em uma gravacao curta, cada gesto do leitor de tela anda um segundo da fita`() {
+        val draft = record(60, 62, 64, 65)
+        compose.activity.turnReaderOn()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.pass(500)
+        val tape = compose.onNodeWithContentDescription("O que foi tocado")
+        fun told() = tape.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertTrue(told().startsWith("0:00 de 0:0"), told())
+        for ((gesture, at) in listOf(ACTION_SCROLL_FORWARD to 1, ACTION_SCROLL_FORWARD to 2, ACTION_SCROLL_BACKWARD to 1)) {
+            tape.readerDoes(gesture)
+            compose.mainClock.pass(50)
+            assertTrue(told().startsWith("0:0$at"), "${told()}, em uma gravação de ${draft.song.seconds} s")
+            bench.pass(20)
+            compose.mainClock.pass(50)
+        }
     }
 
     // ---- desfazer ----

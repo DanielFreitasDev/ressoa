@@ -301,14 +301,15 @@ private fun Tape(state: EditorState, glow: State<Color>, modifier: Modifier) {
     val english = Ressoa.english
     val shape = remember(song, english) { SongShape.of(song, english) }
     val progress = rememberDeckProgress(state.deck)
-    val place = stringResource(R.string.tape_place, barForReader(state) + 1, state.bars.count)
+    val resources = LocalResources.current
     Ribbon(
         shape, progress, { at ->
             state.deck.seek(at * song.seconds)
             state.view.following = true
             state.view.reveal(state.cursor())
         }, { glow.value },
-        stringResource(R.string.tape), place, modifier.padding(horizontal = 20.dp), height = tapeHeight(),
+        stringResource(R.string.tape), { at -> resources.getString(R.string.tape_place, shape.barAt(at) + 1, shape.bars.size) },
+        modifier.padding(horizontal = 20.dp), height = tapeHeight(),
     )
 }
 

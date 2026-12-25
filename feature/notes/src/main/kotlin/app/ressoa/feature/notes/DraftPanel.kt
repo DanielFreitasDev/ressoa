@@ -30,16 +30,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,12 +48,16 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.movingPlace
 import app.ressoa.design.upTo
+import app.ressoa.sound.ui.placeOf
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.sound.ui.timbreWave
 import app.ressoa.theory.Role as Part
 import app.ressoa.theory.Song
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.withSign
 
 /** A fita com o que foi tocado e o que fazer com ela. */
 @Composable
@@ -138,15 +139,16 @@ private fun TempoNumber(bpm: Int, onOpen: () -> Unit) {
 @Composable
 internal fun NoteTape(song: Song, progress: () -> Float, onSeek: (Float) -> Unit, modifier: Modifier) {
     val m = Ressoa.material
-    val description = stringResource(R.string.notes_tape)
+    val resources = LocalResources.current
+    val total = remember(song) { song.seconds }
     val pitched = remember(song) { song.tracks.filter { it.role != Part.DRUMS }.flatMap { it.notes } }
     val drums = remember(song) { song.tracks.filter { it.role == Part.DRUMS }.flatMap { it.notes } }
     Spacer(
         modifier
-            .semantics {
-                contentDescription = description
-                progressBarRangeInfo = ProgressBarRangeInfo(progress(), 0f..1f)
-                setProgress { onSeek(it.coerceIn(0f, 1f)); true }
+            .movingPlace(stringResource(R.string.notes_tape), progress, { resources.placeOf(it * total, total) }) { from, by ->
+                // Em uma gravação curta, o passo do leitor não mudaria nem o segundo que ele diz.
+                val second = (1 / total).toFloat()
+                (from + if (abs(by) < second) second.withSign(by) else by).coerceIn(0f, 1f).also(onSeek)
             }
             .pointerInput(onSeek) { detectTapGestures { onSeek((it.x / size.width).coerceIn(0f, 1f)) } }
             .pointerInput(onSeek) {

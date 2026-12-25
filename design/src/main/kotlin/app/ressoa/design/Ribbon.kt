@@ -27,12 +27,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -46,6 +40,7 @@ import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlin.math.sqrt
 
 /**
@@ -60,8 +55,18 @@ class SongShape(val bars: FloatArray, val fullness: FloatArray, val sections: Li
         val label: String get() = names.first()
     }
 
+    /** O compasso, contado do zero, em que [at] cai. */
+    fun barAt(at: Float): Int = bars.indexOfLast { it <= at + 1e-4f }.coerceAtLeast(0)
+
     /** O começo de compasso mais perto de [at]. */
     fun nearestBar(at: Float): Float = bars.minByOrNull { abs(it - at) } ?: at
+
+    /** O começo de compasso onde fica quem anda [by] a partir de [from]. Com compassos compridos, é o vizinho, e nunca o mesmo lugar. */
+    fun step(from: Float, by: Float): Float {
+        val near = nearestBar((from + by).coerceIn(0f, 1f))
+        if ((near - from) * by.sign >= abs(by) / 2) return near
+        return if (by > 0) bars.firstOrNull { it > from + 1e-4f } ?: from else bars.lastOrNull { it < from + by / 2 } ?: 0f
+    }
 
     companion object {
         /** A fita de quando a música ainda está abrindo: só o sulco, sem compasso nenhum. */
@@ -164,7 +169,7 @@ fun SongShape.fittingNames(
  * A fita da música: riscos da altura do que toca em cada ponto, com as seções marcadas e a agulha do agora. Tocar ou arrastar leva a
  * música para aquele ponto, encaixando no compasso.
  *
- * Com [loop], o trecho repetido fica entre dois limites, que [onLoop] deixa arrastar.
+ * Com [loop], o trecho repetido fica entre dois limites, que [onLoop] deixa arrastar. [timeText] diz por extenso um ponto da fita.
  */
 @Composable
 fun Ribbon(
@@ -173,7 +178,7 @@ fun Ribbon(
     onSeek: (Float) -> Unit,
     accent: () -> Color,
     description: String,
-    timeText: String,
+    timeText: (place: Float) -> String,
     modifier: Modifier = Modifier,
     height: Dp = 48.dp,
     loop: ClosedFloatingPointRange<Float>? = null,
@@ -199,15 +204,10 @@ fun Ribbon(
         modifier
             .fillMaxWidth()
             .height(height)
-            .semantics {
-                contentDescription = description
-                stateDescription = timeText
-                progressBarRangeInfo = ProgressBarRangeInfo(position().coerceIn(0f, 1f), 0f..1f)
-                setProgress { onSeek(shape.nearestBar(it)); true }
-            }
+            .movingPlace(description, position, timeText) { from, by -> shape.step(from, by).also { if (it != from) onSeek(it) } }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                val at = shape.bars.indexOfLast { it <= position() + 1e-4f }.coerceAtLeast(0)
+                val at = shape.barAt(position())
                 when (event.key) {
                     Key.DirectionRight -> onSeek(shape.bars[(at + 1).coerceAtMost(shape.bars.lastIndex)])
                     Key.DirectionLeft -> onSeek(shape.bars[(at - 1).coerceAtLeast(0)])
