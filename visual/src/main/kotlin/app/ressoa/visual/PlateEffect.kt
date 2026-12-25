@@ -54,6 +54,11 @@ class PlateEffect : GlEffect {
 
     /** Verdade só no quadro em que o drop joga a areia toda para o alto. */
     private var launch = false
+
+    /** Segundos sem som. A placa nasce em silêncio, sem nenhum grão no ar. */
+    private var silence = STILL_AFTER
+
+    /** Segundos sem nada mexer na areia: nem o som, nem o dedo. */
     private var quietSeconds = 0f
     private var beats = 0
 
@@ -71,6 +76,13 @@ class PlateEffect : GlEffect {
     private var fresh = true
     private var shaken = 0f
 
+    /** Em silêncio a areia se arruma aos poucos: por qual parte dela a arrumação anda, e quanto falta para passar por todas. */
+    private var laid = 0f
+    private var toLay = 0f
+
+    /** Cada grão já foi, ou está indo, direto para onde descansa, e nada tremeu desde então: não há o que juntar na linha. */
+    private var neat = false
+
     /** Parte da areia que está na chapa, e a que cabe na área livre. A da tela inteira, em um canto, cobriria a figura. */
     private var sand = 1f
     private var fitting = 1f
@@ -83,7 +95,7 @@ class PlateEffect : GlEffect {
     private var sinceBeat = 9f
 
     // Depois que a chapa para, os grãos ainda levam um instante para cair e perder a cor.
-    override val resting: Boolean get() = !fresh && quietSeconds > 5f
+    override val resting: Boolean get() = !fresh && !astray && quietSeconds > 5f
 
     override fun create(gl: Gl) {
         this.gl = gl
@@ -137,14 +149,23 @@ class PlateEffect : GlEffect {
 
         watch(dt)
         val used = (count * max(settings.quality * sand, MIN_GRAINS.toFloat() / count)).toInt().coerceAtMost(count) / GROUP * GROUP
-        if (fresh || modes.changedAtRest || astray && quietSeconds > STILL_AFTER) {
+        if (fresh || modes.changedAtRest) {
             fresh = false
             astray = false
-            step(settings, unit, cx, cy, dt, count, lay = true)
+            neat = true
+            step(settings, unit, cx, cy, dt, count, lay = 1f)
+        } else if (astray && silence > STILL_AFTER) {
+            // As linhas são cheias: os primeiros grãos que chegam já as desenham quase inteiras. Por isso a arrumação começa devagar.
+            val share = dt / LAYING * max(0.2f, 2f * (1f - toLay))
+            neat = true
+            step(settings, unit, cx, cy, dt, count, share)
+            laid = (laid + share) % 1f
+            toLay -= share
+            if (toLay <= 0f) astray = false
         } else {
             val steps = if (dt > 0.012f) 2 else 1
             repeat(steps) {
-                step(settings, unit, cx, cy, dt / steps, used, lay = false)
+                step(settings, unit, cx, cy, dt / steps, used, lay = 0f)
                 jolt = 0f
                 launch = false
             }
@@ -172,6 +193,7 @@ class PlateEffect : GlEffect {
         if (moved) {
             astray = true
             shaken = 0f
+            toLay = 1f
             fitting = min(1f, space.open() / USUAL)
         }
         sand = if (fresh) fitting else sand + (fitting - sand) * (1f - exp(-dt / 0.3f))
@@ -219,7 +241,9 @@ class PlateEffect : GlEffect {
         if (music) noisy = 0f
         noise += ((noisy / total).coerceIn(0f, 1f) - noise) * rise
         if (loud > 0.01f) lastNoise = noise
-        quietSeconds = if (loud > 0.01f || settings.touchForce > 0f) 0f else quietSeconds + dt
+        silence = if (loud > 0.01f) 0f else silence + dt
+        quietSeconds = if (settings.touchForce > 0f) 0f else min(quietSeconds + dt, silence)
+        if (quietSeconds == 0f) neat = false
         if (frame.voiceCount > 0 && loud > 0.01f) {
             // Na música a cor é a da figura: as duas mudam juntas.
             val wanted = settings.theme.note(if (music && modes.figureHz > 0) modes.figureMidi else frame.leadMidi)
@@ -243,17 +267,19 @@ class PlateEffect : GlEffect {
         p.set4("uModes", PlateModes.SELECTED * 2, modes.selected)
     }
 
-    /** Um passo da simulação ou, com [lay], cada grão direto no lugar em que ele descansa. */
-    private fun step(s: StageSettings, unit: Float, cx: Float, cy: Float, dt: Float, used: Int, lay: Boolean) {
+    /** Um passo da simulação. A parte [lay] dos grãos, de 0 a 1, vai direto para o lugar em que descansa. */
+    private fun step(s: StageSettings, unit: Float, cx: Float, cy: Float, dt: Float, used: Int, lay: Float) {
         frameIndex++
         simulate.use()
         setModes(simulate)
         simulate.set("uCount", used)
         simulate.set("uFrame", frameIndex)
-        simulate.set("uLay", if (lay) 1 else 0)
+        simulate.set("uLay", laid, lay)
         simulate.set("uDt", dt)
         simulate.set("uDrive", drive * if (s.reduced) 0.6f else 1f)
-        simulate.set("uNoise", if (lay) lastNoise else noise)
+        // O sopro de uma flauta não desmancha a figura: só o ruído que passa da metade do som.
+        val figured = lastNoise < 0.5f
+        simulate.set("uNoise", if (lay == 0f) noise else if (figured) 0f else lastNoise)
         simulate.set("uJolt", jolt * if (s.reduced) 0.3f else 1f)
         simulate.set("uRush", rush * if (s.reduced) 0.4f else 1f)
         simulate.set("uLaunch", if (launch) (if (s.reduced) 0.35f else 1f) else 0f)
@@ -262,8 +288,8 @@ class PlateEffect : GlEffect {
         val from = front
         front = min(1f, front + dt / change(s))
         simulate.set("uHop", from, front, reach)
-        val quiet = quietSeconds > TIDY_AFTER && lastNoise < 0.5f
-        simulate.set("uTidy", if (quiet) 1f else 0f)
+        val quiet = quietSeconds > TIDY_AFTER && figured
+        simulate.set("uTidy", if (quiet && !neat) 1f else 0f)
         simulate.set("uStick", if (quiet || modes.lead.active) 0.3f else 1f)
         simulate.set("uUnit", unit)
         simulate.set("uGrain", grainSize(s))
@@ -364,6 +390,9 @@ class PlateEffect : GlEffect {
         /** Segundos de silêncio até os últimos grãos caírem. */
         const val STILL_AFTER = 0.6f
 
+        /** A pressa com que a areia parada passa para a figura de uma área livre nova: leva 0,4 segundo. Em um quadro só, piscaria. */
+        const val LAYING = 0.25f
+
         /** Segundos de silêncio até os grãos que ficaram fora do lugar irem para a linha. */
         const val TIDY_AFTER = 0.25f
 
@@ -392,7 +421,8 @@ float field(vec2 p, out vec2 slope) {
         const val SIMULATE = """
 struct Grain { vec4 place; vec4 speed; };  // x, y, altura, luz e ângulo empacotados | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
-uniform int uCount, uFrame, uLay, uCoveredCount;
+uniform int uCount, uFrame, uCoveredCount;
+uniform vec2 uLay;  // de onde e quantos grãos vão direto para o lugar em que descansam, em partes do todo
 uniform float uDt, uDrive, uJolt, uRush, uLaunch, uNoise, uHalfWave, uNextHalf, uUnit, uGrain, uTidy, uStick;
 uniform vec3 uHop;  // por onde a nota nova passa neste passo, de quanto até quanto, e até onde os grãos saltam
 uniform vec2 uMin, uMax;
@@ -460,17 +490,27 @@ vec2 toPlace(vec2 p, float aim, float wave, float side) {
   return p + slope / max(length(slope), 1e-4) * frayed(p, slope, side);
 }
 
-// O lugar em que o grão descansa, sempre o mesmo para a mesma figura e a mesma área livre. Quando um painel abre ou fecha em silêncio, só
-// se mudam os que precisam: nada dança, e a areia não se amontoa na borda dele.
+// Em volta da linha fica um pó: uns poucos grãos param soltos, cada um a uma distância dela. O resto encosta.
+float looseness(uint i) {
+  uint own = pcg(i * 3571u + 29u);
+  return rand(own) < 0.90 ? 0.0 : rand(own);
+}
+
+float slack(float loose) { return 0.012 + 0.22 * uHalfWave * loose; }
+
+// O lugar em que o grão descansa, sempre o mesmo para a mesma figura e a mesma área livre: onde ele pararia depois de um som de verdade.
+// Quando um painel abre ou fecha em silêncio, só se mudam os que precisam: nada dança, e a areia não se amontoa na borda dele.
 bool rest(uint i, float grip, float stubborn, float side, out vec2 at) {
   uint s = pcg(i * 1973u + 7u);
   float aim = (rand(s) * 2.0 - 1.0) * grip * 0.45;
-  // Uns param no meio do caminho, e em volta da linha fica um pó, como depois de um som de verdade.
-  float stray = rand(s) < 0.88 ? 0.0 : mix(0.04, 0.55, pow(rand(s), 1.6));
-  if (uModeCount == 0 || rand(s) < uNoise) stray = 1.0;
+  float stray = rand(s) < 0.88 ? 0.0 : mix(0.04, 0.55, pow(rand(s), 1.6)), loose = looseness(i);
+  bool lost = uModeCount == 0 || rand(s) < uNoise;
   for (int n = 0; n < 3; ++n) {
     if (!openSpot(s, stubborn, at)) return false;
-    at = mix(toPlace(at, aim, uHalfWave, side), at, stray);
+    if (!lost) {
+      vec2 line = toPlace(at, aim, uHalfWave, side), off = (at - line) * stray;
+      at = line + off * (length(off) < slack(loose) ? 1.0 : 0.3 * loose);
+    }
     if (clear(at, stubborn)) return true;
   }
   return false;
@@ -503,9 +543,8 @@ void hop(inout vec4 g, inout vec4 v, inout uint s, float grip, float stubborn, f
 
 // O som acabou. Quem ficou longe da linha dá um último salto até ela; uns poucos param no caminho, como no repouso de antes do som.
 void tidy(inout vec4 g, inout vec4 v, inout uint s, float away, float grip, float side, uint i) {
-  uint own = pcg(i * 3571u + 29u);
-  float loose = rand(own) < 0.90 ? 0.0 : rand(own);
-  if (away < 0.012 + 0.22 * uHalfWave * loose || rand(s) > uDt * 5.0) return;
+  float loose = looseness(i);
+  if (away < slack(loose) || rand(s) > uDt * 5.0) return;
   vec2 to = toPlace(g.xy, (rand(s) * 2.0 - 1.0) * grip * 0.45, uHalfWave, side);
   toss(g, v, mix(to, g.xy, 0.3 * loose), mix(0.12, 0.24, rand(s)));
 }
@@ -597,7 +636,9 @@ void main() {
   float nature = rand(own), nature2 = rand(own);
   float grip = mix(0.010, 0.060, nature * nature);  // cada grão tem o próprio atrito
   float side = strays(rand(own)) * cos(6.2831853 * rand(own));
-  if (uLay == 1) {
+  // Cada um na sua vez, mas ninguém espera em cima de um texto.
+  bool lay = uLay.y > 0.0 && (fract(rand(own) - uLay.x) < uLay.y || g.z >= 0.0 && !clear(g.xy, nature2));
+  if (lay) {
     v = vec4(0.0);
     g.z = rest(i, grip, nature2, side, g.xy) ? 0.0 : -1.0;
   } else if (g.z < 0.0 && uDrive > 0.02 && rand(s) < uDt * 4.0 && openSpot(s, nature2, g.xy)) {
@@ -608,7 +649,7 @@ void main() {
 
   vec2 slope;
   float u = field(g.xy, slope);
-  if (uLay == 0 && g.z >= 0.0) {
+  if (!lay && g.z >= 0.0) {
     float turn = arrival(i, g.xy);
     if (turn >= uHop.x && turn < uHop.y) hop(g, v, s, grip, nature2, side);
     float off = u - frayed(g.xy, slope, side) * length(slope);

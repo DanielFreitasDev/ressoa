@@ -40,8 +40,10 @@ internal class StageScene(private val gl: Gl, id: EffectId, theme: StageTheme, l
     fun image(): BufferedImage = grabber.image()
 
     /** [seconds] em silêncio, com o número [hz] na tela. */
-    fun wait(seconds: Int, hz: Double = 60.0): BufferedImage {
-        repeat(seconds * FPS) {
+    fun wait(seconds: Int, hz: Double = 60.0): BufferedImage = still(seconds * FPS, hz)
+
+    fun still(count: Int, hz: Double = 60.0): BufferedImage {
+        repeat(count) {
             draw(SoundFrame().apply {
                 delta = 1f / FPS
                 idleHz = hz
@@ -66,6 +68,15 @@ internal class StageScene(private val gl: Gl, id: EffectId, theme: StageTheme, l
     /** O desenho passa a caber acima de [bottom], e o painel continua onde está: é o que faz uma gaveta por cima dele. */
     fun endAt(bottom: Float) {
         settings.focus[3] = bottom
+    }
+
+    /** Um dedo no meio do palco, por [count] quadros em silêncio. */
+    fun tap(count: Int) {
+        settings.touchX = width / 2f
+        settings.touchY = (settings.focus[1] + settings.focus[3]) / 2
+        settings.touchForce = 1f
+        still(count)
+        settings.touchForce = 0f
     }
 
     override fun close() {

@@ -9,6 +9,7 @@ import app.ressoa.visual.lab.StageScene.Companion.FPS
 import app.ressoa.visual.lab.StageScene.Companion.HEIGHT
 import app.ressoa.visual.lab.StageScene.Companion.OPEN
 import app.ressoa.visual.lab.StageScene.Companion.PANEL
+import app.ressoa.visual.lab.StageScene.Companion.WIDTH
 import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.nio.FloatBuffer
@@ -43,6 +44,41 @@ class SheetTest {
         val decay = 0.86f * fast
         val turn = fast * sqrt(1f - 0.86f * 0.86f)
         return exp(-decay * t) * (cos(turn * t) + decay / turn * sin(turn * t))
+    }
+
+    /**
+     * Quando a tela cheia abre, os controles somem. A areia parada enchia o lugar deles de um quadro para o outro. Quem abre a tela cheia é
+     * um toque no palco, e o dedo também não pode atrasar a arrumação: por meio segundo a figura ficava suja.
+     */
+    @Test
+    fun `em silencio, a areia chega aos poucos ao lugar que se abriu`() {
+        val opened = floatArrayOf(0f, PANEL + 30f, WIDTH.toFloat(), HEIGHT.toFloat())
+        for (theme in StageTheme.entries) StageScene(gl, EffectId.PLATE, theme).use { scene ->
+            scene.endAt(HEIGHT.toFloat())
+            assertTrue(matter(scene.wait(3), opened) < 0.001f, "$theme: há areia atrás dos controles")
+            scene.tap(FPS / 15)
+            scene.panel(HEIGHT.toFloat())
+            val path = listOf(0f) + List(FPS) { matter(scene.still(1), opened) }
+            val whole = path.last()
+            val most = path.zipWithNext { a, b -> b - a }.max() / whole
+            println("$theme: a areia cobre %.1f%% do lugar, e em um quadro chega no máximo %.0f%% dela".format(whole * 100, most * 100))
+            assertTrue(whole > 0.02f, "$theme: a areia não chegou lá")
+            assertTrue(most < 0.15f, "$theme: a areia chegou de uma vez: ${most * 100}% em um quadro")
+            assertTrue(path[FPS / 2] > whole * 0.95f, "$theme: em meio segundo ainda falta areia")
+        }
+    }
+
+    /** Deitada com poeira demais em volta da linha, ela passava o primeiro segundo se varrendo, sem som nenhum. */
+    @Test
+    fun `em silencio, a figura nova ja nasce arrumada`() {
+        for (theme in StageTheme.entries) StageScene(gl, EffectId.PLATE, theme).use { scene ->
+            scene.wait(1, hz = 220.0)
+            val born = blocks(scene.still(1, hz = 60.0))
+            val later = blocks(scene.wait(2, hz = 60.0))
+            val moved = apart(born, later) / apart(born, blocks(scene.wait(1, hz = 220.0)))
+            println("$theme: em dois segundos parada, a figura muda %.2f%%".format(moved * 100))
+            assertTrue(moved < 0.01f, "$theme: a areia ainda se mexe em silêncio: ${moved * 100}%")
+        }
     }
 
     private fun song(song: Song) = SongSource(song, SoundBank({ error("$it: as músicas de teste não usam gravações") }))
