@@ -48,7 +48,7 @@ bool Output::open(bool live) {
   streamStart_ = engine_->frames();
   untilMark_ = 0;
   spent_.fill(0);
-  markSeq_ = 0;
+  clock_.restart();
   LOGI("saída aberta: %d Hz, bloco %d, buffer %d de %d, %s, API %s", rate_.load(), burst_.load(), stream_->getBufferSizeInFrames(),
        stream_->getBufferCapacityInFrames(), oboe::convertToText(stream_->getPerformanceMode()),
        oboe::convertToText(stream_->getAudioApi()));
@@ -64,6 +64,7 @@ void Output::report(int xruns) {
   while (slice + 1 < spent_.size() && (sum += spent_[slice]) * 100 < total * 99) ++slice;
   LOGI("saída fechada: %lld blocos, %d falhas, 99%% deles prontos em até %zu%% do tempo", static_cast<long long>(total), xruns,
        (slice + 1) * 5);
+  if (clock_.refused() > 0) LOGW("a saída informou %d vezes um atraso impossível", clock_.refused());
 }
 
 bool Output::start(bool live) {
@@ -105,12 +106,7 @@ oboe::DataCallbackResult Output::onAudioReady(oboe::AudioStream* stream, void* d
     untilMark_ = 2400;  // 20 vezes por segundo basta: entre uma medida e outra o relógio anda sozinho
     int64_t position = 0, nanos = 0;
     if (stream->getTimestamp(CLOCK_MONOTONIC, &position, &nanos) == oboe::Result::OK && position > 0) {
-      const uint32_t s = markSeq_.load(std::memory_order_relaxed);
-      markSeq_.store(s + 1, std::memory_order_relaxed);
-      std::atomic_thread_fence(std::memory_order_release);
-      markFrame_.store(streamStart_ + position, std::memory_order_relaxed);
-      markNanos_.store(nanos, std::memory_order_relaxed);
-      markSeq_.store(s + 2, std::memory_order_release);
+      clock_.mark(streamStart_ + position, nanos, engine_->frames(), nowNanos());
     }
   }
   return oboe::DataCallbackResult::Continue;
@@ -127,22 +123,11 @@ void Output::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result error) {
 }
 
 int64_t Output::audibleFrame(int64_t nanos) const {
-  for (int attempt = 0; attempt < 4; ++attempt) {
-    const uint32_t before = markSeq_.load(std::memory_order_acquire);
-    const int64_t frame = markFrame_.load(std::memory_order_relaxed);
-    const int64_t at = markNanos_.load(std::memory_order_relaxed);
-    std::atomic_thread_fence(std::memory_order_acquire);
-    if ((before & 1u) != 0 || markSeq_.load(std::memory_order_relaxed) != before) continue;
-    if (before == 0) break;
-    const int64_t f = frame + (nanos - at) * static_cast<int64_t>(kSampleRate) / 1000000000LL;
-    return std::min(f, engine_->frames());
-  }
-  // Sem medida ainda: supõe que tudo o que está no buffer falta tocar.
-  return engine_->frames() - 2 * std::max(burst_.load(), 192);
+  return clock_.heard(nanos, engine_->frames(), 2 * std::max(burst_.load(), 192));
 }
 
 double Output::latencyMillis() const {
-  if (markSeq_.load() == 0) return 0.0;
+  if (!clock_.known()) return 0.0;
   return static_cast<double>(engine_->frames() - audibleFrame(nowNanos())) * 1000.0 / kSampleRate;
 }
 

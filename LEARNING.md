@@ -49,6 +49,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Som que nasce sem tela gastava mais bateria](docs/learning/bug-som-sem-tela-gasta-mais.md): estado que muda por aviso nasce certo.
 - [O relógio do Android sumia no tema claro](docs/learning/bug-relogio-branco-no-tema-claro.md): teste a opção do app contra a do Android.
 - [O chimbal de um arquivo não mexia em cinco efeitos](docs/learning/bug-chimbal-que-ninguem-via.md): abra a imagem da diferença.
+- [No Android 13, o palco andava segundos atrás do som](docs/learning/bug-aparelho-informa-atraso-impossivel.md): confira o que o aparelho informa.
 
 ## Som e música
 

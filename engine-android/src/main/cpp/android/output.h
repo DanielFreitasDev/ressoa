@@ -9,6 +9,7 @@
 #include <mutex>
 
 #include "../core/engine.h"
+#include "../core/heard_clock.h"
 
 namespace ressoa {
 
@@ -45,9 +46,7 @@ class Output : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErr
   std::atomic<bool> running_{false}, low_{false};
   bool live_ = true;
   std::atomic<int> rate_{0}, burst_{0};
-  // Par (amostra do motor, instante) publicado pela thread de áudio sem trava.
-  std::atomic<uint32_t> markSeq_{0};
-  std::atomic<int64_t> markFrame_{0}, markNanos_{0};
+  HeardClock clock_;
   int64_t streamStart_ = 0;  // amostra do motor em que esta saída começou
   int untilMark_ = 0;
   // Blocos contados pela parte do tempo que o cálculo gastou, de 5% em 5%. Só a thread de áudio escreve, e só se lê depois de fechar.
