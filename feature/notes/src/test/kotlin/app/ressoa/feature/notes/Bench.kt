@@ -80,14 +80,14 @@ internal class Bench(recordings: SampleSource? = null) {
     fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
 
     /**
-     * O tempo passa para a tela e para a saída, que pede som em blocos de [burst] milissegundos. A tela para por [stall] a cada meio
-     * segundo, como em um celular ocupado.
+     * O tempo passa para a tela e para a saída, que pede som em blocos de [burst] milissegundos. A tela para por [stall] a cada
+     * [every], como em um celular ocupado.
      */
-    fun live(millis: Long, burst: Long = 20, stall: Long = 0): Sound {
+    fun live(millis: Long, burst: Long = 20, stall: Long = 0, every: Long = 500): Sound {
         var owed = 0L
         val parts = (0 until millis / burst).map { i ->
             owed += burst
-            if (i * burst % 500 >= stall) { pass(owed); owed = 0 }
+            if (i * burst % every >= stall) { pass(owed); owed = 0 }
             hub.engine.render((burst * Sound.RATE / 1000).toInt())
         }
         return Sound(parts.reduce { a, b -> a + b })

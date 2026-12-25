@@ -563,11 +563,11 @@ CASO("hora marcada: a conta atravessa a volta dos 32 bits, e quem não tem lugar
     }
   }
   Palco p;
-  for (int i = 0; i < 130; ++i) p.manda(Cmd::LiveStart, 16, 60, i + 1, 0.5, 9600);
+  for (int i = 0; i < 258; ++i) p.manda(Cmd::LiveStart, 16, 60, i + 1, 0.5, 9600);
   p.grava(0.01);
   CONFERE(p.avisos(EventType::NoteOn).size() == 2, "%zu já", p.avisos(EventType::NoteOn).size());
   p.grava(0.3);
-  CONFERE(p.avisos(EventType::NoteOn).size() == 130, "%zu no fim", p.avisos(EventType::NoteOn).size());
+  CONFERE(p.avisos(EventType::NoteOn).size() == 258, "%zu no fim", p.avisos(EventType::NoteOn).size());
 }
 
 CASO("instrumento aposentado só vai para o lixo quando a última nota acaba") {

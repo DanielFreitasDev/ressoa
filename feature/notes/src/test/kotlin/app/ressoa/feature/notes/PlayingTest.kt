@@ -130,7 +130,7 @@ class PlayingTest {
         state.pace(110)
         state.rollBy(6)
         val step = 60.0 / 110 / 6
-        for ((burst, stall) in listOf(4L to 0L, 20L to 90L, 40L to 60L)) {
+        for ((burst, stall) in listOf(4L to 0L, 20L to 240L, 40L to 60L)) {
             val reader = EventReader().also { it.beats() }
             val told = state.hits
             state.hit(1, Drum.HAT_CLOSED, 0.9f)
@@ -155,7 +155,7 @@ class PlayingTest {
         state.rollBy(4)
         val reader = EventReader().also { it.beats() }
         state.hit(1, Drum.SNARE, 0.9f)
-        bench.live(2000, burst = 20, stall = 400)
+        bench.live(4000, burst = 20, stall = 900, every = 1000)
         state.beats.lift(1)
         val beats = reader.beats()
         val gaps = beats.zipWithNext { a, b -> b - a }

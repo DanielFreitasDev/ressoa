@@ -118,8 +118,8 @@ internal class Beats(
         const val CHANNEL = LiveNotes.FIRST_CHANNEL + 1
         const val HOLD_MILLIS = 230.0
 
-        /** Com quantas amostras de folga uma batida é pedida: 0,15 s, mais que o soluço da tela e o da saída juntos. */
-        private const val AHEAD = AudioEngine.SAMPLE_RATE * 15 / 100
+        /** Com quantas amostras de folga uma batida é pedida: 0,3 s. Um celular ocupado chega a parar a tela por mais de 0,15 s. */
+        private const val AHEAD = AudioEngine.SAMPLE_RATE * 3 / 10
         private const val TICK_MILLIS = 10L
     }
 }

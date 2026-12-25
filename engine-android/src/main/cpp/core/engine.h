@@ -157,7 +157,7 @@ class Engine {
     int64_t at = 0;
     Command command;
   };
-  std::array<Booked, 128> booked_{};
+  std::array<Booked, 256> booked_{};
   int bookedCount_ = 0;
   std::shared_ptr<PcmSource>* file_ = nullptr;
   std::array<Garbage, 128> leaving_{};  // instrumentos aposentados que ainda soam
