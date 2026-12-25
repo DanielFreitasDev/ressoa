@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -174,6 +175,18 @@ class SpeakerScreenTest {
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         settle()
         reading.assert(hasText("Dizer o número") and hasClickAction())
+    }
+
+    @Test
+    fun `com o leitor de tela, trocar de aba com o numero aberto nao puxa a leitura de volta`() {
+        app.turnReaderOn()
+        fecha()
+        open("Caixa da feira")
+        press("Proteção")
+        press("Dizer o número")
+        press("Treme-caixa")
+        settle()
+        compose.onNode(hasText("Dizer") and hasClickAction()).assertExists().assertIsNotFocused()
     }
 
     @Test

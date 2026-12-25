@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,8 +94,9 @@ internal fun Bench(state: SpeakerState, route: OutputRoute, here: Speaker?, soun
         val bare = !wide && maxHeight < 160.dp + 100.dp * LocalDensity.current.fontScale
         // Com a letra grande, o que não couber nos controles rola: o relevo continua à vista.
         val room = if (wide) Modifier else if (bare) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight * 0.64f)
-        // Quem abriu as teclas do número sai da tela enquanto elas estão nela: o caminho de volta fica aqui.
-        val typed = rememberReadBack(state.typingReach)
+        // Quem abriu as teclas do número sai da tela enquanto elas estão nela: o caminho de volta fica aqui. Trocar de aba também fecha
+        // as teclas, mas aí a leitura fica na aba.
+        val typed = key(state.tab) { rememberReadBack(state.typingReach) }
         StageFrame(stage = { place -> if (!bare) Relief(state, route, here, sounding, typed, place) }, fitsLow = true) { sizes, _ ->
             Controls(state, route, here, sounding, sizes, bare, typed, room)
         }
