@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import java.lang.reflect.Proxy
 import java.nio.ByteBuffer
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /** Quem aparece no vídeo e quando, sem placa de vídeo: os efeitos daqui só anotam que nasceram, desenharam e morreram. */
@@ -29,6 +30,10 @@ class VideoSceneTest {
 
     private val born = mutableListOf<EffectId>()
     private val alive = mutableSetOf<EffectId>()
+
+    /** Os que a placa de vídeo recusa, e quantas vezes cada um tentou nascer. */
+    private val refused = mutableSetOf<EffectId>()
+    private val tries = mutableListOf<EffectId>()
     private var most = 0
 
     /** Quanto do efeito novo a mistura mostra no quadro, e quantos quadros durou cada troca. */
@@ -38,6 +43,8 @@ class VideoSceneTest {
     private inner class Note(override val id: EffectId) : GlEffect {
         override val resting = false
         override fun create(gl: Gl) {
+            tries += id
+            check(id !in refused) { "o programa não compila" }
             born += id
             alive += id
             most = maxOf(most, alive.size)
@@ -124,6 +131,36 @@ class VideoSceneTest {
         film(tune(30), VideoLook(effect = EffectId.WATER))
         assertEquals(listOf(EffectId.WATER), born)
         assertEquals(emptyList(), changes)
+    }
+
+    /** O palco já trocava o efeito recusado por outro. O vídeo, não: ele falhava, e tentar de novo dava no mesmo. */
+    @Test
+    fun `efeito que o aparelho recusa da lugar a outro, e o video sai`() {
+        refused += listOf(EffectId.PLATE, EffectId.WATER)
+        film(tune(30), VideoLook(effect = EffectId.WATER))
+        assertEquals(listOf(EffectId.SCOPE), born, "entra o primeiro da lista que ele desenha")
+        assertEquals(emptyList(), changes)
+        assertEquals(emptySet(), alive)
+    }
+
+    @Test
+    fun `no automatico, o efeito recusado e tentado uma vez so`() {
+        val song = runBlocking { SongCatalog(context.assets).load("ea16-motor-a-mil") }
+        film(song)
+        val usual = born.toList()
+        refused += listOf(usual[1], EffectId.CONSTELLATION)
+        born.clear()
+        tries.clear()
+        film(song)
+        for (id in refused) assertEquals(1, tries.count { it == id }, "$id em $tries")
+        assertTrue(born.isNotEmpty() && born.none { it in refused })
+        assertEquals(emptySet(), alive)
+    }
+
+    @Test
+    fun `se nenhum efeito serve, a exportacao falha em vez de esperar para sempre`() {
+        refused += EffectId.entries
+        assertFailsWith<IllegalStateException> { film(tune(30), VideoLook(effect = EffectId.WATER)) }
     }
 
     private companion object {

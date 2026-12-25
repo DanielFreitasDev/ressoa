@@ -139,21 +139,17 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     }
 
     private fun show(effect: EffectId, endNanos: Long = 0L, cut: Boolean = false) {
-        val possible = possible(effect)
+        val possible = effect.orAnother(refused)
         if (this.effect != possible) this.effect = possible
         transition.request(possible, endNanos, cut)
     }
-
-    /** O próprio [effect] ou, se o aparelho o recusou, o primeiro da lista que ele desenha. */
-    private fun possible(effect: EffectId) =
-        if (effect in refused) EffectId.entries.firstOrNull { it !in refused } ?: effect else effect
 
     /** As duas camadas avisam por aqui, cada uma da sua thread. */
     @Synchronized
     internal fun refuse(effect: EffectId, why: Exception) {
         Log.e("Ressoa", "este aparelho não desenha o efeito ${effect.pt}", why)
         refused += effect
-        val instead = possible(effect)
+        val instead = effect.orAnother(refused)
         if (this.effect == effect) this.effect = instead
         transition.refuse(effect, instead)
         wake()

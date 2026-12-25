@@ -16,6 +16,10 @@ enum class EffectId(val pt: String, val en: String) {
     DUNES("Dunas", "Dunes"),
     CONSTELLATION("Constelação", "Constellation"),
     FIREWORKS("Fogos", "Fireworks"),
+    ;
+
+    /** Este mesmo ou, se o aparelho o recusou, o primeiro da lista que ele desenha. */
+    fun orAnother(refused: Set<EffectId>) = if (this in refused) entries.firstOrNull { it !in refused } ?: this else this
 }
 
 /** Condições do palco que não vêm do som. */
