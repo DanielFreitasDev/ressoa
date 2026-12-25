@@ -12,9 +12,9 @@ import app.ressoa.feature.songs.Shelf
 import app.ressoa.shots.Look
 import app.ressoa.shots.Shots
 import app.ressoa.shots.pass
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.compose.Composer
 import app.ressoa.theory.compose.Mood
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -35,7 +35,7 @@ class ShellShots {
 
     @After
     fun fecha() {
-        app.scope.cancel()
+        app.scope.stopAll()
         app.container.hub.engine.close()
     }
 

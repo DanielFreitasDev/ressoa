@@ -9,11 +9,11 @@ import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.shots.MuteOutput
 import app.ressoa.shots.connectSpeaker
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Role
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,7 +41,7 @@ class ProtectionTest {
 
     @After
     fun fecha() {
-        scope.cancel()
+        scope.stopAll()
         hubs.forEach { it.engine.close() }
     }
 

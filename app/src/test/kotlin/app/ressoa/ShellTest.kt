@@ -32,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.shots.pass
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -39,7 +40,6 @@ import app.ressoa.theory.Track
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StillSound
 import app.ressoa.visual.android.StageRequest
-import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -84,7 +84,7 @@ class ShellTest {
         // A tela sai antes do motor que ela consulta.
         open = false
         waitFor("a tela sair") { !effectButton() }
-        app.scope.cancel()
+        app.scope.stopAll()
         app.container.hub.engine.close()
     }
 

@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -15,7 +16,6 @@ import app.ressoa.theory.skins.Skin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Test
@@ -84,7 +84,7 @@ class DeckFailureTest {
     @After
     fun fecha() {
         SeekingExtractor.slowToClose = 0
-        scope.cancel()
+        scope.stopAll()
         hub.engine.close()
     }
 

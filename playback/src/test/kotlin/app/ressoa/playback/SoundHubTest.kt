@@ -9,6 +9,7 @@ import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
 import app.ressoa.shots.connectSpeaker
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.MasterSound
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
@@ -18,7 +19,6 @@ import app.ressoa.theory.TrackSound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Test
@@ -87,7 +87,7 @@ class SoundHubTest {
 
     @After
     fun fecha() {
-        scope.cancel()
+        scope.stopAll()
         hub.engine.close()
     }
 

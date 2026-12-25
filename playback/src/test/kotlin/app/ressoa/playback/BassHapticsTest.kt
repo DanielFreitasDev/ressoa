@@ -6,6 +6,7 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.shots.MuteOutput
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -14,7 +15,6 @@ import app.ressoa.theory.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,7 +54,7 @@ class BassHapticsTest {
 
     @After
     fun fecha() {
-        scope.cancel()
+        scope.stopAll()
         hub.engine.close()
     }
 

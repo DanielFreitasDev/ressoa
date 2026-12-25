@@ -12,6 +12,7 @@ import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.PlayOrder
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.stopAll
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
 import app.ressoa.theory.skins.Skin
@@ -80,7 +81,7 @@ class SongStandTest {
         }
 
         fun close() {
-            scope.cancel()
+            scope.stopAll()
             hub.engine.close()
         }
     }

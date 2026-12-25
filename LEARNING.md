@@ -89,6 +89,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [`runBlocking` em teste de tela trava para sempre](docs/learning/gotcha-espera-na-thread-da-tela.md): a resposta volta pela mesma thread.
 - [O `FileProvider` lembra as pastas do teste anterior](docs/learning/gotcha-fileprovider-no-robolectric.md): limpe o mapa dele antes de cada teste.
 - [O motor só abre em um carregador de classes por processo](docs/learning/gotcha-motor-em-dois-carregadores.md): use o Robolectric em todas as classes que o tocam.
+- [Um teste desligava o som do seguinte](docs/learning/gotcha-motor-do-teste-anterior.md): espere as corrotinas antes de fechar o motor.
 - [Tempo de placa de vídeo só se compara no mesmo quadro](docs/learning/gotcha-tempo-de-placa-no-mesmo-quadro.md): meça as duas versões alternadas.
 - [Captura que muda sozinha espera algo de fora do relógio do teste](docs/learning/gotcha-captura-que-varia.md): não aumente a tolerância.
 - [A foto da tela saía branca, ou com o quadro anterior](docs/learning/gotcha-foto-de-um-quadro-velho.md): force a pintura antes da foto.

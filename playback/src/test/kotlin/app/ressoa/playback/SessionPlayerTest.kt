@@ -6,10 +6,10 @@ import androidx.media3.common.Player
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.shots.stopAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +32,7 @@ class SessionPlayerTest {
 
     @After
     fun fecha() {
-        scope.cancel()
+        scope.stopAll()
         hub.engine.close()
     }
 

@@ -7,7 +7,7 @@ import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.SongStand
-import kotlinx.coroutines.cancel
+import app.ressoa.shots.stopAll
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Before
@@ -85,7 +85,7 @@ class BoxButtonTest {
     @After
     fun fecha() {
         service?.destroy()
-        app.scope.cancel()
+        app.scope.stopAll()
         if (app.running) app.container.hub.engine.close()
     }
 

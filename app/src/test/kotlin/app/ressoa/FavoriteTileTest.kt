@@ -2,7 +2,7 @@ package app.ressoa
 
 import android.service.quicksettings.Tile
 import androidx.test.core.app.ApplicationProvider
-import kotlinx.coroutines.cancel
+import app.ressoa.shots.stopAll
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +24,7 @@ class FavoriteTileTest {
 
     @After
     fun fecha() {
-        app.scope.cancel()
+        app.scope.stopAll()
         if (app.running) app.container.hub.engine.close()
     }
 

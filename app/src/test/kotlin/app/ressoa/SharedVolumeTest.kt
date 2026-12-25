@@ -8,11 +8,11 @@ import app.ressoa.engine.factory.SavedTimbre
 import app.ressoa.engine.factory.TimbreDesign
 import app.ressoa.playback.Changes
 import app.ressoa.playback.Heard
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Test
@@ -32,7 +32,7 @@ class SharedVolumeTest {
 
     @After
     fun fecha() {
-        app.scope.cancel()
+        app.scope.stopAll()
         app.container.hub.engine.close()
     }
 

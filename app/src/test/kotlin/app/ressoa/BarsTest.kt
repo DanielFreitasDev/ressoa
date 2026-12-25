@@ -7,7 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.ThemeSetting
 import app.ressoa.shots.pass
-import kotlinx.coroutines.cancel
+import app.ressoa.shots.stopAll
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +31,7 @@ class BarsTest {
     fun fecha() {
         // A tela sai antes do motor que ela consulta.
         compose.activityRule.scenario.moveToState(Lifecycle.State.DESTROYED)
-        app.scope.cancel()
+        app.scope.stopAll()
         container.hub.engine.close()
     }
 

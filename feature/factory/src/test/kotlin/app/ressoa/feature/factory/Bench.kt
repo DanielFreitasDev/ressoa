@@ -6,6 +6,7 @@ import app.ressoa.data.RessoaData
 import app.ressoa.engine.OutputParam
 import app.ressoa.engine.SpeakerGuard
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.stopAll
 import app.ressoa.sound.ui.UserSounds
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -91,8 +92,7 @@ internal class TestBench {
     }
 
     fun close() {
-        scope.coroutineContext[Job]?.cancel()
-        ShadowLooper.idleMainLooper()
+        scope.stopAll()
         hub.engine.close()
     }
 }

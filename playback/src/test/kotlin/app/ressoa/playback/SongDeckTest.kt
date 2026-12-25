@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.ressoa.engine.SongPhase
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.shots.stopAll
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.SectionKind
@@ -18,7 +19,6 @@ import app.ressoa.theory.vary.Variation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Test
@@ -61,7 +61,7 @@ class SongDeckTest {
 
     @After
     fun fecha() {
-        scope.cancel()
+        scope.stopAll()
         hub.engine.close()
     }
 
