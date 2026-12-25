@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.log10
 
 /**
@@ -276,7 +277,8 @@ class SoundHub(
                     delay(FADE_MILLIS / FADE_STEPS)
                 }
                 _current.value?.let(::pause)
-                delay(400)
+                // Antes do silêncio, o volume de volta traria junto o resto do eco.
+                withTimeoutOrNull(LONGEST_TAIL_MILLIS) { while (!engine.idle) delay(CHECK_MILLIS) }
             } finally {
                 toneLevel = 1f
                 engine.setOutput(OutputParam.MUSIC_GAIN_DB, 0f)
@@ -322,7 +324,7 @@ class SoundHub(
             delay(1_500)
             var quiet = 0
             while (quiet < QUIET_CHECKS) {
-                delay(250)
+                delay(CHECK_MILLIS)
                 quiet = if (engine.idle && (eco || instruments == 0)) quiet + 1 else 0
             }
             withContext(door) { output.stop() }
@@ -368,8 +370,11 @@ class SoundHub(
         const val FADE_STEPS = 100
         const val FADE_MILLIS = 12_000L
 
+        const val CHECK_MILLIS = 250L
+
         /** Dois segundos e meio de silêncio seguido. */
         const val QUIET_CHECKS = 10
+        const val LONGEST_TAIL_MILLIS = 3_000L
     }
 }
 

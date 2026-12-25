@@ -7,10 +7,12 @@ import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.theory.MasterSound
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
+import app.ressoa.theory.TrackSound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,6 +53,18 @@ class SoundHubTest {
             return !lost && real.start(live)
         }
     }
+
+    /** Uma música em uma sala grande e com muito eco: a cauda dela demora a acabar. */
+    private fun echoing(bars: Int = 4) = Song(
+        id = "eco", title = "Eco", composer = "", lengthTicks = Song.PPQ * 4 * bars,
+        tracks = listOf(
+            Track(
+                Role.MELODY, "lead-soft", List(bars * 4) { Note(it * Song.PPQ, 400, 60 + it % 5, 90) },
+                sound = TrackSound(reverb = 0.8f, delay = 0.6f),
+            ),
+        ),
+        master = MasterSound(reverbSize = 0.9f, delayFeedback = 0.7f),
+    )
 
     private fun waitFor(what: String, condition: () -> Boolean) {
         val limit = System.nanoTime() + 20_000_000_000
@@ -247,6 +261,20 @@ class SoundHubTest {
         assertNull(audio.lastAudioFocusRequest, "oferecer não cala o outro app")
         hub.offer(Finished(canPlay = true))
         assertEquals(last, hub.current.value)
+    }
+
+    @Test
+    fun `depois do sono nem o resto do eco volta`() {
+        val deck = SongDeck(hub, scope, {}, { 60.0 })
+        deck.setOrder(PlayOrder.SAME)
+        deck.open(echoing(bars = 64))
+        waitFor("a música") { deck.playing.value && !deck.state.value.loading && output.running }
+        hub.sleepIn(1)
+        repeat(300) { play(0.2) }
+        assertTrue(peak() > 0.01f, "o sono ainda não começou")
+        waitFor("o fim do sono") { play(0.1); !deck.playing.value }
+        val left = List(30) { hub.engine.render(4_800).maxOf(::abs).also { ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS) } }
+        left.zipWithNext { before, after -> assertTrue(after < before * 1.1f + 1e-5f, "o som voltou: $left") }
     }
 
     private companion object {
