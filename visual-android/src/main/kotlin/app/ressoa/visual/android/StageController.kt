@@ -101,7 +101,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var effect by mutableStateOf(EffectId.PLATE)
         private set
 
-    /** A nota que se ouve em um arquivo do celular, para a interface ter a cor do palco. Nula sem arquivo, em silêncio ou palco parado. */
+    /** A nota que se ouve em um arquivo do celular, para a interface ter a cor dela. Nula sem arquivo ou em silêncio. */
     var fileNote by mutableStateOf<Int?>(null)
         private set
 
@@ -129,7 +129,6 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
         val next = change(request)
         if (next == request) return
         request = next
-        if (next.paused) fileNote = null
         wake()
     }
 
@@ -163,12 +162,17 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
      * [present]; durante uma troca as duas desenham, e só uma pode contar o tempo.
      */
     internal fun direct(sound: SoundFrame, present: Long) = synchronized(director) {
-        val note = if (sound.fromFile && sound.playing) sound.leadMidi.roundToInt() else null
-        if (note != fileNote) fileNote = note
+        hear(sound)
         val wanted = request
         if (wanted.locked != null || !wanted.followsSong) return@synchronized
         val effect = director.direct(sound) ?: wanted.rest
         show(effect, present + (director.inSeconds * 1e9).toLong(), director.cut)
+    }
+
+    /** Guarda a nota do arquivo. Sem som nenhum, [sound] é nulo. */
+    internal fun hear(sound: SoundFrame?) {
+        val note = if (sound != null && sound.fromFile && sound.playing) sound.leadMidi.roundToInt() else null
+        if (note != fileNote) fileNote = note
     }
 
     fun touch(x: Float, y: Float, force: Float) = update { it.copy(touchX = x, touchY = y, touchForce = force) }

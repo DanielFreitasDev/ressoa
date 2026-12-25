@@ -199,6 +199,9 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         if (controller.request.paused) {
             // Sem isto, a volta contaria a pausa inteira como um quadro lento e baixaria a qualidade.
             lastPresent = 0L
+            glide.forget()
+            handler.removeCallbacks(watch)
+            handler.postDelayed(watch, 60)
             return
         }
         scheduled = true
@@ -243,8 +246,15 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         override fun run() {
             // Sem superfície o app está fora da tela. Quem a devolver acorda esta thread.
             if (window == EGL14.EGL_NO_SURFACE) return
+            if (controller.request.paused) listen()
             if (isStill()) handler.postDelayed(this, 60) else schedule()
         }
+    }
+
+    /** Parado, o palco ainda ouve o arquivo do celular: os controles, que continuam na tela, têm a cor da nota. */
+    private fun listen() {
+        val engine = controller.engine
+        controller.hear(if (engine.idle) null else probe.update(controller.audibleFrame(System.nanoTime()), 0.05f))
     }
 
     /** Desenha a parte da cena que é em OpenGL. Devolve o efeito principal, ou nulo se não há o que mover: só a placa fica pintada. */
