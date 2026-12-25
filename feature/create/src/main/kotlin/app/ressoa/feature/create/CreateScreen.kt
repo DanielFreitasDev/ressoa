@@ -79,6 +79,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.readTogether
 import app.ressoa.design.rememberTitleSize
 import app.ressoa.design.tabMark
 import app.ressoa.engine.WaveKind
@@ -311,7 +312,10 @@ internal fun SupportRow(
     val m = Ressoa.material
     // A área de toque passa da altura da linha de propósito, para caber o dedo sem empurrar o resto.
     val loose = Modifier.wrapContentHeight(unbounded = true)
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note).readTogether(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             FitText(
                 text, RessoaType.readout, if (alert) m.warning else m.resting,

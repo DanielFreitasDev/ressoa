@@ -465,7 +465,7 @@ class EditorGesturesTest {
         pressIcon("Salvar nome")
         assertEquals("Grave da casa", state.current?.name)
         val sound = bench.song.tracks[state.track].sound
-        for (name in listOf("Volume", "Lado")) {
+        for (name in listOf("Volume, Grave da casa", "Lado")) {
             compose.onNodeWithContentDescription(name).performSemanticsAction(SemanticsActions.SetProgress) { it(0.25f) }
             compose.waitForIdle()
         }

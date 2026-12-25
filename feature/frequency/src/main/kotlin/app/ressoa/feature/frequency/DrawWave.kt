@@ -32,8 +32,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.data.Drawing
@@ -70,7 +70,7 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .semantics { contentDescription = board }
+                .clearAndSetSemantics { contentDescription = board }
                 .pointerInput(Unit) {
                     val margin = MARGIN.toPx()
                     fun x(p: Offset) = (p.x - margin) / (size.width - margin * 2)

@@ -79,8 +79,7 @@ internal fun LayersPanel(state: CreateState, sizes: PlateSizes, onPickTimbre: (L
                 Fader(
                     { place }, { state.setGain(layer, GAIN.start + it * GAIN_SPAN) }, timbre, "${(place * 100).roundToInt()}%",
                     { if (on) m.grain else m.outline },
-                    Modifier.weight(1f).semantics { contentDescription = "$name, $timbre" }, height = 40.dp,
-                    onDone = { state.gainDone(layer) },
+                    Modifier.weight(1f), spoken = "$name, $timbre", height = 40.dp, onDone = { state.gainDone(layer) },
                 )
                 QuietAction(
                     stringResource(R.string.layer_timbre, name), RessoaIcons.Forward, { onPickTimbre(layer) }, Modifier.height(48.dp),

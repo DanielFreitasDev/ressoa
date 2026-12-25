@@ -110,7 +110,7 @@ internal fun DraftPanel(
                     PlateKey(
                         stringResource(R.string.notes_to_create), { state.send(onToCreate) },
                         Modifier.weight(if (slim) 1.25f else 1f).height(48.dp),
-                        selected = true, accent = { glow.value },
+                        accent = { glow.value }, marked = true,
                     )
                 }
             }

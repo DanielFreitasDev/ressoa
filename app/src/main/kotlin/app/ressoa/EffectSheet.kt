@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,8 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ressoa.data.AppArea
 import app.ressoa.design.FitText
@@ -43,6 +42,8 @@ import app.ressoa.design.PlateSheet
 import app.ressoa.design.PlateToggle
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
+import app.ressoa.design.choiceAt
+import app.ressoa.design.choiceGrid
 import app.ressoa.design.plateScroll
 import app.ressoa.visual.EffectId
 
@@ -98,9 +99,12 @@ private fun EffectGrid(selected: EffectId, refused: Set<EffectId>, onPick: (Effe
         // Com letra grande, cada nome precisa de mais espaço. Só entram contas que fecham os 12, sem uma fileira pela metade.
         val fit = (maxWidth / (84.dp * (0.6f + 0.4f * font))).toInt()
         val columns = listOf(6, 4, 3).firstOrNull { it <= fit } ?: 2
-        Column(Modifier.selectableGroup()) {
+        Column(Modifier.choiceGrid(EffectId.entries.size)) {
             for (row in EffectId.entries.chunked(columns)) Row {
-                for (effect in row) EffectCell(effect, effect == selected, effect !in refused, { onPick(effect) }, Modifier.weight(1f))
+                for (effect in row) {
+                    val cell = Modifier.weight(1f).choiceAt(effect.ordinal)
+                    EffectCell(effect, effect == selected, effect !in refused, { onPick(effect) }, cell)
+                }
             }
         }
     }
@@ -117,7 +121,7 @@ private fun EffectCell(effect: EffectId, selected: Boolean, enabled: Boolean, on
             .heightIn(min = 84.dp)
             .selectable(selected, remember { MutableInteractionSource() }, null, enabled, Role.RadioButton, onClick)
             .alpha(if (enabled) 1f else 0.4f)
-            .semantics { contentDescription = spoken }
+            .clearAndSetSemantics { contentDescription = spoken }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

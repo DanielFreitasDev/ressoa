@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,17 +38,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.toPath
 import app.ressoa.design.FitText
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.choiceAt
+import app.ressoa.design.choiceGrid
 import app.ressoa.engine.WaveKind
 
 /** Os quatro parentes, cada um com a forma da onda dele, como a do disco. Soam assim que o dedo encosta. */
@@ -57,13 +58,15 @@ import app.ressoa.engine.WaveKind
 internal fun Relatives(state: FactoryState, accent: () -> Color, modifier: Modifier) {
     val group = stringResource(R.string.vary_group)
     val font = LocalDensity.current.fontScale
-    BoxWithConstraints(modifier.padding(horizontal = 16.dp).selectableGroup().semantics { contentDescription = group }) {
+    BoxWithConstraints(modifier.padding(horizontal = 16.dp).choiceGrid(4, group)) {
         // Baixo demais para duas fileiras de nome e desenho, os quatro ficam lado a lado.
         val across = if (maxHeight <= 60.dp + 36.dp * font) 4 else 2
         Column(Modifier.fillMaxSize()) {
             for (row in 0 until 4 / across) {
                 Row(Modifier.fillMaxWidth().weight(1f)) {
-                    for (column in 0 until across) RelativeCell(state, row * across + column, accent, Modifier.weight(1f).fillMaxHeight())
+                    for (index in row * across until (row + 1) * across) {
+                        RelativeCell(state, index, accent, Modifier.weight(1f).fillMaxHeight().choiceAt(index))
+                    }
                 }
             }
         }
@@ -88,14 +91,14 @@ private fun RelativeCell(state: FactoryState, index: Int, accent: () -> Color, m
     }
     Column(
         modifier
-            .semantics(mergeDescendants = true) {
-                if (name == null) return@semantics
+            .focusable(relative != null)
+            .clearAndSetSemantics {
+                if (name == null) return@clearAndSetSemantics
                 contentDescription = name
                 role = Role.RadioButton
                 selected = chosen
                 onClick { state.choose(index); true }
             }
-            .focusable(relative != null)
             .pointerInput(relative) {
                 if (relative == null) return@pointerInput
                 awaitEachGesture {

@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,6 +71,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.playback.Changes
@@ -182,7 +182,7 @@ private fun Formats(
         minOf(density.fontScale, with(density) { (each - 11.dp).toPx() } / widest)
     }
     CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-        Row(Modifier.selectableGroup()) {
+        Row(Modifier.choiceRow()) {
             formats.forEachIndexed { i, format ->
                 val on = state.format == format
                 StripCell(
@@ -271,7 +271,7 @@ private fun Wallpaper(state: ShareState, song: Song, modifier: Modifier, brief: 
 /** Quanto da música vai no vídeo. */
 @Composable
 private fun Lengths(state: ShareState, modifier: Modifier) = Row(
-    modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+    modifier.choiceRow(), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     val key = Modifier.weight(1f).heightIn(min = 48.dp)
     PlateKey(stringResource(R.string.clip_short), { state.clip = true }, key, selected = state.clip)

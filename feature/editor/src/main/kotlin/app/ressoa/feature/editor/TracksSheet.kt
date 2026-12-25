@@ -212,9 +212,10 @@ private fun Switch(off: ImageVector, on: ImageVector, description: String, value
 @Composable
 private fun Gain(state: EditorState, index: Int, track: Track, glow: State<Color>, modifier: Modifier) {
     val value = ((track.sound.gainDb - LOW_DB) / (HIGH_DB - LOW_DB)).coerceIn(0f, 1f)
+    val label = stringResource(R.string.volume)
     Fader(
-        { value }, { state.setGain(index, LOW_DB + it * (HIGH_DB - LOW_DB)) }, stringResource(R.string.volume),
-        "${(value * 100).roundToInt()}%", { glow.value }, modifier, onDone = state::endDrag,
+        { value }, { state.setGain(index, LOW_DB + it * (HIGH_DB - LOW_DB)) }, label, "${(value * 100).roundToInt()}%", { glow.value },
+        modifier, spoken = "$label, ${trackName(track)}", onDone = state::endDrag,
     )
 }
 

@@ -391,7 +391,10 @@ private fun soundWarning(state: FrequencyState): String? {
 private fun NoteLine(state: FrequencyState, live: () -> Double?, sizes: PlateSizes, onToNote: () -> Unit) {
     val english = Ressoa.english
     val note by remember(english) { derivedStateOf { Pitch.nearest(live() ?: state.shownHz).label(english) } }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(sizes.note).readTogether(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             FitText(note, RessoaType.readout, Ressoa.material.resting, Modifier.weight(1f, fill = false))
             // O widget toca ondas, e não brincadeiras.

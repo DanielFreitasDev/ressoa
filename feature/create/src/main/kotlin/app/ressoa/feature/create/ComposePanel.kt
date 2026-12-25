@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +54,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.softEdges
@@ -120,13 +120,11 @@ private fun StyleStrip(state: CreateState, accent: () -> Color, modifier: Modifi
     val strip = rememberStripScroll(state.style.id)
     Row(modifier.fillMaxWidth().padding(start = 8.dp)) {
         // Fora da rolagem: a faixa anda sozinha até o estilo escolhido, e o caminho para os outros 47 sumiria com ela.
-        StripCell(
-            stringResource(R.string.styles_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button,
-        ) {
+        StripCell(stringResource(R.string.styles_all), false, onAll, width = 64.dp, role = Role.Button, spoken = spoken) {
             Icon(RessoaIcons.List, null, Modifier.size(26.dp), tint = m.resting)
         }
         Divider()
-        Row(Modifier.weight(1f).stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(end = 8.dp)) {
+        Row(Modifier.weight(1f).stripScroll(strip).choiceRow(group).padding(end = 8.dp)) {
             for (style in Styles.songs) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
             Divider()
             for (style in ClubStyles.all) StyleCell(state, style, accent, Modifier.stripPlace(strip, style.id))
@@ -179,8 +177,7 @@ private fun MoodStrip(state: CreateState, accent: () -> Color, modifier: Modifie
     val group = stringResource(R.string.moods)
     val strip = rememberStripScroll(state.mood)
     Row(
-        modifier.fillMaxWidth().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
-            .padding(horizontal = 8.dp),
+        modifier.fillMaxWidth().stripScroll(strip).choiceRow(group).padding(horizontal = 8.dp),
     ) {
         for (mood in Mood.entries) {
             val on = mood == state.mood

@@ -1,6 +1,5 @@
 package app.ressoa.feature.editor
 
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,23 +19,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
@@ -64,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.readerIsOn
 import app.ressoa.design.upTo
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Note
@@ -286,20 +282,6 @@ private const val MOST_SPOKEN = 16
 
 internal fun drumName(pitch: Int, english: Boolean): String =
     Drum.byMidi(pitch)?.let { if (english) it.en else it.pt } ?: Pitch.name(pitch, english)
-
-/** O leitor de tela está ligado, com o toque explorando a tela. */
-@Composable
-private fun readerIsOn(): Boolean {
-    val context = LocalContext.current
-    val manager = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
-    var on by remember { mutableStateOf(manager.isTouchExplorationEnabled) }
-    DisposableEffect(manager) {
-        val listener = AccessibilityManager.TouchExplorationStateChangeListener { on = it }
-        manager.addTouchExplorationStateChangeListener(listener)
-        onDispose { manager.removeTouchExplorationStateChangeListener(listener) }
-    }
-    return on
-}
 
 /**
  * Uma grade invisível sobre a placa para quem usa a tela de ouvido: casas do tamanho do dedo, na ordem de leitura. O que não couber na

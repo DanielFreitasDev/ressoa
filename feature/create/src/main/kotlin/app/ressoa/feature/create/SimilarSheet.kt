@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
@@ -33,6 +34,7 @@ import app.ressoa.design.PlateSheet
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.UNREAD
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.sound.ui.rememberDeckGlow
@@ -72,6 +74,7 @@ private fun SimilarRow(state: CreateState, similar: Similar, index: Int) {
     val current = song != null && heard.cue?.id == song.id
     val outline = remember(song) { song?.let { Outline.of(it) } }
     val name = stringResource(R.string.similar_option, index + 1)
+    val composing = stringResource(R.string.composing)
     Row(
         Modifier
             .fillMaxWidth()
@@ -82,7 +85,11 @@ private fun SimilarRow(state: CreateState, similar: Similar, index: Int) {
             .clickable(
                 remember { MutableInteractionSource() }, indication = null, enabled = song != null, role = Role.Button,
             ) { song?.let(state::hear) }
-            .semantics { contentDescription = name; selected = current }
+            .semantics {
+                contentDescription = name
+                selected = current
+                if (song == null) stateDescription = composing
+            }
             .heightIn(min = 68.dp)
             .padding(start = 16.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -95,10 +102,7 @@ private fun SimilarRow(state: CreateState, similar: Similar, index: Int) {
             if (outline != null) {
                 Contour(outline, Modifier.fillMaxSize(), 2.6.dp, if (current) progress else NOWHERE)
             } else {
-                Text(
-                    stringResource(R.string.composing), Modifier.align(Alignment.CenterStart), style = RessoaType.material.bodyMedium,
-                    color = m.resting,
-                )
+                Text(composing, Modifier.align(Alignment.CenterStart).then(UNREAD), m.resting, style = RessoaType.material.bodyMedium)
             }
         }
         if (song != null) {

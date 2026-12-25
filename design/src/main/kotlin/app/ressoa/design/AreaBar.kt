@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -92,7 +91,7 @@ fun AreaBar(
                 .stageClear(LocalStage.current, StageEdge.START, StageEdge.TOP, StageEdge.BOTTOM)
                 .width(ShellSizes.side)
                 .fillMaxHeight()
-                .selectableGroup()
+                .choiceRow()
                 .drawBehind {
                     val step = size.height / tabs.size
                     val y = step * (at + 0.5f)
@@ -106,7 +105,7 @@ fun AreaBar(
         BoxWithConstraints(modifier.fillMaxWidth().height(ShellSizes.bottom)) {
             val letter = letterFor(labels, maxWidth / tabs.size - SIDE * 2)
             Row(
-                Modifier.fillMaxSize().selectableGroup().drawBehind {
+                Modifier.fillMaxSize().choiceRow().drawBehind {
                     engravedLine(m, 0f)
                     val step = size.width / tabs.size
                     val x = step * (at + 0.5f)

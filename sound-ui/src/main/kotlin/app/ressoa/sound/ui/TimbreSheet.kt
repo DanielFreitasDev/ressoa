@@ -89,7 +89,7 @@ fun TimbreSheet(
                 PlateKey(
                     stringResource(R.string.timbres_use), { pick(id) }, Modifier.height(40.dp),
                     description = stringResource(R.string.timbres_use_this, timbreName(id, mine, english)),
-                    accent = accent, selected = true,
+                    accent = accent, marked = true,
                 )
             }
         },

@@ -42,9 +42,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -66,6 +66,7 @@ fun Fader(
     valueText: String,
     accent: () -> Color,
     modifier: Modifier = Modifier,
+    spoken: String = label,
     center: Boolean = false,
     height: Dp = 44.dp,
     large: Boolean = false,
@@ -97,12 +98,6 @@ fun Fader(
     Column(
         modifier
             .height(height)
-            .semantics(mergeDescendants = true) {
-                contentDescription = label
-                stateDescription = valueText
-                progressBarRangeInfo = ProgressBarRangeInfo(value(), 0f..1f)
-                setProgress { target -> move(target); done(); true }
-            }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
@@ -113,6 +108,13 @@ fun Fader(
                 true
             }
             .focusable()
+            // Uma peça só: com o nome e o valor soltos, o leitor de tela diria "40%" sem dizer de quê e pararia em cada palavra.
+            .clearAndSetSemantics {
+                contentDescription = spoken
+                stateDescription = valueText
+                progressBarRangeInfo = ProgressBarRangeInfo(value(), 0f..1f)
+                setProgress { target -> move(target); done(); true }
+            }
             .pointerInput(Unit) {
                 val margin = KNOB_WIDTH.toPx() / 2
                 fun at(x: Float) = (x - margin) / (size.width - margin * 2)

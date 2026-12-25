@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -43,11 +42,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -98,7 +100,8 @@ fun tabMark(count: Int): TabMark? =
 /**
  * Abas gravadas na placa: só palavras, com um risco embaixo da escolhida que corre de uma para outra. Quando não cabem, as letras se
  * estreitam; se ainda assim faltar lugar, a fileira rola e some na beirada da placa, a [margin] do texto. Em [marks], na ordem das abas,
- * vai o que cada uma tem ligado: sem isso, o que muda o som sumiria da vista ao trocar de aba.
+ * vai o que cada uma tem ligado: sem isso, o que muda o som sumiria da vista ao trocar de aba. [group] é o nome da fileira para o leitor
+ * de tela, quando as palavras dela não bastam.
  */
 @Composable
 fun PlateTabs(
@@ -110,6 +113,7 @@ fun PlateTabs(
     height: Dp = 40.dp,
     margin: Dp = 20.dp,
     marks: List<TabMark?> = emptyList(),
+    group: String? = null,
 ) {
     val m = Ressoa.material
     val bounds = remember(labels.size) { mutableStateListOf<Rect>().apply { repeat(labels.size) { add(Rect.Zero) } } }
@@ -132,7 +136,7 @@ fun PlateTabs(
                 .widthIn(min = maxWidth)
                 .padding(horizontal = margin)
                 .fillMaxHeight()
-                .selectableGroup()
+                .choiceRow(group)
                 .drawBehind {
                     val y = size.height - 1.5.dp.toPx()
                     engravedLine(m, y)
@@ -211,7 +215,7 @@ internal fun tabFit(widths: List<List<Float>>, room: Float, margin: Float): TabF
 
 /**
  * Uma casa das faixas roláveis: desenho em cima, nome embaixo. Alarga se o nome precisar. Em uma fileira de casas de largura fixa, [words]
- * traz os nomes de todas, para nenhuma sair com a letra menor que a da vizinha.
+ * traz os nomes de todas, para nenhuma sair com a letra menor que a da vizinha. O leitor de tela diz [spoken] no lugar do nome escrito.
  */
 @Composable
 fun StripCell(
@@ -224,6 +228,7 @@ fun StripCell(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     words: List<String> = listOf(label),
+    spoken: String? = null,
     drawing: @Composable () -> Unit,
 ) {
     val m = Ressoa.material
@@ -238,6 +243,10 @@ fun StripCell(
                     Role.Button -> Unit
                     else -> this.selected = selected
                 }
+                if (spoken != null) {
+                    contentDescription = spoken
+                    text = AnnotatedString(label)
+                }
             }
             .combinedClickable(
                 remember { MutableInteractionSource() }, indication = null, role = role,
@@ -247,7 +256,7 @@ fun StripCell(
         verticalArrangement = Arrangement.Center,
     ) {
         drawing()
-        val name = Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp)
+        val name = Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp).then(if (spoken == null) Modifier else UNREAD)
         SnugText(label, RessoaType.tightCuts, if (selected) m.grain else m.resting, name, single = true, smallest = 9.dp, words = words)
     }
 }

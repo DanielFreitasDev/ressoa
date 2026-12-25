@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +37,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,6 +45,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.design.sideEdges
 import app.ressoa.design.softEdges
 import app.ressoa.engine.toys.Toy
@@ -86,13 +85,13 @@ internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> 
     }
     Row(Modifier.fillMaxSize().padding(start = 8.dp)) {
         // Fora da rolagem: a faixa anda sozinha até a que está tocando, e o caminho para as outras sumiria com ela.
-        StripCell(stringResource(R.string.toys_all), false, onAll, Modifier.semantics { contentDescription = spoken }, 64.dp, Role.Button) {
+        StripCell(stringResource(R.string.toys_all), false, onAll, width = 64.dp, role = Role.Button, spoken = spoken) {
             // Ocupa a altura do retrato das vizinhas, para os nomes ficarem na mesma linha.
             Icon(RessoaIcons.List, null, Modifier.height(28.dp).width(26.dp), tint = m.resting)
         }
         Divider()
         LazyRow(
-            Modifier.weight(1f).fillMaxHeight().sideEdges(list).selectableGroup().semantics { contentDescription = group },
+            Modifier.weight(1f).fillMaxHeight().sideEdges(list).choiceRow(group),
             list, PaddingValues(end = 8.dp),
         ) {
             for (shelf in ToyGroup.entries) {
@@ -113,7 +112,7 @@ private fun ToyCell(state: FrequencyState, toy: Toy, accent: State<Color>, modif
     val on = toy == state.toy
     val name = if (english) toy.en else toy.pt
     val spoken = "$name. ${if (english) toy.spokenEn else toy.spokenPt}"
-    StripCell(name, on, { state.play(toy) }, modifier.semantics { contentDescription = spoken }, 80.dp) {
+    StripCell(name, on, { state.play(toy) }, modifier, 80.dp, spoken = spoken) {
         ToyGlyph(toy, { if (on) accent.value else m.resting }, Modifier.size(60.dp, 28.dp))
     }
 }

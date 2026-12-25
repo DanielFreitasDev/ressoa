@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.viewinterop.AndroidView
 import app.ressoa.visual.StageTheme
 
@@ -20,7 +21,8 @@ fun Stage(controller: StageController, theme: StageTheme, reduced: Boolean, modi
     val density = LocalDensity.current.density
     // Antes de a superfície nascer: ela já sai com a cor certa no primeiro quadro.
     SideEffect { controller.update { it.copy(theme = theme, reduced = reduced, density = density) } }
-    Box(modifier) {
+    // O leitor de tela não para aqui: quem fala do palco é a área livre dele.
+    Box(modifier.clearAndSetSemantics {}) {
         AndroidView(
             factory = { context -> StageView(context, controller) },
             modifier = Modifier.fillMaxSize(),

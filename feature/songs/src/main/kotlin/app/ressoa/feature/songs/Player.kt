@@ -188,7 +188,7 @@ private fun FilePlayer(state: SongsState, glow: State<Color>, opened: Boolean, o
     PlayerFrame(state, state.files, onFullScreen) { sizes, clear, onSleep ->
         Plate(state, state.files, deck.cue?.title.orEmpty(), opened, playing, WaveKind.SINE, glow, sizes, clear, onFullScreen, onSleep) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note),
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note).readTogether(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val skipped = briefly(deck.skipped)
@@ -198,9 +198,10 @@ private fun FilePlayer(state: SongsState, glow: State<Color>, opened: Boolean, o
                     skipped != null -> stringResource(R.string.phone_skipped, skipped.title)
                     else -> deck.cue?.artist.orEmpty()
                 }
+                val news = deck.empty || deck.failed || skipped != null
                 FitText(
                     text, RessoaType.readout, if (deck.failed || skipped != null) m.warning else m.resting,
-                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                    Modifier.weight(1f).semantics { if (news) liveRegion = LiveRegionMode.Polite },
                 )
                 QuietAction(
                     stringResource(R.string.player_list), RessoaIcons.List, { state.open = false },
@@ -331,6 +332,8 @@ private fun SupportLine(
     }
     val big = LocalDensity.current.fontScale > 1.4f
     val skipped = briefly(deck.skipped)
+    // O leitor de tela fala por cima da música só para dar um aviso: o autor da próxima da fila ele diz quando a pessoa chega à linha.
+    val news = deck.failed || skipped != null || slow
     val text = when {
         deck.failed -> stringResource(R.string.player_failed)
         skipped != null -> stringResource(R.string.player_skipped, skipped.title)
@@ -340,11 +343,14 @@ private fun SupportLine(
         song != null -> detail(song, Ressoa.english)
         else -> deck.cue?.artist.orEmpty()
     }
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note).readTogether(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             SnugText(
                 text, RessoaType.readoutCuts, if (deck.failed || skipped != null) m.warning else m.resting,
-                Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite }, single = true,
+                Modifier.weight(1f, fill = false).semantics { if (news) liveRegion = LiveRegionMode.Polite }, single = true,
             )
             if (song != null) {
                 FavoriteStar(song.id in favorites, { state.toggleFavorite(song.id) }, Modifier.wrapContentHeight(unbounded = true))

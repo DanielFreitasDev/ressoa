@@ -35,6 +35,8 @@ class OddSongTest {
     private val melody = Track(Role.MELODY, "piano", listOf(Note(0, 480, 60, 100)))
     private val plain = Song("estranha", "Estranha", listOf(melody), lengthTicks = 4 * Song.PPQ * 4)
 
+    private fun tape() = compose.onNodeWithContentDescription("Música inteira")
+
     /** Abre e desenha a tela toda, e leva a agulha um compasso para a frente pela fita. */
     private fun open(song: Song): Bench {
         val bench = Bench(song)
@@ -42,7 +44,7 @@ class OddSongTest {
         bench.waitFor("abrir") { bench.state.song != null }
         compose.activityRule.scenario.onActivity { it.setContent { RessoaTheme { bench.Screen(song.id) } } }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Música inteira").performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        tape().performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
         compose.waitForIdle()
         return bench
     }
@@ -95,7 +97,7 @@ class OddSongTest {
                 compose.waitForIdle()
             }
             for (part in listOf(0.5f, 0.99f)) {
-                compose.onNodeWithContentDescription("Música inteira").performSemanticsAction(SemanticsActions.SetProgress) { it(part) }
+                tape().performSemanticsAction(SemanticsActions.SetProgress) { it(part) }
                 compose.waitForIdle()
             }
         }

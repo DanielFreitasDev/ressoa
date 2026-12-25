@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,8 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Fader
@@ -41,6 +38,8 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
 import app.ressoa.design.TabMark
+import app.ressoa.design.choiceRow
+import app.ressoa.design.namedRow
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberPianoState
@@ -77,7 +76,7 @@ internal fun SkinPanel(state: SongsState, deck: DeckState, accent: State<Color>)
     val english = Ressoa.english
     val group = stringResource(R.string.panel_skin)
     val strip = rememberStripScroll(deck.skin)
-    Row(Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().stripScroll(strip).choiceRow(group).padding(horizontal = 12.dp)) {
         Skin.entries.forEach { skin ->
             val on = skin == deck.skin
             StripCell(if (english) skin.en else skin.pt, on, { state.deck.setSkin(skin) }, Modifier.stripPlace(strip, skin), 80.dp) {
@@ -98,7 +97,9 @@ internal fun VaryPanel(state: SongsState, deck: DeckState, accent: State<Color>)
 
     fun apply(next: Variation) = state.deck.setVariation(next.takeIf { it.copy(seed = 0) != Variation() })
 
-    Row(Modifier.fillMaxSize().stripScroll(strip).semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    // O sorteio, o outro modo, os ritmos e os enfeites.
+    val count = 1 + RhythmChange.entries.size + Ornament.entries.size
+    Row(Modifier.fillMaxSize().stripScroll(strip).namedRow(group, count).padding(horizontal = 12.dp)) {
         StripCell(stringResource(R.string.vary_random), false, { apply(randomVariation(now, minor)) }, role = Role.Button) {
             Icon(RessoaIcons.Dice, null, Modifier.size(26.dp), tint = m.resting)
         }
@@ -164,7 +165,7 @@ internal fun LayersPanel(state: SongsState, deck: DeckState, playing: Boolean) {
             .map { layer -> layer to layerMarks(song, song.tracks.indices.filter { song.tracks[it].role in layer.roles }) }
     }
     val names = layers.map { layerName(it.first) }
-    Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().namedRow(group, layers.size).padding(horizontal = 12.dp)) {
         layers.forEachIndexed { i, (layer, marks) ->
             val on = layer !in deck.silent
             StripCell(names[i], on, { state.deck.setLayer(layer, !on) }, Modifier.weight(1f), role = Role.Switch, words = names) {

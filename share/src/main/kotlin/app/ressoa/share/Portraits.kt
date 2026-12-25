@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import app.ressoa.design.FitText
 import app.ressoa.design.Material
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
+import app.ressoa.design.choiceRow
 import app.ressoa.design.upTo
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StarMap
@@ -43,7 +43,7 @@ internal val StarMap?.isBare: Boolean get() = this != null && size < 2
 /** O retrato nos dois temas, para escolher olhando. Com [beside], o nome fica ao lado dele, onde a altura é pouca. */
 @Composable
 internal fun Portraits(stars: StarMap?, chosen: StageTheme, height: Dp, beside: Boolean, onChoose: (StageTheme) -> Unit) = Row(
-    Modifier.fillMaxWidth().padding(vertical = if (beside) 2.dp else 6.dp).selectableGroup(),
+    Modifier.fillMaxWidth().padding(vertical = if (beside) 2.dp else 6.dp).choiceRow(),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
     val names =

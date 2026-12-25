@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -52,8 +51,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,6 +68,7 @@ import app.ressoa.design.SongShape
 import app.ressoa.design.StripCell
 import app.ressoa.design.StripScroll
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.choiceRow
 import app.ressoa.design.isLow
 import app.ressoa.design.isWide
 import app.ressoa.design.rememberStripScroll
@@ -320,8 +318,7 @@ private fun TrackStrip(state: EditorState, strip: StripScroll, glow: State<Color
     val song = state.song ?: return
     val group = stringResource(R.string.tracks)
     Row(
-        modifier.fillMaxWidth().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
-            .padding(horizontal = 12.dp),
+        modifier.fillMaxWidth().stripScroll(strip).choiceRow(group).padding(horizontal = 12.dp),
     ) {
         song.tracks.forEachIndexed { i, track ->
             val on = i == state.track

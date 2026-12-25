@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
@@ -19,9 +18,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Fader
 import app.ressoa.design.PlateKey
@@ -32,6 +30,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.SheetColumn
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.design.engravedLine
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
@@ -71,20 +70,23 @@ private const val FASTEST = 220.0
 @Composable
 private fun Tempo(state: EditorState, song: Song, glow: State<Color>) {
     val m = Ressoa.material
+    val resources = LocalResources.current
     val bpm = song.tempos.firstOrNull()?.bpm ?: 120.0
     val whole = bpm.roundToInt()
+    val key = Modifier.width(56.dp).height(48.dp)
+    val now = { resources.getString(R.string.tempo_value, state.song?.tempos?.firstOrNull()?.bpm?.roundToInt() ?: whole) }
     Row(
         Modifier.fillMaxWidth().drawBehind { engravedLine(m, size.height - 1.dp.toPx()) }.padding(horizontal = 20.dp, vertical = 12.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
-        RepeatKey("−1", stringResource(R.string.tempo_slower), { state.nudgeTempo(-1) }, Modifier.width(56.dp).height(48.dp))
+        RepeatKey("−1", stringResource(R.string.tempo_slower), { state.nudgeTempo(-1) }, key, result = now)
         Fader(
             { (ln(bpm / SLOWEST) / ln(FASTEST / SLOWEST)).toFloat().coerceIn(0f, 1f) },
             { state.setTempo((SLOWEST * (FASTEST / SLOWEST).pow(it.toDouble())).roundToInt().toDouble()) },
             stringResource(R.string.tempo), stringResource(R.string.tempo_value, whole), { glow.value }, Modifier.weight(1f),
             height = 54.dp, large = true, onDone = state::endDrag,
         )
-        RepeatKey("+1", stringResource(R.string.tempo_faster), { state.nudgeTempo(1) }, Modifier.width(56.dp).height(48.dp))
+        RepeatKey("+1", stringResource(R.string.tempo_faster), { state.nudgeTempo(1) }, key, result = now)
     }
 }
 
@@ -107,8 +109,7 @@ private fun Key(state: EditorState, song: Song, glow: State<Color>) {
         val modes = listOf(stringResource(R.string.key_major), stringResource(R.string.key_minor))
         PlateTabs(modes, if (key.minor) 1 else 0, { state.setKey(key.copy(minor = it == 1)) }, { glow.value })
         Row(
-            Modifier.fillMaxWidth().height(34.dp + 18.dp * font).stripScroll(strip).selectableGroup()
-                .semantics { contentDescription = group }.padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(34.dp + 18.dp * font).stripScroll(strip).choiceRow(group).padding(horizontal = 12.dp),
         ) {
             for (note in 0..11) {
                 val on = note == tonic

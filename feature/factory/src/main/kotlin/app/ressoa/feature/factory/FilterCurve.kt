@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Ressoa
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.engine.factory.FilterStyle
 import app.ressoa.engine.factory.Knob
 import kotlin.math.log10
@@ -65,7 +65,7 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
     val english = Ressoa.english
     val names = FilterStyle.entries.map { if (english) it.en else it.pt }
     CurvePanel(cells + CURVE_FOOT + pairHeight * 2, modifier) { curve ->
-        Row(Modifier.fillMaxWidth().height(cells).padding(horizontal = 12.dp).selectableGroup()) {
+        Row(Modifier.fillMaxWidth().height(cells).padding(horizontal = 12.dp).choiceRow()) {
             for (each in FilterStyle.entries) {
                 val chosen = each == design.filter
                 StripCell(names[each.ordinal], chosen, { state.set(each) }, Modifier.weight(1f), words = names) {

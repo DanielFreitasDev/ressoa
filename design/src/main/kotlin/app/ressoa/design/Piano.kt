@@ -196,7 +196,8 @@ fun Piano(
     val held = remember { FloatArray(128) }
     var version by remember { mutableIntStateOf(0) }
 
-    BoxWithConstraints(modifier.fillMaxWidth().clipToBounds()) {
+    // Em bloco: a régua das oitavas aceita o toque por cima das teclas, e o leitor de tela a diria no meio delas.
+    BoxWithConstraints(modifier.fillMaxWidth().clipToBounds().readTogether()) {
         val whites = (maxWidth / keyWidth).coerceIn(5f, Keyboard.COUNT.toFloat())
         state.visible = whites
         if (state.left > Keyboard.COUNT - whites) state.moveTo(state.left)
@@ -291,13 +292,14 @@ fun Piano(
             for (midi in intArrayOf(white, white + 1)) {
                 if (midi == white + 1 && !Keyboard.isBlack(midi)) continue
                 val black = midi != white
+                val wide = if (black) Keyboard.BLACK_WIDTH else 1f
+                val at = (if (black) Keyboard.blackCenter(midi) - Keyboard.FIRST - wide / 2 else index.toFloat()) - state.left
+                // Uma tecla de que só a beirada aparece seria lida fora da ordem, e o dedo não a acha.
+                if (minOf(at + wide, whites) - maxOf(at, 0f) < wide / 3) continue
                 Box(
                     Modifier
-                        .offset(
-                            step * (if (black) Keyboard.blackCenter(midi) - Keyboard.FIRST - Keyboard.BLACK_WIDTH / 2 - state.left
-                            else index - state.left),
-                        )
-                        .size(step * (if (black) Keyboard.BLACK_WIDTH else 1f), maxHeight * (if (black) Keyboard.BLACK_HEIGHT else 1f))
+                        .offset(step * at)
+                        .size(step * wide, maxHeight * (if (black) Keyboard.BLACK_HEIGHT else 1f))
                         .semantics {
                             contentDescription = Pitch.name(midi, english)
                             role = Role.Button

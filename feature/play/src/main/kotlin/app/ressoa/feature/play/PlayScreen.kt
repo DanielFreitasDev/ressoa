@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
@@ -148,6 +149,8 @@ private fun Reader(state: PlayState, width: Float, height: Float) {
         Node(arc.x[place.ordinal], arc.y[place.ordinal], arc.corner * 0.4f, label) {
             role = Role.Tab
             selected = here
+            // As figuras formam um arco. Pela altura, a primeira seria lida depois da quinta.
+            traversalIndex = 1f + place.ordinal
             onClick { state.go(place); true }
         }
     }
@@ -156,14 +159,19 @@ private fun Reader(state: PlayState, width: Float, height: Float) {
         val middle = (arc.bottom + height) / 2
         Node(width / 2, middle, minOf(width / 2, height - middle), stringResource(R.string.play_touch, stringResource(state.place.label))) {
             role = Role.Button
+            traversalIndex = SCENE
             onClick { state.sample(); true }
         }
     }
     for (spot in spots) Node(spot.x, spot.y, spot.radius, stringResource(spot.label, spot.number)) {
         role = Role.Button
+        traversalIndex = SCENE
         onClick { state.tap(spot); true }
     }
 }
+
+/** As peças da cena são lidas depois das figuras. */
+private val SCENE = 1f + Place.entries.size
 
 @Composable
 private fun Node(x: Float, y: Float, radius: Float, label: String, actions: SemanticsPropertyReceiver.() -> Unit) {

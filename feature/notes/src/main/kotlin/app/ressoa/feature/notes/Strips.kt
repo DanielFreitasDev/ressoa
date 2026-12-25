@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
@@ -67,6 +67,10 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceAt
+import app.ressoa.design.choiceGrid
+import app.ressoa.design.choiceRow
+import app.ressoa.design.namedRow
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.rememberStripScroll
@@ -90,7 +94,7 @@ import kotlin.math.sin
 @Composable
 internal fun ChordStrip(state: NotesState) {
     val group = stringResource(R.string.notes_chords)
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp).semantics { contentDescription = group }) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp).namedRow(group, ChordMood.entries.size + 1)) {
         val chords = state.coach.chords
         val english = Ressoa.english
         val names = remember(chords, state.coach.key, english) { chords.map { it.chord.label(state.coach.key, english) } }
@@ -155,7 +159,7 @@ internal fun CompleteCell(state: NotesState, modifier: Modifier = Modifier) {
     StripCell(
         stringResource(if (state.completing) R.string.notes_completing else R.string.notes_complete), false,
         { if (on) state.complete(title) },
-        modifier.alpha(if (on) 1f else 0.45f).semantics { contentDescription = spoken; if (!on) disabled() }, role = Role.Button,
+        modifier.alpha(if (on) 1f else 0.45f).semantics { if (!on) disabled() }, role = Role.Button, spoken = spoken,
     ) { Icon(RessoaIcons.Next, null, Modifier.size(24.dp), tint = m.grain) }
 }
 
@@ -176,7 +180,7 @@ private fun ChordCell(state: NotesState, suggestion: ChordSuggestion, name: Stri
     val color = m.note(suggestion.chord.root + 60)
     Column(
         modifier
-            .semantics {
+            .clearAndSetSemantics {
                 contentDescription = "$name, $mood"
                 role = Role.Button
                 onClick { state.pressChord(now); state.releaseChord(); true }
@@ -249,7 +253,7 @@ internal fun ScaleKey(state: NotesState, onOpen: () -> Unit, modifier: Modifier 
         modifier
             .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onOpen)
-            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .clearAndSetSemantics { contentDescription = spoken }
             .padding(horizontal = 8.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
@@ -322,8 +326,7 @@ internal fun KitStrip(state: NotesState, accent: () -> Color) {
     val group = stringResource(R.string.notes_kits)
     val strip = rememberStripScroll(state.kit)
     Row(
-        Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }
-            .padding(horizontal = 12.dp),
+        Modifier.fillMaxSize().stripScroll(strip).choiceRow(group).padding(horizontal = 12.dp),
     ) {
         Kit.entries.forEach { kit ->
             val on = kit == state.kit
@@ -342,12 +345,12 @@ internal fun ScaleSheet(state: NotesState, visible: Boolean, accent: () -> Color
     PlateSheet(visible, stringResource(R.string.notes_scale), onDismiss, share = 0.62f) {
         val tonics = stringResource(R.string.notes_tonic)
         Column(Modifier.plateScroll().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-            Column(Modifier.selectableGroup().semantics { contentDescription = tonics }) {
+            Column(Modifier.choiceGrid(12, tonics)) {
                 for (row in 0..1) Row(Modifier.fillMaxWidth()) {
                     for (tonic in row * 6 until row * 6 + 6) {
                         val on = tonic == state.scale.tonic
                         Column(
-                            Modifier.weight(1f).height(52.dp).selectable(on, role = Role.RadioButton) {
+                            Modifier.weight(1f).height(52.dp).choiceAt(tonic).selectable(on, role = Role.RadioButton) {
                                 state.tune(state.scale.copy(tonic = tonic))
                             },
                             Arrangement.Center, Alignment.CenterHorizontally,
@@ -361,9 +364,9 @@ internal fun ScaleSheet(state: NotesState, visible: Boolean, accent: () -> Color
                     }
                 }
             }
-            Column(Modifier.padding(top = 8.dp).selectableGroup()) {
+            Column(Modifier.padding(top = 8.dp).choiceGrid(ScaleKind.entries.size)) {
                 for (pair in ScaleKind.entries.chunked(2)) Row(Modifier.fillMaxWidth()) {
-                    for (kind in pair) ScaleRow(state, kind, accent, Modifier.weight(1f))
+                    for (kind in pair) ScaleRow(state, kind, accent, Modifier.weight(1f).choiceAt(kind.ordinal))
                 }
             }
         }

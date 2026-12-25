@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +34,7 @@ import app.ressoa.design.PlateRow
 import app.ressoa.design.PlateToggle
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
+import app.ressoa.design.choiceRow
 import app.ressoa.design.engravedLine
 import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
@@ -124,7 +124,7 @@ private fun Themes(selected: ThemeSetting, onSelect: (ThemeSetting) -> Unit) {
             stringResource(R.string.settings_theme), Modifier.semantics { heading() },
             style = RessoaType.material.titleMedium, color = m.grain,
         )
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp).choiceRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeSetting.entries.forEach { theme ->
                 val on = theme == selected
                 Column(

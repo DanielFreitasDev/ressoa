@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -23,8 +22,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +29,8 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.StripCell
 import app.ressoa.design.WaveGlyph
+import app.ressoa.design.choiceRow
+import app.ressoa.design.namedRow
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.stripPlace
 import app.ressoa.design.stripScroll
@@ -58,7 +57,7 @@ internal fun WaveStrip(state: FrequencyState, accent: State<Color>) {
     // O desenho que ainda não tem nome ganha uma casa só dele, para não se perder ao provar outra onda.
     val unnamed = state.unnamed(saved)
     val strip = rememberStripScroll(sounding?.id ?: voice.wave)
-    Row(Modifier.fillMaxSize().stripScroll(strip).selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().stripScroll(strip).choiceRow(group).padding(horizontal = 12.dp)) {
         WaveKind.entries.filter { it != WaveKind.DRAWN || unnamed != null }.forEach { wave ->
             val on = wave == voice.wave && sounding == null && state.toy == null
             val drawing = unnamed.takeIf { wave == WaveKind.DRAWN }
@@ -93,7 +92,7 @@ internal fun MixStrip(state: FrequencyState, accent: State<Color>) {
     val locale = LocalConfiguration.current.locales[0]
     val group = stringResource(R.string.freq_mix)
     val names = state.tone.voices.map { shortHz(it.hz, locale) + " Hz" }
-    Row(Modifier.fillMaxSize().selectableGroup().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().choiceRow(group).padding(horizontal = 12.dp)) {
         state.tone.voices.forEachIndexed { i, voice ->
             val on = i == state.selected && state.toy == null
             StripCell(names[i], on, { state.select(i) }, Modifier.weight(1f), words = names) {
@@ -122,7 +121,7 @@ internal fun MotionStrip(state: FrequencyState, accent: State<Color>) {
     val m = Ressoa.material
     val group = stringResource(R.string.freq_motion)
     val names = MotionKind.entries.map { motionName(it) }
-    Row(Modifier.fillMaxSize().semantics { contentDescription = group }.padding(horizontal = 12.dp)) {
+    Row(Modifier.fillMaxSize().namedRow(group, MotionKind.entries.size).padding(horizontal = 12.dp)) {
         MotionKind.entries.forEach { kind ->
             val on = state.toy == null && state.tone.motion.has(kind)
             StripCell(names[kind.ordinal], on, { state.tapMotion(kind) }, Modifier.weight(1f), role = Role.Switch, words = names) {

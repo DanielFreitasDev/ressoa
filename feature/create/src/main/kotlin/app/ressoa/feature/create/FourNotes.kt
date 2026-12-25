@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -42,8 +41,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.FitText
@@ -58,6 +57,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.choiceRow
 import app.ressoa.design.noteName
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.upTo
@@ -329,7 +329,7 @@ private fun Slots(picker: NotePicker, locale: Locale) {
     val group = stringResource(R.string.notes_title)
     val density = LocalDensity.current
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).stageIsland(island).selectableGroup().semantics { contentDescription = group },
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).stageIsland(island).choiceRow(group),
         Arrangement.spacedBy(8.dp),
     ) {
         LaunchedEffect(density) { island.resize(with(density) { 4000.dp.toPx() }) }
@@ -356,7 +356,7 @@ private fun Slots(picker: NotePicker, locale: Locale) {
                     .selectable(
                         on, remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton,
                     ) { picker.select(i) }
-                    .semantics { contentDescription = spoken }
+                    .clearAndSetSemantics { contentDescription = spoken }
                     .heightIn(min = 64.dp)
                     .padding(bottom = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

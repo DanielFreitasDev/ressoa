@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
@@ -83,10 +82,9 @@ internal fun Tools(state: EditorState, glow: State<Color>, modifier: Modifier = 
 
 @Composable
 private fun GridTools(state: EditorState, glow: State<Color>) {
-    val group = stringResource(R.string.grid)
     PlateTabs(
         Grid.entries.map { gridName(it) }, state.grid.ordinal, { state.grid = Grid.entries[it] }, { glow.value },
-        Modifier.fillMaxSize().semantics { contentDescription = group }, margin = 16.dp,
+        Modifier.fillMaxSize(), margin = 16.dp, group = stringResource(R.string.grid),
     )
 }
 

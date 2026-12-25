@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +31,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +44,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
+import app.ressoa.design.choiceRow
 import app.ressoa.design.plateScroll
 import app.ressoa.design.upTo
 import app.ressoa.engine.factory.Knob
@@ -150,14 +151,6 @@ internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Mod
         state.settle()
     }
     val place = modifier
-        .semantics(mergeDescendants = true) {
-            contentDescription = name
-            stateDescription = text
-            if (enabled) {
-                progressBarRangeInfo = ProgressBarRangeInfo(knob.position(value), 0f..1f)
-                setProgress { move(it); true }
-            }
-        }
         .onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown || !enabled) return@onKeyEvent false
             when (event.key) {
@@ -168,6 +161,14 @@ internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Mod
             true
         }
         .focusable(enabled)
+        .clearAndSetSemantics {
+            contentDescription = name
+            stateDescription = text
+            if (enabled) {
+                progressBarRangeInfo = ProgressBarRangeInfo(knob.position(value), 0f..1f)
+                setProgress { move(it); true }
+            }
+        }
     val ink = if (enabled) m.grain else m.resting
     if (line) {
         val cuts = RessoaType.tightCuts.map { it.upTo(18.dp) }
@@ -197,7 +198,7 @@ internal fun MovementPanel(state: FactoryState, accent: () -> Color, cells: Dp, 
         KnobFader(state, Knob.SWAY_SPEED, accent, Modifier.fillMaxWidth().padding(vertical = 3.dp))
         val english = Ressoa.english
         val names = SwayStyle.entries.map { if (english) it.en else it.pt }
-        Row(Modifier.fillMaxWidth().height(cells).selectableGroup()) {
+        Row(Modifier.fillMaxWidth().height(cells).choiceRow()) {
             for (style in SwayStyle.entries) {
                 val on = style == design.sway
                 StripCell(names[style.ordinal], on, { state.set(style) }, Modifier.weight(1f), words = names) {
