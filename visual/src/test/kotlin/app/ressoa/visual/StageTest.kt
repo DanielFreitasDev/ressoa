@@ -246,6 +246,43 @@ class StageTest {
         }
     }
 
+    /** O fio do Rio tinha uma demora só dele. Com o celular deitado, ele passava quase um segundo por cima dos controles que voltavam. */
+    @Test
+    fun `deitado, o fio do Rio anda com a cortina`() {
+        val glide = Glide(3120, 1440)
+        val space = StageSpace()
+        val wire = Wire()
+        val bar = "áreas" to listOf(0f, 0f, 345f, 1440f)
+        val controls = "controles" to listOf(1740f, 0f, 3120f, 1440f)
+        fun show(place: String, jump: Boolean = false): Pair<Float, Float> {
+            glide.follow(place)
+            space.fit(glide.settings, 3120, 1440, bleeds = true)
+            wire.stretch(space, glide.settings, 0.7f, 1f / 120f, jump)
+            return wire.from to wire.to
+        }
+        glide.aimAt(315f, 285f, 1770f, 1350f)
+        glide.ask(bar, controls)
+        assertEquals(345f to 1740f, show("Músicas", jump = true))
+
+        glide.aimAt(0f, 0f, 3120f, 1440f)
+        glide.ask()
+        val opens = listOf(345f to 1740f) + List(60) { show("tela cheia") }
+        // Ele se estica um pouco atrás da cortina: em meio segundo, faltam uns 8 dp.
+        assertTrue(opens.last().first < 10f && opens.last().second > 3120f - 40f, "em meio segundo ele só chegou a ${opens.last()}")
+        val most = opens.zipWithNext { a, b -> b.second - a.second }.max()
+        assertTrue(most < 1380f / 12, "a ponta andou $most pixels em um quadro")
+
+        glide.aimAt(315f, 285f, 1770f, 1350f)
+        glide.ask(bar, controls)
+        repeat(120) {
+            val (from, to) = show("Músicas")
+            val texts = glide.covered
+            assertTrue(from >= (texts.filter { it[0] <= 0f }.maxOfOrNull { it[2] } ?: 0f), "o fio passa por cima das áreas: $from, $texts")
+            assertTrue(to <= (texts.filter { it[2] >= 3120f }.minOfOrNull { it[0] } ?: 3120f), "o fio cobre os controles: $to, $texts")
+        }
+        assertEquals(345f to 1740f, show("Músicas"))
+    }
+
     /** A tela nova chega com o painel dela, mais alto ou mais baixo, enquanto a de antes ainda some. */
     @Test
     fun `de uma tela a outra, o painel vai de uma altura a outra sem se abrir no caminho`() {

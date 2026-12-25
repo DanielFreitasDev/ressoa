@@ -70,9 +70,7 @@ class RiverEffect : GlEffect {
     private val rope = Rope()
     private val ropeTint = FloatArray(Rope.POINTS * 4)
 
-    /** De onde até onde o fio vai, em pixels. */
-    private var wireFrom = 0f
-    private var wireTo = 0f
+    private val wire = Wire()
 
     /** Onde as notas tocam o fio agora: x, força, sorteio do material, e a cor. */
     private val contacts = FloatArray(CONTACTS * 4)
@@ -188,29 +186,13 @@ class RiverEffect : GlEffect {
         // Sem bateria as margens não têm o que fazer.
         bank = if (score == null || Role.DRUMS in score.roles) BANK else BANK * 0.8f
         if (score != null) banks!!.follow(timeline!!.seconds(frame.tick), frame.mutedTracks, dt)
-        val room = (space.bottom - space.top) / space.unit
-        val to = space.y(space.top) + room * if (upstream) 0.70f else 0.80f
-        val ease = 1f - exp(-dt / 0.3f)
-        moved = if (fresh) 0f else (to - line) * ease
-        line = if (fresh) to else line + moved
-        stretch(settings, space.centerY + to * space.unit, if (fresh) 1f else ease)
-    }
-
-    /** O fio só atravessa o que está livre na altura [y]: um painel ao lado faz com que ele acabe antes. */
-    private fun stretch(settings: StageSettings, y: Float, ease: Float) {
-        var from = 0f
-        var to = width.toFloat()
-        for (i in 0 until settings.coveredCount) {
-            val area = settings.covered[i]
-            if (y < area[1] || y > area[3]) continue
-            if (area[2] <= space.centerX) from = max(from, area[2]) else if (area[0] >= space.centerX) to = min(to, area[0])
-        }
-        wireFrom += (from - wireFrom) * ease
-        wireTo += (to - wireTo) * ease
+        wire.stretch(space, settings, if (upstream) 0.70f else 0.80f, dt, jump = fresh)
+        moved = if (fresh) 0f else space.y(wire.y) - line
+        line = space.y(wire.y)
     }
 
     /** O ponto do fio que fica no pixel [x]. */
-    private fun ropeIndex(x: Float) = (x - wireFrom) / (wireTo - wireFrom) * (Rope.POINTS - 1)
+    private fun ropeIndex(x: Float) = (x - wire.from) / (wire.to - wire.from) * (Rope.POINTS - 1)
 
     private fun material(role: Role, hz: Double): Int = when (role) {
         Role.DRUMS -> METAL
@@ -593,7 +575,7 @@ class RiverEffect : GlEffect {
         p.set("uSpeed", SPEED * rush * if (upstream) 1f else 0.62f)
         p.set("uWay", if (upstream) 1f else -1f)
         p.set("uReach", reach())
-        p.set("uWire", wireFrom, wireTo)
+        p.set("uWire", wire.from, wire.to)
         p.set4("uRope", Rope.POINTS / 4, rope.shape)
     }
 
@@ -645,8 +627,8 @@ class RiverEffect : GlEffect {
         setFlow(pin)
         pin.set("uDark", if (s.theme.isDark) 1f else 0f)
         pin.set("uDensity", s.density)
-        drawPin(wireFrom, wireFrom / s.density)
-        drawPin(wireTo, (width - wireTo) / s.density)
+        drawPin(wire.from, wire.from / s.density)
+        drawPin(wire.to, (width - wire.to) / s.density)
         gl.bindVertexArray(0)
     }
 
