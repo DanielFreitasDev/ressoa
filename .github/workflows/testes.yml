@@ -36,6 +36,8 @@ jobs:
         run: tools/testes.sh
       - name: APK
         run: tools/g.sh :app:assembleDebug --console=plain -q
+      - name: Nada que o Android 13 não tenha
+        run: python3 tools/funcoes_novas.py app/build/outputs/apk/debug/app-debug.apk
       - name: Guarda os relatórios do que falhou
         if: failure()
         uses: actions/upload-artifact@v7

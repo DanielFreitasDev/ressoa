@@ -9,6 +9,9 @@ kotlin {
     jvmToolchain(21)
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        // Sem isto, o compilador enxerga o Java 21 da máquina: `lista.removeLast()` vira uma função que o Android só tem desde o 15, e o app
+        // fecha no 13 e no 14. `tools/funcoes_novas.py` confere o APK pronto.
+        freeCompilerArgs.add("-Xjdk-release=17")
         allWarningsAsErrors = false
     }
 }

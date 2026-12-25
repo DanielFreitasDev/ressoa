@@ -50,6 +50,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O relógio do Android sumia no tema claro](docs/learning/bug-relogio-branco-no-tema-claro.md): teste a opção do app contra a do Android.
 - [O chimbal de um arquivo não mexia em cinco efeitos](docs/learning/bug-chimbal-que-ninguem-via.md): abra a imagem da diferença.
 - [No Android 13, o palco andava segundos atrás do som](docs/learning/bug-aparelho-informa-atraso-impossivel.md): confira o que o aparelho informa.
+- [O app fechava no Android 13 e 14 por uma função que só existe desde o 15](docs/learning/bug-funcao-que-o-android-antigo-nao-tem.md): confira o APK pronto.
 
 ## Som e música
 
