@@ -53,6 +53,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [FM desafinada em poucos cents apaga a nota ou cria corrente contínua](docs/learning/gotcha-fm-desafinada.md): deixe o movimento para o chorus.
 - [Batida não se acha pelo espectro, e baixo passa por bumbo](docs/learning/gotcha-batida-pelo-espectro.md): confirme 50 ms depois, pela queda do tom.
 - [Instrumento gravado com uma força só fica igual tocado de leve](docs/learning/gotcha-gravacao-unica.md): o filtro do toque segue a altura da nota.
+- [O perfil por instruções apontou a conta errada](docs/learning/gotcha-perfil-por-instrucoes.md): tire uma parte por vez e meça o tempo.
 
 ## Telas
 
