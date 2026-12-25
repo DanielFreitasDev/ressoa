@@ -5,6 +5,7 @@ Uso: tools/.venv/bin/python tools/medir_saida.py [segundos] [esperada_hz] [arqui
 Só com os segundos, mostra o que mediu. Com a frequência esperada, sai com erro se passar de 0,1 Hz.
 """
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ import tempfile
 import numpy as np
 import soundfile as sf
 
-SAIDA = "ressoa_teste"
+SAIDA = os.environ.get("SAIDA", "ressoa_teste")
 
 
 def grava(segundos: float, destino: str) -> None:
