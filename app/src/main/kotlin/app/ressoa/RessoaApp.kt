@@ -112,6 +112,13 @@ class RessoaApp : Application(), ShareOwner {
     }
 }
 
+/**
+ * O app, ou nulo enquanto o Android devolve a cópia de segurança: nessa hora ele abre o processo com um [Application] qualquer, e ainda
+ * assim pode chamar o widget, um serviço ou a tela. Cair ali interromperia a volta dos dados, com os de antes já apagados. Quem recebe
+ * nulo não faz nada, e o Android encerra o processo quando a cópia termina.
+ */
+val Context.ressoaApp: RessoaApp? get() = applicationContext as? RessoaApp
+
 /** Tudo o que vive enquanto o app vive. São poucas peças, então a montagem à mão é mais clara que uma biblioteca de injeção. */
 class AppContainer(app: RessoaApp) {
     private val scope = app.scope

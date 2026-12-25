@@ -33,6 +33,7 @@ class SoundService : MediaSessionService() {
         // O Media3 usa o canal que já existir: criado aqui, ele aparece nos ajustes do Android com um nome que se entende.
         val channel = NotificationChannel(CHANNEL, getString(R.string.channel_playing), NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        if (ressoaApp == null) return
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -43,6 +44,12 @@ class SoundService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (ressoaApp == null) {
+            // Sem a notificação, sair também derrubaria o processo.
+            showAtOnce()
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
         if (intent == null) {
             // O Android encerrou o app e recriou só o serviço. Ele redesenha o widget, que ainda diria "parar", e sai: com uma sessão sem
             // música, tomaria o botão da caixinha e não faria nada.
@@ -51,16 +58,7 @@ class SoundService : MediaSessionService() {
         }
         val fromBox = intent?.action == Intent.ACTION_MEDIA_BUTTON
         if (fromBox || intent?.action == ACTION_FAVORITE) {
-            // Quem chama de fora do app dá poucos segundos para a notificação aparecer. O Media3 troca esta pela dele em seguida.
-            if (foregroundServiceType == ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE) {
-                val notification = NotificationCompat.Builder(this, CHANNEL)
-                    .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
-                    .setContentTitle(getString(R.string.app_name)).build()
-                ServiceCompat.startForeground(
-                    this, DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
-                )
-            }
+            if (foregroundServiceType == ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE) showAtOnce()
             if (!fromBox) container.toggleFavorite { playing -> if (!playing) leaveIfSilent(startId, FADE_MILLIS) }
         }
         if (fromBox && container.hub.current.value == null) {
@@ -70,6 +68,16 @@ class SoundService : MediaSessionService() {
         }
         // O botão da caixinha pode pedir para tocar quando o Android nega o som, como durante uma ligação.
         return super.onStartCommand(intent, flags, startId).also { if (fromBox) leaveIfSilent(startId, 2_000) }
+    }
+
+    /** Quem chama de fora do app dá poucos segundos para a notificação aparecer. O Media3 troca esta pela dele em seguida. */
+    private fun showAtOnce() {
+        val notification = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
+            .setContentTitle(getString(R.string.app_name)).build()
+        ServiceCompat.startForeground(
+            this, DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+        )
     }
 
     /**
@@ -110,7 +118,7 @@ class SoundService : MediaSessionService() {
 @OptIn(UnstableApi::class)
 class BoxButtonReceiver : MediaButtonReceiver() {
     override fun shouldStartForegroundService(context: Context, intent: Intent): Boolean {
-        val app = context.applicationContext as RessoaApp
+        val app = context.ressoaApp ?: return false
         return !app.running || app.container.hub.current.value?.canPlay != false
     }
 }

@@ -51,6 +51,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O chimbal de um arquivo não mexia em cinco efeitos](docs/learning/bug-chimbal-que-ninguem-via.md): abra a imagem da diferença.
 - [No Android 13, o palco andava segundos atrás do som](docs/learning/bug-aparelho-informa-atraso-impossivel.md): confira o que o aparelho informa.
 - [O app fechava no Android 13 e 14 por uma função que só existe desde o 15](docs/learning/bug-funcao-que-o-android-antigo-nao-tem.md): confira o APK pronto.
+- [O widget derrubava a volta da cópia de segurança](docs/learning/bug-app-aberto-so-para-a-copia.md): nessa hora a classe do app não existe.
 
 ## Som e música
 

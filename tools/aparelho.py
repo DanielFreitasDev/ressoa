@@ -685,15 +685,22 @@ def copia(apk: str) -> None:
         confere("o Android fez a cópia", f"Package {APP} with result: Success" in resposta)
         adb("uninstall", APP)
         confere("desinstalar apaga tudo", not sh(f"su 0 ls -d /data/data/{APP} 2>/dev/null").strip())
+        adb("logcat", "-b", "all", "-c")
         confere("o APK instala", "Success" in adb("install", apk))
-        sh(f"bmgr restore 1 {APP}")
-        time.sleep(3)
+        # Em um celular novo é o Android que devolve os dados, ao instalar. Pedida de novo, a volta mostra o que acontece com o widget na tela
+        # inicial: o Android o manda se redesenhar enquanto o app está aberto só para receber os dados.
+        for quando, pede in (("ao instalar", None), ("pedida de novo", f"bmgr restore 1 {APP}")):
+            if pede:
+                adb("logcat", "-b", "all", "-c")
+                sh(pede)
+            time.sleep(4)
+            confere(f"volta {quando}: nenhuma queda", not quedas())
+            banco_novo, ajustes_novos = guardado()
+            confere(f"volta {quando}: o banco é idêntico", banco_novo == banco, f"{len(banco)} e {len(banco_novo)} letras")
+            confere(f"volta {quando}: os ajustes são idênticos", ajustes_novos == ajustes)
     finally:
         if usado:
             sh(f"bmgr transport {usado.group(1)}")
-    banco_novo, ajustes_novos = guardado()
-    confere("o banco volta idêntico", banco_novo == banco, f"{len(banco)} e {len(banco_novo)} letras")
-    confere("os ajustes voltam idênticos", ajustes_novos == ajustes)
 
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),

@@ -11,7 +11,11 @@ import app.ressoa.design.edgeToEdge
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        val container = (application as RessoaApp).container
+        val container = ressoaApp?.container
+        if (container == null) {
+            super.onCreate(null)
+            return finish()
+        }
         installSplashScreen().setKeepOnScreenCondition { container.settings.value == null }
         edgeToEdge { ThemeChoice.valueOf((container.settings.value?.theme ?: ThemeSetting.SYSTEM).name) }
         super.onCreate(savedInstanceState)
@@ -22,6 +26,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        (application as RessoaApp).container.share.receive(intent)
+        ressoaApp?.container?.share?.receive(intent)
     }
 }

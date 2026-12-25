@@ -73,7 +73,7 @@ class FavoriteWidget : AppWidgetProvider() {
         draw(context, manager, intArrayOf(id))
 
     private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        val app = context.applicationContext as RessoaApp
+        val app = context.ressoaApp ?: return
         val finish = goAsync()
         app.scope.launch {
             try {
@@ -152,7 +152,7 @@ class FavoriteTile : TileService() {
 
     /** Com o painel aberto, o Android só pergunta uma vez: daí até ele fechar, é o botão que acompanha o som e se redesenha. */
     override fun onStartListening() {
-        val app = applicationContext as RessoaApp
+        val app = ressoaApp ?: return
         watching?.cancel()
         watching = app.scope.launch { Favorite.watch(app).collect(::show) }
     }
@@ -178,6 +178,6 @@ class FavoriteTile : TileService() {
     }
 
     override fun onClick() {
-        startForegroundService(Favorite.toggle(this))
+        if (ressoaApp != null) startForegroundService(Favorite.toggle(this))
     }
 }
