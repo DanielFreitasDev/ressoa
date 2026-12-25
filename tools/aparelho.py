@@ -141,7 +141,10 @@ def sessao() -> tuple[str, float]:
     if len(bloco) < 2:
         return "sem sessão", 0.0
     m = re.search(r"state=PlaybackState \{state=(\w+).*?position=(\d+)", bloco[1])
-    return (m.group(1), int(m.group(2)) / 1000) if m else ("sem estado", 0.0)
+    if not m:
+        return "sem estado", 0.0
+    # O Android 13 escreve o estado só como número.
+    return {"1": "STOPPED", "2": "PAUSED", "3": "PLAYING"}.get(m.group(1), m.group(1)), int(m.group(2)) / 1000
 
 
 def fecha_saida(sem_falhas: bool = False) -> None:

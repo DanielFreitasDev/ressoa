@@ -55,12 +55,18 @@ def chamadas(apk: str):
         for dex in (n for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n)):
             saida = subprocess.run([despeja, "-d", z.extract(dex, pasta)], capture_output=True, check=True).stdout
             classe = quem = ""
+            em_interfaces = False
             for linha in saida.decode("utf-8", "replace").splitlines():
                 if m := re.match(r"  Class descriptor  : 'L(.+);'", linha):
                     classe = m[1]
                 elif m := re.match(r"  Superclass        : 'L(.+);'", linha):
-                    maes[classe] = m[1]
+                    maes[classe] = [m[1]]
+                elif linha.startswith("  Interfaces "):
+                    em_interfaces = True
+                elif em_interfaces and (m := re.match(r"    #\d+ +: 'L(.+);'", linha)):
+                    maes[classe].append(m[1])
                 elif m := re.match(r"[0-9a-f]+: +\|\[[0-9a-f]+\] (.+)\.([^.:]+):(\(\S+)", linha):
+                    em_interfaces = False
                     quem = f"{m[1]}.{m[2]}{m[3]}"
                     definidas.add(quem)
                 elif "SDK_INT" in linha:
@@ -105,11 +111,21 @@ def main() -> int:
         classe, metodo = quem.split("(")[0].rsplit(".", 1)
         return original.get(classe, classe) + "." + metodo
 
-    erros, vistas = 0, 0
-    for quem, classe, funcao in sorted(feitas):
+    @functools.cache
+    def no_android(classe: str, funcao: str) -> str | None:
+        """A classe do Android a que a chamada chega: pela mãe ou, se ela não tem a função, por uma interface, como faz a lista do Compose."""
+        if classe in android.classes:
+            return classe if android.desde(classe, funcao) else None
         # Uma classe do app que define a função não chega à do Android: é o caso da fila do Kotlin, que também tem `removeLast`.
-        while classe not in android.classes and classe in maes and f"{classe.replace('/', '.')}.{funcao}" not in definidas:
-            classe = maes[classe]
+        if classe not in maes or f"{classe.replace('/', '.')}.{funcao}" in definidas:
+            return None
+        return next((achada for mae in maes[classe] if (achada := no_android(mae, funcao))), None)
+
+    erros, vistas = 0, 0
+    for quem, chamada, funcao in sorted(feitas):
+        classe = no_android(chamada, funcao)
+        if not classe:
+            continue
         desde = android.desde(classe, funcao)
         if not desde or desde <= minimo:
             continue
