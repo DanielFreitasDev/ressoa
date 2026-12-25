@@ -47,8 +47,8 @@ enum class Cmd : int32_t {
   MasterControl,  // b = MasterParam, x = valor
   OutputControl,  // b = OutputParam, x = valor
 
-  LiveStart,      // a = canal ao vivo, b = id, x = altura, y = força
-  LiveRelease,    // a = canal, b = id
+  LiveStart,      // a = canal ao vivo, b = id, x = altura, y = força, c = hora marcada
+  LiveRelease,    // a = canal, b = id, c = hora marcada
   LiveSlide,      // a = canal, b = id, x = altura, y = segundos
   LiveBend,       // a = canal, x = semitons
   LiveModulation, // a = canal, x = 0 a 1
@@ -59,6 +59,7 @@ enum class Cmd : int32_t {
   FileAttach,        // ptr = std::shared_ptr<PcmSource>*, ou nulo para soltar
 };
 
+// Hora marcada: os 32 bits de baixo da amostra em que o pedido vale, na conta de Event::frame. Zero, ou uma que já passou, é agora.
 struct Command {
   Cmd type = Cmd::ToneParam;
   int32_t a = 0, b = 0, c = 0;
@@ -112,6 +113,9 @@ class Engine {
 
   void apply(const Command& c);
   void applyLive(const Command& c);
+  bool book(const Command& c);
+  void unbook(const Command& c);
+  int serveBooked(int n);
   void block(int n);
   void photograph();
   void retire(void* ptr, Deleter drop);
@@ -148,6 +152,13 @@ class Engine {
     float pitch = 0.0f, velocity = 0.0f;
   };
   std::array<Held, 64> held_{};
+  // Os pedidos chegam em soluços, conforme a tela desenha e a saída pede som. Esperando aqui, cada um vale na amostra certa.
+  struct Booked {
+    int64_t at = 0;
+    Command command;
+  };
+  std::array<Booked, 128> booked_{};
+  int bookedCount_ = 0;
   std::shared_ptr<PcmSource>* file_ = nullptr;
   std::array<Garbage, 128> leaving_{};  // instrumentos aposentados que ainda soam
   int leavingCount_ = 0;

@@ -33,6 +33,11 @@ inline constexpr double kTwoPi = 2.0 * kPi;
 // então toda nota começa na amostra exata.
 inline constexpr int kMaxBlock = 64;
 
+// Quantas amostras faltam de `now` até a que termina nestes 32 bits; negativo se ela já passou. Vale para até 12 horas de distância.
+inline int64_t framesUntil(int32_t low, int64_t now) {
+  return static_cast<int32_t>(static_cast<uint32_t>(low) - static_cast<uint32_t>(now));
+}
+
 inline float dbToGain(float db) { return std::pow(10.0f, db * 0.05f); }
 inline float gainToDb(float g) { return 20.0f * std::log10(std::max(g, 1.0e-9f)); }
 inline double midiToHz(double note) { return 440.0 * std::exp2((note - 69.0) / 12.0); }

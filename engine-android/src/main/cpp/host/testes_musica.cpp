@@ -505,6 +505,71 @@ CASO("notas ao vivo: começar, deslizar, curvar, soltar, e não mexem nas faixas
   CONFERE(p.notas->presas() == 0 && p.avisos(EventType::NoteOff).size() == 2, "%d presas", p.notas->presas());
 }
 
+CASO("nota com hora marcada sai na amostra dela, seja qual for o pedido da saída") {
+  for (const int bloco : {96, 480, 1921}) {
+    Palco p;
+    Rng sorte(7);
+    std::vector<int64_t> horas;
+    // Uma rajada como a do app: cada batida é pedida até 0,1 s antes, solta a anterior na mesma amostra, e os pedidos chegam em soluços.
+    for (int i = 0; i < 40; ++i) horas.push_back(4801 + i * 1800LL + (i * i) % 7);
+    Gravacao g;
+    for (size_t i = 0; i < horas.size();) {
+      while (i < horas.size() && horas[i] < p.motor->frames() + 4800) {
+        const int id = static_cast<int>(i) + 1;
+        p.manda(Cmd::LiveStart, 16, 60, id, 0.5, horas[i]);
+        if (i > 0) p.manda(Cmd::LiveRelease, 16, 0.0, id - 1, 0.0, horas[i]);
+        ++i;
+      }
+      p.grava(g, 1 + static_cast<int64_t>(sorte.next() % 3000), bloco);
+    }
+    p.grava(g, 9600, bloco);
+    const auto comeca = p.avisos(EventType::NoteOn), acaba = p.avisos(EventType::NoteOff);
+    CONFERE(comeca.size() == 40 && acaba.size() == 39, "%zu começos e %zu fins", comeca.size(), acaba.size());
+    int fora = 0;
+    for (size_t i = 0; i < comeca.size(); ++i) fora += comeca[i].frame != horas[i] ? 1 : 0;
+    for (size_t i = 0; i < acaba.size(); ++i) fora += acaba[i].frame != horas[i + 1] ? 1 : 0;
+    CONFERE(fora == 0, "%d fora da hora, em blocos de %d", fora, bloco);
+    CONFERE(p.notas->presas() == 1, "%d presas", p.notas->presas());
+  }
+}
+
+CASO("soltar antes da hora desmarca a nota, e a espera não deixa a saída fechar") {
+  Palco p;
+  p.grava(1.5);
+  CONFERE(p.motor->idle(), "o motor devia estar ocioso");
+  const int64_t agora = p.motor->frames();
+  p.manda(Cmd::LiveStart, 16, 60, 1, 0.5, agora + 96000);
+  p.manda(Cmd::LiveStart, 16, 64, 2, 0.5, agora + 96000);
+  p.manda(Cmd::LiveStart, 17, 67, 3, 0.5, agora + 96000);
+  p.manda(Cmd::LiveStart, 18, 72, 4, 0.5, agora + 96000);
+  p.grava(1.5);
+  CONFERE(!p.motor->idle(), "com nota marcada, ele não está ocioso");
+  p.manda(Cmd::LiveRelease, 16, 0.0, 1);
+  p.manda(Cmd::LiveReleaseAll, 17);
+  p.grava(1.0);
+  const auto comeca = p.avisos(EventType::NoteOn);
+  CONFERE(comeca.size() == 2 && comeca[0].id == 2 && comeca[1].id == 4, "%zu começos", comeca.size());
+  // Uma hora que já passou vale como agora.
+  p.manda(Cmd::LiveStart, 16, 60, 5, 0.5, agora);
+  p.grava(0.01);
+  CONFERE(p.avisos(EventType::NoteOn).size() == 3, "a atrasada não soou");
+}
+
+CASO("hora marcada: a conta atravessa a volta dos 32 bits, e quem não tem lugar na fila soa já") {
+  for (const int64_t agora : {int64_t{0}, (int64_t{1} << 31) - 100, (int64_t{1} << 32) - 100, (int64_t{7} << 32) + 5}) {
+    for (const int64_t falta : {int64_t{-4800}, int64_t{0}, int64_t{1}, int64_t{4800}}) {
+      const auto conta = framesUntil(static_cast<int32_t>(agora + falta), agora);
+      CONFERE(conta == falta, "%lld em vez de %lld", static_cast<long long>(conta), static_cast<long long>(falta));
+    }
+  }
+  Palco p;
+  for (int i = 0; i < 130; ++i) p.manda(Cmd::LiveStart, 16, 60, i + 1, 0.5, 9600);
+  p.grava(0.01);
+  CONFERE(p.avisos(EventType::NoteOn).size() == 2, "%zu já", p.avisos(EventType::NoteOn).size());
+  p.grava(0.3);
+  CONFERE(p.avisos(EventType::NoteOn).size() == 130, "%zu no fim", p.avisos(EventType::NoteOn).size());
+}
+
 CASO("instrumento aposentado só vai para o lixo quando a última nota acaba") {
   static int apagados = 0;
   apagados = 0;
@@ -604,7 +669,11 @@ CASO("resistência: 10 mil comandos sorteados sem valor inválido, sem travar e 
       case 15: case 16: p.controle(ate(26) - 1, static_cast<Control>(ate(14)), ate(2) == 0 ? ate(200) * 0.01 - 0.5 : ate(20000)); break;
       case 17: p.mestre(static_cast<MasterParam>(ate(8)), ate(100) * 0.01); break;
       case 18: p.saida(static_cast<OutputParam>(ate(7)), ate(200) * 0.1 - 10.0); break;
-      case 19: case 20: case 21: p.manda(Cmd::LiveStart, 15 + ate(10), ate(128), ate(40), ate(10) * 0.1); break;
+      case 19: case 20: case 21: {
+        const int64_t hora = ate(2) == 0 ? 0 : p.motor->frames() + ate(6000) - 1000;
+        p.manda(ate(4) == 0 ? Cmd::LiveRelease : Cmd::LiveStart, 15 + ate(10), ate(128), ate(40), ate(10) * 0.1, hora);
+        break;
+      }
       case 22: case 23: p.manda(Cmd::LiveRelease, 16 + ate(8), 0, ate(40)); break;
       case 24: p.manda(Cmd::LiveSlide, 16 + ate(8), ate(128), ate(40), 0.1); break;
       case 25: p.manda(Cmd::LiveReleaseAll, 16 + ate(8)); break;

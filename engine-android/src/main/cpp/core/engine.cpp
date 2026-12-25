@@ -230,7 +230,7 @@ void Engine::apply(const Command& c) {
     case Cmd::LiveBend:
     case Cmd::LiveModulation:
     case Cmd::LiveReleaseAll:
-      if (isLive(c.a)) applyLive(c);
+      if (isLive(c.a) && !book(c)) applyLive(c);
       break;
 
     case Cmd::InstrumentSet:
@@ -247,6 +247,40 @@ void Engine::apply(const Command& c) {
       file_ = static_cast<std::shared_ptr<PcmSource>*>(c.ptr);
       break;
   }
+}
+
+bool Engine::book(const Command& c) {
+  const int64_t wait = c.c == 0 ? 0 : framesUntil(c.c, now_ + Limiter::kLatency);
+  // Sem lugar, um pouco antes é melhor que nunca.
+  if (wait <= 0 || bookedCount_ == static_cast<int>(booked_.size())) return false;
+  booked_[static_cast<size_t>(bookedCount_++)] = {now_ + wait, c};
+  return true;
+}
+
+// Quem solta antes da hora desiste da nota.
+void Engine::unbook(const Command& c) {
+  const auto last = std::remove_if(booked_.begin(), booked_.begin() + bookedCount_, [&](const Booked& b) {
+    return b.command.a == c.a && (c.type == Cmd::LiveReleaseAll || b.command.b == c.b);
+  });
+  bookedCount_ = static_cast<int>(last - booked_.begin());
+}
+
+// Atende quem chegou na hora e devolve quantas amostras dá para calcular até o próximo.
+int Engine::serveBooked(int n) {
+  for (int i = 0; i < bookedCount_;) {
+    const auto at = booked_.begin() + i;
+    if (at->at > now_) {
+      n = static_cast<int>(std::min<int64_t>(n, at->at - now_));
+      ++i;
+      continue;
+    }
+    const Command due = at->command;
+    std::copy(at + 1, booked_.begin() + bookedCount_, at);
+    --bookedCount_;
+    applyLive(due);
+    i = 0;  // soltar uma nota pode ter tirado outras da fila
+  }
+  return n;
 }
 
 void Engine::applyLive(const Command& c) {
@@ -269,12 +303,14 @@ void Engine::applyLive(const Command& c) {
       break;
     }
     case Cmd::LiveRelease:
+      unbook(c);
       notes_->release(c.a, c.b);
       for (auto& h : held_) {
         if (h.channel == c.a && h.id == c.b) ended(h);
       }
       break;
     case Cmd::LiveReleaseAll:
+      unbook(c);
       notes_->releaseAll(c.a);
       for (auto& h : held_) {
         if (h.channel == c.a) ended(h);
@@ -408,7 +444,7 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
     // Os controles andam em uma grade fixa de amostras, e o bloco é cortado nela e em cada evento.
     const int step = static_cast<int>(now_ % kControlFrames);
     if (step == 0) mixer_.tick(song_.tick(now_));
-    const int n = std::max(1, song_.run(now_, std::min(kControlFrames - step, frames - done)));
+    const int n = std::max(1, song_.run(now_, serveBooked(std::min(kControlFrames - step, frames - done))));
     if (now_ % kSnapshotFrames == 0) photograph();
     block(n);
     for (int i = 0; i < n; ++i) {
@@ -418,8 +454,8 @@ void Engine::render(float* out, int frames) noexcept RESSOA_RT {
     done += n;
     now_ += n;
   }
-  const bool still =
-      tone_.silent() && song_.idle() && notes_->sounding() == 0 && mixer_.asleep() && (file_ == nullptr || (*file_)->silent());
+  const bool still = tone_.silent() && song_.idle() && bookedCount_ == 0 && notes_->sounding() == 0 && mixer_.asleep() &&
+                     (file_ == nullptr || (*file_)->silent());
   quiet_ = still ? std::min(quiet_ + frames, 1 << 24) : 0;
   idle_.store(quiet_ > 48000, std::memory_order_relaxed);
   toneHz_.store(tone_.silent() ? 0.0 : tone_.mainHz(), std::memory_order_relaxed);

@@ -302,6 +302,21 @@ class SongPlayerTest {
     }
 
     @Test
+    fun `nota marcada espera a amostra dela, e soltar antes a desmarca`(): Unit = engine().use { engine ->
+        engine.render(1_000)
+        val at = engine.frames + 4_801
+        val kept = engine.live.start(69f, at = at)
+        engine.live.release(kept, at + 2_400)
+        val given = engine.live.start(72f, at = at)
+        engine.live.release(given)
+        engine.render(20_000)
+        val reader = EventReader()
+        engine.events(reader)
+        val seen = List(reader.count) { Triple(reader.type(it), reader.id(it), reader.frames[it]) }
+        assertEquals(listOf(Triple(EventKind.NOTE_ON, kept, at), Triple(EventKind.NOTE_OFF, kept, at + 2_400)), seen)
+    }
+
+    @Test
     fun `arquivo de 44,1 kHz passa pela fila e sai em 48`(): Unit = engine().use { engine ->
         PcmFeed(44_100).use { feed ->
             assertTrue(engine.attach(feed))

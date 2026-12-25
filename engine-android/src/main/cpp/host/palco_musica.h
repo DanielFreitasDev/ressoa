@@ -25,11 +25,13 @@ struct Palco {
     motor = std::make_unique<Engine>(std::move(g));
   }
 
-  void manda(Cmd tipo, int a = 0, double x = 0.0, int b = 0, double y = 0.0) {
+  // `hora` é a amostra em que um pedido ao vivo deve valer; zero é agora.
+  void manda(Cmd tipo, int a = 0, double x = 0.0, int b = 0, double y = 0.0, int64_t hora = 0) {
     Command c;
     c.type = tipo;
     c.a = a;
     c.b = b;
+    c.c = static_cast<int32_t>(hora);
     c.x = x;
     c.y = y;
     motor->post(c);
