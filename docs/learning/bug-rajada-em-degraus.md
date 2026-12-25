@@ -12,7 +12,8 @@ um segundo, erravam até 30 ms, e o ajuste que elas servem para fazer anda de 5 
 **Causa:** cada batida esperava um `delay` da tela e depois o próximo pedido da saída, que na caixinha vem de 18,4 em 18,4 ms.
 
 **Correção:** a nota ao vivo aceita a amostra em que deve sair (`at`, em `LiveNotes.start` e `release`), e o motor corta o bloco nela. A
-tela marca as batidas 0,3 s antes e desmarca as que faltam quando o dedo sai.
+tela marca as batidas 0,3 s antes e desmarca as que faltam quando o dedo sai. Ela mostra e grava só as que o motor avisa que saíram: pela
+hora marcada, contaria também as que uma ligação calou.
 
 **Como não repetir:** tudo que tem ritmo leva hora marcada. Meça o intervalo entre as batidas no som gravado: a conta de quantas soaram em
 um segundo estava certa, e o ouvido não.

@@ -1,5 +1,7 @@
 package app.ressoa.feature.notes
 
+import android.app.Application
+import android.media.AudioManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionTracer
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.SongOrigin
 import app.ressoa.design.RessoaTheme
 import app.ressoa.engine.EventKind
@@ -29,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import java.text.SimpleDateFormat
@@ -175,6 +179,26 @@ class PlayingTest {
         val starts = bench.stop().tape()!!.parts.single().take.notes.map { it.start }
         assertTrue(starts.size >= 14, "$starts")
         starts.drop(1).zipWithNext { a, b -> assertEquals(0.125, b - a, 1e-6) }
+    }
+
+    @Test
+    fun `uma ligacao no meio da rajada cala as batidas marcadas, e a gravacao nao as conta`() {
+        state.show(NotesTab.DRUMS)
+        state.choose(Kit.TR808.id)
+        state.pace(120)
+        state.rollBy(8)
+        val reader = EventReader().also { it.beats() }
+        state.toggleRecording("Gravação")
+        state.hit(1, Drum.SNARE, 0.9f)
+        bench.live(1000)
+        val audio = shadowOf(ApplicationProvider.getApplicationContext<Application>().getSystemService(AudioManager::class.java))
+        audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        assertNotNull(audio.lastAudioFocusRequest?.listener).onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        bench.live(1000)
+        state.beats.lift(1)
+        val beats = reader.beats().size
+        assertTrue(beats in 12..16, "$beats batidas em um segundo")
+        assertEquals(beats, bench.stop().tape()!!.parts.single().take.notes.size)
     }
 
     // ---- sugestões ----

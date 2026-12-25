@@ -24,7 +24,7 @@ internal class Beats(
     /** Uma batida saiu, com a força e a hora dela em segundos, no relógio dos toques. */
     private val onHit: (Drum, Float, Double) -> Unit, private val onEnd: (Drum) -> Unit,
 ) {
-    private class Hit(val id: Int, val frame: Long, val force: Float, val at: Double)
+    private class Hit(val id: Int, val force: Float, val at: Double)
 
     private class Held(val drum: Drum, val first: Int) {
         /** A amostra em que a primeira batida saiu do motor. */
@@ -66,12 +66,12 @@ internal class Beats(
                         if (id == LiveNotes.NONE) return@launch
                         hub.engine.live.release(last, frame)
                         last = id
-                        held.ahead += Hit(id, frame, push, pressed + at / 1000)
+                        held.ahead += Hit(id, push, pressed + at / 1000)
                     }
                     at += step()
                     count++
                 }
-                tell(held)
+                listen()
                 delay(TICK_MILLIS)
             }
         }
@@ -80,30 +80,33 @@ internal class Beats(
     /** Espera a primeira batida de [held] sair do motor: com a saída fechada, ela só sai depois de a saída abrir. */
     private suspend fun startOf(held: Held): Long {
         while (true) {
-            while (hub.engine.events(events) > 0) {
-                for (i in 0 until events.count) {
-                    if (events.type(i) != EventKind.NOTE_ON || events.channel(i) != CHANNEL) continue
-                    fingers.values.find { it.first == events.id(i) }?.from = events.frames[i]
-                }
-            }
+            listen()
             held.from?.let { return it }
             delay(TICK_MILLIS)
         }
     }
 
-    /** Conta à tela e à gravação as batidas marcadas que já saíram. */
-    private fun tell(held: Held) {
-        while (held.ahead.isNotEmpty() && held.ahead.first().frame < hub.engine.frames) {
-            val hit = held.ahead.removeFirst()
-            held.sounding = hit.id
-            onHit(held.drum, hit.force, hit.at)
+    /** Conta à tela e à gravação as batidas que o motor diz que saíram. Pela hora, contariam também as que uma ligação calou. */
+    private fun listen() {
+        while (hub.engine.events(events) > 0) {
+            for (i in 0 until events.count) {
+                if (events.type(i) != EventKind.NOTE_ON || events.channel(i) != CHANNEL) continue
+                val id = events.id(i)
+                for (held in fingers.values) {
+                    if (held.first == id) held.from = events.frames[i]
+                    val hit = held.ahead.find { it.id == id } ?: continue
+                    held.ahead -= hit
+                    held.sounding = id
+                    onHit(held.drum, hit.force, hit.at)
+                }
+            }
         }
     }
 
     fun lift(finger: Long) {
+        listen()
         val held = fingers.remove(finger) ?: return
         held.roll?.cancel()
-        tell(held)
         held.ahead.forEach { hub.engine.live.release(it.id) }
         hub.engine.live.release(held.sounding)
         if (fingers.values.none { it.drum == held.drum }) onEnd(held.drum)
