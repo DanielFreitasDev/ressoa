@@ -1,11 +1,8 @@
 package app.ressoa.feature.notes
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +23,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -37,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import app.ressoa.design.ReadGrid
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.stageTouch
@@ -120,25 +117,21 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
                 }
             },
         )
-        drums.forEachIndexed { i, drum ->
-            Box(
-                Modifier.offset(maxWidth / COLUMNS * (i % COLUMNS), maxHeight / ROWS * (i / COLUMNS))
-                    .size(maxWidth / COLUMNS, maxHeight / ROWS).semantics {
-                    contentDescription = if (english) drum.en else drum.pt
-                    role = Role.Button
-                    onClick {
-                        scope.launch {
-                            try {
-                                state.hit(-1L - i, drum, 0.8f)
-                                delay(120)
-                            } finally {
-                                state.beats.lift(-1L - i)
-                            }
-                        }
-                        true
+        ReadGrid(COLUMNS, ROWS) { column, row ->
+            val i = row * COLUMNS + column
+            contentDescription = if (english) drums[i].en else drums[i].pt
+            role = Role.Button
+            onClick {
+                scope.launch {
+                    try {
+                        state.hit(-1L - i, drums[i], 0.8f)
+                        delay(120)
+                    } finally {
+                        state.beats.lift(-1L - i)
                     }
-                },
-            )
+                }
+                true
+            }
         }
     }
 }

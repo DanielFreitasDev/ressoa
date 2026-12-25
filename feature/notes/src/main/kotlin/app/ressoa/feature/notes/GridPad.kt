@@ -1,11 +1,8 @@
 package app.ressoa.feature.notes
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -29,7 +26,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -38,6 +34,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.ressoa.design.Material
 import app.ressoa.design.R as DesignR
+import app.ressoa.design.ReadGrid
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaType
 import app.ressoa.design.noteName
@@ -213,29 +210,23 @@ internal fun GridPad(state: NotesState, modifier: Modifier = Modifier) {
                 }
             },
         )
-        // Uma caixa invisível por célula, para o leitor de tela dizer e tocar cada uma.
-        val wide = maxWidth / map.columns
-        val tall = maxHeight / map.rows
-        for (i in force.indices) {
-            val midi = map.midi(i % map.columns, i / map.columns)
-            Box(
-                Modifier.offset(wide * (i % map.columns), tall * (map.rows - 1 - i / map.columns)).size(wide, tall).semantics {
-                    contentDescription = Pitch.name(midi, english, flats)
-                    if (midi in state.coach.hints) stateDescription = suggested
-                    role = Role.Button
-                    onClick {
-                        scope.launch {
-                            try {
-                                state.hand.press(-1L - i, midi, 0.8f)
-                                delay(500)
-                            } finally {
-                                state.hand.lift(-1L - i)
-                            }
-                        }
-                        true
+        ReadGrid(map.columns, map.rows) { column, row ->
+            val midi = map.midi(column, map.rows - 1 - row)
+            val finger = -1L - (row * map.columns + column)
+            contentDescription = Pitch.name(midi, english, flats)
+            if (midi in state.coach.hints) stateDescription = suggested
+            role = Role.Button
+            onClick {
+                scope.launch {
+                    try {
+                        state.hand.press(finger, midi, 0.8f)
+                        delay(500)
+                    } finally {
+                        state.hand.lift(finger)
                     }
-                },
-            )
+                }
+                true
+            }
         }
     }
 }

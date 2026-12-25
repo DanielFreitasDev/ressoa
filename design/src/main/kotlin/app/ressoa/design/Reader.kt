@@ -4,6 +4,11 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -125,6 +130,21 @@ fun Modifier.readFrom(ready: Boolean = true): Modifier = composed {
 }
 
 private const val KNOWN = 300L
+
+/**
+ * Uma caixa invisível por casa de uma grade desenhada de uma vez, para o leitor de tela dizer e tocar cada uma. Ele lê uma fileira de cada
+ * vez, de cima para baixo: soltas, duas fileiras que se tocam por um pixel contam como uma só, lida em zigue-zague.
+ */
+@Composable
+fun ReadGrid(columns: Int, rows: Int, cell: SemanticsPropertyReceiver.(column: Int, row: Int) -> Unit) {
+    Column(Modifier.fillMaxSize().readTogether()) {
+        repeat(rows) { row ->
+            Row(Modifier.weight(1f).readTogether()) {
+                repeat(columns) { column -> Box(Modifier.weight(1f).fillMaxHeight().semantics { cell(column, row) }) }
+            }
+        }
+    }
+}
 
 /**
  * Uma fita que anda com o som, para o leitor de tela. Ele diz [name] e o lugar, escrito por [say], ao chegar nela. Depois só fala quando um
