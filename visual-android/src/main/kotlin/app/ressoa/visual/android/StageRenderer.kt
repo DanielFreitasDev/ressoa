@@ -66,6 +66,9 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     /** A placa de vídeo reiniciou e levou tudo o que o app tinha nela. */
     private var lost = false
+
+    /** O efeito que falhou ao ser montado neste quadro, e por quê. */
+    private var failed: Pair<EffectId, Exception>? = null
     private var hintSession: PerformanceHintManager.Session? = null
 
     init {
@@ -284,7 +287,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         if (to != null) controller.direct(sound, present)
         val effect = effect(main)
         if (effect == null) {
-            // A recusa já pediu outro efeito, que entra no próximo quadro.
+            // [swap] pede outro efeito, que entra no próximo quadro.
             clearToPlate()
             swap(present)
             return null
@@ -315,10 +318,15 @@ internal class StageRenderer(private val controller: StageController, hints: Per
 
     private fun swap(present: Long) {
         EGLExt.eglPresentationTimeANDROID(display, window, present)
-        if (EGL14.eglSwapBuffers(display, window)) return
-        val error = EGL14.eglGetError()
-        lost = error == EGL14.EGL_CONTEXT_LOST
-        Log.w(TAG, "quadro perdido: 0x${error.toString(16)}")
+        if (!EGL14.eglSwapBuffers(display, window)) {
+            val error = EGL14.eglGetError()
+            lost = error == EGL14.EGL_CONTEXT_LOST
+            Log.w(TAG, "quadro perdido: 0x${error.toString(16)}")
+        }
+        // Só aqui se sabe se a placa de vídeo reiniciou no meio do caminho. Nesse caso a culpa não é do efeito, e ele é montado de novo.
+        val (id, why) = failed ?: return
+        failed = null
+        if (!lost) controller.refuse(id, why)
     }
 
     /** O efeito pronto para desenhar, ou nulo se este aparelho o recusa. */
@@ -333,7 +341,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
                 effects[id] = it
             }
         } catch (e: IllegalStateException) {
-            controller.refuse(id, e)
+            failed = id to e
             null
         }
     }
