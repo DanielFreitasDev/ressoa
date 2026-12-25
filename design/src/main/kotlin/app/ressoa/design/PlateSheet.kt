@@ -174,15 +174,16 @@ fun PlateSheet(
 private val FADE = 28.dp
 
 /**
- * O que está atrás da gaveta some antes da borda dela, [above] e, se ela fica do [side], ali também. Nenhum nome aparece pela metade.
+ * O que está atrás da gaveta some antes da borda dela, [above] e, se ela fica do [side], ali também. Junto da borda some de todo: senão
+ * o alto das letras de um título ainda apareceria.
  */
 private fun DrawScope.veil(plate: Color, side: Boolean, above: Boolean) {
     val reach = FADE.toPx()
-    val fade = listOf(plate, plate.copy(alpha = 0f))
-    if (above) drawRect(Brush.verticalGradient(fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
+    val fade = arrayOf(0.35f to plate, 1f to plate.copy(alpha = 0f))
+    if (above) drawRect(Brush.verticalGradient(*fade, startY = 0f, endY = -reach), Offset(0f, -reach), Size(size.width, reach))
     if (!side) return
-    drawRect(Brush.horizontalGradient(fade, startX = 0f, endX = -reach), Offset(-reach, 0f), Size(reach, size.height))
-    if (above) drawRect(Brush.radialGradient(fade, Offset.Zero, reach), Offset(-reach, -reach), Size(reach, reach))
+    drawRect(Brush.horizontalGradient(*fade, startX = 0f, endX = -reach), Offset(-reach, 0f), Size(reach, size.height))
+    if (above) drawRect(Brush.radialGradient(*fade, center = Offset.Zero, radius = reach), Offset(-reach, -reach), Size(reach, reach))
 }
 
 /**
