@@ -2,6 +2,9 @@ package app.ressoa.design
 
 import android.app.Activity
 import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -25,7 +28,29 @@ import androidx.core.view.WindowCompat
 import app.ressoa.visual.LinearColor
 import app.ressoa.visual.StageTheme
 
-enum class ThemeChoice { SYSTEM, LIGHT, DARK }
+enum class ThemeChoice {
+    SYSTEM, LIGHT, DARK;
+
+    /** Se o app fica escuro com esta escolha, sabendo se o Android está escuro. */
+    fun isDark(system: Boolean) = when (this) {
+        SYSTEM -> system
+        LIGHT -> false
+        DARK -> true
+    }
+}
+
+/**
+ * Abre a tela de borda a borda, com o relógio e a linha dos gestos na cor que se lê sobre o tema de [choice].
+ *
+ * A cada giro ou troca de tema, a biblioteca decide de novo essa cor. Sem esta conta ela olha só para o tema do Android, e com o app em
+ * "Claro" e o Android escuro o relógio ficava branco sobre branco. Ela guarda a conta da primeira chamada: chame uma vez, ao abrir.
+ */
+fun ComponentActivity.edgeToEdge(choice: () -> ThemeChoice) {
+    val bars = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { resources ->
+        choice().isDark(resources.configuration.isNightModeActive)
+    }
+    enableEdgeToEdge(bars, bars)
+}
 
 /** Cores do material em uso: a placa, os painéis e os grãos. */
 @Immutable
@@ -85,11 +110,7 @@ private const val ENGLISH = "en"
 
 @Composable
 fun RessoaTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, reduced: Boolean = false, content: @Composable () -> Unit) {
-    val isDark = when (choice) {
-        ThemeChoice.SYSTEM -> isSystemInDarkTheme()
-        ThemeChoice.LIGHT -> false
-        ThemeChoice.DARK -> true
-    }
+    val isDark = choice.isDark(isSystemInDarkTheme())
     val material = if (isDark) dark else light
     val view = LocalView.current
     if (!view.isInEditMode) {

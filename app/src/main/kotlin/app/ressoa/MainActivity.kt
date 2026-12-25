@@ -4,14 +4,16 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.ressoa.data.ThemeSetting
+import app.ressoa.design.ThemeChoice
+import app.ressoa.design.edgeToEdge
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val container = (application as RessoaApp).container
         installSplashScreen().setKeepOnScreenCondition { container.settings.value == null }
-        enableEdgeToEdge()
+        edgeToEdge { ThemeChoice.valueOf((container.settings.value?.theme ?: ThemeSetting.SYSTEM).name) }
         super.onCreate(savedInstanceState)
         setContent { RessoaRoot(container) }
         // Recriada, a tela traz o mesmo pedido, que já foi atendido.
