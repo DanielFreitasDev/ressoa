@@ -277,8 +277,8 @@ class SoundHub(
                     delay(FADE_MILLIS / FADE_STEPS)
                 }
                 _current.value?.let(::pause)
-                // Antes do silêncio, o volume de volta traria junto o resto do eco.
-                withTimeoutOrNull(LONGEST_TAIL_MILLIS) { while (!engine.idle) delay(CHECK_MILLIS) }
+                // Antes do silêncio, o volume de volta traria junto o resto do eco. Quem já mandou tocar de novo não espera por isso.
+                withTimeoutOrNull(LONGEST_TAIL_MILLIS) { while (!engine.idle && _current.value?.playing?.value != true) delay(20) }
             } finally {
                 toneLevel = 1f
                 engine.setOutput(OutputParam.MUSIC_GAIN_DB, 0f)

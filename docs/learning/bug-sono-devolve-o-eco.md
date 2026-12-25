@@ -11,9 +11,10 @@ date: 2026-12-25
 **Causa:** o app abaixava o volume até zero, pausava, esperava 0,4 s e o devolvia. Em uma música com muita sala e eco, o som guardado neles
 durava até onze segundos.
 
-**Correção:** o volume só volta com o motor em silêncio, e a pausa leva a sala e o eco junto.
+**Correção:** o volume só volta com o motor em silêncio, e a pausa leva a sala e o eco junto. A espera acaba também quando alguém manda
+tocar: sem isso, a música que a pessoa retomava logo depois do sono ficava muda por até três segundos.
 
 **Como não repetir:** depois de abaixar o som para esconder alguma coisa, espere ela acabar, e não um tempo fixo. Teste com a música de
 maior eco.
 
-**Evidência:** o teste do sono em `SoundHubTest` exige que o som nunca suba depois da pausa.
+**Evidência:** os testes do sono em `SoundHubTest` exigem que o som nunca suba depois da pausa, e que o de quem toca de novo saia na hora.

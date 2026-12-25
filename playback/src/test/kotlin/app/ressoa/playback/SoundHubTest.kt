@@ -310,8 +310,8 @@ class SoundHubTest {
         waitFor("a saída fechar outra vez") { !output.running }
     }
 
-    @Test
-    fun `depois do sono nem o resto do eco volta`() {
+    /** Uma música com muito eco, no instante em que o tempo de dormir a pausa. */
+    private fun asleep(): SongDeck {
         val deck = SongDeck(hub, scope, {}, { 60.0 })
         deck.setOrder(PlayOrder.SAME)
         deck.open(echoing(bars = 64))
@@ -320,8 +320,21 @@ class SoundHubTest {
         repeat(300) { play(0.2) }
         assertTrue(peak() > 0.01f, "o sono ainda não começou")
         waitFor("o fim do sono") { play(0.1); !deck.playing.value }
+        return deck
+    }
+
+    @Test
+    fun `depois do sono nem o resto do eco volta`() {
+        asleep()
         val left = List(30) { hub.engine.render(4_800).maxOf(::abs).also { ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS) } }
         left.zipWithNext { before, after -> assertTrue(after < before * 1.1f + 1e-5f, "o som voltou: $left") }
+    }
+
+    @Test
+    fun `quem manda tocar logo depois do sono ouve na hora`() {
+        hub.play(asleep())
+        play(0.1)
+        assertTrue(peak() > 0.01f, "a música voltou muda")
     }
 
     private companion object {
