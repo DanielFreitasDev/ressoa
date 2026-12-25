@@ -113,7 +113,7 @@ class DunesEffect : GlEffect {
             gl, Glsl.RANDOM + VIEW + SAND_VERTEX,
             Glsl.RANDOM + Glsl.OUTPUT + GrainArt.BURIED + Clearing.GLSL + SandSkin.GLSL + VIEW + SAND_FRAGMENT,
         )
-        blow = GlProgram.compute(gl, Glsl.RANDOM + VIEW + CREST + BLOW)
+        blow = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + Clearing.GLSL + VIEW + CREST + BLOW)
         grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + VIEW + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         profile = gl.genTexture()
         gl.bindTexture(Gl.TEXTURE_2D, profile)
@@ -485,6 +485,8 @@ class DunesEffect : GlEffect {
         blow.set("uDt", dt)
         blow.set("uWind", wind)
         blow.set("uGust", gust * if (s.reduced) 0.3f else 1f)
+        blow.set("uCoveredCount", space.coveredCount)
+        blow.set4("uCovered", StageSettings.COVERS, space.covered)
         bindRidges(blow)
         gl.activeTexture(Gl.TEXTURE0 + 2)
         gl.bindTexture(Gl.TEXTURE_2D, relief!!.texture)
@@ -889,9 +891,10 @@ void main() {
       v.z = 0.0;
       v.xy *= exp(-uDt * 9.0);
       v.w -= uDt * 5.0;
-      if (v.w <= 0.0) g.w = -1.0;
     }
-    if (g.w > 3.0) g.w = -1.0;
+    // Em cima de um texto ele encolhe até sumir, sem esperar cair.
+    if (freeSpace(project(g.xyz)) < 0.0) v.w -= uDt * 12.0;
+    if (v.w <= 0.0 || g.w > 3.0) g.w = -1.0;
   }
   grains[i].place = g;
   grains[i].speed = v;

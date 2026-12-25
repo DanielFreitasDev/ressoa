@@ -1259,7 +1259,15 @@ void main() {
     float near = exp(-dot(d, d) / 0.020) * uTouch.z;
     if (near > 0.05) v.xy += normalize(d + 1e-4) * near * uDt * 14.0;
     vec2 outward;
-    for (int n = 0; n < uCoveredCount; ++n) if (buried(g.xy, uCovered[n], outward) > -0.05) v.xy += outward * uDt * 6.0;
+    uint own = pcg(i * 7919u + 13u);
+    // Cada grão para a uma distância do texto: todos na mesma, eles formariam um risco ao longo dele.
+    float berth = 0.02 + 0.12 * rand(own);
+    for (int n = 0; n < uCoveredCount; ++n) {
+      float inside = buried(g.xy, uCovered[n], outward);
+      if (inside > -berth) v.xy += outward * uDt * 6.0;
+      // Embaixo de um texto que acabou de chegar, some logo.
+      g.w += uDt * 60.0 * max(inside, 0.0);
+    }
     g.xyz += v.xyz * uDt;
     if (g.z < 0.0) { g.z = 0.0; v.z = v.z < -0.2 ? -v.z * 0.3 : 0.0; }
     // Sem som o grão não envelhece: fica onde caiu.

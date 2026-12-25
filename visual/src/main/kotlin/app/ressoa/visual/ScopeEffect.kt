@@ -2,6 +2,7 @@ package app.ressoa.visual
 
 import app.ressoa.engine.AudioEngine
 import app.ressoa.theory.Role
+import app.ressoa.visual.gl.Clearing
 import app.ressoa.visual.gl.FullScreen
 import app.ressoa.visual.gl.Gl
 import app.ressoa.visual.gl.GlPlate
@@ -97,7 +98,7 @@ class ScopeEffect : GlEffect {
         grains = GlProgram.draw(gl, vertex, Glsl.OUTPUT + GrainArt.FRAGMENT)
         ribbon = GlProgram.draw(gl, RIBBON_VERTEX, RIBBON_FRAGMENT)
         fade = GlProgram.draw(gl, FullScreen.VERTEX, FADE_FRAGMENT)
-        dust = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DUST_NOTES + NoteTint.SHADER + DUST_FRAGMENT)
+        dust = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DUST_NOTES + NoteTint.SHADER + DUST_CLEAR + DUST_FRAGMENT)
 
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
@@ -436,7 +437,9 @@ class ScopeEffect : GlEffect {
         gl.activeTexture(Gl.TEXTURE0)
         gl.bindTexture(Gl.TEXTURE_2D, wake!!.texture)
         dust.set("uWake", 0)
-        dust.set("uSize", width.toFloat(), height.toFloat())
+        setStage(dust)
+        dust.set("uCoveredCount", space.coveredCount)
+        dust.set4("uCovered", StageSettings.COVERS, space.covered)
         dust.set("uDensity", s.density)
         dust.set("uDark", if (s.theme.isDark) 1f else 0f)
         dust.set("uResting", s.theme.grainRestingColor)
@@ -628,8 +631,9 @@ void main() {
       vec2 outward;
       float inside = buried(g.xy, uCovered[n], outward);
       if (inside > -0.02) v.xy += outward * (0.35 + 7.0 * max(inside, 0.0)) * uDt * 9.0;
-      // Perto dos controles o grão some mais cedo, cada um na sua distância: parados na divisa, eles a desenhariam.
-      if (inside > -0.20 * a * a - 0.01) v.w += uDt * 7.0;
+      // Perto dos controles o grão some mais cedo, cada um na sua distância: parados na divisa, eles a desenhariam. Embaixo de um
+      // texto que acabou de chegar, some logo.
+      if (inside > -0.20 * a * a - 0.01) v.w += uDt * (7.0 + 60.0 * max(inside, 0.0));
     }
     vec2 d = g.xy - uTouch.xy;
     // Cada grão tem o seu atrito: a clareira aberta pelo dedo fica com a borda solta, e não recortada.
@@ -750,13 +754,15 @@ uniform float uKeep;
 void main() { oColor = vec4(0.0, 0.0, 0.0, uKeep); }
 """
 
+        const val DUST_CLEAR = GrainArt.BURIED + Clearing.GLSL
+
         /** O rastro: cada ponto da placa tem um grão com o próprio limite, e só aparece enquanto o rastro ali passa dele. */
         const val DUST_FRAGMENT = """
 in vec2 vUv;
 out vec4 oColor;
 uniform highp sampler2D uWake;
 uniform vec2 uSize;
-uniform vec3 uResting;
+uniform vec3 uResting, uStage;
 uniform float uDensity, uDark, uEnergy;
 void main() {
   vec2 q = vec2(vUv.x, 1.0 - vUv.y) * uSize / (uDensity * 1.5);
@@ -772,7 +778,8 @@ void main() {
     vec2 at = heart * uDensity * 1.5 / uSize;
     float left = texture(uWake, vec2(at.x, 1.0 - at.y)).r;
     float grown = clamp((left * (uDark > 0.5 ? 0.55 : 0.46) - (uDark > 0.5 ? 0.0 : 0.16) - a) * 6.0, 0.0, 1.0);
-    if (grown <= 0.0) continue;
+    // O rastro de antes fica na placa, e um texto pode ter chegado ali.
+    if (grown <= 0.0 || freeSpace((at * uSize - uStage.xy) / uStage.z) < 0.05 * c) continue;
     float size = mix(0.20, 0.36, fract(b * 7.0 + a * 3.0)) * grown;
     float soft = 1.0 / (size * uDensity * 1.5) + 0.02;
     float here = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, length(q - heart) / size);
