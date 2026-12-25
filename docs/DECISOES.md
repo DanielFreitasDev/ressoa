@@ -554,3 +554,11 @@ existir nos dois lugares. O que o dedo toca segue saindo o mais cedo possível: 
 Em 25/12/2026 a máquina precisou ser desligada no meio das últimas provas, e o dono do projeto pediu para publicar o que estava pronto. A
 1.0.0 é, pelo pedido, a versão com tudo medido. Faltavam as provas longas: duas horas tocando, ligação no meio da música, memória no pior
 caso e o Android 13. Chamar esta de 1.0.0 seria afirmar o que não foi testado.
+
+## D121. O chimbal de um arquivo do celular tem resposta própria
+Em um arquivo só se sabe a hora de cada batida, e não as peças. Cinco dos doze efeitos deixavam o prato passar sem se mexer. Agora ele chega
+a todos como um sinal à parte: arrepia as cordas em ondas miúdas, pinga na água, faz o papel do alto-falante tremer, estala no céu dos fogos
+e solta uns grãos da placa. A resposta é pequena de propósito: a nota e o bumbo continuam mandando na cena.
+
+O limite do teste é 0,1% da tela, um quadrado de uns 20 dp. Para o chimbal, pedir mais transformaria oito batidas por compasso em
+agitação sem parar. As músicas do app ficaram como estavam, porque ali cada peça da bateria já tem o seu papel.

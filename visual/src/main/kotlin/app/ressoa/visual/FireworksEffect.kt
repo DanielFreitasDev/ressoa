@@ -624,6 +624,7 @@ class FireworksEffect : GlEffect {
         val across = ((midi - 40f) / 48f).coerceIn(0f, 1f) * 2f - 1f
         if (v.noise > 0.5f || v.role == Role.DRUMS) {
             if (v.hz < 130.0) return
+            if (frame.fromFile) return crackle(frame, settings)
             val b = take() ?: return
             val x = left + (right - left) * random()
             val y = if (v.tone) skyAt(0.5f) else groundAt(x)
@@ -655,6 +656,20 @@ class FireworksEffect : GlEffect {
         putShape(v, b.shape, 0)
     }
 
+    /**
+     * O chimbal de um arquivo do celular é um estalo de areia no céu. No chão, que já treme com o som todo, ele não se via. O lugar vem de
+     * uma conta que espalha: por sorteio, dois seguidos cairiam juntos.
+     */
+    private fun crackle(frame: SoundFrame, settings: StageSettings) {
+        val b = take() ?: return
+        val x = (frame.cymbalCount * 0.618034f) % 1f
+        val y = (frame.cymbalCount * 0.381966f * 1.7f) % 1f
+        val across = (left + (right - left) * x) * 0.85f
+        start(b, Kind.PUFF, across, skyAt(0.05f + 0.9f * y), 0.18f + 0.25f * frame.cymbal, 40, settings, seed = x)
+        b.tinted = 0f
+        b.tint = settings.theme.grainColor
+    }
+
     private fun isNew(id: Int): Boolean {
         for (known in seen) if (known == id) return false
         seen[seenAt] = id
@@ -679,7 +694,9 @@ class FireworksEffect : GlEffect {
         return best
     }
 
-    private fun start(b: Burst, kind: Kind, x: Float, y: Float, reach: Float, stars: Int, settings: StageSettings) {
+    private fun start(
+        b: Burst, kind: Kind, x: Float, y: Float, reach: Float, stars: Int, settings: StageSettings, seed: Float = random(),
+    ) {
         b.kind = kind
         b.x = x
         b.y = y
@@ -711,7 +728,7 @@ class FireworksEffect : GlEffect {
         b.hold = 0f
         b.depth = 0f
         b.tinted = 1f
-        b.seed = random()
+        b.seed = seed
         b.shape.fill(0f)
         b.shape[0] = 1f
     }

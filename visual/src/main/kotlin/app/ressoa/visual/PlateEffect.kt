@@ -97,6 +97,7 @@ class PlateEffect : GlEffect {
 
     /** Parte dos grãos que a batida joga para o alto neste quadro. */
     private var jolt = 0f
+    private var cymbals = 0
     private var sinceBeat = 9f
 
     // Depois que a chapa para, os grãos ainda levam um instante para cair e perder a cor.
@@ -216,9 +217,13 @@ class PlateEffect : GlEffect {
         }
         val shake = if (music) min(1f, loud * (still + 0.80f * frame.beat * frame.beat + 0.30f * frame.build + hurry)) else loud
         jolt = when {
-            !music || frame.beatCount == beats -> 0f
-            else -> 0.10f + 0.22f * frame.beat
+            !music -> 0f
+            frame.beatCount != beats -> 0.10f + 0.22f * frame.beat
+            // O chimbal é leve: poucos grãos saltam, e baixo.
+            frame.cymbalCount != cymbals -> 0.04f + 0.08f * frame.cymbal
+            else -> 0f
         }
+        cymbals = frame.cymbalCount
         launch = modes.lead.dropped
         rush = when {
             !music -> 0f

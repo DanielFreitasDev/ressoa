@@ -47,6 +47,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [No fim do tempo de dormir, um resto da música voltava](docs/learning/bug-sono-devolve-o-eco.md): espere o som acabar, e não um tempo fixo.
 - [A rajada da bateria e as palmas saíam tortas](docs/learning/bug-rajada-em-degraus.md): o que tem ritmo leva hora marcada.
 - [Som que nasce sem tela gastava mais bateria](docs/learning/bug-som-sem-tela-gasta-mais.md): estado que muda por aviso nasce certo.
+- [O chimbal de um arquivo não mexia em cinco efeitos](docs/learning/bug-chimbal-que-ninguem-via.md): abra a imagem da diferença.
 
 ## Som e música
 

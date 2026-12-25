@@ -33,6 +33,13 @@ class SoundFrame {
     var beatCount: Int = 0
 
     /**
+     * O chimbal de um arquivo do celular: salta com cada um e some em menos de um décimo de segundo. Nas músicas do app ele fica em 0,
+     * porque ali cada peça da bateria é uma voz, e cada efeito já escolheu o que faz com ela.
+     */
+    var cymbal: Float = 0f
+    var cymbalCount: Int = 0
+
+    /**
      * A música carregada, com todas as notas, inclusive as que ainda vão chegar. Continua aqui em pausa e depois do fim; é nula nas ondas,
      * nas notas ao vivo e nos arquivos do celular.
      */

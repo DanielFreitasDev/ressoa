@@ -197,6 +197,8 @@ class StringsEffect : GlEffect {
         val calm = if (settings.reduced) 0.5f else 1f
         // O bumbo sacode a mesa: todas as cordas respondem um pouco, sem cor.
         for (w in wires) w.wanted[1] += gap * 0.13f * jolt * calm
+        // O chimbal arrepia todas em ondas miúdas, cada uma com o seu tanto de ventres: iguais, elas formariam faixas pela tela.
+        for ((i, w) in wires.withIndex()) w.wanted[SHIVER + i * 5 % WIRES] += gap * 0.09f * frame.cymbal * calm
 
         val tense = if (settings.reduced) 0f else frame.build * frame.build
         pull += (tense - pull) * (1f - exp(-dt / 0.10f))
@@ -463,6 +465,9 @@ class StringsEffect : GlEffect {
         const val SEGMENTS = 256
         const val GRAINS = 1024
         const val GRAIN_BYTES = 32
+
+        /** De quantos ventres para cima o chimbal mexe as cordas. */
+        const val SHIVER = 21
 
         /** Onde a corda é dedilhada, da ponta: perto dela, como em um violão. */
         const val PLUCK = 0.14

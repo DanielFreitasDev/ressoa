@@ -64,17 +64,24 @@ class WaterEffect : ShaderEffect {
     override val source = SOURCE
     override val bleeds = true
 
-    private val sources = Array(SOURCES) { Source() }
-    private val places = FloatArray(SOURCES * 4)
-    private val waves = FloatArray(SOURCES * 4)
-    private val shapes = FloatArray(SOURCES * 4)
-    private val colors = FloatArray(SOURCES * 4)
+    private val sources = Array(SOURCES + 1) { Source() }
+
+    /**
+     * A vaga do chimbal de um arquivo do celular, só dele. Em um trecho cheio as ondas do bumbo ocupam quase todas as outras, e
+     * disputando com elas ele nunca pingaria.
+     */
+    private val splash = sources.last()
+    private val places = FloatArray(sources.size * 4)
+    private val waves = FloatArray(sources.size * 4)
+    private val shapes = FloatArray(sources.size * 4)
+    private val colors = FloatArray(sources.size * 4)
     private val rings = FloatArray(4)
     private var energy = 0f
     private var quiet = 0f
     private var dropsOwed = 0f
     private var luck = 1
     private var beats = 0
+    private var cymbals = 0
     private var crowd = 0
 
     /** A nota mais forte dos últimos segundos: a música tem trechos baixinhos, e a água os mostra também. */
@@ -119,7 +126,7 @@ class WaterEffect : ShaderEffect {
         crowd = 0
         lead.update(frame, dt)
         ruffle *= exp(-dt / 0.35f)
-        if (lead.active) followMusic(frame, dt, settings) else followVoices(frame, tones, dt, settings, space)
+        if (lead.active) followMusic(frame, dt, settings, space) else followVoices(frame, tones, dt, settings, space)
         // Muitas ondas do mesmo tamanho por toda parte viram escamas: cada uma passa a mandar perto de onde nasceu.
         val rule = if (lead.active) 2.2f else if (frame.voiceCount > 2) 0.8f else 0f
         order += (rule - order) * (1f - exp(-dt / 0.25f))
@@ -139,7 +146,7 @@ class WaterEffect : ShaderEffect {
      * solta anéis largos embaixo, sem parar; quem canta pinga em cima, no lugar da altura da nota; o bumbo é um anel que atravessa a
      * tela. O resto do arranjo só encrespa a superfície.
      */
-    private fun followMusic(frame: SoundFrame, dt: Float, settings: StageSettings) {
+    private fun followMusic(frame: SoundFrame, dt: Float, settings: StageSettings, space: StageSpace) {
         var top = 0f
         var backing = 0f
         lowest = 0.0
@@ -170,6 +177,12 @@ class WaterEffect : ShaderEffect {
         if (singer != null) feedSinger(singer, settings) else if (sinceSong > 1.5f) feedLead(settings, (top / loudest).pow(0.5f))
         if (frame.beatCount != beats && lead.sinceDrop > 0.15f) thump(frame.beat, settings, false)
         beats = frame.beatCount
+        // Um chimbal colado no anterior espera: cortar o pingo no meio daria um salto na água.
+        if (frame.cymbalCount != cymbals && (!splash.used || splash.age > 0.2f)) {
+            drip(splash, frame.cymbal, space)
+            splash.loss = 5f
+        }
+        cymbals = frame.cymbalCount
     }
 
     /** De todas as notas da melodia que soam, a que acabou de entrar; num acorde, a de cima. */
@@ -378,7 +391,12 @@ class WaterEffect : ShaderEffect {
 
     /** Uma vaga livre, ou nulo: quem precisa dela tenta de novo no quadro seguinte. [makeRoom] mantém algumas sempre livres. */
     private fun start(key: Long, number: Float): Source? {
-        val s = sources.firstOrNull { !it.used } ?: return null
+        val s = sources.firstOrNull { !it.used && it !== splash } ?: return null
+        begin(s, key, number)
+        return s
+    }
+
+    private fun begin(s: Source, key: Long, number: Float) {
         s.used = true
         s.key = key
         s.waveNumber = number
@@ -399,7 +417,6 @@ class WaterEffect : ShaderEffect {
         if (key < 1000L) {
             s.x = Float.NaN
         }
-        return s
     }
 
     /** Com poucas vagas, a fonte mais fraca que já soltou a nota se apaga mais depressa. */
@@ -407,6 +424,7 @@ class WaterEffect : ShaderEffect {
         var free = 0
         var weakest: Source? = null
         for (s in sources) {
+            if (s === splash) continue
             if (!s.used || s.hurried) free++ else if (!s.fed && (weakest == null || s.steep < weakest.steep)) weakest = s
         }
         if (free < SPARE) weakest?.hurried = true
@@ -418,16 +436,21 @@ class WaterEffect : ShaderEffect {
         dropsOwed = min(2f, dropsOwed + dt * perSecond)
         while (dropsOwed >= 1f) {
             dropsOwed -= 1f
-            val s = start(DROP, 34f + 40f * random()) ?: return
-            s.key = 0L
-            s.x = space.x(space.left + (space.right - space.left) * random())
-            s.y = space.y(space.top + (space.bottom - space.top) * random()) / depth
-            s.wantedX = s.x
-            s.wantedY = s.y
-            s.steep = 0.55f * level.pow(0.5f)
-            s.wantedSteep = s.steep
-            s.tinted = 0f
+            drip(sources.firstOrNull { !it.used && it !== splash } ?: return, level, space)
         }
+    }
+
+    /** Um pingo em qualquer lugar. */
+    private fun drip(s: Source, level: Float, space: StageSpace) {
+        begin(s, DROP, 34f + 40f * random())
+        s.key = 0L
+        s.x = space.x(space.left + (space.right - space.left) * random())
+        s.y = space.y(space.top + (space.bottom - space.top) * random()) / depth
+        s.wantedX = s.x
+        s.wantedY = s.y
+        s.steep = 0.55f * level.pow(0.5f)
+        s.wantedSteep = s.steep
+        s.tinted = 0f
     }
 
     private fun touch(settings: StageSettings, space: StageSpace) {
@@ -574,12 +597,12 @@ class WaterEffect : ShaderEffect {
         private fun turns(waveNumber: Float) = 0.85f + 0.50f * ln(waveNumber / 11f).coerceAtLeast(0f)
 
         private const val SOURCE = """
-const int SOURCES = 12;
+const int SOURCES = ${SOURCES + 1};
 uniform float uSources;
-uniform vec4 uPlace[12];   // x, y, número de onda, fase
-uniform vec4 uWave[12];    // inclinação, primeiro anel, último anel, perda por distância
-uniform vec4 uShape[12];   // segundo e terceiro harmônicos, quanto da cor da nota aparece
-uniform vec4 uColor[12];
+uniform vec4 uPlace[SOURCES];   // x, y, número de onda, fase
+uniform vec4 uWave[SOURCES];    // inclinação, primeiro anel, último anel, perda por distância
+uniform vec4 uShape[SOURCES];   // segundo e terceiro harmônicos, quanto da cor da nota aparece
+uniform vec4 uColor[SOURCES];
 uniform float uEnergy, uShine, uOrder;
 uniform vec2 uRuffle;      // quanto encrespa e até onde já andou
 uniform vec4 uRings;       // os anéis de pó da água parada: centro, número de onda, quanto aparecem

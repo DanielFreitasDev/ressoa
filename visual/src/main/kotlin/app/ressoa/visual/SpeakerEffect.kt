@@ -82,6 +82,7 @@ class SpeakerEffect : GlEffect {
 
     /** Quanto o papel treme em anéis: o volume que o cone inteiro não consegue acompanhar. */
     private var shiver = 0f
+    private var hiss = 0f
     private val rings = FloatArray(GROUPS) { 1f }
 
     /** A areia se divide entre as notas: cada parte tem a cor da sua e se junta nos círculos dela. Aqui, a soma das partes até ali. */
@@ -322,6 +323,8 @@ class SpeakerEffect : GlEffect {
         homing = HOMING * 2f
         rest = breathe(dt) * calm - settings.touchForce * 0.030f
         shiver += (drive * 0.75f - shiver) * (1f - exp(-dt / 0.08f))
+        // O chimbal não empurra o cone: ele faz o papel tremer mais, em anéis.
+        hiss = frame.cymbal
     }
 
     /**
@@ -353,6 +356,7 @@ class SpeakerEffect : GlEffect {
 
     /** Nas ondas, a câmera lenta percorre um ciclo do que se ouve. */
     private fun followWave(frame: SoundFrame, settings: StageSettings, dt: Float) {
+        hiss = 0f
         toss = TOSS
         homing = HOMING
         beats = frame.beatCount
@@ -393,7 +397,7 @@ class SpeakerEffect : GlEffect {
         simulate.set("uReset", if (reset) 1 else 0)
         simulate.set("uDt", dt)
         simulate.set("uPush", push, speed)
-        simulate.set("uShiver", shiver * if (s.reduced) 0.5f else 1f)
+        simulate.set("uShiver", (shiver + hiss) * if (s.reduced) 0.5f else 1f)
         simulate.set("uShares", shares[0], shares[1], shares[2], shares[3])
         simulate.set("uRings", rings[0], rings[1], rings[2], rings[3])
         simulate.set("uToss", toss)
@@ -433,7 +437,7 @@ class SpeakerEffect : GlEffect {
         body.set("uDark", if (s.theme.isDark) 1f else 0f)
         body.set("uTint", tint.color)
         body.set("uDrive", drive)
-        body.set("uShiver", shiver)
+        body.set("uShiver", shiver + hiss * if (s.reduced) 0.5f else 1f)
         body.set("uRings", rings[0])
         gl.bindVertexArray(meshArray)
         target.draw { from ->

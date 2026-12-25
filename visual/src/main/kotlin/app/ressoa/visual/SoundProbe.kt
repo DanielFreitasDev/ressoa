@@ -61,6 +61,7 @@ class SoundProbe(private val engine: AudioEngine) {
         last = audible
         val kick = if (f.fromFile) scout.hear(audible) else meter.kick
         song.beat(audible, kick, delta)
+        f.cymbal = 0f
         if (f.fromFile && f.voiceCount == 0) {
             heard.update(meter.magnitude, WaveMeter.HZ_PER_BIN, kick, meter.tick, delta)
             chooseLead()

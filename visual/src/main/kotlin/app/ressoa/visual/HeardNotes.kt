@@ -54,6 +54,8 @@ internal class HeardNotes(private val frame: SoundFrame) {
         drums[0].hear(beat, delta)
         drums[1].hear(tick, delta)
         for (d in drums) if (d.level > 0.02f && f.voiceCount < SoundFrame.MAX_VOICES) d.write(f.voices[f.voiceCount++])
+        f.cymbal = drums[1].level
+        if (tick > 0f) f.cymbalCount++
     }
 
     private fun findPeaks(magnitude: FloatArray, hzPerBin: Double) {
