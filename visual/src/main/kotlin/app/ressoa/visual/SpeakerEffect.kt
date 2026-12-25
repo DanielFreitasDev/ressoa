@@ -55,10 +55,16 @@ class SpeakerEffect : GlEffect {
     private var fresh = true
 
     private val space = StageSpace()
+    private val change = StageChange()
 
     /** Raio do alto-falante em unidades do palco, e quanto a câmera se inclina. */
     private var fit = FIT
     private var tilt = TILT
+
+    /** O palco mudou, e nenhum passo da areia contou isso ainda. O cone de antes aparecia com este tamanho e esta inclinação. */
+    private var opens = false
+    private var fitBefore = FIT
+    private var tiltBefore = TILT
     private val trace = WaveTrace()
     private val low = FloatArray(WaveTrace.SIZE)
     private var lowState = 0f
@@ -162,6 +168,9 @@ class SpeakerEffect : GlEffect {
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
         val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
+        opens = change.read(space)
+        fitBefore = fit
+        tiltBefore = tilt
         approach()
         follow(frame, settings, dt)
         if (fresh) {
@@ -172,6 +181,7 @@ class SpeakerEffect : GlEffect {
         repeat(steps) {
             move(dt / steps)
             step(settings, dt / steps, reset = false)
+            opens = false
         }
         gl.memoryBarrier(Gl.VERTEX_ATTRIB_ARRAY_BARRIER_BIT)
 
@@ -392,8 +402,12 @@ class SpeakerEffect : GlEffect {
         simulate.set("uTidy", if (quiet > TIDY_AFTER) 1f else 0f)
         simulate.set("uTilt", cos(tilt), sin(tilt))
         simulate.set("uFit", fit)
-        simulate.set("uCoveredCount", space.coveredCount)
-        simulate.set4("uCovered", StageSettings.COVERS, space.covered)
+        simulate.set("uOpens", if (opens) 1 else 0)
+        simulate.set("uTiltBefore", cos(tiltBefore), sin(tiltBefore))
+        simulate.set("uFitBefore", fitBefore)
+        simulate.set("uCoveredCount", change.count)
+        simulate.set("uCoveredBefore", change.countBefore)
+        simulate.set4("uCovered", StageSettings.COVERS * 2, change.covered)
         simulate.set("uTouch", space.x(s.touchX) / fit, space.y(s.touchY) / fit / cos(tilt), s.touchForce)
         gl.bindBufferBase(Gl.SHADER_STORAGE_BUFFER, 0, grainBuffer)
         gl.dispatchCompute(GRAINS / GROUP, 1, 1)
@@ -613,11 +627,11 @@ vec3 project(vec3 p, vec2 tilt) {
         const val SIMULATE = """
 struct Grain { vec4 place; vec4 speed; };  // x, y, z, no ar há quanto tempo | vx, vy, vz, agitação
 layout(std430, binding = 0) buffer Grains { Grain grains[]; };
-uniform int uFrame, uReset, uCoveredCount;
-uniform float uDt, uShiver, uEnergy, uFit, uToss, uHoming, uTidy;
+uniform int uFrame, uReset, uCoveredCount, uCoveredBefore, uOpens;
+uniform float uDt, uShiver, uEnergy, uFit, uFitBefore, uToss, uHoming, uTidy;
 uniform vec4 uRings, uShares;
-uniform vec2 uPush, uTilt;
-uniform vec4 uCovered[${StageSettings.COVERS}];
+uniform vec2 uPush, uTilt, uTiltBefore;
+uniform vec4 uCovered[${StageSettings.COVERS * 2}];  // as de agora e, depois delas, as do passo anterior
 uniform vec3 uTouch;
 const float G = 2.7;
 
@@ -632,6 +646,38 @@ float restingAt(uint i) {
   return nature > 0.994 ? CAP * (0.17 + 0.05 * bell) : far;
 }
 
+// Atrás de um texto, agora ou, com [then] 1, no passo anterior.
+bool hidden(vec3 at, int then) {
+  vec2 seen = then == 0 ? project(at, uTilt).xy * uFit : project(at, uTiltBefore).xy * uFitBefore, outward;
+  int first = then * ${StageSettings.COVERS}, count = then == 0 ? uCoveredCount : uCoveredBefore;
+  for (int n = first; n < first + count; ++n) if (buried(seen, uCovered[n], outward) > 0.0) return true;
+  return false;
+}
+
+// Os ângulos deste grão, sempre os mesmos e na mesma ordem: ele mora no primeiro que não fica atrás de um texto.
+uint homes(uint i) { return pcg(i * 6133u + 41u); }
+
+vec2 facing(inout uint s) {
+  float turn = rand(s) * 6.2831853;
+  return vec2(cos(turn), sin(turn));
+}
+
+// O grão atrás de um texto passa para outro ponto do mesmo anel. Quando o texto sai, voltam só os que moravam ali: sem isso, o anel ficaria
+// com uma falha até alguma areia passar por ela.
+void goAround(uint i, inout vec4 g, inout vec4 v) {
+  bool behind = hidden(g.xyz, 0);
+  if (!behind && uOpens == 0) return;
+  uint s = homes(i);
+  for (int n = 0; n < 4; ++n) {
+    vec3 at = vec3(facing(s) * length(g.xy), g.z);
+    if (!behind && !hidden(at, 1)) return;
+    if (hidden(at, 0)) continue;
+    g.xy = at.xy;
+    v.xy = vec2(0.0);
+    return;
+  }
+}
+
 void main() {
   uint i = gl_GlobalInvocationID.x;
   uint s = pcg(i * 1973u + uint(uFrame) * 26699u);
@@ -639,8 +685,8 @@ void main() {
   float nature = rand(own), nature2 = rand(own), pick = rand(own);
   float circles = pick < uShares.x ? uRings.x : pick < uShares.y ? uRings.y : pick < uShares.z ? uRings.z : uRings.w;
   if (uReset == 1) {
-    float round_ = rand(s) * 6.2831853;
-    vec2 at = vec2(cos(round_), sin(round_)) * restingAt(i);
+    uint first = homes(i);
+    vec2 at = facing(first) * restingAt(i);
     grains[i].place = vec4(at, surface(length(at), uPush.x), 0.0);
     grains[i].speed = vec4(0.0);
     return;
@@ -716,20 +762,15 @@ void main() {
 
   // Quem foi parar fora do cone volta aos poucos; no silêncio, tudo fica onde caiu.
   bool lost = landed && r > CONE + 0.05 && nature > 0.05 && rand(s) < uDt * uEnergy * 1.8;
-  vec3 seen = project(g.xyz, uTilt) * uFit;
-  for (int n = 0; n < uCoveredCount; ++n) {
-    vec2 outward;
-    if (buried(seen.xy, uCovered[n], outward) > 0.0) lost = true;
-  }
   // No fundo do cone a areia se amontoa: um pouco dela volta para o alto do papel.
   if (landed && uEnergy > 0.5 && r < CAP + 0.06 && r > CAP - 0.02 && rand(s) < uDt * 0.5) lost = true;
   if (lost) {
-    g.xy = away * mix(CAP + 0.05, CONE + 0.08, sqrt(rand(s)));
-    float turn = rand(s) * 6.2831853;
-    g.xy = vec2(cos(turn), sin(turn)) * length(g.xy);
-    g.z = surface(length(g.xy), uPush.x);
+    float far = mix(CAP + 0.05, CONE + 0.08, sqrt(rand(s)));
+    g.xy = facing(s) * far;
+    g.z = surface(far, uPush.x);
     v = vec4(0.0, 0.0, lift, 0.0);
   }
+  goAround(i, g, v);
   float stir = clamp(length(v.xy) * 2.0 + (g.z - ground) * 9.0, 0.0, 1.0);
   v.w += (stir - v.w) * (1.0 - exp(-uDt * (stir > v.w ? 18.0 : 3.0)));
   grains[i].place = g;
