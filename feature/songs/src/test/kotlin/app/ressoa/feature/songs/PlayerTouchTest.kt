@@ -169,6 +169,21 @@ class PlayerTouchTest {
     }
 
     @Test
+    fun `a aba aberta continua a mesma peca quando a primeira favorita traz outra`() {
+        open()
+        fun tab() = compose.onNodeWithText(context.getString(R.string.shelf_christmas))
+        tab().performClick()
+        compose.waitForIdle()
+        val before = tab().fetchSemanticsNode().id
+        state.toggleFavorite("fur-elise")
+        waitFor("a favorita") { state.favorites.value.isNotEmpty() }
+        compose.waitForIdle()
+        compose.onNodeWithText(context.getString(R.string.shelf_favorites)).assertExists()
+        // Se virasse outra peça, o leitor de tela largaria a estrela em que a pessoa estava e iria para as abas.
+        assertEquals(before, tab().fetchSemanticsNode().id)
+    }
+
+    @Test
     fun `o teclado de Junto acompanha a melodia, menos com o leitor de tela`() {
         openPlayer(PlayerPanel.ALONG)
         compose.mainClock.autoAdvance = false

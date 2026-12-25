@@ -26,7 +26,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -75,11 +76,12 @@ class StripScroll internal constructor(val state: ScrollState) {
     }
 }
 
+/** [count] é quantas casas há: quando uma entra ou sai, a escolhida muda de lugar. */
 @Composable
-fun rememberStripScroll(selected: Any?): StripScroll {
+fun rememberStripScroll(selected: Any?, count: Int = 0): StripScroll {
     val state = rememberScrollState()
     val strip = remember(state) { StripScroll(state) }
-    LaunchedEffect(selected) { if (selected != null) strip.show(selected) }
+    LaunchedEffect(selected, count) { if (selected != null) strip.show(selected) }
     return strip
 }
 
@@ -117,11 +119,14 @@ fun PlateTabs(
     group: String? = null,
 ) {
     val m = Ressoa.material
-    val bounds = remember(labels.size) { mutableStateListOf<Rect>().apply { repeat(labels.size) { add(Rect.Zero) } } }
+    // Cada aba vale pelo nome, e não pelo lugar: quando outra entra ou sai, a escolhida segue a mesma para o risco e para o leitor de tela.
+    val bounds = remember { mutableStateMapOf<String, Rect>() }
+    val chosen = labels.getOrNull(selected)
+    val line = bounds[chosen] ?: Rect.Zero
     val motion = spring<Float>(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
-    val left by animateFloatAsState(bounds.getOrElse(selected) { Rect.Zero }.left, motion, label = "esquerda")
-    val right by animateFloatAsState(bounds.getOrElse(selected) { Rect.Zero }.right, motion, label = "direita")
-    val strip = rememberStripScroll(selected)
+    val left by animateFloatAsState(line.left, motion, label = "esquerda")
+    val right by animateFloatAsState(line.right, motion, label = "direita")
+    val strip = rememberStripScroll(chosen, labels.size)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier.fillMaxWidth().height(height).sideEdges(strip.state)) {
         val density = LocalDensity.current
@@ -147,23 +152,25 @@ fun PlateTabs(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             labels.forEachIndexed { i, label ->
-                val on = i == selected
-                val mark = marks.getOrNull(i)
-                // Na aba aberta o risco ocupa a linha, e o que está ligado já se vê: os grãos pousam quando ele sai.
-                val landed by animateFloatAsState(if (on || mark == null) 0f else 1f, tween(if (on) 90 else 260), label = "grãos")
-                Box(
-                    Modifier
-                        .padding(end = if (i == labels.lastIndex) 0.dp else fit.gap.dp)
-                        .fillMaxHeight()
-                        .stripPlace(strip, i)
-                        .onGloballyPositioned { bounds[i] = it.boundsInParent() }
-                        .selectable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(i) }
-                        .semantics { if (mark != null) stateDescription = mark.spoken }
-                        .drawBehind { if (mark != null && landed > 0f) restingGrains(mark.count, landed, accent()) }
-                        .padding(horizontal = TAB_SIDE),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(label, style = RessoaType.tabCuts[fit.cut], color = if (on) m.grain else m.resting, maxLines = 1)
+                key(label) {
+                    val on = i == selected
+                    val mark = marks.getOrNull(i)
+                    // Na aba aberta o risco ocupa a linha, e o que está ligado já se vê: os grãos pousam quando ele sai.
+                    val landed by animateFloatAsState(if (on || mark == null) 0f else 1f, tween(if (on) 90 else 260), label = "grãos")
+                    Box(
+                        Modifier
+                            .padding(end = if (i == labels.lastIndex) 0.dp else fit.gap.dp)
+                            .fillMaxHeight()
+                            .stripPlace(strip, label)
+                            .onGloballyPositioned { bounds[label] = it.boundsInParent() }
+                            .selectable(on, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { onSelect(i) }
+                            .semantics { if (mark != null) stateDescription = mark.spoken }
+                            .drawBehind { if (mark != null && landed > 0f) restingGrains(mark.count, landed, accent()) }
+                            .padding(horizontal = TAB_SIDE),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, style = RessoaType.tabCuts[fit.cut], color = if (on) m.grain else m.resting, maxLines = 1)
+                    }
                 }
             }
         }
