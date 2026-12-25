@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -252,6 +254,48 @@ class ShellTest {
         val whole = compose.onNodeWithContentDescription("Sair da tela cheia").fetchSemanticsNode().boundsInRoot
         assertTrue(area.height < whole.height / 2)
         assertEquals(setOf(whole), owners.toSet())
+    }
+
+    private fun openPlay() {
+        compose.onNodeWithContentDescription("Brincar").performClick()
+        compose.mainClock.pass(1_500)
+        compose.onNodeWithText("Começar").performClick()
+        compose.mainClock.pass(1_500)
+    }
+
+    private fun leavePlay() = compose.onNodeWithContentDescription("Sair de Brincar").performSemanticsAction(SemanticsActions.OnClick)
+
+    /** Enquanto sumia, a cena da criança se espremia entre o alto e a barra das áreas. */
+    private fun checkLeavingPlay() {
+        fun places() = listOf("Sair de Brincar", "Fogos", "Tambores", "Jogo: ache a nota")
+            .associateWith { compose.onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot }
+        bars(90)
+        go("Frequência")
+        openPlay()
+        val before = places()
+        leavePlay()
+        compose.mainClock.pass(48)
+        assertEquals(before, places())
+        compose.mainClock.pass(1_500)
+        assertTrue(effectButton(), "a área não voltou")
+    }
+
+    @Test
+    fun `o Brincar some do tamanho em que estava`() = checkLeavingPlay()
+
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, o Brincar some do tamanho em que estava`() = checkLeavingPlay()
+
+    @Test
+    @Config(qualifiers = HALF)
+    fun `em meia tela, sair do Brincar nao acorda o palco atras dos controles`() {
+        go("Notas")
+        openPlay()
+        assertTrue(stage.request.paused, "com o Brincar aberto, ninguém vê o palco")
+        leavePlay()
+        compose.mainClock.pass(1_500)
+        assertTrue(stage.request.paused)
     }
 
     private fun openEffects(area: String = "Frequência"): Rect {

@@ -339,7 +339,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
                             )
                         }
                         entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, cover) }
-                        entry<PlayKey> { PlayScreen(container.play, ::leave) }
+                        entry<PlayKey> {
+                            PlayScreen(container.play, ::leave, if (inArea) Modifier.over(constraints, vertical, bars) else Modifier)
+                        }
                     },
                 )
             }
@@ -370,12 +372,15 @@ private fun Shell(container: AppContainer, settings: Settings) {
 
 /**
  * O lugar de uma tela que cobre o alto e a barra das áreas, enquanto ela some: os dois já voltaram, e entre eles ela encolheria. [whole] é
- * o espaço com tudo.
+ * o espaço com tudo, e [edges], o que falta dele até a borda da janela, para uma tela que vai até lá.
  */
-private fun Modifier.over(whole: Constraints, vertical: Boolean) = layout { measurable, between ->
-    val page = measurable.measure(Constraints.fixed(whole.maxWidth, whole.maxHeight))
+private fun Modifier.over(whole: Constraints, vertical: Boolean, edges: WindowInsets = WindowInsets()) = layout { measurable, between ->
+    val left = edges.getLeft(this, layoutDirection)
+    val top = edges.getTop(this)
+    val width = whole.maxWidth + left + edges.getRight(this, layoutDirection)
+    val page = measurable.measure(Constraints.fixed(width, whole.maxHeight + top + edges.getBottom(this)))
     layout(between.maxWidth, between.maxHeight) {
-        page.place(if (vertical) -ShellSizes.side.roundToPx() else 0, -ShellSizes.top.roundToPx())
+        page.place(-left - if (vertical) ShellSizes.side.roundToPx() else 0, -top - ShellSizes.top.roundToPx())
     }
 }
 

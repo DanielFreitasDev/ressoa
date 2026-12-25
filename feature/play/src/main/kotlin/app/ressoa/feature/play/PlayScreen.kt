@@ -47,7 +47,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import app.ressoa.design.Ressoa
 import app.ressoa.visual.StageTheme
-import app.ressoa.visual.android.LocalStage
 import kotlin.math.roundToInt
 
 /** Brincar: tela cheia, sem palavras. Sai-se segurando os dois cantos de cima por dois segundos; com o mouse, um deles basta. */
@@ -58,12 +57,6 @@ fun PlayScreen(state: PlayState, onExit: () -> Unit, modifier: Modifier = Modifi
     val reduced = Ressoa.reduced
     BackHandler(onBack = state::showWayOut)
     FullScreen()
-    val stage = LocalStage.current
-    DisposableEffect(stage) {
-        // A placa do app fica toda coberta: parada, deixa a placa de vídeo livre para a criança.
-        stage?.update { it.copy(paused = true) }
-        onDispose { stage?.update { it.copy(paused = false) } }
-    }
     // Fora da tela, o motor volta ao normal: o widget não pode herdar o volume e o corte de agudos da criança.
     LifecycleStartEffect(state) {
         state.open()
