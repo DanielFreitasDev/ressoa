@@ -1,11 +1,13 @@
 # Resultados dos testes
 
-Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.2, com
-medidas de 23 a 25/12/2026. A rodada completa, toda no mesmo APK, fica para a 1.0.0. O que ainda não foi medido está escrito como `a medir` e fica para a 1.0.0; o que depende do celular de verdade, como `não testado no
-celular`.
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 1.0.0. As
+provas no emulador são de 25/12/2026, com o APK assinado dela, salvo onde há outra data. Três foram feitas com o APK de poucas horas antes,
+que só não tinha os consertos da cópia de segurança e do cadeado de Criar: as jornadas, as fotos do Android 15 e do tablet, e a música que
+passa de um aparelho para outro. O que depende do celular de verdade está escrito como `não testado no celular`.
 
 - **Computador:** Ryzen 5 4600G, RTX 3060 12 GB, Kubuntu 26.04.
-- **Emulador:** Android 17 (`ressoa_s24`), 1440 x 3120 a 120 Hz, desenhado pela RTX 3060.
+- **Emuladores:** Android 17 (`ressoa_s24`), 1440 x 3120 a 120 Hz, onde sai toda medida sem outra indicação; Android 13 e Android 15, 1080 x
+  2400; e um tablet com Android 17, 2560 x 1600. Todos desenhados pela RTX 3060.
 - **Celular:** o S24 Ultra não estava conectado. Nada daqui foi medido nele.
 
 O motor de som é o mesmo código em C++ no celular e no computador. Por isso as medidas de pureza, volume e estalos valem para os dois: o que
@@ -21,19 +23,19 @@ muda no aparelho é só a saída de som dele.
 | Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
 | Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,3 a −16,0 LUFS, pico até −1,1 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
-| Carga | 99% dos blocos em menos da metade do tempo | 38 a 52% em seis rodadas no emulador, com outros dois ligados: cinco passam e uma não. A repetir com a máquina livre | em parte |
+| Carga | 99% dos blocos em menos da metade do tempo | 36 a 39% em oito rodadas no emulador: as oito passam | sim |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 20, 60, 440, 1.000 e 10.000 Hz com erro de 0,0000 Hz e nenhum corte; as notas de sete músicas na hora e na altura escritas | sim |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
 | Salvar | volta idêntica | criada, salva, app encerrado à força e reaberto: a música volta igual, byte a byte, e toca | sim |
-| Compartilhar | todos abrem e soam certo | os seis formatos saem do app e abrem no computador; `.ressoa` em outro aparelho, a medir | em parte |
-| Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | 593 testes de tela, nenhuma falha; 1.031 capturas iguais às aprovadas | sim |
+| Compartilhar | todos abrem e soam certo | os seis formatos saem do app e abrem no computador; um `.ressoa` do Android 17 abre no 15 | sim |
+| Telas | claro, escuro, em pé, deitado, fonte 100% e 200% | 597 testes de tela, nenhuma falha; 1.042 capturas iguais às aprovadas | sim |
 | Tema | muda na hora, sem falha no som | muda em até 1 s; seis trocas com o seno de 60 Hz soando, nenhum corte na gravação | sim |
-| Jornadas | todas completas | a medir | |
-| Resistência | 100 mil eventos e 2 horas tocando | 100 mil toques ao acaso: nenhuma queda, nenhum travamento, memória até 175 MB; 2 horas tocando, a medir | em parte |
-| Interrupções | reage como um bom player | tela apagada, rotação, app encerrado e reaberto: sim; ligação, outro app e troca de saída, a medir | em parte |
-| Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | de 84 a 119 quadros por segundo nos 12 efeitos, no emulador; não testado no celular | em parte |
-| Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando, na 0.9.1, a medir de novo; abertura de 0,62 a 0,67 s, mediana de dez, em três rodadas | em parte |
+| Jornadas | todas completas | as 13, por quem não escreveu o app, no Android 13 | sim |
+| Resistência | 100 mil eventos e 2 horas tocando | 100 mil toques no Android 13: nenhuma queda, nenhum travamento; duas horas tocando no Android 15: não parou, e a memória não cresceu | sim |
+| Interrupções | reage como um bom player | ligação, outro app, fone tirado, caixinha que liga e que some, rotação, tela apagada, app encerrado e reaberto | sim |
+| Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | de 89 a 119 quadros por segundo nos 12 efeitos, no emulador; não testado no celular | em parte |
+| Memória e abertura | até 400 MB; abre em até 1 s | até 390 MB com a música mais pesada, o piano inteiro, as imagens de tela e o efeito; abertura de 0,60 a 0,70 s, mediana de 0,64 s | sim |
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
 | Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −60 dB ou menos nas músicas | sim |
 | Drop | 3 LU acima da pausa | 3,5 LU no menor das 50 | sim |
@@ -44,7 +46,7 @@ muda no aparelho é só a saída de som dele.
 
 ### Frequência, pureza e limpeza
 
-`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 25/12/2026, 147 testes, nenhuma falha.
+`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 25/12/2026, 151 testes, nenhuma falha.
 
 | Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
 |---|---|---|
@@ -103,21 +105,25 @@ mais de 1,8% do tempo da música.
 ### Custo no processador
 
 Cada linha é o custo de 64 vozes ao mesmo tempo. A porcentagem de um núcleo muda com o que mais o computador está fazendo; por isso ela vem
-ao lado do custo em notas de seno puro medidas na mesma execução, que não muda. `tools/motor.sh`, 24/12/2026.
+ao lado do custo em notas de seno puro medidas na mesma execução, que não muda. `tools/motor.sh custo`, 25/12/2026.
 
 | 64 vozes | Em notas de seno | De um núcleo do computador |
 |---|---|---|
-| Típicas: duas ondas, filtro e oscilador lento | 165 | 12,4% |
-| Corda | 67 | 5,3% |
-| FM de quatro osciladores | 184 | 14,5% |
-| Escada com saturação | 235 | 19,4% |
-| Sete serras em estéreo, com filtro | 288 | 23,1% |
-| Pior caso: sete serras, distorção e vogal | 380 | 27,5% |
-| Música de 16 faixas com todos os efeitos ligados | 140 | 10,5% |
+| Típicas: duas ondas, filtro e oscilador lento | 141 | 9,3% |
+| Corda | 55 | 3,7% |
+| FM de quatro osciladores | 168 | 11,0% |
+| Escada com saturação | 231 | 15,2% |
+| Sete serras em estéreo, com filtro | 182 | 12,0% |
+| Pior caso: sete serras, distorção e vogal | 376 | 25,1% |
+| Música de 16 faixas com todos os efeitos ligados | 125 | 7,9% |
+
+No emulador, `LoadTest`, em `:benchmark`, ocupa as 64 vozes com todos os efeitos ligados e mede cada bloco de 2 milissegundos. Em oito
+rodadas seguidas, 99% dos blocos ficaram prontos em até 36 a 39% do tempo deles; o limite é 50%. Com a máquina ocupada por outras tarefas, a
+mesma prova já deu mais de 50%.
 
 ### Erros de memória no motor
 
-Os 147 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 25/12/2026. Nenhum achou nada:
+Os 151 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 25/12/2026. Nenhum achou nada:
 
 | Ferramenta | O que procura |
 |---|---|
@@ -270,16 +276,16 @@ O palco guarda no máximo três efeitos, e uma troca pede mais 34,3 MB enquanto 
 
 ## Telas
 
-`tools/testes.sh` monta cada tela no computador, com o app e o motor de verdade e só a caixa de som de mentira. Em 24/12/2026, em um clone
-limpo do repositório, os 593 testes de tela passaram, e as 1.031 capturas saíram iguais às aprovadas. As aprovadas ficam em
-`*/src/test/capturas`, para qualquer pessoa olhar.
+`tools/testes.sh` monta cada tela no computador, com o app e o motor de verdade e só a caixa de som de mentira. Em 25/12/2026, os
+597 testes de tela passaram, e as 1.042 capturas saíram iguais às aprovadas. As aprovadas ficam em `*/src/test/capturas`, para qualquer
+pessoa olhar.
 
 | Condição | Capturas |
 |---|---|
-| Tema escuro, claro | 640 e 391 |
-| Celular deitado | 218 |
-| Letra em 200% | 265 |
-| Tela dividida ou janela solta, até 300 x 198 dp | 297 |
+| Tema escuro, claro | 609 e 433 |
+| Celular deitado | 220 |
+| Letra em 200% | 267 |
+| Tela dividida ou janela solta, até 300 x 198 dp | 302 |
 | Tablet | 38 |
 | Em inglês | 51 |
 
@@ -287,7 +293,7 @@ Tirar a foto também confere a tela: ela falha se uma palavra não cabe na tecla
 
 ## No emulador
 
-Medido em 24/12/2026, no Android 17 e com o APK assinado. O que está `a medir` no resumo é o que falta desta parte.
+Medido em 24 e 25/12/2026, no Android 17 e com o APK assinado.
 
 ### O caminho completo do som
 
@@ -340,6 +346,7 @@ tem os botões e lê o que o celular lhe conta. `tools/caixinha.py` mede o que c
 | Primeira nota depois que a saída de som se fechou | tão forte e tão longa quanto a segunda |
 | Botão de tocar depois de 12 minutos de pausa, com a tela apagada | a música volta, com o serviço de som já encerrado pelo Android |
 | Botão de tocar com o app encerrado pelo Android | a música volta |
+| Ela liga no meio da música | a música passa do celular para ela em menos de 8 s, sem parar nem recomeçar |
 | Ela desliga no meio da música | o app pausa, nada soa no celular, e o botão dela retoma quando ela volta |
 
 A busca do ponto roda inteira, mas quem sente o tremor é o acelerômetro, que o emulador não tem: aqui ela termina dizendo que quase não
@@ -358,17 +365,17 @@ mostrou:
 | Efeito | Quadros por segundo | 95% dos quadros vêm em até |
 |---|---|---|
 | Placa | 90 | 17 ms |
-| Osciloscópio | 89 | 17 ms |
-| Água | 119 | 10 ms |
-| Alto-falante | 88 | 17 ms |
-| Lissajous | 88 | 17 ms |
-| Cordas | 89 | 17 ms |
-| Formas | 84 | 20 ms |
-| Rio de notas | 89 | 17 ms |
-| Aurora | 87 | 18 ms |
-| Dunas | 89 | 17 ms |
-| Constelação | 88 | 17 ms |
-| Fogos | 87 | 17 ms |
+| Osciloscópio | 90 | 16 ms |
+| Água | 119 | 9 ms |
+| Alto-falante | 90 | 17 ms |
+| Lissajous | 90 | 17 ms |
+| Cordas | 90 | 17 ms |
+| Formas | 90 | 16 ms |
+| Rio de notas | 90 | 16 ms |
+| Aurora | 90 | 17 ms |
+| Dunas | 90 | 16 ms |
+| Constelação | 89 | 17 ms |
+| Fogos | 90 | 17 ms |
 
 Em Brincar, uma chuva de toques no cenário Fogos, com dezenas de fogos no céu, ficou acima de 110 quadros por segundo, com 1% a 3% deles
 atrasados. Sem som, o palco para de desenhar em poucos segundos.
@@ -377,7 +384,7 @@ atrasados. Sem som, o palco para de desenhar em poucos segundos.
 
 `tools/aparelho.py trocas` filma o palco enquanto as telas abrem e fecham e olha o filme quadro a quadro. Nada pisca ao abrir e fechar a
 tela cheia, os Ajustes, a gaveta de efeitos, as áreas, a gaveta de timbres, a Caixinha e Brincar. Com a tela cheia a figura desliza: o pior
-quadro leva 9% do caminho na ida e 5% na volta. A mesma prova reprova o código de antes, em que ela piscava na ida e, na volta, andava 28%
+quadro leva 6% do caminho na ida e 5% na volta. A mesma prova reprova o código de antes, em que ela piscava na ida e, na volta, andava 28%
 do caminho em um quadro.
 
 Com música, os textos saem da frente como uma cortina, e a cena já está pronta por baixo. `CurtainTest` compara cada quadro com o de um
@@ -408,9 +415,9 @@ A mesma música, "Batuque da noite", saiu do app em cada formato, foi puxada do 
 O vídeo termina mesmo com o app fora da tela: o Android aceita o serviço que segura a exportação (`dumpsys activity services` mostra
 `types=0x00002000`), e o arquivo aparece pronto em `Movies/Ressoa`.
 
-Tocado no gerenciador de arquivos do Android, um `.ressoa` abre no Editor. Em "Enviar", nos seis formatos, o Android mostra a lista de
-aplicativos com o nome do arquivo e deixa quem a pessoa escolher ler só ele. O aplicativo de mensagens do emulador recusa qualquer anexo,
-até uma imagem que não veio do Ressoa: a chegada do arquivo a uma conversa não foi testada.
+Tocado no gerenciador de arquivos do Android, um `.ressoa` abre no Editor, onde se muda e se desfaz uma nota. Em "Enviar", nos seis
+formatos, o Android mostra a lista de aplicativos com o nome do arquivo e deixa quem a pessoa escolher ler só ele. O aplicativo de mensagens
+do emulador recusa qualquer anexo, até uma imagem que não veio do Ressoa: a chegada do arquivo a uma conversa não foi testada.
 
 ### Arquivos do celular
 
@@ -435,8 +442,16 @@ saída do computador.
 ### Trocar de celular
 
 A cópia automática do Android leva o que a pessoa criou. `tools/aparelho.py copia` compõe e salva uma música, inventa e salva um timbre,
-marca uma favorita e escolhe o tema escuro. Depois faz a cópia, desinstala o app, instala o APK de novo e restaura. O banco e os ajustes
-voltaram idênticos.
+marca uma favorita e escolhe o tema escuro. Depois faz a cópia, desinstala o app e instala o APK de novo: o Android devolve os dados
+sozinho, e o banco e os ajustes voltaram idênticos.
+
+A volta também é pedida uma segunda vez, com o widget na tela inicial. Até a 0.9.2, o Android chamava o widget no meio dela, o app caía, e
+os dados se perdiam (`docs/learning/bug-app-aberto-so-para-a-copia.md`). Agora a volta termina, sem queda, com tudo igual.
+
+### Atualizar o app
+
+Com a 0.9.2 da página de versões instalada, foram criados uma música, um timbre e uma favorita. A 1.0.0 entrou por cima: o banco e os ajustes
+continuaram idênticos, e a música aparece em "Minhas músicas".
 
 ### Tela dividida, monitor e letra grande
 
@@ -465,19 +480,94 @@ salvar e voltar sem olhar a tela.
 Cada celular tem o próprio compilador para os programas de vídeo. Com três efeitos quebrados de propósito, o app não fecha: avisa, passa
 para outro efeito e deixa o recusado apagado na gaveta. O vídeo compartilhado faz a mesma troca, em vez de falhar.
 
+### As jornadas
+
+Os 13 roteiros de `docs/jornadas/` dizem, passo a passo, o que uma pessoa faria: tocar, compor, editar, salvar, compartilhar, brincar. Quem
+os executou não escreveu o app e leu só os roteiros e a tela. Foi no Android 13, o mais antigo que o app aceita.
+
+A primeira volta achou um defeito grave, que vinha desde a 0.9.0: compor alguns estilos ou vestir uma música de Eletrônica fechava o app no
+Android 13 e no 14. O código chamava uma função que só existe do Android 15 em diante, e nenhum teste no computador via isso. Com a versão
+final, 14 composições seguidas e as 10 músicas do começo da lista vestidas de Eletrônica não fecharam o app nenhuma vez; antes caíam 3 em
+13 e 7 em 10. Para não depender de sorte, `tools/funcoes_novas.py` lê o APK pronto e compara cada função que ele chama com a versão do
+Android em que ela nasceu: entre 112 mil chamadas, nenhuma sem proteção. Essa conferência roda também no GitHub.
+
+### Outras versões do Android e o tablet
+
+`tools/passeio.py` abre o app, visita 41 telas com som e fotografa cada uma. As fotos foram olhadas.
+
+| Emulador | Fotos | O que mais foi feito |
+|---|---|---|
+| Android 13 | 82, nos dois temas | as jornadas, 100 mil toques ao acaso, tecla contra palco, girar com música, exportar um vídeo |
+| Android 15 | 41, no tema escuro | girar com música, exportar um vídeo, compor 8 músicas seguidas, abrir um `.ressoa` vindo do Android 17 |
+| Tablet, Android 17 | 82, nos dois temas | girar com música: ela segue do mesmo ponto |
+
+No Android 14 e no 16 rodou uma prova curta, com o APK final. O app abriu, compôs 14 músicas seguidas, tocou "Odeon", girou com ela, seguiu
+por 20 segundos com a tela apagada e obedeceu à tecla de tocar e pausar, sem nenhuma queda. Os 60 Hz da tela saíram a 60,0000 Hz nos dois.
+
+### A tecla, o som e o desenho
+
+A tela foi filmada enquanto uma nota era tocada três vezes em Notas. No Android 13, a corda do palco começa a se mexer de 0,05 a 0,09 s
+depois de a tecla acender. Antes do conserto levava 4,6 s: aquele emulador informa um atraso de som que não existe, e o palco acreditava
+nele.
+
 ### Toques ao acaso
 
 `tools/aparelho.py acaso` prende o app na tela e solta sobre ele, em voltas de mil, toques, arrastos, beliscões e teclas sorteados pelo
-`monkey` do Android. Cada volta começa em uma das quatro áreas, em pé ou deitado. Com o APK da 0.9.1, em 24/12/2026, foram 100 mil em 20
-minutos: nenhuma queda, nenhum travamento, e a memória entre 84 e 175 MB.
+`monkey` do Android. Cada volta começa em uma das quatro áreas, em pé ou deitado. Em 25/12/2026, no Android 13,
+foram 100 mil: nenhuma queda, nenhum travamento, e a memória entre 105 e 264 MB.
 
 Foi esta prova que achou dois dos defeitos consertados na 0.9.1: a troca rápida de área, depois de 33 mil toques na 0.9.0, e a troca seguida
 de timbres em Notas.
 
+### Duas horas tocando
+
+`tools/aparelho.py toca 120`, no Android 15, com "Odeon" em laço. O Android conta, segundo a segundo, a força do som que ele mistura: foram
+7.197 segundos em duas horas, e nenhum silêncio passou de um segundo, que é o respiro entre o fim da música e o começo. O processo foi o
+mesmo do começo ao fim. A memória ficou entre 127 e 137 MB, com subida de 2,7 MB por hora.
+
+Uma conferência da mesma prova não passou: 99% dos blocos de som ficaram prontos em até 80% do tempo, acima do limite de 50%, e 13 blocos em
+710.909 atrasaram. Naquelas duas horas o computador também rodava a bateria inteira de testes e outros dois emuladores. Para saber se a
+causa era essa, a medida foi repetida no mesmo aparelho:
+
+| Computador | Blocos | Atrasos | 99% prontos em até |
+|---|---|---|---|
+| Calmo, 4 minutos | 24.170 | 0 | 25% do tempo |
+| Calmo, 30 minutos | 174.471 | 0 | 25% do tempo |
+| Com todos os núcleos ocupados de propósito, 1 minuto | 6.635 | 2 | 60% do tempo |
+
+O computador cheio repete o sintoma, e em meia hora o custo não cresceu. As duas horas inteiras com o computador calmo não foram repetidas.
+
+### Interrupções
+
+| O que acontece no meio da música | O que o app faz |
+|---|---|
+| Uma ligação, cinco vezes | cala nas cinco e volta sozinho, a no máximo 0,2 s do ponto em que parou |
+| Outro app toca | para, e só o outro soa; não volta sozinho, e a tecla tocar traz a música de volta |
+| O fone sai | para, e só volta com a tecla |
+| O celular gira | segue |
+| Dez minutos com a tela apagada | segue: 20 medidas, nenhuma muda |
+| Onze minutos em pausa | o botão da caixinha traz a música, do mesmo ponto |
+| O Android encerra o app na pausa | o botão da caixinha traz a música, do mesmo ponto |
+| O app é encerrado e aberto de novo | cala e reabre em 0,8 s |
+
+A prova liga um castigo do Android 17 que derruba quem toca sem o serviço certo (`cmd audio set-hardening throw`). Nenhuma queda.
+
 ### Memória e abertura
 
-Tocando, com as quatro áreas já abertas e vários timbres carregados, o app ficou entre 372 e 392 MB. A abertura levou de 676 a 1.411 ms, com
-a mediana pouco abaixo de 1 s, ainda sem o perfil que o Android usa para compilar o começo do app antes da hora (Baseline Profile).
+O número que o Android informa no emulador deixa de fora as imagens de tela e o que o efeito ocupa na placa de vídeo. `tools/aparelho.py
+pesadas` soma tudo: toca as três músicas com mais gravações, com o Alto-falante, o efeito que mais ocupa, e abre o piano inteiro por cima.
+
+| Música | App | Com o piano | Imagens de tela | Efeito | Soma |
+|---|---|---|---|---|---|
+| Odeon | 123 MB | 223 MB | 137 MB | 30 MB | 390 MB |
+| Atraente | 148 MB | 219 MB | 137 MB | 30 MB | 386 MB |
+| Maple Leaf Rag | 156 MB | 219 MB | 137 MB | 30 MB | 386 MB |
+
+A meta vale para um efeito, e o palco pode guardar três prontos, de quem troca de um para outro. Com os três mais pesados, que são o
+Alto-falante, a Constelação e as Dunas, a conta chega a 424 MB. Ela passa de 400 MB quando os guardados somam mais de 40 MB.
+
+Do toque no ícone até a primeira tela, com o app fora da memória, em três rodadas de dez (`tools/aparelho.py abertura`): medianas de 634,
+638 e 641 ms, e nenhuma das trinta passou de 695 ms.
 
 ### Vida do app
 

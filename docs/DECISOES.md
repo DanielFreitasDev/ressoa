@@ -567,3 +567,12 @@ agitação sem parar. As músicas do app ficaram como estavam, porque ali cada p
 Na primeira e na última nota, o anel do dedo é mais largo do que a sobra até a beira do palco, e saía cortado. As notas poderiam ficar mais
 para dentro, mas cada uma perderia largura, e é ela que faz o dedo acertar. O anel agora passa por cima da folga ao lado do palco. Os
 controles são desenhados depois dele e continuam legíveis.
+
+## D123. O cadeado vale para a camada que ele prendeu, e não para a próxima música
+Travar uma camada em Criar serve para "Refazer" mudar só o resto. Ao compor outra música, abrir uma salva ou levar uma parecida, o cadeado
+continuava fechado sobre uma melodia que ninguém tinha escolhido. Agora ele abre quando a música é outra. Ao voltar e avançar, ele só fica se
+a camada tem as mesmas notas, que é o que acontece entre duas versões da mesma música.
+
+## D124. "Soltar o drop" com a música parada começa no drop
+O botão não fazia nada com a música em pausa. Havia dois caminhos: desligá-lo, ou começar a tocar já no próximo drop. Ficou o segundo: quem
+toca nele quer ouvir o drop, e um botão aceso que não responde parece defeito.
