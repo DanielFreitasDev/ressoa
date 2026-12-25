@@ -47,7 +47,8 @@ parado com o leitor ligado. Em uma fila que ganha e perde peças, cada uma leva 
 **Como não repetir:** toda captura de tela confere o que o leitor diria e em que ordem (`readAloud`, em `:shots`), e o teste falha com o
 motivo e o nome da peça. As falas de cada tela ficam em `build/leitura`, uma por linha: leia as da tela que você mudou. O que isso não vê é
 o que acontece ao abrir, ao fechar e com a música tocando: isso se ouve, com o TalkBack ligado. Leia as falas no registro do Android, e não
-na legenda delas: com a legenda aberta, o TalkBack acha que as janelas ainda estão mudando e ignora o foco que o app pede.
+na legenda delas: com a legenda aberta, o TalkBack acha que as janelas ainda estão mudando e ignora o foco que o app pede. Ele também entra
+nesse estado sozinho. Se um foco pedido não chega, procure `windows are not stable` no registro e religue o leitor antes de culpar o app.
 
 **Evidência:** a primeira passada da conferência pelas capturas achou o defeito em todas as áreas do app. `TapeReaderTest` toca 20 segundos
 com o leitor parado na fita. No emulador, com o TalkBack 17, abrir o teclado de algarismos diz "60,00 Hz" e segue pelas teclas, e fechá-lo
