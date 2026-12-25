@@ -2,11 +2,13 @@ package app.ressoa.playback
 
 import android.app.Application
 import android.media.AudioManager
+import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.engine.EngineOutput
 import app.ressoa.engine.LiveNotes
 import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
+import app.ressoa.shots.connectSpeaker
 import app.ressoa.theory.MasterSound
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
@@ -40,17 +42,25 @@ class SoundHubTest {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
     private val bank = SoundBank({ error("sem gravações") })
     private lateinit var output: Output
-    private val hub = SoundHub(app, scope, bank) { engine -> Output(MuteOutput(engine)).also { output = it } }
 
-    /** Uma saída que o Android pode tomar. Guarda em que modo cada abertura foi pedida. */
+    /** Nasce no primeiro uso: a caixinha precisa estar ligada antes. */
+    private val hub by lazy { SoundHub(app, scope, bank) { engine -> Output(MuteOutput(engine)).also { output = it } } }
+
+    /** Uma saída que o Android pode tomar. Guarda em que modo cada abertura foi pedida, e quando fechou no relógio do app. */
     private class Output(private val real: MuteOutput) : EngineOutput by real {
         val modes = mutableListOf<Boolean>()
         var lost = false
+        var stoppedAt = 0L
         override val running get() = real.running && !lost
 
         override fun start(live: Boolean): Boolean {
             if (modes.lastOrNull() != live) modes += live
             return !lost && real.start(live)
+        }
+
+        override fun stop() {
+            stoppedAt = SystemClock.uptimeMillis()
+            real.stop()
         }
     }
 
@@ -261,6 +271,43 @@ class SoundHubTest {
         assertNull(audio.lastAudioFocusRequest, "oferecer não cala o outro app")
         hub.offer(Finished(canPlay = true))
         assertEquals(last, hub.current.value)
+    }
+
+    @Test
+    fun `na caixinha sem fio a saida fecha logo depois da pausa, ate com o teclado a vista`() {
+        connectSpeaker(app, "JBL Go 4")
+        hub.warmUp()
+        val deck = SongDeck(hub, scope, {}, { 60.0 })
+        deck.open(echoing())
+        waitFor("a música") { deck.playing.value && !deck.state.value.loading && output.running }
+        repeat(20) { play(0.1) }
+        val paused = SystemClock.uptimeMillis()
+        hub.pause(deck)
+        waitFor("a saída fechar") { play(0.1); !output.running }
+        // Até lá, o Android diz à caixinha que a música toca, e o botão dela pediria outra pausa.
+        assertTrue(output.stoppedAt - paused < 2_000, "fechou só ${output.stoppedAt - paused} ms depois da pausa")
+        assertNotEquals(LiveNotes.NONE, hub.note(60f))
+        waitFor("a saída de volta") { output.running }
+        assertTrue(peak() > 0f)
+    }
+
+    @Test
+    fun `na caixinha sem fio a tela de tocar com o dedo segura a saida por meio minuto`() {
+        connectSpeaker(app, "JBL Go 4")
+        hub.warmUp()
+        waitFor("a saída") { output.running }
+        repeat(2) {
+            quiet(25)
+            assertTrue(output.running, "a nota seguinte sairia atrasada")
+            hub.engine.live.release(hub.note(60f))
+        }
+        quiet(40)
+        waitFor("a saída fechar") { !output.running }
+        // Quem a abre de novo com uma nota também não a deixa aberta para sempre.
+        hub.engine.live.release(hub.note(60f))
+        waitFor("a saída de volta") { output.running }
+        quiet(40)
+        waitFor("a saída fechar outra vez") { !output.running }
     }
 
     @Test

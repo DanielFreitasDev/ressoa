@@ -217,7 +217,7 @@ class SoundHub(
     fun pause(source: SoundSource) {
         _waiting.value = false
         source.onPause()
-        closeWhenQuiet()
+        closeWhenQuiet(soon = route.value.wireless)
     }
 
     /** Deixa [source] parado à mão dos controles de fora do app. O que já esteve em cena desde a abertura fica. */
@@ -227,29 +227,29 @@ class SoundHub(
 
     fun playTone(on: Boolean) = if (on) play(tone) else pause(tone)
 
-    /** Pede a vez ao Android e abre a saída. Falso quando outro som manda, como em uma ligação: nada novo deve soar. */
-    fun ready(): Boolean = hasFocus && output.running || acquire()
+    /**
+     * Pede a vez ao Android e abre a saída, que fecha sozinha no silêncio. Falso quando outro som manda, como em uma ligação: nada novo
+     * deve soar.
+     */
+    fun ready(): Boolean = (hasFocus && output.running || acquire()).also { if (it) closeWhenQuiet() }
 
     /**
      * Toca uma nota de teclado, por cima do que estiver tocando. Devolve o número dela para `engine.live`, ou [LiveNotes.NONE]
      * quando o app não está com a vez.
      */
-    fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL): Int {
-        if (!ready()) return LiveNotes.NONE
-        if (instruments == 0) closeWhenQuiet()
-        return engine.live.start(pitch, velocity, channel)
-    }
+    fun note(pitch: Float, velocity: Float = 0.8f, channel: Int = LiveNotes.FIRST_CHANNEL): Int =
+        if (ready()) engine.live.start(pitch, velocity, channel) else LiveNotes.NONE
 
     /** Uma tela de tocar com o dedo abriu: a saída fica pronta, para a primeira nota não atrasar. Combine com [coolDown]. */
     fun warmUp() {
         instruments++
-        closing?.cancel()
         open()
+        closeWhenQuiet()
     }
 
     fun coolDown() {
         instruments = (instruments - 1).coerceAtLeast(0)
-        if (instruments == 0) closeWhenQuiet()
+        closeWhenQuiet()
     }
 
     /**
@@ -258,8 +258,8 @@ class SoundHub(
      */
     private fun restInstruments() {
         if (instruments == 0 || _current.value?.playing?.value == true) return
-        closing?.cancel()
-        if (eco) closeWhenQuiet() else open()
+        if (!eco) open()
+        closeWhenQuiet()
     }
 
     /** Daqui a [minutes] minutos o som some devagar e para. Nulo desiste. */
@@ -318,20 +318,33 @@ class SoundHub(
         }
     }
 
-    private fun closeWhenQuiet() {
+    /**
+     * Fecha a saída depois de um silêncio seguido. As telas de tocar com o dedo a seguram, para a nota seguinte não atrasar.
+     *
+     * Sem fio, a saída aberta tem outro preço: mesmo em silêncio, o Android diz à caixinha que a música toca, e o botão dela pede outra
+     * pausa em vez de continuar. Por isso a pausa ali fecha assim que o motor se cala ([soon]), e as telas de tocar seguram menos tempo.
+     */
+    private fun closeWhenQuiet(soon: Boolean = false) {
         closing?.cancel()
         closing = scope.launch {
-            delay(1_500)
+            if (!soon) delay(1_500)
             var quiet = 0
-            while (quiet < QUIET_CHECKS) {
+            while (quiet < if (soon) 1 else patience()) {
                 delay(CHECK_MILLIS)
-                quiet = if (engine.idle && (eco || instruments == 0)) quiet + 1 else 0
+                quiet = if (engine.idle) quiet + 1 else 0
             }
             withContext(door) { output.stop() }
             _awake.value = false
             if (hasFocus) audio.abandonAudioFocusRequest(focusRequest)
             hasFocus = false
         }
+    }
+
+    /** Quantas conferidas seguidas em silêncio fecham a saída agora. */
+    private fun patience() = when {
+        eco || instruments == 0 -> QUIET_CHECKS
+        route.value.wireless -> HAND_CHECKS
+        else -> Int.MAX_VALUE
     }
 
     private fun silence() {
@@ -372,8 +385,11 @@ class SoundHub(
 
         const val CHECK_MILLIS = 250L
 
-        /** Dois segundos e meio de silêncio seguido. */
+        /** Dois segundos e meio. */
         const val QUIET_CHECKS = 10
+
+        /** Meio minuto: quem para um instante para pensar na próxima nota não a ouve atrasada. */
+        const val HAND_CHECKS = 120
         const val LONGEST_TAIL_MILLIS = 3_000L
     }
 }
