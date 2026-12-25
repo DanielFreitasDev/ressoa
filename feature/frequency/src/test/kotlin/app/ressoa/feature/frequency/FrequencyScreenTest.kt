@@ -36,6 +36,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -202,6 +204,35 @@ class FrequencyScreenTest {
         compose.runOnIdle { state.draw(step) }
         compose.onNodeWithText(context.getString(R.string.draw_smooth)).performClick()
         compose.runOnIdle { assertEquals(smooth(step.toFloatArray()).toList(), state.voice.drawing) }
+    }
+
+    /** Com o dedo acima da prancheta, todos os pontos vão para o alto dela. O motor não tem o que tocar, e a tela conta o que soa. */
+    @Test
+    fun `linha reta avisa que o que se ouve e uma senoide`() {
+        compose.runOnIdle { state.startDrawing() }
+        val flat = context.getString(R.string.draw_flat)
+        // A prancheta tem um nome só para o leitor de tela: o texto dentro dela aparece na árvore inteira.
+        fun warns() = compose.onAllNodesWithText(flat, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        val board = compose.onNodeWithContentDescription(context.getString(R.string.draw_board))
+        assertFalse(warns())
+        compose.runOnIdle { state.draw(List(FrequencyState.DRAWN_POINTS) { 1f }) }
+        assertTrue(warns())
+        board.performTouchInput { swipe(Offset(width * 0.3f, height * 0.8f), Offset(width * 0.7f, height * 0.2f)) }
+        assertFalse(warns())
+    }
+
+    /** Ao lado dos controles, em uma janela estreita, a tecla de salvar é só um ícone. */
+    @Test
+    fun `trocar uma onda guardada se le por extenso mesmo em uma janela estreita`() {
+        resize(DpSize(600.dp, 384.dp))
+        compose.runOnIdle { state.startDrawing(); state.draw(wave(40)) }
+        key("Salvar").performClick()
+        key("Salvar").performClick()
+        waitForDrawings(1)
+        compose.runOnIdle { state.draw(wave(80)) }
+        key("Salvar").performClick()
+        compose.onNodeWithText("Onda 2").performTextReplacement("Onda 1")
+        compose.onNodeWithText("Trocar").assertExists()
     }
 
     @Test

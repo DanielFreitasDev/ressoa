@@ -100,8 +100,13 @@ internal fun WaveBoard(state: FrequencyState, accent: State<Color>, modifier: Mo
                 .drawBehind { drawBoard(m, points, accent.value, path) },
             contentAlignment = Alignment.BottomCenter,
         ) {
+            // Uma linha reta não tem som: no lugar dela o motor toca uma senoide.
+            val flat = points.all { it == points[0] }
             // Cabe na margem de baixo, onde a onda nunca passa.
-            if (!touched) Text(stringResource(R.string.draw_hint), style = RessoaType.material.bodySmall.upTo(15.dp), color = m.resting)
+            if (flat || !touched) {
+                val hint = stringResource(if (flat) R.string.draw_flat else R.string.draw_hint)
+                Text(hint, style = RessoaType.material.bodySmall.upTo(15.dp), color = m.resting)
+            }
         }
     }
 }
@@ -136,8 +141,10 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
                 }
                 BackHandler { naming = false }
                 PlateField(name, stringResource(R.string.draw_name_label), { name = it }, save, Modifier.weight(1f))
-                val does = stringResource(if (saved.any { it.isNamed(name.trim()) }) R.string.draw_replace else R.string.draw_save)
-                PlateKey(if (icon == null) does else "", save, description = does, icon = icon)
+                // Um desenho só se troca por outro com a palavra à vista, mesmo em uma janela estreita.
+                val replaces = saved.any { it.isNamed(name.trim()) }
+                val does = stringResource(if (replaces) R.string.draw_replace else R.string.draw_save)
+                PlateKey(if (icon == null || replaces) does else "", save, description = does, icon = icon.takeUnless { replaces })
                 PlateKey("", { naming = false }, description = stringResource(R.string.draw_cancel), icon = RessoaIcons.Close)
             } else {
                 PlateKey(stringResource(R.string.draw_smooth), onSmooth)

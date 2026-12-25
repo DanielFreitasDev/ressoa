@@ -54,6 +54,7 @@
     <string name="freq_type_clear">Apagar um algarismo</string>
     <string name="draw_board">Prancheta. Risque com o dedo ou a caneta para mudar a onda.</string>
     <string name="draw_hint">Risque com o dedo ou a caneta</string>
+    <string name="draw_flat">Linha reta não soa: você ouve uma senoide</string>
     <string name="draw_smooth">Suavizar</string>
     <string name="draw_done">Pronto</string>
     <string name="freq_favorite">Favorita: toca pelo widget e pelas Configurações rápidas</string>

@@ -53,6 +53,7 @@
     <string name="freq_type_clear">Delete one digit</string>
     <string name="draw_board">Drawing board. Draw with a finger or pen to change the wave.</string>
     <string name="draw_hint">Draw with a finger or pen</string>
+    <string name="draw_flat">A flat line is silent: you hear a sine</string>
     <string name="draw_smooth">Smooth</string>
     <string name="draw_done">Done</string>
     <string name="freq_favorite">Favorite: plays from the widget and Quick Settings</string>
