@@ -305,7 +305,7 @@ class StageTest {
     fun `deitado, o fio do Rio anda com a cortina`() {
         val glide = Glide(3120, 1440)
         val space = StageSpace()
-        val wire = Wire()
+        val wire = RiverWire()
         val bar = "áreas" to listOf(0f, 0f, 345f, 1440f)
         val controls = "controles" to listOf(1740f, 0f, 3120f, 1440f)
         fun show(place: String, jump: Boolean = false): Pair<Float, Float> {

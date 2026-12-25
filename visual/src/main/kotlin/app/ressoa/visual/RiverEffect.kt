@@ -70,7 +70,7 @@ class RiverEffect : GlEffect {
     private val rope = Rope()
     private val ropeTint = FloatArray(Rope.POINTS * 4)
 
-    private val wire = Wire()
+    private val wire = RiverWire()
 
     /** Onde as notas tocam o fio agora: x, força, sorteio do material, e a cor. */
     private val contacts = FloatArray(CONTACTS * 4)

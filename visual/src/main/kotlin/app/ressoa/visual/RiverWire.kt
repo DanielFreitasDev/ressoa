@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Onde o fio do Rio está esticado, em pixels. Ele só atravessa o que está livre: um painel ao lado faz com que ele acabe antes. */
-internal class Wire {
+internal class RiverWire {
     var from = 0f
         private set
     var to = 0f

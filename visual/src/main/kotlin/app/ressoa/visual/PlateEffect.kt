@@ -246,7 +246,7 @@ class PlateEffect : GlEffect {
         if (frame.voiceCount > 0 && loud > 0.01f) {
             // Na música a cor é a da figura: as duas mudam juntas.
             val wanted = settings.theme.note(if (music && modes.figureHz > 0) modes.figureMidi else frame.leadMidi)
-            color.follow(wanted, dt, if (music && modes.lead.sinceDrop < 0.3f && !settings.reduced) NoteTint.SLAM else change(settings))
+            color.follow(wanted, dt, if (music && modes.lead.sinceDrop < 0.3f && !settings.reduced) NoteTint.SLAM else tintTime(settings))
             colorReady = true
         } else if (!colorReady) {
             color.follow(settings.theme.note(Pitch.hzToMidi(60.0)), dt)
@@ -258,7 +258,7 @@ class PlateEffect : GlEffect {
     private fun grainSize(s: StageSettings) = s.density * if (s.theme.isDark) 0.50f else 0.36f
 
     /** Quanto a figura nova leva para varrer a chapa. */
-    private fun change(s: StageSettings) = NoteTint.CHANGE * if (s.reduced) 4f else 1f
+    private fun tintTime(s: StageSettings) = NoteTint.CHANGE * if (s.reduced) 4f else 1f
 
     private fun setModes(p: GlProgram) {
         p.set("uModeCount", modes.count)
@@ -287,7 +287,7 @@ class PlateEffect : GlEffect {
         simulate.set("uHalfWave", modes.halfWave)
         simulate.set("uNextHalf", modes.nextHalfWave)
         val from = front
-        front = min(1f, front + dt / change(s))
+        front = min(1f, front + dt / tintTime(s))
         simulate.set("uHop", from, front, reach)
         val quiet = quietSeconds > TIDY_AFTER && figured
         simulate.set("uTidy", if (quiet && !neat) 1f else 0f)
