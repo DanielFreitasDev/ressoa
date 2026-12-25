@@ -71,6 +71,10 @@ class PlateEffect : GlEffect {
     private var fresh = true
     private var shaken = 0f
 
+    /** Parte da areia que está na chapa, e a que cabe na área livre. A da tela inteira, em um canto, cobriria a figura. */
+    private var sand = 1f
+    private var fitting = 1f
+
     /** Quanto o último som era ruído. O ruído não deixa figura, e a areia arrumada depois dele também não a mostra. */
     private var lastNoise = 0f
 
@@ -131,8 +135,8 @@ class PlateEffect : GlEffect {
         val cx = space.centerX
         val cy = space.centerY
 
-        val used = (count * max(settings.quality, MIN_GRAINS.toFloat() / count)).toInt().coerceAtMost(count) / GROUP * GROUP
         watch(dt)
+        val used = (count * max(settings.quality * sand, MIN_GRAINS.toFloat() / count)).toInt().coerceAtMost(count) / GROUP * GROUP
         if (fresh || modes.changedAtRest || astray && quietSeconds > STILL_AFTER) {
             fresh = false
             astray = false
@@ -168,7 +172,9 @@ class PlateEffect : GlEffect {
         if (moved) {
             astray = true
             shaken = 0f
+            fitting = min(1f, space.open() / USUAL)
         }
+        sand = if (fresh) fitting else sand + (fitting - sand) * (1f - exp(-dt / 0.3f))
         if (drive > 0.08f) shaken += dt
         if (shaken > 1.5f) astray = false
     }
@@ -351,6 +357,9 @@ class PlateEffect : GlEffect {
         const val GRAIN_BYTES = 32
         const val MIN_GRAINS = 32_768
         const val MAX_GRAINS = 196_608
+
+        /** Parte da tela livre em Frequência, com o celular em pé. A quantidade de areia foi escolhida ali. */
+        const val USUAL = 0.40f
 
         /** Segundos de silêncio até os últimos grãos caírem. */
         const val STILL_AFTER = 0.6f

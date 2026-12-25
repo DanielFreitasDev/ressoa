@@ -155,6 +155,21 @@ class StageTest {
     }
 
     @Test
+    fun `a parte livre da tela conta cada pedaco coberto uma vez so`() {
+        fun open(vararg areas: FloatArray): Float {
+            val settings = StageSettings().apply {
+                areas.forEachIndexed { i, it -> it.copyInto(covered[i]) }
+                coveredCount = areas.size
+            }
+            return StageSpace().apply { fit(settings, 1440, 3120, bleeds = true) }.open()
+        }
+        val panel = floatArrayOf(0f, 1560f, 1440f, 3120f)
+        assertEquals(1f, open(), 0.001f)
+        assertEquals(0.5f, open(panel), 0.02f)
+        assertEquals(0.5f, open(panel, floatArrayOf(200f, 1300f, 900f, 2600f)), 0.08f, "o que está por baixo do painel não conta de novo")
+    }
+
+    @Test
     fun `areas encostadas nao prendem a areia na emenda`() {
         val settings = StageSettings().apply {
             floatArrayOf(0f, 1530f, 1010f, 1760f).copyInto(covered[0])

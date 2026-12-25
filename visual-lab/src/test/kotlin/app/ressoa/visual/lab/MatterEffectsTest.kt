@@ -131,6 +131,52 @@ class MatterEffectsTest {
         }
     }
 
+    @Test
+    fun `em uma sobra pequena da tela a areia nao fica mais cerrada do que na tela de sempre`() {
+        for (theme in StageTheme.entries) {
+            val usual = cover(
+                theme, 1440, 3120, floatArrayOf(0f, 308f, 1440f, 1540f),
+                floatArrayOf(0f, 0f, 1440f, 308f), floatArrayOf(0f, 1540f, 1440f, 3120f),
+            )
+            // Notas > Bateria com o celular deitado: o palco é o que sobra em cima dos controles.
+            val corner = cover(
+                theme, 3120, 1440, floatArrayOf(1800f, 308f, 3120f, 677f),
+                floatArrayOf(0f, 0f, 1800f, 1440f), floatArrayOf(2340f, 0f, 3120f, 308f), floatArrayOf(1740f, 677f, 3120f, 1440f),
+            )
+            println("$theme: grãos em %.0f%% do palco de sempre e em %.0f%% da sobra".format(usual * 100, corner * 100))
+            // Com a areia da tela inteira na sobra, eram 1,55 vezes.
+            assertTrue(corner / usual in 0.8..1.25, "$theme: areia demais ou de menos na sobra, $corner contra $usual")
+        }
+    }
+
+    /** Quanto do palco tem grão por cima, em média, com a música tocando. A sombra em volta deles não conta. */
+    private fun cover(theme: StageTheme, width: Int, height: Int, free: FloatArray, vararg areas: FloatArray): Double =
+        play(TestSongs.electronic()).use { source ->
+            Scene(EffectId.PLATE, theme, width, height).use { scene ->
+                scene.settings.run {
+                    density = 3.75f
+                    free.copyInto(focus)
+                    areas.forEachIndexed { i, it -> it.copyInto(covered[i]) }
+                    coveredCount = areas.size
+                }
+                // Na beirada a areia rareia, e o tamanho da beirada não é o que se mede.
+                val left = free[0].toInt() + 60
+                val top = free[1].toInt() + 60
+                val across = free[2].toInt() - 60 - left
+                val down = free[3].toInt() - 60 - top
+                fun stage() = scene.image().getRGB(left, top, across, down, null, 0, across)
+                repeat(FPS) { scene.draw(SoundFrame().apply { delta = 1f / FPS }) }
+                val empty = stage()
+                source.act("seek", "18")
+                scene.run(source, 2.0)
+                List(12) {
+                    scene.run(source, 0.5)
+                    val now = stage()
+                    now.indices.count { abs((now[it] shr 8 and 255) - (empty[it] shr 8 and 255)) > 90 } / now.size.toDouble()
+                }.average()
+            }
+        }
+
     /** Saturação e matiz. Dividida pela luz, a saturação não muda com a sombra. */
     private class Hue(color: LinearColor) {
         val saturation: Double

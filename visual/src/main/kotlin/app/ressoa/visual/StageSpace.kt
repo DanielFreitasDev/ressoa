@@ -86,6 +86,22 @@ class StageSpace {
         }
     }
 
+    /** Quanto da tela não está coberto, de 0 a 1, contado em uma grade de pontos. */
+    fun open(): Float {
+        var free = 0
+        for (i in 0 until POINTS * POINTS) {
+            val x = (i % POINTS + 0.5f) * width / POINTS
+            val y = (i / POINTS + 0.5f) * height / POINTS
+            var clear = true
+            for (k in 0 until coveredCount) {
+                val c = joined[k]
+                if (x > c[0] && x < c[2] && y > c[1] && y < c[3]) clear = false
+            }
+            if (clear) free++
+        }
+        return free / (POINTS * POINTS).toFloat()
+    }
+
     /**
      * Duas áreas encostadas, ou sobrepostas pela margem de cada uma, empurrariam a areia uma para a outra, e ela ficaria presa na
      * emenda. A menor passa a continuar por baixo da maior, e só sobram saídas para o palco.
@@ -169,5 +185,8 @@ class StageSpace {
 
         /** Diferença de altura até a qual duas áreas vizinhas terminam na mesma linha. */
         const val EVEN = 0.12f
+
+        /** Lado da grade em que [open] conta a área livre. */
+        const val POINTS = 32
     }
 }
