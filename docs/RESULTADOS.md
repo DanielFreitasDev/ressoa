@@ -44,7 +44,7 @@ muda no aparelho é só a saída de som dele.
 
 ### Frequência, pureza e limpeza
 
-`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 24/12/2026, 139 testes, nenhuma falha.
+`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 24/12/2026, 141 testes, nenhuma falha.
 
 | Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
 |---|---|---|
@@ -117,12 +117,12 @@ ao lado do custo em notas de seno puro medidas na mesma execução, que não mud
 
 ### Erros de memória no motor
 
-Os 139 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 24/12/2026. Nenhum achou nada:
+Os 141 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 24/12/2026. Nenhum achou nada:
 
 | Ferramenta | O que procura |
 |---|---|
-| Valgrind | leitura de memória que ninguém preencheu ou que já foi devolvida |
-| AddressSanitizer e UndefinedBehaviorSanitizer | escrita fora do lugar e conta sem resultado definido |
+| Valgrind (`VALGRIND=1 tools/motor.sh`) | leitura de memória que ninguém preencheu ou que já foi devolvida |
+| AddressSanitizer e UndefinedBehaviorSanitizer (`ASAN=1 tools/motor.sh`) | escrita fora do lugar e conta sem resultado definido |
 | RealtimeSanitizer (`RTSAN=1 tools/motor.sh`) | qualquer espera ou pedido de memória na thread do som |
 
 ### Memória das gravações

@@ -6,7 +6,8 @@ Android app that turns frequencies into notes, notes into music and every sound 
 
 ## Commands
 
-- `tools/motor.sh [filter]` builds the C++ engine on Linux and runs its tests. `RTSAN=1` runs them under RealtimeSanitizer.
+- `tools/motor.sh [filter]` builds the C++ engine on Linux and runs its tests. `RTSAN=1`, `ASAN=1` and `VALGRIND=1` run them
+  under those checkers.
 - `tools/g.sh <gradle args>` runs Gradle, one build at a time across all worktrees (JDK 21 in `JAVA_HOME`).
   Example: `tools/g.sh :theory:test --console=plain -q`.
 - `tools/exclusivo.sh emulador <cmd>` serializes emulator use.
