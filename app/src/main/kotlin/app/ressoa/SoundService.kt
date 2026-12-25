@@ -42,6 +42,10 @@ class SoundService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    /**
+     * Pede ao Android que não recrie o serviço se encerrar o app no meio de uma pausa. Ele voltaria com uma sessão sem música, que tomaria
+     * o botão da caixinha e não faria nada.
+     */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val fromBox = intent?.action == Intent.ACTION_MEDIA_BUTTON
         if (fromBox || intent?.action == ACTION_FAVORITE) {
@@ -60,10 +64,13 @@ class SoundService : MediaSessionService() {
         if (fromBox && container.hub.current.value == null) {
             container.songs.resume(application.inEnglish) { playing -> if (!playing) leaveIfSilent(startId, 0) }
             // O Media3 só sabe mandar no que já está aberto: chegando depois da música, o mesmo toque a pausaria.
-            return super.onStartCommand(null, flags, startId)
+            super.onStartCommand(null, flags, startId)
+            return START_NOT_STICKY
         }
+        super.onStartCommand(intent, flags, startId)
         // O botão da caixinha pode pedir para tocar quando o Android nega o som, como durante uma ligação.
-        return super.onStartCommand(intent, flags, startId).also { if (fromBox) leaveIfSilent(startId, 2_000) }
+        if (fromBox) leaveIfSilent(startId, 2_000)
+        return START_NOT_STICKY
     }
 
     /**

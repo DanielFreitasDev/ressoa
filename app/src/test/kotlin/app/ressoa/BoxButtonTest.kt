@@ -1,5 +1,6 @@
 package app.ressoa
 
+import android.app.Service
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
@@ -109,6 +110,12 @@ class BoxButtonTest {
         assertTrue(hub.engine.song.position.value.tick < 40_000, "ela segue do ponto, e não do começo nem do fim")
         waitFor("o tempo de o serviço sair, se fosse sair") { hub.engine.song.position.value.tick > 36_000 }
         assertFalse(shadowOf(service).isStoppedBySelf)
+    }
+
+    /** Recriado pelo Android, ele voltava sem música, e a sessão vazia dele tomava o botão. */
+    @Test
+    fun `encerrado durante a pausa, o servico nao volta sozinho`() {
+        assertEquals(Service.START_NOT_STICKY, assertNotNull(press()).onStartCommand(Intent(), 0, 2))
     }
 
     @Test
