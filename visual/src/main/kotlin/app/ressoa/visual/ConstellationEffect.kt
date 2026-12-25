@@ -212,7 +212,8 @@ class ConstellationEffect : GlEffect {
         val wanted = if (over || now >= 0.999f) 1f else 0.35f + 0.65f * energy
         warmth += (wanted - warmth) * (1f - exp(-dt / 0.5f))
         if (last >= 0 && frame.phase.sounds && !isMuted(frame, song.track[stars.note[last]])) light(frame, song, stars, last, settings)
-        sinceGuest += dt
+        // Tempo de verdade: com efeitos reduzidos a cena anda na metade da velocidade, e a música não.
+        sinceGuest += frame.delta
         val alone = last < 0 || frame.tick > song.end[stars.note[last]] + 2 * Song.PPQ
         if (alone && !over && frame.phase.sounds) lend(frame, stars, settings)
         return abs(behind) > 1e-4f || abs(wanted - warmth) > 0.01f || threads.waiting
@@ -354,6 +355,9 @@ class ConstellationEffect : GlEffect {
         }
         private var middle = 62f
         private var lastAt = -10f
+
+        /** Segundos de verdade desde a última estrela. O tempo da cena, em [now], corre mais devagar com efeitos reduzidos. */
+        private var sinceStar = 10f
         private var pouredAt = -10f
         private var poured = 0
         private var count = 0
@@ -403,6 +407,7 @@ class ConstellationEffect : GlEffect {
 
         fun step(frame: SoundFrame, settings: StageSettings, dt: Float, dp: Float) {
             if (frame.playing) now += dt
+            sinceStar += frame.delta
             var low: SoundVoice? = null
             for (i in 0 until frame.voiceCount) {
                 val v = frame.voices[i]
@@ -413,7 +418,7 @@ class ConstellationEffect : GlEffect {
                 var at = -1
                 for (k in 0 until StarSky.SLOTS) if (ids[k] == v.id + 1 && abs(midis[k] - midi) < 0.7f) at = k
                 if (at < 0) {
-                    if (now - lastAt < 0.09f || !v.tone && v.age > 0.4f) continue
+                    if (sinceStar < 0.09f || !v.tone && v.age > 0.4f) continue
                     at = place(v, midi, settings, dp)
                 }
                 sky.shine(at, v.level)
@@ -456,6 +461,7 @@ class ConstellationEffect : GlEffect {
             strike(slot, field.x[slot], field.y[slot], midi, v.velocity, color, settings)
             if (linked) sky.run(field.x[before], field.y[before], field.x[slot], field.y[slot], 0.20f, color)
             lastAt = now
+            sinceStar = 0f
             count++
             return slot
         }

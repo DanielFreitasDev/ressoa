@@ -4,6 +4,7 @@ import app.ressoa.engine.AudioEngine
 import app.ressoa.engine.SongCompiler
 import app.ressoa.engine.SoundBank
 import app.ressoa.theory.Note
+import app.ressoa.theory.Pitch
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
@@ -21,6 +22,7 @@ import org.junit.BeforeClass
 import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -302,6 +304,54 @@ class MusicEffectsTest {
         }
     }
 
+    /** Quantas estrelas acesas há: manchas claras e cheias. Os fios entre elas são finos, e a poeira é feita de grãos soltos. */
+    private fun stars(image: BufferedImage): Int {
+        val bright = BooleanArray(image.width * image.height)
+        image.getRGB(0, 0, image.width, image.height, null, 0, image.width).forEachIndexed { i, p ->
+            bright[i] = (p shr 16 and 255) + 2 * (p shr 8 and 255) + (p and 255) > 4 * 150
+        }
+        val size = 7
+        var found = 0
+        for (y in 0 until image.height - size) for (x in 0 until image.width - size) {
+            val full = (0 until size * size).count { bright[(y + it / size) * image.width + x + it % size] }
+            if (full < size * size * 0.8f) continue
+            found++
+            // Esta já foi contada.
+            for (v in y until min(image.height, y + 3 * size)) {
+                for (u in max(0, x - 2 * size) until min(image.width, x + 3 * size)) bright[v * image.width + u] = false
+            }
+        }
+        return found
+    }
+
+    /** A cena anda na metade da velocidade, e a música não: parte das notas ligeiras ficava sem estrela. */
+    @Test
+    fun `com efeitos reduzidos, cada nota ligeira ainda acende a estrela dela`() = onGpu { gl ->
+        fun lit(calm: Boolean): Int {
+            val scene = Scene(gl, EffectId.CONSTELLATION, width = 720, height = 1560).likeTheApp()
+            scene.settings.reduced = calm
+            // Dez notas por segundo, que ficam soando.
+            for (i in 0 until 180) scene.draw(SoundFrame().apply {
+                delta = 1f / 60
+                playing = true
+                voiceCount = min(NOTES, i / 6 + 1)
+                for (n in 0 until voiceCount) voices[n].apply {
+                    id = n + 1
+                    hz = Pitch.midiToHz(57.0 + n * 7 % 24)
+                    level = 0.6f
+                    velocity = 0.8f
+                    age = (i - n * 6) / 60f
+                }
+            })
+            return stars(scene.grabber.image()).also { scene.close() }
+        }
+        val whole = lit(calm = false)
+        val calm = lit(calm = true)
+        println("céu com $NOTES notas ligeiras: $whole estrelas, e $calm com efeitos reduzidos")
+        assertTrue(whole > NOTES * 0.8, "só $whole estrelas para $NOTES notas")
+        assertTrue(calm >= whole * 0.9, "faltam estrelas com efeitos reduzidos: $calm contra $whole")
+    }
+
     @Test
     fun `a poeira do ceu some aos poucos antes da borda do palco`() = onGpu { gl ->
         for (theme in StageTheme.entries) {
@@ -490,6 +540,8 @@ class MusicEffectsTest {
     }
 
     companion object {
+        private const val NOTES = 20
+
         /** Título, ícones e painel, em pixels de uma tela de 1440. */
         private val covers = listOf(
             floatArrayOf(0f, 0f, 400f, 271f), floatArrayOf(660f, 0f, 1440f, 308f), floatArrayOf(0f, 1540f, 1440f, 3120f),
