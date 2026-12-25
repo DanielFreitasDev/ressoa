@@ -57,6 +57,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Deitado e com letra grande, as teclas ficavam com 2 milímetros](docs/learning/bug-teclas-espremidas-deitado.md): fotografe no espaço que a tela tem no app.
 - [Quatro amostras por ponto pesam oito vezes a imagem](docs/learning/gotcha-memoria-das-amostras.md): o emulador diz zero, então some você.
 - [Em meia tela, o efeito passava por trás de todos os textos](docs/learning/bug-palco-sem-lugar.md): zero e "não sei" são diferentes.
+- [O leitor de tela dizia duas vezes, ou parava onde não devia](docs/learning/gotcha-leitor-de-tela.md): ouça com o TalkBack ligado.
 
 ## Ambiente e bibliotecas
 
