@@ -12,6 +12,7 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), o botão
                            da caixinha depois de uma pausa desse tamanho e com o app encerrado, e app reaberto. O outro app é a
                            versão de testes do próprio Ressoa (`:app:installDebug`)
+  defora                   o widget e o botão das Configurações rápidas com o app fora da memória. Antes, ponha o widget na tela inicial
   trocas                   filma as trocas de tela e procura o quadro em que algo pisca ou pula. Com o som parado, "Reduzir efeitos"
                            desligado e o computador calmo: ocupado, ele grava poucos quadros
   copia <apk>              cópia do Android, como quem troca de celular: cria música e timbre, copia, desinstala, instala o APK e
@@ -44,8 +45,8 @@ SERIAL = os.environ.get("SERIAL", "emulator-5590")
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 
 AREAS = ("Frequência", "Notas", "Criar", "Músicas")
-EFEITOS = ("Placa", "Osciloscópio", "Água", "Alto-falante", "Lissajous", "Cordas", "Formas", "Rio de notas", "Aurora", "Dunas", "Constelação",
-           "Fogos")
+EFEITOS = ("Placa", "Osciloscópio", "Água", "Alto-falante", "Lissajous", "Cordas", "Formas", "Rio de notas", "Aurora", "Dunas",
+           "Constelação", "Fogos")
 
 falhas: list[str] = []
 
@@ -78,7 +79,7 @@ def espera(condicao, segundos: float, passo: float = 0.5) -> bool:
 
 
 def quedas() -> list[str]:
-    """As quedas e os travamentos do app. A linha seguinte à do nome dele diz o erro. As ferramentas do Android também caem, e não contam."""
+    """As quedas e os travamentos do app, com o erro na linha seguinte à do nome dele. As ferramentas do Android também caem: não contam."""
     linhas = adb("logcat", "-d", "-b", "crash,main,system").splitlines()
     marcas = (f"Process: {APP},", f">>> {APP} <<<", f"ANR in {APP}")
     return [" / ".join(linhas[i:i + 2]) for i, linha in enumerate(linhas) if any(marca in linha for marca in marcas)]
@@ -181,8 +182,9 @@ def quadros(segundos: float = 20.0) -> None:
                 break
         perdidos = re.search(r"droppedFrames = (\d+)", bloco)
         media = sum(a * b for a, b in pares) / soma
-        print(f"  {'camada do palco' if 'SurfaceView' in nome else 'janela'}: {soma / segundos:.1f} quadros por segundo, entre quadros {media:.1f} ms "
-              f"em média e até {p95} ms em 95%, perdidos {perdidos.group(1) if perdidos else '?'}")
+        camada = "camada do palco" if "SurfaceView" in nome else "janela"
+        print(f"  {camada}: {soma / segundos:.1f} quadros por segundo, entre quadros {media:.1f} ms em média e até {p95} ms em 95%, "
+              f"perdidos {perdidos.group(1) if perdidos else '?'}")
         camadas["SurfaceView" in nome] = soma / segundos
     palco = camadas.get(True, camadas.get(False, 0.0))
     confere("60 quadros por segundo", palco >= 59, f"{palco:.0f}")
@@ -337,12 +339,10 @@ def ligacao() -> None:
 
 def toque(texto: str) -> bool:
     """Toca na peça da tela com este texto ou esta descrição."""
-    sh("uiautomator dump /sdcard/tela.xml")
-    m = re.search(rf'(?:text|content-desc)="{re.escape(texto)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh("cat /sdcard/tela.xml"))
-    if m:
-        x0, y0, x1, y1 = map(int, m.groups())
-        sh(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
-    return bool(m)
+    lugar = passeio.acha(texto, espera=1.0)
+    if lugar:
+        sh(f"input tap {lugar[0]} {lugar[1]}")
+    return bool(lugar)
 
 
 def outro_app() -> None:
@@ -442,15 +442,54 @@ def pausa_longa(minutos: float) -> None:
     sh("wm dismiss-keyguard")
 
 
-def encerrado() -> None:
-    """O Android encerra o app durante uma pausa, como faz quando falta memória."""
+def encerra() -> None:
+    """Tira o app da memória como o Android faz quando ela falta. Só em emulador: precisa do `su`."""
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(2)
+    sh(f"su 0 kill -9 {processo()}")
+    time.sleep(5)
 
-    def encerra() -> None:
-        sh("input keyevent KEYCODE_HOME")
+
+def de_fora() -> None:
+    """O widget, que já deve estar na tela inicial à vista, e o botão das Configurações rápidas, com o app fora da memória."""
+
+    def widget() -> tuple[str, str]:
+        """O que ele oferece agora, "Tocar" ou "Parar", e onde tocar nele."""
+        for peca in passeio.pecas():
+            for nome in passeio.nomes(peca):
+                if re.match(r"(Tocar|Parar) .* Hz", nome):
+                    return nome.split()[0], " ".join(re.findall(r"\d+", peca["center"]))
+        return "nada", ""
+
+    def liga_e_desliga(nome: str, aperta) -> None:
+        aperta()
+        confere(f"{nome} liga o som com o app fora da memória", espera(lambda: volume(1.0) > -60, 10))
+        aperta()
+        confere("e desliga", espera(lambda: volume(1.0) < -70, 10))
+
+    adb("logcat", "-b", "all", "-c")
+    encerra()
+    castigo(True)
+    try:
+        oferece, lugar = widget()
+        confere("o widget está na tela inicial, em repouso", oferece == "Tocar", oferece)
+        liga_e_desliga("o widget", lambda: sh(f"input tap {lugar}"))
+        sh(f"input tap {lugar}")
+        confere("com som, ele oferece parar", espera(lambda: widget()[0] == "Parar", 10), widget()[0])
+        encerra()
+        confere("encerrado com som, o app se cala e o widget volta ao repouso", widget()[0] == "Tocar" and volume() < -70, widget()[0])
+        encerra()
+        azulejo = f"{APP}/app.ressoa.FavoriteTile"
+        sh(f"cmd statusbar add-tile {azulejo}")
         time.sleep(2)
-        sh(f"su 0 kill -9 {processo()}")
-        time.sleep(5)
+        liga_e_desliga("o botão das Configurações rápidas", lambda: sh(f"cmd statusbar click-tile {azulejo}"))
+        sh(f"cmd statusbar remove-tile {azulejo}")
+    finally:
+        castigo(False)
+    confere("nenhuma queda no registro do Android", not quedas())
 
+
+def encerrado() -> None:
     botao("encerrado na pausa", encerra)
 
 
@@ -547,7 +586,8 @@ def trocas() -> None:
         olha(f"em {area}, {peca.rstrip(': ')} abre e fecha", lambda: sh(f"input tap {x} {y}; sleep 1.5; input keyevent 4"))
     passeio.toca("Brincar", pausa=1.0)
     passeio.toca_se("Começar", pausa=2.0)
-    cantos = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dedos.py"), "2600", "128,128", f"{largura - 128},128"]
+    dedos = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dedos.py")
+    cantos = [sys.executable, dedos, "2600", "128,128", f"{largura - 128},128"]
     olha("Brincar fecha", lambda: subprocess.run(cantos, check=True, stdout=subprocess.DEVNULL), segundos=8)
 
 
@@ -609,7 +649,7 @@ def copia(apk: str) -> None:
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
           "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None),
-          "trocas": (trocas, None), "copia": (copia, str)}
+          "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
 
 
 def main() -> int:
