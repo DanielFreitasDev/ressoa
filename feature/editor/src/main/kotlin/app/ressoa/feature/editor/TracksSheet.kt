@@ -52,6 +52,8 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SheetColumn
 import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
+import app.ressoa.design.readFrom
+import app.ressoa.design.rememberReadBack
 import app.ressoa.sound.ui.TimbreGlyph
 import app.ressoa.sound.ui.TimbreSheet
 import app.ressoa.sound.ui.timbreName
@@ -73,6 +75,7 @@ internal fun TracksSheet(state: EditorState, sheet: Sheet?, glow: State<Color>, 
     val m = Ressoa.material
     var page by remember { mutableStateOf<Page>(Page.Desk) }
     var naming by remember(page) { mutableStateOf(false) }
+    val named = rememberReadBack(naming)
     var picking by remember { mutableStateOf(false) }
     LaunchedEffect(sheet) {
         when (sheet) {
@@ -92,7 +95,7 @@ internal fun TracksSheet(state: EditorState, sheet: Sheet?, glow: State<Color>, 
     }
     PlateSheet(sheet != null, title, onDismiss, share = 0.66f, actions = {
         if (shown is Page.One && !naming) {
-            IconButton({ naming = true }) {
+            IconButton({ naming = true }, Modifier.readFrom(named)) {
                 Icon(RessoaIcons.Rename, stringResource(R.string.track_rename), Modifier.size(24.dp), tint = m.grain)
             }
         }

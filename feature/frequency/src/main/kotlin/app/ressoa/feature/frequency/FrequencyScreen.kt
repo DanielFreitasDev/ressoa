@@ -79,6 +79,7 @@ import app.ressoa.design.PlateSizes
 import app.ressoa.design.PlateTabs
 import app.ressoa.design.PlayDisc
 import app.ressoa.design.QuietAction
+import app.ressoa.design.ReadBack
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
@@ -86,10 +87,10 @@ import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TabMark
 import app.ressoa.design.TimbreShape
-import app.ressoa.design.hasChanged
 import app.ressoa.design.plateScroll
 import app.ressoa.design.readFrom
 import app.ressoa.design.readTogether
+import app.ressoa.design.rememberReadBack
 import app.ressoa.playback.RouteHint
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.LocalStage
@@ -163,7 +164,7 @@ private fun Controls(
     onAllToys: () -> Unit,
     onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
-    val typed = hasChanged(typing)
+    val back = rememberReadBack(typing)
     AnimatedContent(
         typing,
         transitionSpec = {
@@ -176,8 +177,6 @@ private fun Controls(
         if (open) {
             NumberPad(state.shownHz, glow.color, sizes, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
         } else {
-            // O que está saindo também vê a mudança, e pediria a leitura para si: vale a de quando a tela nasceu.
-            val back = remember { typed }
             Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, back, onAllToys, onToNote, onFullScreen, panel)
         }
     }
@@ -213,7 +212,7 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
 
 @Composable
 private fun Instrument(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, typed: Boolean,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, typed: ReadBack,
     onAllToys: () -> Unit, onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -316,8 +315,8 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
 
 /**
  * O número, pousado na placa: a areia desvia só dos algarismos e continua à direita deles. Quando a saída atrapalha o som, o aviso
- * fica logo acima. Deitado não sobra altura: com [held], ele ocupa um pedaço da do número, e nenhuma tecla sai do lugar. Com [typed], o
- * teclado de algarismos acabou de fechar, e o leitor de tela continua pelo número.
+ * fica logo acima. Deitado não sobra altura: com [held], ele ocupa um pedaço da do número, e nenhuma tecla sai do lugar. [typed] é o
+ * caminho de volta do teclado de algarismos.
  */
 @Composable
 private fun Readout(
@@ -326,7 +325,7 @@ private fun Readout(
     glow: FrequencyGlow,
     height: Dp,
     onType: () -> Unit,
-    typed: Boolean,
+    typed: ReadBack,
     modifier: Modifier = Modifier,
     held: Boolean = false,
 ) {

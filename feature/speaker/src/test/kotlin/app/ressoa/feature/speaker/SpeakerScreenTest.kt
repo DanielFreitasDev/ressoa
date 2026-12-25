@@ -6,13 +6,18 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -21,6 +26,7 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.shots.connectSpeaker
 import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -123,6 +129,23 @@ class SpeakerScreenTest {
         compose.onNodeWithContentDescription("Bola que bate na placa junto com a palma").assertExists()
         press("Só de ouvido")
         compose.onNodeWithContentDescription("Toque aqui junto com cada palma").assertExists()
+    }
+
+    @Test
+    fun `com o leitor de tela, renomear comeca pelo campo e continua pela linha dela`() {
+        app.turnReaderOn()
+        press("Salvas")
+        press("A da cozinha")
+        press("Renomear")
+        settle()
+        val reading = compose.onNode(isFocused())
+        reading.assert(hasSetTextAction())
+        reading.performTextReplacement("A da varanda")
+        reading.performImeAction()
+        rig.waitFor("o nome novo") { rig.state.saved.value.single().name == "A da varanda" }
+        settle()
+        settle()
+        reading.assert(hasText("A da varanda") and hasClickAction())
     }
 
     @Test

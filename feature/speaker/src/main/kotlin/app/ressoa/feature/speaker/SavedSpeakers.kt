@@ -42,6 +42,8 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.engravedLine
+import app.ressoa.design.readFrom
+import app.ressoa.design.rememberReadBack
 import app.ressoa.playback.SpeakerCatalog
 import kotlin.math.abs
 
@@ -103,6 +105,7 @@ private fun SavedRow(
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
     val spoken = stringResource(if (open) R.string.saved_open else R.string.saved_closed)
+    val named = rememberReadBack(naming)
     Column(
         Modifier.fillMaxWidth().drawBehind {
             if (down) drawRect(m.raised.copy(alpha = 0.6f))
@@ -112,6 +115,7 @@ private fun SavedRow(
         Row(
             Modifier
                 .fillMaxWidth()
+                .readFrom(named)
                 .clickable(touch, indication = null, enabled = !naming, role = Role.Button, onClick = onOpen)
                 .semantics { stateDescription = spoken }
                 .heightIn(min = 72.dp)

@@ -59,6 +59,7 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.choiceRow
 import app.ressoa.design.noteName
+import app.ressoa.design.readFrom
 import app.ressoa.design.rememberPianoState
 import app.ressoa.design.upTo
 import app.ressoa.engine.LiveNotes
@@ -346,6 +347,7 @@ private fun Slots(picker: NotePicker, locale: Locale) {
             Column(
                 Modifier
                     .weight(1f)
+                    .then(if (i == 0) Modifier.readFrom() else Modifier)
                     .drawBehind {
                         val y = size.height - 1.5.dp.toPx()
                         drawLine(

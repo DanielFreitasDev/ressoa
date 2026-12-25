@@ -6,11 +6,14 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -27,6 +30,8 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.engine.factory.FilterStyle
 import app.ressoa.engine.factory.Knob
 import app.ressoa.engine.factory.TimbreDesign
+import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -230,6 +235,22 @@ class FactoryTouchTest {
             compose.waitForIdle()
             (0..127).any { glow.lit(it) > 0f }
         }
+    }
+
+    @Test
+    fun `com o leitor de tela, guardar comeca pelo campo do nome e continua pela tecla que guardou`() {
+        compose.activity.turnReaderOn()
+        compose.waitForIdle()
+        fun reading() = compose.onNode(isFocused())
+        compose.onNodeWithText("Salvar").performClick()
+        compose.mainClock.pass(1_000)
+        reading().assert(hasSetTextAction())
+        reading().performTextReplacement("Trovão")
+        compose.onNodeWithText("Salvar").performClick()
+        compose.mainClock.pass(1_000)
+        bench.waitFor("guardado") { state.saved }
+        compose.waitForIdle()
+        reading().assertTextEquals("Salvo")
     }
 
     @Test

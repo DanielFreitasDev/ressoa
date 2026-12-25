@@ -1,5 +1,6 @@
 package app.ressoa.feature.create
 
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -8,15 +9,20 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +34,7 @@ import androidx.compose.ui.test.pressKey
 import app.ressoa.design.RessoaTheme
 import app.ressoa.playback.Layer
 import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import app.ressoa.sound.ui.rememberDeckGlow
 import app.ressoa.theory.Role
 import app.ressoa.theory.Song
@@ -51,7 +58,7 @@ import kotlin.test.assertTrue
 @Config(qualifiers = "pt-rBR-w384dp-h832dp-night-hdpi")
 class CreateUiTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val app = App(seed = 5)
     private val state = app.state
@@ -195,6 +202,36 @@ class CreateUiTest {
         tap("Desfazer")
         wait("desfazer") { app.library.size == 2 }
         node("Foz")
+    }
+
+    /** A peça em que o leitor de tela está. */
+    private fun reading() = compose.onNode(isFocused())
+
+    @Test
+    fun `com o leitor de tela, dar um nome comeca pelo campo e continua pelo titulo`() {
+        compose.activity.turnReaderOn()
+        settle()
+        node("Salvar").performClick()
+        compose.mainClock.pass(150)
+        val field = compose.onNode(hasSetTextAction())
+        field.assertIsNotFocused()
+        settle()
+        field.assertIsFocused()
+        field.performTextReplacement("Beira do rio")
+        tap("Pronto")
+        wait("salvar") { app.library.singleOrNull()?.title == "Beira do rio" }
+        reading().assertTextEquals("Beira do rio")
+    }
+
+    @Test
+    fun `com o leitor de tela, as 4 notas comecam pela primeira, e fechar volta para quem as abriu`() {
+        compose.activity.turnReaderOn()
+        settle()
+        val opener = "Compor a partir de 4 notas suas"
+        tap(opener)
+        reading().assertContentDescriptionContains("Nota 1", substring = true)
+        tap("Fechar")
+        reading().assertContentDescriptionEquals(opener)
     }
 
     @Test

@@ -49,9 +49,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,12 +70,12 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
-import app.ressoa.design.hasChanged
 import app.ressoa.design.isWide
 import app.ressoa.design.machined
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
 import app.ressoa.design.readFrom
+import app.ressoa.design.rememberReadBack
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.OutputRoute
@@ -190,7 +190,7 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?) {
             text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = RessoaType.material.bodyMedium,
             color = if (guarded) m.warning else m.resting,
         )
-        val typed = hasChanged(state.typingReach)
+        val typed = rememberReadBack(state.typingReach)
         // Na proteção, sem saber o grave, a mesma ação já está em uma tecla grande.
         if (!state.typingReach && !state.measuring && !(low == null && state.tab == SpeakerTab.GUARD)) {
             val action = stringResource(if (low == null) R.string.reach_tell else R.string.reach_change)

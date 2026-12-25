@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /**
  * Nome de uma linha, escrito direto na placa sobre um risco. Abre com o teclado e com [initial] marcado: aceitar é um toque, e
@@ -44,7 +45,9 @@ fun PlateField(
     val focus = remember { FocusRequester() }
     val opening = TextRange(minOf(1, initial.length))
     var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial, opening)) }
+    val reader = readerIsOn()
     LaunchedEffect(Unit) {
+        if (reader) delay(KNOWN)
         focus.requestFocus()
         // Em um campo estreito aparece a ponta da seleção que se moveu. Saindo da primeira letra, quem se move é o começo, e é por ele
         // que se reconhece o nome.

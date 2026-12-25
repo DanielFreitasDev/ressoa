@@ -49,6 +49,7 @@ import app.ressoa.design.Fader
 import app.ressoa.design.PlateKey
 import app.ressoa.design.PlateSheet
 import app.ressoa.design.PlateSizes
+import app.ressoa.design.ReadBack
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
@@ -56,6 +57,7 @@ import app.ressoa.design.SnugText
 import app.ressoa.design.StripCell
 import app.ressoa.design.choiceRow
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
 import app.ressoa.design.rememberStripScroll
 import app.ressoa.design.softEdges
 import app.ressoa.design.stripPlace
@@ -80,7 +82,7 @@ private val MARKS_HEIGHT = 56.dp
 private val BREATH = 4.dp
 
 @Composable
-internal fun ComposePanel(state: CreateState, accent: State<Color>, sizes: PlateSizes, onAllStyles: () -> Unit) {
+internal fun ComposePanel(state: CreateState, accent: State<Color>, sizes: PlateSizes, picked: ReadBack, onAllStyles: () -> Unit) {
     val color = { accent.value }
     Column(Modifier.plateScroll().padding(top = BREATH)) {
         val song = state.song
@@ -105,8 +107,8 @@ internal fun ComposePanel(state: CreateState, accent: State<Color>, sizes: Plate
                 stringResource(R.string.duration), clock(state.seconds), color, Modifier.weight(1f),
             )
             PlateKey(
-                stringResource(R.string.four_notes), state::openPicker, Modifier.height(48.dp), stringResource(R.string.four_notes_spoken),
-                RessoaIcons.Notes,
+                stringResource(R.string.four_notes), state::openPicker, Modifier.height(48.dp).readFrom(picked),
+                stringResource(R.string.four_notes_spoken), RessoaIcons.Notes,
             )
         }
     }

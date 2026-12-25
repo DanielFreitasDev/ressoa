@@ -73,13 +73,16 @@ import app.ressoa.design.PlateSizes
 import app.ressoa.design.PlateTabs
 import app.ressoa.design.PlayDisc
 import app.ressoa.design.QuietAction
+import app.ressoa.design.ReadBack
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.readFrom
 import app.ressoa.design.readTogether
+import app.ressoa.design.rememberReadBack
 import app.ressoa.design.rememberTitleSize
 import app.ressoa.design.tabMark
 import app.ressoa.engine.WaveKind
@@ -116,6 +119,8 @@ fun CreateScreen(
     }
     val library by state.library.collectAsStateWithLifecycle()
     val picker = state.picker
+    val named = rememberReadBack(naming != null)
+    val picked = rememberReadBack(picker != null)
     // Um campo, uma gaveta e as quatro notas tomam o foco e o levam embora ao fechar: sem ele, os atalhos do teclado físico não valem.
     val free = naming == null && picker == null && !allStyles && !picking && state.similar == null
     LaunchedEffect(free) { if (free) focus.requestFocus() }
@@ -152,7 +157,7 @@ fun CreateScreen(
                         }
                     }
                 } else {
-                    Title(song?.title.orEmpty(), sizes)
+                    Title(song?.title.orEmpty(), sizes, named)
                 }
                 Column(clear.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                     val saved = library.orEmpty().firstOrNull { it.id == song?.id }
@@ -168,8 +173,8 @@ fun CreateScreen(
                         marks = listOf(null, tabMark(state.heldLayers())),
                     )
                     Panels(
-                        state, glow, sizes, actions, Modifier.weight(1f, fill = false), onPickTimbre = { voice = it; picking = true },
-                        onAllStyles = { allStyles = true },
+                        state, glow, sizes, actions, picked, Modifier.weight(1f, fill = false),
+                        onPickTimbre = { voice = it; picking = true }, onAllStyles = { allStyles = true },
                     )
                     Transport(state, glow, sizes, saved != null, { naming = song?.id }, onEdit)
                 }
@@ -188,8 +193,8 @@ fun CreateScreen(
 
 @Composable
 private fun Panels(
-    state: CreateState, glow: State<Color>, sizes: PlateSizes, actions: SongActions, modifier: Modifier, onPickTimbre: (Layer) -> Unit,
-    onAllStyles: () -> Unit,
+    state: CreateState, glow: State<Color>, sizes: PlateSizes, actions: SongActions, picked: ReadBack, modifier: Modifier,
+    onPickTimbre: (Layer) -> Unit, onAllStyles: () -> Unit,
 ) {
     val marked = state.recipe?.notes?.isNotEmpty() == true
     val layers = state.song?.let { song -> Layer.entries.count { it.isIn(song) } } ?: 0
@@ -214,7 +219,7 @@ private fun Panels(
         label = "aba",
     ) { panel ->
         when (panel) {
-            CreatePanel.COMPOSE -> ComposePanel(state, glow, sizes, onAllStyles)
+            CreatePanel.COMPOSE -> ComposePanel(state, glow, sizes, picked, onAllStyles)
             CreatePanel.LAYERS -> LayersPanel(state, sizes, onPickTimbre)
             CreatePanel.LIBRARY -> LibraryPanel(state, glow, actions)
         }
@@ -223,13 +228,13 @@ private fun Panels(
 
 /** Uma ou duas linhas, encolhendo só se não couber. A areia corre rente às letras. */
 @Composable
-private fun Title(text: String, sizes: PlateSizes) {
+private fun Title(text: String, sizes: PlateSizes, named: ReadBack) {
     val style = RessoaType.material.headlineLarge
     val island = rememberStageIsland()
     val room = sizes.number * if (sizes.short) 0.7f else 1.25f
     Box(Modifier.fillMaxWidth().heightIn(max = room).padding(start = 20.dp, end = 20.dp, bottom = 2.dp), Alignment.BottomStart) {
         Text(
-            text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
+            text, Modifier.fillMaxWidth().stageIsland(island).readFrom(named).semantics { heading() },
             color = Ressoa.material.grain, style = style,
             autoSize = rememberTitleSize(style, room - 2.dp),
             maxLines = if (sizes.short) 1 else 2, overflow = TextOverflow.Ellipsis,

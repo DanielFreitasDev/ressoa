@@ -43,6 +43,8 @@ import app.ressoa.design.PlateKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.readFrom
+import app.ressoa.design.rememberReadBack
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.visual.android.LocalStage
@@ -113,6 +115,7 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
     val saved by state.drawings.collectAsStateWithLifecycle()
     val same = remember(saved, points) { points.toList().let { now -> saved.firstOrNull { it.points == now } } }
     var naming by rememberSaveable { mutableStateOf(false) }
+    val named = rememberReadBack(naming)
     var deleted by remember { mutableStateOf<Drawing?>(null) }
     // Um número livre: salvar com o nome de outra onda a trocaria. A que acabou de ser apagada volta com o nome que tinha.
     val free = (1..saved.size + 1).map { stringResource(R.string.draw_name, it) }.first { name -> saved.none { it.isNamed(name) } }
@@ -148,7 +151,7 @@ private fun BoardKeys(state: FrequencyState, points: FloatArray, onSmooth: () ->
                     PlateKey("", delete, description = stringResource(R.string.draw_delete, same.name), icon = RessoaIcons.Delete)
                 }
                 Spacer(Modifier.weight(1f))
-                PlateKey(stringResource(R.string.draw_done), state::stopDrawing)
+                PlateKey(stringResource(R.string.draw_done), state::stopDrawing, Modifier.readFrom(named))
             }
         }
     }

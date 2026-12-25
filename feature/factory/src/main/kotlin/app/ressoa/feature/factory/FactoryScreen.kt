@@ -75,7 +75,9 @@ import app.ressoa.design.TimbreShape
 import app.ressoa.design.isLow
 import app.ressoa.design.isWide
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
 import app.ressoa.design.rememberPianoState
+import app.ressoa.design.rememberReadBack
 import app.ressoa.design.sideWidth
 import app.ressoa.engine.WaveKind
 import app.ressoa.design.R as DesignR
@@ -222,6 +224,7 @@ private fun NameLine(
     val m = Ressoa.material
     val unnamed = stringResource(R.string.factory_unnamed)
     val name = state.bench.name?.get(Ressoa.english) ?: unnamed
+    val named = rememberReadBack(naming != null)
     Row(modifier.padding(end = if (sign) 8.dp else 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         if (naming != null) {
             val initial = naming.timbre?.name ?: name
@@ -239,13 +242,13 @@ private fun NameLine(
                 name, RessoaType.material.titleLarge, if (state.bench.name == null) m.resting else m.grain,
                 Modifier.weight(1f).semantics { heading() }, smallest = 14.dp,
             )
-            if (state.saved) {
-                QuietAction(
-                    stringResource(R.string.timbre_saved), RessoaIcons.Check, { onNaming(Naming()) }, bare = sign, tint = { m.resting },
-                )
-            } else {
-                QuietAction(stringResource(R.string.timbre_save), RessoaIcons.Save, { onNaming(Naming()) }, bare = sign)
-            }
+            // Uma tecla só: se virasse outra ao guardar, o leitor de tela perderia o lugar.
+            val saved = state.saved
+            QuietAction(
+                stringResource(if (saved) R.string.timbre_saved else R.string.timbre_save),
+                if (saved) RessoaIcons.Check else RessoaIcons.Save, { onNaming(Naming()) }, Modifier.readFrom(named), sign,
+                { if (saved) m.resting else m.grain },
+            )
         }
     }
 }

@@ -4,6 +4,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
@@ -16,11 +17,14 @@ import androidx.compose.ui.test.KeyInjectionScope
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -43,11 +47,12 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.feature.editor.Bench.Companion.ELISE
 import app.ressoa.feature.editor.Bench.Companion.FIRST_LIGHT
+import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import app.ressoa.theory.Drum
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
 import app.ressoa.theory.Timbres
-import androidx.activity.compose.setContent
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -475,6 +480,22 @@ class EditorGesturesTest {
         press("Apagar faixa")
         assertEquals(before.tracks.size, bench.song.tracks.size)
         assertEquals(setOf(0), state.silent)
+    }
+
+    @Test
+    fun `com o leitor de tela, renomear a faixa comeca pelo campo e continua pela tecla de renomear`() {
+        compose.activity.turnReaderOn()
+        start(ELISE)
+        press("Melodia")
+        fun reading() = compose.onNode(isFocused())
+        pressIcon("Renomear")
+        compose.mainClock.pass(1_000)
+        reading().assert(hasSetTextAction())
+        reading().performTextReplacement("Canto")
+        pressIcon("Salvar nome")
+        compose.mainClock.pass(1_000)
+        assertEquals("Canto", state.current?.name)
+        reading().assertContentDescriptionEquals("Renomear")
     }
 
     @Test

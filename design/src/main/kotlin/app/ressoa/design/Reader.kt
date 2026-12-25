@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,19 +118,47 @@ fun Modifier.choiceAt(index: Int): Modifier = semantics { collectionItemInfo = C
  * O leitor de tela continua por esta peça quando ela aparece e está [ready]. Sem isto, quando a peça tocada some da tela, a leitura volta
  * para o alto, e quem usa o app de ouvido precisa achar o caminho de novo.
  */
-fun Modifier.readFrom(ready: Boolean = true): Modifier = composed {
+fun Modifier.readFrom(ready: Boolean = true): Modifier = readFrom(ready) {}
+
+private fun Modifier.readFrom(ready: Boolean, onRead: () -> Unit): Modifier = composed {
     if (!readerIsOn()) return@composed Modifier
     val focus = remember { FocusRequester() }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
-        // O Compose conta ao leitor o que há na tela de décimo em décimo de segundo, e só avisa o foco de uma peça que já contou.
         delay(KNOWN)
         focus.requestFocus()
+        onRead()
     }
     Modifier.focusRequester(focus).focusable()
 }
 
-private const val KNOWN = 300L
+/**
+ * Em quanto tempo o leitor já conhece uma peça nova. O Compose conta a ele o que há na tela de décimo em décimo de segundo, e ele ignora
+ * sem avisar um foco pedido antes disso.
+ */
+internal const val KNOWN = 300L
+
+/** O caminho de volta de um campo, de um teclado ou de uma escolha que ocupou o lugar das outras peças. */
+@Stable
+class ReadBack internal constructor() {
+    internal var due by mutableStateOf(false)
+}
+
+/** Quando o que está [open] se fecha, a leitura volta, uma vez, para a peça marcada com `readFrom` deste caminho. */
+@Composable
+fun rememberReadBack(open: Boolean): ReadBack {
+    val back = remember { ReadBack() }
+    val reader = readerIsOn()
+    val before = remember { booleanArrayOf(open) }
+    LaunchedEffect(open) {
+        if (before[0] && !open) back.due = reader
+        before[0] = open
+    }
+    return back
+}
+
+/** A leitura volta para esta peça pelo caminho [back]. */
+fun Modifier.readFrom(back: ReadBack): Modifier = readFrom(back.due) { back.due = false }
 
 /**
  * Uma caixa invisível por casa de uma grade desenhada de uma vez, para o leitor de tela dizer e tocar cada uma. Ele lê uma fileira de cada

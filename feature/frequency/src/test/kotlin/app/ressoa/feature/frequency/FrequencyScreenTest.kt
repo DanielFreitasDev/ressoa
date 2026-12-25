@@ -19,8 +19,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -43,6 +45,8 @@ import app.ressoa.design.RessoaTheme
 import app.ressoa.design.ThemeChoice
 import app.ressoa.engine.toys.Toys
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
+import app.ressoa.shots.turnReaderOn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
@@ -251,6 +255,19 @@ class FrequencyScreenTest {
         compose.onNodeWithText("Salvar").performClick()
         waitForDrawings(1)
         assertEquals("Serra da vovó", state.drawings.value.single().name)
+    }
+
+    @Test
+    fun `com o leitor de tela, guardar a onda comeca pelo campo do nome e continua por Pronto`() {
+        compose.activity.turnReaderOn()
+        compose.runOnIdle { state.startDrawing() }
+        compose.onNodeWithText("Salvar").performClick()
+        compose.mainClock.pass(1_000)
+        compose.onNode(isFocused()).assert(hasSetTextAction())
+        compose.onNodeWithText("Salvar").performClick()
+        waitForDrawings(1)
+        compose.mainClock.pass(1_000)
+        compose.onNode(isFocused()).assertTextEquals("Pronto")
     }
 
     /** Uma onda quadrada que fica em cima até o ponto [k]. */
