@@ -1,5 +1,6 @@
 package app.ressoa
 
+import android.app.Service
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.view.KeyEvent
@@ -111,6 +112,8 @@ class BoxButtonTest {
         assertTrue(hub.engine.song.position.value.tick < 40_000, "ela segue do ponto, e não do começo nem do fim")
         waitFor("o tempo de o serviço sair, se fosse sair") { hub.engine.song.position.value.tick > 36_000 }
         assertFalse(shadowOf(service).isStoppedBySelf)
+        // Encerrado no meio da música, o Android só o recria, e o widget só se apaga, se o serviço pedir isto a cada chamado.
+        assertEquals(Service.START_STICKY, service.onStartCommand(Intent(app, SoundService::class.java), 0, 2))
     }
 
     /** Ele voltava sem música, e a sessão vazia dele tomava o botão. O widget seguia aceso, como se ainda houvesse som. */
