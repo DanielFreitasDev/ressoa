@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -232,6 +233,11 @@ fun StripCell(
     drawing: @Composable () -> Unit,
 ) {
     val m = Ressoa.material
+    // Por dentro do toque, para trocar o nome escrito e deixar a ação: só somado, o leitor diria os dois.
+    val said = if (spoken == null) Modifier else Modifier.clearAndSetSemantics {
+        contentDescription = spoken
+        text = AnnotatedString(label)
+    }
     Column(
         modifier
             .widthIn(min = width)
@@ -243,20 +249,17 @@ fun StripCell(
                     Role.Button -> Unit
                     else -> this.selected = selected
                 }
-                if (spoken != null) {
-                    contentDescription = spoken
-                    text = AnnotatedString(label)
-                }
             }
             .combinedClickable(
                 remember { MutableInteractionSource() }, indication = null, role = role,
                 onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick,
-            ),
+            )
+            .then(said),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         drawing()
-        val name = Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp).then(if (spoken == null) Modifier else UNREAD)
+        val name = Modifier.padding(top = 4.dp, start = 5.dp, end = 5.dp)
         SnugText(label, RessoaType.tightCuts, if (selected) m.grain else m.resting, name, single = true, smallest = 9.dp, words = words)
     }
 }

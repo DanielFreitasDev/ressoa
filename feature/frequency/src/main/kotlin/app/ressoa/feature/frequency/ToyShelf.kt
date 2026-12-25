@@ -45,7 +45,8 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.StripCell
-import app.ressoa.design.choiceRow
+import app.ressoa.design.choiceAt
+import app.ressoa.design.choiceGrid
 import app.ressoa.design.sideEdges
 import app.ressoa.design.softEdges
 import app.ressoa.engine.toys.Toy
@@ -91,12 +92,12 @@ internal fun ToyStrip(state: FrequencyState, accent: State<Color>, onAll: () -> 
         }
         Divider()
         LazyRow(
-            Modifier.weight(1f).fillMaxHeight().sideEdges(list).choiceRow(group),
+            Modifier.weight(1f).fillMaxHeight().sideEdges(list).choiceGrid(Toys.all.size, group),
             list, PaddingValues(end = 8.dp),
         ) {
             for (shelf in ToyGroup.entries) {
                 if (shelf.ordinal > 0) item(shelf.name, "risco") { Divider() }
-                items(Toys.of(shelf), { it.id }, { "brincadeira" }) { ToyCell(state, it, accent) }
+                items(Toys.of(shelf), { it.id }, { "brincadeira" }) { ToyCell(state, it, accent, Modifier.choiceAt(Toys.all.indexOf(it))) }
             }
         }
     }
