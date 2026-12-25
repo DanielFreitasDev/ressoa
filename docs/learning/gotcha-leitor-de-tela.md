@@ -38,10 +38,11 @@ música, a leitura voltava ao alto do app. As capturas estavam certas, e toda pe
 **Correção:** `clearAndSetSemantics` depois do `clickable`: ele apaga só o que vem depois na cadeia e o que está dentro, e o toque
 continua. Os grupos usam `choiceRow`, `choiceGrid` ou `namedRow`, de `Reader.kt`, e nunca `selectableGroup()` direto; uma linha de texto
 com teclas usa `readTogether`, e as casas de uma grade desenhada usam `ReadGrid`. `readFrom` espera 300 ms para pedir o foco, e
-`rememberReadBack` diz para que peça a leitura volta quando um campo se fecha. As fitas usam `movingPlace`: ele pergunta ao Compose em que
-peça o leitor está, e só troca o lugar escrito quando ele sai dali, quando um gesto dele pula ou quando o som para. Do gesto, vale a
-distância. O que muda com a música não vira estado da peça, e um teclado que segue a melodia fica parado com o leitor ligado. Em uma fila
-que ganha e perde peças, cada uma leva o próprio nome em `key`.
+`rememberReadBack` diz para que peça a leitura volta quando um campo se fecha. Ele fica em quem não sai da tela enquanto o campo está nela,
+e o pedido vale por um segundo: esquecido aceso, ele puxaria a leitura bem depois, na próxima vez que a peça aparecesse. As fitas usam
+`movingPlace`: ele pergunta ao Compose em que peça o leitor está, e só troca o lugar escrito quando ele sai dali, quando um gesto dele pula
+ou quando o som para. Do gesto, vale a distância. O que muda com a música não vira estado da peça, e um teclado que segue a melodia fica
+parado com o leitor ligado. Em uma fila que ganha e perde peças, cada uma leva o próprio nome em `key`.
 
 **Como não repetir:** toda captura de tela confere o que o leitor diria e em que ordem (`readAloud`, em `:shots`), e o teste falha com o
 motivo e o nome da peça. As falas de cada tela ficam em `build/leitura`, uma por linha: leia as da tela que você mudou. O que isso não vê é

@@ -151,8 +151,12 @@ fun rememberReadBack(open: Boolean): ReadBack {
     val reader = readerIsOn()
     val before = remember { booleanArrayOf(open) }
     LaunchedEffect(open) {
-        if (before[0] && !open) back.due = reader
+        val closed = before[0] && !open
         before[0] = open
+        back.due = closed && reader
+        // Sem a peça na tela, o pedido ficaria guardado, e puxaria a leitura bem depois, quando ela aparecesse.
+        delay(1_000)
+        back.due = false
     }
     return back
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -496,6 +497,20 @@ class EditorGesturesTest {
         compose.mainClock.pass(1_000)
         assertEquals("Canto", state.current?.name)
         reading().assertContentDescriptionEquals("Renomear")
+    }
+
+    @Test
+    fun `com o leitor de tela, largar o nome aberto nao puxa a leitura na faixa seguinte`() {
+        compose.activity.turnReaderOn()
+        start(ELISE)
+        press("Melodia")
+        pressIcon("Renomear")
+        compose.mainClock.pass(1_000)
+        pressIcon("Página anterior")
+        compose.mainClock.pass(2_000)
+        compose.onAllNodesWithText("Melodia").onLast().performClick()
+        compose.mainClock.pass(1_000)
+        compose.onNodeWithContentDescription("Renomear").assertIsNotFocused()
     }
 
     @Test

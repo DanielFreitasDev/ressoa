@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -50,8 +51,10 @@ class SpeakerScreenTest {
     private lateinit var scenario: ActivityScenario<ComponentActivity>
 
     @Before
-    fun abre() {
-        connectSpeaker(app, "JBL Flip 7")
+    fun abre() = open("JBL Flip 7")
+
+    private fun open(name: String) {
+        connectSpeaker(app, name)
         rig = SpeakerRig(app)
         rig.state.leave()
         runBlocking { rig.data.speakers.save(Speaker("bt:JBL Go 4", "A da cozinha", shakeHz = 98f)) }
@@ -146,6 +149,31 @@ class SpeakerScreenTest {
         settle()
         settle()
         reading.assert(hasText("A da varanda") and hasClickAction())
+    }
+
+    @Test
+    fun `com o leitor de tela, desligar a protecao leva a pergunta, e a resposta traz de volta`() {
+        app.turnReaderOn()
+        press("Proteção")
+        press("Proteger a caixinha")
+        val reading = compose.onNode(isFocused())
+        reading.assert(hasText("Sem a proteção, um grave forte pode estragar o alto-falante."))
+        press("Deixar ligada")
+        reading.assert(hasText("Proteger a caixinha") and hasClickAction())
+    }
+
+    @Test
+    fun `com o leitor de tela, desistir do numero volta para quem o pediu`() {
+        app.turnReaderOn()
+        fecha()
+        open("Caixa da feira")
+        press("Proteção")
+        press("Dizer o número")
+        val reading = compose.onNode(isFocused())
+        reading.assertContentDescriptionEquals("0 Hz")
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        reading.assert(hasText("Dizer o número") and hasClickAction())
     }
 
     @Test

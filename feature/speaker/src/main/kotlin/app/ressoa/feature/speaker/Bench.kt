@@ -63,6 +63,7 @@ import app.ressoa.design.PlateSizes
 import app.ressoa.design.PlateToggle
 import app.ressoa.design.PlayDisc
 import app.ressoa.design.QuietAction
+import app.ressoa.design.ReadBack
 import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
@@ -92,15 +93,18 @@ internal fun Bench(state: SpeakerState, route: OutputRoute, here: Speaker?, soun
         val bare = !wide && maxHeight < 160.dp + 100.dp * LocalDensity.current.fontScale
         // Com a letra grande, o que não couber nos controles rola: o relevo continua à vista.
         val room = if (wide) Modifier else if (bare) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight * 0.64f)
-        StageFrame(stage = { place -> if (!bare) Relief(state, route, here, sounding, place) }, fitsLow = true) { sizes, _ ->
-            Controls(state, route, here, sounding, sizes, bare, room)
+        // Quem abriu as teclas do número sai da tela enquanto elas estão nela: o caminho de volta fica aqui.
+        val typed = rememberReadBack(state.typingReach)
+        StageFrame(stage = { place -> if (!bare) Relief(state, route, here, sounding, typed, place) }, fitsLow = true) { sizes, _ ->
+            Controls(state, route, here, sounding, sizes, bare, typed, room)
         }
     }
 }
 
 @Composable
 private fun Controls(
-    state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, sizes: PlateSizes, bare: Boolean, modifier: Modifier,
+    state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, sizes: PlateSizes, bare: Boolean, typed: ReadBack,
+    modifier: Modifier,
 ) {
     AnimatedContent(
         if (state.typingReach) null else state.tab, modifier,
@@ -119,10 +123,10 @@ private fun Controls(
         }
         Column(Modifier.fillMaxWidth().then(room), horizontalAlignment = Alignment.CenterHorizontally) {
             // Sem o relevo, a linha que ficava em cima dele vai para junto do que se lê.
-            val reach: @Composable () -> Unit = { if (bare) ReachLine(state, route, here) }
+            val reach: @Composable () -> Unit = { if (bare) ReachLine(state, route, here, typed) }
             when (tab) {
                 SpeakerTab.SHAKE -> ShakeControls(state, here, sounding, sizes, bare, reach)
-                SpeakerTab.GUARD -> GuardControls(state, route, sizes, bare, reach)
+                SpeakerTab.GUARD -> GuardControls(state, route, sizes, bare, typed, reach)
                 null -> ReachPad(state, route, sizes)
                 else -> SpotControls(state, here, sizes, bare, reach)
             }
@@ -133,14 +137,14 @@ private fun Controls(
 // ---- o relevo ----
 
 @Composable
-private fun Relief(state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, modifier: Modifier) {
+private fun Relief(state: SpeakerState, route: OutputRoute, here: Speaker?, sounding: Boolean, typed: ReadBack, modifier: Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val settings by state.settings.collectAsStateWithLifecycle()
     val saved = remember(here?.curve) { here?.curve?.takeIf { it.size == Tremor.POINTS }?.let { c -> FloatArray(c.size) { c[it].level } } }
     val spot = here?.shakeHz?.toDouble()
     val tab = state.tab
     Column(modifier) {
-        ReachLine(state, route, here)
+        ReachLine(state, route, here, typed)
         val lost = tab == SpeakerTab.SPOT && !state.measuring && spot == null && state.curve == null
         Crossfade(lost, Modifier.weight(1f), tween(260), label = "instrução") { lost ->
             if (lost) {
@@ -169,7 +173,7 @@ private fun Relief(state: SpeakerState, route: OutputRoute, here: Speaker?, soun
 
 /** Até onde vai o grave dela e de onde veio esse número. No treme-caixa, avisa se a frequência escolhida sai mais baixa. */
 @Composable
-private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?) {
+private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?, typed: ReadBack) {
     val m = Ressoa.material
     val settings by state.settings.collectAsStateWithLifecycle()
     val guarded = state.tab == SpeakerTab.SHAKE && settings.speakerProtection && state.shakeHz(here) < route.guardHz
@@ -190,7 +194,6 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?) {
             text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = RessoaType.material.bodyMedium,
             color = if (guarded) m.warning else m.resting,
         )
-        val typed = rememberReadBack(state.typingReach)
         // Na proteção, sem saber o grave, a mesma ação já está em uma tecla grande.
         if (!state.typingReach && !state.measuring && !(low == null && state.tab == SpeakerTab.GUARD)) {
             val action = stringResource(if (low == null) R.string.reach_tell else R.string.reach_change)
@@ -370,13 +373,14 @@ private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState, low: Boo
 
 @Composable
 private fun ColumnScope.GuardControls(
-    state: SpeakerState, route: OutputRoute, sizes: PlateSizes, bare: Boolean, reach: @Composable () -> Unit,
+    state: SpeakerState, route: OutputRoute, sizes: PlateSizes, bare: Boolean, typed: ReadBack, reach: @Composable () -> Unit,
 ) {
     val m = Ressoa.material
     val locale = LocalConfiguration.current.locales[0]
     val settings by state.settings.collectAsStateWithLifecycle()
     val on = settings.speakerProtection
     val from = route.guardHz
+    val asked = rememberReadBack(state.askingToUnprotect)
     val ink = animateColorAsState(if (on) m.grain else m.resting, tween(140), label = "número")
     val reading: @Composable ColumnScope.() -> Unit = {
         when {
@@ -397,7 +401,8 @@ private fun ColumnScope.GuardControls(
                 )
                 PlateKey(
                     stringResource(R.string.guard_tell), { state.typingReach = true },
-                    Modifier.padding(bottom = 10.dp).widthIn(min = 220.dp).heightIn(min = 52.dp).align(Alignment.CenterHorizontally),
+                    Modifier.padding(bottom = 10.dp).widthIn(min = 220.dp).heightIn(min = 52.dp).align(Alignment.CenterHorizontally)
+                        .readFrom(typed),
                 )
             }
         }
@@ -407,8 +412,7 @@ private fun ColumnScope.GuardControls(
         if (state.askingToUnprotect) {
             Text(
                 stringResource(R.string.guard_ask),
-                Modifier.padding(horizontal = 20.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                style = RessoaType.material.bodyLarge, color = m.warning,
+                Modifier.padding(horizontal = 20.dp, vertical = 10.dp).readFrom(), style = RessoaType.material.bodyLarge, color = m.warning,
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val each = Modifier.weight(1f).heightIn(min = 52.dp)
@@ -417,7 +421,8 @@ private fun ColumnScope.GuardControls(
             }
         } else {
             PlateToggle(
-                stringResource(R.string.guard_toggle), on, state::setProtection, detail = stringResource(R.string.guard_why), last = true,
+                stringResource(R.string.guard_toggle), on, state::setProtection, Modifier.readFrom(asked),
+                detail = stringResource(R.string.guard_why), last = true,
             )
         }
     }
