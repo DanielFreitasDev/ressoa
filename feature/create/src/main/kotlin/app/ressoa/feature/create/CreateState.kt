@@ -203,6 +203,7 @@ class CreateState(
     /** Escreve uma música nova e já toca. Com [notes], a melodia começa por elas. */
     fun compose(notes: List<Int> = emptyList()) = work(Writing.SONG) {
         val (song, recipe) = write(notes)
+        unlock()
         keep(song, recipe)
         deck.open(song)
     }
@@ -343,6 +344,11 @@ class CreateState(
         remember()
     }
 
+    /** O que estava travado era da música que sai. Fechado sobre outra, o cadeado diria que esta melodia ainda é aquela. */
+    private fun unlock() {
+        locked = emptySet()
+    }
+
     fun setLayer(layer: Layer, on: Boolean) {
         deck.setLayer(layer, on)
         remember()
@@ -442,6 +448,7 @@ class CreateState(
         searching?.cancel()
         hush()
         scope.launch {
+            unlock()
             if (recipe != null) keep(option, recipe)
             deck.open(option)
         }
@@ -490,6 +497,7 @@ class CreateState(
     }
 
     private fun show(song: Song, play: Boolean) {
+        unlock()
         push(song.id)
         deck.open(song, play)
     }

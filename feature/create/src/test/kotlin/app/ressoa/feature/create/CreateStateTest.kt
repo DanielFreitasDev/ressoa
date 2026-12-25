@@ -316,13 +316,15 @@ class CreateStateTest {
         assertEquals(setOf(Layer.DRUMS), app.deck.state.value.silent)
         assertEquals(setOf(Layer.MELODY), state.locked)
 
-        // A bateria calada era daquela música: a próxima nasce inteira, e continua assim depois de reabrir.
+        // A bateria calada e a melodia travada eram daquela música: a próxima nasce inteira e solta, e continua assim depois de reabrir.
         val third = compose("samba")
+        assertTrue(state.locked.isEmpty(), "o cadeado ficou fechado sobre outra melodia")
         waitFor("a mesa no disco") { app.await { preferences.settings.first() }.bench.silent.isEmpty() }
         restart()
         app.enter()
         assertEquals(third.id, app.song.id)
         assertTrue(app.deck.state.value.silent.isEmpty())
+        assertTrue(state.locked.isEmpty())
         state.undo()
         waitFor("a de antes") { state.song?.id == second.id }
         assertFalse(app.deck.playing.value)
