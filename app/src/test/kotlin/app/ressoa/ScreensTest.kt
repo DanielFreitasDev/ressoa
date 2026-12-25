@@ -82,7 +82,8 @@ class ScreensTest {
     private fun settle() = compose.mainClock.pass(700)
 
     /** As telas montadas agora, à vista ou sumindo. */
-    private fun shown() = listOf("A", "B", "C").filter { compose.onAllNodes(hasText("$it ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun shown() =
+        listOf("A", "B", "C").filter { compose.onAllNodes(hasText("$it ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun show(vararg names: String) = compose.runOnUiThread {
         while (stack.size > 1) stack.removeAt(stack.lastIndex)

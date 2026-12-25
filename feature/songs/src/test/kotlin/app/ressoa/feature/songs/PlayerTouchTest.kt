@@ -320,7 +320,10 @@ class PlayerTouchTest {
         assertTrue(at() > 0f, "a ficha voltou ao começo; dá para rolar ${range().maxValue()}")
     }
 
-    /** Os outros testes usam sempre as mesmas poucas músicas. Aqui cada uma do app abre em todas as abas, já com outra roupagem e variada. */
+    /**
+     * Os outros testes usam sempre as mesmas poucas músicas. Aqui cada uma do app abre em todas as abas, já com outra roupagem e
+     * variada.
+     */
     @Test
     fun `toda musica abre em todas as abas do tocador`() {
         openPlayer(PlayerPanel.SKIN)

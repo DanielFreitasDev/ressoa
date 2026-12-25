@@ -126,13 +126,15 @@ class SheetTest {
     fun `com partitura, o ceu encolhe sem ser montado de novo, e fica como se a gaveta sempre estivesse ali`() {
         for (theme in StageTheme.entries) {
             val counter = SendCounter(gl)
-            fun scene(end: Float, see: (StageScene, SoundSource) -> Unit) = StageScene(counter, EffectId.CONSTELLATION, theme).use { scene ->
-                song(TestSongs.calm()).use { song ->
-                    scene.endAt(end)
-                    scene.play(song, 12)
-                    song.act("pause", null)
-                    scene.play(song, 5)
-                    see(scene, song)
+            fun scene(end: Float, see: (StageScene, SoundSource) -> Unit) {
+                StageScene(counter, EffectId.CONSTELLATION, theme).use { scene ->
+                    song(TestSongs.calm()).use { song ->
+                        scene.endAt(end)
+                        scene.play(song, 12)
+                        song.act("pause", null)
+                        scene.play(song, 5)
+                        see(scene, song)
+                    }
                 }
             }
             lateinit var before: List<Float>

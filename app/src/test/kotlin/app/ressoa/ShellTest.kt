@@ -174,7 +174,10 @@ class ShellTest {
         }
     }
 
-    /** A areia fica onde não há nada para ler nem tocar, e nenhuma faixa limpa parte a figura em duas. Em tela baixa pode não haver palco. */
+    /**
+     * A areia fica onde não há nada para ler nem tocar, e nenhuma faixa limpa parte a figura em duas. Em tela baixa pode não haver
+     * palco.
+     */
     private fun checkSand(low: Boolean = false) {
         val dp = app.resources.displayMetrics.density
         val wrong = ArrayList<String>()
@@ -242,7 +245,10 @@ class ShellTest {
         ViewCompat.dispatchApplyWindowInsets(view, insets)
     }
 
-    /** Por um quadro, a figura pulava para o meio da tela e voltava: a área que sumia seguia as barras do Android e se dizia dona do palco. */
+    /**
+     * Por um quadro, a figura pulava para o meio da tela e voltava: a área que sumia seguia as barras do Android e se dizia dona do
+     * palco.
+     */
     @Test
     fun `em tela cheia, a area que some nao toma o palco de volta`() {
         bars(90)
@@ -405,7 +411,8 @@ class ShellTest {
         compose.runOnUiThread { back.dispatchOnBackStarted(BackEventCompat(0f, 900f, 0f, BackEventCompat.EDGE_LEFT)) }
         for (step in 1..4) {
             compose.mainClock.pass(32)
-            compose.runOnUiThread { back.dispatchOnBackProgressed(BackEventCompat(60f * step, 900f, step / 10f, BackEventCompat.EDGE_LEFT)) }
+            val here = BackEventCompat(60f * step, 900f, step / 10f, BackEventCompat.EDGE_LEFT)
+            compose.runOnUiThread { back.dispatchOnBackProgressed(here) }
         }
         compose.mainClock.pass(32)
     }

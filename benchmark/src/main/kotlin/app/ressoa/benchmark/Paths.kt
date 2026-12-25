@@ -59,8 +59,8 @@ fun UiAutomatorTestScope.speakPortuguese() {
 }
 
 /**
- * Toca na peça com esse nome, escrito na tela ou dito pelo leitor de tela. A ferramenta guarda uma cópia da tela e, logo depois de uma troca
- * de aba, pode achar nela uma peça que já saiu: aí joga a cópia fora e procura de novo.
+ * Toca na peça com esse nome, escrito na tela ou dito pelo leitor de tela. A ferramenta guarda uma cópia da tela e, logo depois de
+ * uma troca de aba, pode achar nela uma peça que já saiu: aí joga a cópia fora e procura de novo.
  */
 fun UiAutomatorTestScope.tap(name: String) {
     try {

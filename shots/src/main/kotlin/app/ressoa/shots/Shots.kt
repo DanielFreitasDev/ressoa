@@ -222,7 +222,10 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
             drawn.firstOrNull { it.isLineEllipsized(it.lineCount - 1) }?.layoutInput?.text?.text
         }
 
-    /** O que se toca e a falta de altura espremeu, ou tirou da tela. Uma tecla de 12 dp já passou por aqui, com a palavra inteira dentro. */
+    /**
+     * O que se toca e a falta de altura espremeu, ou tirou da tela. Uma tecla de 12 dp já passou por aqui, com a palavra inteira
+     * dentro.
+     */
     private fun thinKeys(): List<String> {
         // O palco também se toca, e em uma janela pequena quase some de propósito.
         val stage = hasContentDescription(RuntimeEnvironment.getApplication().getString(R.string.stage_area))

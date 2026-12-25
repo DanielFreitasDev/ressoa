@@ -37,7 +37,8 @@ class StarMapTest {
         assertTrue(files.size > 200, "só ${files.size} músicas")
         val largest = files.map { it.nameWithoutExtension to check(it.name, SongCompiler.compile(Song.decode(it.readText())).score) }
             .sortedByDescending { (_, stars) -> stars.from.size }
-        println("os maiores céus: " + largest.take(5).joinToString { (name, stars) -> "$name, ${stars.size} estrelas e ${stars.from.size} fios" })
+        val first = largest.take(5).joinToString { (name, stars) -> "$name, ${stars.size} estrelas e ${stars.from.size} fios" }
+        println("os maiores céus: $first")
     }
 
     /** Um arquivo MIDI traz qualquer coisa, e a melodia dele pode usar todas as teclas. */

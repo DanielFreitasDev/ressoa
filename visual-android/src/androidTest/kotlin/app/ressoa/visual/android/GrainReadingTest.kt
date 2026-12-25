@@ -14,7 +14,8 @@ import kotlin.test.assertEquals
 class GrainReadingTest {
     @Test
     fun everyGrainHasAPlace() = OffscreenStage().use { stage ->
-        val lost = EffectId.entries.filterNot(Effects::isShader).flatMap { id -> GrainSpy.watch(id, stage.gl, 1440, 3120).map { "$id, $it" } }
+        val lost = EffectId.entries.filterNot(Effects::isShader)
+            .flatMap { id -> GrainSpy.watch(id, stage.gl, 1440, 3120).map { "$id, $it" } }
         assertEquals(Gl.NO_ERROR, stage.gl.getError())
         assertEquals(emptyList(), lost)
     }

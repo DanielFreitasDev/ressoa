@@ -230,7 +230,8 @@ class InstrumentsTest {
         }
 
         /** Pede [work] em outra thread e volta com ela parada no arquivo. */
-        fun stuck(work: () -> Unit): Thread = thread { work() }.also { assertTrue(reached.await(20, TimeUnit.SECONDS), "$held não foi pedido") }
+        fun stuck(work: () -> Unit): Thread =
+            thread { work() }.also { assertTrue(reached.await(20, TimeUnit.SECONDS), "$held não foi pedido") }
 
         fun release() = gate.countDown()
     }

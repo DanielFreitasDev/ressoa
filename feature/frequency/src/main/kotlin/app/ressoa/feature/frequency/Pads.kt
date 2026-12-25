@@ -64,7 +64,8 @@ private fun WideKeys(state: FrequencyState, left: Boolean, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val key = Modifier.weight(1f).fillMaxHeight()
         if (left) {
-            StepKey(state, stringResource(R.string.freq_octave_down_short), stringResource(R.string.freq_octave_down), key) { octave(false) }
+            val short = stringResource(R.string.freq_octave_down_short)
+            StepKey(state, short, stringResource(R.string.freq_octave_down), key) { octave(false) }
             StepKey(state, "−10", stringResource(R.string.freq_minus, "10"), key) { step(-10.0) }
         } else {
             StepKey(state, "+10", stringResource(R.string.freq_plus, "10"), key) { step(10.0) }

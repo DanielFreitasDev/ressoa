@@ -312,7 +312,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
                                         create.play(it)
                                         open(areas.indexOf(CreateKey))
                                     },
-                                    onFactory = { push(FactoryKey(container.notes.current.takeIf { it.startsWith(UserTimbre.ID_PREFIX) })) },
+                                    onFactory = {
+                                        push(FactoryKey(container.notes.current.takeIf { it.startsWith(UserTimbre.ID_PREFIX) }))
+                                    },
                                 )
                             }
                         }

@@ -152,8 +152,8 @@ fun TextStyle.upTo(largest: Dp): TextStyle = with(LocalDensity.current) {
 }
 
 /**
- * O tamanho de um título que encolhe até caber em [room] de altura. O ajuste do Compose, com reticências no fim, só olha a largura: em menos
- * altura do que uma linha, o pé das letras ficaria de fora.
+ * O tamanho de um título que encolhe até caber em [room] de altura. O ajuste do Compose, com reticências no fim, só olha a largura:
+ * em menos altura do que uma linha, o pé das letras ficaria de fora.
  */
 @Composable
 fun rememberTitleSize(style: TextStyle, room: Dp, smallest: Dp = 17.dp): TextAutoSize {

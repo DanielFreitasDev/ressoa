@@ -97,8 +97,8 @@ fun Modifier.namedRow(name: String, count: Int): Modifier = semantics {
 }
 
 /**
- * Uma escolha entre [count] peças que ocupam mais de uma fileira. O Compose numera cada peça dentro da fileira dela, e o leitor de tela diria
- * "1 de 12" uma vez em cada uma. Aqui a peça diz o próprio lugar, com [choiceAt].
+ * Uma escolha entre [count] peças que ocupam mais de uma fileira. O Compose numera cada peça dentro da fileira dela, e o leitor de
+ * tela diria "1 de 12" uma vez em cada uma. Aqui a peça diz o próprio lugar, com [choiceAt].
  */
 fun Modifier.choiceGrid(count: Int, name: String? = null): Modifier = semantics {
     together(name)

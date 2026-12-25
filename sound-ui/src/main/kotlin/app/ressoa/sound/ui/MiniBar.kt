@@ -46,8 +46,11 @@ fun MiniBar(
     val playing by deck.playing.collectAsStateWithLifecycle()
     val now by deck.now.collectAsStateWithLifecycle()
     val roomy = !onTop || maxWidth >= 300.dp
-    val place =
-        if (onTop) Modifier.height(ShellSizes.top).padding(start = 12.dp) else Modifier.heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp)
+    val place = if (onTop) {
+        Modifier.height(ShellSizes.top).padding(start = 12.dp)
+    } else {
+        Modifier.heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp)
+    }
     Row(
         Modifier
             .fillMaxWidth()
