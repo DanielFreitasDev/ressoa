@@ -562,3 +562,8 @@ e solta uns grãos da placa. A resposta é pequena de propósito: a nota e o bum
 
 O limite do teste é 0,1% da tela, um quadrado de uns 20 dp. Para o chimbal, pedir mais transformaria oito batidas por compasso em
 agitação sem parar. As músicas do app ficaram como estavam, porque ali cada peça da bateria já tem o seu papel.
+
+## D122. O anel do Teremim passa da beira
+Na primeira e na última nota, o anel do dedo é mais largo do que a sobra até a beira do palco, e saía cortado. As notas poderiam ficar mais
+para dentro, mas cada uma perderia largura, e é ela que faz o dedo acertar. O anel agora passa por cima da folga ao lado do palco. Os
+controles são desenhados depois dele e continuam legíveis.

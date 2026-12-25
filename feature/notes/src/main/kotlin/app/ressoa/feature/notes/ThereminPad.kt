@@ -17,7 +17,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -83,7 +82,8 @@ internal fun ThereminPad(state: NotesState, modifier: Modifier = Modifier) {
     val style = RessoaType.tiny.upTo(16.dp)
     val large = RessoaType.material.titleLarge.upTo(30.dp)
     val flats = state.scale.prefersFlats
-    BoxWithConstraints(modifier.clipToBounds().stageFocus(LocalStage.current).stageTouch()) {
+    // Sem corte: na primeira e na última nota, o anel do dedo passa da beira do palco.
+    BoxWithConstraints(modifier.stageFocus(LocalStage.current).stageTouch()) {
         val span = remember(state.scale, state.thereminTimbre, maxWidth) { Span.of(state.scale, Timbres[state.thereminTimbre], maxWidth) }
         val notes = remember(span, state.scale) { state.scale.notesBetween(span.low.toInt(), span.high.toInt()).filter { it > span.low } }
         // Onde está cada dedo: o x já é o da nota que soa, para o encaixe se ver.

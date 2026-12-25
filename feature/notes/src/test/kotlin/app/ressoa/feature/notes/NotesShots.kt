@@ -91,6 +91,13 @@ class NotesShots {
         shoot("teremim", Look.all + Look.split) { hold(64) }
     }
 
+    /** Na última nota, a poucos pontos da beira, o anel do dedo sai inteiro. */
+    @Test
+    fun `teremim na ponta`() {
+        state.show(NotesTab.THEREMIN)
+        shoot("teremim-ponta", listOf(Look.LANDSCAPE, Look.LANDSCAPE_LIGHT)) { hold(84) }
+    }
+
     @Test
     fun bateria() {
         state.show(NotesTab.DRUMS)
