@@ -11,6 +11,10 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
   interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), app
                            encerrado e reaberto. O outro app é a versão de testes do próprio Ressoa (`:app:installDebug`)
+  trocas                   filma as trocas de tela e procura o quadro em que algo pisca ou pula. Com o som parado, "Reduzir efeitos"
+                           desligado e o computador calmo: ocupado, ele grava poucos quadros
+  copia <apk>              cópia do Android, como quem troca de celular: cria música e timbre, copia, desinstala, instala o APK e
+                           restaura. Apaga o que o app tem guardado. Só em emulador, que deixa ler o banco para comparar
 
 O som é medido na saída virtual `ressoa_teste`, que `tools/emulador.sh` cria. Cada prova sai com erro se algo não passar.
 """
@@ -424,8 +428,132 @@ def interrupcoes(minutos: float = 10.0) -> None:
     confere("nenhuma queda no registro do Android", not quedas())
 
 
+def filma(segundos: int, faz) -> np.ndarray:
+    """Os quadros do palco, pequenos e em cinza, enquanto [faz] mexe no app. O Android só manda um quadro quando algo muda na tela.
+
+    A parte de baixo da tela fica de fora: ali as gavetas deslizam, e uma linha de texto que passa se parece com um lampejo."""
+    largura, altura = 120, 260
+    no_celular = "/sdcard/ressoa_trocas.mp4"
+    camera = subprocess.Popen([ADB, "-s", SERIAL, "shell",
+                               f"screenrecord --size 480x1040 --bit-rate 12000000 --time-limit {segundos} {no_celular}"])
+    time.sleep(1.3)
+    faz()
+    camera.wait()
+    with tempfile.TemporaryDirectory() as pasta:
+        filme = os.path.join(pasta, "trocas.mp4")
+        adb("pull", no_celular, filme)
+        sh(f"rm {no_celular}")
+        cru = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", filme, "-vf", f"scale={largura}:{altura}", "-vsync", "passthrough",
+                              "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(cru, np.uint8).reshape(-1, altura, largura).astype(np.float32)[:, 20:100]
+
+
+def lampejos(filme: np.ndarray) -> list[int]:
+    """Os quadros em que um pedaço do palco muda e, em até três quadros, volta ao que era. Na média do palco inteiro isso some."""
+    lado = 10
+    n, altura, largura = filme.shape
+    luz = filme.reshape(n, altura // lado, lado, largura // lado, lado).mean(axis=(2, 4))
+    achados = set()
+    for dura in (1, 2, 3):
+        for i in range(1, n - dura):
+            mudou = np.minimum(abs(luz[i] - luz[i - 1]), abs(luz[i + dura - 1] - luz[i + dura]))
+            if ((mudou > 12) & (abs(luz[i + dura] - luz[i - 1]) < 4)).sum() >= 6:
+                achados.add(i)
+    return sorted(achados)
+
+
+def maior_salto(filme: np.ndarray) -> float:
+    """De tudo o que muda no palco, a parte que muda no pior quadro."""
+    passos = abs(np.diff(filme, axis=0)).mean(axis=(1, 2))
+    return float(passos.max() / passos.sum())
+
+
+def trocas() -> None:
+    largura, altura = passeio.tela()
+    palco = f"input tap {largura // 2} {int(altura * 0.29)}"
+
+    def olha(nome: str, faz, segundos: int = 5) -> np.ndarray:
+        filme = filma(segundos, faz)
+        piscou = lampejos(filme)
+        confere(f"{nome}, sem piscar", len(filme) > 15 and not piscou, f"{len(filme)} quadros" + (f", pisca em {piscou}" if piscou else ""))
+        return filme
+
+    passeio.area("Frequência")
+    time.sleep(2)
+    for nome, comando in (("a tela cheia abre", f"{palco}; sleep 0.1; {palco}"), ("a tela cheia fecha", "input keyevent 4")):
+        salto = maior_salto(olha(nome, lambda: sh(comando)))
+        confere(f"{nome}, com a figura deslizando", salto < 0.15, f"{salto:.0%} do caminho no pior quadro")
+    for area, peca in (("Frequência", "Ajustes"), ("Frequência", "Efeito: "), ("Frequência", "Notas"), ("Notas", "Timbre: "),
+                       ("Músicas", "Caixinha")):
+        passeio.area(area)
+        time.sleep(1.5)
+        x, y = passeio.acha(peca)
+        olha(f"em {area}, {peca.rstrip(': ')} abre e fecha", lambda: sh(f"input tap {x} {y}; sleep 1.5; input keyevent 4"))
+    passeio.toca("Brincar", pausa=1.0)
+    passeio.toca_se("Começar", pausa=2.0)
+    cantos = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dedos.py"), "2600", "128,128", f"{largura - 128},128"]
+    olha("Brincar fecha", lambda: subprocess.run(cantos, check=True, stdout=subprocess.DEVNULL), segundos=8)
+
+
+def guardado() -> tuple[str, str]:
+    """O que o app tem no disco: o banco em texto e a soma dos ajustes."""
+    sh(f"am force-stop {APP}")
+    time.sleep(1.5)
+    pasta = f"/data/data/{APP}"
+    banco = sh(f"su 0 sqlite3 {pasta}/databases/ressoa.db .dump")
+    return banco, sh(f"su 0 md5sum {pasta}/files/datastore/settings.preferences_pb")[:32]
+
+
+def copia(apk: str) -> None:
+    passeio.limpa()
+    passeio.area("Criar")
+    time.sleep(6)
+    passeio.toca("Salvar", pausa=1.5)
+    passeio.toca_se("Pronto", pausa=1.5)
+    passeio.area("Notas")
+    passeio.toca("Timbre: ", pausa=1.2)
+    passeio.toca("Criar timbre", pausa=2.5)
+    passeio.toca("Inventar", pausa=2.0)
+    passeio.toca("Salvar", pausa=1.5)
+    passeio.toca_se("Pronto", pausa=1.5)
+    passeio.area("Músicas")
+    passeio.aba("Clássicos")
+    passeio.toca("Favorita", pausa=1.0)
+    passeio.area("Frequência")
+    passeio.toca("Ajustes", pausa=1.2)
+    passeio.toca("Escuro", pausa=1.5)
+    banco, ajustes = guardado()
+    linhas = [sum(linha.startswith(f"INSERT INTO {tabela} ") for linha in banco.replace('"', "").splitlines())
+              for tabela in ("songs", "timbres", "catalog_marks")]
+    confere("há uma música, um timbre e uma favorita guardados", linhas == [1, 1, 1] and len(ajustes) == 32, str(linhas))
+
+    # O Android não copia um app encerrado à força. Na vida real ele foi usado e ficou para trás.
+    abre()
+    time.sleep(3)
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(4)
+    usado = re.search(r"^\s*\*\s*(\S+)", sh("bmgr list transports"), re.M)
+    sh("bmgr enable true")
+    sh("bmgr transport com.android.localtransport/.LocalTransport")
+    try:
+        resposta = sh(f"bmgr backupnow {APP}")
+        confere("o Android fez a cópia", f"Package {APP} with result: Success" in resposta)
+        adb("uninstall", APP)
+        confere("desinstalar apaga tudo", not sh(f"su 0 ls -d /data/data/{APP} 2>/dev/null").strip())
+        confere("o APK instala", "Success" in adb("install", apk))
+        sh(f"bmgr restore 1 {APP}")
+        time.sleep(3)
+    finally:
+        if usado:
+            sh(f"bmgr transport {usado.group(1)}")
+    banco_novo, ajustes_novos = guardado()
+    confere("o banco volta idêntico", banco_novo == banco, f"{len(banco)} e {len(banco_novo)} letras")
+    confere("os ajustes voltam idênticos", ajustes_novos == ajustes)
+
+
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
-          "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None)}
+          "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None),
+          "trocas": (trocas, None), "copia": (copia, str)}
 
 
 def main() -> int:
