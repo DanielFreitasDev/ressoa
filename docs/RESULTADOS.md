@@ -352,8 +352,15 @@ atrasados. Sem som, o palco para de desenhar em poucos segundos.
 
 `tools/aparelho.py trocas` filma o palco enquanto as telas abrem e fecham e olha o filme quadro a quadro. Nada pisca ao abrir e fechar a
 tela cheia, os Ajustes, a gaveta de efeitos, as áreas, a gaveta de timbres, a Caixinha e Brincar. Com a tela cheia a figura desliza: o pior
-quadro leva 7% do caminho na ida e 5% na volta. A mesma prova reprova o código de antes, em que ela piscava na ida e, na volta, andava 28%
+quadro leva 9% do caminho na ida e 5% na volta. A mesma prova reprova o código de antes, em que ela piscava na ida e, na volta, andava 28%
 do caminho em um quadro.
+
+Com música, os textos saem da frente como uma cortina, e a cena já está pronta por baixo. `CurtainTest` compara cada quadro com o de um
+palco que já nasceu em tela cheia: nos 12 efeitos e nos dois temas, o pedaço descoberto mostra de 71% a 110% da matéria que teria. Na volta
+passa por trás dos controles no máximo 0,70% dela, e nada 0,4 s depois. Antes, a metade de baixo abria vazia. Os 12 efeitos foram filmados
+no emulador com música, em pé e deitados, em 25/12/2026, e olhados quadro a quadro.
+
+No Automático, a cena troca no drop: em "Subsolo", a onda do Osciloscópio vira a Placa na batida. Com um efeito travado, ela fica.
 
 ### O som de Brincar
 
@@ -376,9 +383,9 @@ A mesma música, "Batuque da noite", saiu do app em cada formato, foi puxada do 
 O vídeo termina mesmo com o app fora da tela: o Android aceita o serviço que segura a exportação (`dumpsys activity services` mostra
 `types=0x00002000`), e o arquivo aparece pronto em `Movies/Ressoa`.
 
-Tocado no gerenciador de arquivos do Android, um `.ressoa` abre no Editor. Em "Enviar", o Android mostra a lista de aplicativos e deixa quem
-a pessoa escolher ler só aquele arquivo. O aplicativo de mensagens do emulador recusa qualquer anexo, até uma imagem que não veio do Ressoa:
-a chegada do arquivo a uma conversa não foi testada.
+Tocado no gerenciador de arquivos do Android, um `.ressoa` abre no Editor. Em "Enviar", nos seis formatos, o Android mostra a lista de
+aplicativos com o nome do arquivo e deixa quem a pessoa escolher ler só ele. O aplicativo de mensagens do emulador recusa qualquer anexo,
+até uma imagem que não veio do Ressoa: a chegada do arquivo a uma conversa não foi testada.
 
 ### Arquivos do celular
 
