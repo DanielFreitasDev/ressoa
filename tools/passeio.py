@@ -126,6 +126,8 @@ def toca_se(texto: str, pausa: float = 0.7) -> bool:
 
 def rola_ate(texto: str, na_altura_de: str | None = None, vezes: int = 8) -> None:
     """Empurra a tela para cima, ou a faixa em que está [na_altura_de] para o lado, até [texto] aparecer inteiro."""
+    if acha(texto, espera=0.0):
+        return
     largura, altura = tela()
     # A faixa anda e a peça que marcava a altura sai da tela: o lugar dela só se procura uma vez.
     faixa = acha(na_altura_de) if na_altura_de else None
