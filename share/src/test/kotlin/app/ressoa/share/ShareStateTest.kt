@@ -120,6 +120,17 @@ class ShareStateTest {
         assertEquals(setOf("Baião da caixinha.m4a", "Baião da caixinha.wav"), files().toSet())
     }
 
+    /** Pela extensão, o Android diz que um M4A é MP3, e há aplicativo que confia nisso. */
+    @Test
+    fun `cada arquivo chega ao outro aplicativo com o tipo dele`() {
+        temporary.mkdirs()
+        val told = ShareFormat.entries.associateWith { format ->
+            val file = File(temporary, "Baião da caixinha.${format.extension}").apply { writeText("") }
+            context.contentResolver.getType(Delivery(context).address(file))
+        }
+        assertEquals(ShareFormat.entries.associateWith { it.mime }, told)
+    }
+
     @Test
     fun `o retrato vai para as imagens no tema escolhido, e o mesmo pedido nao faz copia`() {
         val media = FakeMedia.install()

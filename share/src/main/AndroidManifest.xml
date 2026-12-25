@@ -31,7 +31,7 @@
             android:foregroundServiceType="dataSync|mediaProcessing" />
 
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name=".ReadyFiles"
             android:authorities="${applicationId}.share"
             android:exported="false"
             android:grantUriPermissions="true">
