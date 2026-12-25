@@ -23,9 +23,9 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 | 7 | Três rodadas de revisão visual | feito, com antes e depois (`docs/revisao/README.md`) | |
 | 8 | Conferência independente do pedido | feita: três auditores leram o pedido duas vezes, outro executou as 13 jornadas, e outro leu o código que mudou na 1.0.0. O que acharam foi corrigido | |
 | 9 | Créditos completos | feito: os testes acusam som, partitura ou biblioteca sem crédito (`docs/CREDITOS.md`) | |
-| 10 | Repositório público e README conferido | no ar desde 24/12/2026, e conferido nas três versões 0.9 | abrir a página com o texto da 1.0.0 |
-| 11 | Release publicada e APK testado | feito nas três versões 0.9 | o mesmo com a 1.0.0 |
-| 12 | Relatório final | a fazer | |
+| 10 | Repositório público e README conferido | feito: página e Release abertas em largura de computador e de celular, nos dois temas e nos dois idiomas | |
+| 11 | Release publicada e APK testado | feito: o APK baixado da Release confere com o SHA-256, instala e abre em um emulador zerado do Android 16, e entra por cima da 0.9.2 sem perder nada | |
+| 12 | Relatório final | entregue na conversa | |
 
 ## O que só o celular responde
 
@@ -56,7 +56,7 @@ No Android 14 e no 16 só a prova curta rodou: abrir, tocar, compor, girar, apag
 - [x] 5. Os 12 efeitos. Todos feitos, conferidos por três agentes que não os escreveram e corrigidos.
 - [x] 6. Revisão visual: três rodadas, com antes e depois.
 - [x] 7. Testes da seção 12.
-- [ ] 8. README, GitHub e Release: publicadas a 0.9.0, a 0.9.1 e a 0.9.2.
+- [x] 8. README, GitHub e Release: da 0.9.0 à 1.0.0.
 
 ## Partes
 
