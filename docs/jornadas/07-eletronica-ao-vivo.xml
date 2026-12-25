@@ -10,6 +10,9 @@
        Toque em "Subsolo"
      </action>
      <action>
+       Toque no botão do efeito, no alto, deixe "Automático" ligado e feche a gaveta
+     </action>
+     <action>
        Toque na aba "Ao vivo"
      </action>
      <action>
@@ -19,10 +22,10 @@
        Verifique se o ajuste ficou onde foi solto
      </action>
      <action>
-       Toque em "Repetir" para repetir um pedaço da música e depois solte
+       Toque na tecla "2", que repete dois compassos, e toque nela de novo para a música seguir
      </action>
      <action>
-       Toque em soltar o drop
+       Toque em "Soltar o drop"
      </action>
      <action>
        Verifique se a música pulou para o drop e se a cena do palco mudou

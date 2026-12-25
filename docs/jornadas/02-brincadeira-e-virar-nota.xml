@@ -22,6 +22,9 @@
        Verifique se o nome do bicho aparece na tela
      </action>
      <action>
+       Feche a lista
+     </action>
+     <action>
        Toque em "Virar nota"
      </action>
      <action>

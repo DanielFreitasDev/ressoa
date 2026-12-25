@@ -7,7 +7,7 @@
        Abra o app Ressoa na área Músicas
      </action>
      <action>
-       Toque em "Für Elise"
+       Toque na aba "Clássicos" e em "Für Elise"
      </action>
      <action>
        Verifique se a música toca, se o título aparece grande e se o palco se mexe
@@ -19,10 +19,10 @@
        Verifique se a música continuou do mesmo ponto
      </action>
      <action>
-       Toque na aba "Andamento" e mude a velocidade
+       Toque na aba "Andamento" e mude a velocidade e o tom
      </action>
      <action>
-       Verifique se o valor da velocidade mudou
+       Verifique se os dois valores mudaram
      </action>
      <action>
        Toque na aba "Camadas" e desligue o "Baixo"
@@ -37,7 +37,7 @@
        Verifique se aparecem uma curiosidade, o tom e a fonte das notas
      </action>
      <action>
-       Marque a música como favorita e toque em "Lista"
+       Marque a música como favorita e toque no botão da lista, ao lado do nome
      </action>
      <action>
        Verifique se a lista mostra "Favoritas" e se a música continua tocando na barra de baixo
