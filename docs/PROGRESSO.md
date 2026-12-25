@@ -25,7 +25,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 | 8 | Conferência independente do pedido | os três auditores leram o pedido duas vezes. Os defeitos das partes A e B foram corrigidos | os três achados da parte C e as provas no emulador |
 | 9 | Créditos completos | feito: os testes acusam som, partitura ou biblioteca sem crédito (`docs/CREDITOS.md`) | |
 | 10 | Repositório público e README conferido | no ar desde 24/12/2026. Página e Release abertas em largura de computador e de celular, nos dois temas e nos dois idiomas: as 24 imagens carregam | os resultados finais |
-| 11 | Release publicada e APK testado | feito na 0.9.0: o APK baixado da Release confere com o SHA-256, instala e abre em um emulador zerado | o mesmo com a 1.0.0 |
+| 11 | Release publicada e APK testado | feito na 0.9.0: o APK baixado da Release confere com o SHA-256, instala e abre em um emulador zerado. A 0.9.2 entra por cima da 0.9.1 e a música salva volta idêntica | o mesmo com a 1.0.0 |
 | 12 | Relatório final | a fazer | |
 
 ## O que falta para a 1.0.0
