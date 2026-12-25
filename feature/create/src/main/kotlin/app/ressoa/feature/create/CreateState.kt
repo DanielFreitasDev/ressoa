@@ -203,7 +203,6 @@ class CreateState(
     /** Escreve uma música nova e já toca. Com [notes], a melodia começa por elas. */
     fun compose(notes: List<Int> = emptyList()) = work(Writing.SONG) {
         val (song, recipe) = write(notes)
-        unlock()
         keep(song, recipe)
         deck.open(song)
     }
@@ -227,7 +226,7 @@ class CreateState(
             } ?: return@work
             // Um volume, um timbre ou um cadeado mudou nesse meio-tempo: a escrita recomeça do que a pessoa quer agora.
             val wanted = { deck.state.value.original === base && locked == kept }
-            if (!wanted() || !keep(song, recipe.copy(seed = seed), wanted)) continue
+            if (!wanted() || !keep(song, recipe.copy(seed = seed), again = true, wanted)) continue
             if (base.tracks.any { it.role in roles }) deck.replace(song) else deck.open(song)
             return@work
         }
@@ -275,9 +274,9 @@ class CreateState(
 
     /**
      * Guarda a música e o pedido no disco antes de ela virar a aberta: o app pode morrer a qualquer momento. Se durante a ida ao disco ela
-     * deixou de ser [wanted], desfaz e devolve falso.
+     * deixou de ser [wanted], desfaz e devolve falso. Os cadeados só ficam se ela é a mesma música escrita de novo ([again]).
      */
-    private suspend fun keep(song: Song, recipe: Recipe, wanted: () -> Boolean = { true }): Boolean {
+    private suspend fun keep(song: Song, recipe: Recipe, again: Boolean = false, wanted: () -> Boolean = { true }): Boolean {
         data.songs.autosave(song, SongOrigin.COMPOSED, recipe)
         data.songs.flush()
         if (!wanted()) {
@@ -285,6 +284,7 @@ class CreateState(
             return false
         }
         recipes[song.id] = recipe
+        if (!again) unlock()
         push(song.id)
         return true
     }
@@ -325,6 +325,9 @@ class CreateState(
                     // Durante a leitura, uma música nova pode ter mudado o caminho.
                     if (trail.getOrNull(at + by) != id) continue
                     if (song != null) {
+                        // A versão anterior da mesma música tem a mesma camada travada. Em outra música, a camada é outra.
+                        val left = deck.state.value.original
+                        locked = locked.filterTo(HashSet()) { left?.notesOf(it) == song.notesOf(it) }
                         at += by
                         remember()
                         deck.open(song, deck.playing.value)
@@ -348,6 +351,8 @@ class CreateState(
     private fun unlock() {
         locked = emptySet()
     }
+
+    private fun Song.notesOf(layer: Layer) = tracks.filter { it.role in layer.roles }.map { it.notes }
 
     fun setLayer(layer: Layer, on: Boolean) {
         deck.setLayer(layer, on)
@@ -448,8 +453,7 @@ class CreateState(
         searching?.cancel()
         hush()
         scope.launch {
-            unlock()
-            if (recipe != null) keep(option, recipe)
+            if (recipe != null) keep(option, recipe) else unlock()
             deck.open(option)
         }
     }

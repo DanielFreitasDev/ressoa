@@ -112,6 +112,23 @@ class CreateStateTest {
     }
 
     @Test
+    fun `ao voltar, o cadeado so fica se a camada e a mesma`() {
+        app.enter()
+        val other = app.song
+        val before = compose("samba")
+        state.lock(Layer.MELODY, true)
+        state.recompose()
+        waitFor("refazer") { state.song?.id != before.id }
+        app.ready()
+        state.undo()
+        waitFor("voltar à versão anterior") { state.song?.id == before.id }
+        assertEquals(setOf(Layer.MELODY), state.locked, "é a mesma melodia")
+        state.undo()
+        waitFor("voltar à outra música") { state.song?.id == other.id }
+        assertTrue(state.locked.isEmpty(), "o cadeado ficou fechado sobre outra melodia")
+    }
+
+    @Test
     fun `o volume mexido em qualquer passo da escrita entra na musica nova`() {
         app.enter()
         compose("samba")
@@ -451,10 +468,10 @@ class CreateStateTest {
         app.english = true
         val english = compose()
         assertTrue(Regex("Samba (in|on|at|of|by|down) .*").matches(english.title), english.title)
-        state.lock(Layer.BASS, true)
         state.undo()
         waitFor("voltar") { state.song?.id == portuguese.id }
         app.ready()
+        state.lock(Layer.BASS, true)
         state.recompose()
         waitFor("refazer") { state.song?.id != portuguese.id }
         app.ready()
