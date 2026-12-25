@@ -226,6 +226,26 @@ class StageTest {
         }
     }
 
+    @Test
+    fun `so um corte conta como salto do palco`() {
+        for (reduced in listOf(false, true)) {
+            val glide = Glide()
+            glide.settings.reduced = reduced
+            val space = StageSpace()
+            val change = StageChange()
+            fun jumps(place: String, frames: Int) = List(frames) {
+                glide.follow(place, 2)
+                space.fit(glide.settings, 1440, 3120, bleeds = true)
+                change.read(space)
+                change.jumped
+            }.count { it }
+            glide.aimAt(0f, 285f, 1440f, 1540f)
+            jumps("Frequência", 1)
+            glide.aimAt(0f, 0f, 1440f, 3120f)
+            assertEquals(if (reduced) 1 else 0, jumps("tela cheia", 60), "efeitos reduzidos: $reduced")
+        }
+    }
+
     /** A tela nova chega com o painel dela, mais alto ou mais baixo, enquanto a de antes ainda some. */
     @Test
     fun `de uma tela a outra, o painel vai de uma altura a outra sem se abrir no caminho`() {

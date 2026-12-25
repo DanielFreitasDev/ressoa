@@ -13,6 +13,7 @@ import app.ressoa.visual.lab.StageScene.Companion.WIDTH
 import org.junit.AfterClass
 import org.junit.BeforeClass
 import java.nio.FloatBuffer
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.min
@@ -47,24 +48,53 @@ class SheetTest {
     }
 
     /**
-     * Quando a tela cheia abre, os controles somem. A areia parada enchia o lugar deles de um quadro para o outro. Quem abre a tela cheia é
-     * um toque no palco, e o dedo também não pode atrasar a arrumação: por meio segundo a figura ficava suja.
+     * Quando a tela cheia abre, os controles saem como uma cortina, e a areia parada enchia o lugar deles de um quadro para o outro. A cada
+     * quadro, o palco precisa ter a areia de quem já nasceu daquele tamanho. Ela só pode sobrar um pouco: a linha que se desfiava perto do
+     * texto leva um instante para se juntar. Quem abre a tela cheia é um toque no palco, e o dedo também não pode atrasar a arrumação.
      */
     @Test
-    fun `em silencio, a areia chega aos poucos ao lugar que se abriu`() {
+    fun `em silencio, a areia ja esta no lugar que a cortina mostra`() {
         val opened = floatArrayOf(0f, PANEL + 30f, WIDTH.toFloat(), HEIGHT.toFloat())
         for (theme in StageTheme.entries) StageScene(gl, EffectId.PLATE, theme).use { scene ->
-            scene.endAt(HEIGHT.toFloat())
             assertTrue(matter(scene.wait(3), opened) < 0.001f, "$theme: há areia atrás dos controles")
             scene.tap(FPS / 15)
-            scene.panel(HEIGHT.toFloat())
-            val path = listOf(0f) + List(FPS) { matter(scene.still(1), opened) }
-            val whole = path.last()
-            val most = path.zipWithNext { a, b -> b - a }.max() / whole
-            println("$theme: a areia cobre %.1f%% do lugar, e em um quadro chega no máximo %.0f%% dela".format(whole * 100, most * 100))
-            assertTrue(whole > 0.02f, "$theme: a areia não chegou lá")
-            assertTrue(most < 0.15f, "$theme: a areia chegou de uma vez: ${most * 100}% em um quadro")
-            assertTrue(path[FPS / 2] > whole * 0.95f, "$theme: em meio segundo ainda falta areia")
+            // Na ida, o defeito é a cortina mostrar um lugar vazio. Na volta, é a areia ficar por cima dos controles.
+            for ((change, hole, dirt) in listOf(Triple(scene::fullScreen, 0.004f, 0.025f), Triple(scene::controls, 0.010f, 0.002f))) {
+                /** A areia deste palco e a de um que nasce agora, do mesmo tamanho. */
+                fun next(frames: Int): Pair<Float, Float> {
+                    val here = matter(scene.still(frames), opened)
+                    return here to StageScene(gl, EffectId.PLATE, theme).use { born -> born.copy(scene); matter(born.still(1), opened) }
+                }
+                change()
+                val path = List(FPS / 2) { next(1) }
+                val less = path.maxOf { (here, born) -> born - here }
+                val more = path.maxOf { (here, born) -> here - born }
+                val end = next(FPS / 2).let { (here, born) -> abs(here - born) }
+                val (first, last) = path.first().first to path.last().first
+                println(
+                    "$theme, ${change.name}: a areia cobre de %.1f%% a %.1f%% do lugar. ".format(first * 100, last * 100) +
+                        "Faltam até %.2f%%, sobram até %.2f%%, e no fim %.2f%%".format(less * 100, more * 100, end * 100),
+                )
+                assertTrue(path.maxOf { it.second } > 0.04f, "$theme, ${change.name}: não há areia para comparar")
+                assertTrue(less < hole, "$theme, ${change.name}: falta areia no caminho: $path")
+                assertTrue(more < dirt, "$theme, ${change.name}: sobra areia no caminho: $path")
+                assertTrue(end < 0.003f, "$theme, ${change.name}: em um segundo a areia ainda não está no lugar: $end")
+            }
+        }
+    }
+
+    /** Com "Reduzir efeitos" a tela cheia é um corte. A areia que já estava ficava mais grossa que a nova, e se via onde a tela acabava. */
+    @Test
+    fun `com efeitos reduzidos, a areia troca de uma vez so`() {
+        for (theme in StageTheme.entries) StageScene(gl, EffectId.PLATE, theme, reduced = true).use { scene ->
+            for (change in listOf(scene::fullScreen, scene::controls)) {
+                val before = blocks(scene.wait(1))
+                change()
+                val cut = blocks(scene.still(1))
+                val moved = apart(cut, blocks(scene.wait(2))) / apart(before, cut)
+                println("$theme, ${change.name}: depois do corte a figura ainda muda %.2f%%".format(moved * 100))
+                assertTrue(moved < 0.01f, "$theme, ${change.name}: a areia ainda se arruma depois do corte: ${moved * 100}%")
+            }
         }
     }
 
