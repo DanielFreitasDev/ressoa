@@ -8,10 +8,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.RessoaData
 import app.ressoa.design.Ressoa
@@ -21,6 +24,7 @@ import app.ressoa.shots.Look
 import app.ressoa.shots.Place
 import app.ressoa.shots.Shots
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -101,6 +105,21 @@ class FrequencyShots {
     fun `nome da onda desenhada`() {
         val state = state().apply { startDrawing() }
         shots.take("salvar-onda", act = { onNodeWithText("Salvar").performClick() }) { Screen(state) }
+    }
+
+    /** Salvar com o nome de outra onda troca o desenho dela. A tecla avisa por extenso, mesmo onde "Salvar" é só um ícone. */
+    @Test
+    fun `nome de outra onda desenhada`() {
+        runBlocking { data.drawings.save("Onda 1", List(FrequencyState.DRAWN_POINTS) { if (it < 40) 1f else -1f }) }
+        val state = state().apply { startDrawing() }
+        shots.take("trocar-onda", listOf(Look.LIGHT, Look.BIG_TEXT) + Look.split, act = {
+            waitUntil(5_000) { ShadowLooper.idleMainLooper(); state.drawings.value.isNotEmpty() }
+            runOnIdle { state.draw(List(FrequencyState.DRAWN_POINTS) { if (it < 80) 1f else -1f }) }
+            mainClock.pass(100)
+            onNode(hasText("Salvar") or hasContentDescription("Salvar")).performClick()
+            mainClock.pass(100)
+            onNodeWithText("Onda 2").performTextReplacement("Onda 1")
+        }) { Screen(state) }
     }
 
     @Test

@@ -667,8 +667,8 @@ def copia(apk: str) -> None:
 
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
-          "tema": (tema, int), "ligacao": (ligacao, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None),
-          "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
+          "tema": (tema, int), "ligacao": (ligacao, int), "interrupcoes": (interrupcoes, float),
+          "memoria": (lambda: print(memoria()), None), "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
 
 
 def main() -> int:
