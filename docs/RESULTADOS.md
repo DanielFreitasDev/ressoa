@@ -330,12 +330,15 @@ tem os botões e lê o que o celular lhe conta. `tools/caixinha.py` mede o que c
 | 60, 440 e 1.000 Hz escolhidos na tela | 60,000, 440,000 e 1.000,000 Hz |
 | "Proteger a caixinha", com 60 Hz em uma caixinha que alcança 90 Hz | pico de −9,5 dBFS; sem a proteção, −1,3 |
 | Treme-caixa no ponto dela | 153,40 Hz para 153,4 Hz |
+| "Músicas no ponto dela", com "Für Elise" na roupagem Treme-caixa | abaixo de 104 Hz, onde ela quase não soa, 10 dB a menos; daí a 220 Hz, 4 dB a mais |
+| "Completar o grave", na mesma música | de 104 a 440 Hz, de 1,3 a 2,2 dB a mais |
 | Nome, artista e duração da música | chegam certos |
 | Botão de pausar | vale na hora, e ela fica sabendo em 1,7 a 1,8 s |
 | Botão de tocar: no tocador, em "Junto" e com a tela apagada | retoma em 0,2 s |
 | Rajada da bateria a cada 90,91 ms | de 90,86 a 90,95 ms em 76 batidas |
 | Palmas da Sincronia, uma por segundo | de 999,91 a 1.000,16 ms |
 | Primeira nota depois que a saída de som se fechou | tão forte e tão longa quanto a segunda |
+| Botão de tocar depois de 12 minutos de pausa, com a tela apagada | a música volta, com o serviço de som já encerrado pelo Android |
 | Botão de tocar com o app encerrado pelo Android | a música volta |
 | Ela desliga no meio da música | o app pausa, nada soa no celular, e o botão dela retoma quando ela volta |
 

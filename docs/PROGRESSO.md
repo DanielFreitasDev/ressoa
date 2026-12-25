@@ -87,7 +87,9 @@ tudo junto, e só depois `main` avança até `integra`.
   de ele terminar. `tools/musicas/contorno.py` precisa rodar depois de qualquer mudança em `eletronica.json`.
 - Toque que repete se grava assim: a música em laço, a primeira volta jogada fora menos os últimos 960 quadros, uma volta exata, e mais
   960 quadros misturados em rampa sobre os primeiros 960 do arquivo (`ToneStudio.turn`, nos testes de `:songs`).
-- Brincar: falta testar no emulador a 120 fps, com leitor de tela e com "Reduzir efeitos". Dez dedos de verdade, só no celular.
+- Brincar foi visto no emulador a mais de 110 quadros por segundo, com o leitor de tela e com "Reduzir efeitos". Dez dedos de verdade, só
+  no celular.
+- O que depende de uma caixinha Bluetooth se prova com `tools/caixinha_virtual.py` e `tools/caixinha.py`.
 - Para testar a perda da vez para outro app, instale também a versão de testes, que tem o pacote terminado em `.teste`.
 - Chave que assina o APK: `~/.config/ressoa/assinatura/`, com um LEIA-ME. Ela nunca entra no repositório.
 - Abrir pela primeira vez no emulador, com a máquina ocupada, levou 3,0 s: medir de novo com ela livre e com o Baseline Profile.
