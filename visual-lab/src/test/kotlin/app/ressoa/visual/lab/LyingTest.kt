@@ -23,25 +23,28 @@ class LyingTest {
         val wrong = ArrayList<String>()
         for (id in EffectId.entries) for (theme in StageTheme.entries) StageScene(gl, id, theme, lying = true).use { scene ->
             SongSource(TestSongs.electronic(), SoundBank({ error("$it: as músicas de teste não usam gravações") })).use { song ->
-                var behind = 0f
+                val behind = FloatArray(controls.size)
                 var stage = 0f
                 // No começo a areia ainda está saindo de baixo dos controles.
                 scene.frames(song, 2 * FPS)
-                repeat(12) {
+                repeat(TIMES) {
                     scene.frames(song, FPS / 2)
                     val image = scene.image()
-                    behind = max(behind, controls.maxOf { matter(image, it) })
+                    controls.forEachIndexed { i, it -> behind[i] += matter(image, it) / TIMES }
                     stage = max(stage, matter(image, scene.free))
                 }
-                println("$id $theme: matéria em %.2f%% do palco e em %.3f%% dos controles".format(stage * 100, behind * 100))
-                // Um grão que passa voando dá até 0,15%. O fio de borda a borda dava 0,8% no claro e 1,2% no escuro.
-                if (behind > 0.003f || stage < 0.01f) wrong += "$id $theme: $stage do palco, $behind dos controles"
+                val most = behind.max()
+                println("$id $theme: matéria em %.2f%% do palco e, em média, em %.3f%% dos controles".format(stage * 100, most * 100))
+                // Vale a média. Atrás do nome, que é pequeno, uns grãos que passam voando dão 0,5% em um quadro, conforme o sorteio. O fio
+                // de borda a borda dava 0,8% no claro e 1,2% no escuro, o tempo todo.
+                if (most > 0.001f || stage < 0.01f) wrong += "$id $theme: $stage do palco, $most dos controles"
             }
         }
         assertEquals(emptyList(), wrong)
     }
 
     companion object {
+        private const val TIMES = 12
         private lateinit var context: LabContext
         private lateinit var gl: Gl
 
