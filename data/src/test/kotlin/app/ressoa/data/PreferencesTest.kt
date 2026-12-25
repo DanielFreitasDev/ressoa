@@ -61,6 +61,7 @@ class PreferencesTest {
             bassHarmonics = false,
             bassVibration = false,
             lastArea = AppArea.CREATE,
+            frequencyStand = FrequencyStand("TOYS", "robo", 330.5),
             bench = Bench(listOf("a", "b"), 0, "techno", Mood.SAD, 200, setOf("BASS"), setOf("DRUMS")),
             noteStand = NoteStand("THEREMIN", "violin", 0.9f, "kit-808", 96, 6, tape = "fita"),
             songStand = SongStand("BRAZIL", "asa-branca", 9_600.5, "SHUFFLE", Skin.MUSIC_BOX, 0.75, -3),

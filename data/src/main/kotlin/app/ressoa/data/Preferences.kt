@@ -49,6 +49,16 @@ data class Bench(
     val locked: Set<String> = emptySet(),
 )
 
+/** A área Frequência como a pessoa deixou. As ondas ficam em [Settings.lastTone], porque o widget também as usa. */
+@Serializable
+data class FrequencyStand(
+    /** O nome da aba. */
+    val panel: String = "WAVE",
+    /** Id da brincadeira que estava no lugar das ondas. */
+    val toy: String? = null,
+    val toyHz: Double = 0.0,
+)
+
 /** A área Notas como a pessoa deixou. O timbre e a escala ficam em [Settings], porque outras áreas também usam. */
 @Serializable
 data class NoteStand(
@@ -101,6 +111,7 @@ data class Settings(
     val bassHarmonics: Boolean = true,
     val bassVibration: Boolean = true,
     val lastArea: AppArea = AppArea.FREQUENCY,
+    val frequencyStand: FrequencyStand = FrequencyStand(),
     val bench: Bench = Bench(),
     val noteStand: NoteStand = NoteStand(),
     val songStand: SongStand = SongStand(),
@@ -151,6 +162,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
             bassHarmonics = flag(BASS_HARMONICS, default.bassHarmonics),
             bassVibration = flag(BASS_VIBRATION, default.bassVibration),
             lastArea = enumOrNull<AppArea>(text(LAST_AREA)) ?: default.lastArea,
+            frequencyStand = decode(FREQUENCY_STAND, FrequencyStand.serializer()) ?: default.frequencyStand,
             bench = decode(BENCH, Bench.serializer()) ?: default.bench,
             noteStand = decode(NOTE_STAND, NoteStand.serializer())?.takeIf { it.snap in 0f..1f && it.bpm in 40..240 && it.roll in 1..12 }
                 ?: default.noteStand,
@@ -175,6 +187,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         out[BASS_HARMONICS] = value.bassHarmonics
         out[BASS_VIBRATION] = value.bassVibration
         out[LAST_AREA] = value.lastArea.name
+        out[FREQUENCY_STAND] = json.encodeToString(FrequencyStand.serializer(), value.frequencyStand)
         out[BENCH] = json.encodeToString(Bench.serializer(), value.bench)
         out[NOTE_STAND] = json.encodeToString(NoteStand.serializer(), value.noteStand)
         out[SONG_STAND] = json.encodeToString(SongStand.serializer(), value.songStand)
@@ -204,6 +217,7 @@ class Preferences internal constructor(private val store: DataStore<Stored>) {
         val BASS_HARMONICS = booleanPreferencesKey("bass_harmonics")
         val BASS_VIBRATION = booleanPreferencesKey("bass_vibration")
         val LAST_AREA = stringPreferencesKey("last_area")
+        val FREQUENCY_STAND = stringPreferencesKey("frequency_stand")
         val BENCH = stringPreferencesKey("bench")
         val NOTE_STAND = stringPreferencesKey("note_stand")
         val SONG_STAND = stringPreferencesKey("song_stand")

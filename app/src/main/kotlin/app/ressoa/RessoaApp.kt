@@ -160,8 +160,8 @@ class AppContainer(app: RessoaApp) {
     init {
         val ready = settings.filterNotNull()
         scope.launch {
-            frequency.restore(ready.first().lastTone)
-            stage.update { it.copy(idleHz = frequency.tone.main.hz) }
+            frequency.restore(ready.first())
+            stage.update { it.copy(idleHz = frequency.mainHz) }
         }
         scope.launch { ready.map { it.speakerProtection }.distinctUntilChanged().collect { hub.protection = it } }
         scope.launch { ready.map { it.bassHarmonics }.distinctUntilChanged().collect { hub.bassHarmonics = it } }
@@ -263,7 +263,7 @@ class AppContainer(app: RessoaApp) {
         scope.launch {
             val saved = settings.filterNotNull().first()
             // Com o app acabando de nascer, o som da última vez pode ainda não ter chegado à tela.
-            frequency.restore(saved.lastTone)
+            frequency.restore(saved)
             frequency.recall(saved.favoriteTone?.tone ?: saved.lastTone)
             hub.playTone(true)
             done(hub.tonePlaying.value)

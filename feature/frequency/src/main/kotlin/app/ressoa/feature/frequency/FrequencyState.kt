@@ -9,7 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import app.ressoa.data.Drawing
 import app.ressoa.data.FavoriteTone
+import app.ressoa.data.FrequencyStand
 import app.ressoa.data.RessoaData
+import app.ressoa.data.Settings
 import app.ressoa.engine.Motion
 import app.ressoa.engine.SweepMode
 import app.ressoa.engine.ToneParam
@@ -18,6 +20,7 @@ import app.ressoa.engine.ToneVoice
 import app.ressoa.engine.WaveKind
 import app.ressoa.engine.factory.ToyNote
 import app.ressoa.engine.toys.Toy
+import app.ressoa.engine.toys.Toys
 import app.ressoa.playback.OutputRoute
 import app.ressoa.playback.RouteHint
 import app.ressoa.playback.SoundHub
@@ -92,31 +95,40 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
         swing = Motion.Swing(3f, 7f),
     )
 
-    private var changed = false
-
     /** O som que a pessoa montava quando o widget ou o botão das Configurações rápidas pôs a favorita no lugar dele, ou nulo. */
     var waiting by mutableStateOf<ToneSettings?>(null)
         private set
     private var recalled: ToneSettings? = null
 
+    /** O que vai ao disco. O som é o desta área, e não o do motor: a tela Caixinha toma o motor emprestado para medir. */
+    private val look get() = (waiting ?: tone) to FrequencyStand(panel.name, toy?.id, if (toy == null) 0.0 else toyHz)
+    private var kept = look
+    private var restored = false
+
     init {
-        // O som desta área, e não o do motor: a tela Caixinha toma o motor emprestado para medir.
         @OptIn(FlowPreview::class)
-        scope.launch {
-            snapshotFlow { waiting ?: tone }.drop(1).debounce(800).collect { tone -> data.preferences.update { it.copy(lastTone = tone) } }
-        }
+        scope.launch { snapshotFlow { look }.drop(1).debounce(800).collect { flush() } }
     }
 
-    /** Guarda já o som da tela, sem esperar a mão parar: depois que a pessoa sai, o Android pode encerrar o app sem aviso. */
+    /** Guarda já a tela, sem esperar a mão parar: depois que a pessoa sai, o Android pode encerrar o app sem aviso. */
     fun flush() {
-        if (!changed) return
-        val last = waiting ?: tone
-        scope.launch { data.preferences.update { it.copy(lastTone = last) } }
+        if (look == kept) return
+        kept = look
+        val (last, stand) = look
+        scope.launch { data.preferences.update { it.copy(lastTone = last, frequencyStand = stand) } }
     }
 
-    /** Volta ao som da última vez. Chega do disco um instante depois da tela, então quem já mexeu em algo fica com o que escolheu. */
-    fun restore(last: ToneSettings) {
-        if (!changed) apply(last)
+    /** Volta, uma vez, à tela que ficou no disco. Ele responde um instante depois: quem já mexeu em algo fica com o que escolheu. */
+    fun restore(last: Settings) {
+        if (restored) return
+        restored = true
+        if (look != kept) return
+        apply(last.lastTone)
+        tuned = MotionKind.entries.firstOrNull { tone.motion.has(it) }
+        val stand = last.frequencyStand
+        panel = Panel.entries.firstOrNull { it.name == stand.panel } ?: panel
+        stand.toy?.let { Toys[it] }?.let { put(it, stand.toyHz) }
+        kept = look
     }
 
     /** Troca para um som guardado, como a favorita que o widget pediu. O que estava na tela espera em [waiting]. */
@@ -188,10 +200,14 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     /** Toca [chosen] no lugar das ondas. O segundo toque na mesma para. */
     fun play(chosen: Toy) {
         if (chosen == toy) return toggle()
-        toy = chosen
-        toyHz = chosen.baseHz
-        hub.tone.setToy(chosen)
+        put(chosen, chosen.baseHz)
         play()
+    }
+
+    private fun put(chosen: Toy, hz: Double) {
+        toy = chosen
+        toyHz = hz.coerceIn(chosen.minHz, chosen.maxHz)
+        hub.tone.setToy(chosen, toyHz)
     }
 
     /** Volta às ondas da pessoa, do jeito que estavam. */
@@ -320,7 +336,6 @@ class FrequencyState(private val hub: SoundHub, private val data: RessoaData, pr
     private fun apply(settings: ToneSettings) {
         leaveToy()
         if (settings == tone) return
-        changed = true
         tone = settings
         hub.engine.setTone(settings)
     }
