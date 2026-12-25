@@ -32,6 +32,7 @@ import sys
 import tempfile
 import threading
 import time
+from datetime import datetime, timedelta
 
 import numpy as np
 import soundfile as sf
@@ -274,21 +275,43 @@ def acaso(eventos: int = 100_000) -> None:
     confere("memória até 400 MB", max(pesos, default=0) <= 400, f"até {max(pesos, default=0)} MB")
 
 
+def segundos_de_som() -> dict[datetime, float]:
+    """Os últimos minutos de som que o Android misturou, em dBFS por segundo. A ponte de som do emulador às vezes para depois de meia hora,
+    e o computador grava silêncio com o app tocando: aqui se mede antes dela."""
+    historia: dict[datetime, float] = {}
+    for trecho in re.findall(r"history \(resolution: 1000\.0 ms\):\n((?: +\d\d-\d\d .*\n)+)", sh("dumpsys media.audio_flinger")):
+        for hora, valores in re.findall(r"(\d\d-\d\d \d\d:\d\d:\d\d)\.\d+:(.*)", trecho):
+            comeco = datetime.strptime(f"2000-{hora}", "%Y-%m-%d %H:%M:%S")
+            # Cada vez em que a saída soou vem entre colchetes, com a energia somada no fim.
+            niveis = re.findall(r"-inf|-?\d+\.\d+", re.sub(r"\] *sum.*", "", valores))
+            historia |= {comeco + timedelta(seconds=i): float(v) for i, v in enumerate(niveis)}
+    return historia
+
+
 def toca(minutos: int = 120) -> None:
     """A música já deve estar tocando, em laço."""
     adb("logcat", "-b", "all", "-c")
     confere("há música tocando", tocando())
     pid = processo()
-    linhas, mudos = [], 0
+    antes = max(segundos_de_som(), default=datetime.min)
+    linhas, som = [], {}
+    comeco = time.monotonic()
     for minuto in range(minutos + 1):
-        som, m = volume(2.0), memoria()
-        mudos += som < -70
+        som |= {quando: v for quando, v in segundos_de_som().items() if quando > antes}
+        m = memoria()
         linhas.append(m)
         if minuto % 10 == 0:
-            print(f"  {minuto:3d} min: som {som:.1f} dBFS, memória {m}, {sessao()[0]}", flush=True)
+            print(f"  {minuto:3d} min: {len(som)} segundos de som, memória {m}, {sessao()[0]}", flush=True)
         if minuto < minutos:
-            time.sleep(max(0.0, 60 - 2.8))
-    confere("o som não parou nenhuma vez", mudos == 0, f"{mudos} medidas mudas")
+            time.sleep(max(0.0, comeco + 60 * (minuto + 1) - time.monotonic()))
+    mudos, seguidos = sum(v < -60 for v in som.values()), 0
+    vez = 0
+    for quando in sorted(som):
+        vez = vez + 1 if som[quando] < -60 else 0
+        seguidos = max(seguidos, vez)
+    confere("o Android contou o som de ponta a ponta", len(som) >= 0.97 * 60 * minutos, f"{len(som)} segundos")
+    # Entre o fim da música e a volta ao começo há um respiro.
+    confere("o som não parou nenhuma vez", bool(som) and seguidos <= 3, f"{mudos} segundos em silêncio, até {seguidos} seguidos")
     confere("é o mesmo processo do começo ao fim", processo() == pid)
     confere("nenhuma queda no registro do Android", not quedas())
     fecha_saida()
@@ -596,14 +619,23 @@ def filma(segundos: int, faz) -> np.ndarray:
 
 
 def lampejos(filme: np.ndarray) -> list[int]:
-    """Os quadros em que um pedaço do palco muda e, em até três quadros, volta ao que era. Na média do palco inteiro isso some."""
+    """Os quadros em que um pedaço do palco muda e, em até três quadros, volta ao que era. Na média do palco inteiro isso some.
+
+    Só conta o brilho que não havia ali por perto: quando as Cordas sobem com uma gaveta, uma linha sai de um ponto e a seguinte chega nele."""
     lado = 10
     n, altura, largura = filme.shape
     luz = filme.reshape(n, altura // lado, lado, largura // lado, lado).mean(axis=(2, 4))
+    perto = [np.pad(luz, ((0, 0), (1, 1), (1, 1)), mode="edge")[:, y:y + luz.shape[1], x:x + luz.shape[2]] for y in range(3) for x in range(3)]
+    menor, maior = np.min(perto, axis=0), np.max(perto, axis=0)
+
+    def novo(i: int, antes: int) -> np.ndarray:
+        """Quanto a luz do quadro [i] sai do que havia em volta no quadro [antes]."""
+        return np.maximum(np.maximum(luz[i] - maior[antes], menor[antes] - luz[i]), 0)
+
     achados = set()
     for dura in (1, 2, 3):
         for i in range(1, n - dura):
-            mudou = np.minimum(abs(luz[i] - luz[i - 1]), abs(luz[i + dura - 1] - luz[i + dura]))
+            mudou = np.minimum(novo(i, i - 1), novo(i + dura - 1, i + dura))
             if ((mudou > 12) & (abs(luz[i + dura] - luz[i - 1]) < 4)).sum() >= 6:
                 achados.add(i)
     return sorted(achados)
