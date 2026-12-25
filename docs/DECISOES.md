@@ -530,3 +530,22 @@ justamente o vazio que a cortina esconde.
 O que está solto some debaixo do texto que chega: os grãos no ar das Dunas, a poeira do Osciloscópio e os respingos do Rio. As Cordas
 acompanham o lado comprido da área livre e giram um quarto de volta até ele. Trocando de lado em um quadro, elas pareciam outro desenho.
 Com "Reduzir efeitos" não há cortina nem giro: tudo troca de uma vez, como no D116.
+
+## D118. Sem fio, a saída de som fecha logo depois da pausa
+Enquanto um app mantém a saída de som aberta, mesmo em silêncio, o Android diz à caixinha Bluetooth que a música toca. O botão dela pede
+então outra pausa, e a música não volta. O app segurava a saída aberta por dois segundos e meio depois de qualquer som, e sem prazo nas
+telas de tocar com o dedo, para a nota seguinte não atrasar.
+
+Na caixinha, a pausa agora fecha a saída assim que o motor se cala, e para isso a sala e o eco da música somem em meio segundo. As telas de
+tocar a seguram por meio minuto de silêncio. Com o som no celular ou em um fone com fio nada mudou.
+
+O que foi descartado: entender uma segunda pausa como "tocar", porque um fone que sai da orelha manda pausa; dizer ao Android que o som é
+de jogo, o que muda o volume e o trato com os outros apps; e nunca deixar a saída pronta nessas telas, porque a primeira nota se atrasaria.
+
+## D119. Quem marca ritmo pede a nota com hora
+A saída busca som em pedaços, de 18 em 18 ms em uma caixinha Bluetooth, e um pedido de nota só valia no pedaço seguinte. A rajada da
+bateria e as palmas da Sincronia andavam pelo relógio da tela e saíam mancando. Agora a nota pode levar a amostra exata em que deve soar. A
+tela continua decidindo o que bate, 0,3 s antes, e o motor cuida de quando.
+
+Fazer a rajada inteira no motor daria a mesma precisão, mas o acento, o andamento que muda no meio e a contagem da gravação teriam de
+existir nos dois lugares. O que o dedo toca segue saindo o mais cedo possível: ali o que importa é não atrasar.

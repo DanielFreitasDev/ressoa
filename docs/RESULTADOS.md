@@ -44,7 +44,7 @@ muda no aparelho é só a saída de som dele.
 
 ### Frequência, pureza e limpeza
 
-`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 24/12/2026, 141 testes, nenhuma falha.
+`tools/motor.sh` gera o som pelo motor e mede por transformada de Fourier com ajuste de fase. 25/12/2026, 147 testes, nenhuma falha.
 
 | Seno pedido | Medido em 10 s | Distorção mais ruído a −6 dBFS |
 |---|---|---|
@@ -117,7 +117,7 @@ ao lado do custo em notas de seno puro medidas na mesma execução, que não mud
 
 ### Erros de memória no motor
 
-Os 141 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 24/12/2026. Nenhum achou nada:
+Os 147 testes do motor também rodaram com quem procura defeitos que não aparecem no som, em 25/12/2026. Nenhum achou nada:
 
 | Ferramenta | O que procura |
 |---|---|
@@ -320,6 +320,28 @@ da Für Elise são meio segundo em que a gravação, e não o app, pulou um peda
 O emulador corta o próprio som: quando se atrasa, enfia 34 amostras de chiado a cada quatro blocos. As ferramentas reconhecem esses pedaços
 e os tiram. O som do app continua depois deles no ponto exato em que parou, e o registro dele não anota falha nenhuma.
 
+### Uma caixinha Bluetooth de mentira
+
+`tools/caixinha_virtual.py` entra no rádio simulado do emulador como uma JBL Go 4. Ela recebe o som pelo caminho que uma de verdade usaria,
+tem os botões e lê o que o celular lhe conta. `tools/caixinha.py` mede o que chega a ela, em 25/12/2026:
+
+| Prova | Resultado |
+|---|---|
+| 60, 440 e 1.000 Hz escolhidos na tela | 60,000, 440,000 e 1.000,000 Hz |
+| "Proteger a caixinha", com 60 Hz em uma caixinha que alcança 90 Hz | pico de −9,5 dBFS; sem a proteção, −1,3 |
+| Treme-caixa no ponto dela | 153,40 Hz para 153,4 Hz |
+| Nome, artista e duração da música | chegam certos |
+| Botão de pausar | vale na hora, e ela fica sabendo em 1,7 a 1,8 s |
+| Botão de tocar: no tocador, em "Junto" e com a tela apagada | retoma em 0,2 s |
+| Rajada da bateria a cada 90,91 ms | de 90,86 a 90,95 ms em 76 batidas |
+| Palmas da Sincronia, uma por segundo | de 999,91 a 1.000,16 ms |
+| Primeira nota depois que a saída de som se fechou | tão forte e tão longa quanto a segunda |
+| Botão de tocar com o app encerrado pelo Android | a música volta |
+| Ela desliga no meio da música | o app pausa, nada soa no celular, e o botão dela retoma quando ela volta |
+
+A busca do ponto roda inteira, mas quem sente o tremor é o acelerômetro, que o emulador não tem: aqui ela termina dizendo que quase não
+sentiu. O ponto acima foi marcado à mão, em "É aqui!".
+
 ### Troca de tema com som
 
 `tools/aparelho.py tema` troca o tema do celular seis vezes em nove segundos, com o seno de 60 Hz soando. A gravação saiu inteira, sem
@@ -432,7 +454,8 @@ leitura segue a ordem em que se vê. A captura falha com o nome da peça. As fal
 
 No emulador, com o TalkBack 17 ligado e só os gestos dele, em 24/12/2026: o número, o teclado de algarismos, as brincadeiras e a roda de
 Frequência; o teclado, a bateria e a gravação de Notas; a Fábrica; Criar e o Editor; uma música do começo ao fim, com a fita do tempo; os 12
-efeitos. Dá para tocar, gravar e voltar sem olhar a tela.
+efeitos. Em 25/12/2026, também as cinco abas da Caixinha com uma ligada, a Grade e o Teremim. Dá para tocar, gravar, compor, dar um nome,
+salvar e voltar sem olhar a tela.
 
 ### Efeito recusado pelo chip de vídeo
 

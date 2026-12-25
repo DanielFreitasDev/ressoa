@@ -43,6 +43,9 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [A primeira nota depois do silêncio saía mais fraca](docs/learning/bug-primeira-nota-fraca.md): compare a primeira vez com a segunda.
 - [Na troca de tela, a figura pulava por um quadro](docs/learning/bug-figura-que-pula-na-troca.md): foto não mostra; filme e procure o quadro.
 - [Com música, a tela cheia abria vazia embaixo](docs/learning/bug-tela-cheia-vazia-embaixo.md): compare com um palco que nasceu assim.
+- [A caixinha achava que a música tocava, e o botão dela não a trazia de volta](docs/learning/bug-caixinha-acha-que-toca.md): pergunte à caixinha, e não só ao celular.
+- [No fim do tempo de dormir, um resto da música voltava](docs/learning/bug-sono-devolve-o-eco.md): espere o som acabar, e não um tempo fixo.
+- [A rajada da bateria e as palmas saíam tortas](docs/learning/bug-rajada-em-degraus.md): o que tem ritmo leva hora marcada.
 
 ## Som e música
 
@@ -70,6 +73,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [O build-logic não herda o gradle.properties da raiz](docs/learning/gotcha-build-incluido-propriedades.md): ele abria um segundo compilador de 1 GB.
 - [music21 trava em `stripTies()` com muitas ligaduras de expressão](docs/learning/gotcha-music21-ligaduras.md): some as notas ligadas com código próprio.
 - [O emulador do Android 17 não liga sem dois recursos, e corta o som que se grava dele](docs/learning/gotcha-emulador-android-17.md): use `tools/emulador.sh`.
+- [O emulador aceita uma caixinha Bluetooth de mentira](docs/learning/gotcha-caixinha-virtual.md): use `tools/caixinha.py`.
 
 ## Testes
 

@@ -482,7 +482,7 @@ rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não est
 | Músicas compostas pelo app | 200 dentro das regras | 3.762 em 48 estilos, nenhuma fora |
 | Clarões por segundo | até 3 | até 2, no efeito mais agitado |
 | Toques ao acaso | 100 mil sem fechar | 100 mil no emulador: nenhuma queda, nenhum travamento |
-| Testes automáticos | todos passam | 1.204 em Kotlin e 139 em C++ |
+| Testes automáticos | todos passam | 1.204 em Kotlin e 147 em C++ |
 
 Falta medir, e é o que separa esta versão da 1.0.0: fluidez, tempo de abertura e memória; duas horas tocando sem parar; ligação no meio da
 música; e a Caixinha com uma caixa de som de verdade.

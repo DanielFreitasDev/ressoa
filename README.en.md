@@ -483,7 +483,7 @@ the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That 
 | Songs composed by the app | 200 within the rules | 3,762 in 48 styles, none outside |
 | Flashes per second | up to 3 | up to 2, in the busiest effect |
 | Random touches | 100,000 without closing | 100,000 on the emulator: no crash, no freeze |
-| Automated tests | all pass | 1,204 in Kotlin and 139 in C++ |
+| Automated tests | all pass | 1,204 in Kotlin and 147 in C++ |
 
 Still to be measured, and what separates this version from 1.0.0: smoothness, opening time and memory; two hours playing non-stop; a phone
 call in the middle of a song; and the Speaker area with a real speaker.

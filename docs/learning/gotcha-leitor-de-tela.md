@@ -28,6 +28,8 @@ música, a leitura voltava ao alto do app. As capturas estavam certas, e toda pe
 - **Foco pedido cedo.** O Compose conta ao leitor o que há na tela de décimo em décimo de segundo. Um foco pedido antes disso é de uma peça
   que o leitor ainda não conhece, e ele o ignora sem avisar.
 - **Peça que some com o leitor nela.** Fechar um campo ou um teclado leva a peça embora, e a leitura recomeça do alto da tela.
+- **Peça que muda de lugar.** O Compose reconhece as peças de uma fila pela ordem delas. Quando uma entra no começo, todas as outras viram
+  peças novas: marcar a primeira favorita fazia surgir uma aba, e a leitura largava a estrela da música e ia para as abas.
 - **Peça que muda sozinha.** O TalkBack diz de novo o nome e o estado da peça em que está a cada mudança: a tecla do piano que acendia com
   a música dizia "soando" a cada nota. Com o estado vazio, ele lê o número cru da faixa do controle.
 - **Passo contado do lugar lido.** O gesto de ajustar soma um vigésimo ao valor que a peça tinha quando foi lida. Em uma fita que anda, ele
@@ -38,7 +40,8 @@ continua. Os grupos usam `choiceRow`, `choiceGrid` ou `namedRow`, de `Reader.kt`
 com teclas usa `readTogether`, e as casas de uma grade desenhada usam `ReadGrid`. `readFrom` espera 300 ms para pedir o foco, e
 `rememberReadBack` diz para que peça a leitura volta quando um campo se fecha. As fitas usam `movingPlace`: ele pergunta ao Compose em que
 peça o leitor está, e só troca o lugar escrito quando ele sai dali, quando um gesto dele pula ou quando o som para. Do gesto, vale a
-distância. O que muda com a música não vira estado da peça, e um teclado que segue a melodia fica parado com o leitor ligado.
+distância. O que muda com a música não vira estado da peça, e um teclado que segue a melodia fica parado com o leitor ligado. Em uma fila
+que ganha e perde peças, cada uma leva o próprio nome em `key`.
 
 **Como não repetir:** toda captura de tela confere o que o leitor diria e em que ordem (`readAloud`, em `:shots`), e o teste falha com o
 motivo e o nome da peça. As falas de cada tela ficam em `build/leitura`, uma por linha: leia as da tela que você mudou. O que isso não vê é
