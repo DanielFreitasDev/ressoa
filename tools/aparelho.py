@@ -9,6 +9,7 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
   toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
   tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
+  ligacao [vezes]          uma ligação no meio da música (padrão: 5 vezes)
   interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), o botão
                            da caixinha depois de uma pausa desse tamanho e com o app encerrado, e app reaberto. O outro app é a
                            versão de testes do próprio Ressoa (`:app:installDebug`)
@@ -42,6 +43,7 @@ APP = "io.github.danielfreitasdev.ressoa"
 OUTRO = f"{APP}.teste"
 TELA = f"{APP}/app.ressoa.MainActivity"
 SERIAL = os.environ.get("SERIAL", "emulator-5590")
+NUMERO = "5585999990000"
 ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/Sdk")), "platform-tools/adb")
 
 AREAS = ("Frequência", "Notas", "Criar", "Músicas")
@@ -323,18 +325,35 @@ def tema(vezes: int = 6) -> None:
     fecha_saida(sem_falhas=True)
 
 
-def ligacao() -> None:
-    adb("emu", "gsm", "call", "5585999990000")
-    # Com o computador cheio, o telefone do emulador leva vários segundos para começar a tocar.
-    if not espera(lambda: "mCallState=1" in sh("dumpsys telephony.registry"), 30):
-        return confere("o telefone toca", False)
-    confere("a ligação para a música", espera(lambda: not tocando(), 5), sessao()[0])
-    time.sleep(2)
-    adb("emu", "gsm", "cancel", "5585999990000")
-    confere("a música volta quando a ligação acaba", espera(tocando, 12), sessao()[0])
-    time.sleep(1.5)
-    som = volume()
-    confere("e o som volta junto", som > -60, f"{som:.1f} dBFS")
+def ligacao(vezes: int = 5) -> None:
+    """Cada ligação cala a música, e o fim dela a traz de volta do mesmo ponto, sem ninguém tocar em nada."""
+    sh("cmd audio set-ringer-mode NORMAL")
+    campainha = re.search(r"-> (\d+)", sh("cmd audio get-stream-volume 2"))
+    # Baixa, a campainha fica bem abaixo da música, e a gravação mostra se ela parou. Calada, o Android nem tiraria o som do app.
+    sh("cmd audio set-volume 2 1")
+    paradas, voltas, pontos = [], [], []
+    try:
+        for _ in range(vezes):
+            musica = volume(1.5)
+            adb("emu", "gsm", "call", NUMERO)
+            # Com o computador cheio, o telefone do emulador leva vários segundos para começar a tocar.
+            if not espera(lambda: "mCallState=1" in sh("dumpsys telephony.registry"), 30, 0.2):
+                return confere("o telefone toca", False)
+            paradas.append(espera(lambda: volume(0.6) < musica - 20, 8, 0.1))
+            ponto = sessao()[1]
+            time.sleep(2)
+            paradas[-1] = paradas[-1] and volume(1.0) < musica - 20 and sessao()[1] == ponto
+            adb("emu", "gsm", "cancel", NUMERO)
+            voltas.append(espera(tocando, 12) and espera(lambda: volume(0.6) > musica - 12, 5, 0.1))
+            pontos.append(sessao()[1] - ponto)
+            time.sleep(3)
+    finally:
+        adb("emu", "gsm", "cancel", NUMERO)
+        if campainha:
+            sh(f"cmd audio set-volume 2 {campainha[1]}")
+    confere("a ligação cala a música", all(paradas), f"{sum(paradas)} de {vezes}")
+    confere("o som volta sozinho quando ela acaba", all(voltas), f"{sum(voltas)} de {vezes}")
+    confere("do ponto em que parou", all(0 <= p < 8 for p in pontos), ", ".join(f"{p:.1f} s" for p in pontos))
 
 
 def toque(texto: str) -> bool:
@@ -648,7 +667,7 @@ def copia(apk: str) -> None:
 
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
-          "tema": (tema, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None),
+          "tema": (tema, int), "ligacao": (ligacao, int), "interrupcoes": (interrupcoes, float), "memoria": (lambda: print(memoria()), None),
           "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
 
 
