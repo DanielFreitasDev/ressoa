@@ -40,6 +40,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 - [Trocar de timbre depressa travava o app](docs/learning/bug-tela-espera-as-gravacoes.md): não leia arquivo com uma trava que a tela usa.
 - [O "voltar" ia para a tela de baixo](docs/learning/bug-voltar-da-tela-de-baixo.md): repita o gesto em cada quadro da troca.
 - [A primeira nota depois do silêncio saía mais fraca](docs/learning/bug-primeira-nota-fraca.md): compare a primeira vez com a segunda.
+- [Na troca de tela, a figura pulava por um quadro](docs/learning/bug-figura-que-pula-na-troca.md): foto não mostra; filme e procure o quadro.
 
 ## Som e música
 
