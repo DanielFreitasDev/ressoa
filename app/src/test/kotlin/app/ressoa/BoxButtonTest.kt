@@ -1,6 +1,6 @@
 package app.ressoa
 
-import android.app.Service
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
@@ -19,6 +19,7 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -112,10 +113,16 @@ class BoxButtonTest {
         assertFalse(shadowOf(service).isStoppedBySelf)
     }
 
-    /** Recriado pelo Android, ele voltava sem música, e a sessão vazia dele tomava o botão. */
+    /** Ele voltava sem música, e a sessão vazia dele tomava o botão. O widget seguia aceso, como se ainda houvesse som. */
     @Test
-    fun `encerrado durante a pausa, o servico nao volta sozinho`() {
-        assertEquals(Service.START_NOT_STICKY, assertNotNull(press()).onStartCommand(Intent(), 0, 2))
+    fun `recriado pelo Android, o servico redesenha o widget e sai`() {
+        val widget = shadowOf(AppWidgetManager.getInstance(app)).createWidget(FavoriteWidget::class.java, R.layout.widget_favorite)
+        shadowOf(app).clearBroadcastIntents()
+        val recreated = Robolectric.buildService(SoundService::class.java).also { service = it }.create().get()
+        recreated.onStartCommand(null, 0, 1)
+        assertTrue(shadowOf(recreated).isStoppedBySelf)
+        val redraw = assertNotNull(shadowOf(app).broadcastIntents.firstOrNull { it.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE })
+        assertContentEquals(intArrayOf(widget), redraw.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS))
     }
 
     @Test

@@ -13,10 +13,12 @@ pessoa abrir o app. Com o app fechado por ela, o mesmo botão funcionava.
 Ele nascia sem música, mas com uma sessão. O botão vai para a sessão que existir, e só na falta dela chega ao `BoxButtonReceiver`, que sabe
 buscar a última música no disco.
 
-**Correção:** `SoundService.onStartCommand` responde `START_NOT_STICKY`. O serviço só nasce por um pedido, e o botão encontra o receptor.
+**Correção:** recriado, o serviço recebe um `onStartCommand` sem `Intent`. Ele redesenha o widget e sai, e o botão encontra o receptor.
+Responder `START_NOT_STICKY` também soltava o botão, mas deixava o widget aceso, dizendo "parar" sem som nenhum: ninguém mais nascia para
+corrigi-lo.
 
 **Como não repetir:** prove cada controle de fora do app em três estados: aberto, fechado pela pessoa e encerrado pelo Android no meio de
 uma pausa. O último se faz com `kill -9`, porque `am force-stop` também cancela o que o Android recriaria.
 
-**Evidência:** `encerrado na pausa, o botão da caixinha traz a música de volta`, na prova `interrupcoes` de `tools/aparelho.py`: a sessão
-voltava em `NONE` e agora volta em `PLAYING`, do ponto em que parou. `BoxButtonTest` guarda a resposta do serviço.
+**Evidência:** as provas `interrupcoes` e `defora` de `tools/aparelho.py`: a sessão voltava em `NONE` e agora volta em `PLAYING`, do ponto
+em que parou, e o widget volta ao repouso. `BoxButtonTest` guarda o que o serviço recriado faz.
