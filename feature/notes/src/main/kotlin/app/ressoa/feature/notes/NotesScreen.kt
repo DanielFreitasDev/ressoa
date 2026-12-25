@@ -163,13 +163,16 @@ private fun Instrument(
         DraftPanel(state, draft, glow, sizes.pads * 0.86f, onTempo, onToCreate, Modifier.height(sizes.strip + surface))
         return
     }
+    // Em uma tira de tela dividida, o andamento não cabe embaixo das peças: a faixa fica com ele, e o kit se troca pelo nome, lá em cima.
+    val rolls = state.tab == NotesTab.DRUMS && sizes.low
     // O nome do deslizante fica no alto da faixa dele: sem folga, encosta no risco das abas.
-    val breath = if (state.tab == NotesTab.THEREMIN) sizes.gap else 0.dp
+    val breath = if (state.tab == NotesTab.THEREMIN || rolls) sizes.gap else 0.dp
     Box(Modifier.padding(top = breath).fillMaxWidth().height(sizes.strip)) {
         val removed = state.removed
         when {
             removed != null -> RemovedStrip(state, removed)
             state.tab == NotesTab.THEREMIN -> ThereminStrip(state, accent, onScale)
+            rolls -> RollControls(state, accent, Modifier.fillMaxSize())
             state.tab == NotesTab.DRUMS -> KitStrip(state, accent)
             state.tab == NotesTab.GRID && sizes.low -> Row {
                 ScaleKey(state, onScale, Modifier.width(52.dp), bare = true)
@@ -182,7 +185,7 @@ private fun Instrument(
         NotesTab.KEYS -> KeyBoard(state, accent, Modifier.height(surface))
         NotesTab.DRUMS -> {
             if (!wide) DrumPads(state, Modifier.fillMaxWidth().height(surface).padding(horizontal = 8.dp))
-            RollControls(state, accent, sizes)
+            if (!rolls) RollControls(state, accent, Modifier.fillMaxWidth().padding(vertical = sizes.gap))
         }
         // Em uma tira de tela dividida, a linha da escala vale uma fileira da grade: o desenho dela vai para a faixa dos acordes.
         NotesTab.GRID -> if (!sizes.low) ScaleKey(state, onScale, Modifier.height(48.dp).padding(horizontal = 12.dp))
@@ -310,11 +313,10 @@ private fun Keys(state: NotesState, piano: PianoState, modifier: Modifier) = Pia
 
 /** O andamento e quantas batidas a rajada dá em cada tempo. */
 @Composable
-private fun RollControls(state: NotesState, accent: () -> Color, sizes: PlateSizes) {
+private fun RollControls(state: NotesState, accent: () -> Color, modifier: Modifier) {
     val span = (NotesState.FASTEST - NotesState.SLOWEST).toFloat()
     val next = NotesState.ROLLS[(NotesState.ROLLS.indexOf(state.roll) + 1) % NotesState.ROLLS.size]
-    val place = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = sizes.gap)
-    Row(place, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Row(modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Fader(
             { (state.bpm - NotesState.SLOWEST) / span }, { state.pace((NotesState.SLOWEST + it * span + 0.5f).toInt()) },
             stringResource(R.string.notes_tempo), state.bpm.toString(), accent, Modifier.weight(1f), onDone = state::settle,
