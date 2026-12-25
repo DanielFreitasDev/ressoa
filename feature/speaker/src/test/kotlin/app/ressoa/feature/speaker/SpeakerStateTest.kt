@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.data.CurvePoint
 import app.ressoa.data.Speaker
+import app.ressoa.engine.EventKind
+import app.ressoa.engine.EventReader
 import app.ressoa.engine.ToneSettings
 import app.ressoa.engine.ToneVoice
 import app.ressoa.shots.connectSpeaker
@@ -309,7 +311,17 @@ class SpeakerStateTest {
         val starts = ArrayList<Int>()
         for (i in sound.indices) if (abs(sound[i]) > 0.02f && (starts.isEmpty() || i - starts.last() > 36_000)) starts += i
         assertTrue(starts.size in 5..6, "$starts")
-        starts.zipWithNext { a, b -> assertEquals(48_000.0, (b - a).toDouble(), 1_200.0) }
+        // O chiado de uma palma não é igual ao da outra: a amostra alta varia um pouco, e a hora em que ela sai do motor, nada.
+        starts.zipWithNext { a, b -> assertEquals(48_000.0, (b - a).toDouble(), 100.0) }
+        val reader = EventReader()
+        val claps = buildList {
+            while (rig.hub.engine.events(reader) > 0) {
+                for (i in 0 until reader.count) {
+                    if (reader.type(i) == EventKind.NOTE_ON && reader.channel(i) == Claps.CHANNEL) add(reader.frames[i])
+                }
+            }
+        }
+        claps.zipWithNext { a, b -> assertEquals(48_000, b - a) }
         val since = rig.state.sinceClap(rig.nanos)
         val last = starts.last { it <= sound.size - LateOutput.LATE }
         assertEquals((sound.size - LateOutput.LATE - last) / 48_000f, since, 0.012f)

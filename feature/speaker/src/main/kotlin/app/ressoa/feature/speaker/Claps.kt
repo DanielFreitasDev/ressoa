@@ -12,15 +12,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
-/** Uma palma por segundo, e o instante exato em que cada uma saiu do motor. */
+/** Uma palma por segundo, contado em amostras, e o instante exato em que cada uma saiu do motor. */
 internal class Claps(private val hub: SoundHub, private val scope: CoroutineScope) {
     private val events = EventReader()
 
     /** Amostras do motor em que as últimas palmas saíram, da mais velha para a mais nova. */
     private val frames = LongArray(32)
     private var count = 0
+    private var newest = LiveNotes.NONE
     private var beating: Job? = null
 
     fun start() {
@@ -33,9 +35,15 @@ internal class Claps(private val hub: SoundHub, private val scope: CoroutineScop
         hub.warmUp()
         beating = scope.launch {
             delay(500)
+            var clap = LiveNotes.NONE
+            var next = LiveNotes.NOW
             while (true) {
-                hub.note(Drum.CLAP.midi.toFloat(), 0.9f, CHANNEL)
-                delay(PERIOD_MILLIS)
+                val before = clap
+                clap = hub.note(Drum.CLAP.midi.toFloat(), 0.9f, CHANNEL, next)
+                // Cada uma marca a seguinte. Se ela não sai, outro som tomou a vez, e a contagem recomeça.
+                val out = withTimeoutOrNull(PERIOD_MILLIS * 2) { cameOut(clap) }
+                if (out == null) hub.engine.live.releaseAll(CHANNEL) else hub.engine.live.release(before)
+                next = if (out == null) LiveNotes.NOW else out + PERIOD_MILLIS * AudioEngine.SAMPLE_RATE / 1000
             }
         }
     }
@@ -47,6 +55,15 @@ internal class Claps(private val hub: SoundHub, private val scope: CoroutineScop
         hub.coolDown()
     }
 
+    /** Espera a palma [id] sair e devolve a amostra dela. */
+    private suspend fun cameOut(id: Int): Long {
+        while (id == LiveNotes.NONE || newest != id) {
+            delay(20)
+            refresh()
+        }
+        return frames[count - 1]
+    }
+
     /** Lê do motor as palmas novas. */
     fun refresh() {
         while (hub.engine.events(events) > 0) {
@@ -54,6 +71,7 @@ internal class Claps(private val hub: SoundHub, private val scope: CoroutineScop
                 if (events.type(i) != EventKind.NOTE_ON || events.channel(i) != CHANNEL) continue
                 if (count == frames.size) frames.copyInto(frames, 0, 1) else count++
                 frames[count - 1] = events.frames[i]
+                newest = events.id(i)
             }
         }
     }
