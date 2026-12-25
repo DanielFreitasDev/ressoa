@@ -218,14 +218,15 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
             drawn.firstOrNull { it.isLineEllipsized(it.lineCount - 1) }?.layoutInput?.text?.text
         }
 
-    /** As peças de toque que a falta de altura espremeu. Uma tecla de 12 dp já passou por aqui, com a palavra inteira dentro. */
+    /** O que se toca e a falta de altura espremeu, ou tirou da tela. Uma tecla de 12 dp já passou por aqui, com a palavra inteira dentro. */
     private fun thinKeys(): List<String> {
         // O palco também se toca, e em uma janela pequena quase some de propósito.
         val stage = hasContentDescription(RuntimeEnvironment.getApplication().getString(R.string.stage_area))
-        return compose.onAllNodes(hasClickAction() and !stage, useUnmergedTree = true).fetchSemanticsNodes().mapNotNull {
+        val touched = hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+        return compose.onAllNodes(touched and !stage, useUnmergedTree = true).fetchSemanticsNodes().mapNotNull {
             val height = it.size.height / it.layoutInfo.density.density
             val name = it.config.getOrNull(SemanticsProperties.ContentDescription) ?: it.config.getOrNull(SemanticsProperties.Text)
-            if (height > 0f && height < LEAST_TOUCH) "$name, %.0f dp".format(height) else null
+            if (height < LEAST_TOUCH) "$name, %.0f dp".format(height) else null
         }
     }
 

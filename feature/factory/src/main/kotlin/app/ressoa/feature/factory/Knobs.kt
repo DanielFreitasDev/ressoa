@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -170,7 +171,8 @@ internal fun KnobValue(state: FactoryState, knob: Knob, modifier: Modifier = Mod
     val ink = if (enabled) m.grain else m.resting
     if (line) {
         val cuts = RessoaType.tightCuts.map { it.upTo(18.dp) }
-        Row(place.padding(bottom = 8.dp)) {
+        // Quem explora a tela com o dedo e o leitor ligado precisa achar cada linha.
+        Row(place.heightIn(min = 24.dp).padding(top = 2.dp, bottom = 8.dp)) {
             SnugText(name, cuts, m.resting, Modifier.weight(1f).alignByBaseline().padding(end = 6.dp), single = true, smallest = 9.dp)
             Text(text, Modifier.alignByBaseline(), ink, maxLines = 1, softWrap = false, style = cuts.first())
         }

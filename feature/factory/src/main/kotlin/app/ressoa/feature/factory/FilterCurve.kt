@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -137,7 +138,10 @@ internal fun FilterPanel(state: FactoryState, accent: () -> Color, cells: Dp, mo
         )
         // A curva vai até o chão do desenho: sem folga, ela encosta nos nomes de baixo.
         Spacer(Modifier.height(CURVE_FOOT))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 3.dp), Arrangement.spacedBy(20.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 1.dp), Arrangement.spacedBy(20.dp),
+            Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f)) {
                 KnobValue(state, Knob.CUT, enabled = on, line = true)
                 KnobValue(state, Knob.RESONANCE, enabled = on, line = true)
