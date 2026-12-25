@@ -71,8 +71,10 @@ class StringsEffect : GlEffect {
     /** Cor e força de cada corda agora: o grão solto toma a da corda mais perto dele. */
     private val sounding = FloatArray(WIRES * 4)
 
+    private val turn = QuarterTurn()
+
     /** Verdade quando as cordas vão da esquerda para a direita. */
-    private var lying = true
+    private val lying: Boolean get() = turn.lying
     private var half = 1f
     private var gap = 0.1f
 
@@ -100,10 +102,10 @@ class StringsEffect : GlEffect {
         screen = FullScreen(gl)
         plate = GlPlate(gl, screen)
         simulate = GlProgram.compute(gl, Glsl.RANDOM + GrainArt.BURIED + WIRE + SIMULATE)
-        blur = GlProgram.draw(gl, WIRE + BLUR_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + BLUR_FRAGMENT)
-        steel = GlProgram.draw(gl, WIRE + STEEL_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + STEEL_FRAGMENT)
-        bridge = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + BRIDGE_FRAGMENT)
-        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + WIRE + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
+        blur = GlProgram.draw(gl, WIRE + SPIN + BLUR_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + BLUR_FRAGMENT)
+        steel = GlProgram.draw(gl, WIRE + SPIN + STEEL_VERTEX, Glsl.RANDOM + Glsl.OUTPUT + DYED + STEEL_FRAGMENT)
+        bridge = GlProgram.draw(gl, FullScreen.VERTEX, Glsl.RANDOM + Glsl.OUTPUT + SPIN + BRIDGE_FRAGMENT)
+        grains = GlProgram.draw(gl, Glsl.RANDOM + GrainArt.PUT + WIRE + SPIN + GRAIN_VERTEX, Glsl.OUTPUT + GrainArt.FRAGMENT)
         empty = gl.genVertexArray()
         grainBuffer = gl.genBuffer()
         gl.bindBuffer(Gl.SHADER_STORAGE_BUFFER, grainBuffer)
@@ -124,7 +126,7 @@ class StringsEffect : GlEffect {
     override fun draw(frame: SoundFrame, settings: StageSettings, framebuffer: Int) {
         val dt = settings.pace(frame)
         space.fit(settings, width, height, bleeds = false)
-        stretch()
+        stretch(dt, jump = fresh || settings.reduced)
         follow(frame, settings, dt)
         for (i in 0 until WIRES) move(i, settings, dt)
         simulate(settings, dt, reset = fresh)
@@ -149,13 +151,13 @@ class StringsEffect : GlEffect {
     }
 
     /** As cordas acompanham o lado comprido da área livre. */
-    private fun stretch() {
+    private fun stretch(dt: Float, jump: Boolean) {
         wasLying = lying
         wasHalf = half
         wasGap = gap
         val wide = (space.right - space.left) / space.unit
         val tall = (space.bottom - space.top) / space.unit
-        lying = wide >= tall * 0.92f
+        turn.follow(space, dt, jump)
         half = (if (lying) wide else tall) / 2f - 0.115f
         val room = if (lying) tall else wide
         gap = room / (WIRES + 1.2f)
@@ -304,6 +306,7 @@ class StringsEffect : GlEffect {
         p.set("uSize", width.toFloat(), height.toFloat())
         p.set("uStage", space.centerX, space.centerY, space.unit)
         p.set("uDark", if (s.theme.isDark) 1f else 0f)
+        p.set("uSpin", turn.cos, turn.sin)
     }
 
     private fun simulate(s: StageSettings, dt: Float, reset: Boolean) {
@@ -356,9 +359,9 @@ class StringsEffect : GlEffect {
         setStage(steel, s)
         steel.set("uSpan", SEGMENTS.toFloat())
         // Depois do cavalete a corda segue até sair da tela; do lado dos controles, ela acaba nele.
-        val open = if (lying) space.left <= 2f else space.top <= 2f
-        val openEnd = if (lying) space.right >= width - 2f else space.bottom >= height - 2f
-        steel.set("uEnds", if (open) -0.12f else 0f, if (openEnd) 1.12f else 1f)
+        val before = if (lying) space.left else space.top
+        val after = if (lying) width - space.right else height - space.bottom
+        steel.set("uEnds", -tail(before), 1f + tail(after))
         steel.set("uShift", if (shadow) 0.010f else 0f, if (shadow) 0.022f else 0f)
         for (i in 0 until WIRES) {
             val w = wires[i]
@@ -370,6 +373,9 @@ class StringsEffect : GlEffect {
             gl.drawArrays(Gl.TRIANGLE_STRIP, (SEGMENTS + 1) * 2)
         }
     }
+
+    /** Quanto de corda sobra depois do cavalete, a [margin] pixels da borda: ela cresce para fora enquanto ele chega lá. */
+    private fun tail(margin: Float) = 0.12f * turn.done * (1f - (margin - 2f) / (0.115f * space.unit)).coerceIn(0f, 1f)
 
     private fun drawBridge(s: StageSettings, shadow: Boolean) {
         bridge.use()
@@ -383,10 +389,22 @@ class StringsEffect : GlEffect {
             val along = side * half
             val reach = 0.13f
             val wide = gap * (WIRES + 1) / 2f + 0.06f
-            val x0 = space.centerX + space.unit * if (lying) along - reach else -wide
-            val x1 = space.centerX + space.unit * if (lying) along + reach else wide
-            val y0 = space.centerY + space.unit * if (lying) -wide else along - reach
-            val y1 = space.centerY + space.unit * if (lying) wide else along + reach
+            var x0 = Float.MAX_VALUE
+            var y0 = Float.MAX_VALUE
+            var x1 = -Float.MAX_VALUE
+            var y1 = -Float.MAX_VALUE
+            for (corner in 0 until 4) {
+                val a = along + if (corner and 1 == 0) -reach else reach
+                val b = if (corner and 2 == 0) -wide else wide
+                val x = if (lying) a else b
+                val y = if (lying) b else a
+                val px = space.centerX + space.unit * (x * turn.cos - y * turn.sin)
+                val py = space.centerY + space.unit * (x * turn.sin + y * turn.cos)
+                x0 = min(x0, px)
+                y0 = min(y0, py)
+                x1 = max(x1, px)
+                y1 = max(y1, py)
+            }
             gl.viewport(x0.toInt(), (height - y1).toInt(), (x1 - x0).toInt(), (y1 - y0).toInt())
             bridge.set("uSide", side.toFloat())
             screen.draw()
@@ -484,6 +502,13 @@ vec2 lay(float u, float across) {
 }
 """
 
+        /** O instrumento inteiro ainda a caminho do lugar. Veja [QuarterTurn]. */
+        const val SPIN = """
+uniform vec2 uSpin;
+vec2 spun(vec2 at) { return vec2(at.x * uSpin.x - at.y * uSpin.y, at.x * uSpin.y + at.y * uSpin.x); }
+vec2 unspun(vec2 at) { return vec2(at.x * uSpin.x + at.y * uSpin.y, at.y * uSpin.x - at.x * uSpin.y) / dot(uSpin, uSpin); }
+"""
+
         /** Uma faixa entre dois instantes seguidos: quanto mais depressa a corda passa, mais larga e mais rala. */
         const val BLUR_VERTEX = """
 uniform vec2 uSize, uShift;
@@ -499,7 +524,7 @@ void main() {
   float low = min(y0, y1) - g, high = max(y0, y1) + g;
   vDense = 2.0 * g / (high - low) / uTimes;
   vNode = u;
-  vec2 at = lay(u, uLay.y + held(u) + ((gl_VertexID & 1) == 0 ? low : high)) + uShift;
+  vec2 at = spun(lay(u, uLay.y + held(u) + ((gl_VertexID & 1) == 0 ? low : high))) + uShift;
   vec2 px = uStage.xy + at * uStage.z;
   gl_Position = vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
 }
@@ -554,7 +579,7 @@ void main() {
   vec2 n = normalize(vec2(-slope, 1.0)) * side * vWide / uStage.z;
   float along = (u * 2.0 - 1.0) * uLay.x + n.x;
   vec2 at = uLay.z > 0.5 ? vec2(along, uLay.y + y + n.y) : vec2(uLay.y + y + n.y, along);
-  at += uShift;
+  at = spun(at) + uShift;
   vAt = vec2(along * uStage.z, side);
   vec2 px = uStage.xy + at * uStage.z;
   gl_Position = vec4(px.x / uSize.x * 2.0 - 1.0, 1.0 - px.y / uSize.y * 2.0, 0.0, 1.0);
@@ -610,12 +635,13 @@ void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 at = (px - uStage.xy) / uStage.z;
   if (uLay.w > 0.5) at -= vec2(0.016, 0.034);
+  at = unspun(at);
   vec2 p = uLay.z > 0.5 ? at : at.yx;  // ao longo das cordas, através delas
   p.x -= uSide * (uLay.x + 0.012);
   vec2 room = vec2(0.030, uLay.y * 6.25);
   vec2 q = abs(p) - room + 0.018;
   float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.018;
-  float pixel = 1.0 / uStage.z;
+  float pixel = 1.0 / (uStage.z * length(uSpin));
   if (uLay.w > 0.5) {
     float a = (1.0 - smoothstep(-0.030, 0.022, d)) * (uDark > 0.5 ? 0.85 : 0.40);
     oColor = vec4(0.0, 0.0, 0.0, a);
@@ -624,7 +650,8 @@ void main() {
   float cover = 1.0 - smoothstep(-pixel, pixel, d);
   if (cover <= 0.0) discard;
   // Barra abaulada: a luz vem do alto à esquerda.
-  vec2 lamp = uLay.z > 0.5 ? vec2(-0.40, -0.62) : vec2(-0.62, -0.40);
+  vec2 lamp = unspun(vec2(-0.40, -0.62)) * length(uSpin);
+  if (uLay.z < 0.5) lamp = lamp.yx;
   float dome = clamp(p.x / room.x, -1.0, 1.0);
   vec3 n = normalize(vec3(dome * 0.95, sign(p.y) * smoothstep(-0.018, 0.0, abs(p.y) - room.y) * 0.8, 0.85));
   float sun = max(dot(n, normalize(vec3(lamp, 0.675))), 0.0);
@@ -757,13 +784,13 @@ void main() {
   // No claro, a limalha solta entre as cordas é miúda, e com som metade dela some: ela não pode disputar com a nota.
   if (uDark < 0.5 && low) size *= 0.70 * (1.0 - 0.95 * uHush * step(0.5, fract(r4 * 13.0)));
   vec2 at = rides ? lay(aPlace.x, uLay.y + held(aPlace.x) + wave(aPlace.x, uTurn) + aPlace.y * uLay.w * 1.25) : aPlace.xy;
-  vec2 px = uStage.xy + at * uStage.z;
+  vec2 px = uStage.xy + spun(at) * uStage.z;
   float stir = clamp(length(aSpeed.xy) * 1.6 + up * 5.0, 0.0, 1.0);
   float stretch = uDark > 0.5 ? mix(1.0, 1.4, r2) : mix(2.0, 4.8, r2 * r2);
   float angle = r3 * 6.2831853;
   if (rides && uDark < 0.5) {
     stretch = mix(1.6, 3.0, r2);
-    angle = (uLay.z > 0.5 ? 0.0 : 1.5708) + (r3 - 0.5) * 1.8;
+    angle = (uLay.z > 0.5 ? 0.0 : 1.5708) + atan(uSpin.y, uSpin.x) + (r3 - 0.5) * 1.8;
   }
   if (uShadow > 0.5) {
     px += vec2(0.35, 0.75) * uGrain * 0.55 + vec2(0.30, 0.62) * up * uStage.z * 0.42;

@@ -226,6 +226,47 @@ class StageTest {
         }
     }
 
+    /** As Cordas trocavam de lado em um quadro, no meio da abertura da tela cheia. */
+    @Test
+    fun `quando a area muda de feitio, o instrumento gira ate o lugar sem pular nem cobrir os textos`() {
+        val glide = Glide()
+        val space = StageSpace()
+        val turn = QuarterTurn()
+
+        /** Os quatro cantos na tela. O primeiro é sempre a ponta da corda mais grave: embaixo à esquerda, ou no alto à esquerda. */
+        fun corners(place: String, jump: Boolean = false): List<Pair<Float, Float>> {
+            glide.follow(place)
+            space.fit(glide.settings, 1440, 3120, bleeds = false)
+            turn.follow(space, 1f / 120f, jump)
+            val x = (space.right - space.left) / 2
+            val y = (space.bottom - space.top) / 2
+            val own = if (turn.lying) listOf(-x to y, -x to -y, x to -y, x to y) else listOf(-x to -y, x to -y, x to y, -x to y)
+            return own.map { (a, b) ->
+                space.centerX + a * turn.cos - b * turn.sin to space.centerY + a * turn.sin + b * turn.cos
+            }
+        }
+        glide.aimAt(0f, 285f, 1440f, 1540f)
+        var before = corners("Frequência", jump = true)
+        assertEquals(listOf(0f to 1540f, 0f to 285f, 1440f to 285f, 1440f to 1540f), before)
+        for ((place, high, low) in listOf(Triple("tela cheia", 0f, 3120f), Triple("Frequência", 285f, 1540f))) {
+            glide.aimAt(0f, high, 1440f, low)
+            var most = 0f
+            val wasLying = turn.lying
+            repeat(200) {
+                val now = corners(place)
+                most = maxOf(most, now.zip(before) { (x, y), (u, v) -> maxOf(abs(x - u), abs(y - v)) }.max())
+                before = now
+                // Encostado na borda da tela não há texto, e a ponta pode sair dela.
+                val top = if (space.top > 2f) space.top else -100f
+                val bottom = if (space.bottom < 3118f) space.bottom else 3220f
+                assertTrue(now.all { it.second in top - 1..bottom + 1 }, "$place: $now passa de $top a $bottom")
+            }
+            assertEquals(!wasLying, turn.lying, "$place: ele não virou")
+            assertEquals(1f to 0f, turn.cos to turn.sin, "$place: ele parou torto")
+            assertTrue(most < 1440f / 6, "$place: um canto andou $most pixels em um quadro")
+        }
+    }
+
     @Test
     fun `so um corte conta como salto do palco`() {
         for (reduced in listOf(false, true)) {

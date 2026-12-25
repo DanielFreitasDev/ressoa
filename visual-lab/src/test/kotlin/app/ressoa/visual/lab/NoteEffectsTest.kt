@@ -183,7 +183,8 @@ class NoteEffectsTest {
             }
             stage.hush(2 * FPS)
             floatArrayOf(0f, 77f, 360f, 275f).copyInto(stage.settings.focus)
-            stage.hush(2)
+            // Elas levam meio segundo para girar.
+            stage.hush(FPS)
             val image = stage.image()
             // Só as linhas longe das cordas, que agora estão a cada 15 pontos a partir do meio.
             val between = (92 until 260).filter { abs(((it - 176 + 150) % 15) - 7) >= 3 }
