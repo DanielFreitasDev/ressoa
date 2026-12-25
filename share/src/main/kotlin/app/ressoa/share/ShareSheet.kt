@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -99,26 +102,40 @@ fun ShareSheet(state: ShareState, song: Song?, onDismiss: () -> Unit, modifier: 
         val job = state.of(shown)
         Offer(state, job, song != null)
         AfterPermission(state, shown)
-        Column(Modifier.plateScroll().padding(horizontal = 20.dp)) {
-            val shapes = remember(shown) { SongShapes(shown) }
-            val stars = state.starsOf(shown)
-            LaunchedEffect(shown) { state.arrange(shown) }
-            val working = job?.active == true
-            if (state.format == ShareFormat.PICTURE && !working) {
-                val height = if (lying) lyingPortrait(window.height, state.changes == Changes()) else if (short) 84.dp else 112.dp
-                Portraits(stars, state.portrait ?: Ressoa.material.stage, height, beside = lying) { state.portrait = it }
-            } else if (working || !short) {
-                Melody(shown, job, if (!working) 64.dp else if (short) 66.dp else 154.dp)
-            }
-            if (!working) Formats(state, shapes, stars, lying)
-            // Uma batida sem melodia nenhuma não tem o que desenhar no céu.
-            LaunchedEffect(stars) { if (stars.isBare && state.format == ShareFormat.PICTURE) state.format = ShareFormat.AUDIO }
-            Actions(state, shown, job, short, lying)
+        LaunchedEffect(shown) { state.arrange(shown) }
+        val shapes = remember(shown) { SongShapes(shown) }
+        val stars = state.starsOf(shown)
+        val density = LocalDensity.current
+        // A altura das escolhas. O preparo guarda a mesma: mais baixa, a gaveta deixava à vista meio título da tela que está atrás.
+        var tall by remember(window) { mutableStateOf(CHOICES) }
+        val foot = @Composable {
             Spacer(Modifier.height(if (lying) 8.dp else 12.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
+        if (job?.active == true) {
+            val room = Modifier.heightIn(min = tall).plateScroll().padding(horizontal = 20.dp)
+            Preparing(state, shown, job, if (short) 66.dp else 120.dp, room, foot)
+        } else {
+            val room = Modifier.onSizeChanged { tall = with(density) { it.height.toDp() } }
+            Column(room.plateScroll().padding(horizontal = 20.dp)) {
+                if (state.format == ShareFormat.PICTURE) {
+                    val height = if (lying) lyingPortrait(window.height, state.changes == Changes()) else if (short) 84.dp else 112.dp
+                    Portraits(stars, state.portrait ?: Ressoa.material.stage, height, beside = lying) { state.portrait = it }
+                } else if (!short) {
+                    Melody(shown, null, Modifier.height(64.dp))
+                }
+                Formats(state, shapes, stars, lying)
+                // Uma batida sem melodia nenhuma não tem o que desenhar no céu.
+                LaunchedEffect(stars) { if (stars.isBare && state.format == ShareFormat.PICTURE) state.format = ShareFormat.AUDIO }
+                Actions(state, shown, job, short, lying)
+                foot()
+            }
+        }
     }
 }
+
+/** Quanto as escolhas ocupam em um celular em pé, para a gaveta que já abre com um arquivo sendo feito. */
+private val CHOICES = 376.dp
 
 private val TOP_AND_SIDES = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 
@@ -158,11 +175,29 @@ private fun AfterPermission(state: ShareState, song: Song) = LifecycleResumeEffe
     onPauseOrDispose {}
 }
 
-/** A melodia, que se acende nota a nota enquanto o arquivo é feito. Nessa hora ela toma também o lugar da escolha, que já passou. */
+/** O arquivo sendo feito. A melodia toma também o lugar da escolha, que já passou, e nunca fica com menos de [least]. */
 @Composable
-private fun Melody(song: Song, job: ShareJob?, height: Dp) {
+private fun Preparing(state: ShareState, song: Song, job: ShareJob, least: Dp, modifier: Modifier, foot: @Composable () -> Unit) = Layout({
+    Melody(song, job)
+    Column {
+        Working(state, job)
+        foot()
+    }
+}, modifier) { (melody, words), room ->
+    val below = words.measure(room.copy(minHeight = 0))
+    val height = maxOf(least.roundToPx(), room.minHeight - below.height)
+    val above = melody.measure(Constraints.fixed(room.maxWidth, height))
+    layout(room.maxWidth, height + below.height) {
+        above.place(0, 0)
+        below.place(0, height)
+    }
+}
+
+/** A melodia, que se acende nota a nota enquanto o arquivo é feito. */
+@Composable
+private fun Melody(song: Song, job: ShareJob?, modifier: Modifier = Modifier) {
     val outline = remember(song) { Outline.of(song, bars = 16) }
-    Contour(outline, Modifier.fillMaxWidth().height(height).padding(vertical = 6.dp).clearAndSetSemantics {}, lit = {
+    Contour(outline, modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics {}, lit = {
         if (job?.phase == Phase.Working) job.progress else 0f
     })
 }
@@ -214,7 +249,6 @@ private fun Actions(state: ShareState, song: Song, job: ShareJob?, short: Boolea
     // Com letra grande, texto e teclas não cabem lado a lado, e a gaveta rola.
     val tight = lying && LocalDensity.current.fontScale <= 1.4f
     when {
-        job?.active == true -> Working(state, job)
         state.asking != null -> Permission(state, song)
         else -> {
             val cuts = state.format == ShareFormat.VIDEO && remember(song) { canClip(song) }

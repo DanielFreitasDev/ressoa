@@ -445,6 +445,30 @@ class ShareSheetTest {
         scene.scope.cancel()
     }
 
+    /** Ela encolhia, e o alto das letras do título que está atrás aparecia por cima da borda. */
+    @Test
+    fun `a gaveta nao muda de tamanho enquanto o arquivo e feito`() {
+        val gate = CountDownLatch(1)
+        val scene = Scene(SlowCodecs(gate))
+        val long = tune(40)
+        compose.setContent { RessoaTheme { ShareSheet(scene.state, long, onDismiss = {}, Modifier.fillMaxSize()) } }
+        val sheet = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle))
+        for (format in listOf(ShareFormat.AUDIO, ShareFormat.VIDEO, ShareFormat.PICTURE)) {
+            scene.state.format = format
+            compose.waitForIdle()
+            val place = sheet.fetchSemanticsNode().boundsInRoot
+            val job = scene.state.start(long, format, Goal.Keep)
+            job.phase = Phase.Working
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription("Cancelar").assertIsDisplayed()
+            assertEquals(place, sheet.fetchSemanticsNode().boundsInRoot, "$format, no preparo")
+            tap("Cancelar")
+            assertEquals(place, sheet.fetchSemanticsNode().boundsInRoot, "$format, depois")
+        }
+        gate.countDown()
+        scene.scope.cancel()
+    }
+
     @Test
     fun `cancelar volta para a escolha`() {
         val gate = CountDownLatch(1)
