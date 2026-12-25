@@ -9,8 +9,9 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
   toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
   tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
-  interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), app
-                           encerrado e reaberto. O outro app é a versão de testes do próprio Ressoa (`:app:installDebug`)
+  interrupcoes [minutos]   ligação, outro app tocando, fone tirado, rotação, tela apagada pelos minutos pedidos (padrão: 10), o botão
+                           da caixinha depois de uma pausa desse tamanho e com o app encerrado, e app reaberto. O outro app é a
+                           versão de testes do próprio Ressoa (`:app:installDebug`)
   trocas                   filma as trocas de tela e procura o quadro em que algo pisca ou pula. Com o som parado, "Reduzir efeitos"
                            desligado e o computador calmo: ocupado, ele grava poucos quadros
   copia <apk>              cópia do Android, como quem troca de celular: cria música e timbre, copia, desinstala, instala o APK e
@@ -322,7 +323,10 @@ def tema(vezes: int = 6) -> None:
 
 def ligacao() -> None:
     adb("emu", "gsm", "call", "5585999990000")
-    confere("a ligação para a música", espera(lambda: not tocando(), 8), sessao()[0])
+    # Com o computador cheio, o telefone do emulador leva vários segundos para começar a tocar.
+    if not espera(lambda: "mCallState=1" in sh("dumpsys telephony.registry"), 30):
+        return confere("o telefone toca", False)
+    confere("a ligação para a música", espera(lambda: not tocando(), 5), sessao()[0])
     time.sleep(2)
     adb("emu", "gsm", "cancel", "5585999990000")
     confere("a música volta quando a ligação acaba", espera(tocando, 12), sessao()[0])
@@ -404,6 +408,52 @@ def tela_apagada(minutos: float) -> None:
     sh("wm dismiss-keyguard")
 
 
+def castigo(ligado: bool) -> None:
+    """Fora da tela e sem o serviço certo, o Android 17 cala o app sem avisar. Com o castigo ligado, ele o derruba."""
+    sh("cmd audio set-hardening throw" if ligado else "cmd audio clear-hardening")
+    # A documentação dá outro nome ao comando, e o Android aceita calado o que não conhece.
+    estado = re.search(r"mHardeningOverride=(\d)", sh("dumpsys audio"))
+    if ligado and estado:
+        confere("o Android 17 derruba quem toca sem serviço", estado[1] == "3")
+
+
+def botao(quando: str, meio) -> None:
+    """Pausa, deixa acontecer o [meio] e aperta o botão de tocar da caixinha."""
+    sh("cmd media_session dispatch pause")
+    espera(lambda: not tocando(), 5)
+    ponto = sessao()[1]
+    meio()
+    sh("cmd media_session dispatch play-pause")
+    confere(f"{quando}, o botão da caixinha traz a música de volta", espera(tocando, 10), sessao()[0])
+    confere("do ponto em que ela parou", abs(sessao()[1] - ponto) < 12, f"de {ponto:.0f} s para {sessao()[1]:.0f} s")
+    som = volume()
+    confere("e com som", som > -60, f"{som:.1f} dBFS")
+
+
+def pausa_longa(minutos: float) -> None:
+    """Dez minutos depois da pausa, o Android encerra o serviço do som."""
+
+    def dorme() -> None:
+        sh("input keyevent KEYCODE_SLEEP")
+        time.sleep(minutos * 60)
+
+    botao(f"depois de {minutos:g} min em pausa", dorme)
+    sh("input keyevent KEYCODE_WAKEUP")
+    sh("wm dismiss-keyguard")
+
+
+def encerrado() -> None:
+    """O Android encerra o app durante uma pausa, como faz quando falta memória."""
+
+    def encerra() -> None:
+        sh("input keyevent KEYCODE_HOME")
+        time.sleep(2)
+        sh(f"su 0 kill -9 {processo()}")
+        time.sleep(5)
+
+    botao("encerrado na pausa", encerra)
+
+
 def reaberto() -> None:
     sh("input keyevent KEYCODE_HOME")
     time.sleep(2)
@@ -418,13 +468,19 @@ def interrupcoes(minutos: float = 10.0) -> None:
     """A música já deve estar tocando, em laço."""
     adb("logcat", "-b", "all", "-c")
     confere("há música tocando", tocando())
-    ligacao()
-    outro_app()
-    fone_tirado()
-    rotacao()
-    tela_apagada(minutos)
-    confere("ainda toca depois de acender a tela", tocando(), sessao()[0])
-    reaberto()
+    castigo(True)
+    try:
+        ligacao()
+        outro_app()
+        fone_tirado()
+        rotacao()
+        tela_apagada(minutos)
+        confere("ainda toca depois de acender a tela", tocando(), sessao()[0])
+        pausa_longa(minutos + 1)
+        encerrado()
+        reaberto()
+    finally:
+        castigo(False)
     confere("nenhuma queda no registro do Android", not quedas())
 
 
