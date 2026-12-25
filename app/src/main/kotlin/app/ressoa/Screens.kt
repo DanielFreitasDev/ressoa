@@ -7,11 +7,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.rememberLifecycleOwner
@@ -57,6 +63,26 @@ internal fun Screens(backStack: List<NavKey>, onBack: () -> Unit, modifier: Modi
             below?.contentKey -> if (pulled != null) Lifecycle.State.STARTED else Lifecycle.State.CREATED
             else -> Lifecycle.State.CREATED
         }
-        CompositionLocalProvider(LocalLifecycleOwner provides rememberLifecycleOwner(most)) { entry.Content() }
+        // Nem ouve mais o dedo: o segundo de dois toques seguidos na seta de voltar tiraria da pilha a tela de baixo.
+        Box(if (entry.contentKey == top.contentKey) Modifier else Deaf, propagateMinConstraints = true) {
+            CompositionLocalProvider(LocalLifecycleOwner provides rememberLifecycleOwner(most)) { entry.Content() }
+        }
+    }
+}
+
+/** Engole os toques antes de eles chegarem ao conteúdo. A tela que sai passa das bordas do lugar dela, e lá também. */
+private object Deaf : ModifierNodeElement<Deaf.Node>() {
+    override fun create() = Node()
+    override fun update(node: Node) = Unit
+    override fun equals(other: Any?) = other === this
+    override fun hashCode() = 1
+
+    class Node : Modifier.Node(), PointerInputModifierNode {
+        override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
+            if (pass == PointerEventPass.Initial) pointerEvent.changes.forEach { it.consume() }
+        }
+
+        override fun onCancelPointerInput() = Unit
+        override fun interceptOutOfBoundsChildEvents() = true
     }
 }

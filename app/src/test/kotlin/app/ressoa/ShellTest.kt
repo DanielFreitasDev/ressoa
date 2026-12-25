@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -438,6 +440,19 @@ class ShellTest {
     @Test
     @Config(qualifiers = LYING)
     fun `deitado, a volta mostra a area ja no lugar`() = checkPreview()
+
+    @Test
+    fun `dois toques seguidos na seta voltam uma tela so`() {
+        go("Notas")
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        compose.mainClock.pass(1_500)
+        val arrow = compose.onNodeWithContentDescription("Voltar").fetchSemanticsNode().boundsInRoot.center
+        for (wait in listOf(48L, 1_500L)) {
+            compose.onRoot().performTouchInput { click(arrow) }
+            compose.mainClock.pass(wait)
+        }
+        assertTrue(hears("Notas"))
+    }
 
     private fun hears(area: String) = compose.onNodeWithText(area).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
 

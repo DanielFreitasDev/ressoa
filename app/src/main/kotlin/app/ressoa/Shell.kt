@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -266,7 +267,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
                     if (dressed && vertical) AreaBar(tabs, area, ::open, glow, vertical = true)
                     Column(Modifier.weight(1f)) {
                         if (dressed) top(vertical)
-                        content(Modifier.weight(1f).fillMaxWidth())
+                        // Por cima da barra: a tela que sai a descobre aos poucos, em vez de ter as palavras dela por cima das suas.
+                        content(Modifier.weight(1f).fillMaxWidth().zIndex(1f))
                         if (dressed && !vertical) {
                             mini(false)
                             AreaBar(tabs, area, ::open, glow)
