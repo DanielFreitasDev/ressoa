@@ -19,7 +19,7 @@ muda no aparelho é só a saída de som dele.
 | Pureza do seno | THD+N de −100 dB ou melhor | −145,1 dB no pior caso, de 20 Hz a 18 kHz | sim |
 | Quadrada e serra limpas | 70 dB abaixo da fundamental | −140,9 dB na pior onda, em 5 kHz | sim |
 | Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
-| Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,00 dBTP, em 972 medidas | sim |
+| Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,3 a −16,0 LUFS, pico até −1,1 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
 | Carga | 99% dos blocos em menos da metade do tempo | a medir | |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 20, 60, 440, 1.000 e 10.000 Hz com erro de 0,0000 Hz e nenhum corte; as notas de sete músicas na hora e na altura escritas | sim |
@@ -35,9 +35,9 @@ muda no aparelho é só a saída de som dele.
 | Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | de 84 a 119 quadros por segundo nos 12 efeitos, no emulador; não testado no celular | em parte |
 | Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando; abertura de 0,7 a 1,4 s, a medir de novo na final | em parte |
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
-| Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −58 dB ou menos nas músicas | sim |
+| Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −60 dB ou menos nas músicas | sim |
 | Drop | 3 LU acima da pausa | 3,5 LU no menor das 50 | sim |
-| Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,2 a −16,0 LUFS, pico até −1,15 dBTP, em 300 dessas medidas | sim |
+| Volume das eletrônicas | −16 LUFS ±1, pico até −1 dBTP | −16,3 a −16,0 LUFS, pico até −1,1 dBTP, em 300 dessas medidas | sim |
 | Arquivos do celular | MP3, M4A, FLAC, WAV e OGG | os cinco tocam no emulador e movem o palco | sim |
 
 ## Som
@@ -89,12 +89,13 @@ O pior trecho acima de 10 kHz em cada situação. O pedido é ficar abaixo de �
 | Brincadeiras | 103 | −24,5 a −17,8 LUFS | −1,3 dBTP |
 | Toques | 40 | −20,2 a −13,9 LUFS | −1,2 dBTP |
 
-`tools/estudio.sh volumes` toca cada música inteira nas seis roupagens e guarda o ganho que a leva a −16 LUFS. 23/12/2026, 75 minutos.
+`tools/estudio.sh volumes` toca cada música inteira nas seis roupagens e guarda o ganho que a leva a −16 LUFS. `tools/estudio.sh conferir`
+toca tudo de novo com esses ganhos e mede com o `ffmpeg`. 24/12/2026, com o motor da 1.0.0.
 
 | Músicas | Medidas | Volume | Maior pico | Maior corte do limitador |
 |---|---|---|---|---|
-| 112 do catálogo, 6 roupagens | 672 | −16,2 a −16,0 LUFS | −1,00 dBTP | 10,0 dB, em toques secos de xilofone |
-| 50 eletrônicas, 6 roupagens | 300 | −16,2 a −16,0 LUFS | −1,15 dBTP | 4,6 dB |
+| 112 do catálogo, 6 roupagens | 672 | −16,2 a −16,0 LUFS | −1,1 dBTP | 10,0 dB, em toques secos de xilofone |
+| 50 eletrônicas, 6 roupagens | 300 | −16,3 a −16,0 LUFS | −1,1 dBTP | 4,6 dB |
 
 O limitador segura os picos que passariam do teto. Em "Ponte de Londres" e "Pirulito que bate bate" ele trabalha mais, por instantes: nunca
 mais de 1,8% do tempo da música.
@@ -151,8 +152,8 @@ em nenhuma delas uma volta de 8 compassos repete as camadas da volta anterior. V
 | Medida | Nas 50 |
 |---|---|
 | Andamento medido contra o declarado | desvio de até 0,01 BPM |
-| Lado contra meio abaixo de 120 Hz | −58,2 dB no pior caso, "Subsolo" |
-| Primeiro drop acima da pausa mais forte | de 3,5 LU, em "Estádio Vazio", a 8,8 LU |
+| Lado contra meio abaixo de 120 Hz | −60,1 dB no pior caso, "Lacrimosa Dubstep" |
+| Primeiro drop acima da pausa mais forte | de 3,5 LU, em "Estádio Vazio", a 8,9 LU |
 | Segundo drop acima do primeiro | de 0,6 a 2,0 LU |
 
 "Na Gruta do Rei da Montanha" acelera de 130 a 150 BPM, como o pedido manda. A média medida no áudio, 139,74 BPM, é a mesma da partitura.
