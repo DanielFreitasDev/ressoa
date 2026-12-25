@@ -6,6 +6,7 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/aparelho.py <prova> [opç
   quadros [segundos]       quadros por segundo da tela e tempo entre quadros, com o que estiver aberto (padrão: 20 s)
   efeitos [segundos]       o mesmo em cada um dos 12 efeitos, com a eletrônica mais rápida tocando (padrão: 10 s em cada)
   memoria                  memória do app agora
+  pesadas                  memória nas músicas com mais gravações, com o piano inteiro aberto por cima, somadas as imagens de tela
   acaso [eventos]          toques ao acaso com o `monkey` (padrão: 100.000)
   toca [minutos]           toca uma música em laço e acompanha som, memória, quedas e o tempo de cálculo (padrão: 120)
   tema [vezes]             troca claro e escuro com o seno de 60 Hz soando (padrão: 6 vezes)
@@ -49,6 +50,11 @@ ADB = os.path.join(os.environ.get("ANDROID_HOME", os.path.expanduser("~/Android/
 AREAS = ("Frequência", "Notas", "Criar", "Músicas")
 EFEITOS = ("Placa", "Osciloscópio", "Água", "Alto-falante", "Lissajous", "Cordas", "Formas", "Rio de notas", "Aurora", "Dunas",
            "Constelação", "Fogos")
+
+# As que pedem mais gravações do catálogo, pelo tamanho dos arquivos dos instrumentos delas.
+PESADAS = (("Odeon", "Brasil"), ("Atraente", "Brasil"), ("Maple Leaf Rag", "Mundo"))
+# O efeito que mais ocupa a placa de vídeo, medido no computador pelo `VideoMemoryTest`. Nenhum número do Android o mostra no emulador.
+EFEITO_MB = 30
 
 falhas: list[str] = []
 
@@ -95,6 +101,30 @@ def memoria() -> dict[str, int]:
         "PSS": r"TOTAL PSS:\s+(\d+)", "RSS": r"TOTAL RSS:\s+(\d+)", "Java": r"Java Heap:\s+(\d+)", "nativo": r"Native Heap:\s+(\d+)",
         "gráficos": r"Graphics:\s+(\d+)"}.items()}
     return {nome: int(m.group(1)) // 1024 for nome, m in achados.items() if m}
+
+
+def imagens() -> int:
+    """Megabytes das imagens de tela do app. O `meminfo` do emulador não as conta."""
+    tamanhos = re.findall(r"name:(?:VRI\[MainActivity\]|[^\n]*" + re.escape(APP) + r")[^\n]*size:([\d.]+)KiB", sh("dumpsys SurfaceFlinger"))
+    return round(sum(map(float, tamanhos)) / 1024)
+
+
+def pesadas() -> None:
+    piores = []
+    for titulo, prateleira in PESADAS:
+        passeio.musica(titulo, prateleira)
+        if not tocando():
+            sh("cmd media_session dispatch play")
+        passeio.efeito("Alto-falante")
+        confere(f"{titulo} toca", espera(tocando, 5))
+        so_ela = memoria()
+        sh("input keyevent KEYCODE_BACK")
+        passeio.area("Notas")
+        time.sleep(4)
+        com_piano, telas = memoria(), imagens()
+        piores.append(max(so_ela["PSS"], com_piano["PSS"]) + telas + EFEITO_MB)
+        print(f"  {titulo}: {so_ela['PSS']} MB, com o piano {com_piano['PSS']} MB, imagens de tela {telas} MB, com o efeito {piores[-1]} MB")
+    confere("memória até 400 MB com tudo somado", max(piores) <= 400, f"até {max(piores)} MB")
 
 
 def volume(segundos: float = 2.0) -> float:
@@ -668,7 +698,8 @@ def copia(apk: str) -> None:
 
 PROVAS = {"abertura": (abertura, int), "quadros": (quadros, float), "efeitos": (efeitos, float), "acaso": (acaso, int), "toca": (toca, int),
           "tema": (tema, int), "ligacao": (ligacao, int), "interrupcoes": (interrupcoes, float),
-          "memoria": (lambda: print(memoria()), None), "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
+          "memoria": (lambda: print(memoria()), None), "pesadas": (pesadas, None),
+          "defora": (de_fora, None), "trocas": (trocas, None), "copia": (copia, str)}
 
 
 def main() -> int:
