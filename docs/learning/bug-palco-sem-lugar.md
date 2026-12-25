@@ -1,6 +1,6 @@
 ---
 name: bug-palco-sem-lugar
-description: Em meia tela dividida o efeito passava por trás de todos os textos, porque "nenhuma área livre" era lido como "a janela toda livre".
+description: Em meia tela o efeito passava por trás de todos os textos: "nenhuma área livre" era lido como "a janela toda livre".
 type: bug
 category: telas
 date: 2026-12-24

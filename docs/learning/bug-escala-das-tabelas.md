@@ -1,6 +1,6 @@
 ---
 name: bug-escala-das-tabelas
-description: A transformada inversa divide por N, e N muda entre os níveis da tabela de onda; sem compensar, o grave sai mais alto e aciona o limitador.
+description: A transformada inversa divide por N, que muda a cada nível da tabela de onda; sem compensar, o grave sai alto demais.
 type: bug
 category: motor
 date: 2026-12-23

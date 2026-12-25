@@ -1,6 +1,6 @@
 ---
 name: bug-nota-sem-soltura
-description: Nota tocada sem ninguém para soltar contava como presa para sempre, e o som de Brincar abaixava a cada toque; medir pelo pico escondia isso.
+description: Nota que ninguém solta contava como presa, e o som de Brincar abaixava a cada toque; medir pelo pico escondia isso.
 type: bug
 category: som
 date: 2026-12-23

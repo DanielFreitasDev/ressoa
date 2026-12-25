@@ -1,6 +1,6 @@
 ---
 name: bug-fila-com-saida-fechada
-description: Com a saída de som fechada ninguém esvazia a fila de comandos; um controle arrastado por muito tempo a enchia, e o "tocar" era recusado.
+description: Com a saída de som fechada ninguém esvazia a fila de comandos; um controle arrastado a enchia, e o "tocar" era recusado.
 type: bug
 category: motor
 date: 2026-12-23

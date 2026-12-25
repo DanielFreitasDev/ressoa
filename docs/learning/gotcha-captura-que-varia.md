@@ -30,12 +30,12 @@ saiu com 0% no lugar de 42% e sem o ícone do Retrato.
   outra thread, eram esperadas por 400 ms.
 
 **Correção:** `MainTestClock.pass`, em `:shots`, avisa a tela do que mudou, avança o relógio do Android em um quadro e depois o das
-animações, até completar o tempo. As fotos saem sem a onda do toque (`LocalRippleConfiguration`). A cada quadro, `Shots`
-espera as tarefas que a tela tem em outra thread e as threads que ainda correm (`isBusyOn`), e `SpeakerRig` e `NotesShots` fazem o mesmo. Quem espera outra
-coisa pergunta por ela antes da foto, como `phoneFile` em `SongsShots` e `starsOf` em `ShareSheetShots`. Quem manda trocar algo espera a coisa trocada,
-como `dress` em `SongsShots`, e não um aviso de "pronto" que já estava aceso. Um trabalho que precisa ficar parado avisa que parou, como
-`SlowCodecs.reached`. No Editor, `Bench.settle` deixa a placa se arrumar antes de o teste mexer nela. O sorteio parte de um número fixo. No
-app montado, o teste guarda uma música antes, como quem já usou o app.
+animações, até completar o tempo. As fotos saem sem a onda do toque (`LocalRippleConfiguration`). A cada quadro, `Shots` espera as tarefas
+que a tela tem em outra thread e as threads que ainda correm (`isBusyOn`), e `SpeakerRig` e `NotesShots` fazem o mesmo. Quem espera outra
+coisa pergunta por ela antes da foto, como `phoneFile` em `SongsShots` e `starsOf` em `ShareSheetShots`. Quem manda trocar algo espera a
+coisa trocada, como `dress` em `SongsShots`, e não um aviso de "pronto" que já estava aceso. Um trabalho que precisa ficar parado avisa que
+parou, como `SlowCodecs.reached`. No Editor, `Bench.settle` deixa a placa se arrumar antes de o teste mexer nela. O sorteio parte de um
+número fixo. No app montado, o teste guarda uma música antes, como quem já usou o app.
 
 **Como não repetir:** captura que falha às vezes não pede tolerância maior nem espera mais longa. Pergunte o que chega de fora do relógio
 do teste e espere por aquilo. Depois de gravar, rode de novo em outro processo comparando: gravar sempre passa e esconde o sorteio.

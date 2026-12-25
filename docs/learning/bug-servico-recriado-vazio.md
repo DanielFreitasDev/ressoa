@@ -15,8 +15,8 @@ buscar a última música no disco.
 
 **Correção:** `SoundService.onStartCommand` responde `START_NOT_STICKY`. O serviço só nasce por um pedido, e o botão encontra o receptor.
 
-**Como não repetir:** prove cada controle de fora do app em três estados: aberto, fechado pela pessoa e encerrado pelo Android no meio de uma
-pausa. O último se faz com `kill -9`, porque `am force-stop` também cancela o que o Android recriaria.
+**Como não repetir:** prove cada controle de fora do app em três estados: aberto, fechado pela pessoa e encerrado pelo Android no meio de
+uma pausa. O último se faz com `kill -9`, porque `am force-stop` também cancela o que o Android recriaria.
 
 **Evidência:** `encerrado na pausa, o botão da caixinha traz a música de volta`, na prova `interrupcoes` de `tools/aparelho.py`: a sessão
 voltava em `NONE` e agora volta em `PLAYING`, do ponto em que parou. `BoxButtonTest` guarda a resposta do serviço.

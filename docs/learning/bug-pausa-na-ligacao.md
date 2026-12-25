@@ -1,6 +1,6 @@
 ---
 name: bug-pausa-na-ligacao
-description: Mostrar a perda passageira do foco como pausa faz o Media3 tirar o serviço do primeiro plano em dez minutos, e a volta sai muda.
+description: Mostrar a perda passageira do foco como pausa faz o Media3 tirar o serviço da frente em dez minutos, e a volta sai muda.
 type: bug
 category: android
 date: 2026-12-23

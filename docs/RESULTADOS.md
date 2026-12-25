@@ -314,16 +314,16 @@ computador, a cada meio segundo, e nota por nota da melodia, contra o que está 
 | Dança da Fada Açucarada Trap | 100% | 43 de 43 | 6 de 43 |
 | The Entertainer Electro Swing | 100% | 21 de 21 | 1 de 21 |
 
-A última coluna é o controle: a mesma conta com a partitura errada de propósito, para mostrar que a prova não aceita qualquer coisa. Os 3% da
-Für Elise são meio segundo em que a gravação, e não o app, pulou um pedaço.
+A última coluna é o controle: a mesma conta com a partitura errada de propósito, para mostrar que a prova não aceita qualquer coisa. Os 3%
+da Für Elise são meio segundo em que a gravação, e não o app, pulou um pedaço.
 
-O emulador corta o próprio som: quando se atrasa, enfia 34 amostras de chiado a cada quatro blocos. As ferramentas reconhecem esses pedaços e
-os tiram. O som do app continua depois deles no ponto exato em que parou, e o registro dele não anota falha nenhuma.
+O emulador corta o próprio som: quando se atrasa, enfia 34 amostras de chiado a cada quatro blocos. As ferramentas reconhecem esses pedaços
+e os tiram. O som do app continua depois deles no ponto exato em que parou, e o registro dele não anota falha nenhuma.
 
 ### Troca de tema com som
 
-`tools/aparelho.py tema` troca o tema do celular seis vezes em nove segundos, com o seno de 60 Hz soando. A gravação saiu inteira, sem corte,
-o app anotou 3.012 blocos e nenhuma falha, e a tela já estava no outro tema um segundo depois de cada troca.
+`tools/aparelho.py tema` troca o tema do celular seis vezes em nove segundos, com o seno de 60 Hz soando. A gravação saiu inteira, sem
+corte, o app anotou 3.012 blocos e nenhuma falha, e a tela já estava no outro tema um segundo depois de cada troca.
 
 ### Fluidez
 

@@ -6,8 +6,8 @@ category: testes
 date: 2026-12-23
 ---
 
-**Sintoma:** `UnsatisfiedLinkError: Native Library …/libressoa.so already loaded in another classloader`, só quando os testes do módulo rodam
-juntos.
+**Sintoma:** `UnsatisfiedLinkError: Native Library …/libressoa.so already loaded in another classloader`, só quando os testes do módulo
+rodam juntos.
 
 **Causa:** o Java aceita uma biblioteca nativa em um carregador de classes por processo. O teste comum abre o motor no carregador normal, e
 o Robolectric tem o próprio.

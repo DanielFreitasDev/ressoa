@@ -19,5 +19,5 @@ poucos: a figura da Placa, a curva de Lissajous, os anéis antigos da Água e o 
 `frame.delta`, para tudo o que se mexe. Uma conta que precisa saber o que aconteceu neste quadro, como "esta nota acabou de nascer", segue
 com `frame.delta`: em câmera lenta ela perderia metade das notas.
 
-**Evidência:** `FlashTest`, "com efeitos reduzidos o palco se mexe menos e nao tem clarao": 12 efeitos, 2 temas, o rufo e o drop de uma faixa
-de 175 BPM; nenhum clarão, e no máximo 85% do movimento normal. A conta de clarões é a de `bug-clarao-em-um-pedaco-da-tela.md`.
+**Evidência:** `FlashTest`, "com efeitos reduzidos o palco se mexe menos e nao tem clarao": 12 efeitos, 2 temas, o rufo e o drop de uma
+faixa de 175 BPM; nenhum clarão, e no máximo 85% do movimento normal. A conta de clarões é a de `bug-clarao-em-um-pedaco-da-tela.md`.

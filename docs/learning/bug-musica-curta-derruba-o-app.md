@@ -1,6 +1,6 @@
 ---
 name: bug-musica-curta-derruba-o-app
-description: Quatro batidas gravadas e enviadas para Criar fechavam o app, porque o roteiro das cenas contava com pelo menos 8 segundos de música.
+description: Quatro batidas gravadas e enviadas para Criar fechavam o app: o roteiro das cenas contava com pelo menos 8 segundos.
 type: bug
 category: visual
 date: 2026-12-23
