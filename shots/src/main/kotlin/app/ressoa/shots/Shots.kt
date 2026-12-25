@@ -44,6 +44,7 @@ import org.junit.runners.model.Statement
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.util.ReflectionHelpers.callInstanceMethod
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /** Onde a tela aparece no app montado, e com isso quanto da janela é dela. */
@@ -176,6 +177,9 @@ class Shots(private val place: Place = Place.SCREEN) : TestRule {
             captureScreenRoboImage("src/test/capturas/$file.png", RoborazziOptions(compareOptions = tolerant))
             check(cutKeys().isEmpty()) { "$file: a palavra não cabe na tecla: ${cutKeys()}" }
             check(thinKeys().isEmpty()) { "$file: baixas demais para o dedo: ${thinKeys()}" }
+            // A foto não mostra o que o leitor de tela diz, e quem fez a tela não ouve.
+            val wrong = compose.readAloud(File("build/leitura/$file.txt"))
+            check(wrong.isEmpty()) { "$file: o leitor de tela diria errado: $wrong" }
         }
     }
 
