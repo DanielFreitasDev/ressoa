@@ -22,6 +22,9 @@ class StageGlide {
     /** Segundos desde que a tela trocou de área. */
     private var since = SETTLED
 
+    /** A cena está se mudando para a tela nova. O atraso destes quadros não diz quanto ela custa depois. */
+    val changing get() = since < LEAVING
+
     /** Começa um pedido novo de áreas com texto, que chegam depois, uma a uma, em [cover]. */
     fun uncover() {
         for (cover in covers) cover.asked = false
@@ -61,7 +64,6 @@ class StageGlide {
     }
 
     private fun move(cover: Cover, cut: Boolean, delta: Float, width: Int, height: Int) {
-        val changing = since < LEAVING
         if (!cover.onStage) {
             // Os textos da tela nova podem chegar um instante antes dela. Sem esperar um quadro, eles piscariam inteiros e só depois
             // entrariam.

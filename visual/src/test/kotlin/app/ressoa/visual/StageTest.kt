@@ -131,6 +131,9 @@ class StageTest {
         fun follow(place: String, frames: Int = 1) = repeat(frames) { glide.follow(settings, place, 1f / 120f, width, height) }
 
         fun forget() = glide.forget()
+
+        /** Por quantos quadros, dos próximos [most], ele diz que a tela está mudando. */
+        fun busy(place: String, most: Int) = (1..most).count { follow(place); glide.changing }
     }
 
     /** Em tela cheia a figura inteira pulava para o meio, de um quadro para o outro. */
@@ -154,6 +157,16 @@ class StageTest {
         assertTrue(steps.first() < steps.max() / 2, "ele arranca em vez de sair devagar")
         assertTrue(path[60] > 3120f - 1580f / 100, "em meio segundo ainda faltam ${3120f - path[60]} pixels")
         assertContentEquals(glide.aim, focus, "em um segundo ele está no lugar exato")
+    }
+
+    /** Um celular lento atrasa na troca, e a qualidade levava um minuto para voltar, por uma conta que durou meio segundo. */
+    @Test
+    fun `o atraso da troca de tela nao conta contra o efeito`() {
+        val glide = Glide()
+        assertEquals(0, glide.busy("Frequência", 120), "nada mudou ainda")
+        assertEquals(60f, glide.busy("tela cheia", 120).toFloat(), 1f, "meio segundo")
+        glide.settings.reduced = true
+        assertEquals(0, glide.busy("Frequência", 120), "com efeitos reduzidos não há troca, há um corte")
     }
 
     @Test

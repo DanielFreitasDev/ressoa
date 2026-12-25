@@ -121,7 +121,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         val interval = if (lastPresent == 0L) 0L else present - lastPresent
         val delta = if (interval == 0L) 1f / 60f else (interval / 1e9f).coerceIn(0.001f, 0.05f)
         lastPresent = present
-        if (interval > 0 && !now.changing) settings.quality = governor.frame(now.to, interval, data.period())
+        if (interval > 0 && !now.changing && !glide.changing) settings.quality = governor.frame(now.to, interval, data.period())
         val request = controller.request
         if (rest.takes(request, delta)) request.applyTo(settings, glide)
         glide.follow(settings, request.place, delta, width, height)

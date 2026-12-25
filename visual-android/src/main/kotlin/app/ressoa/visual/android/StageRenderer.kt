@@ -222,8 +222,8 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         val effect = render(present)
         if (lost) return recover()
         hintSession?.reportActualWorkDuration((System.nanoTime() - start).coerceAtLeast(1L))
-        // Durante a troca dois efeitos são desenhados, e o atraso não diz quanto custa um só.
-        if (interval > 0 && effect != null && !controller.transition.at(present).changing) {
+        // Durante a troca dois efeitos são desenhados, e o atraso não diz quanto custa um só. Na troca de tela, a cena é refeita.
+        if (interval > 0 && effect != null && !controller.transition.at(present).changing && !glide.changing) {
             settings.quality = governor.frame(effect.id, interval, data.period())
         }
         when {
