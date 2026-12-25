@@ -225,6 +225,24 @@ junto. O pior segundo de cada efeito, em 24/12/2026:
 A Placa clara também foi medida quadro a quadro com notas rápidas, em "Voo do Besouro": a luz média fica entre 0,37 e 0,54, e a maior
 diferença entre dois quadros é de 0,02.
 
+Com "Reduzir efeitos", os Ajustes prometem menos movimento e nenhum clarão. O mesmo teste toca o trecho de novo com ele ligado: nos dois
+temas, nenhum efeito tem clarão. O movimento é o quanto a luz de cada pedaço do palco muda em um décimo de segundo. O que sobra dele:
+
+| Efeito | Escuro | Claro |
+|---|---|---|
+| Fogos | 24% | 28% |
+| Placa | 34% | 27% |
+| Água | 42% | 39% |
+| Lissajous | 41% | 43% |
+| Alto-falante | 46% | 46% |
+| Dunas | 47% | 50% |
+| Cordas | 51% | 52% |
+| Constelação | 53% | 52% |
+| Formas | 65% | 65% |
+| Rio de notas | 72% | 69% |
+| Osciloscópio | 74% | 74% |
+| Aurora | 84% | 83% |
+
 ### Grãos
 
 `GrainReadingTest` pergunta à placa de vídeo o lugar de cada grão que ela leu. Nos 11 efeitos desenhados em OpenGL, nos dois temas, nenhum
@@ -330,6 +348,13 @@ mostrou:
 Em Brincar, uma chuva de toques no cenário Fogos, com dezenas de fogos no céu, ficou acima de 110 quadros por segundo, com 1% a 3% deles
 atrasados. Sem som, o palco para de desenhar em poucos segundos.
 
+### Trocas de tela
+
+`tools/aparelho.py trocas` filma o palco enquanto as telas abrem e fecham e olha o filme quadro a quadro. Nada pisca ao abrir e fechar a
+tela cheia, os Ajustes, a gaveta de efeitos, as áreas, a gaveta de timbres, a Caixinha e Brincar. Com a tela cheia a figura desliza: o pior
+quadro leva 7% do caminho na ida e 5% na volta. A mesma prova reprova o código de antes, em que ela piscava na ida e, na volta, andava 28%
+do caminho em um quadro.
+
 ### O som de Brincar
 
 Nos seis cenários, sob a mesma chuva de toques e com o volume do Android no máximo, o pico ficou entre −18,5 e −8,0 dBFS. O que passa de
@@ -351,6 +376,10 @@ A mesma música, "Batuque da noite", saiu do app em cada formato, foi puxada do 
 O vídeo termina mesmo com o app fora da tela: o Android aceita o serviço que segura a exportação (`dumpsys activity services` mostra
 `types=0x00002000`), e o arquivo aparece pronto em `Movies/Ressoa`.
 
+Tocado no gerenciador de arquivos do Android, um `.ressoa` abre no Editor. Em "Enviar", o Android mostra a lista de aplicativos e deixa quem
+a pessoa escolher ler só aquele arquivo. O aplicativo de mensagens do emulador recusa qualquer anexo, até uma imagem que não veio do Ressoa:
+a chegada do arquivo a uma conversa não foi testada.
+
 ### Arquivos do celular
 
 `PcmReaderTest` roda no aparelho, decodifica oito arquivos e compara cada um com o som original: WAV e FLAC de 16 e de 24 bits, WAV em ponto
@@ -370,6 +399,38 @@ mostrou "Si1, −49 cents". O registro do Android não tem nenhuma queda.
 `tools/caminho.py salvar` faz o que a pessoa faria: compõe, salva, compartilha como `.ressoa`, encerra o app à força, reabre, acha a música
 em Minhas músicas, toca e compartilha de novo. Os dois arquivos saíram iguais byte a byte, com 2.449 notas em 6 faixas, e a música soou na
 saída do computador.
+
+### Trocar de celular
+
+A cópia automática do Android leva o que a pessoa criou. `tools/aparelho.py copia` compõe e salva uma música, inventa e salva um timbre,
+marca uma favorita e escolhe o tema escuro. Depois faz a cópia, desinstala o app, instala o APK de novo e restaura. O banco e os ajustes
+voltaram idênticos.
+
+### Tela dividida, monitor e letra grande
+
+Vistos no emulador em 24/12/2026, com o app montado:
+
+- **Tela dividida:** as quatro áreas na metade de cima, na de baixo e, com o celular deitado, na do lado. Os controles cabem, o palco só
+  aparece onde sobra lugar, e "Ver em tela cheia" abre dentro da metade.
+- **Monitor:** um monitor simulado de 1920 x 1080, com o app em janelas de cinco tamanhos e em tela cheia, usado só com mouse e teclado. As
+  setas, o espaço e a rodinha funcionam, e segurar um canto com o mouse sai de Brincar. Puxar o cabo com uma música tocando não a para.
+- **Letra em 200%:** as quatro áreas continuam inteiras, e Notas foi vista nas quatro abas, em pé e deitada.
+- **Voltar com o dedo:** a tela de baixo aparece enquanto o dedo puxa, em pé e deitado, e a de cima volta ao lugar se ele desiste.
+- **Tema:** trocá-lo com Créditos, Caixinha ou Editor abertos muda a tela na hora e não a fecha.
+
+### Leitor de tela
+
+Toda captura também confere o que o TalkBack diria: se cada peça tem nome, se algo é dito duas vezes, se um grupo é contado certo e se a
+leitura segue a ordem em que se vê. A captura falha com o nome da peça. As falas de cada tela ficam em `build/leitura`, uma por linha.
+
+No emulador, com o TalkBack 17 ligado e só os gestos dele, em 24/12/2026: o número, o teclado de algarismos, as brincadeiras e a roda de
+Frequência; o teclado, a bateria e a gravação de Notas; a Fábrica; Criar e o Editor; uma música do começo ao fim, com a fita do tempo; os 12
+efeitos. Dá para tocar, gravar e voltar sem olhar a tela.
+
+### Efeito recusado pelo chip de vídeo
+
+Cada celular tem o próprio compilador para os programas de vídeo. Com três efeitos quebrados de propósito, o app não fecha: avisa, passa
+para outro efeito e deixa o recusado apagado na gaveta. O vídeo compartilhado faz a mesma troca, em vez de falhar.
 
 ### Toques ao acaso
 
