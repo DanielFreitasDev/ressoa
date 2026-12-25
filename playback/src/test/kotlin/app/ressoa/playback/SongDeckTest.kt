@@ -8,6 +8,8 @@ import app.ressoa.engine.SoundBank
 import app.ressoa.shots.MuteOutput
 import app.ressoa.theory.Note
 import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
+import app.ressoa.theory.SectionMark
 import app.ressoa.theory.Song
 import app.ressoa.theory.Track
 import app.ressoa.theory.skins.Skin
@@ -318,6 +320,34 @@ class SongDeckTest {
         ready("a")
         pass(0.1)
         assertTrue(deck.position() < 0.5, "a próxima começa do começo")
+    }
+
+    @Test
+    fun `com a musica parada, soltar o drop comeca nele`() {
+        val sections = listOf(SectionMark(0, SectionKind.INTRO), SectionMark(bar, SectionKind.DROP), SectionMark(bar * 2, SectionKind.OUTRO))
+        val club = song("pista", bars = 3).copy(sections = sections)
+        deck.jumpToDrop()
+        assertFalse(deck.playing.value, "sem música não há o que soltar")
+
+        // Recém-aberta, antes de o motor recebê-la.
+        deck.open(club, play = false)
+        ready("pista")
+        deck.jumpToDrop()
+        assertTrue(deck.playing.value)
+        pass(0.2)
+        assertEquals(2.1, deck.position(), 0.2)
+
+        // Em pausa depois do último drop, e repetindo um trecho longe dele: volta ao primeiro e larga o trecho.
+        deck.seek(4.5)
+        deck.setLoop(bar * 2, bar * 3)
+        pass(0.2)
+        hub.pause(deck)
+        pass(0.5)
+        deck.jumpToDrop()
+        pass(0.2)
+        assertTrue(deck.playing.value)
+        assertEquals(2.1, deck.position(), 0.2)
+        assertEquals(null, deck.transport.value.loop)
     }
 
     @Test

@@ -7,6 +7,7 @@ import app.ressoa.engine.SongPlayer
 import app.ressoa.engine.SongPosition
 import app.ressoa.engine.SongState
 import app.ressoa.theory.Role
+import app.ressoa.theory.SectionKind
 import app.ressoa.theory.Song
 import app.ressoa.theory.TempoMap
 import app.ressoa.theory.skins.Skin
@@ -256,8 +257,18 @@ class SongDeck(
         look()
     }
 
+    /** Com a música andando, espera o compasso acabar. Parada, ela começa no próximo drop: a tecla faz o que diz. */
     fun jumpToDrop() {
-        if (holds) player.jumpToDrop()
+        if (_playing.value) {
+            if (holds) player.jumpToDrop()
+            return
+        }
+        val drops = _state.value.song?.sections.orEmpty().filter { it.kind == SectionKind.DROP }.map { it.tick }
+        val drop = drops.firstOrNull { it >= _place.value.tick } ?: drops.firstOrNull() ?: return
+        repeat(0)
+        if (_transport.value.loop?.contains(drop) == false) clearLoop()
+        seekTick(drop.toDouble())
+        hub.play(this)
     }
 
     private fun change(command: SongPlayer.() -> Unit, next: (SongState) -> SongState) {
