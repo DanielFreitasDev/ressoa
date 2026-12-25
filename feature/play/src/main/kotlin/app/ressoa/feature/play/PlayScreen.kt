@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -48,7 +49,7 @@ import app.ressoa.visual.StageTheme
 import app.ressoa.visual.android.LocalStage
 import kotlin.math.roundToInt
 
-/** Brincar: tela cheia, sem palavras. Sai-se segurando os dois cantos de cima por dois segundos. */
+/** Brincar: tela cheia, sem palavras. Sai-se segurando os dois cantos de cima por dois segundos; com o mouse, um deles basta. */
 @Composable
 fun PlayScreen(state: PlayState, onExit: () -> Unit, modifier: Modifier = Modifier) {
     val exit by rememberUpdatedState(onExit)
@@ -89,7 +90,8 @@ fun PlayScreen(state: PlayState, onExit: () -> Unit, modifier: Modifier = Modifi
                         while (true) for (change in awaitPointerEvent().changes) {
                             val at = change.position
                             when {
-                                change.changedToDownIgnoreConsumed() -> state.down(change.id.value, at.x, at.y)
+                                change.changedToDownIgnoreConsumed() ->
+                                    state.down(change.id.value, at.x, at.y, mouse = change.type == PointerType.Mouse)
                                 change.changedToUpIgnoreConsumed() -> state.up(change.id.value)
                                 at != change.previousPosition -> state.move(change.id.value, at.x, at.y)
                             }

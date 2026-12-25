@@ -211,13 +211,18 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
         wake()
     }
 
-    internal fun down(id: Long, x: Float, y: Float) {
+    /** Um [mouse] não segura dois cantos ao mesmo tempo: para ele, um canto vale pelos dois. */
+    internal fun down(id: Long, x: Float, y: Float, mouse: Boolean = false) {
         val slot = fingers.indexOf(FREE)
         if (slot < 0 || !isOpen) return
         fingers[slot] = id
         val corner = arc.cornerAt(x, y)
         val target = if (corner < 0) arc.at(x, y) else null
-        job[slot] = if (corner >= 0) corner else if (target != null) ARC else WORLD
+        job[slot] = when {
+            corner >= 0 -> if (mouse) BOTH else corner
+            target != null -> ARC
+            else -> WORLD
+        }
         if (target != null) go(target) else if (corner < 0) world.down(slot, x, y)
         wake()
     }
@@ -226,7 +231,9 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
         val slot = fingers.indexOf(id)
         if (slot < 0) return
         // Quem escorrega para fora do canto deixou de segurar.
-        if (job[slot] <= RIGHT && arc.cornerAt(x, y) != job[slot]) job[slot] = ARC
+        val corner = arc.cornerAt(x, y)
+        val slipped = if (job[slot] == BOTH) corner < 0 else job[slot] <= RIGHT && corner != job[slot]
+        if (slipped) job[slot] = ARC
         if (job[slot] == WORLD) world.move(slot, x, y)
         wake()
     }
@@ -248,7 +255,7 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
     }
 
     private fun holding(corner: Int): Boolean {
-        for (i in fingers.indices) if (fingers[i] != FREE && job[i] == corner) return true
+        for (i in fingers.indices) if (fingers[i] != FREE && (job[i] == corner || job[i] == BOTH)) return true
         return false
     }
 
@@ -312,7 +319,8 @@ class PlayState(private val hub: SoundHub, private val data: RessoaData, private
         // O que cada dedo está fazendo.
         private const val LEFT = 0
         private const val RIGHT = 1
-        private const val ARC = 2
-        private const val WORLD = 3
+        private const val BOTH = 2
+        private const val ARC = 3
+        private const val WORLD = 4
     }
 }

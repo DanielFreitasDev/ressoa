@@ -59,6 +59,7 @@ Leia só as entradas ligadas à sua tarefa. Os detalhes ficam em `docs/learning/
 ## Ambiente e bibliotecas
 
 - [Sem `addSession()` o Media3 não cria a notificação](docs/learning/gotcha-media3-sessao.md): o serviço não vai para o primeiro plano.
+- [Só com o mouse não se saía de Brincar](docs/learning/gotcha-dex-no-emulador.md): prove o DeX com um monitor simulado.
 - [A taxa do acelerômetro sai da mediana, e não da média](docs/learning/gotcha-taxa-do-acelerometro.md): leituras perdidas enganam a média.
 - [O build-logic não herda o gradle.properties da raiz](docs/learning/gotcha-build-incluido-propriedades.md): ele abria um segundo compilador de 1 GB.
 - [music21 trava em `stripTies()` com muitas ligaduras de expressão](docs/learning/gotcha-music21-ligaduras.md): some as notas ligadas com código próprio.

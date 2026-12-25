@@ -492,3 +492,7 @@ Cada marca de placa de vídeo tem o seu compilador, e o app só foi desenhado em
 norma do OpenGL, mas um driver ainda pode recusar um deles, e isso fechava o app. Agora o motivo vai para o registro do Android, a cena
 segue com o primeiro efeito que o aparelho desenha, e a gaveta de efeitos diz qual não funciona ali. Continua falhando alto o que é erro
 nosso, como uma conta errada em quem escolhe a cena: esconder isso atrasaria o conserto.
+
+## D113. Com o mouse, um canto só basta para sair de Brincar
+O pedido manda segurar dois cantos por dois segundos, para a criança não sair sem querer. No DeX quem segura é o mouse, que é um só, e o
+adulto ficava preso. Com ele, um canto por dois segundos vale pelos dois. Para os dedos nada muda.

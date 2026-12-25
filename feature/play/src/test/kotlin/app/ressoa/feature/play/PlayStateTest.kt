@@ -48,6 +48,26 @@ class PlayStateTest {
     }
 
     @Test
+    fun `o mouse, que e um so, sai segurando um canto`() {
+        for (side in 0..1) {
+            val rig = Rig()
+            rig.open()
+            val at = rig.state.arc.cornerCenter(side)
+            rig.state.down(1, at.x, at.y, mouse = true)
+            rig.run(1.8f)
+            assertFalse("antes dos dois segundos não sai", rig.state.leaving)
+            rig.state.move(1, rig.width / 2, rig.height / 2)
+            rig.run(1.5f)
+            assertFalse("escorregar para fora do canto não sai", rig.state.leaving)
+            rig.state.up(1)
+
+            rig.state.down(1, at.x, at.y, mouse = true)
+            rig.run(2.1f)
+            assertTrue("o canto $side por dois segundos sai", rig.state.leaving)
+        }
+    }
+
+    @Test
     fun `cantos embaixo, toques no arco e o gesto de voltar nao saem`() {
         val rig = Rig()
         rig.open()
