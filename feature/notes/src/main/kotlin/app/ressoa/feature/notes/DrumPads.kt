@@ -49,13 +49,9 @@ import kotlin.math.hypot
 private const val COLUMNS = 4
 private const val ROWS = 3
 
-/**
- * As doze peças do conjunto. Mais forte no meio da pele, mais fraco na beirada; o dedo que fica faz a rajada.
- *
- * @param onStage as peças estão por cima do palco, e a areia passa por trás dos nomes.
- */
+/** As doze peças do conjunto. Mais forte no meio da pele, mais fraco na beirada; o dedo que fica faz a rajada. */
 @Composable
-internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier, onStage: Boolean = false) {
+internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier) {
     val m = Ressoa.material
     val english = Ressoa.english
     val measurer = rememberTextMeasurer()
@@ -119,8 +115,7 @@ internal fun DrumPads(state: NotesState, modifier: Modifier = Modifier, onStage:
                         drawDrum(drum, middle, reach * (1 - glow * 0.05f), ink, body, glow)
                         val name = names[i]
                         val corner = Offset(middle.x - name.size.width / 2f, (i / COLUMNS + 1) * tall - foot)
-                        val letter = lerp(m.resting, m.grain, glow)
-                        if (onStage) drawOverSand(name, letter, m.plate, corner) else drawText(name, letter, corner)
+                        drawText(name, lerp(m.resting, m.grain, glow), corner)
                     }
                 }
             },

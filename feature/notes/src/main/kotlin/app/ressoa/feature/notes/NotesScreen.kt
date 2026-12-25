@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -81,7 +80,6 @@ import app.ressoa.visual.android.LocalStage
 import app.ressoa.visual.android.StageEdge
 import app.ressoa.visual.android.rememberStageIsland
 import app.ressoa.visual.android.stageClear
-import app.ressoa.visual.android.stageFocus
 import app.ressoa.visual.android.stageIsland
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -112,17 +110,22 @@ fun NotesScreen(
             val sizes = PlateSizes(if (low) maxHeight * 1.9f else maxHeight, LocalDensity.current.fontScale, short = low)
             LongKeyboard(state, glow, sizes, if (low) 152.dp else 240.dp, onFullScreen) { timbres = true }
         } else {
+            // Deitado, as peças da bateria ocupam o lado do palco. Com a areia por trás delas, os nomes sumiriam: ela fica com a sobra.
+            val drums = wide && state.tab == NotesTab.DRUMS
             StageFrame(
                 stage = { place ->
                     when {
                         // Ao lado dos controles, a última fileira não encosta na borda de baixo da tela.
                         state.tab == NotesTab.GRID -> GridPad(state, place.padding(6.dp, 0.dp, 6.dp, if (wide) 10.dp else 0.dp))
                         state.tab == NotesTab.THEREMIN -> ThereminPad(state, place)
-                        state.tab == NotesTab.DRUMS && wide ->
-                            DrumPads(state, place.stageFocus(LocalStage.current).padding(horizontal = 8.dp, vertical = 4.dp), onStage = true)
+                        drums -> {
+                            val clear = place.stageClear(LocalStage.current, StageEdge.START, StageEdge.TOP, StageEdge.BOTTOM)
+                            DrumPads(state, clear.padding(horizontal = 8.dp, vertical = 4.dp))
+                        }
                         else -> StageArea(onFullScreen, place)
                     }
                 },
+                above = if (drums) { place -> StageArea(onFullScreen, place) } else null,
             ) { sizes, panel ->
                 Headline(state, glow, sizes, Modifier.fillMaxWidth()) { timbres = true }
                 Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {

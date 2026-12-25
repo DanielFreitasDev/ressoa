@@ -503,3 +503,11 @@ ainda davam clarões no tema claro, e quatro se mexiam quase como antes. Agora a
 velocidade, e só a música segue no tempo dela. O que clareava de uma vez ganhou um jeito próprio de mudar. A figura da Placa passa devagar
 pela chapa, a areia de Lissajous vai de uma curva à outra grão a grão, os anéis antigos da Água se apagam no passo deles, e em Formas nada
 cresce no drop. As cores e as figuras continuam as mesmas: quem liga a opção não perde o desenho da música.
+
+## D115. Deitado, a areia da bateria fica em cima dos controles
+As doze peças ocupam o lado do palco, e a areia passava por trás delas: com Formas, o nome "Tom agudo" sumia no meio dos sólidos. Do outro
+lado, em cima dos controles, sobrava um lugar vazio. Agora o palco inteiro mora ali, e as peças ficam limpas. Grade e Teremim continuam por
+cima da areia: neles o desenho é o próprio instrumento, e os nomes já têm um halo da cor da placa.
+
+Essa sobra é um sétimo da tela, e a Placa usava nela a areia da tela inteira: as figuras cheias viravam um tapete. Agora, com menos tela
+livre do que em Frequência com o celular em pé, ela perde grãos na mesma medida, e os recebe de volta quando a área cresce.

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,10 +97,12 @@ fun isLow(height: Dp, font: Float): Boolean = height < 220.dp + 100.dp * font
  *
  * @param fitsLow os controles sabem se arrumar em [PlateSizes.low]. Sem isso, em uma tira muito baixa eles rolam por inteiro, e deitados
  * cada tela decide o que cede.
+ * @param above o que ocupa a sobra em cima dos controles, com as duas colunas. É para a areia, quando o lugar dela é do instrumento.
  */
 @Composable
 fun StageFrame(
     modifier: Modifier = Modifier, stage: @Composable (Modifier) -> Unit, fitsLow: Boolean = false,
+    above: (@Composable (Modifier) -> Unit)? = null,
     controls: @Composable (PlateSizes, panel: Modifier) -> Unit,
 ) {
     val sand = LocalStage.current
@@ -117,15 +120,17 @@ fun StageFrame(
             val room = maxOf(height * 1.9f, 520.dp)
             // Com letra grande, a pilha passa da altura do celular deitado. Quem cedia eram as teclas, até virarem riscos.
             val low = !tall && fitsLow && PlateSizes(room, font, short = true).stack > height + GIVE
+            val shared = tall || above != null
             Row(Modifier.fillMaxSize()) {
                 movedStage(Modifier.weight(1f).fillMaxHeight())
                 Controls(
                     Modifier.width(sideWidth(width)).fillMaxHeight()
-                        .then(if (tall) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
+                        .then(if (shared) Modifier else Modifier.stageClear(sand, StageEdge.END, StageEdge.TOP, StageEdge.BOTTOM)),
                 ) {
+                    above?.invoke(Modifier.weight(1f).fillMaxWidth())
                     movedControls(
                         PlateSizes(room, font, short = !tall, low = low, stageless = false),
-                        if (tall) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
+                        if (shared) Modifier.stageClear(sand, StageEdge.END, StageEdge.BOTTOM, margin = 12.dp) else Modifier,
                     )
                 }
             }
@@ -155,7 +160,7 @@ private val ROLLED = 260.dp
 private val GIVE = 8.dp
 
 @Composable
-private fun Controls(modifier: Modifier, content: @Composable () -> Unit) =
+private fun Controls(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
     Column(modifier, verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) { content() }
 
 /** A parte livre do palco: toque duplo abre a tela cheia, e o dedo empurra a areia. */
