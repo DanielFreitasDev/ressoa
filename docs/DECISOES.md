@@ -549,3 +549,8 @@ tela continua decidindo o que bate, 0,3 s antes, e o motor cuida de quando.
 
 Fazer a rajada inteira no motor daria a mesma precisão, mas o acento, o andamento que muda no meio e a contagem da gravação teriam de
 existir nos dois lugares. O que o dedo toca segue saindo o mais cedo possível: ali o que importa é não atrasar.
+
+## D120. A 0.9.2 sai antes da 1.0.0
+Em 25/12/2026 a máquina precisou ser desligada no meio das últimas provas, e o dono do projeto pediu para publicar o que estava pronto. A
+1.0.0 é, pelo pedido, a versão com tudo medido. Faltavam as provas longas: duas horas tocando, ligação no meio da música, memória no pior
+caso e o Android 13. Chamar esta de 1.0.0 seria afirmar o que não foi testado.

@@ -376,11 +376,11 @@ one are in [docs/MUSICAS.md](docs/MUSICAS.md) (in Portuguese).
 
 ## How to install
 
-The app needs Android 13 or newer on a 64-bit phone.
+The app is built for Android 13 or newer on a 64-bit phone. So far it has only been tested on Android 17.
 
 ### From the APK
 
-1. Download `ressoa-v0.9.1.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Download `ressoa-v0.9.2.apk` from the [release page](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Open the file on the phone and allow installs from that source when Android asks.
 
 To check that the file arrived whole, compare its SHA-256 with the one on the release page.
@@ -391,7 +391,7 @@ To check that the file arrived whole, compare its SHA-256 with the one on the re
 2. Plug in the cable, accept the computer on the phone screen and run:
 
 ```sh
-adb install -r ressoa-v0.9.1.apk
+adb install -r ressoa-v0.9.2.apk
 ```
 
 ### On a Galaxy phone
@@ -470,8 +470,8 @@ Portuguese.
 ## Test results
 
 <!-- resultados -->
-Measured on 24 December 2026 on a computer (Ryzen 5 4600G, RTX 3060) and on the Android 17 emulator running on it. **No real phone has run
-the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That is why this version is 0.9.1.
+Measured on 24 and 25 December 2026 on a computer (Ryzen 5 4600G, RTX 3060) and on the Android 17 emulator running on it. **No real phone has run
+the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That is why this version is 0.9.2, not 1.0.0.
 
 | What | Goal | Measured |
 |---|---|---|
@@ -483,10 +483,12 @@ the app yet:** the Galaxy S24 Ultra it was designed for was not connected. That 
 | Songs composed by the app | 200 within the rules | 3,762 in 48 styles, none outside |
 | Flashes per second | up to 3 | up to 2, in the busiest effect |
 | Random touches | 100,000 without closing | 100,000 on the emulator: no crash, no freeze |
-| Automated tests | all pass | 1,204 in Kotlin and 147 in C++ |
+| Opening | within 1 s | 0.6 to 0.7 s, on the emulator |
+| Smoothness of the 12 effects | 60 frames per second on the emulator | 84 to 120 |
+| Automated tests | all pass | 1,204 in Kotlin, on 0.9.1, and 147 in C++ |
 
-Still to be measured, and what separates this version from 1.0.0: smoothness, opening time and memory; two hours playing non-stop; a phone
-call in the middle of a song; and the Speaker area with a real speaker.
+Still to be measured, and what separates this version from 1.0.0: memory with the heaviest songs; two hours playing non-stop; a phone call in
+the middle of a song; Android 13; and, away from the computer, a real phone and a real speaker.
 <!-- /resultados -->
 
 The full table, with the method behind each measurement, is in [docs/RESULTADOS.md](docs/RESULTADOS.md) (in Portuguese).

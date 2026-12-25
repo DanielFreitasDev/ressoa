@@ -6,20 +6,23 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 
 - **0.9.0**, 24/12/2026: a primeira versão pública, antes das medidas finais, a pedido do dono do projeto (D107).
 - **0.9.1**, 24/12/2026: conserta os defeitos que fechavam ou travavam o app na 0.9.0 (`docs/versoes/0.9.1.md`).
-- **1.0.0**: sai quando os doze itens abaixo estiverem feitos. O trabalho segue na branch `rumo-a-1.0`, criada a partir da `main`.
+- **0.9.2**, 25/12/2026: Caixinha, celular deitado, trocas de tela, leitor de tela e som mais leve (`docs/versoes/0.9.2.md`). Saiu antes das
+  provas longas porque a máquina ia ser desligada (D120).
+- **1.0.0**: sai quando os doze itens abaixo estiverem feitos. Só existe a `main`: crie uma branch a partir dela para seguir. O próximo
+  `versionCode` é 4.
 
 ## Pronto quando (seção 14)
 
 | # | Item | Estado | O que falta |
 |---|---|---|---|
-| 1 | Release compila e testes passam | feito na 0.9.1 | repetir na versão final |
+| 1 | Release compila e testes passam | feito na 0.9.1. Na 0.9.2 rodaram aqui só os módulos mexidos | a rodada inteira na versão final |
 | 2 | Roda no Android 17 pela NVIDIA, com capturas nos dois temas | feito: o passeio de `tools/passeio.py` fotografa as telas no claro e no escuro. O registro do Android mostra `NVIDIA GeForce RTX 3060`, OpenGL ES 3.1 | repetir na versão final |
 | 3 | 60 Hz da tela sai a 60 Hz na saída de som | feito: `tools/medir_saida.py 6 60` | repetir na versão final |
 | 4 | 100 músicas aprovadas | feito: 112 de 112, e o volume das 162 medido (`docs/MUSICAS.md`, `docs/RESULTADOS.md`) | |
 | 5 | Comando de contagens | feito: `tools/contar.sh` falha se faltar algo do pedido | |
 | 6 | Seção 12 medida em `docs/RESULTADOS.md` | medido o que cabe no computador | o que está marcado `a medir` |
 | 7 | Três rodadas de revisão visual | feito, com antes e depois (`docs/revisao/README.md`) | |
-| 8 | Conferência independente do pedido | os três auditores passaram uma vez, e o que apontaram foi corrigido | a segunda passada, com o app no emulador |
+| 8 | Conferência independente do pedido | os três auditores leram o pedido duas vezes. Os defeitos das partes A e B foram corrigidos | os três achados da parte C e as provas no emulador |
 | 9 | Créditos completos | feito: os testes acusam som, partitura ou biblioteca sem crédito (`docs/CREDITOS.md`) | |
 | 10 | Repositório público e README conferido | no ar desde 24/12/2026. Página e Release abertas em largura de computador e de celular, nos dois temas e nos dois idiomas: as 24 imagens carregam | os resultados finais |
 | 11 | Release publicada e APK testado | feito na 0.9.0: o APK baixado da Release confere com o SHA-256, instala e abre em um emulador zerado | o mesmo com a 1.0.0 |
@@ -27,11 +30,21 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 
 ## O que falta para a 1.0.0
 
-1. No emulador: a carga de 64 vozes, abertura e memória com o Baseline Profile, 2 horas tocando, interrupções, os 13 roteiros de
-   `docs/jornadas/`, os formatos do celular e o `.ressoa` em um segundo emulador. As ferramentas estão prontas: `tools/aparelho.py`,
-   `tools/caminho.py`, `tools/passeio.py` e `:benchmark`.
-2. A segunda passada dos auditores e a conferência das telas deitadas por quem não as fez.
-3. Uma rodada completa da seção 12 na versão final.
+Nesta ordem. Os detalhes de cada prova ficam em `.wt/_notas/continuar.md`, só na máquina de desenvolvimento.
+
+1. **Defeitos conhecidos, ainda sem conserto**
+   - Teremim com o celular deitado: o anel do dedo sai cortado na beira da área (`clipToBounds` em `ThereminPad.kt`).
+   - Tema claro com a gaveta de Brincadeiras aberta, deitado: em 1 de 58 fotos o relógio e a linha de gestos ficaram brancos. Achar a causa.
+   - Cordas não responde ao chimbal de um arquivo do celular, e Água também não quando há um acorde soando.
+2. **Ligação no meio da música.** Em 25/12, em uma prova com a máquina ocupada, a música ainda tocava 5 s depois de o telefone tocar. A
+   prova passou a esperar a ligação começar, mas não foi repetida. Repetir cinco vezes antes de qualquer outra coisa.
+3. **Android 13 e tablet.** Os emuladores `ressoa_a13` e `ressoa_tablet` nunca rodaram o app.
+4. **Provas longas no APK final:** 64 vozes com a máquina livre, memória com as músicas mais pesadas, 2 horas tocando, 10 minutos de tela
+   apagada, 100 mil toques e a cópia de segurança do Android.
+5. **As provas no emulador** que os três auditores pediram e os 13 roteiros de `docs/jornadas/`, feitos por quem não escreveu o app.
+6. **Uma rodada completa** dos testes e da seção 12 na versão final. A tabela "Custo no processador" de `docs/RESULTADOS.md` é de antes de
+   os filtros ficarem mais leves: medir de novo.
+7. **Publicar:** imagens novas no README, a Release 1.0.0, o APK baixado e instalado em um emulador zerado, e o relatório final.
 
 ## Ambiente (22/12/2026)
 
@@ -49,7 +62,7 @@ Para continuar em uma sessão nova: leia `PROMPT.md`, que fica na pasta do proje
 - [x] 5. Os 12 efeitos. Todos feitos, conferidos por três agentes que não os escreveram e corrigidos.
 - [x] 6. Revisão visual: três rodadas, com antes e depois.
 - [ ] 7. Testes da seção 12: falta o que pede o emulador.
-- [ ] 8. README, GitHub e Release: publicadas a 0.9.0 e a 0.9.1, falta a 1.0.0.
+- [ ] 8. README, GitHub e Release: publicadas a 0.9.0, a 0.9.1 e a 0.9.2, falta a 1.0.0.
 
 ## Partes
 

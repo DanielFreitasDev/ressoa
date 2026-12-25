@@ -1,7 +1,7 @@
 # Resultados dos testes
 
-Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.1. O
-que ainda não foi medido está escrito como `a medir` e fica para a 1.0.0; o que depende do celular de verdade, como `não testado no
+Cada linha da seção 12 do pedido, com o método, o comando que repete a medida e o número que saiu. Esta página acompanha a versão 0.9.2, com
+medidas de 23 a 25/12/2026. A rodada completa, toda no mesmo APK, fica para a 1.0.0. O que ainda não foi medido está escrito como `a medir` e fica para a 1.0.0; o que depende do celular de verdade, como `não testado no
 celular`.
 
 - **Computador:** Ryzen 5 4600G, RTX 3060 12 GB, Kubuntu 26.04.
@@ -21,7 +21,7 @@ muda no aparelho é só a saída de som dele.
 | Estalos | abaixo de −80 dBFS acima de 10 kHz | −103,8 dBFS ao ligar, desligar e mudar o seno de 60 Hz | sim |
 | Volume das músicas | −16 LUFS ±1, pico até −1 dBTP | −16,3 a −16,0 LUFS, pico até −1,1 dBTP, em 972 medidas | sim |
 | Volume dos sons | pico até −1 dBTP | pico de −1,0 dBTP no pior de 325 sons | sim |
-| Carga | 99% dos blocos em menos da metade do tempo | a medir | |
+| Carga | 99% dos blocos em menos da metade do tempo | 38 a 52% em seis rodadas no emulador, com outros dois ligados: cinco passam e uma não. A repetir com a máquina livre | em parte |
 | Caminho completo | 60 Hz ±0,1 na saída do computador | 20, 60, 440, 1.000 e 10.000 Hz com erro de 0,0000 Hz e nenhum corte; as notas de sete músicas na hora e na altura escritas | sim |
 | Músicas | validador e conferência | 112 de 112 aprovadas | sim |
 | Compositor | 200 músicas em 18 estilos | 3.762 músicas em 48 estilos, nenhuma fora das regras | sim |
@@ -33,7 +33,7 @@ muda no aparelho é só a saída de som dele.
 | Resistência | 100 mil eventos e 2 horas tocando | 100 mil toques ao acaso: nenhuma queda, nenhum travamento, memória até 175 MB; 2 horas tocando, a medir | em parte |
 | Interrupções | reage como um bom player | tela apagada, rotação, app encerrado e reaberto: sim; ligação, outro app e troca de saída, a medir | em parte |
 | Fluidez | 95% abaixo de 8,3 ms no celular; 60 quadros por segundo no emulador | de 84 a 119 quadros por segundo nos 12 efeitos, no emulador; não testado no celular | em parte |
-| Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando; abertura de 0,7 a 1,4 s, a medir de novo na final | em parte |
+| Memória e abertura | até 400 MB; abre em até 1 s | 372 a 392 MB tocando, na 0.9.1, a medir de novo; abertura de 0,62 a 0,67 s, mediana de dez, em três rodadas | em parte |
 | Andamento das eletrônicas | igual ao declarado | desvio de até 0,01 BPM nas 50 | sim |
 | Grave em mono | mono abaixo de 120 Hz | diferença entre os lados de −47 dB na saída e −60 dB ou menos nas músicas | sim |
 | Drop | 3 LU acima da pausa | 3,5 LU no menor das 50 | sim |

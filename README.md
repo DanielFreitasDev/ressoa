@@ -376,11 +376,11 @@ de cada uma estão em [docs/MUSICAS.md](docs/MUSICAS.md).
 
 ## Como instalar
 
-O app precisa de Android 13 ou mais novo, em celular de 64 bits.
+O app é feito para Android 13 ou mais novo, em celular de 64 bits. Até agora, só foi testado no Android 17.
 
 ### Pelo APK
 
-1. Baixe `ressoa-v0.9.1.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
+1. Baixe `ressoa-v0.9.2.apk` na [página da versão](https://github.com/DanielFreitasDev/ressoa/releases/latest).
 2. Abra o arquivo no celular e aceite instalar por essa fonte quando o Android perguntar.
 
 Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que está na página da versão.
@@ -391,7 +391,7 @@ Para conferir que o arquivo chegou inteiro, compare o SHA-256 dele com o que est
 2. Conecte o cabo, aceite o computador na tela do celular e rode:
 
 ```sh
-adb install -r ressoa-v0.9.1.apk
+adb install -r ressoa-v0.9.2.apk
 ```
 
 ### Em celular Galaxy
@@ -469,8 +469,8 @@ As escolhas do projeto e os motivos estão em [docs/DECISOES.md](docs/DECISOES.m
 ## Resultados dos testes
 
 <!-- resultados -->
-Medido em 24/12/2026 em um computador (Ryzen 5 4600G, RTX 3060) e no emulador do Android 17 que roda nele. **Nenhum celular de verdade
-rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não estava conectado. É por isso que esta versão é a 0.9.1.
+Medido em 24 e 25/12/2026 em um computador (Ryzen 5 4600G, RTX 3060) e no emulador do Android 17 que roda nele. **Nenhum celular de verdade
+rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não estava conectado. Por isso esta versão é a 0.9.2, e não a 1.0.0.
 
 | O quê | Meta | Medido |
 |---|---|---|
@@ -482,10 +482,12 @@ rodou o app ainda:** o Galaxy S24 Ultra, para o qual ele foi desenhado, não est
 | Músicas compostas pelo app | 200 dentro das regras | 3.762 em 48 estilos, nenhuma fora |
 | Clarões por segundo | até 3 | até 2, no efeito mais agitado |
 | Toques ao acaso | 100 mil sem fechar | 100 mil no emulador: nenhuma queda, nenhum travamento |
-| Testes automáticos | todos passam | 1.204 em Kotlin e 147 em C++ |
+| Abertura | até 1 s | 0,6 a 0,7 s, no emulador |
+| Fluidez dos 12 efeitos | 60 quadros por segundo no emulador | de 84 a 120 |
+| Testes automáticos | todos passam | 1.204 em Kotlin, na 0.9.1, e 147 em C++ |
 
-Falta medir, e é o que separa esta versão da 1.0.0: fluidez, tempo de abertura e memória; duas horas tocando sem parar; ligação no meio da
-música; e a Caixinha com uma caixa de som de verdade.
+Falta medir, e é o que separa esta versão da 1.0.0: a memória com as músicas mais pesadas; duas horas tocando sem parar; ligação no meio da
+música; o Android 13; e, fora do computador, um celular e uma caixa de som de verdade.
 <!-- /resultados -->
 
 A tabela completa, com o método de cada medida, está em [docs/RESULTADOS.md](docs/RESULTADOS.md).
