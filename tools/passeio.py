@@ -84,6 +84,15 @@ def centro(todas: list[dict], texto: str, vez: int = 0) -> tuple[int, int] | Non
     return None
 
 
+def limites(texto: str) -> tuple[int, int, int, int]:
+    """Esquerda, alto, direita e baixo da peça cuja descrição começa com [texto]."""
+    if not acha(texto):
+        raise Falta(texto)
+    peca = next(p for p in pecas() if any(n.startswith(texto) for n in nomes(p)))
+    x0, y0, x1, y1 = map(int, re.findall(r"-?\d+", peca["bounds"]))
+    return x0, y0, x1, y1
+
+
 def acha(texto: str, vez: int = 0, espera: float = 8.0) -> tuple[int, int] | None:
     fim = time.monotonic() + espera * folga
     while True:
@@ -306,8 +315,9 @@ def _():
     toca("Onda")
     rola_ate("Desenhar", na_altura_de="Senoidal")
     toca("Desenhar", pausa=1.2)
-    largura, altura = tela()
-    sh(f"input swipe {largura // 8} {altura // 3} {largura * 7 // 8} {altura // 5} 700")
+    x0, y0, x1, y1 = limites("Prancheta")
+    margem, alto = (x1 - x0) // 8, y1 - y0
+    sh(f"input swipe {x0 + margem} {y0 + alto * 3 // 4} {x1 - margem} {y0 + alto // 4} 700")
     time.sleep(1.0)
 
 
