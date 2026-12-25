@@ -17,14 +17,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import app.ressoa.design.Piano
+import app.ressoa.design.rememberPianoState
 import app.ressoa.shots.pass
 import org.junit.Before
 import org.junit.Rule
@@ -51,6 +56,9 @@ class ScreensTest {
     /** A tela que usa o "voltar" para si, como Músicas com uma música aberta, e quantas vezes ele chegou nela. */
     private var greedy by mutableStateOf<String?>(null)
     private var caught = 0
+
+    /** Quantas notas o piano da tela "Piano" tocou. */
+    private var notes = 0
     private lateinit var back: OnBackPressedDispatcher
 
     @Before
@@ -76,6 +84,7 @@ class ScreensTest {
             }
         }
         BackHandler(greedy == name) { caught++ }
+        if (name == "Piano") return Piano(rememberPianoState(octave = 4), { _, _, _ -> notes++ }, { _, _ -> }, Modifier.fillMaxSize())
         BasicText("$name $touches", Modifier.fillMaxSize().clickable { touches++ })
     }
 
@@ -190,6 +199,23 @@ class ScreensTest {
         show("B")
         settle()
         compose.onNodeWithText("B 0").assertExists()
+    }
+
+    /** O piano aceita vários dedos e lê os toques por conta própria: uma tecla tocada nesses instantes ainda soava. */
+    @Test
+    fun `a tela que sai nao toca mais nenhuma nota`() {
+        fun tap() = compose.onRoot().performTouchInput { click(center) }
+        show("Piano")
+        settle()
+        tap()
+        assertEquals(1, notes)
+        release()
+        repeat(10) {
+            compose.mainClock.pass(16)
+            tap()
+        }
+        settle()
+        assertEquals(1, notes)
     }
 
     @Test

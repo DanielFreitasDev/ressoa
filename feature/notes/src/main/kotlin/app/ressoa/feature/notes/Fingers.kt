@@ -34,6 +34,8 @@ internal fun Modifier.fingers(key: Any?, touched: Touched): Modifier = pointerIn
                     val pen = change.pen
                     when {
                         !change.pressed -> if (down.remove(id)) touched.up(id)
+                        // A tela que sai chega com os dedos novos já tomados.
+                        id !in down && change.isConsumed -> Unit
                         down.add(id) -> touched.down(id, change.position, size, pen, event)
                         else -> touched.move(id, change.position, size, pen, event)
                     }

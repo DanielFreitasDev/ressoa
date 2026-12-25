@@ -8,7 +8,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -68,7 +67,7 @@ private class BoardGesture(
     private val fine get() = down.type != PointerType.Touch
 
     suspend fun AwaitPointerEventScope.follow() {
-        down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Main)
+        down = awaitFirstDown()
         down.consume()
         view.halt()
         last = down.position

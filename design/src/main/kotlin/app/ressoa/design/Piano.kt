@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -233,8 +232,10 @@ fun Piano(
                                 for (change in event.changes) {
                                     val id = change.id.value
                                     val before = fingers[id]
+                                    // A tela que sai chega com os dedos novos já tomados.
+                                    if (before == null && change.isConsumed) continue
                                     val pen = if (change.type == PointerType.Stylus) change.pressure.coerceIn(0.1f, 1f) else null
-                                    if (change.changedToDownIgnoreConsumed() || (before == null && change.pressed)) {
+                                    if (before == null && change.pressed) {
                                         val key = keyAt(change.position)
                                         val force = forceAt(change.position, key, pen)
                                         fingers[id] = key

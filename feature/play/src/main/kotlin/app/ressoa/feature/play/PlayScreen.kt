@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -84,7 +84,8 @@ fun PlayScreen(state: PlayState, onExit: () -> Unit, modifier: Modifier = Modifi
                         while (true) for (change in awaitPointerEvent().changes) {
                             val at = change.position
                             when {
-                                change.changedToDownIgnoreConsumed() ->
+                                // Um dedo que chega já tomado é de uma tela que está saindo.
+                                change.changedToDown() ->
                                     state.down(change.id.value, at.x, at.y, mouse = change.type == PointerType.Mouse)
                                 change.changedToUpIgnoreConsumed() -> state.up(change.id.value)
                                 at != change.previousPosition -> state.move(change.id.value, at.x, at.y)
