@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -296,6 +297,24 @@ class ShellTest {
         leavePlay()
         compose.mainClock.pass(1_500)
         assertTrue(stage.request.paused)
+    }
+
+    /** No caminho, as palavras da gaveta passavam por trás das palavras da barra. */
+    @Test
+    fun `a gaveta de uma area nao passa por tras da barra de baixo`() {
+        go("Notas")
+        val bar = compose.onNodeWithText("Criar").fetchSemanticsNode().boundsInRoot.top
+        val inside = hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Timbres"))
+        compose.onNode(hasContentDescription("Timbre: ", substring = true)).performClick()
+        var seen = 0
+        repeat(40) {
+            compose.mainClock.pass(16)
+            val pieces = compose.onAllNodes(inside).fetchSemanticsNodes().filter { it.boundsInRoot.height > 0f }
+            seen = maxOf(seen, pieces.size)
+            val behind = pieces.filter { it.boundsInRoot.bottom > bar + 1f }.map { it.name() }
+            assertEquals(emptyList(), behind, "no quadro $it")
+        }
+        assertTrue(seen > 5, "a gaveta não abriu")
     }
 
     private fun openEffects(area: String = "Frequência"): Rect {

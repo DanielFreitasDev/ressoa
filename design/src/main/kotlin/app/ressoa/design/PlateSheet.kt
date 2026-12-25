@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -117,7 +118,8 @@ fun PlateSheet(
     val m = Ressoa.material
     val header = LocalSheetHeader.current
     val arrived by remember { derivedStateOf { away.value < 0.02f } }
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    // Cortada na borda da área dela: no caminho, as palavras da gaveta passariam por trás das da barra de baixo.
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val side = isWide(maxWidth, maxHeight)
         val room = when {
             !side -> Modifier.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth()
