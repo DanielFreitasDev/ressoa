@@ -93,16 +93,15 @@ class RampedFilter {
   void process(float* l, float* r, int n);  // r nulo: um canal só
 
  private:
-  struct Memory {
-    float a = 0, b = 0, c = 0, d = 0;
-  };
-  void states(float* x, Memory& m, int n) const;
-  void ladder(float* x, Memory& m, int n) const;
+  template <class Sides>
+  void states(Sides x, int n);
+  template <class Sides>
+  void ladder(Sides x, int n);
 
   VoiceFilter kind_ = VoiceFilter::Off;
   float logCut_ = -1.0f, resonance_ = -1.0f, gTo_ = 0.0f, kTo_ = 1.0f;
   float g_ = 0.0f, gStep_ = 0.0f, k_ = 1.0f, kStep_ = 0.0f, drive_ = 1.0f, makeup_ = 1.0f;
-  std::array<Memory, 2> memory_;
+  std::array<F2, 4> memory_{};
   // coeficientes de cada amostra do pedaço, iguais para os dois lados
   alignas(16) std::array<float, kVoiceTick> a1_{}, a2_{}, a3_{}, damp_{}, b1_{}, b2_{}, b3_{};
 };

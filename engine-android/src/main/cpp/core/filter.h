@@ -63,8 +63,10 @@ class OnePole {
 };
 
 // Saturação suave: arredonda os picos em vez de cortar, e por isso soa quente em vez de rasgada.
-inline float softClip(float x) {
-  x = std::clamp(x, -3.0f, 3.0f);
+template <class V>  // um número ou um vetor deles
+inline V softClip(V x) {
+  x = x < -3.0f ? V(-3.0f) : x;  // assim uma conta que explodiu (NaN) segue adiante, e o banco de vozes a vê
+  x = x > 3.0f ? V(3.0f) : x;
   return x * (27.0f + x * x) / (27.0f + 9.0f * x * x);
 }
 

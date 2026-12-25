@@ -198,6 +198,29 @@ void PluckedString::render(float* out, int n) {
 
 // ---- filtros ----
 
+namespace {
+// Cada amostra depende da anterior, e isso prende o processador. Calcular os dois lados juntos custa o mesmo que calcular um.
+struct OneSide {
+  using Value = float;
+  float* x;
+  float get(int i) const { return x[i]; }
+  void put(int i, float v) const { x[i] = v; }
+  static float open(F2 v) { return v.x; }
+  static F2 close(float v) { return v; }
+};
+struct BothSides {
+  using Value = F2;
+  float *l, *r;
+  F2 get(int i) const { return {l[i], r[i]}; }
+  void put(int i, F2 v) const {
+    l[i] = v.x;
+    r[i] = v.y;
+  }
+  static F2 open(F2 v) { return v; }
+  static F2 close(F2 v) { return v; }
+};
+}  // namespace
+
 void RampedFilter::reset() {
   kind_ = VoiceFilter::Off;  // a voz é reaproveitada, e o próximo timbre pode não ter filtro
   memory_ = {};
@@ -246,8 +269,10 @@ void RampedFilter::process(float* l, float* r, int n) {
       damp_[at] = k;
       b1_[at] = 1.0f / (1.0f + loop);
     }
-    ladder(l, memory_[0], n);
-    if (r != nullptr) ladder(r, memory_[1], n);
+    if (r != nullptr)
+      ladder(BothSides{l, r}, n);
+    else
+      ladder(OneSide{l}, n);
   } else {
     const bool twice = kind_ == VoiceFilter::LowPass24;
     // Duas passagens com estas ressonâncias formam um Butterworth de 24 dB por oitava; só a segunda ganha pico.
@@ -269,68 +294,91 @@ void RampedFilter::process(float* l, float* r, int n) {
         b3_[at] = g * b2_[at];
       }
     }
-    states(l, memory_[0], n);
-    if (r != nullptr) states(r, memory_[1], n);
+    if (r != nullptr)
+      states(BothSides{l, r}, n);
+    else
+      states(OneSide{l}, n);
   }
   g_ += gStep_ * static_cast<float>(n);
   k_ += kStep_ * static_cast<float>(n);
 }
 
-void RampedFilter::states(float* x, Memory& m, int n) const {
-  auto run = [&](const auto& a1, const auto& a2, const auto& a3, float& ic1, float& ic2, auto&& pick) {
+template <class Sides>
+void RampedFilter::states(Sides x, int n) {
+  using V = typename Sides::Value;
+  std::array<V, 4> m;
+  for (size_t j = 0; j < m.size(); ++j) m[j] = Sides::open(memory_[j]);
+  // Uma passada devolve o grave e, em `band`, o meio.
+  auto pass = [](V in, float a1, float a2, float a3, V& ic1, V& ic2, V& band) {
+    const V v3 = in - ic2;
+    band = a1 * ic1 + a2 * v3;
+    const V low = ic2 + a2 * ic1 + a3 * v3;
+    ic1 = 2.0f * band - ic1;
+    ic2 = 2.0f * low - ic2;
+    return low;
+  };
+  auto run = [&](auto&& pick) {
     for (int i = 0; i < n; ++i) {
       const auto at = static_cast<size_t>(i);
-      const float v3 = x[i] - ic2;
-      const float band = a1[at] * ic1 + a2[at] * v3;
-      const float low = ic2 + a2[at] * ic1 + a3[at] * v3;
-      ic1 = 2.0f * band - ic1;
-      ic2 = 2.0f * low - ic2;
-      x[i] = pick(x[i], low, band, damp_[at]);
+      const V in = x.get(i);
+      V band;
+      const V low = pass(in, a1_[at], a2_[at], a3_[at], m[0], m[1], band);
+      x.put(i, pick(in, low, band, damp_[at]));
     }
   };
   switch (kind_) {
     case VoiceFilter::LowPass24:
-      run(b1_, b2_, b3_, m.c, m.d, [](float, float low, float, float) { return low; });
-      [[fallthrough]];
+      for (int i = 0; i < n; ++i) {
+        const auto at = static_cast<size_t>(i);
+        V band;
+        const V once = pass(x.get(i), b1_[at], b2_[at], b3_[at], m[2], m[3], band);
+        x.put(i, pass(once, a1_[at], a2_[at], a3_[at], m[0], m[1], band));
+      }
+      break;
     case VoiceFilter::LowPass:
-      run(a1_, a2_, a3_, m.a, m.b, [](float, float low, float, float) { return low; });
+      run([](V, V low, V, float) { return low; });
       break;
     case VoiceFilter::HighPass:
-      run(a1_, a2_, a3_, m.a, m.b, [](float in, float low, float band, float k) { return in - k * band - low; });
+      run([](V in, V low, V band, float k) { return in - k * band - low; });
       break;
     case VoiceFilter::BandPass:
-      run(a1_, a2_, a3_, m.a, m.b, [](float, float, float band, float k) { return k * band; });
+      run([](V, V, V band, float k) { return k * band; });
       break;
     case VoiceFilter::Notch:
-      run(a1_, a2_, a3_, m.a, m.b, [](float in, float, float band, float k) { return in - k * band; });
+      run([](V in, V, V band, float k) { return in - k * band; });
       break;
     default:
       break;
   }
+  for (size_t j = 0; j < m.size(); ++j) memory_[j] = Sides::close(m[j]);
 }
 
 // Quatro passa-baixas de um polo em fila, com a saída voltando para a entrada através de uma saturação. É ela que
 // segura a oscilação e dá o som do baixo ácido. A volta é resolvida na mesma amostra, para o canto sair afinado.
-void RampedFilter::ladder(float* x, Memory& m, int n) const {
+template <class Sides>
+void RampedFilter::ladder(Sides x, int n) {
+  using V = typename Sides::Value;
+  V a = Sides::open(memory_[0]), b = Sides::open(memory_[1]), c = Sides::open(memory_[2]), d = Sides::open(memory_[3]);
   for (int i = 0; i < n; ++i) {
     const auto at = static_cast<size_t>(i);
     const float G = a1_[at], inverse = a2_[at], loop = a3_[at], k = damp_[at];
     // O grave que a ressonância rouba volta em parte pela entrada.
-    const float in = x[i] * drive_ * (1.0f + 0.5f * k);
-    const float held = (((m.a * G + m.b) * G + m.c) * G + m.d) * inverse;
-    const float rest = in - k * held;
-    float u = rest * b1_[at];
-    float sat = softClip(u);
+    const V in = x.get(i) * drive_ * (1.0f + 0.5f * k);
+    const V held = (((a * G + b) * G + c) * G + d) * inverse;
+    const V rest = in - k * held;
+    V u = rest * b1_[at];
+    V sat = softClip(u);
     u -= (u + loop * sat - rest) / (1.0f + loop * (1.0f - sat * sat));
     sat = softClip(u);
-    auto pole = [G](float v, float& s) {
-      const float d = (v - s) * G;
-      const float y = d + s;
-      s = y + d;
+    auto pole = [G](V v, V& s) {
+      const V step = (v - s) * G;
+      const V y = step + s;
+      s = y + step;
       return y;
     };
-    x[i] = pole(pole(pole(pole(sat, m.a), m.b), m.c), m.d) * makeup_;
+    x.put(i, pole(pole(pole(pole(sat, a), b), c), d) * makeup_);
   }
+  memory_ = {Sides::close(a), Sides::close(b), Sides::close(c), Sides::close(d)};
 }
 
 // ---- vogais ----

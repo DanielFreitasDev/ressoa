@@ -4,6 +4,7 @@
 namespace ressoa {
 
 using F4 = float __attribute__((ext_vector_type(4)));
+using F2 = float __attribute__((ext_vector_type(2)));  // os dois lados do estéreo
 
 inline F4 load4(const float* p) {
   F4 v;
