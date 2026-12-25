@@ -2,6 +2,7 @@ package app.ressoa
 
 import android.app.Service
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
@@ -135,8 +136,9 @@ class BoxButtonTest {
     /** Ele voltava sem música, e a sessão vazia dele tomava o botão. O widget seguia aceso, como se ainda houvesse som. */
     @Test
     fun `recriado pelo Android, o servico redesenha o widget e sai`() {
-        val widget = shadowOf(AppWidgetManager.getInstance(app)).createWidget(FavoriteWidget::class.java, R.layout.widget_favorite)
-        shadowOf(app).clearBroadcastIntents()
+        // Posto como o Android põe. `createWidget` chamaria o widget sem um aviso, e encerrar o aviso que não houve estoura no teste seguinte.
+        val widget = 7
+        shadowOf(AppWidgetManager.getInstance(app)).bindAppWidgetId(widget, ComponentName(app, FavoriteWidget::class.java))
         val recreated = Robolectric.buildService(SoundService::class.java).also { service = it }.create().get()
         recreated.onStartCommand(null, 0, 1)
         assertTrue(shadowOf(recreated).isStoppedBySelf)

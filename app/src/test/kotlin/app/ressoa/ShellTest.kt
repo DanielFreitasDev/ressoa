@@ -151,6 +151,12 @@ class ShellTest {
         compose.mainClock.pass(1_500)
     }
 
+    /** Enquanto Criar escreve a primeira música, a linha de cima dela é outra, e a estrela fica em outro lugar. */
+    private fun openFirstSong() {
+        go("Criar")
+        waitFor("a primeira música de Criar") { app.container.create.deck.state.value.compiled != null }
+    }
+
     private fun pauseOther() {
         val deck = app.container.songs.deck
         deck.open(other)
@@ -163,9 +169,7 @@ class ShellTest {
     @Test
     @Config(qualifiers = LYING)
     fun `deitado, a musica de outra tela nao muda nenhuma tecla de lugar`() {
-        // Enquanto Criar escreve a primeira música, a linha de cima dela é outra, e a estrela fica em outro lugar.
-        go("Criar")
-        waitFor("a primeira música de Criar") { app.container.create.deck.state.value.compiled != null }
+        openFirstSong()
         val before = AREAS.associateWith { go(it); keys() }
         pauseOther()
         for (area in AREAS) {
@@ -460,6 +464,7 @@ class ShellTest {
      * enquanto sumia.
      */
     private fun checkPreview() {
+        openFirstSong()
         pauseOther()
         for (area in AREAS) {
             go(area)
