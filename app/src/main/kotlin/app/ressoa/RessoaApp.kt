@@ -201,6 +201,8 @@ class AppContainer(app: RessoaApp) {
                 .distinctUntilChanged()
                 .collect { refreshFavorite(app) }
         }
+        // O som pode nascer do widget ou do botão da caixinha, sem tela nenhuma. Se ela já está à vista, onStart chega na hora.
+        hub.eco = true
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 hub.eco = false

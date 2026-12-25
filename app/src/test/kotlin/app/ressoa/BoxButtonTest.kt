@@ -9,6 +9,7 @@ import app.ressoa.data.SongStand
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -41,6 +42,7 @@ class SilentOutput {
     @Implementation
     fun start(handle: Long, live: Boolean): Boolean {
         open = true
+        quick = live
         return true
     }
 
@@ -60,6 +62,11 @@ class SilentOutput {
 
     @Implementation
     fun xruns(handle: Long): Int = 0
+
+    companion object {
+        /** A última saída aberta foi a de resposta rápida, que gasta mais. Nulo antes da primeira. */
+        var quick: Boolean? = null
+    }
 }
 
 /** O Android encerrou o app, e a pessoa aperta o botão de tocar da caixinha. */
@@ -68,6 +75,11 @@ class SilentOutput {
 class BoxButtonTest {
     private val app = ApplicationProvider.getApplicationContext<RessoaApp>()
     private var service: ServiceController<SoundService>? = null
+
+    @Before
+    fun abre() {
+        SilentOutput.quick = null
+    }
 
     @After
     fun fecha() {
@@ -112,6 +124,10 @@ class BoxButtonTest {
         assertTrue(hub.engine.song.position.value.tick < 40_000, "ela segue do ponto, e não do começo nem do fim")
         waitFor("o tempo de o serviço sair, se fosse sair") { hub.engine.song.position.value.tick > 36_000 }
         assertFalse(shadowOf(service).isStoppedBySelf)
+        // Sem tela nenhuma desde que nasceu: nada avisa que ela saiu de cena, e o som gastaria como se alguém a visse.
+        assertTrue(hub.eco)
+        assertEquals(false, SilentOutput.quick, "a saída é a que gasta menos")
+        assertFalse(hub.awake.value, "o celular não vibra com o app fechado")
         // Encerrado no meio da música, o Android só o recria, e o widget só se apaga, se o serviço pedir isto a cada chamado.
         assertEquals(Service.START_STICKY, service.onStartCommand(Intent(app, SoundService::class.java), 0, 2))
     }
