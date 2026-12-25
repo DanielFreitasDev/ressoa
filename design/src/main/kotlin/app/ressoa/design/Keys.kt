@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -91,7 +92,8 @@ fun Modifier.machined(
 }
 
 /**
- * Tecla que age ao tocar e, segurada, repete cada vez mais depressa: serve para andar 0,1 Hz de cada vez ou correr.
+ * Tecla que age ao tocar e, segurada, repete cada vez mais depressa: serve para andar 0,1 Hz de cada vez ou correr. Quem a aciona pelo
+ * leitor de tela não vê o número mudar: [result] é o que ele diz em resposta.
  */
 @Composable
 fun RepeatKey(
@@ -101,10 +103,12 @@ fun RepeatKey(
     modifier: Modifier = Modifier,
     style: TextStyle = RessoaType.key,
     icon: ImageVector? = null,
+    result: (() -> String)? = null,
 ) {
     val m = Ressoa.material
     val haptic = LocalHapticFeedback.current
     val step by rememberUpdatedState(onStep)
+    var answer by rememberAnswer()
     val scope = rememberCoroutineScope()
     var down by remember { mutableStateOf(false) }
     val press by animateFloatAsState(if (down) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 1400f), label = "tecla")
@@ -117,7 +121,12 @@ fun RepeatKey(
             .clearAndSetSemantics {
                 role = Role.Button
                 contentDescription = description
-                onClick { step(); true }
+                if (answer.isNotEmpty()) stateDescription = answer
+                onClick {
+                    step()
+                    if (result != null) answer = result()
+                    true
+                }
             }
             .pointerInput(Unit) {
                 awaitEachGesture {

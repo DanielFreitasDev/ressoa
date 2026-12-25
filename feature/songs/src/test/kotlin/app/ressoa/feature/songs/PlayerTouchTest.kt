@@ -1,6 +1,7 @@
 package app.ressoa.feature.songs
 
 import android.app.Application
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -15,9 +16,14 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -43,8 +49,10 @@ import app.ressoa.playback.Layer
 import app.ressoa.playback.PhoneAudio
 import app.ressoa.playback.SongDeck
 import app.ressoa.shots.muteHub
+import app.ressoa.shots.pass
 import app.ressoa.songs.SongCatalog
 import app.ressoa.songs.ToneCatalog
+import app.ressoa.sound.ui.clock
 import app.ressoa.theory.Role
 import app.ressoa.theory.skins.Skin
 import app.ressoa.theory.vary.ModeChange
@@ -64,6 +72,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
@@ -135,6 +144,38 @@ class PlayerTouchTest {
         waitFor(song) { state.deck.state.value.let { !it.loading && it.cue?.id == song && it.song != null } }
         state.deck.toggle()
         ShadowLooper.idleMainLooper()
+    }
+
+    @Test
+    fun `com o leitor de tela, abrir uma musica segue pelo titulo, e voltar segue pela linha dela`() {
+        shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        open()
+        // Com música tocando, a tela nunca para: o relógio anda à mão.
+        compose.mainClock.autoAdvance = false
+        val name = "Für Elise"
+        fun reading() = compose.onNode(isFocused())
+
+        compose.onNodeWithText(name).performClick()
+        waitFor("a música") { state.deck.state.value.let { !it.loading && it.song != null } }
+        compose.mainClock.pass(1_000)
+        reading().assertTextEquals(name).assertHasNoClickAction()
+
+        compose.onNodeWithContentDescription(context.getString(R.string.player_list)).performClick()
+        compose.mainClock.pass(1_000)
+        reading().assertTextContains(name).assertHasClickAction()
+    }
+
+    @Test
+    fun `a fita diz o lugar da musica, e pula com ela`() {
+        openPlayer(PlayerPanel.SKIN)
+        val tape = compose.onNodeWithContentDescription("Lugar na música")
+        val total = state.deck.state.value.song!!.seconds
+        fun told() = tape.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertEquals("0:00 de ${clock(total.toInt())}", told())
+
+        tape.performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        assertEquals(total / 2, state.deck.position(), 3.0)
+        assertEquals("${clock((state.deck.position() + 0.01).toInt())} de ${clock(total.toInt())}", told())
     }
 
     @Test

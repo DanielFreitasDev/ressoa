@@ -64,15 +64,19 @@ private fun WideKeys(state: FrequencyState, left: Boolean, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val key = Modifier.weight(1f).fillMaxHeight()
         if (left) {
-            RepeatKey(
-                stringResource(R.string.freq_octave_down_short), stringResource(R.string.freq_octave_down), { state.octave(false) }, key,
-            )
-            RepeatKey("−10", stringResource(R.string.freq_minus, "10"), { state.step(-10.0) }, key)
+            StepKey(state, stringResource(R.string.freq_octave_down_short), stringResource(R.string.freq_octave_down), key) { octave(false) }
+            StepKey(state, "−10", stringResource(R.string.freq_minus, "10"), key) { step(-10.0) }
         } else {
-            RepeatKey("+10", stringResource(R.string.freq_plus, "10"), { state.step(10.0) }, key)
-            RepeatKey(stringResource(R.string.freq_octave_up_short), stringResource(R.string.freq_octave_up), { state.octave(true) }, key)
+            StepKey(state, "+10", stringResource(R.string.freq_plus, "10"), key) { step(10.0) }
+            StepKey(state, stringResource(R.string.freq_octave_up_short), stringResource(R.string.freq_octave_up), key) { octave(true) }
         }
     }
+}
+
+@Composable
+private fun StepKey(state: FrequencyState, label: String, description: String, modifier: Modifier, onStep: FrequencyState.() -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    RepeatKey(label, description, { state.onStep() }, modifier) { formatHz(state.shownHz, locale) + " Hz" }
 }
 
 @Composable
@@ -81,11 +85,11 @@ private fun FineKeys(state: FrequencyState, left: Boolean, modifier: Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val key = Modifier.weight(1f).fillMaxHeight()
         if (left) {
-            RepeatKey("−$tenth", stringResource(R.string.freq_minus, tenth), { state.step(-0.1) }, key)
-            RepeatKey("−1", stringResource(R.string.freq_minus, "1"), { state.step(-1.0) }, key)
+            StepKey(state, "−$tenth", stringResource(R.string.freq_minus, tenth), key) { step(-0.1) }
+            StepKey(state, "−1", stringResource(R.string.freq_minus, "1"), key) { step(-1.0) }
         } else {
-            RepeatKey("+1", stringResource(R.string.freq_plus, "1"), { state.step(1.0) }, key)
-            RepeatKey("+$tenth", stringResource(R.string.freq_plus, tenth), { state.step(0.1) }, key)
+            StepKey(state, "+1", stringResource(R.string.freq_plus, "1"), key) { step(1.0) }
+            StepKey(state, "+$tenth", stringResource(R.string.freq_plus, tenth), key) { step(0.1) }
         }
     }
 }

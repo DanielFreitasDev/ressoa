@@ -1,6 +1,7 @@
 package app.ressoa.feature.frequency
 
 import android.app.Application
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -48,6 +50,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
@@ -105,6 +108,32 @@ class FrequencyScreenTest {
         compose.onNodeWithContentDescription("60", substring = true).performClick()
         for (name in listOf("4", "4", "0", "Pronto")) key(name).performTouchInput { click() }
         compose.runOnIdle { assertEquals(440.0, state.tone.main.hz) }
+    }
+
+    /** O que o leitor de tela diz da peça em que está. */
+    private fun reading(): String =
+        compose.onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+
+    @Test
+    fun `com o leitor de tela, abrir e fechar os algarismos segue pelo numero`() {
+        shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        compose.onNodeWithContentDescription("60", substring = true).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals("60,00 Hz", reading())
+        for (name in listOf("4", "4", "0", "Pronto")) key(name).performTouchInput { click() }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertTrue(reading().startsWith("440,00 hertz"), reading())
+    }
+
+    @Test
+    fun `quem aciona uma tecla de passo pelo leitor de tela ouve o numero novo`() {
+        val up = key(context.getString(R.string.freq_octave_up))
+        fun answer() = up.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertNull(answer())
+        up.performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals("120,00 Hz", answer())
+        compose.mainClock.advanceTimeBy(4_000)
+        assertNull(answer(), "a resposta velha seria lida de novo")
     }
 
     @Test

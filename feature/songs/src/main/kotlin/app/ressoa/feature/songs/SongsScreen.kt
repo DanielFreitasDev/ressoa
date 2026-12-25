@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ressoa.design.Contour
 import app.ressoa.design.Outline
 import app.ressoa.design.Ressoa
+import app.ressoa.design.hasChanged
 import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.MiniBar
 import app.ressoa.sound.ui.rememberDeckProgress
@@ -40,6 +41,7 @@ fun SongsScreen(
     val english = Ressoa.english
     LaunchedEffect(Unit) { state.recall(english) }
     BackHandler(state.open) { state.open = false }
+    val moved = hasChanged(state.open)
     AnimatedContent(
         state.open, modifier.fillMaxSize(),
         transitionSpec = {
@@ -49,7 +51,11 @@ fun SongsScreen(
                 (slideOutVertically(move) { it / 4 } + fadeOut(tween(140)))
         },
         label = "lista ou tocador",
-    ) { open -> if (open) Player(state, glow, onFullScreen, onShare) else SongList(state, glow, onRingtone) }
+    ) { open ->
+        // O lado que está saindo também vê a mudança, e pediria a leitura para si: vale a de quando ele nasceu.
+        val from = remember { moved }
+        if (open) Player(state, glow, from, onFullScreen, onShare) else SongList(state, glow, from, onRingtone)
+    }
 }
 
 /** O tocador pequeno, para quando a música segue tocando e a pessoa está em outra tela. */

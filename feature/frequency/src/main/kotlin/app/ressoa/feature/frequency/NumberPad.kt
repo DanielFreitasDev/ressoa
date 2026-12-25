@@ -42,6 +42,7 @@ import app.ressoa.design.RepeatKey
 import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
+import app.ressoa.design.readFrom
 import app.ressoa.design.upTo
 import app.ressoa.engine.ToneSettings
 import app.ressoa.visual.android.rememberStageIsland
@@ -112,7 +113,7 @@ internal fun NumberPad(
         HzNumber(
             { shown }, { value?.coerceIn(ToneSettings.MIN_HZ, ToneSettings.MAX_HZ) ?: current },
             if (typed.isEmpty() || wrong && sizes.low) ink else accent, m.resting,
-            Modifier.padding(horizontal = 20.dp).stageIsland(island)
+            Modifier.padding(horizontal = 20.dp).stageIsland(island).readFrom()
                 .semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "$shown Hz" },
             if (sizes.low) 44.dp else if (sizes.short) 60.dp else 82.dp, island::resize,
         )

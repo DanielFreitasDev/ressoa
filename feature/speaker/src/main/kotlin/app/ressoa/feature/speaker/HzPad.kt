@@ -35,6 +35,7 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
 
 /** O que uma caixinha pode dizer que alcança. */
 private val LIMITS = 20.0..300.0
@@ -57,7 +58,7 @@ internal fun ColumnScope.HzPad(
     val number: @Composable (Modifier) -> Unit = { place ->
         HzNumber(
             { shown }, { value?.coerceIn(LIMITS) ?: current ?: 60.0 }, ink, m.resting,
-            place.semantics {
+            place.readFrom().semantics {
                 contentDescription = "$shown Hz"
                 liveRegion = LiveRegionMode.Polite
             },

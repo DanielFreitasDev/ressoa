@@ -40,11 +40,12 @@ import app.ressoa.design.Ressoa
 import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
 import app.ressoa.sound.ui.clock
 
 /** Os arquivos de áudio que a pessoa escolheu no celular. No lugar do contorno da melodia, o desenho do volume. */
 @Composable
-internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
+internal fun PhoneShelf(state: SongsState, glow: State<Color>, returning: Boolean) {
     val files by state.phone.collectAsStateWithLifecycle()
     val deck by state.files.state.collectAsStateWithLifecycle()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) state.add(it) }
@@ -62,7 +63,9 @@ internal fun PhoneShelf(state: SongsState, glow: State<Color>) {
         itemsIndexed(files, { _, file -> file.uri }, contentType = { _, _ -> "arquivo" }) { i, file ->
             val current = deck.cue?.uri == file.uri
             val position = if (current) ({ progress(deck.seconds, file.durationMs / 1000.0) }) else NONE
-            FileRow(state, file, current, i >= columns, position, { glow.value })
+            FileRow(
+                state, file, current, i >= columns, position, { glow.value }, if (current) Modifier.readFrom(returning) else Modifier,
+            )
         }
     }
 }
@@ -96,10 +99,12 @@ private val NONE = { 0f }
 private fun progress(seconds: Double, total: Double) = if (total > 0) (seconds / total).toFloat().coerceIn(0f, 1f) else 0f
 
 @Composable
-private fun FileRow(state: SongsState, file: PhoneFile, current: Boolean, lined: Boolean, progress: () -> Float, accent: () -> Color) {
+private fun FileRow(
+    state: SongsState, file: PhoneFile, current: Boolean, lined: Boolean, progress: () -> Float, accent: () -> Color, modifier: Modifier,
+) {
     val big = LocalDensity.current.fontScale > 1.4f
     val time = clock((file.durationMs / 1000).toInt())
-    ListRow(current, lined, accent, onClick = { state.play(file) }) {
+    ListRow(current, lined, accent, onClick = { state.play(file) }, modifier) {
         TwoLines(
             file.title, if (file.artist.isEmpty()) time else stringResource(R.string.songs_detail, file.artist, time),
             Modifier.weight(1f).padding(start = 20.dp, end = 10.dp),

@@ -86,7 +86,10 @@ import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TabMark
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.hasChanged
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
+import app.ressoa.design.readTogether
 import app.ressoa.playback.RouteHint
 import app.ressoa.theory.Pitch
 import app.ressoa.visual.android.LocalStage
@@ -160,6 +163,7 @@ private fun Controls(
     onAllToys: () -> Unit,
     onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
+    val typed = hasChanged(typing)
     AnimatedContent(
         typing,
         transitionSpec = {
@@ -172,7 +176,9 @@ private fun Controls(
         if (open) {
             NumberPad(state.shownHz, glow.color, sizes, panel, onCancel = { onTyping(false) }) { state.setHz(it); onTyping(false) }
         } else {
-            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, onAllToys, onToNote, onFullScreen, panel)
+            // O que está saindo também vê a mudança, e pediria a leitura para si: vale a de quando a tela nasceu.
+            val back = remember { typed }
+            Instrument(state, playing, glow, sizes, onType = { onTyping(true) }, back, onAllToys, onToNote, onFullScreen, panel)
         }
     }
 }
@@ -207,14 +213,13 @@ private fun rememberLiveHz(state: FrequencyState, playing: Boolean): () -> Doubl
 
 @Composable
 private fun Instrument(
-    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, onAllToys: () -> Unit,
-    onToNote: () -> Unit,
-    onFullScreen: () -> Unit, panel: Modifier,
+    state: FrequencyState, playing: Boolean, glow: FrequencyGlow, sizes: PlateSizes, onType: () -> Unit, typed: Boolean,
+    onAllToys: () -> Unit, onToNote: () -> Unit, onFullScreen: () -> Unit, panel: Modifier,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val drawing = state.drawing && (sizes.stageless || sizes.tight)
         if (!sizes.low && !drawing) {
-            Readout(state, playing, glow, sizes.number, onType, held = sizes.short)
+            Readout(state, playing, glow, sizes.number, onType, typed, held = sizes.short)
             Column(panel, horizontalAlignment = Alignment.CenterHorizontally) {
                 NoteLine(state, glow.live, sizes, onToNote)
                 Panels(state, glow, sizes, onAllToys)
@@ -230,11 +235,11 @@ private fun Instrument(
             return@Column
         }
         // Desenhar pede altura: na tela dividida, a prancheta fica com a dos controles que não mudam o desenho.
-        if (drawing && sizes.tight) Readout(state, playing, glow, sizes.number, onType)
+        if (drawing && sizes.tight) Readout(state, playing, glow, sizes.number, onType, typed)
         // Sem altura para tudo, o número e o disco não saem do lugar: o resto rola entre eles.
         if (!drawing) {
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Readout(state, playing, glow, LOW_ROW, onType, Modifier.weight(1f))
+                Readout(state, playing, glow, LOW_ROW, onType, typed, Modifier.weight(1f))
                 if (sizes.stageless) IconButton(onFullScreen) {
                     Icon(RessoaIcons.FullScreen, stringResource(R.string.freq_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
                 }
@@ -311,7 +316,8 @@ private fun Panels(state: FrequencyState, glow: FrequencyGlow, sizes: PlateSizes
 
 /**
  * O número, pousado na placa: a areia desvia só dos algarismos e continua à direita deles. Quando a saída atrapalha o som, o aviso
- * fica logo acima. Deitado não sobra altura: com [held], ele ocupa um pedaço da do número, e nenhuma tecla sai do lugar.
+ * fica logo acima. Deitado não sobra altura: com [held], ele ocupa um pedaço da do número, e nenhuma tecla sai do lugar. Com [typed], o
+ * teclado de algarismos acabou de fechar, e o leitor de tela continua pelo número.
  */
 @Composable
 private fun Readout(
@@ -320,6 +326,7 @@ private fun Readout(
     glow: FrequencyGlow,
     height: Dp,
     onType: () -> Unit,
+    typed: Boolean,
     modifier: Modifier = Modifier,
     held: Boolean = false,
 ) {
@@ -355,6 +362,7 @@ private fun Readout(
         HzNumber(
             { formatHz(hz(), locale) }, hz, glow.color, m.resting,
             (if (held) Modifier.weight(1f) else Modifier)
+                .readFrom(typed)
                 .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onType)
                 .clearAndSetSemantics { contentDescription = spoken; role = Role.Button; onClick { onType(); true } },
             height, { fit(0, it) },

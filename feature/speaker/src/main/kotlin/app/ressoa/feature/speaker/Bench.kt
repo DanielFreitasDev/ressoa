@@ -70,10 +70,12 @@ import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
+import app.ressoa.design.hasChanged
 import app.ressoa.design.isWide
 import app.ressoa.design.machined
 import app.ressoa.design.noteName
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
 import app.ressoa.design.upTo
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.OutputRoute
@@ -188,10 +190,11 @@ private fun ReachLine(state: SpeakerState, route: OutputRoute, here: Speaker?) {
             text, Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, style = RessoaType.material.bodyMedium,
             color = if (guarded) m.warning else m.resting,
         )
+        val typed = hasChanged(state.typingReach)
         // Na proteção, sem saber o grave, a mesma ação já está em uma tecla grande.
         if (!state.typingReach && !state.measuring && !(low == null && state.tab == SpeakerTab.GUARD)) {
             val action = stringResource(if (low == null) R.string.reach_tell else R.string.reach_change)
-            QuietAction(action, RessoaIcons.Draw, { state.typingReach = true }, bare = !roomy)
+            QuietAction(action, RessoaIcons.Draw, { state.typingReach = true }, Modifier.readFrom(typed), bare = !roomy)
         }
     }
 }
@@ -341,14 +344,15 @@ private fun ColumnScope.ShakeControls(
         )
     }
     DiscRow(sizes) {
-        StepKeys(listOf(-1.0, -0.1), state, sizes.low)
+        val now = { oneDecimal(state.shakeHz(here), locale) + " Hz" }
+        StepKeys(listOf(-1.0, -0.1), state, sizes.low, now)
         Disc(sounding, ink, stringResource(if (sounding) R.string.shake_stop else R.string.shake_play), state::toggleShake, sizes)
-        StepKeys(listOf(0.1, 1.0), state, sizes.low)
+        StepKeys(listOf(0.1, 1.0), state, sizes.low, now)
     }
 }
 
 @Composable
-private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState, low: Boolean) {
+private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState, low: Boolean, now: () -> String) {
     val locale = LocalConfiguration.current.locales[0]
     val height = Modifier.fillMaxHeight().padding(vertical = if (low) 4.dp else 14.dp)
     Row(Modifier.weight(1f).then(height), horizontalArrangement = Arrangement.spacedBy(if (low) 4.dp else 8.dp)) {
@@ -356,7 +360,7 @@ private fun RowScope.StepKeys(steps: List<Double>, state: SpeakerState, low: Boo
             val size = plainHz(kotlin.math.abs(step), locale)
             RepeatKey(
                 (if (step < 0) "\u2212" else "+") + size, stringResource(if (step < 0) R.string.shake_less else R.string.shake_more, size),
-                { state.stepShake(step) }, Modifier.weight(1f).fillMaxHeight(),
+                { state.stepShake(step) }, Modifier.weight(1f).fillMaxHeight(), result = now,
             )
         }
     }

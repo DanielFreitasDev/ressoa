@@ -76,6 +76,8 @@ import app.ressoa.design.StageArea
 import app.ressoa.design.StageFrame
 import app.ressoa.design.TimbreShape
 import app.ressoa.design.plateScroll
+import app.ressoa.design.readFrom
+import app.ressoa.design.readTogether
 import app.ressoa.design.rememberTitleSize
 import app.ressoa.engine.WaveKind
 import app.ressoa.playback.Deck
@@ -94,10 +96,11 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
 
-/** O que está aberto: uma música em notas ou um arquivo do celular. */
+/** O que está aberto: uma música em notas ou um arquivo do celular. Com [opened], a pessoa acabou de escolher na lista. */
 @Composable
-internal fun Player(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, onShare: (Song) -> Unit) =
-    if (state.front === state.files) FilePlayer(state, glow, onFullScreen) else SongPlayer(state, glow, onFullScreen, onShare)
+internal fun Player(state: SongsState, glow: State<Color>, opened: Boolean, onFullScreen: () -> Unit, onShare: (Song) -> Unit) =
+    if (state.front === state.files) FilePlayer(state, glow, opened, onFullScreen)
+    else SongPlayer(state, glow, opened, onFullScreen, onShare)
 
 /** A armação dos dois tocadores: palco, teclas do teclado físico e o timer de dormir. */
 @Composable
@@ -129,7 +132,7 @@ private fun PlayerFrame(
 
 /** Uma música aberta: o título pousado na areia, a fita, as abas e o disco. */
 @Composable
-private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit, onShare: (Song) -> Unit) {
+private fun SongPlayer(state: SongsState, glow: State<Color>, opened: Boolean, onFullScreen: () -> Unit, onShare: (Song) -> Unit) {
     val deck by state.deck.state.collectAsStateWithLifecycle()
     val playing by state.deck.playing.collectAsStateWithLifecycle()
     val song = state.find(deck.cue?.id)
@@ -140,7 +143,7 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
     val panel = state.panel.takeIf { it in panels } ?: PlayerPanel.SKIN
     PlayerFrame(state, state.deck, onFullScreen) { sizes, clear, onSleep ->
         val share = { state.heard(title)?.let(onShare) ?: Unit }
-        Plate(state, state.deck, title, playing, deck.skin.shape, glow, sizes, clear, onFullScreen, onSleep, share) {
+        Plate(state, state.deck, title, opened, playing, deck.skin.shape, glow, sizes, clear, onFullScreen, onSleep, share) {
             val tall = panel == PlayerPanel.LIVE || panel == PlayerPanel.ALONG || panel == PlayerPanel.ABOUT
             SupportLine(state, deck, song, title, panel, sizes, share)
             // Deitado, o piano e a ficha precisam da altura da fita.
@@ -177,13 +180,13 @@ private fun SongPlayer(state: SongsState, glow: State<Color>, onFullScreen: () -
 
 /** Um arquivo do celular aberto: a fita é o volume dele, e os controles ao vivo ficam sempre à mão. */
 @Composable
-private fun FilePlayer(state: SongsState, glow: State<Color>, onFullScreen: () -> Unit) {
+private fun FilePlayer(state: SongsState, glow: State<Color>, opened: Boolean, onFullScreen: () -> Unit) {
     val m = Ressoa.material
     val deck by state.files.state.collectAsStateWithLifecycle()
     val playing by state.files.playing.collectAsStateWithLifecycle()
     val volume = rememberVolume(state, deck.cue?.uri)
     PlayerFrame(state, state.files, onFullScreen) { sizes, clear, onSleep ->
-        Plate(state, state.files, deck.cue?.title.orEmpty(), playing, WaveKind.SINE, glow, sizes, clear, onFullScreen, onSleep) {
+        Plate(state, state.files, deck.cue?.title.orEmpty(), opened, playing, WaveKind.SINE, glow, sizes, clear, onFullScreen, onSleep) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp).height(sizes.note),
                 verticalAlignment = Alignment.CenterVertically,
@@ -228,15 +231,16 @@ private fun <T : Any> briefly(value: T?): T? = produceState(value, value) {
  */
 @Composable
 private fun ColumnScope.Plate(
-    state: SongsState, deck: Deck, title: String, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes, clear: Modifier,
-    onFullScreen: () -> Unit, onSleep: () -> Unit, onShare: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+    state: SongsState, deck: Deck, title: String, opened: Boolean, playing: Boolean, wave: WaveKind, glow: State<Color>, sizes: PlateSizes,
+    clear: Modifier, onFullScreen: () -> Unit, onSleep: () -> Unit, onShare: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val aside = onShare?.takeIf { sizes.crowded() }
     if (!sizes.low) {
-        if (aside == null) Title(title, sizes) else Row(
+        if (aside == null) Title(title, opened, sizes) else Row(
             Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.Bottom,
         ) {
-            Title(title, sizes, Modifier.weight(1f), beside = 60.dp)
+            Title(title, opened, sizes, Modifier.weight(1f), beside = 60.dp)
             ShareKey(aside)
         }
         Column(clear, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -246,7 +250,7 @@ private fun ColumnScope.Plate(
         return
     }
     Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Title(title, sizes, Modifier.weight(1f))
+        Title(title, opened, sizes, Modifier.weight(1f))
         if (aside != null) ShareKey(aside)
         if (sizes.stageless) IconButton(onFullScreen) {
             Icon(RessoaIcons.FullScreen, stringResource(R.string.player_full), Modifier.size(24.dp), tint = Ressoa.material.grain)
@@ -286,7 +290,7 @@ private fun tapeBars(volume: FloatArray?): FloatArray {
 
 /** Uma ou duas linhas, encolhendo só se não couber. A areia corre rente às letras ou, se há uma tecla ao lado, passa por cima das duas. */
 @Composable
-private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier, beside: Dp = 0.dp) {
+private fun Title(text: String, opened: Boolean, sizes: PlateSizes, modifier: Modifier = Modifier, beside: Dp = 0.dp) {
     val style = RessoaType.material.headlineLarge
     val island = rememberStageIsland()
     val key = with(LocalDensity.current) { beside.toPx() }
@@ -297,7 +301,7 @@ private fun Title(text: String, sizes: PlateSizes, modifier: Modifier = Modifier
         Alignment.BottomStart,
     ) {
         Text(
-            text, Modifier.fillMaxWidth().stageIsland(island).semantics { heading() },
+            text, Modifier.fillMaxWidth().stageIsland(island).readFrom(opened).semantics { heading() },
             color = Ressoa.material.grain, style = style,
             autoSize = rememberTitleSize(style, room - 2.dp),
             // Deitado, uma segunda linha de título sairia da altura das teclas.

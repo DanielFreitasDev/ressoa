@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -115,6 +116,7 @@ fun PlateSheet(
     }
     val m = Ressoa.material
     val header = LocalSheetHeader.current
+    val arrived by remember { derivedStateOf { away.value < 0.02f } }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val side = isWide(maxWidth, maxHeight)
         val room = when {
@@ -156,7 +158,7 @@ fun PlateSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    title, Modifier.weight(1f).semantics { heading() }, style = RessoaType.readout, color = m.grain,
+                    title, Modifier.weight(1f).readFrom(arrived).semantics { heading() }, style = RessoaType.readout, color = m.grain,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 actions()

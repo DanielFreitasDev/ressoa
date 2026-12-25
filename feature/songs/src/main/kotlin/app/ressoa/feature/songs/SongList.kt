@@ -27,7 +27,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -54,6 +56,7 @@ import app.ressoa.design.RessoaIcons
 import app.ressoa.design.RessoaType
 import app.ressoa.design.SnugText
 import app.ressoa.design.engravedLine
+import app.ressoa.design.readFrom
 import app.ressoa.design.softEdges
 import app.ressoa.songs.CatalogSong
 import app.ressoa.songs.SongCategory
@@ -61,10 +64,16 @@ import app.ressoa.songs.ToneKind
 import app.ressoa.sound.ui.rememberDeckProgress
 import app.ressoa.theory.Note
 import app.ressoa.theory.Song
+import kotlinx.coroutines.delay
 
-/** A lista gravada na placa: uma aba por família de músicas e uma linha por música, com o contorno do tema no lugar da capa. */
+/**
+ * A lista gravada na placa: uma aba por família de músicas e uma linha por música, com o contorno do tema no lugar da capa. Com [back], a
+ * pessoa acabou de voltar do tocador.
+ */
 @Composable
-internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, ToneKind) -> Unit, modifier: Modifier = Modifier) {
+internal fun SongList(
+    state: SongsState, glow: State<Color>, back: Boolean, onRingtone: (Song, ToneKind) -> Unit, modifier: Modifier = Modifier,
+) {
     val english = Ressoa.english
     val favorites by state.favorites.collectAsStateWithLifecycle()
     val deck by state.deck.state.collectAsStateWithLifecycle()
@@ -74,12 +83,18 @@ internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, 
     LaunchedEffect(shelves) { if (state.shelf !in shelves) state.shelf = shelves.first() }
     val shelf = state.shelf.takeIf { it in shelves } ?: shelves.first()
     val progress = rememberDeckProgress(state.deck)
+    // O leitor de tela continua na linha da que está aberta. Só ao voltar: depois, rolar a lista o puxaria para lá.
+    var returning by remember { mutableStateOf(back) }
+    LaunchedEffect(Unit) {
+        delay(BACK_MS)
+        returning = false
+    }
     Column(modifier.fillMaxSize()) {
         PlateTabs(
             shelves.map { shelfName(it) }, shelves.indexOf(shelf), { state.shelf = shelves[it] }, { glow.value },
             height = maxOf(44.dp, 26.dp * LocalDensity.current.fontScale),
         )
-        if (shelf == Shelf.PHONE) return@Column PhoneShelf(state, glow)
+        if (shelf == Shelf.PHONE) return@Column PhoneShelf(state, glow, returning)
         if (shelf == Shelf.TONES) return@Column ToneShelf(state, onRingtone)
         val list = remember(state.songs, favorites, shelf) { state.on(shelf, favorites) }
         key(shelf) {
@@ -99,6 +114,7 @@ internal fun SongList(state: SongsState, glow: State<Color>, onRingtone: (Song, 
                         SongRow(
                             i + 1, song, english, current, song.id in favorites, lined, if (current) progress else NOWHERE, { glow.value },
                             onPlay = { state.play(list, i, english) }, onFavorite = { state.toggleFavorite(song.id) },
+                            if (current) Modifier.readFrom(returning) else Modifier,
                         )
                     }
                 }
@@ -117,6 +133,9 @@ internal fun ListGrid(scroll: LazyGridState, content: LazyGridScope.(columns: In
 internal fun columnsIn(width: Dp): Int = (width / 340.dp).toInt().coerceAtLeast(1)
 
 internal val NOWHERE = { 0f }
+
+/** O bastante para a linha aparecer e o leitor de tela chegar nela. */
+private const val BACK_MS = 1_000L
 
 /** O título de cada parte, nas abas que juntam mais de uma. */
 @Composable
@@ -155,10 +174,10 @@ internal fun Heading(text: String) {
 @Composable
 private fun SongRow(
     number: Int, song: CatalogSong, english: Boolean, current: Boolean, favorite: Boolean, lined: Boolean, progress: () -> Float,
-    accent: () -> Color, onPlay: () -> Unit, onFavorite: () -> Unit,
+    accent: () -> Color, onPlay: () -> Unit, onFavorite: () -> Unit, modifier: Modifier,
 ) {
     val big = LocalDensity.current.fontScale > 1.4f
-    ListRow(current, lined, accent, onPlay) {
+    ListRow(current, lined, accent, onPlay, modifier) {
         Text(
             number.toString(), Modifier.padding(start = 10.dp).widthIn(min = 30.dp), style = RessoaType.narrow,
             color = Ressoa.material.resting,
@@ -175,12 +194,15 @@ private fun SongRow(
  * alturas diferentes começam juntas, e os sulcos delas se encontram.
  */
 @Composable
-internal fun ListRow(current: Boolean, lined: Boolean, accent: () -> Color, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun ListRow(
+    current: Boolean, lined: Boolean, accent: () -> Color, onClick: () -> Unit, modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     val m = Ressoa.material
     val touch = remember { MutableInteractionSource() }
     val down by touch.collectIsPressedAsState()
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .drawBehind {
                 if (down) drawRect(m.raised.copy(alpha = 0.6f))
