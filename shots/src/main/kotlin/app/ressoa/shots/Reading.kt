@@ -7,7 +7,6 @@ import androidx.collection.MutableIntIntMap
 import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -42,20 +41,24 @@ private fun SemanticsNode.misread(): String? {
     if (size.height == 0 || size.width == 0 || isPart()) return null
     val named = SemanticsProperties.ContentDescription in config
     val acts = SemanticsActions.OnClick in config || SemanticsActions.SetProgress in config
-    val inside = parts().flatMap { it.config.words() }
-    val name = config.words() + inside
+    val inside = parts().flatMap { it.words() }
+    val name = words() + inside
     val choices = children.filter { SemanticsProperties.Selected in it.config }
     return when {
         acts && name.isEmpty() -> "sem nome, em $boundsInRoot"
         // O texto de dentro se soma à descrição, e ele diz os dois.
         named && inside.isNotEmpty() && (acts || config.isMergingSemanticsOfDescendants) -> "diz duas vezes: $name"
+        splitsName && SemanticsProperties.Text in config -> "diz duas vezes: $name"
         acts && inside.isNotEmpty() && !config.isMergingSemanticsOfDescendants -> "para em cada parte: $name"
         // Um grupo com nome que não é lista vira uma parada a mais, lida antes de toda a tela.
         named && !acts && !config.isMergingSemanticsOfDescendants && !config.isClearingSemantics && children.isNotEmpty() && !isGroup ->
             "grupo fora de ordem: $name"
         // O Compose numera as peças de uma escolha dentro da fileira de cada uma.
         SemanticsProperties.CollectionInfo !in config && isGroup && choices.distinctBy { it.layoutInfo.parentInfo }.size > 1 ->
-            "conta por fileira: ${choices.map { it.config.words() }}"
+            "conta por fileira: ${choices.map { it.words() }}"
+        // Uma lista que rola só tem as peças à vista, e a conta do Compose passa por cima da que a peça traz.
+        choices.isNotEmpty() && SemanticsProperties.SelectableGroup in config && SemanticsProperties.IndexForKey in config ->
+            "conta só o que está à vista: ${choices.map { it.words() }}"
         else -> null
     }
 }
@@ -76,14 +79,16 @@ private fun SemanticsNode.brokenBy(stops: List<SemanticsNode>): String? {
  * um teste da própria tela, com [heard].
  */
 private fun List<SemanticsNode>.brokenRows(): List<String> {
-    val last = HashMap<LayoutInfo, Int>()
+    val sisters = HashMap<LayoutInfo, MutableList<Int>>()
     return indices.mapNotNull { i ->
         val next = this[i]
-        val before = next.layoutInfo.parentInfo?.let { last.put(it, i) } ?: return@mapNotNull null
-        val first = this[before]
-        if (!(first isBeside next)) return@mapNotNull null
-        val written = SemanticsProperties.TraversalIndex in first.config && SemanticsProperties.TraversalIndex in next.config
-        if (!written && next.boundsInRoot.right <= first.boundsInRoot.left) {
+        if (SemanticsProperties.TraversalIndex in next.config) return@mapNotNull null
+        val earlier = sisters.getOrPut(next.layoutInfo.parentInfo ?: return@mapNotNull null) { ArrayList() }
+        // Em uma grade, a irmã lida logo antes pode ser de outra fileira: vale a última que está na altura desta.
+        val before = earlier.lastOrNull { this[it] isBeside next }
+        earlier += i
+        val first = this[before ?: return@mapNotNull null]
+        if (next.boundsInRoot.right <= first.boundsInRoot.left) {
             return@mapNotNull "“${next.spoken()}” é lido depois de “${first.spoken()}”, que está à direita"
         }
         val stranger = subList(before + 1, i).firstOrNull { !(it isBeside first) && !(it isBeside next) } ?: return@mapNotNull null
@@ -105,14 +110,22 @@ private fun SemanticsNode.spoken(): String = listOfNotNull(
     config.getOrNull(SemanticsProperties.StateDescription),
     "escolhido".takeIf { config.getOrNull(SemanticsProperties.Selected) == true },
     config.getOrNull(SemanticsProperties.ToggleableState)?.toString(),
-    (config.words() + parts().flatMap { it.config.words() }).joinToString(", ").ifEmpty { null },
+    (words() + parts().flatMap { it.words() }).joinToString(", ").ifEmpty { null },
     config.getOrNull(SemanticsProperties.Role)?.toString(),
     "título".takeIf { SemanticsProperties.Heading in config },
     "desligado".takeIf { SemanticsProperties.Disabled in config },
 ).joinToString(" · ")
 
-private fun SemanticsConfiguration.words(): List<String> =
-    getOrNull(SemanticsProperties.ContentDescription) ?: getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
+private fun SemanticsNode.words(): List<String> {
+    val name = config.getOrNull(SemanticsProperties.ContentDescription)
+    val text = config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
+    return if (splitsName) text + name.orEmpty() else name ?: text
+}
+
+/** Se houver algo dentro da peça, mesmo calado, o Compose entrega a descrição em uma peça à parte. O leitor diz o texto e depois ela. */
+private val SemanticsNode.splitsName
+    get() = SemanticsProperties.ContentDescription in config && config.isMergingSemanticsOfDescendants && !config.isClearingSemantics &&
+        children.isNotEmpty()
 
 /** O que está dentro da peça e é lido junto com ela. A árvore dos testes traz também o que a peça escondeu do leitor. */
 private fun SemanticsNode.parts(): List<SemanticsNode> =
