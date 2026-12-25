@@ -109,6 +109,13 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     var refused by mutableStateOf(emptySet<EffectId>())
         private set
 
+    /**
+     * A tela aberta não deixou lugar para o desenho, como em meia tela dividida, e quem a monta põe a placa lisa no lugar dele. Sem isto,
+     * valeria como livre a janela inteira, e a matéria passaria por trás de tudo o que se lê.
+     */
+    var crowded by mutableStateOf(false)
+        private set
+
     private val director = EffectDirector()
 
     private val covers = LinkedHashMap<Any, Rect>()
@@ -179,7 +186,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     internal fun focus(key: Any, bounds: Rect?) {
         focuses.remove(key)
-        if (bounds != null && !bounds.isEmpty) focuses[key] = bounds
+        if (bounds != null) focuses[key] = bounds
         aim()
     }
 
@@ -189,8 +196,14 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     }
 
     private fun aim() {
-        val free = focuses.values.lastOrNull()?.let { whole -> sheets.values.fold(whole) { left, sheet -> sheet.cut(left) } }
-        update { it.copy(focus = free) }
+        val whole = focuses.values.lastOrNull() ?: Rect.Zero
+        crowded = minOf(whole.width, whole.height) < LEAST_ROOM * request.density
+        if (!crowded) update { it.copy(focus = sheets.values.fold(whole) { left, sheet -> sheet.cut(left) }) }
+    }
+
+    private companion object {
+        /** A menor área em que um desenho ainda se entende, em dp. Acima do teclado deitado sobram 33. */
+        const val LEAST_ROOM = 24f
     }
 }
 

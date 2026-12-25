@@ -162,8 +162,8 @@ class ShellTest {
         }
     }
 
-    /** A areia fica onde não há nada para ler nem tocar, e nenhuma faixa limpa parte a figura em duas. */
-    private fun checkSand() {
+    /** A areia fica onde não há nada para ler nem tocar, e nenhuma faixa limpa parte a figura em duas. Em tela baixa pode não haver palco. */
+    private fun checkSand(low: Boolean = false) {
         val dp = app.resources.displayMetrics.density
         val wrong = ArrayList<String>()
         for (paused in listOf(false, true)) {
@@ -171,6 +171,8 @@ class ShellTest {
             for (area in AREAS.dropLast(1)) {
                 go(area)
                 val where = if (paused) "$area com música em pausa" else area
+                if (stage.crowded && low && paused) continue
+                assertFalse(stage.crowded, "$where: não sobrou palco")
                 val focus = assertNotNull(stage.request.focus, "$where: o palco não diz onde está")
                 val covered = stage.request.covered
                 if (covered.size > StageSettings.COVERS) wrong += "$where: ${covered.size} áreas limpas, mais do que os efeitos aceitam"
@@ -197,6 +199,30 @@ class ShellTest {
     @Test
     @Config(qualifiers = "pt-rBR-w1280dp-h752dp-land")
     fun `no tablet, a areia desvia de tudo o que se toca`() = checkSand()
+
+    /** A parte maior de uma tela dividida: ainda há palco, e ele é baixo. */
+    @Test
+    @Config(qualifiers = "pt-rBR-w384dp-h551dp")
+    fun `em dois tercos da tela, a areia desvia de tudo o que se toca`() = checkSand(low = true)
+
+    /** As formas passavam por cima dos nomes da bateria: sem área livre, o palco usava a janela inteira. */
+    @Test
+    @Config(qualifiers = HALF)
+    fun `em meia tela, nada se desenha por tras do que se le`() {
+        for (area in AREAS.dropLast(1)) {
+            go(area)
+            assertTrue(stage.request.paused, "em $area, o palco segue desenhando")
+        }
+        go("Notas")
+        for ((tab, drawn) in listOf("Bateria" to false, "Grade" to true, "Teremim" to true, "Teclado" to false)) {
+            go(tab)
+            assertEquals(!drawn, stage.request.paused, "$tab: a grade e o teremim são tocados em cima do desenho, e o resto não")
+        }
+        go("Frequência")
+        compose.onNodeWithContentDescription("Ver em tela cheia").performClick()
+        compose.mainClock.pass(1_500)
+        assertFalse(stage.request.paused, "em tela cheia ele volta")
+    }
 
     private fun openEffects(area: String = "Frequência"): Rect {
         compose.onNode(hasContentDescription("Efeito: ", substring = true)).performClick()
@@ -315,6 +341,9 @@ class ShellTest {
     private companion object {
         /** A janela do S24 Ultra deitado, sem as barras do Android. */
         const val LYING = "pt-rBR-w832dp-h336dp-land"
+
+        /** Metade da tela dela em pé, sem a barra de gestos. */
+        const val HALF = "pt-rBR-w384dp-h387dp"
         val AREAS = listOf("Notas", "Criar", "Frequência", "Músicas")
         val other = Song("outra", "Outra", listOf(Track(Role.MELODY, "sine", listOf(Note(0, 480, 60, 90)))), lengthTicks = 1_920)
     }

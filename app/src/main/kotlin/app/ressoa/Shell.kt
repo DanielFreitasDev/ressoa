@@ -218,7 +218,9 @@ private fun Shell(container: AppContainer, settings: Settings) {
     // Enquanto a pessoa desenha a onda, a prancheta toma o lugar do palco: por trás do risco, qualquer efeito atrapalha.
     val drawing = here == FrequencyKey && container.frequency.drawing
     val hidden = !inArea || inSongs && !songs.open || drawing
-    StageDirection(container, appArea, locked, hidden)
+    // Em meia tela dividida os controles tomam tudo, e o palco só aparece em tela cheia.
+    val covered = hidden || container.stage.crowded
+    StageDirection(container, appArea, locked, covered)
     var picking by rememberSaveable { mutableStateOf(false) }
     if (hidden) picking = false
     var introducing by rememberSaveable { mutableStateOf(false) }
@@ -247,7 +249,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
 
     val plate = Ressoa.material.plate
     // Em uma tela de texto a placa cobre o palco inteiro, até atrás das barras do sistema, onde o conteúdo não chega.
-    PlateCover(hidden)
+    PlateCover(covered)
     FullScreenBars(full)
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
