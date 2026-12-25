@@ -1,6 +1,8 @@
 // O que os testes de música e de mesa têm em comum: montar partituras, mandar comandos e gravar a saída.
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <vector>
 
@@ -83,6 +85,16 @@ inline ScoreSource partitura(int faixas, int32_t tiques, double bpm = 120.0) {
   s.tempos.push_back({0, bpm});
   s.meters.push_back({0, 4, 4});
   return s;
+}
+
+// O pico entre dois instantes, em segundos, nos dois lados.
+inline double pico(const Gravacao& g, double de, double ate) {
+  double maior = 0.0;
+  const size_t fim = std::min(g.l.size(), static_cast<size_t>(ate * kSampleRate));
+  for (auto i = static_cast<size_t>(de * kSampleRate); i < fim; ++i) {
+    maior = std::max({maior, static_cast<double>(std::abs(g.l[i])), static_cast<double>(std::abs(g.r[i]))});
+  }
+  return maior;
 }
 
 // Amostras em que um estalo passa: o gerador faz um único valor diferente de zero por nota.

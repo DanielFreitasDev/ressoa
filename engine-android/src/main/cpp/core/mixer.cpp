@@ -41,8 +41,15 @@ void Mixer::Rack::process(Bus out, int n) {
   chorus.process(toChorus.l.data(), toChorus.r.data(), out.l, out.r, n);
 }
 
+void Mixer::Rack::empty() {
+  if (reverb.tail()) reverb.clear();
+  if (delay.tail()) delay.clear();
+  if (chorus.tail()) chorus.clear();
+}
+
 Mixer::Mixer() : musicDb_(perControl(0.03f, 0.0)), songDb_(perControl(0.03f, 0.0)) {
   musicGain_.jump(1.0f);
+  room_.jump(1.0f);
   duck_.setDepth(1.0f);
   duck_.clear();
   glue_.setAttack(12.0f);
@@ -118,6 +125,8 @@ void Mixer::settleOutput() {
   harmonics_.clear();
 }
 
+void Mixer::emptyRoom() { music_.empty(); }
+
 void Mixer::setBeat(double seconds) {
   if (seconds == beat_) return;
   beat_ = seconds;
@@ -182,7 +191,18 @@ void Mixer::process(Voices& voices, const Heard& heard, Bus out, int at, int n) 
       monoBass_.clear();
       glue_.clear();
     }
-    music_.process(m, n);
+    if (room_.still() && room_.to == 1.0f) {
+      music_.process(m, n);
+    } else {
+      roomOut_.clear();
+      const Bus room = roomOut_.bus();
+      music_.process(room, n);
+      for (int i = 0; i < n; ++i) {
+        const float g = room_.at(at + i);
+        m.l[i] += room.l[i] * g;
+        m.r[i] += room.r[i] * g;
+      }
+    }
     monoBass_.process(m, n);
     glue_.process(m, n);
     for (int i = 0; i < n; ++i) {

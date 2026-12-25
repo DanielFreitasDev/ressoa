@@ -39,6 +39,10 @@ class Mixer {
 
   // No começo de cada passo de controle. `gate` é o volume geral das faixas da música.
   void tick(float gate);
+  // Quanto se ouve da sala, do eco e do chorus da música, também a cada passo.
+  void setRoom(float level) { room_.next(level); }
+  // Apaga o que ainda soaria neles. São até 2 MB zerados: só na pausa, e não a cada nota.
+  void emptyRoom();
 
   // Limpa os envios. Quem soa fora das faixas (área Frequência) pode somar neles antes de process().
   MixBus begin(Bus dry);
@@ -71,19 +75,20 @@ class Mixer {
     void hear(const PieceSends::Group& pieces);
     PieceSends::Group pieces() { return {toReverb.bus(), toDelay.bus(), toChorus.bus()}; }
     void process(Bus out, int n);
+    void empty();
     bool tail() const { return reverb.tail() || delay.tail() || chorus.tail(); }
   };
 
   std::array<Channel, kChannels> channels_;
   // A música e as notas ao vivo têm efeitos separados: a sala da música, a cola e o ganho dela não mexem no teclado.
   Rack music_, live_;
-  BusBlock musicOut_, duckEnvelope_;
+  BusBlock musicOut_, roomOut_, duckEnvelope_;
   Ducker duck_;
   MonoBass monoBass_;
   Compressor glue_;
   Smoothed musicDb_;
   Smoothed songDb_;  // o volume que a própria música traz
-  Ramp musicGain_;
+  Ramp musicGain_, room_;
   Equalizer tone_;
   DjFilter dj_;
   BassEnhancer harmonics_;

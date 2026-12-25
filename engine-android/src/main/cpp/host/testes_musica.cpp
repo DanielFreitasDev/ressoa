@@ -47,6 +47,16 @@ ScoreSource completa(double bpm = 131.0) {
   return s;
 }
 
+// Quatro compassos de uma nota por tempo, em uma sala grande e com muito eco.
+ScoreSource emSalaGrande() {
+  auto s = partitura(1, 1920 * 4);
+  s.master[static_cast<size_t>(MasterParam::ReverbSize)] = 0.9f;
+  s.master[static_cast<size_t>(MasterParam::DelayFeedback)] = 0.7f;
+  for (const Control envio : {Control::Reverb, Control::Delay}) s.tracks[0].fixed[static_cast<size_t>(envio)] = 0.8f;
+  for (int i = 0; i < 16; ++i) s.notes.push_back({i * 480, 240, 0, 60, 0.5f});
+  return s;
+}
+
 }  // namespace
 
 CASO("a nota sai na amostra exata, com o mesmo som em qualquer tamanho de bloco") {
@@ -328,6 +338,63 @@ CASO("pausar guarda o ponto, retomar segue dele e parar some aos poucos") {
   const double meio = medidas::amplitudeEm(g.l, midiToHz(45), 9600, 16800);
   CONFERE(meio > 0.05 && meio < 0.35 && fim < 1.0e-5, "meio %.4f, fim %.6f", meio, fim);
   CONFERE(p.foto().phase == static_cast<int>(Phase::Stopped) && p.foto().tick == 0.0, "fase %d, tique %.2f", p.foto().phase, p.foto().tick);
+}
+
+CASO("pausar leva embora a sala e o eco em meio segundo, e a volta soa inteira") {
+  Palco p;
+  p.motor->loadSong(Score::build(emSalaGrande()));
+  p.manda(Cmd::SongPlay);
+  p.grava(2.0);
+  p.manda(Cmd::SongPause);
+  const auto g = p.grava(1.6);
+  const double some = db(pico(g, 0.2, 0.25));
+  CONFERE(some > -50.0 && pico(g, 0.52, 1.6) == 0.0, "aos 0,2 s %.1f dBFS, depois de meio segundo %.1f", some, db(pico(g, 0.52, 1.6)));
+  CONFERE(p.motor->idle(), "o motor devia estar ocioso");
+
+  // A volta soa como depois de um silêncio que veio sozinho, sem resto da cauda nem nota abafada.
+  p.manda(Cmd::SongPlay);
+  const auto volta = p.grava(0.05);
+  Palco q;
+  q.motor->loadSong(Score::build(emSalaGrande()));
+  q.manda(Cmd::SongPlay);
+  q.grava(1.0);
+  q.manda(Cmd::SongStop, 0, 0.05);
+  q.grava(20.0);
+  CONFERE(q.motor->idle(), "a cauda não acabou sozinha");
+  q.manda(Cmd::SongSeek, 0, 1920);
+  q.manda(Cmd::SongPlay);
+  const auto espera = q.grava(0.05);
+  const double a = db(pico(volta, 0.0, 0.05)), b = db(pico(espera, 0.0, 0.05));
+  CONFERE(std::abs(a - b) < 0.1, "%.2f e %.2f dBFS", a, b);
+}
+
+CASO("quem volta antes de a sala sumir a encontra inteira") {
+  Palco p;
+  p.motor->loadSong(Score::build(emSalaGrande()));
+  p.manda(Cmd::SongPlay);
+  p.grava(2.1);
+  p.manda(Cmd::SongPause);
+  p.grava(0.2);
+  p.manda(Cmd::SongPlay);
+  // A nota de 2,0 s acaba em 2,25 s e a próxima vem em 2,5: neste intervalo só a sala e o eco soam.
+  const double sala = db(pico(p.grava(0.4), 0.33, 0.39));
+  CONFERE(sala > -30.0, "%.1f dBFS", sala);
+}
+
+CASO("pausar na cauda do fim cala a música, e tocar de novo é do começo") {
+  Palco p;
+  p.motor->loadSong(Score::build(emSalaGrande()));
+  p.manda(Cmd::SongPlay);
+  p.grava(8.3);
+  CONFERE(p.foto().phase == static_cast<int>(Phase::Ending), "fase %d", p.foto().phase);
+  p.manda(Cmd::SongPause);
+  const auto g = p.grava(1.6);
+  CONFERE(pico(g, 0.0, 0.02) > 0.001 && pico(g, 0.52, 1.6) == 0.0, "%.1f e %.1f dBFS", db(pico(g, 0.0, 0.02)), db(pico(g, 0.52, 1.6)));
+  CONFERE(p.motor->idle(), "o motor devia estar ocioso");
+  CONFERE(p.foto().phase == static_cast<int>(Phase::Stopped) && p.foto().tick == 0.0, "fase %d, tique %.2f", p.foto().phase, p.foto().tick);
+  p.manda(Cmd::SongPlay);
+  p.grava(0.1);
+  CONFERE(p.foto().tick > 50.0 && p.foto().tick < 100.0, "tique %.1f", p.foto().tick);
 }
 
 CASO("volume da música: vale desde a primeira nota e só escala o som") {

@@ -49,13 +49,6 @@ struct Conjunto {
   }
 };
 
-double pico(const Gravacao& g, double de, double ate) {
-  double maior = 0.0;
-  for (auto i = static_cast<size_t>(de * kSampleRate); i < std::min(g.l.size(), static_cast<size_t>(ate * kSampleRate)); ++i)
-    maior = std::max({maior, std::abs(static_cast<double>(g.l[i])), std::abs(static_cast<double>(g.r[i]))});
-  return maior;
-}
-
 const Ajustes kCurto = {{param::kAmpDecay, 0.1f}, {param::kAmpSustain, 0.0f}, {param::kAmpRelease, 0.02f}};
 
 Ajustes com(Ajustes base, int id, float valor) {

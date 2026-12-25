@@ -114,6 +114,7 @@ class Sequencer {
   double countStart_ = 0.0, countBeat_ = 0.0;
   int64_t endFrame_ = 0;
   float gate_ = 1.0f, gateStep_ = 0.0f;
+  float room_ = 1.0f, roomStep_ = 0.0f;  // quanto se ouve da sala e do eco: em uma pausa, eles somem junto com a música
   int64_t openAt_ = 0;  // quando o volume geral volta, depois de as vozes de antes saírem; 0 com ele aberto
   bool stale_ = true;  // parada, a automação só é refeita quando a posição muda
 

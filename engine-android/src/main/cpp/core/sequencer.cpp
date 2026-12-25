@@ -9,6 +9,7 @@ namespace ressoa {
 namespace {
 constexpr float kControlSeconds = static_cast<float>(kControlFrames) / kSampleRateF;
 constexpr float kPauseFade = 0.040f, kResumeFade = 0.030f;
+constexpr float kRoomFade = 0.5f;  // a sala e o eco, depois de uma pausa
 constexpr int64_t kLongestTail = static_cast<int64_t>(12.0 * kSampleRate);
 constexpr float kSlide = 0.030f;
 constexpr int64_t kExit = static_cast<int64_t>(kLeaveSeconds * kSampleRate) + kControlFrames;
@@ -57,6 +58,7 @@ const Score* Sequencer::load(int64_t now, const Score* score) {
 
 void Sequencer::play(int64_t now, int countInBars) {
   if (score_ == nullptr || phase_ == Phase::Playing || phase_ == Phase::CountIn) return;
+  roomStep_ = kControlSeconds / kResumeFade;
   if (phase_ == Phase::Paused && gateStep_ < 0.0f && countInBars <= 0) {
     // Mudou de ideia antes de o som sumir: as mesmas notas voltam.
     origin_ = static_cast<double>(now);
@@ -88,14 +90,21 @@ void Sequencer::pause(int64_t now) {
   if (phase_ == Phase::CountIn) {
     s0_ = countStart_;
     countLeft_ = 0;
+    phase_ = Phase::Paused;
   } else if (phase_ == Phase::Playing) {
     if (openAt_ <= now) s0_ = songAt(now);  // senão, ela nem chegou a começar
     openAt_ = 0;
     gateStep_ = -kControlSeconds / kPauseFade;
+    phase_ = Phase::Paused;
+  } else if (phase_ == Phase::Ending) {
+    // Só a cauda do fim ainda soava: não há o que retomar, e tocar de novo é do começo.
+    gateStep_ = -kControlSeconds / kPauseFade;
+    phase_ = Phase::Stopped;
+    rest(0.0);
   } else {
     return;
   }
-  phase_ = Phase::Paused;
+  roomStep_ = -kControlSeconds / kRoomFade;
 }
 
 void Sequencer::stop(int64_t now, float fadeSeconds) {
@@ -422,6 +431,15 @@ float Sequencer::tick(int64_t now) {
       }
     }
   }
+  if (roomStep_ != 0.0f) {
+    room_ = std::min(room_ + roomStep_, 1.0f);
+    if (room_ <= 0.0f) {
+      mixer_.emptyRoom();
+      room_ = 1.0f;
+    }
+    if (room_ == 1.0f) roomStep_ = 0.0f;
+  }
+  mixer_.setRoom(smoothstep(room_));
   const double tick = tickNow(now);
   const double bpm = (score_ != nullptr ? score_->spanAt(tick).bpm : 120.0) * speed_;
   mixer_.setBeat(60.0 / bpm);

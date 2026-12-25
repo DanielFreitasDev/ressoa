@@ -85,6 +85,12 @@ CASO("estalos: mexer em tudo com 60 Hz soando fica abaixo de -80 dBFS acima de 1
          p.saida(OutputParam::ShakeDb, x ? 8 : 0);
        }},
       {"pausar e retomar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongPause : Cmd::SongPlay); }},
+      {"pausar e retomar com sala e eco",
+       [](Palco& p, bool x) {
+         p.controle(0, Control::Reverb, 1.0);
+         p.controle(0, Control::Delay, 0.6);
+         p.manda(x ? Cmd::SongPause : Cmd::SongPlay);
+       }},
       {"parar e tocar", [](Palco& p, bool x) { p.manda(x ? Cmd::SongStop : Cmd::SongPlay, 0, x ? 0.05 : 0.0); }},
       {"pular", [](Palco& p, bool x) { p.manda(Cmd::SongSeek, 0, x ? 9600 : 4800); }},
       {"trocar de música", [](Palco& p, bool) { p.motor->loadSong(Score::build(sustentada(90))); p.manda(Cmd::SongPlay); }},
