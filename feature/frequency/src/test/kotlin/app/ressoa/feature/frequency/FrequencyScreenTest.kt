@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -104,6 +105,15 @@ class FrequencyScreenTest {
         compose.onNodeWithContentDescription("60", substring = true).performClick()
         for (name in listOf("4", "4", "0", "Pronto")) key(name).performTouchInput { click() }
         compose.runOnIdle { assertEquals(440.0, state.tone.main.hz) }
+    }
+
+    @Test
+    fun `a rodinha do mouse gira a roda, um semitom por passo`() {
+        val wheel = key(context.getString(R.string.freq_wheel))
+        wheel.performMouseInput { moveTo(center); scroll(-1f) }
+        assertEquals(63.6, state.tone.main.hz, 0.01)
+        wheel.performMouseInput { repeat(13) { scroll(1f) } }
+        assertEquals(30.0, state.tone.main.hz, 0.01)
     }
 
     @Test

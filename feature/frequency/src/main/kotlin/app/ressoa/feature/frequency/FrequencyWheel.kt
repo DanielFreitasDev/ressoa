@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -112,10 +114,16 @@ fun FrequencyWheel(
         position = if (abs(known[0] - asked) < 0.01) next else log2(known[0])
     }
 
+    val scroll by rememberUpdatedState { notches: Float ->
+        motion?.cancel()
+        turn(position - notches / 12)
+    }
+
     Spacer(
         modifier
             .fillMaxWidth()
             .height(height)
+            .mouseWheel { scroll(it) }
             .semantics {
                 contentDescription = description
                 stateDescription = value
@@ -171,6 +179,19 @@ fun FrequencyWheel(
                 }
             },
     )
+}
+
+/** A rodinha do mouse e os dois dedos no trackpad: cada passo é um semitom, e para cima fica mais agudo. */
+private fun Modifier.mouseWheel(onScroll: (Float) -> Unit) = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            if (event.type != PointerEventType.Scroll) continue
+            val change = event.changes.first()
+            onScroll(change.scrollDelta.y)
+            change.consume()
+        }
+    }
 }
 
 /**
