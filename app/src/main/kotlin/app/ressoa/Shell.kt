@@ -48,11 +48,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -182,11 +184,12 @@ private fun Shell(container: AppContainer, settings: Settings) {
     val songIsOn = songs.owns(source)
     val createIsOn = create.owns(source)
     val here = backStack.last()
-    // A barra acende com a nota do que está soando, seja qual for a área aberta.
-    val glow = if (here == NotesKey) notesGlow else if (songIsOn) songGlow else if (createIsOn) createGlow else toneGlow.color
-    val area = areas.indexOf(backStack.lastOrNull { it in areas }).coerceAtLeast(0)
     val inArea = here in areas
-    val inSongs = here == SongsKey
+    // A área à vista ou, com outra tela por cima, a que aparece quando ela sai.
+    val shown = backStack.last { it in areas }
+    val area = areas.indexOf(shown)
+    // A barra acende com a nota do que está soando, seja qual for a área aberta.
+    val glow = if (shown == NotesKey) notesGlow else if (songIsOn) songGlow else if (createIsOn) createGlow else toneGlow.color
     val tabs = listOf(
         AreaTab(stringResource(R.string.area_frequency), RessoaIcons.Frequency),
         AreaTab(stringResource(R.string.area_notes), RessoaIcons.Notes),
@@ -216,8 +219,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
     val appArea = appAreas[area]
     val locked = settings.effects[appArea]
     // Enquanto a pessoa desenha a onda, a prancheta toma o lugar do palco: por trás do risco, qualquer efeito atrapalha.
-    val drawing = here == FrequencyKey && container.frequency.drawing
-    val hidden = !inArea || inSongs && !songs.open || drawing
+    val plain = shown == SongsKey && !songs.open || shown == FrequencyKey && container.frequency.drawing
+    val hidden = !inArea || plain
     // Em meia tela dividida os controles tomam tudo, e o palco só aparece em tela cheia.
     val covered = hidden || container.stage.crowded
     StageDirection(container, appArea, locked, covered)
@@ -225,8 +228,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
     if (hidden) picking = false
     var introducing by rememberSaveable { mutableStateOf(false) }
     // A música que soa em outra tela.
-    val songAside = inArea && songIsOn && !(inSongs && songs.open)
-    val createAside = inArea && createIsOn && here != CreateKey
+    val songAside = songIsOn && !(shown == SongsKey && songs.open)
+    val createAside = createIsOn && shown != CreateKey
     val mini: @Composable (Boolean) -> Unit = { onTop ->
         MiniSlot(songAside, onTop) {
             MiniPlayer(
@@ -240,8 +243,8 @@ private fun Shell(container: AppContainer, settings: Settings) {
         MiniSlot(createAside, onTop) { CreateMini(create, createGlow, onOpen = { open(areas.indexOf(CreateKey)) }, onTop = onTop) }
     }
     val top: @Composable (Boolean) -> Unit = { hosts ->
-        if (inArea) TopBar(
-            container.stage.effect.takeUnless { hidden }, onEffect = { picking = true },
+        TopBar(
+            container.stage.effect.takeUnless { plain }, onEffect = { picking = true },
             onOpen = { key -> if (key == PlayKey && !settings.kidsIntroSeen) introducing = true else push(key) },
             busy = hosts && (songAside || createAside),
         ) { if (hosts) mini(true) }
@@ -254,15 +257,38 @@ private fun Shell(container: AppContainer, settings: Settings) {
     AnimatedVisibility(!full, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         // O teclado do Android fica de fora da conta: ele cobre os controles, e a tela não se espreme ao escrever um nome.
         // Brincar ocupa a tela até as bordas e desvia sozinho do recorte da câmera.
-        val insets = if (here == PlayKey) WindowInsets() else WindowInsets.systemBars.union(WindowInsets.displayCutout)
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(insets)) {
+        val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(if (here == PlayKey) WindowInsets() else bars)) {
             val vertical = isWide(maxWidth, maxHeight)
+            // Um esqueleto só para os dois lados: com dois, girar o celular recriaria a tela e apagaria o que se digitava.
+            val frame: @Composable (Boolean, @Composable (Modifier) -> Unit) -> Unit = { dressed, content ->
+                Row(Modifier.fillMaxSize()) {
+                    if (dressed && vertical) AreaBar(tabs, area, ::open, glow, vertical = true)
+                    Column(Modifier.weight(1f)) {
+                        if (dressed) top(vertical)
+                        content(Modifier.weight(1f).fillMaxWidth())
+                        if (dressed && !vertical) {
+                            mini(false)
+                            AreaBar(tabs, area, ::open, glow)
+                        }
+                    }
+                }
+            }
+            // O alto e a barra ficam parados quando se troca de área. Coberta por outra tela, como no meio do gesto de voltar, a área leva
+            // os seus, e nada salta quando ela volta.
+            val areaPage: @Composable (@Composable () -> Unit) -> Unit = { content ->
+                // O alto do app fica por cima da área, e as gavetas dela podem ir até ele.
+                CompositionLocalProvider(LocalSheetHeader provides 0.dp) {
+                    Box(Modifier.windowInsetsPadding(bars)) { frame(!inArea) { Box(it) { content() } } }
+                }
+            }
+            val cover = (if (inArea) Modifier.over(constraints, vertical) else Modifier).background(plate)
             val screen: @Composable (Modifier) -> Unit = { modifier ->
                 Screens(
                     backStack, ::leave, modifier,
                     entryProvider {
                         entry<FrequencyKey> {
-                            Area {
+                            areaPage {
                                 val toNote = rememberToNote(container.factory) { id ->
                                     // Gravar uma brincadeira leva um instante: quem já saiu daqui não é puxado de volta.
                                     if (backStack.last() == FrequencyKey) {
@@ -277,7 +303,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                             }
                         }
                         entry<NotesKey> {
-                            Area {
+                            areaPage {
                                 NotesScreen(
                                     container.notes, notesGlow, onFullScreen = { full = true },
                                     onToCreate = {
@@ -289,7 +315,7 @@ private fun Shell(container: AppContainer, settings: Settings) {
                             }
                         }
                         entry<CreateKey> {
-                            Area {
+                            areaPage {
                                 CreateScreen(
                                     create, createGlow, onFullScreen = { full = true }, onEdit = { push(EditorKey(it)) },
                                     onShare = { shareLeveled(create.deck.heard(it)) },
@@ -297,37 +323,27 @@ private fun Shell(container: AppContainer, settings: Settings) {
                             }
                         }
                         entry<SongsKey> {
-                            Area {
+                            areaPage {
                                 SongsScreen(
                                     songs, songGlow, onFullScreen = { full = true }, onShare = shareSong,
                                     onRingtone = { song, kind -> share.ringtone(song, kind.ringtone) },
                                 )
                             }
                         }
-                        entry<SettingsKey> { SettingsEntry(container, settings, onOpen = ::push, onBack = ::leave) }
-                        entry<CreditsKey> { CreditsScreen(::leave, Modifier.background(plate)) }
-                        entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, Modifier.background(plate)) }
+                        entry<SettingsKey> { SettingsEntry(container, settings, onOpen = ::push, onBack = ::leave, cover) }
+                        entry<CreditsKey> { CreditsScreen(::leave, cover) }
+                        entry<SpeakerKey> { SpeakerScreen(container.speaker, ::leave, cover) }
                         entry<EditorKey> {
                             EditorScreen(
-                                container.editor, it.songId, ::leave, onShare = { song -> shareLeveled(Heard(song, Changes())) },
-                                Modifier.background(plate),
+                                container.editor, it.songId, ::leave, onShare = { song -> shareLeveled(Heard(song, Changes())) }, cover,
                             )
                         }
-                        entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, Modifier.background(plate)) }
+                        entry<FactoryKey> { FactoryScreen(container.factory, it.timbreId, ::leave, cover) }
                         entry<PlayKey> { PlayScreen(container.play, ::leave) }
                     },
                 )
             }
-            // Um esqueleto só para os dois lados: com dois, girar o celular recriaria a tela e apagaria o que se digitava.
-            Row(Modifier.fillMaxSize()) {
-                if (inArea && vertical) AreaBar(tabs, area, ::open, glow, vertical = true)
-                Column(Modifier.weight(1f)) {
-                    top(vertical)
-                    screen(Modifier.weight(1f).fillMaxWidth())
-                    if (!vertical) mini(false)
-                    if (inArea && !vertical) AreaBar(tabs, area, ::open, glow)
-                }
-            }
+            frame(inArea) { screen(it) }
         }
     }
     if (full) FullStage { full = false }
@@ -352,9 +368,16 @@ private fun Shell(container: AppContainer, settings: Settings) {
     ArrivalSheet(share, onSong = { push(EditorKey(it)) })
 }
 
-/** Uma das quatro áreas. O alto do app fica por cima dela, e as gavetas dela podem ir até ele. */
-@Composable
-private fun Area(content: @Composable () -> Unit) = CompositionLocalProvider(LocalSheetHeader provides 0.dp, content = content)
+/**
+ * O lugar de uma tela que cobre o alto e a barra das áreas, enquanto ela some: os dois já voltaram, e entre eles ela encolheria. [whole] é
+ * o espaço com tudo.
+ */
+private fun Modifier.over(whole: Constraints, vertical: Boolean) = layout { measurable, between ->
+    val page = measurable.measure(Constraints.fixed(whole.maxWidth, whole.maxHeight))
+    layout(between.maxWidth, between.maxHeight) {
+        page.place(if (vertical) -ShellSizes.side.roundToPx() else 0, -ShellSizes.top.roundToPx())
+    }
+}
 
 /** Diz ao palco quem deve estar em cena na área aberta e o deixa descansar quando outra tela o cobre. */
 @Composable
@@ -433,7 +456,9 @@ private fun PlateCover(on: Boolean) {
 }
 
 @Composable
-private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (NavKey) -> Unit, onBack: () -> Unit) {
+private fun SettingsEntry(
+    container: AppContainer, settings: Settings, onOpen: (NavKey) -> Unit, onBack: () -> Unit, modifier: Modifier,
+) {
     val context = LocalContext.current
     val speakers by remember { container.data.speakers.observe() }.collectAsStateWithLifecycle(emptyList())
     val links = SettingsLinks(
@@ -444,7 +469,7 @@ private fun SettingsEntry(container: AppContainer, settings: Settings, onOpen: (
             )
         },
     )
-    SettingsScreen(settings, container::change, speakers.size, BuildConfig.VERSION_NAME, links, Modifier.background(Ressoa.material.plate))
+    SettingsScreen(settings, container::change, speakers.size, BuildConfig.VERSION_NAME, links, modifier)
 }
 
 /**

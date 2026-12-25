@@ -302,14 +302,49 @@ class ShellTest {
 
     /** O dedo entra pela borda, arrasta e solta: a tela de trás aparece enquanto ele anda. */
     private fun swipeBack() {
+        pull()
+        compose.runOnUiThread { back.onBackPressed() }
+    }
+
+    private fun pull() {
         compose.runOnUiThread { back.dispatchOnBackStarted(BackEventCompat(0f, 900f, 0f, BackEventCompat.EDGE_LEFT)) }
         for (step in 1..4) {
             compose.mainClock.pass(32)
             compose.runOnUiThread { back.dispatchOnBackProgressed(BackEventCompat(60f * step, 900f, step / 10f, BackEventCompat.EDGE_LEFT)) }
         }
         compose.mainClock.pass(32)
-        compose.runOnUiThread { back.onBackPressed() }
     }
+
+    /**
+     * A área que o gesto mostra vinha sem o alto e sem a barra, e tudo saltava quando o dedo soltava. A tela que sai encolhia entre os dois
+     * enquanto sumia.
+     */
+    private fun checkPreview() {
+        pauseOther()
+        for (area in AREAS) {
+            go(area)
+            val home = keys()
+            compose.onNodeWithContentDescription("Ajustes").performClick()
+            compose.mainClock.pass(48)
+            assertEquals(emptySet(), home - keys(), "$area, enquanto Ajustes chega")
+            compose.mainClock.pass(1_500)
+            val settings = keys()
+            pull()
+            assertEquals(emptySet(), home - keys(), "$area, com o dedo no meio do gesto")
+            compose.runOnUiThread { back.onBackPressed() }
+            compose.mainClock.pass(48)
+            assertEquals(emptySet(), home + settings - keys(), "$area, com Ajustes saindo")
+            compose.mainClock.pass(1_500)
+            assertEquals(home, keys(), "$area, no fim")
+        }
+    }
+
+    @Test
+    fun `em pe, a volta mostra a area ja no lugar`() = checkPreview()
+
+    @Test
+    @Config(qualifiers = LYING)
+    fun `deitado, a volta mostra a area ja no lugar`() = checkPreview()
 
     private fun hears(area: String) = compose.onNodeWithText(area).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true
 
