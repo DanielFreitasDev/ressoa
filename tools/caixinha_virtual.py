@@ -2,9 +2,9 @@
 
 Uso: <pasta>/bin/python tools/caixinha_virtual.py [nome] [endereço] [porta dos comandos]
 
-Precisa do Bumble, do Google, em um ambiente só dele: `python3 -m venv <pasta>` e `<pasta>/bin/pip install bumble==0.0.236`. Com um emulador
-já ligado, ela entra no mesmo rádio simulado que ele usa e aparece no Bluetooth dele como uma caixinha comum. O nome importa: o app
-conhece os modelos. As provas estão em `tools/caixinha.py`, que também a pareia.
+Precisa do Bumble, do Google, em um ambiente só dele: `python3 -m venv <pasta>` e `<pasta>/bin/pip install "bumble[android]==0.0.236"`. Com
+um emulador já ligado, ela entra no mesmo rádio simulado que ele usa e aparece no Bluetooth dele como uma caixinha comum. O nome importa:
+o app conhece os modelos. As provas estão em `tools/caixinha.py`, que também a pareia.
 
 Os comandos entram por TCP em 127.0.0.1, um por linha, e a resposta sai em JSON: `toca`, `pausa`, `para`, `avanca` e `volta` são os botões
 dela; `ficha` lê a música e o estado que o celular informa; `grava <arquivo.sbc>` guarda o som que chega e `grava` fecha o arquivo;

@@ -13,6 +13,8 @@ date: 2026-12-25
 
 - A cada vez que ela liga, o rádio lhe dá outro endereço, e o Android a vê como nova. Guardar a senha da vez anterior só faz o pareamento
   falhar com "incorrect PIN".
+- O endereço novo pode repetir um antigo, e aí o Android tenta a senha velha e desiste sem perguntar nada. Se ela aparece e não pareia,
+  apague os pareamentos do emulador: Bluetooth desligado, `su 0 rm /data/misc/bluedroid/bt_config.conf`, e ligado de novo.
 - Com ela ligada, o som não passa mais pelo computador: `tools/medir_saida.py` grava silêncio.
 - O Android ainda manda três segundos de silêncio depois que o som acaba.
 - O chiado de um chimbal erra 2 ms na medida de um intervalo. Use uma peça seca, como o aro.

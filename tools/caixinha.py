@@ -10,6 +10,7 @@ Uso: SERIAL=emulator-5590 tools/.venv/bin/python tools/caixinha.py [prova ...]
   palmas      as palmas da Sincronia caem a cada segundo exato
   nota        a primeira nota depois que a saída de som se fechou chega inteira
   encerrado   o botão dela traz a música de volta depois de o Android encerrar o app
+  entra       ela liga no meio da música, que vai do celular para ela sem parar nem recomeçar
   some        ela desliga no meio da música: o app pausa, nada soa no celular, e o botão dela retoma na volta
 
 Sem nomes, faz todas, em uns seis minutos. Antes, deixe `tools/caixinha_virtual.py` rodando e o app instalado, em português. `APP` troca o
@@ -287,6 +288,23 @@ def encerrado() -> None:
     pede("pausa")
 
 
+def entra() -> None:
+    celular = pede("estado")["celular"]
+    poe_a_tocar()
+    pede("desliga")
+    aparelho.espera(lambda: sessao() == "PAUSED", 5, passo=0.2)
+    passeio.sh("cmd media_session dispatch play")
+    confere("sem ela, a música sai no celular", aparelho.espera(lambda: aparelho.volume(1) > -50, 10))
+    antes, relogio = aparelho.sessao()[1], time.monotonic()
+    pede(f"liga {celular}")
+    chegou = aparelho.espera(lambda: pico(grava(1)) > -30, 20)
+    confere("ela liga, e a música passa a sair nela", chegou, f"em até {time.monotonic() - relogio:.0f} s")
+    depois, passou = aparelho.sessao()[1], time.monotonic() - relogio
+    confere("sem parar", sessao() == "PLAYING", sessao())
+    confere("nem recomeçar", abs(depois - antes - passou) < 4, f"em {passou:.1f} s de relógio, andou {depois - antes:.1f} s")
+    pede("pausa")
+
+
 def some() -> None:
     poe_a_tocar()
     time.sleep(3)
@@ -305,7 +323,7 @@ def some() -> None:
     pede("pausa")
 
 
-PROVAS = {f.__name__: f for f in (som, protecao, treme, botoes, rajada, palmas, nota, encerrado, some)}
+PROVAS = {f.__name__: f for f in (som, protecao, treme, botoes, rajada, palmas, nota, encerrado, entra, some)}
 
 
 def main() -> int:
