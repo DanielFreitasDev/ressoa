@@ -18,6 +18,7 @@ import app.ressoa.visual.Effects
 import app.ressoa.visual.GlEffect
 import app.ressoa.visual.QualityGovernor
 import app.ressoa.visual.SoundProbe
+import app.ressoa.visual.StageGlide
 import app.ressoa.visual.StageRest
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.gl.Gl
@@ -53,6 +54,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     private val effects = LinkedHashMap<EffectId, GlEffect>(8, 0.75f, true)
     private var dissolve: GlDissolve? = null
     private val rest = StageRest()
+    private val glide = StageGlide()
     private var scheduled = false
     private var lastPresent = 0L
 
@@ -118,6 +120,7 @@ internal class StageRenderer(private val controller: StageController, hints: Per
         this.height = height
         effects.values.forEach { it.resize(width, height) }
         rest.forget()
+        glide.forget()
         hidden = false
         drawAtOnce()
         schedule()
@@ -248,13 +251,15 @@ internal class StageRenderer(private val controller: StageController, hints: Per
     private fun render(present: Long): GlEffect? {
         val request = controller.request
         val delta = if (lastPresent == 0L) 1f / 60f else ((present - lastPresent) / 1e9f).coerceIn(0.001f, 0.05f)
-        if (rest.takes(request, delta)) request.applyTo(settings)
+        if (rest.takes(request, delta)) request.applyTo(settings, glide)
+        glide.follow(settings.focus, request.place, delta, jump = request.reduced)
         val transition = controller.transition
         val scene = transition.at(present)
         val to = scene.to.takeUnless(Effects::isShader)
         val from = scene.from?.takeUnless(Effects::isShader)
         val main = to ?: from
         if (main == null) {
+            glide.forget()
             if (hidden) return null
             hidden = true
             clearToPlate()

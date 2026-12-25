@@ -16,6 +16,7 @@ import app.ressoa.visual.ShaderSource
 import app.ressoa.visual.ShaderStage
 import app.ressoa.visual.SoundFrame
 import app.ressoa.visual.SoundProbe
+import app.ressoa.visual.StageGlide
 import app.ressoa.visual.StageRest
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTransition
@@ -50,6 +51,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
     private val governor = QualityGovernor()
     private val loaded = HashMap<EffectId, Loaded>()
     private val rest = StageRest()
+    private val glide = StageGlide()
     private var sound: SoundFrame = probe.frame
     private var scene: StageTransition.Scene? = null
     private var present = 0L
@@ -79,7 +81,10 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         super.onDetachedFromWindow()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = schedule()
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        glide.forget()
+        schedule()
+    }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
@@ -91,6 +96,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         if (controller.request.paused) {
             // Sem isto, a volta contaria a pausa inteira como um quadro lento e baixaria a qualidade.
             lastPresent = 0L
+            glide.forget()
             return
         }
         scheduled = true
@@ -109,6 +115,7 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
             // Saiu de cena: o último quadro fica vazio e a camada dorme até alguém trocar de efeito.
             lastPresent = 0L
             announced = null
+            glide.forget()
             return@VsyncCallback
         }
         val interval = if (lastPresent == 0L) 0L else present - lastPresent
@@ -116,7 +123,8 @@ internal class ShaderLayer(context: Context, private val controller: StageContro
         lastPresent = present
         if (interval > 0 && !now.changing) settings.quality = governor.frame(now.to, interval, data.period())
         val request = controller.request
-        if (rest.takes(request, delta)) request.applyTo(settings)
+        if (rest.takes(request, delta)) request.applyTo(settings, glide)
+        glide.follow(settings.focus, request.place, delta, jump = request.reduced)
         probe.still = request.still
         sound = probe.update(controller.audibleFrame(present), delta)
         sound.idleHz = request.idleHz

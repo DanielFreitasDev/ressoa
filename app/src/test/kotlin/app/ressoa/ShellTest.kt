@@ -1,5 +1,6 @@
 package app.ressoa
 
+import android.view.View
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -20,6 +22,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import app.ressoa.shots.pass
 import app.ressoa.theory.Note
@@ -54,6 +59,7 @@ class ShellTest {
     private val stage get() = app.container.stage
     private var open by mutableStateOf(true)
     private lateinit var back: OnBackPressedDispatcher
+    private lateinit var view: View
 
     @Before
     fun abre() {
@@ -61,6 +67,7 @@ class ShellTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            view = LocalView.current
             if (open) RessoaRoot(app.container)
         }
         waitFor("o app abrir") { effectButton() }
@@ -222,6 +229,29 @@ class ShellTest {
         compose.onNodeWithContentDescription("Ver em tela cheia").performClick()
         compose.mainClock.pass(1_500)
         assertFalse(stage.request.paused, "em tela cheia ele volta")
+    }
+
+    /** As barras do Android, em pixels: elas somem e voltam andando. */
+    private fun bars(size: Int) = compose.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, size, 0, size)).build()
+        ViewCompat.dispatchApplyWindowInsets(view, insets)
+    }
+
+    /** Por um quadro, a figura pulava para o meio da tela e voltava: a área que sumia seguia as barras do Android e se dizia dona do palco. */
+    @Test
+    fun `em tela cheia, a area que some nao toma o palco de volta`() {
+        bars(90)
+        go("Frequência")
+        val area = assertNotNull(stage.request.place)
+        compose.onNode(hasContentDescription("Palco", substring = true)).performTouchInput { doubleClick(topCenter + Offset(0f, height / 4f)) }
+        val owners = (80 downTo 0 step 10).map { size ->
+            bars(size)
+            compose.mainClock.pass(16)
+            stage.request.place!!
+        }
+        val whole = compose.onNodeWithContentDescription("Sair da tela cheia").fetchSemanticsNode().boundsInRoot
+        assertTrue(area.height < whole.height / 2)
+        assertEquals(setOf(whole), owners.toSet())
     }
 
     private fun openEffects(area: String = "Frequência"): Rect {

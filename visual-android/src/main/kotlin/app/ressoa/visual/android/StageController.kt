@@ -25,6 +25,7 @@ import app.ressoa.engine.AudioEngine
 import app.ressoa.visual.EffectDirector
 import app.ressoa.visual.EffectId
 import app.ressoa.visual.SoundFrame
+import app.ressoa.visual.StageGlide
 import app.ressoa.visual.StageSettings
 import app.ressoa.visual.StageTheme
 import app.ressoa.visual.StageTransition
@@ -45,6 +46,8 @@ data class StageRequest(
     val density: Float = 3f,
     /** Parte livre da tela, onde o desenho se centraliza. */
     val focus: Rect? = null,
+    /** A área da tela aberta em que [focus] está. É maior do que ele quando uma gaveta cobre um pedaço. */
+    val place: Rect? = null,
     /** Áreas com texto, de que a matéria desvia, da maior para a menor. Os efeitos aceitam até [StageSettings.COVERS]. */
     val covered: List<Rect> = emptyList(),
     /** Frequência da figura de antes do primeiro som. Zero enquanto o app não leu a da última vez: a placa espera sem areia. */
@@ -55,12 +58,12 @@ data class StageRequest(
     /** Outra tela cobre o palco inteiro: ele para de desenhar até ela sair. */
     val paused: Boolean = false,
 ) {
-    /** Copia para [settings], que cada camada reaproveita entre os quadros. */
-    internal fun applyTo(settings: StageSettings) {
+    /** Copia para [settings], que cada camada reaproveita entre os quadros. A parte livre vai para [glide], que a leva até lá. */
+    internal fun applyTo(settings: StageSettings, glide: StageGlide) {
         settings.theme = theme
         settings.reduced = reduced
         settings.density = density
-        copy(focus, settings.focus)
+        copy(focus, glide.aim)
         settings.coveredCount = minOf(covered.size, StageSettings.COVERS)
         for (i in 0 until settings.coveredCount) copy(covered[i], settings.covered[i])
         settings.touchX = touchX
@@ -180,9 +183,9 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
 
     private fun Rect.holds(o: Rect) = left <= o.left && top <= o.top && right >= o.right && bottom >= o.bottom
 
+    /** Manda quem chegou por último. A tela que está saindo ainda se mexe, com as barras do Android, e não toma o palco de volta. */
     internal fun focus(key: Any, bounds: Rect?) {
-        focuses.remove(key)
-        if (bounds != null) focuses[key] = bounds
+        if (bounds == null) focuses.remove(key) else focuses[key] = bounds
         aim()
     }
 
@@ -194,7 +197,7 @@ class StageController(val engine: AudioEngine, val audibleFrame: (nanos: Long) -
     private fun aim() {
         val whole = focuses.values.lastOrNull() ?: Rect.Zero
         crowded = minOf(whole.width, whole.height) < LEAST_ROOM * request.density
-        if (!crowded) update { it.copy(focus = sheets.values.fold(whole) { left, sheet -> sheet.cut(left) }) }
+        if (!crowded) update { it.copy(focus = sheets.values.fold(whole) { left, sheet -> sheet.cut(left) }, place = whole) }
     }
 
     private companion object {

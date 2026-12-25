@@ -15,6 +15,7 @@ import kotlin.math.max
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -107,6 +108,65 @@ class StageTest {
         assertTrue(rest.settled("gaveta fechada"))
         rest.forget()
         assertFalse(rest.settled("gaveta fechada"))
+    }
+
+    private fun StageGlide.aimAt(vararg place: Float) = place.copyInto(aim)
+
+    /** Em tela cheia a figura inteira pulava para o meio, de um quadro para o outro. */
+    @Test
+    fun `quando a tela troca de area, o desenho desliza ate a nova`() {
+        val glide = StageGlide()
+        val focus = FloatArray(4)
+        glide.aimAt(0f, 285f, 1440f, 1540f)
+        glide.follow(focus, "Frequência", 1f / 120f, jump = false)
+        assertContentEquals(glide.aim, focus, "a primeira área vale na hora")
+
+        glide.aimAt(0f, 0f, 1440f, 3120f)
+        val path = arrayListOf(focus[3])
+        repeat(120) {
+            glide.follow(focus, "tela cheia", 1f / 120f, jump = false)
+            path += focus[3]
+        }
+        val steps = path.zipWithNext { a, b -> b - a }
+        assertTrue(steps.all { it >= 0f }, "o desenho volta para trás: $steps")
+        assertTrue(steps.max() < 1580f / 12, "um passo de ${steps.max()} pixels ainda é um pulo")
+        assertTrue(steps.first() < steps.max() / 2, "ele arranca em vez de sair devagar")
+        assertTrue(path[60] > 3120f - 1580f / 100, "em meio segundo ainda faltam ${3120f - path[60]} pixels")
+        assertContentEquals(glide.aim, focus, "em um segundo ele está no lugar exato")
+    }
+
+    @Test
+    fun `mudar de ideia no meio do caminho nao da um tranco`() {
+        val glide = StageGlide()
+        val focus = FloatArray(4)
+        fun go(place: String, bottom: Float, frames: Int) = (1..frames).map {
+            glide.aimAt(0f, 0f, 1440f, bottom)
+            glide.follow(focus, place, 1f / 120f, jump = false)
+            focus[3]
+        }
+        val path = go("área", 1500f, 1) + go("tela cheia", 3000f, 12) + go("área", 1500f, 120)
+        val steps = path.zipWithNext { a, b -> b - a }
+        val jerk = steps.zipWithNext { a, b -> abs(b - a) }.max()
+        assertTrue(jerk < 40f, "o passo muda de $jerk pixels entre dois quadros")
+        assertEquals(1500f, focus[3])
+    }
+
+    @Test
+    fun `com a gaveta o desenho anda colado, e sem animacoes ele nao atravessa a tela`() {
+        val glide = StageGlide()
+        val focus = FloatArray(4)
+        for (bottom in 1500 downTo 900 step 60) {
+            glide.aimAt(0f, 285f, 1440f, bottom.toFloat())
+            glide.follow(focus, "Frequência", 1f / 120f, jump = false)
+            assertContentEquals(glide.aim, focus)
+        }
+        glide.aimAt(0f, 0f, 1440f, 3120f)
+        glide.follow(focus, "tela cheia", 1f / 120f, jump = true)
+        assertContentEquals(glide.aim, focus, "com efeitos reduzidos")
+        glide.forget()
+        glide.aimAt(0f, 285f, 1440f, 1500f)
+        glide.follow(focus, "Notas", 1f / 120f, jump = false)
+        assertContentEquals(glide.aim, focus, "depois de o palco ficar coberto")
     }
 
     @Test

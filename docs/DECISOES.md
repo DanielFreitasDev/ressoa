@@ -511,3 +511,12 @@ cima da areia: neles o desenho é o próprio instrumento, e os nomes já têm um
 
 Essa sobra é um sétimo da tela, e a Placa usava nela a areia da tela inteira: as figuras cheias viravam um tapete. Agora, com menos tela
 livre do que em Frequência com o celular em pé, ela perde grãos na mesma medida, e os recebe de volta quando a área cresce.
+
+## D116. De uma tela para outra, o desenho desliza
+Quando a área muda ou a tela cheia abre, a parte livre do palco muda de lugar, e a figura inteira pulava para lá de um quadro para o outro.
+Agora ela vai em três décimos de segundo, com uma mola que não passa do ponto. Com uma gaveta o desenho continua colado na borda dela. Com
+"Reduzir efeitos" ele troca de uma vez: para quem pediu menos movimento, a tela inteira deslizando incomoda mais do que um corte.
+
+Manda no palco a tela que chegou por último. A que está saindo ainda se mexe, com as barras do Android, e por um quadro tomava o palco de
+volta. A areia parada da Placa muda de lugar grão a grão, em 0,4 segundo, e já nasce tão limpa quanto fica depois de um som: antes, a cada
+troca, ela passava um segundo se varrendo em silêncio.
